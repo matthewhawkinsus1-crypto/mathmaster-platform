@@ -125,6 +125,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:56 UTC, 29 December 2026: track 3, row 30's four browser jobs green on the full end; one time risk
+
+- Row 30's lane, on track 3's full end `fb27995c347f`, rig `8590bdb9345e` proved: asked 4, ran 4, once each, 52 steps, 0 bad. pass3-student-screens 7 steps in 32 minutes; pass3-student-screens-2 22 in 44; student-runtime 15 in 19; student-runtime-2 8 in 26.
+- TIME RISK, TO THE INTEGRATOR: pass3-student-screens-2 ran past CI's 35-minute limit on the lane's machine (39 minutes on 28 December, 44 now) and pass3-student-screens is close at 32. The lane's machine may be slower than CI's, so this is a risk and not a red. Row 63 is still wanted with or before this line. Longest steps: gateRider 601 s, stepAlgebraFirstOperand 594 s, afterLastMiss 274 s.
+- Track 3's browser jobs: 11 of 14 green (row 60's three, row 39's four, row 30's four). Owed: the finisher's three, the whole suite on the full end, the 52 emulator suites.
+- SP1 and SP3 were also seen in dark, with larger text and on a phone held sideways: right in all.
+
 ## 22:53 UTC, 29 December 2026: track 1, an audit TAKE WITHDRAWN on lane 1c, and lane 1a's third cut
 
 - CORRECTION from the student-polish audit (its page: `d29001d050`): its TAKE on track 1c's first patch `e05962f27af9` is WITHDRAWN and is now TAKE WITH CHANGE. The patch turns one existing unit test red (`singleClassGuard.test.mjs`; two files name a class field that test forbids there). The audit missed it, as it missed another such test on lane 1a's second cut. The exact cure is tried and sent to the lane; nothing a visitor sees moves. The audit now runs every test that reads the source folders before a TAKE.
