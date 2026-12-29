@@ -19,7 +19,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  src/platform/teacher/guides/guides.js         |   2 +-
  tests/browser/emulator/firebaseRealRules.js   |   3 +
  .../browser/realRules/studentFirstSignIn.mjs  | 159 ++++++++++++++++++
- 14 files changed, 291 insertions(+), 22 deletions(-)
+ tests/tools/runCiPlanLocally.test.mjs         |   2 +-
+ 15 files changed, 292 insertions(+), 23 deletions(-)
  create mode 100644 tests/browser/realRules/studentFirstSignIn.mjs
 
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
@@ -653,6 +654,19 @@ index 0000000000000000000000000000000000000000..572b1bcd823426fda1cfcb79b6e3fa92
 +
 +console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nEvery first sign-in went as it should.');
 +process.exit(failures.length ? 1 : 0);
+diff --git a/tests/tools/runCiPlanLocally.test.mjs b/tests/tools/runCiPlanLocally.test.mjs
+index 183cdb1c647a4064fedf10035fcf1f7a0148246e..50bafa7807c30abc6b3e7ada2053be4d375035ad 100644
+--- a/tests/tools/runCiPlanLocally.test.mjs
++++ b/tests/tools/runCiPlanLocally.test.mjs
+@@ -516,7 +516,7 @@ test('which steps the guard would refuse here: the real npm scripts, read throug
+   const host = 'tests/integration/callableBoundaries/callableHost.mjs';
+   assert.match(readFileSync(path.join(root, 'tests/browser/realRules/realRulesSchool.mjs'), 'utf8'), /await import\('\.\.\/\.\.\/integration\/callableBoundaries\/callableHost\.mjs'\)/);
+   const journeys = Object.keys(scripts).filter((name) => scripts[name].includes('tests/browser/realRules/'));
+-  assert.equal(journeys.length, 6);
++  assert.equal(journeys.length, 7);
+   for (const name of journeys) assert.equal(refused(`npm run ${name}`), host, name);
+   // Suites node --test runs as *.test.mjs (the guard's test mode), browser drivers, scripts that guard themselves.
+   for (const command of ['npm run test:callable-isolation:emulator', 'npm run test:district-jobs:emulator', 'npm run test:challenge-finish',
 -- 
 2.43.0
 
