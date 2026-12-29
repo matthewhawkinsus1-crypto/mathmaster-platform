@@ -4,6 +4,28 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 21:53 UTC: track 1a's re-cut: TAKE. Rows 30 and 60 on track 3's line: TAKE stands. Three new student patches: TAKE once the owner says yes
+
+**Track 1a, `claude/track-demo` at `703fa6e37`: TAKE, read right, checks owed.** 01 `834558a8d917`, 02 `4263c75fc79c`, 03 `d4b7b765fba0`; built here on track 2's end `e5b67bb346d0`: `c9ea27e291f6`, `3986a6dedc34`, end `7fca1392eefb`, ledger 0 in one step. I read only what moved. The menu is reordered as each group is drawn, not by my splice: it holds for both of the sidebar's lists, touches no pinned line, and only `demo` leaves its group, which keeps three others. The row in the switches' table, the stricter walk and lane 1b's names are in. The menu, seam, ledger, guide and blink tests: 41 of 41, none edited. Off, the build differs from track 2's in the same two files as before; first load 138,273 / 663,040 / 789,298. Its walk on this cut, and the better scroll check, are the lane's word. **Owed:** the whole unit suite, CI's browser jobs. **On**, the lane now states +22 student Home and +64 teacher Home, for the owner's yes.
+
+**If track 3 lands before track 1:** 03 stops at one ledger record (`teacherNext.css.json`) and nothing else; that record is then to be cut again.
+
+**Rows 30 and 60, on track 3's line as it stands now** (`claude/lane-polish-fixes-assignments-library` at `bb9a4e8750`, `slice-patches/track-sleek-look/`). The line's order changed after the student screens lane wrote to me: the website's files first, the server's after. I built all of it on track 2 after 07: `963fba04c65b`, row 59 `20c4d83509cd`, row 39 `ca951fc7cd5f`, **row 30 `dae5fd6a8098`, row 60 `6b3a99816a7a`**, the server files `ec566e4ecc71`, all `fb27995c347f`. Every tree is the line's; ledger from `c7d76ab2144f` in one step 0 after rows 39, 30, 60, the server files and the end. Rows 59 and 39 are the other audits'; I only built on them.
+
+- **Row 30 (0083 to 0092, and 20b as SERVER-22): TAKE stands.** All eleven: every added and removed line of code, test, note and record is the one I took; only places moved.
+- **Row 60 (0093 to 0097, and SERVER-23): TAKE stands.** 0093, 0096 and 0097: the same lines. 0094: one check, that Gate Rider draws the name the scroll looks for, moved out to SERVER-23 because that file is not in the website's part; the same words there, nothing lost. 0095: the note and one ledger record joined with row 59's for the same heading row; no line of code differs. 0096: a record joins a file that now exists.
+- **Row 583, late answers on a phone, `e1975e65bc69`: TAKE once the owner says yes (N94)**, the same lines as `f9eabcce2147`; after 0097 `b81324637155`, ledger 0.
+- First load, measured here: after row 39 138,273 / 663,029 / 787,321; after row 30 138,273 / 662,953 / 787,247; after row 60 138,273 / 662,952 / 787,246. Student Home is smaller than on the base.
+- **Owed:** the whole unit suite on `6b3a99816a7a` and `fb27995c347f`, and the 13 browser jobs, all the track's lanes'. My words of 28 December rested on runs on the old main; those do not count here.
+
+**New, all three TAKE once the owner says yes**, `claude/lane-polish-student-screens` at `b1ab81741`: 31 `ccb33737428b`, 32 `79b2443437d3`, 33 `c7c1678d80f8`. The lane's trees are on the line's old order; after row 60 on the line as it is now they apply unchanged: `5300f75d1a87`, `9588a2ee32e0`, `a04286fb5fc6`, ledger 0. No switch: each shows to students as soon as it lands. First load 13 bytes smaller than row 60's end on student Home.
+
+- **31, the boxes on Grades alike.** The one edited check (`studentWhatChanged.test.mjs`: old, the row holds `item.text`; new, that text, or the same without "New: " where the mark is) is named and as strict. The style lines dropped from the list are safe: the app sets `box-sizing` for everything, the box is a plain block that fills its row, and the button has a border and a background of its own. The badge's letters stand a third of a pixel closer: seen by nobody, but a change on Home too.
+- **32, a closed skill offers nothing to start.** Only the words beside "Not available" go.
+- **33, the reason a session cannot start stays in sight.** The lane had not looked at a teacher's screen: I did, in both teacher views, and a teacher's read-only Path has no button that brings the notice, so there is nothing to see there. The note's line "Also the teacher's read-only view" can go. In the new teacher view it would sit behind the top bar if it ever came.
+- **Ran here:** 94 test files that name what these three and row 60's verdict change, 1,031 of 1,031; on the sealed rig ("proved"), `studentHomeToday`, `studentWhatChanged`, `studentGradesRaise`, `ccmrPlanHub` and `myMathPathLandmarks`, each exit 0. Three breaks of mine (the notice under the name bar, no space between the boxes, a closed skill offering a start) each red.
+- **Not looked at:** dark, larger text, a phone held sideways, Safari. **Owed:** the whole unit suite.
+
 ### 29 December 2026, 21:43 UTC: track 1c, a student's guided five minutes in Demo Experience: TAKE WITH CHANGE
 
 Read: `claude/lane-demo-student-five-minutes` at `961e9865b1`: 1 `22ae4d6c1cdc`, 2 `9bed4d129bfe`; WORKFLOW `144e0aca1d24` read, not run. Built here on `c7d76ab2144f`: `f82699a19432`, `3c8940846cd5`, each the lane's, ledger 0. With the button placed as its example says, my tree is `7ab6ca011c0c` (the lane's is `a97d7ef5b731`; I placed the lines by hand). `4150d7363530` is dropped.
@@ -22,7 +44,7 @@ Read: `claude/lane-demo-student-five-minutes` at `961e9865b1`: 1 `22ae4d6c1cdc`,
 
 1 and 2 are red with patches 1 and 2 alone and green on the bare base. With the cures the two and the lane's own test are 30 of 30. I also ran every platform and tools test that names a changed file or reads the source folders: 3,304 of 3,306, the two reds being these.
 
-**Tried and could not break:** I pressed every control on Home, Assignments, Grades and the question, languages changed too, from both teacher views and on a phone. No record written or read, no server call, nothing kept on the device; what went out was the site's own math code and a key's sound. Closed on the laptop, no attribute, style or part of the student's view is left, and the teacher's page is back.
+**Tried and could not break:** I pressed every control on Home, Assignments, Grades and the question that I could reach, from both teacher views and on a phone. No record written or read, no server call, nothing kept on the device; what went out was the site's own math code and a key's sound. Closed on the laptop, no attribute, style or part of the student's view is left, and the teacher's page is back.
 
 **Before the switch is turned on, not before landing:**
 
