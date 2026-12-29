@@ -1,4 +1,4 @@
-From 9209ef71dc680959df34a00208e9ee310dce4d9f Mon Sep 17 00:00:00 2001
+From 746114b90da534a76e5003d5f38eb3dbb2228450 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:20:14 +0000
 Subject: [PATCH 46/82] Set F, 02: WHAT-SET-A-LEAVES
@@ -77,11 +77,11 @@ index 515bc4a490..b48dfed441 100644
  {"key":"ffaeb69d48d57736","at":"+25,2","box":"d","what":"The teacher's two hooks take the weekly planner from the teacher kit, so a student's Home no longer fetches it; the same function on the same inputs (notes/planner-from-the-teacher-kit.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-index 52192672e2..34a1c0b437 100644
+index 795d09a55b..40328ea019 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-@@ -2,6 +2,8 @@
- {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
+@@ -3,6 +3,8 @@
+ {"key":"267f5be3f7ffc3a2","at":"+487","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"3346b327868c3f54","at":"+19","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
  {"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
 +{"key":"3a5194baf63b91c8","at":"+553,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
@@ -89,14 +89,14 @@ index 52192672e2..34a1c0b437 100644
  {"key":"4a2db871be55ec84","at":"+173","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
  {"key":"520ac8de196a62b2","at":"+776","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
-@@ -10,6 +12,7 @@
- {"key":"8dda66743e29b54c","at":"+473,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+@@ -12,6 +14,7 @@
  {"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
  {"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+ {"key":"c57daa06c0e14d9c","at":"+45","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 +{"key":"dfcc70f41ea191d7","at":"+566","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"e0f1d47d208825c7","at":"+659","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"ef5ce489f9b594fc","at":"+115","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
  {"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/testRecordsRead.js.json b/docs/plans/switch-ledger/src/platform/teacher/testRecordsRead.js.json
 new file mode 100644
 index 0000000000..1f0183ad32
@@ -121,10 +121,10 @@ index 573780b1d7..02b1e4804e 100644
    fetchAttendanceForClassDateRange,
    fetchStudentSupportHistory,
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 147a9e8b42..9c2d2cb411 100644
+index ea33aeffb8..d898c91ed1 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
-@@ -550,9 +550,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -551,9 +551,11 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                cannot issue equivalent secure coverage must not reach a classroom. */}
            {preflight && (
              <div style={{ margin: '12px 0', padding: '11px 13px', borderRadius: 9, textAlign: 'left', background: blocked ? 'var(--mm-error-bg)' : 'var(--mm-success-bg)', border: `1px solid ${blocked ? 'var(--mm-error-border-soft)' : 'var(--mm-success-border)'}` }}>
@@ -138,7 +138,7 @@ index 147a9e8b42..9c2d2cb411 100644
                {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
                <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
                  {(preflight.checks || []).map((check) => (
-@@ -561,6 +563,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -562,6 +564,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                    </li>
                  ))}
                </ul>

@@ -1,4 +1,4 @@
-From 23f9f9696b28e083b838bcd2bf7c863f79f08212 Mon Sep 17 00:00:00 2001
+From 966b37e4889f342faf3b7618dd031e5e0abfdc03 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:21:48 +0000
 Subject: [PATCH 51/82] Set F, 07: CASE-REVIEW-WORDS
@@ -59,15 +59,15 @@ index 93b4b0874a..2e92f31945 100644
  {"key":"c4379d01fa476198","at":"+216","box":"d","what":"A report names a reason for a later last day only when one is on record."},
  {"key":"e5dcde446be1c312","at":"+219,5","box":"d","what":"A report names a reason for a later last day only when one is on record."},
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-index e5fd156115..b16e969922 100644
+index c3350d77c3..4c90d7bb13 100644
 --- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-@@ -3,5 +3,6 @@
- {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+@@ -5,5 +5,6 @@
  {"key":"5f18ce6051c5e7b4","at":"+195,4","box":"d","what":"A report names a reason for a later last day only when one is on record."},
  {"key":"62ec3b9b14ac4bb1","at":"+284","box":"d","what":"A report names a reason for a later last day only when one is on record."},
--{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
-+{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
+ {"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
+-{"key":"c89ed31af6852bcf","at":"+47","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"}
++{"key":"c89ed31af6852bcf","at":"+47","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 +{"key":"fc110900095c7231","at":"+458","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"}
  ]
 diff --git a/src/platform/caseReview/narrativeFacts.js b/src/platform/caseReview/narrativeFacts.js
@@ -143,10 +143,10 @@ index 3ed8a79a67..725b74ed95 100644
    if (completion.practiceModeAssignments > 0) {
      const questions = list(model?.completion?.assignments).reduce((sum, entry) => sum + (entry.practiceMode?.questionsPracticed || 0), 0);
 diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
-index 5b5522ccf5..5fcd8a1f7a 100644
+index 87baa9b367..7df3022d77 100644
 --- a/src/platform/caseReview/studentCaseReview.js
 +++ b/src/platform/caseReview/studentCaseReview.js
-@@ -462,7 +462,7 @@ export const buildStudentCaseReview = ({
+@@ -463,7 +463,7 @@ export const buildStudentCaseReview = ({
  
    const dataSources = {
      gradeRecord: sourceStatus({ label: 'Question records and grade projections', path: 'grades/{student}', loaded: true, provenance: CASE_PROVENANCE.DIRECT, note: 'Rolling question state; older records were written by the student\'s browser.' }),

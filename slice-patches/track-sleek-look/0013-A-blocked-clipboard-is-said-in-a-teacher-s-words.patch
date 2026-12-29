@@ -1,4 +1,4 @@
-From 8d5f8856c1c5beed16eeeb93ebd1be660fb3605a Mon Sep 17 00:00:00 2001
+From 9d47d71450088550a752570d1237d150993ed755 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:27:36 +0000
 Subject: [PATCH 13/82] A blocked clipboard is said in a teacher's words
@@ -53,7 +53,7 @@ index 6d0fa77559..79e1c97121 100644
  
  /**
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index 25242a4bf7..ca7e81937f 100644
+index fe5c3b6584..9320777387 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
 @@ -36,6 +36,7 @@ import useQuestionPreflightFindings from './components/teacher/useQuestionPrefli
@@ -64,7 +64,7 @@ index 25242a4bf7..ca7e81937f 100644
  import { parseSafeLiveRepairPack, prepareSafeLiveRepairPack } from './platform/assignment/liveRepairPack.js';
  import { normalizeQuestionWeight, questionWeightShares } from './platform/grading/questionWeights.js';
  import { suggestedQuestionWeight } from './platform/grading/questionWeightSuggestion.js';
-@@ -165,7 +166,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -166,7 +167,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        if (!navigator.clipboard?.writeText) {
          throw new Error('This browser cannot copy the AI Weight Review automatically. Use a browser with clipboard permission.');
        }
@@ -73,7 +73,7 @@ index 25242a4bf7..ca7e81937f 100644
        toastSuccess?.(
          'AI Weight Review copied',
          'Paste it into ChatGPT, Claude, Gemini, or another AI. Copy only the JSON it returns, then come back and choose Paste AI Weight Review.',
-@@ -184,7 +185,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -185,7 +186,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        if (!navigator.clipboard?.readText) {
          throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
        }
@@ -82,7 +82,7 @@ index 25242a4bf7..ca7e81937f 100644
        const pack = parseAssignmentWeightReviewPack(raw);
        const prepared = prepareAssignmentWeightReviewPack({
          pack,
-@@ -377,7 +378,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -378,7 +379,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        if (!navigator.clipboard?.writeText) {
          throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission or open MathMaster in the installed app.');
        }
@@ -91,7 +91,7 @@ index 25242a4bf7..ca7e81937f 100644
        toastSuccess?.(
          'AI repair request copied',
          'Paste it into ChatGPT, Claude, or Gemini. Copy the replacement question it returns, then come back and choose Paste AI Replacement.',
-@@ -477,7 +478,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -478,7 +479,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        if (!navigator.clipboard?.readText) {
          throw new Error('This browser cannot read the clipboard automatically. Allow clipboard access, then try again.');
        }
@@ -100,7 +100,7 @@ index 25242a4bf7..ca7e81937f 100644
        await acceptRepairReplacement(parseQuestionRepairResponse(text));
      } catch (repairError) {
        setError(repairError.message);
-@@ -496,7 +497,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -497,7 +498,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        if (!navigator.clipboard?.writeText) {
          throw new Error('This browser cannot copy the repair request automatically. Use a browser with clipboard permission.');
        }

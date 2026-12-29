@@ -1,4 +1,4 @@
-From 3a88ff19eeaf1293772b23759c9a938ce95cbcae Mon Sep 17 00:00:00 2001
+From fe19259e908981a4a20af818685fca36b4bd6758 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:25:54 +0000
 Subject: [PATCH 62/82] Case review does not call a lesson Missing while its
@@ -113,7 +113,7 @@ index f2df5748bb..6101a396ac 100644
      },
      reopened,
 diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
-index 5fcd8a1f7a..7c4e48e0d6 100644
+index 7df3022d77..1eefbfdfd7 100644
 --- a/src/platform/caseReview/studentCaseReview.js
 +++ b/src/platform/caseReview/studentCaseReview.js
 @@ -30,7 +30,7 @@ import { isTestCycleAssignment } from '../assessment/testCycle.js';
@@ -125,7 +125,7 @@ index 5fcd8a1f7a..7c4e48e0d6 100644
  } from './attemptAnalysis.js';
  import { analyzeSkills } from './skillAnalysis.js';
  import { compareSections, describeSectionComparison } from './sectionComparison.js';
-@@ -264,6 +264,8 @@ export const buildStudentCaseReview = ({
+@@ -265,6 +265,8 @@ export const buildStudentCaseReview = ({
        challenge: student?.warmupChallengeByAssignment?.[row.assignmentId] || null,
        nowValue: now,
      });
@@ -134,7 +134,7 @@ index 5fcd8a1f7a..7c4e48e0d6 100644
      const typeKey = isTestCycle ? 'testCycle' : getStoredAssignmentTypeProjection(assignment);
      const questionOverrides = Object.keys(student?.teacherGradeOverridesByAssignment?.[row.assignmentId] || {})
        .filter((key) => /^\d+$/.test(key) && student.teacherGradeOverridesByAssignment[row.assignmentId][key]?.active === true).length;
-@@ -286,7 +288,7 @@ export const buildStudentCaseReview = ({
+@@ -287,7 +289,7 @@ export const buildStudentCaseReview = ({
        completedAtMs: completion.completedAt?.atMs ?? null,
        completedAtProvenance: completion.completedAt?.provenance ?? CASE_PROVENANCE.NOT_RECORDED,
        status: isTestCycle && Number.isFinite(score) ? 'completed' : row.status,

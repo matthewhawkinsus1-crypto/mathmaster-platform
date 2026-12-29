@@ -1,4 +1,4 @@
-From 0984d605c5de067aa5ac219acef36981fabd2d96 Mon Sep 17 00:00:00 2001
+From a20bdf90a88abbb40320063ecfe4135310545da7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:55:52 +0000
 Subject: [PATCH 42/82] Grades: a Test not taken yet has nothing recorded
@@ -8,12 +8,11 @@ Polish walk row 266. Waits for the owner's yes.
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../notes/student-screens-test-not-taken.md   | 15 +++++++++++++
- .../student/studentGradeCenterModel.js.json   |  9 ++++++++
+ .../student/studentGradeCenterModel.js.json   |  7 ++++++
  .../student/studentGradeCenterModel.js        | 15 +++++++------
  .../studentGradeCenterTeacherGrade.test.mjs   | 22 +++++++++++++++++++
- 4 files changed, 54 insertions(+), 7 deletions(-)
+ 4 files changed, 52 insertions(+), 7 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
- create mode 100644 docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-test-not-taken.md b/docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
 new file mode 100644
@@ -37,25 +36,27 @@ index 0000000000..73b4b3d117
 +
 +Held by `tests/platform/studentGradeCenterTeacherGrade.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-new file mode 100644
-index 0000000000..0ded6a9086
---- /dev/null
+index ecb0361575..2f2536a67f 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-@@ -0,0 +1,9 @@
-+[
+@@ -1,5 +1,12 @@
+ [
 +{"key":"2e3959f2d3eb634b","at":"+728","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
 +{"key":"3bce9773e1000930","at":"+694","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"819ebe5e2692facc","at":"+28","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 +{"key":"9f7bcf13dc64ab8c","at":"+704","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
 +{"key":"a63e303df33f6efa","at":"+760","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
 +{"key":"b4c80535af8aee40","at":"+721","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
 +{"key":"b77992b073a97993","at":"+712","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
-+{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"}
-+]
++{"key":"bef003a6936a18aa","at":"+725,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"c4964b9036aac473","at":"+379","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"f5f95248a2eaef0d","at":"+420","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"}
+ ]
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
-index 57900dabc8..6f1485b54d 100644
+index 0f84bdf976..47443972c1 100644
 --- a/src/platform/student/studentGradeCenterModel.js
 +++ b/src/platform/student/studentGradeCenterModel.js
-@@ -691,7 +691,7 @@ export const buildStudentGradeCenter = ({
+@@ -692,7 +692,7 @@ export const buildStudentGradeCenter = ({
          attempted: cycleAttempted ? 1 : 0,
          total: 1,
          unanswered: cycleRecorded === null ? 1 : 0,
@@ -64,7 +65,7 @@ index 57900dabc8..6f1485b54d 100644
          shape: cycleRecorded === null ? (cycleAttempted ? 'incomplete' : 'notStarted') : 'complete',
        }
        : overall;
-@@ -701,7 +701,7 @@ export const buildStudentGradeCenter = ({
+@@ -702,7 +702,7 @@ export const buildStudentGradeCenter = ({
      const cycleWeights = testCycle
        ? {
          possibleWeight: cycleRecorded === null ? 0 : 100,
@@ -73,7 +74,7 @@ index 57900dabc8..6f1485b54d 100644
          score: cycleRecorded,
        }
        : weights;
-@@ -709,7 +709,7 @@ export const buildStudentGradeCenter = ({
+@@ -710,7 +710,7 @@ export const buildStudentGradeCenter = ({
        ? overriddenWeights(cycleWeights, gradeOverride.score, testCycle ? 100 : 0)
        : cycleWeights;
      // The teacher's grade is recorded, so an unreleased Test is not a hold.
@@ -82,7 +83,7 @@ index 57900dabc8..6f1485b54d 100644
      const teacherGrade = gradeOverride
        ? { score: gradeOverride.score, reasonLabel: teacherGradeReasonLabel(gradeOverride) }
        : null;
-@@ -718,13 +718,14 @@ export const buildStudentGradeCenter = ({
+@@ -719,13 +719,14 @@ export const buildStudentGradeCenter = ({
        overall: effectiveOverall,
        lifecycle,
        // A held Recovery is a grade waiting on the teacher, like held feedback.
@@ -100,7 +101,7 @@ index 57900dabc8..6f1485b54d 100644
        ? EXCLUSION_REASON.RECOVERY_HELD
        : counted.reason;
  
-@@ -756,7 +757,7 @@ export const buildStudentGradeCenter = ({
+@@ -757,7 +758,7 @@ export const buildStudentGradeCenter = ({
        // this row, with the one line the row prints (fixed label only).
        teacherGrade,
        teacherGradeText: teacherGrade ? teacherGradeText(teacherGrade.reasonLabel) : null,

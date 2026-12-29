@@ -1,4 +1,4 @@
-From 062b593daf4eb227ea8eec619fb96077be6cf010 Mon Sep 17 00:00:00 2001
+From 861ffe013aa852d7fea545b29c523690732ad025 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:58:58 +0000
 Subject: [PATCH 65/82] Gate Rider 1: the switch, off as shipped
@@ -32,10 +32,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
  create mode 100644 tests/tools/gateRiderMath.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index d3c992e182..91dcad1737 100644
+index fc74c8e5fa..9bde26e3a6 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -181,6 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -183,6 +183,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
  | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
  | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
@@ -43,7 +43,7 @@ index d3c992e182..91dcad1737 100644
  | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
  | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
  | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
-@@ -213,6 +214,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+@@ -215,6 +216,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `vite.config.js` | one `define` entry, `globalThis.__NEW_STUDENT_VIEW__` from `NEW_STUDENT_VIEW`, and its import (the student view build, slice 1a) | (b) | Off, the build is byte for byte `main`'s (`diff -r` of two exact builds); `newStudentViewFold.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__PATH_DATA_DISPLAYS__` from `PATH_DATA_DISPLAYS`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `pathDataDisplays.test.mjs` |
  | `vite.config.js` | one `define` entry, `globalThis.__PLACE_A_POINT__` from `PLACE_A_POINT`, and its import | (b) | Off, the build is byte for byte the one without it (two exact builds); `placePointSwitchedOff.test.mjs` |
@@ -514,18 +514,18 @@ index 0000000000..987ee76744
 +  for (const track of everyTrack(3)) assert.deepEqual(read(expandedText(track)), twiceExpanded(track).map((value) => value + 0), JSON.stringify(track));
 +});
 diff --git a/vite.config.js b/vite.config.js
-index b52f579ce1..0b92d4daf8 100644
+index ade726a1e5..c4f5aeb737 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -13,6 +13,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
- import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -15,6 +15,7 @@ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownS
+ import { HIDE_SWITCHED_OFF_TOOLS } from './src/platform/districtTools/hideSwitchedOffToolsSwitch.js'
  import { CURRENT_DISTRICT_ID } from './functions/shared/districtProfileData.mjs'
  import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
 +import { GATE_RIDER } from './functions/shared/gateRiderSwitch.mjs'
  import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
  import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
  import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
-@@ -79,6 +80,8 @@ export default defineConfig(() => {
+@@ -85,6 +86,8 @@ export default defineConfig(() => {
        'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
        // Points placed on a number line (functions/shared/placePointSwitch.mjs).
        'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),

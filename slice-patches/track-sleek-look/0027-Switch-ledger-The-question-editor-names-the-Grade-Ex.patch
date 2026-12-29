@@ -1,4 +1,4 @@
-From be54bd7332f2e20ddb964501498d5aa821631924 Mon Sep 17 00:00:00 2001
+From 923f6a64298eae34463f5582f6b2706a3332ace8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:22:51 +0000
 Subject: [PATCH 27/82] Switch ledger: The question editor names the Grade
@@ -6,21 +6,29 @@ Subject: [PATCH 27/82] Switch ledger: The question editor names the Grade
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
- .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json      | 1 +
- 1 file changed, 1 insertion(+)
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-index e268df36c2..7d41158de2 100644
+index 05f137b334..134a58e30e 100644
 --- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
 +++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
-@@ -31,6 +31,7 @@
- {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
- {"key":"c338c8254500a58c","at":"+481","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
- {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
-+{"key":"d09d4c9c766f951d","at":"+637","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md)"},
- {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
- {"key":"fd0648f71145abac","at":"+358","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
- {"key":"fd0648f71145abac#2","at":"+447","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+@@ -4,7 +4,6 @@
+ {"key":"1e98630b6574abb9","at":"+393,2","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"1ec307a87275ead8","at":"+796,2","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"261fa78341ffce56","at":"+484,2","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+-{"key":"284fdfd661c63931","at":"+646,3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"2955e6cf3981e233","at":"+81,9","box":"a","what":"Questions with blanks are shown filled in, and the tool by its name, for the owner's yes (notes/editor-shows-the-question.md)"},
+ {"key":"2dfa630f5caa4eae","at":"+462","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
+ {"key":"337366abfe76be93","at":"+6","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+@@ -22,6 +21,7 @@
+ {"key":"9464c3fb9e35a033","at":"+464","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"9a3d19a2c3070142","at":"+329","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"a6dcfb6116e26956","at":"+383,4","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"aa161947775b543a","at":"+671,3","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md) And: HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"aa8339efe7b90b3c","at":"+153","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#2","at":"+365","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"aa8339efe7b90b3c#3","at":"+483","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
 -- 
 2.43.0
 

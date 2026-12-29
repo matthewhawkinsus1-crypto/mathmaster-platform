@@ -1,4 +1,4 @@
-From 074542fcc1bc3f8f5d98d699f52f024de0cd6146 Mon Sep 17 00:00:00 2001
+From 41076426a50d53f25451dc1cc97f232f0ce709f6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:25:57 +0000
 Subject: [PATCH 63/82] Ledger: Case review does not call a lesson Missing
@@ -50,18 +50,20 @@ index 643256b5ff..8904adc44c 100644
  {"key":"bef96629d64e80ad","at":"+175,10","box":"d","what":"A report names a reason for a later last day only when one is on record."},
  {"key":"cb0a82b6190b0ecb","at":"+189","box":"d","what":"A report names a reason for a later last day only when one is on record."}
 diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-index b16e969922..6c83399ca8 100644
+index 4c90d7bb13..aafe8139a3 100644
 --- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
 +++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
-@@ -1,8 +1,11 @@
+@@ -1,4 +1,6 @@
  [
 +{"key":"0f147800758c803d","at":"+33","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
 +{"key":"17f2aae8d96d7e71","at":"+261,2","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
  {"key":"34c5562782af4643","at":"+261,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"3b5507c0bd19f9da","at":"+477","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
- {"key":"5f18ce6051c5e7b4","at":"+195,4","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+@@ -6,5 +8,6 @@
  {"key":"62ec3b9b14ac4bb1","at":"+284","box":"d","what":"A report names a reason for a later last day only when one is on record."},
  {"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
+ {"key":"c89ed31af6852bcf","at":"+47","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 +{"key":"df8b88f2dcb560c6","at":"+284","box":"a","what":"Case review does not call a lesson Missing while its late answers wait; the owner's yes O50, 25 December 2026 (notes/case-review-waiting-words.md)"},
  {"key":"fc110900095c7231","at":"+458","box":"a","what":"A case review names its sources without a programmer's number, words for the owner's yes (notes/case-review-words.md)"}
  ]

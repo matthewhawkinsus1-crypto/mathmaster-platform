@@ -1,4 +1,4 @@
-From af9d3cdea2447be0b4fe0bada428c893655bd131 Mon Sep 17 00:00:00 2001
+From 47d35f274dfcb1b2bdff5537016e6c0586d5536d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:49 +0000
 Subject: [PATCH 61/82] Switch ledger: HELD: a content upgrade that takes out
@@ -47,15 +47,18 @@ index 3fddc78f10..86b58cd35b 100644
 +{"key":"b847c90bf5288ac1","at":"+77","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-index f4abbfd9e2..35c95fe571 100644
+index 94ced8cb54..c5a1f7a493 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentContentUpgradeModal.jsx.json
-@@ -1,11 +1,15 @@
+@@ -1,14 +1,18 @@
  [
 +{"key":"24281f68ed4dd6a8","at":"+50","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"398002e4acfa466a","at":"+223","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
+ {"key":"5f3b9a0869822375","at":"+4","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"623940f253c66d4c","at":"+120","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 +{"key":"6c6617362280b005","at":"+42","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},
  {"key":"856223eeca78575c","at":"+22","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"88c91c805650e9cc","at":"+212,3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"8d8550d7e51810f6","at":"+235","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
  {"key":"8f746341d7e93c4f","at":"+52,2","box":"a","what":"A content upgrade shows questions a teacher can read, for the owner's yes (notes/upgrade-names-the-question.md)"},
 +{"key":"a1c0ceb0ffa69785","at":"+265,6","box":"a","what":"HELD. Upgrading an assigned copy with Retire only, when that takes out its last exit ticket question, turns the exit ticket timing off, and the upgrade screen says so"},

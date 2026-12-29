@@ -1,4 +1,4 @@
-From c36b9ae8c7f9f96fbdc798c21c18049da67ea3ef Mon Sep 17 00:00:00 2001
+From 422fc27b26ca3b7976ae8d1dfc97e7ce8d2e0a21 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:48 +0000
 Subject: [PATCH 60/82] HELD: a content upgrade that takes out the last exit
@@ -107,10 +107,10 @@ index abdf51e51d..64ee0ae033 100644
    if (!liveAssignment?.id || !targetAssignment?.id) {
      throw new Error("Both the live assignment and target content release are required.");
 diff --git a/src/components/teacher/AssignmentContentUpgradeModal.jsx b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-index c7303082da..7b25e34689 100644
+index 5629d19685..ba01f4234e 100644
 --- a/src/components/teacher/AssignmentContentUpgradeModal.jsx
 +++ b/src/components/teacher/AssignmentContentUpgradeModal.jsx
-@@ -55,6 +55,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -56,6 +56,7 @@ export default function AssignmentContentUpgradeModal({
    const [committing, setCommitting] = useState(false);
    const [error, setError] = useState(null);
    const [success, setSuccess] = useState('');
@@ -118,7 +118,7 @@ index c7303082da..7b25e34689 100644
    const [fundamentalChoices, setFundamentalChoices] = useState({});
  
    useEffect(() => {
-@@ -62,6 +63,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -63,6 +64,7 @@ export default function AssignmentContentUpgradeModal({
      setLoading(true);
      setError(null);
      setSuccess('');
@@ -126,15 +126,15 @@ index c7303082da..7b25e34689 100644
      teacherAdmin.previewAssignmentContentUpgrade({
        assignmentId: assignment.id,
        targetAssignmentId: targetAssignment.id,
-@@ -118,6 +120,7 @@ export default function AssignmentContentUpgradeModal({
+@@ -119,6 +121,7 @@ export default function AssignmentContentUpgradeModal({
            ? `Content V${version} was already saved on this assigned copy. No second upgrade was created.`
-           : `Content V${version} is saved on this assigned copy. Student work and Classroom links were preserved.`,
+           : `Content V${version} is saved on this assigned copy. ${globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('lmsSync') ? 'Student work was' : 'Student work and Classroom links were'} preserved.`,
        );
 +      setExitTicketTimingTurnedOff(result?.exitTicketTimingTurnedOff === true);
  
        try {
          await onUpgraded?.(result);
-@@ -277,6 +280,12 @@ export default function AssignmentContentUpgradeModal({
+@@ -280,6 +283,12 @@ export default function AssignmentContentUpgradeModal({
            {success && (
              <div role="status" style={{ marginBottom: 10, padding: 12, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', borderRadius: 8 }}>
                <strong>Upgrade complete.</strong> {success}

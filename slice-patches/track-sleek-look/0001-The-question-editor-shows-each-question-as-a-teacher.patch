@@ -1,4 +1,4 @@
-From fcb3560f960a3b48e1f6c9b08409480053e69622 Mon Sep 17 00:00:00 2001
+From cf5e885aadef18fbcd58003675ddfdb15c3b0d66 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:01:39 +0000
 Subject: [PATCH 01/82] The question editor shows each question as a teacher
@@ -39,10 +39,10 @@ index 0000000000..1b046e2640
 +
 +Held by `tests/platform/editorShowsTheQuestion.test.mjs` and `editorShowsTheQuestionFallback.test.mjs`.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index e0050f4403..885e202991 100644
+index eb52d3ec3a..78ccdbca50 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -79,6 +79,15 @@ const SUPERSESSION_TONES = Object.freeze({
+@@ -80,6 +80,15 @@ const SUPERSESSION_TONES = Object.freeze({
  
  export default function AssignmentQuestionEditor({ assignment, hasLiveProtection, onSave, onClose, rosterSizesByClassId = null }) {
    const { confirm: confirmAction, toastSuccess } = useToast();
@@ -58,7 +58,7 @@ index e0050f4403..885e202991 100644
    const [title, setTitle] = useState(assignment.title || '');
    const originalQuestions = useMemo(
      () => ensureQuestionIds(getStoredAssignmentQuestions(assignment)),
-@@ -295,7 +304,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -296,7 +305,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
      }
      const proceed = await confirmAction({
        title: `Permanently remove Question ${index + 1}?`,
@@ -67,7 +67,7 @@ index e0050f4403..885e202991 100644
        confirmLabel: 'Remove',
        tone: 'danger',
      });
-@@ -748,8 +757,10 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
+@@ -751,8 +760,10 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
                  >
                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
                      <div style={{ flex: '1 1 430px' }}>

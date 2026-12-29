@@ -1,4 +1,4 @@
-From 83f6e76331c411911569b7c39746620f3a7e6e34 Mon Sep 17 00:00:00 2001
+From 435a3df6f9819cdc006fd34b8c3dd3fdcf5f2de6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 20:20:32 +0000
 Subject: [PATCH 47/82] Set F, 03: TEST-CHECKS-HEADINGS
@@ -48,25 +48,26 @@ index 0000000000..f19d7f952e
 +
 +Held by `tests/platform/testChecksHeadings.test.mjs`. **Three of main's checks name the old heading and change with it, each as strict:** `tests/platform/testCycleAuthoringPreflight.test.mjs`, `tests/platform/testCycleTeacherActionsPanel.test.mjs`, and `tests/browser/secureResults.mjs:715` and `716`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index dfb3e317c2..d1293576a9 100644
+index ab4638956a..20397a3e58 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-@@ -49,6 +49,7 @@
+@@ -56,6 +56,7 @@
  {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"b0099c8827549b77","at":"+1654","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
  {"key":"b06fa1e68a6e5536","at":"+1796,12","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +      {globalThis.__CLASSWORK_NOTES__ && activityRoles.includes('classwork') ? ("},
 +{"key":"bbf40ba3f0b88ad8","at":"+2609","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, the owner's yes O28 (notes/test-checks-headings.md)"},
  {"key":"be983e2394c5f506","at":"+1578","box":"a","what":"A class tick box does not repeat its period, for the owner's yes (notes/period-once-in-choices.md)"},
  {"key":"bfec095e95371f03","at":"+735","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
- {"key":"c1c9e187ec1c3138","at":"+732","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"c13104b59463d320","at":"+1444,2","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-index 34a1c0b437..d088725ec6 100644
+index 40328ea019..7892e29e72 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-@@ -1,9 +1,8 @@
+@@ -1,10 +1,9 @@
  [
  {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
 +{"key":"0ef042b77e4e6a82","at":"+848","box":"a","what":"The heading before publishing and the sentence beside held-back buttons, the owner's yes O28 (notes/test-checks-headings.md)"},
+ {"key":"267f5be3f7ffc3a2","at":"+487","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"3346b327868c3f54","at":"+19","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
  {"key":"392ed59f2564ebe0","at":"+42","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
 -{"key":"3a5194baf63b91c8","at":"+553,3","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
@@ -74,10 +75,10 @@ index 34a1c0b437..d088725ec6 100644
  {"key":"4a2db871be55ec84","at":"+173","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
  {"key":"520ac8de196a62b2","at":"+776","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
-@@ -13,6 +12,7 @@
- {"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
- {"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
+@@ -16,6 +15,7 @@
+ {"key":"c57daa06c0e14d9c","at":"+45","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"dfcc70f41ea191d7","at":"+566","box":"a","what":"A Test's passed checks fold into one line, for the owner's yes (notes/test-checks-fold.md)"},
+ {"key":"e0f1d47d208825c7","at":"+659","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 +{"key":"e50b4b8627472dcf","at":"+553,5","box":"a","what":"A Test's passed checks fold into one line, and the heading that opens them is in a teacher's words, the owner's yes Q356 item 8 (notes/test-checks-fold.md, notes/test-checks-headings.md)"},
  {"key":"ef5ce489f9b594fc","at":"+115","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
  {"key":"fb784f53b2ce6424","at":"+335,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"}
@@ -92,10 +93,10 @@ index 0000000000..094002eae0
 +{"key":"b6039e3ca14754a3","at":"+44,2","box":"a","what":"The heading over a Test's checks and the message that names it, in a teacher's words, the owner's yes Q356 item 8 (notes/test-checks-headings.md)"}
 +]
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 5773345853..2311e8b76d 100644
+index f6e51910b2..9448777853 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -2616,7 +2616,7 @@ export const LessonPreflightModal = ({
+@@ -2622,7 +2622,7 @@ export const LessonPreflightModal = ({
            at once now, so the gate has to be explicit. */}
        {testCyclePreview && serverCyclePreflight && (
          <section aria-label="Authoritative Test Cycle preflight" style={{ ...fieldsetStyle, background: serverCyclePreflight.blocked ? 'var(--mm-error-subtle)' : 'var(--mm-success-subtle)' }}>
@@ -105,10 +106,10 @@ index 5773345853..2311e8b76d 100644
            {(serverCyclePreflight.errors || []).map((error) => <div key={error} role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</div>)}
            {familiesToRegister.length > 0 && (
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 9c2d2cb411..ede6b298eb 100644
+index d898c91ed1..de67a98034 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
-@@ -553,7 +553,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -554,7 +554,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                {/* Every check passed: one line, and the list opens from it, so the students come first. Any ✗: the list is open. */}
                <details open={blocked || (preflight.checks || []).some((check) => !check.passed)}>
                <summary style={{ cursor: 'pointer', fontWeight: 700, fontSize: 'calc(13 * var(--mm-px))', color: blocked ? 'var(--mm-error-text)' : 'var(--mm-success-text)' }}>
@@ -117,7 +118,7 @@ index 9c2d2cb411..ede6b298eb 100644
                </summary>
                {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
                <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
-@@ -845,7 +845,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -846,7 +846,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                {selectedIds.length > 0 && <button type="button" style={button()} onClick={() => setSelected(new Set())}>Clear selection</button>}
                {/* The server refuses both on a Test that fails its preflight, so
                    the reason is here rather than in an error after pressing. */}

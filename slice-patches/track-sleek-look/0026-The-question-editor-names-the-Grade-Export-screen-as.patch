@@ -1,4 +1,4 @@
-From 18ca04d6a94c0f8f09fddef4bffe2b2fb340a5ff Mon Sep 17 00:00:00 2001
+From 16906195ba165a9ad17f5505cf9a6b4bf1bd5bd8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:22:50 +0000
 Subject: [PATCH 26/82] The question editor names the Grade Export screen as
@@ -7,9 +7,10 @@ Subject: [PATCH 26/82] The question editor names the Grade Export screen as
 Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
 ---
  .../notes/editor-names-grade-export.md        |  9 +++++
- src/AssignmentQuestionEditorBase.jsx          |  2 +-
+ src/AssignmentQuestionEditorBase.jsx          |  4 +--
  .../platform/editorNamesGradeExport.test.mjs  | 36 +++++++++++++++++++
- 3 files changed, 46 insertions(+), 1 deletion(-)
+ .../fixtures/hideSwitchedOffPlaces.json       |  4 +--
+ 4 files changed, 49 insertions(+), 4 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/editor-names-grade-export.md
  create mode 100644 tests/platform/editorNamesGradeExport.test.mjs
 
@@ -29,15 +30,17 @@ index 0000000000..9c14b0b0cc
 +
 +Held by `tests/platform/editorNamesGradeExport.test.mjs`. The other places that say Grade Transfer are other lanes'.
 diff --git a/src/AssignmentQuestionEditorBase.jsx b/src/AssignmentQuestionEditorBase.jsx
-index ac44ab385f..8128492d33 100644
+index 7b33e96da5..5463579298 100644
 --- a/src/AssignmentQuestionEditorBase.jsx
 +++ b/src/AssignmentQuestionEditorBase.jsx
-@@ -667,7 +667,7 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
-     if (hasLiveProtection && changedWeights.length > 0) {
+@@ -669,8 +669,8 @@ export default function AssignmentQuestionEditor({ assignment, hasLiveProtection
        const proceed = await confirmAction({
          title: `Recalculate live grades using ${changedWeights.length} new question weight${changedWeights.length === 1 ? '' : 's'}?`,
--        message: 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.',
-+        message: 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Export will mark anything already exported whose grades change as Changed since export.',
+         message: globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('lmsSync')
+-          ? 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. Grade Transfer will mark anything already exported whose grades change as Changed since export.'
+-          : 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.',
++          ? 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. Grade Export will mark anything already exported whose grades change as Changed since export.'
++          : 'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Export will mark anything already exported whose grades change as Changed since export.',
          confirmLabel: 'Recalculate Grades',
        });
        if (!proceed) return;
@@ -83,6 +86,21 @@ index 0000000000..9011be8874
 +  assert.match(asked[0], /Grade Export will mark anything already exported/);
 +  assert.doesNotMatch(asked[0], /Grade Transfer/);
 +});
+diff --git a/tests/platform/fixtures/hideSwitchedOffPlaces.json b/tests/platform/fixtures/hideSwitchedOffPlaces.json
+index 14512618b4..15444a281c 100644
+--- a/tests/platform/fixtures/hideSwitchedOffPlaces.json
++++ b/tests/platform/fixtures/hideSwitchedOffPlaces.json
+@@ -7,8 +7,8 @@
+  {
+   "path": "src/AssignmentQuestionEditorBase.jsx",
+   "asks": "HIDE && districtLacks('lmsSync')",
+-  "elsewhere": "'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. Grade Transfer will mark anything already exported whose grades change as Changed since export.'",
+-  "here": "'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.'"
++  "elsewhere": "'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. Grade Export will mark anything already exported whose grades change as Changed since export.'",
++  "here": "'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Export will mark anything already exported whose grades change as Changed since export.'"
+  },
+  {
+   "path": "src/AssignmentQuestionEditorBase.jsx",
 -- 
 2.43.0
 

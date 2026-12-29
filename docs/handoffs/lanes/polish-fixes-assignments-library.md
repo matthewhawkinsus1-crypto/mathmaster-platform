@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-29, 20:42 UTC: FINISHER OF TRACK 3, "a sleek, consistent look" (Q691): row 59 is cut on track 2's end
+
+- **The line is `slice-patches/track-sleek-look/` on this branch.** Its README has the base, the three end trees, every hash and the owner's number for each patch. There is no branch `claude/track-sleek-look`: this session may push only to its own branch, and the lead agreed.
+- **Now:** row 59 on tree `52129c8e3dc3` (`c7d76ab2144f`, then track 2 with piece 3). Website only `e9e8cede68c1`, with the server pieces `ba48e1b1d147`, with the two WORKFLOW patches `457b4852f7d4`. Ledger 0 at each.
+- **On the bare base first** (end `9c36f89b1439`): all 82 applied, none dropped, no code clash; first load sign-in 0, student Home 11 bytes smaller, teacher Home 1,931 smaller; lint 0; `tests/tools` 2,201 of 2,201. The platform suite on it is still running.
+- **The next rows, 39, 30 and 60, are cut once each, in that order, on this line's end.**
+
+**The lead's rulings, in short; the full words are in its messages of 20:23, 20:25, 20:30, 20:35 and 20:35 UTC:** track 2 goes first on files both change; the line stays on this branch; the server files stay in, named by path on the lead's board, with the website patches before them; nothing in `functions/` without its word; WORKFLOW patches apart; rows 39, 30 and 60 wait for this cut; emulator suites run on the final end under the district's rules; new polish after the re-base, by CLAIM first.
+
 ## 2026-12-28, 05:40 UTC: THE FOURTH SET'S BROWSER JOBS: 8 of 8 pass, no red, on the final tree `d7fe73f8391b`
 
 Main is still `e621c17f0d0d` at 05:40 UTC, so the tree stands. Shared sealed rig at `308fa23a5`, made-up school only; its alarm ended "proved" before the first job, and no log has an alarm line. Each job ran once, 02:50 to 05:38 UTC.
