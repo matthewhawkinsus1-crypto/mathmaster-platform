@@ -1,0 +1,1266 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index d3c992e18..69ab852ef 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -155,6 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
++| `TEACHER_FIRST_DAY` | `src/platform/teacher/firstDay/firstDaySwitch.js` (the build defines `globalThis.__TEACHER_FIRST_DAY__` from it, `vite.config.js`; `docs/plans/2026-12-29-new-teacher-first-day.md`) | off | `true`: until a teacher's classes have had a first lesson, Home shows one next step in place of the live room, and a Library with no lesson at all offers the starter lesson, which is a file of the website and is saved only when a teacher creates it. No server function and no stored record is new | `teacherFirstDay.test.mjs` (it ships off, and off every screen draws as before) |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+diff --git a/docs/plans/switch-ledger/notes/new-teacher-first-day.md b/docs/plans/switch-ledger/notes/new-teacher-first-day.md
+new file mode 100644
+index 000000000..d3870786e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-teacher-first-day.md
+@@ -0,0 +1,20 @@
++# A new teacher's first day: why each hunk has its box
++
++Lane `claude/lane-new-teacher-first-day`. The design is `docs/plans/2026-12-29-new-teacher-first-day.md` (on that branch);
++the order is Q684, piece 2. No server function, rule, index or stored record is new or changed.
++
++## The switch
++
++`TEACHER_FIRST_DAY` (`src/platform/teacher/firstDay/firstDaySwitch.js`), **false**. `vite.config.js` defines
++`globalThis.__TEACHER_FIRST_DAY__` from it. Turning it on is the owner's decision.
++
++## Every hunk is (b)
++
++Each change to a screen stands behind that constant, and the new files are fetched only from behind it. **What proves off
++changes nothing:** two exact builds (the same commit stamp and time), the base and this patch. Every file is the same but
++one: `NewTeacherHome`, fetched after the first load and only in the new view, is 3 characters longer (a `false` that draws
++nothing). The three first loads are the same, byte for byte once file names are held still.
++`tests/platform/teacherFirstDay.test.mjs` holds the switch off and each screen as before with it off.
++
++`TeacherHome` reads its new props from `arguments[0]` and not from its list of props: a name in that list stays in
++every teacher's first load (91 bytes for the two, measured), whatever the switch says.
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+index 952de0e6c..341d67508 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"46abb4f51f5c2975","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+ {"key":"7056a8656b633faf","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
++{"key":"807ffae804c71488","at":"+6,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"8c2897fc6cf766d3","at":"+109","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+ {"key":"9f18fb25dc8efdb4","at":"+41","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+-{"key":"a59d96de2e9efb24","at":"+26,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"}
++{"key":"a3c3285aed86cea5","at":"+110,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
++{"key":"a59d96de2e9efb24","at":"+26,2","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
++{"key":"afc8b2ac4b26aece","at":"+1","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 409f38fe2..e95fe2a98 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -2,29 +2,39 @@
+ {"key":"03dff7ed595debbd","at":"+166,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"106085f8b6d38ecd","at":"+191,2","box":"a","what":"Home asks for a class only when there is one, for the owner's yes (notes/no-class-to-choose.md)"},
+ {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"1ba745bbbdf22b5d","at":"+205,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"2038c7df09438754","at":"+214","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"2b0b39a275a6ff1e","at":"+121","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"2bfe97eadd25e642","at":"+36","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"2ff9ca902034fb5d","at":"+25","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"46f896141d776f92","at":"+158,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"4c6c9f0a22d49d45","at":"+26,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"5d37e5dd6743a16a","at":"+1","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"5f4eeb42060f94b5","at":"+194","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"6355fb2f90cb0744","at":"+2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
++{"key":"688b1733e6fcc2ff","at":"+219,9","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"70036a9a5df464ba","at":"+51,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7a8895c52754a505","at":"+421","box":"c","what":"One more name exported; nothing drawn changes"},
+ {"key":"80338a704a5428f6","at":"+3","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"85413384599b9fde","at":"+112,4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"86e77c238a30e99b","at":"+14","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"91d055138f06b698","at":"+345","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"99bb8029744fcac9","at":"+320","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
++{"key":"9e08903e56e6734d","at":"+453","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"a587b20acc003a6a","at":"+151,2","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"a9914016573d7275","at":"+316","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"a996b1883086f270","at":"+251,6","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b78f66b63ed0c65a","at":"+258,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"bc18c54f18e0fb95","at":"+363","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+-{"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
++{"key":"dca1369ba2f55c78","at":"+44,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
++{"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
++{"key":"e7c9ecb002d18329","at":"+410","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index a7b568e7b..f6e771fc0 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -7,8 +7,10 @@
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
+ {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"13424512333c6886","at":"+555,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"1c42fa7dd2c28f07","at":"+1366","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"235798adeb81dab0","at":"+1275","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"26f59f45550ac44d","at":"+520","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -23,6 +25,7 @@
+ {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
+ {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"41556d8186ac4edf","at":"+31","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+@@ -37,6 +40,7 @@
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"6e1daf3ddc288350","at":"+1188","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"74eb92fe47113404","at":"+1324,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -83,6 +87,7 @@
+ {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"cb399cdfc53882ae","at":"+761","box":"a","what":"THE OWNER'S YES IS Q487. F23: a class chosen on one of the new view's screens while another opens is that screen's class (WCAG 2.4.3)"},
++{"key":"cf532d810d5a1ff8","at":"+733,2","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"d0851537425d5396","at":"+44","box":"d","what":"takes the sign-out, the visit to Home and the check of who has left from the module that loads them after Home"},
+ {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/firstDay/EmptyLibrary.jsx.json b/docs/plans/switch-ledger/src/components/teacher/firstDay/EmptyLibrary.jsx.json
+new file mode 100644
+index 000000000..7fb6ecf0c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/firstDay/EmptyLibrary.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"02eed098d6f77be2","at":"+1,47 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/firstDay/FirstDayStep.jsx.json b/docs/plans/switch-ledger/src/components/teacher/firstDay/FirstDayStep.jsx.json
+new file mode 100644
+index 000000000..2f3f9f4ba
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/firstDay/FirstDayStep.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ec01a86661ba86ec","at":"+1,33 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 1264f9f96..4bd45636f 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"04562f27f8a89c84","at":"+75","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"12a493f0768f0415","at":"+37,4","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
++{"key":"14a02f17affbe10e","at":"+49,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"16a096cbc81e6b4b","at":"+30","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"1f52dc29aeba56ee","at":"+100,5","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"2217140c3ae213dc","at":"+91,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+@@ -10,6 +11,7 @@
+ {"key":"316c2b4c55fc551b","at":"+30,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"320606c761935be9","at":"+306,14","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. The classic list of who needs a check, under its line on Home"},
+ {"key":"320b5d7dd8802cb5","at":"+258","box":"d","what":"A fix: \"+ Points\" in the new teacher view (off until a teacher presses \"Try the new teacher view\") names the student instead of \"Name unavailable\". Tests: newViewAwardNames.test.mjs, studentNameJourneys.mjs N5"},
++{"key":"33aa8bf971cd6037","at":"+21","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"34ab9b2aefba41ec","at":"+122","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"3551a67540560592","at":"+306","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+@@ -34,6 +36,7 @@
+ {"key":"ba8b72e43604e712","at":"+88,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"c21db514d55f1cac","at":"+362","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
+ {"key":"c26d87e45afd9e72","at":"+218,20","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
++{"key":"d302626c012c272a","at":"+237,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"dac5edb6e548178f","at":"+63","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
+ {"key":"dacf0e3aa7f8e9b2","at":"+341","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDayModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDayModel.js.json
+new file mode 100644
+index 000000000..c13568758
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDayModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e2e0af1cfaf638f0","at":"+1,24 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDaySwitch.js.json b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDaySwitch.js.json
+new file mode 100644
+index 000000000..cc630f70a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDaySwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9e78c66473adaf42","at":"+1,18 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/firstDay/starterLesson.js.json b/docs/plans/switch-ledger/src/platform/teacher/firstDay/starterLesson.js.json
+new file mode 100644
+index 000000000..aff513e68
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/firstDay/starterLesson.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"8b0530b48e52338a","at":"+1,223 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
++]
+diff --git a/src/AssignmentLibrary.jsx b/src/AssignmentLibrary.jsx
+index 4b22d3867..a0d4a2fde 100644
+--- a/src/AssignmentLibrary.jsx
++++ b/src/AssignmentLibrary.jsx
+@@ -1,8 +1,11 @@
+-import { useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+ import AssignmentLibraryBase from './AssignmentLibraryBase.jsx';
+ import { findAssignmentsNeedingRuntimeRepairPersistence } from './platform/assignments/assignmentRuntimeRepairAutoWriteback.js';
+ import { persistRuntimeRepairForTeacher } from './platform/assignments/assignmentRuntimeRepairPersistenceStore.js';
+ 
++// Before the first lesson (platform/teacher/firstDay/firstDaySwitch.js, OFF as shipped).
++const EmptyLibrary = globalThis.__TEACHER_FIRST_DAY__ ? lazy(() => import('./components/teacher/firstDay/EmptyLibrary.jsx')) : null;
++
+ const clean = (value) => String(value ?? '').trim();
+ 
+ /**
+@@ -104,6 +107,11 @@ export default function AssignmentLibrary(props) {
+     });
+   };
+ 
++  // With no connection, an empty list may only be an unread one: the Library as it always was.
++  if (globalThis.__TEACHER_FIRST_DAY__ && !assignments.length && props.onJsonReady && navigator.onLine !== false) {
++    return <Suspense fallback={<p role="status">Opening…</p>}><EmptyLibrary onJsonReady={props.onJsonReady} onOpenAssignments={() => onNavigateToAssignments?.(null)} /></Suspense>;
++  }
++
+   return (
+     <>
+       {repairOpen && <section
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 0f07e1a4c..02666ed94 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+ import { withLeftLessons } from './platform/teacher/leftTheLesson.js';
+ import { setRoomProjected as shareRoomProjected } from './platform/teacher/roomProjection.js';
+ import { liveToday, startOfDay } from './platform/teacher/liveAttendance.js';
+@@ -23,6 +23,9 @@ import './components/teacher/teacherWorkspace.css';
+ import { scrollMotion } from './motionPreference.js';
+ import { NO_CLASS_OF_YOUR_OWN } from './platform/teacher/teacherScreenClasses.js';
+ import TeacherOfflineNotice from './components/teacher/TeacherOfflineNotice.jsx';
++// The next step before a first lesson (platform/teacher/firstDay/firstDaySwitch.js, OFF as shipped): in no file of the build while off.
++const FirstDayStep = globalThis.__TEACHER_FIRST_DAY__ ? lazy(() => import('./components/teacher/firstDay/FirstDayStep.jsx')) : null;
++const useRoomFor = globalThis.__TEACHER_FIRST_DAY__ ? () => useState(null) : () => null;
+ 
+ const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+ 
+@@ -38,6 +41,11 @@ const greetingFor = (date) => {
+ // class-period dropdown on Grades or scrolling the full Classes grid.
+ export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, needsAttentionWeeklyLine = '', onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
+   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
++  // Read here and not among the props above: a prop named there stays in every teacher's first load, switch off or on.
++  const firstDay = globalThis.__TEACHER_FIRST_DAY__ ? arguments[0] : null;
++  // The class whose live room the teacher opened from the step's card, to take attendance: with no bell times no class
++  // is ever in session, and this view has no other place for it.
++  const roomFor = useRoomFor();
+   const [recoveryClassId, setRecoveryClassId] = useState('');
+   // The live tiles are on the projector (LiveClassMonitor's Large room tiles).
+   const [roomProjected, setRoomProjected] = useState(false);
+@@ -110,7 +118,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+     || todaysClasses.find((entry) => entry.isNow)
+     || null;
+   const periodInSession = currentClass?.period || 'all';
+-  const classIdInSession = currentClass?.classId || null;
++  const classIdInSession = currentClass?.classId || (globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass ? roomFor[0] : null);
+   const classContextInSession = currentClass
+     ? { classId: classIdInSession, classPeriod: periodInSession }
+     : null;
+@@ -194,7 +202,9 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   }, [liveFocus?.nonce]);
+ 
+   const timeRange = (window) => (window ? `${formatClock(window.start)} – ${formatClock(window.end)}` : 'Not meeting today');
+-  const attentionQueue = (
++  // `firstStep`: until their classes have had a first lesson, one next step, and nothing about work that cannot
++  // exist yet. A class in session keeps its live room: attendance is taken there.
++  const alerts = (
+     <NeedsAttentionQueue
+       queue={needsAttention}
+       // With no class of their own there is no path completion to wait for, and no class to choose.
+@@ -206,6 +216,15 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       onOpenAdministration={onOpenAdministration}
+     />
+   );
++  const attentionQueue = globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep ? (
++    <>
++      <Suspense fallback={null}><FirstDayStep step={firstDay.firstStep} isRootAdmin={isRootAdmin} onOpenAdministration={onOpenAdministration} onOpenLibrary={firstDay.onOpenLibrary}
++        attendanceFor={currentClass ? [] : classOptions.filter((entry) => entry.classId && studentsInClass({ students: allStudents, classes, classId: entry.classId }).length)}
++        openRoom={roomFor[0]} onOpenRoom={roomFor[1]}
++      /></Suspense>
++      {needsAttention.length > 0 && alerts}
++    </>
++  ) : alerts;
+   // Teaching right now: the class and its live room lead the page.
+   const teachingNow = Boolean(currentClass?.isNow);
+ 
+@@ -330,7 +349,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+             }}
+           />
+         </section>
+-      ) : (!noClassYet || noClassOfTheirs) && (
++      ) : !(globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass) && (!noClassYet || noClassOfTheirs) && (
+         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
+           <strong>No class is in session right now.</strong>
+           {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
+@@ -341,7 +360,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           period this is the thing the teacher is actually looking at. An
+           assignment's "Live view" lands here, scrolled into view and focused. */}
+       <div ref={liveRef} id="home-live-class" style={{ scrollMarginTop: 12 }}>
+-        {!noClassYet && <LiveClassMonitor
++        {!(globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass && !roomFor[0]) && !noClassYet && <LiveClassMonitor
+           students={monitoredStudents}
+           assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
+           timerAssignments={assignments}
+@@ -395,7 +414,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+ 
+       {/* Recovery is permanent teacher work, not a live-period control. The
+           selected IDs remain server-authorized by each recovery callable. */}
+-      <details className="tw-disclosure" style={{ marginBottom: 16 }}>
++      {!(globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass) && <details className="tw-disclosure" style={{ marginBottom: 16 }}>
+         <summary>Submission recovery <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>restore a student&apos;s saved work for any active class</span></summary>
+         <div className="tw-disclosure__body">
+         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+@@ -438,7 +457,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+           />
+         )}
+         </div>
+-      </details>
++      </details>}
+     </div>
+   );
+ }
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index a8e3946a9..949056e3a 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -28,6 +28,7 @@ import '../../components/teacher/teacherWorkspace.css';
+ import { db } from '../../firebase';
+ import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle';
+ import { teachesNoClass } from '../../platform/teacher/teacherScreenClasses.js';
++import { FIRST_DAY_STEP, firstDayStep, withoutNoClassAlert } from '../../platform/teacher/firstDay/firstDayModel.js';
+ import { matchesSmartView } from '../../assignmentSmartViews';
+ import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
+ import { isLibraryAssignment } from '../../assignmentDestinations';
+@@ -551,6 +552,11 @@ export default function TeacherWorkspace({
+   });
+   // No class of their own, in a school that has classes: the class screens say so, and never fall back to periods.
+   const noClassOfTheirs = teachesNoClass({ classes, allClasses });
++  // What a new teacher does next, until their classes have had a first lesson (firstDaySwitch.js, OFF as shipped).
++  // With no connection, no lessons may only be lessons not read: no step then.
++  const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false ? firstDayStep({ classes, assignments }) : null;
++  // The step's card says there is no class yet, so on Home the class bar does not say it too.
++  const barHidden = globalThis.__TEACHER_FIRST_DAY__ && teacherTab === 'home' && firstStep === FIRST_DAY_STEP.CLASS ? { hidden: true } : null;
+   const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
+   const selectedGradebookPeriod = selectedGradebookClass?.period || gradebookFilter.classPeriod || '';
+   const selectedClassStudents = allStudents.filter((student) => (
+@@ -727,7 +733,8 @@ export default function TeacherWorkspace({
+       nowValue={now}
+       presenceById={presenceById}
+       onSelectPeriod={handleGoToClassFromHome}
+-      needsAttention={needsAttentionQueue}
++      {...(globalThis.__TEACHER_FIRST_DAY__ ? { firstStep, onOpenLibrary: () => setTeacherTab('library') } : null)}
++      needsAttention={globalThis.__TEACHER_FIRST_DAY__ && firstStep ? withoutNoClassAlert(needsAttentionQueue) : needsAttentionQueue}
+       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
+       needsAttentionWeeklyLine={weeklyPathLine({
+         hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
+@@ -1178,7 +1185,7 @@ export default function TeacherWorkspace({
+           */}
+           {/* In the new view the class chooser is in the top bar, on every screen. */}
+           {!newView.on && CLASS_SCOPED_TABS[teacherTab] && (
+-            <div style={{ marginBottom: 20 }}>
++            <div {...barHidden} style={{ marginBottom: 20 }}>
+               <ClassContextBar
+                 classes={classes}
+                 allClasses={allClasses}
+@@ -1268,6 +1275,7 @@ export default function TeacherWorkspace({
+               onDeleteFolder={handleDeleteFolder}
+               onMoveAssignment={handleMoveAssignmentToFolder}
+               onAssignAssignment={beginAssignLibraryAssignment}
++              {...(globalThis.__TEACHER_FIRST_DAY__ ? { onJsonReady: handleAssignmentJsonReady } : null)}
+               onNavigateToAssignments={(navigation) => { setLibraryNavigation(navigation); setTeacherTab('assignments'); }}
+               nowValue={now}
+               classSchedule={classSchedule}
+diff --git a/src/components/teacher/firstDay/EmptyLibrary.jsx b/src/components/teacher/firstDay/EmptyLibrary.jsx
+new file mode 100644
+index 000000000..69f89d33d
+--- /dev/null
++++ b/src/components/teacher/firstDay/EmptyLibrary.jsx
+@@ -0,0 +1,47 @@
++/*
++ * THE LIBRARY BEFORE ITS FIRST LESSON: the starter lesson, and the way to
++ * bring one's own (docs/plans/2026-12-29-new-teacher-first-day.md). Fetched
++ * only when a Library with no lesson at all is opened, inside the switch.
++ *
++ * "Look it over" hands the lesson to the review an uploaded file goes to.
++ * Nothing is saved here: the review's own Create does that, for the teacher's
++ * own district.
++ */
++import { useState } from 'react';
++import { STARTER_LESSON_SOURCE, starterLessonSummary, starterLessonText } from '../../../platform/teacher/firstDay/starterLesson.js';
++import '../teacherWorkspace.css';
++
++export default function EmptyLibrary({ onJsonReady, onOpenAssignments }) {
++  const [busy, setBusy] = useState(false);
++  const [failed, setFailed] = useState(false);
++  const { title, questions, minutes } = starterLessonSummary();
++  const lookItOver = async () => {
++    setBusy(true);
++    setFailed(false);
++    try {
++      const result = await onJsonReady({ text: starterLessonText(), sourceName: STARTER_LESSON_SOURCE });
++      if (!result?.ok) setFailed(true);
++    } catch (error) {
++      console.error('The starter lesson could not be opened:', error);
++      setFailed(true);
++    } finally {
++      setBusy(false);
++    }
++  };
++  return (
++    <div style={{ textAlign: 'left' }}>
++      <h2 style={{ margin: '0 0 16px' }}>Library</h2>
++      <section aria-labelledby="starter-lesson" className="tw-card" style={{ padding: '16px 18px', marginBottom: 16 }}>
++        <h3 id="starter-lesson" style={{ margin: '0 0 6px', fontSize: 'calc(17 * var(--mm-px))' }}>Start with a ready lesson</h3>
++        <p style={{ margin: '0 0 12px' }}>Your Library is empty. This lesson is ready to use: look it over, change what you like, then give it to a class. Nothing is saved until you create it.</p>
++        <p style={{ margin: '0 0 12px' }}><strong>{title}</strong><br /><span className="tw-small tw-muted">Algebra I · {questions} questions · about {minutes} minutes</span></p>
++        <button type="button" className="tw-btn tw-btn--primary" disabled={busy} onClick={lookItOver}>{busy ? 'Opening…' : 'Look it over'}</button>
++        {failed && <p role="alert" style={{ margin: '10px 0 0' }}>The lesson could not be opened. Try again.</p>}
++      </section>
++      <p className="tw-row" style={{ margin: 0 }}>
++        <span>Have a lesson of your own? Bring it in under Assignments.</span>
++        <button type="button" className="tw-btn tw-btn--sm" onClick={onOpenAssignments}>Open Assignments</button>
++      </p>
++    </div>
++  );
++}
+diff --git a/src/components/teacher/firstDay/FirstDayStep.jsx b/src/components/teacher/firstDay/FirstDayStep.jsx
+new file mode 100644
+index 000000000..ea2becb80
+--- /dev/null
++++ b/src/components/teacher/firstDay/FirstDayStep.jsx
+@@ -0,0 +1,33 @@
++/*
++ * HOME, UNTIL A CLASS HAS HAD ITS FIRST LESSON: the one thing to do next
++ * (platform/teacher/firstDay/firstDayModel.js). The classic Home and the new
++ * teacher view draw this same card. The words for a teacher with no class are
++ * the new view's own. Drawn only inside the switch (firstDaySwitch.js).
++ */
++import { FIRST_DAY_STEP } from '../../../platform/teacher/firstDay/firstDayModel.js';
++
++export default function FirstDayStep({ step, className = 'tw-card', heading: Heading = 'h3', isRootAdmin = false, onOpenAdministration = null, onOpenLibrary = null, attendanceFor = [], openRoom = null, onOpenRoom = null }) {
++  const noClass = step === FIRST_DAY_STEP.CLASS;
++  return (
++    <section aria-labelledby="first-day-step" className={className} style={className === 'tw-card' ? { marginBottom: 16, padding: '14px 16px' } : undefined}>
++      <Heading id="first-day-step" style={{ margin: '0 0 6px', fontSize: 'calc(17 * var(--mm-px))' }}>{noClass ? 'No classes yet' : 'Your next step: give your class its first lesson'}</Heading>
++      <p style={{ margin: '0 0 10px' }}>
++        {noClass
++          ? 'Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.'
++          : 'Nothing is assigned yet, so there is nothing to watch or grade.'}
++      </p>
++      {noClass && !(isRootAdmin && onOpenAdministration) && <p style={{ margin: 0 }}>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
++      {noClass && isRootAdmin && onOpenAdministration && <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>}
++      {!noClass && onOpenLibrary && <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenLibrary}>Open the Library</button>}
++      {/* The usual view takes attendance in the live room only: each class's own, opened and closed here. */}
++      {!noClass && attendanceFor.length > 0 && (
++        <div role="group" aria-label="Attendance" className="tw-row" style={{ marginTop: 14 }}>
++          <span className="tw-small tw-muted">Attendance:</span>
++          {attendanceFor.map(({ classId, name, period }) => (
++            <button key={classId} type="button" className="tw-chip" aria-pressed={openRoom === classId} onClick={() => onOpenRoom(openRoom === classId ? null : classId)}>{name || period}</button>
++          ))}
++        </div>
++      )}
++    </section>
++  );
++}
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 5eb744c59..ed1c3da98 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -18,7 +18,7 @@
+  * It reads what the workspace already holds on Home. Late answers are asked of
+  * the server, and only while no class is in session.
+  */
+-import { useEffect, useMemo, useState } from 'react';
++import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+ import ClassLessonControls from '../ClassLessonControls.jsx';
+ import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
+ import { drawnPanel } from '../../../app/teacher/onDemandCode.js';
+@@ -46,6 +46,9 @@ import TeacherOfflineNotice from '../TeacherOfflineNotice.jsx';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
++// The next step before a first lesson (platform/teacher/firstDay/firstDaySwitch.js, OFF as shipped): in no file of the build while off.
++const FirstDayStep = globalThis.__TEACHER_FIRST_DAY__ ? lazy(() => import('../firstDay/FirstDayStep.jsx')) : null;
++
+ const NO_CLASS_IDS = Object.freeze([]);
+ 
+ const clock = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+@@ -231,6 +234,9 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         </section>
+       )}
+ 
++      {/* Before any of their classes has had a lesson (firstDaySwitch.js, OFF as shipped). */}
++      {globalThis.__TEACHER_FIRST_DAY__ && hasClass && homeProps.firstStep && <Suspense fallback={null}><FirstDayStep step={homeProps.firstStep} className="tn-first" onOpenLibrary={() => onOpenTab('library')} /></Suspense>}
++
+       {day.classes.length > 0 ? (
+         <nav aria-label="Today's classes" className="tn-day">
+           {day.classes.map((entry) => (
+diff --git a/src/platform/teacher/firstDay/firstDayModel.js b/src/platform/teacher/firstDay/firstDayModel.js
+new file mode 100644
+index 000000000..84e6d98ee
+--- /dev/null
++++ b/src/platform/teacher/firstDay/firstDayModel.js
+@@ -0,0 +1,24 @@
++/*
++ * WHAT A NEW TEACHER DOES NEXT, until their classes have had a first lesson
++ * (docs/plans/2026-12-29-new-teacher-first-day.md, part B).
++ *
++ * One step at a time, the first that is missing. Null as soon as any lesson,
++ * archived ones included, belongs to one of their classes, last year's archived
++ * classes included: a teacher who has taught here is not new each August. From
++ * then on every screen is as it always was. Read only inside the switch (firstDaySwitch.js).
++ */
++import { assignmentIsForStudent } from '../../../assignmentLifecycle.js';
++
++export const FIRST_DAY_STEP = /* @__PURE__ */ Object.freeze({ CLASS: 'class', LESSON: 'lesson' });
++
++const list = (value) => (Array.isArray(value) ? value : []);
++
++export const firstDayStep = ({ classes = [], assignments = [] } = {}) => {
++  const theirs = list(classes).filter((entry) => entry?.classId);
++  const given = list(assignments).some((assignment) => theirs.some(({ classId }) => assignmentIsForStudent(assignment, { classId })));
++  if (given) return null;
++  return theirs.some((entry) => entry.status !== 'archived') ? FIRST_DAY_STEP.LESSON : FIRST_DAY_STEP.CLASS;
++};
++
++/** Home's alerts without "No classes have been created yet": the step says it, with whom to ask. */
++export const withoutNoClassAlert = (queue) => list(queue).filter((alert) => alert?.rule !== 'noClasses');
+diff --git a/src/platform/teacher/firstDay/firstDaySwitch.js b/src/platform/teacher/firstDay/firstDaySwitch.js
+new file mode 100644
+index 000000000..6f6aa1d96
+--- /dev/null
++++ b/src/platform/teacher/firstDay/firstDaySwitch.js
+@@ -0,0 +1,18 @@
++/*
++ * A NEW TEACHER'S FIRST DAY: ITS ONE SWITCH
++ * (docs/plans/2026-12-29-new-teacher-first-day.md; Q684, piece 2).
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__TEACHER_FIRST_DAY__ (vite.config.js), which TeacherHome.jsx,
++ * NewTeacherHome.jsx, AssignmentLibrary.jsx and TeacherWorkspace.jsx ask. Set
++ * to false, the empty states, the starter lesson and their files fold out of
++ * the build. In node, where nothing defines it, it reads undefined: off as well.
++ *
++ *   true   until a class has had its first lesson, Home shows its teacher one
++ *          next step in place of the live room, and an empty Library offers
++ *          the starter lesson
++ *
++ * Turning it on is the owner's decision. tests/platform/teacherFirstDay.test.mjs
++ * holds it false.
++ */
++export const TEACHER_FIRST_DAY = false;
+diff --git a/src/platform/teacher/firstDay/starterLesson.js b/src/platform/teacher/firstDay/starterLesson.js
+new file mode 100644
+index 000000000..b00906b9c
+--- /dev/null
++++ b/src/platform/teacher/firstDay/starterLesson.js
+@@ -0,0 +1,223 @@
++/*
++ * THE STARTER LESSON: "Two-Step Equations: Undo, Then Check"
++ * (docs/plans/2026-12-29-new-teacher-first-day.md, part A).
++ *
++ * MathMaster's own: every sentence, name and number was written for this file.
++ * It is an ordinary Assignment V5 lesson, as a teacher would upload one, and it
++ * is no district's record: it is offered by an empty Library, opened in the
++ * ordinary review, and saved only when a teacher creates it there.
++ *
++ * tests/platform/starterLesson.test.mjs holds that it passes review, that every
++ * answer is right, and that what is saved has no empty field.
++ */
++// What a question asks for first, then what else it uses. 7.11A solving a two-step equation; 7.11B checking a value in
++// one; 7.10A writing one from a story; A.5A, the course's own standard. A student's skills are read from these.
++const SOLVE = ['7.11A', 'A.5A'];
++const SOLVE_A_STORY = ['7.11A', '7.10A', 'A.5A'];
++const CHECK = ['7.11B', '7.11A'];
++const WRITE = ['7.10A'];
++const question = (questionId, standards, dok, difficultyBand, rest) => ({
++  questionId, standard: standards[0], alignments: standards.map((code, index) => ({ framework: 'teks', code, role: index ? 'secondary' : 'primary' })), dok, difficultyBand, ...rest,
++});
++const family = (constraints) => ({ id: 'linear.twoStepEquation', version: 2, constraints });
++
++const UNDO_REVIEW = {
++  reasoning: [
++    'The variable was multiplied first, then a number was added or subtracted.',
++    'Undo the last thing first: do the opposite of the adding or subtracting on both sides.',
++    'Then divide both sides by the number multiplying the variable.',
++    'Check: put your answer back into the equation. The two sides must be equal.',
++  ],
++  commonError: 'Undoing the adding or subtracting on one side only.',
++};
++const PARENTHESES_REVIEW = {
++  reasoning: [
++    'The number outside the parentheses multiplies everything inside.',
++    'Multiply it by each term, or divide both sides by it first. Both ways work.',
++    'Undo the adding or subtracting that is left, then get the variable alone.',
++    'Check: put your answer back into the equation. The two sides must be equal.',
++  ],
++  commonError: 'Multiplying only the first term inside the parentheses.',
++};
++const UNDO_HINTS = [
++  'What was done to the variable last? Undo that first.',
++  'Whatever you do to one side, do to the other side too.',
++  'Put your answer back into the equation to check it.',
++];
++const PARENTHESES_HINTS = [
++  'The number outside the parentheses multiplies everything inside.',
++  'You can multiply it through, or divide both sides by it first.',
++  'Put your answer back into the equation to check it.',
++];
++
++export const STARTER_LESSON_SOURCE = 'Starter lesson';
++
++export const STARTER_LESSON = {
++  schemaVersion: 5,
++  assignment: {
++    title: 'Two-Step Equations: Undo, Then Check',
++    courseId: 'algebra1',
++    folder: 'Starter lesson',
++    instructionalPurpose: 'lesson',
++    gradingPurpose: 'classwork',
++  },
++  variantPolicy: { mode: 'personalized', sectionModes: { warmup: 'shared', classwork: 'shared', practice: 'personalized', dol: 'personalized' } },
++  sections: [
++    {
++      id: 'warmup', role: 'warmup', title: 'Warm-Up: What makes an equation true?', recommendedMinutes: 6, feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3,
++      questions: [
++        question('starter-wu-1', CHECK, 1, 1, {
++          studentActions: ['multipleResponses'],
++          prompt: 'A solution is a number that makes an equation true. Test two numbers in 3x + 4 = 19.',
++          responses: [
++            { id: 'four', label: 'Value of 3x + 4 when x = 4', answer: '16' },
++            { id: 'five', label: 'Value of 3x + 4 when x = 5', answer: '19' },
++            { id: 'which', label: 'Which number is the solution?', type: 'choice', options: ['x = 4', 'x = 5', 'Both numbers', 'Neither number'], answer: 'x = 5' },
++          ],
++          hints: ['Replace x with the number, then multiply before you add.', '3x means 3 times x.', 'The solution is the number that makes the left side equal the right side.'],
++          scaffold: { prompt: 'Let’s back up. When x = 4, 3x means…', options: ['3 times 4', '34'], correct: '3 times 4' },
++          solutionReview: {
++            reasoning: ['When x = 4: 3(4) + 4 = 12 + 4 = 16. That is not 19.', 'When x = 5: 3(5) + 4 = 15 + 4 = 19. That is 19.', 'Only x = 5 makes the equation true, so x = 5 is the solution.'],
++            commonError: 'Reading 3x with x = 4 as the number 34.',
++          },
++        }),
++        question('starter-wu-2', WRITE, 2, 2, {
++          studentActions: ['multipleResponses'],
++          prompt: 'A climbing gym charges $7 once to rent shoes, and $5 for each hour of climbing. Priya paid $27 in all. Let h be the number of hours she climbed.',
++          responses: [
++            { id: 'equation', label: 'Which equation matches the story?', type: 'choice', options: ['7h + 5 = 27', '12h = 27', '5h + 7 = 27', '5h − 7 = 27'], answer: '5h + 7 = 27' },
++            { id: 'meaning', label: 'What does the term with h stand for?', type: 'choice', options: ['The cost of the climbing without the shoes', 'The cost of the shoes', 'Everything Priya paid', 'The number of hours'], answer: 'The cost of the climbing without the shoes' },
++          ],
++          hints: ['Which cost happens once, and which happens again every hour?', 'The cost that repeats is multiplied by the number of hours.', 'The two costs together make the total.'],
++          scaffold: { prompt: 'Let’s back up. Which cost depends on how long Priya climbs?', options: ['The $5 for each hour', 'The $7 for shoes'], correct: 'The $5 for each hour' },
++          solutionReview: {
++            reasoning: ['Each hour costs $5, so h hours cost 5h dollars.', 'The shoes cost $7 once, so 7 is added one time.', 'Together they make $27: 5h + 7 = 27.'],
++            commonError: 'Multiplying the cost that happens only once by the number of hours.',
++          },
++        }),
++      ],
++    },
++    {
++      id: 'classwork', role: 'classwork', title: 'Classwork: Undo in order', recommendedMinutes: 18, feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3,
++      questions: [
++        question('starter-cw-1', SOLVE, 1, 2, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}. Use the workspace: one step at a time, the same on both sides.',
++          questionFamily: family({ distribute: false, solutionRange: [2, 9], coefficientRange: [2, 6], constantRange: [2, 12] }),
++          hints: UNDO_HINTS,
++          scaffold: { prompt: 'Let’s back up. To keep an equation true, what you do to one side you must…', options: ['do to the other side too', 'undo on the other side'], correct: 'do to the other side too' },
++          guidedNotes: { steps: [
++            { title: 'Undo', instruction: 'To undo an operation is to do its opposite. Adding and subtracting undo each other. Multiplying and dividing undo each other.' },
++            { title: 'Order', instruction: 'Undo the last thing that was done to the variable first, the way you take off your shoes before your socks.' },
++            { title: 'Check', instruction: 'Put your answer back into the first equation. If both sides are equal, it is the solution.' },
++          ] },
++          solutionReview: UNDO_REVIEW,
++        }),
++        question('starter-cw-2', SOLVE, 2, 2, {
++          studentActions: ['multipleResponses'],
++          prompt: 'Rowan solved 4x − 6 = 22 and wrote:\nStep 1: 4x = 16\nStep 2: x = 4\nFind the first step that is wrong, then solve the equation correctly.',
++          responses: [
++            { id: 'where', label: 'Which step is the first wrong one?', type: 'choice', options: ['Step 1', 'Step 2', 'Both steps are right'], answer: 'Step 1' },
++            { id: 'fixed', label: 'Step 1 should say 4x = ', answer: '28' },
++            { id: 'solution', label: 'The correct solution is x = ', answer: '7' },
++          ],
++          hints: ['Put Rowan’s answer back into 4x − 6. Do you get 22?', 'What undoes subtracting 6?', 'After the first step is right, divide both sides by 4.'],
++          scaffold: { prompt: 'Let’s back up. To undo “subtract 6”, you…', options: ['add 6 to both sides', 'subtract 6 from both sides'], correct: 'add 6 to both sides' },
++          solutionReview: {
++            reasoning: ['Rowan’s answer does not check: 4(4) − 6 = 10, not 22.', 'To undo “subtract 6”, add 6 to both sides: 4x = 22 + 6 = 28.', 'Divide both sides by 4: x = 7.', 'Check: 4(7) − 6 = 28 − 6 = 22.'],
++            commonError: 'Subtracting again instead of doing the opposite.',
++          },
++        }),
++        question('starter-cw-3', SOLVE_A_STORY, 2, 3, {
++          studentActions: ['multipleResponses'],
++          prompt: 'A rain barrel holds 18 liters when a hose is turned on. Every 5 minutes the hose adds 6 liters. It is turned off when the barrel holds 78 liters. Let b be the number of 5-minute blocks the hose was on.',
++          responses: [
++            { id: 'equation', label: 'Which equation matches the story?', type: 'choice', options: ['6b + 18 = 78', '18b + 6 = 78', '5b + 18 = 78', '6b − 18 = 78'], answer: '6b + 18 = 78' },
++            { id: 'blocks', label: 'b = ', answer: '10' },
++            { id: 'minutes', label: 'How many minutes was the hose on?', answer: '50' },
++          ],
++          hints: ['What is the same amount again and again? That number multiplies b.', 'Solve for b first. b counts blocks, not minutes.', 'Each block is 5 minutes long.'],
++          scaffold: { prompt: 'Let’s back up. After 2 blocks the hose has added…', options: ['12 liters', '10 liters'], correct: '12 liters' },
++          solutionReview: {
++            reasoning: ['Each block adds 6 liters, so b blocks add 6b. It began with 18: 6b + 18 = 78.', 'Subtract 18 from both sides: 6b = 60.', 'Divide both sides by 6: b = 10 blocks.', 'Each block is 5 minutes: 10 × 5 = 50 minutes.'],
++            commonError: 'Stopping at b = 10 and calling it 10 minutes.',
++          },
++        }),
++        question('starter-cw-4', SOLVE, 2, 3, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}. Multiply through first or divide first: your choice.',
++          questionFamily: family({ distribute: true, solutionRange: [1, 8], coefficientRange: [2, 6], constantRange: [1, 9] }),
++          hints: PARENTHESES_HINTS,
++          scaffold: { prompt: 'Let’s back up. In 2(x + 5), the 2 multiplies…', options: ['both x and 5', 'only x'], correct: 'both x and 5' },
++          solutionReview: PARENTHESES_REVIEW,
++        }),
++      ],
++    },
++    {
++      id: 'practice', role: 'practice', title: 'Practice: On your own', recommendedMinutes: 15, feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3,
++      questions: [
++        question('starter-pr-1', SOLVE, 1, 2, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}, then check your answer.',
++          questionFamily: family({ distribute: false, solutionRange: [2, 12], coefficientRange: [2, 9], constantRange: [2, 15] }),
++          hints: UNDO_HINTS,
++          solutionReview: UNDO_REVIEW,
++        }),
++        question('starter-pr-2', SOLVE, 1, 3, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}. Watch the signs.',
++          questionFamily: family({ distribute: false, solutionRange: [-9, 9], coefficientRange: [-6, 6], constantRange: [-12, 12] }),
++          hints: UNDO_HINTS,
++          solutionReview: UNDO_REVIEW,
++        }),
++        question('starter-pr-3', SOLVE, 2, 3, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}.',
++          questionFamily: family({ distribute: true, solutionRange: [1, 10], coefficientRange: [2, 6], constantRange: [1, 9] }),
++          hints: PARENTHESES_HINTS,
++          solutionReview: PARENTHESES_REVIEW,
++        }),
++        question('starter-pr-4', SOLVE_A_STORY, 2, 3, {
++          studentActions: ['multipleResponses'],
++          prompt: 'Lena had 62 stickers. She gave the same number, s, to each of 7 friends and kept 6.',
++          responses: [
++            { id: 'solution', label: 'How many stickers did each friend get?', answer: '8' },
++            { id: 'fewer', label: 'If each friend had been given one sticker fewer, how many would Lena have kept?', answer: '13' },
++          ],
++          hints: ['The stickers given away and the stickers kept make 62.', 'Write 7s + 6 = 62, then undo in order.', 'One fewer for each friend: how many stickers is that altogether?'],
++          solutionReview: {
++            reasoning: ['7 friends get s stickers each and 6 are kept: 7s + 6 = 62.', 'Subtract 6 from both sides: 7s = 56. Divide both sides by 7: s = 8.', 'One sticker fewer for each of 7 friends leaves Lena 7 more: 6 + 7 = 13.'],
++            commonError: 'Adding 1 instead of 7: there are 7 friends, and each gets one fewer.',
++          },
++        }),
++      ],
++    },
++    {
++      id: 'dol', role: 'dol', title: 'Exit ticket: Undo, then check', recommendedMinutes: 6, feedbackMode: 'afterAssignmentSubmit', hintsAllowed: false, attemptsAllowed: 1,
++      questions: [
++        question('starter-dol-1', SOLVE, 1, 2, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}.',
++          questionFamily: family({ distribute: false, solutionRange: [2, 10], coefficientRange: [2, 7], constantRange: [2, 12] }),
++          solutionReview: UNDO_REVIEW,
++        }),
++        question('starter-dol-2', SOLVE, 2, 3, {
++          studentActions: ['solveStepByStep'],
++          prompt: 'Solve {{equation}}. Before you hand it in, put your answer back into the equation to check it.',
++          questionFamily: family({ distribute: true, solutionRange: [1, 8], coefficientRange: [2, 6], constantRange: [1, 9] }),
++          solutionReview: PARENTHESES_REVIEW,
++        }),
++      ],
++    },
++  ],
++};
++
++/** For the card in the Library: counted from the lesson, so it cannot say less or more. */
++export const starterLessonSummary = (lesson = STARTER_LESSON) => ({
++  title: lesson.assignment.title,
++  questions: lesson.sections.reduce((sum, section) => sum + section.questions.length, 0),
++  minutes: lesson.sections.reduce((sum, section) => sum + section.recommendedMinutes, 0),
++});
++
++/** The lesson as the text a teacher's upload would be: what the review reads. */
++export const starterLessonText = () => JSON.stringify(STARTER_LESSON);
+diff --git a/tests/browser/teacherFirstDay/journeys.mjs b/tests/browser/teacherFirstDay/journeys.mjs
+new file mode 100644
+index 000000000..8de8b9692
+--- /dev/null
++++ b/tests/browser/teacherFirstDay/journeys.mjs
+@@ -0,0 +1,132 @@
++// A NEW TEACHER'S FIRST DAY, SWITCHED ON, in the real app with in-memory fakes.
++//
++//   npx vite --config tests/browser/teacherFirstDay/vite.config.mjs &
++//   node tests/browser/teacherFirstDay/journeys.mjs        (SHOTS=<dir> keeps the pictures)
++//
++// Laptop and phone, the usual view and the new one: no class; a class and no lesson; a school as usual.
++// Then the starter lesson looked over, created for the class, and the first day over. Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from '../teacherWorkflow/schoolClock.mjs';
++
++const ONLY = process.env.ONLY || ''; // e.g. ONLY=laptop
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_FIRST_DAY_ORIGIN || 'http://127.0.0.1:5191'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const STORE = 'mm-teacher-workflow-harness-db-v1';
++const STEP = 'Your next step: give your class its first lesson';
++const ALARMS = /need a look|Not started|Has not started|No class is in session|No classes have been created yet|Submission recovery|Needs your attention|present students working/;
++
++/** The fake school with some of its records taken away, before the page reads it. */
++const open = async (size, view, empty) => {
++  const context = await newSchoolContext(browser, { viewport: size });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`page error ${error.message}`));
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  await page.evaluate(({ key, what, next }) => {
++    const gone = new RegExp(`^(${what})/`);
++    // No bell times either: a class in session keeps its live room, for attendance.
++    const kept = JSON.parse(localStorage.getItem(key)).filter(([where]) => !gone.test(where) && !(what && where === 'settings/classSchedule'));
++    localStorage.setItem(key, JSON.stringify(kept));
++    if (next) Object.keys(localStorage).forEach((name) => { if (/view/i.test(name)) localStorage.removeItem(name); });
++  }, { key: STORE, what: empty, next: view === 'new' });
++  await page.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  if (view === 'new') await page.getByRole('button', { name: 'Try the new teacher view' }).click({ timeout: 60000 });
++  return { context, page };
++};
++const words = (page) => page.evaluate(() => document.querySelector('main')?.innerText || '');
++const shot = (page, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }) : null);
++const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
++const NO_CLASS = 'classes|users|students|grades|assignments|livePresence|presence';
++const NO_LESSON = 'assignments|livePresence|presence';
++
++for (const [name, size] of [['laptop', { width: 1366, height: 768 }], ['phone', { width: 390, height: 844 }]]) {
++  if (ONLY && ONLY !== name) continue;
++  for (const view of ['usual', 'new']) {
++    const label = `${name}, ${view} view`;
++    {
++      const { context, page } = await open(size, view, NO_CLASS);
++      await page.getByRole('heading', { name: 'No classes yet' }).waitFor({ timeout: 60000 }).catch(() => {});
++      await page.waitForTimeout(1500);
++      const said = await words(page);
++      check((said.match(/No classes yet/g) || []).length === 1 && /ask your administrator to give you one/.test(said), `${label}: no class: told once, and whom to ask`, said.slice(0, 300));
++      check(!ALARMS.test(said), `${label}: no class: no alarm`, ALARMS.exec(said)?.[0]);
++      check(await fits(page), `${label}: no class: nothing scrolls sideways`);
++      await shot(page, `no-class-${name}-${view}`);
++      await context.close();
++    }
++    {
++      const { context, page } = await open(size, view, NO_LESSON);
++      await page.getByRole('heading', { name: STEP }).waitFor({ timeout: 60000 }).catch(() => {});
++      await page.waitForTimeout(1500);
++      const said = await words(page);
++      check((await page.getByRole('heading', { name: STEP }).count()) === 1, `${label}: a class and no lesson: one next step`, said.slice(0, 300));
++      check(!ALARMS.test(said), `${label}: a class and no lesson: no alarm`, ALARMS.exec(said)?.[0]);
++      check(await fits(page), `${label}: a class and no lesson: nothing scrolls sideways`);
++      await shot(page, `no-lesson-${name}-${view}`);
++      if (view === 'usual') {
++        // No bell times, so no class is ever in session: attendance is still one press away, and nobody is late.
++        await page.getByRole('group', { name: 'Attendance' }).getByRole('button', { name: 'Algebra I — Period 1' }).click();
++        await page.getByRole('button', { name: 'Attendance', exact: true }).click();
++        await page.getByText("Today's Live Attendance").waitFor({ timeout: 15000 });
++        const late = page.getByRole('button', { name: /Late/ }).first();
++        await late.click();
++        await page.waitForTimeout(800);
++        const room = await words(page);
++        check(!/need a look|Not started|Has not started/.test(room), `${label}: attendance with no bell times, and nobody is called late to a lesson`, room.slice(0, 300));
++        await shot(page, `attendance-${name}-${view}`);
++        await page.getByRole('group', { name: 'Attendance' }).getByRole('button', { name: 'Algebra I — Period 1' }).click();
++        check((await page.getByRole('heading', { name: 'Live Class' }).count()) === 0, `${label}: pressed again, the room closes`);
++      }
++      await page.getByRole('button', { name: 'Open the Library' }).click();
++      await page.getByRole('heading', { name: 'Start with a ready lesson' }).waitFor({ timeout: 30000 });
++      const library = await words(page);
++      check(/Two-Step Equations: Undo, Then Check/.test(library) && !/match this filter|Repair Center|No V5/.test(library), `${label}: the empty Library offers the starter lesson and nothing else`, library.slice(0, 300));
++      check(await fits(page), `${label}: the Library: nothing scrolls sideways`);
++      await shot(page, `library-${name}-${view}`);
++      await page.getByRole('button', { name: 'Look it over' }).click();
++      const review = page.getByRole('dialog').filter({ hasText: 'Two-Step Equations: Undo, Then Check' }).first();
++      await review.waitFor({ timeout: 60000 });
++      check(true, `${label}: it opens in the ordinary review`);
++      await shot(page, `review-${name}-${view}`);
++      const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).filter(([where]) => where.startsWith('assignments/')).length, STORE);
++      check(stored === 0, `${label}: looking saves nothing`, `${stored} stored`);
++      if (name === 'laptop') {
++        // Created for one class: it is that district's own record, and the first day is over.
++        await review.getByLabel(/Algebra I — Period 1/).first().check();
++        await review.getByRole('button', { name: /^Create & Assign/ }).click();
++        await review.waitFor({ state: 'detached', timeout: 60000 }).catch(() => {});
++        const made = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).filter(([where]) => /^assignments\/[^/]+$/.test(where)).map(([, record]) => record), STORE);
++        const [record] = made;
++        const teacher = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).find(([where, value]) => where.startsWith('classes/') && value.name === 'Algebra I — Period 1')?.[1]?.district, STORE);
++        check(made.length === 1 && record.title === 'Two-Step Equations: Undo, Then Check' && record.assignedClassIds?.length === 1, `${label}: created once, for the one class`, JSON.stringify(made).slice(0, 300));
++        check(Boolean(teacher) && record?.district === teacher, `${label}: the record carries its class's district`, `${record?.district} and ${teacher}`);
++        await page.getByRole('button', { name: 'Home', exact: true }).first().click();
++        await page.waitForTimeout(1500);
++        check(!(await words(page)).includes(STEP), `${label}: with the first lesson given, Home is as it always was`);
++        await shot(page, `after-${name}-${view}`);
++      }
++      await context.close();
++    }
++    {
++      const { context, page } = await open(size, view, '');
++      await page.waitForTimeout(3000);
++      check(!(await words(page)).includes(STEP), `${label}: a teacher with lessons: no step`);
++      await context.close();
++    }
++  }
++}
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s): ${failures.join('; ')}`); process.exit(1); }
++console.log('\nA new teacher has one next step, and no alarm about work that does not exist.');
+diff --git a/tests/browser/teacherFirstDay/vite.config.mjs b/tests/browser/teacherFirstDay/vite.config.mjs
+new file mode 100644
+index 000000000..55e930527
+--- /dev/null
++++ b/tests/browser/teacherFirstDay/vite.config.mjs
+@@ -0,0 +1,13 @@
++/*
++ * The teacher-workflow harness (../teacherWorkflow/vite.config.mjs, the real app with in-memory fakes) with a new
++ * teacher's first day switched on, for journeys.mjs. Test only: the app's own vite.config.js defines the switch
++ * from src/platform/teacher/firstDay/firstDaySwitch.js, which stays false.
++ */
++import base from '../teacherWorkflow/vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__TEACHER_FIRST_DAY__': 'true' },
++  cacheDir: `${base.cacheDir}-first-day`,
++  server: { ...base.server, port: Number(process.env.TEACHER_FIRST_DAY_PORT || 5191) },
++};
+diff --git a/tests/platform/starterLesson.test.mjs b/tests/platform/starterLesson.test.mjs
+new file mode 100644
+index 000000000..45e839842
+--- /dev/null
++++ b/tests/platform/starterLesson.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * THE STARTER LESSON (src/platform/teacher/firstDay/starterLesson.js), as a teacher creates it.
++ *
++ * Every key is worked out here, from what the student is shown, and marked by the server's grader; so is a
++ * plausible wrong answer. What Create saves is handed to the real Firestore client's own check (no network).
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { deleteApp, initializeApp } from 'firebase/app';
++import { doc, getFirestore, terminate, writeBatch } from 'firebase/firestore';
++import { STARTER_LESSON, starterLessonSummary, starterLessonText } from '../../src/platform/teacher/firstDay/starterLesson.js';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
++import { isFamilyBackedQuestion, resolveQuestionFamilyDefinition } from '../../functions/shared/questionFamilyInstance.mjs';
++import { buildFamilyQuestion, createFamilyInstanceSequence } from '../../functions/shared/questionFamilyEngine.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const { model, questions, semantic } = compileTeacherImport(starterLessonText());
++const byId = new Map(questions.map((question) => [question.questionId, question]));
++
++const app = initializeApp({ projectId: 'demo-starter-lesson', apiKey: 'none' }, 'starter-lesson');
++const db = getFirestore(app);
++after(async () => { await terminate(db); await deleteApp(app); });
++
++const right = (question, answers) => gradeServerResponse({ question, response: { kind: 'fields', fields: Object.entries(answers).map(([id, value]) => ({ id, value: String(value) })) } }).isCorrect;
++
++/** Twenty-four students' versions of a question with changing numbers. */
++const versionsOf = (question) => Array.from({ length: 24 }, (_, student) => {
++  const definition = resolveQuestionFamilyDefinition(question, { slotKey: `test|${question.questionId}` });
++  assert.ok(!definition.error, `${question.questionId}: ${definition.error}`);
++  const instance = createFamilyInstanceSequence(definition.family, definition.constraintValues, `student-${student}`).instanceAt(0);
++  return buildFamilyQuestion({ family: definition.family, instance, constraintValues: definition.constraintValues, authored: question, tool: definition.tool });
++});
++
++/** The value of a side such as "3(x - 4)", "-2x + 7" or "5 - 3x" at x = `at`. */
++const valueOf = (side, letter, at) => {
++  const text = side.replace(/[−–]/g, '-').replace(/\\left|\\right|\$|\s/g, '')
++    .replace(new RegExp(`(\\d)(?=[${letter}(])`, 'g'), '$1*').replaceAll(letter, `(${at})`).replace(/-\(/g, '-1*(');
++  assert.match(text, /^[-+*().\d]+$/, side);
++  return Function(`"use strict"; return (${text});`)();
++};
++
++test('it passes review with no error and nothing to warn of, in four parts and twelve questions', () => {
++  assert.equal(model.isValid, true, model.errors.join('\n'));
++  assert.deepEqual([...semantic.errors, ...semantic.warnings, ...(model.warnings || [])], []);
++  assert.deepEqual([model.hiddenHints, model.hiddenExamples].flatMap((advice) => advice?.warnings || []), [], 'every hint reaches the student');
++  assert.deepEqual(STARTER_LESSON.sections.map(({ role, questions: list }) => [role, list.length]), [['warmup', 2], ['classwork', 4], ['practice', 4], ['dol', 2]]);
++  assert.deepEqual(starterLessonSummary(), { title: 'Two-Step Equations: Undo, Then Check', questions: 12, minutes: 45 });
++  assert.equal(questions.length, 12);
++});
++
++test('each question names the standard it asks for first: solving, checking a value, or writing from a story', () => {
++  assert.deepEqual(Object.fromEntries(questions.map(({ questionId, standard, alignments }) => [questionId.slice(8), [standard, ...alignments.filter(({ role }) => role === 'secondary').map(({ code }) => code)].join(' ')])), {
++    'wu-1': '7.11B 7.11A', 'wu-2': '7.10A', 'cw-1': '7.11A A.5A', 'cw-2': '7.11A A.5A', 'cw-3': '7.11A 7.10A A.5A', 'cw-4': '7.11A A.5A',
++    'pr-1': '7.11A A.5A', 'pr-2': '7.11A A.5A', 'pr-3': '7.11A A.5A', 'pr-4': '7.11A 7.10A A.5A', 'dol-1': '7.11A A.5A', 'dol-2': '7.11A A.5A',
++  });
++});
++
++test('nothing is asked that the lesson does not teach: the variable is on one side only', () => {
++  for (const question of questions.filter(isFamilyBackedQuestion)) for (const { rightExpression } of versionsOf(question)) assert.match(String(rightExpression), /^-?\d+$/, question.questionId);
++});
++
++test('what Create saves has no field the database refuses, and names no district', () => {
++  const saved = canonicalV5PersistencePatch(model.assignmentV5);
++  assert.doesNotThrow(() => writeBatch(db).set(doc(db, 'assignments', 'starter'), saved));
++  assert.doesNotThrow(() => writeBatch(db).set(doc(db, 'assignments', 'starter'), { questions }));
++  assert.throws(() => writeBatch(db).set(doc(db, 'assignments', 'starter'), { a: undefined }), /undefined/, 'the check would see one');
++  assert.doesNotMatch(starterLessonText(), /district|school year|https?:|©/i);
++});
++
++test('the five questions with the same numbers for everyone: the key is right, a usual slip is not', () => {
++  const cases = {
++    'starter-wu-1': [{ four: 3 * 4 + 4, five: 3 * 5 + 4, which: 'x = 5' }, { four: 34 + 4 }],
++    'starter-wu-2': [{ equation: '5h + 7 = 27', meaning: 'The cost of the climbing without the shoes' }, { equation: '7h + 5 = 27' }],
++    'starter-cw-2': [{ where: 'Step 1', fixed: 22 + 6, solution: (22 + 6) / 4 }, { solution: 4 }],
++    'starter-cw-3': [{ equation: '6b + 18 = 78', blocks: (78 - 18) / 6, minutes: ((78 - 18) / 6) * 5 }, { minutes: 10 }],
++    'starter-pr-4': [{ solution: (62 - 6) / 7, fewer: 62 - 7 * ((62 - 6) / 7 - 1) }, { fewer: 7 }],
++  };
++  assert.deepEqual(questions.filter((question) => !isFamilyBackedQuestion(question)).map(({ questionId }) => questionId), Object.keys(cases));
++  for (const [id, [key, slip]] of Object.entries(cases)) {
++    assert.equal(right(byId.get(id), key), true, `${id}: the key`);
++    assert.equal(right(byId.get(id), { ...key, ...slip }), false, `${id}: the slip`);
++  }
++});
++
++test('the equations with their own numbers: each version\'s answer makes its equation true, and is a whole number', () => {
++  const ids = ['starter-cw-1', 'starter-cw-4', 'starter-pr-1', 'starter-pr-2', 'starter-pr-3', 'starter-dol-1', 'starter-dol-2'];
++  for (const id of ids) {
++    const versions = versionsOf(byId.get(id));
++    assert.ok(new Set(versions.map(({ prompt }) => prompt)).size > 12, `${id}: students get different equations`);
++    for (const { prompt, leftExpression: left, rightExpression: other, generatedAnswer: solution } of versions) {
++      const answer = Number(solution);
++      assert.ok(Number.isInteger(answer), `${id}: ${prompt}`);
++      assert.equal(valueOf(String(left), 'x', answer), valueOf(String(other), 'x', answer), `${id}: ${prompt} at ${answer}`);
++      assert.notEqual(valueOf(String(left), 'x', answer + 1), valueOf(String(other), 'x', answer + 1), `${id}: only that answer`);
++      assert.doesNotMatch(prompt, /\{\{/);
++      if (id === 'starter-cw-4' || id === 'starter-pr-3' || id === 'starter-dol-2') assert.match(String(left), /\(/, `${id} has parentheses`);
++    }
++  }
++});
+diff --git a/tests/platform/teacherFirstDay.test.mjs b/tests/platform/teacherFirstDay.test.mjs
+new file mode 100644
+index 000000000..270d0bb5b
+--- /dev/null
++++ b/tests/platform/teacherFirstDay.test.mjs
+@@ -0,0 +1,194 @@
++/*
++ * A NEW TEACHER'S FIRST DAY (src/platform/teacher/firstDay/firstDaySwitch.js; Q684, piece 2): off as shipped,
++ * and on, one next step in place of alarms about work that cannot exist yet.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
++import { TEACHER_FIRST_DAY } from '../../src/platform/teacher/firstDay/firstDaySwitch.js';
++import { FIRST_DAY_STEP, firstDayStep, withoutNoClassAlert } from '../../src/platform/teacher/firstDay/firstDayModel.js';
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const all = (node, want, found = []) => {
++  if (Array.isArray(node)) node.forEach((child) => all(child, want, found));
++  else if (node && typeof node === 'object') { if (want(node)) found.push(node); all(node.props?.children, want, found); }
++  return found;
++};
++const named = (node, name) => all(node, (entry) => entry.type?.name === name);
++
++const CLASS = { classId: 'c3', name: 'Algebra I', period: 'Period 3', teacherEmails: ['t@example.test'] };
++const LESSON = { id: 'a1', title: 'Lines', assignedClassIds: ['c3'], dueAt: '2026-12-17T23:59:00' };
++const NO_CLASSES = { id: 'noClasses', rule: 'noClasses', kind: 'system', urgency: 'today', headline: 'No classes have been created yet', studentId: null };
++const OTHER = { ...NO_CLASSES, id: 'weeklyProgressTruncated', rule: 'weeklyProgressTruncated' };
++const NOON = new Date(2026, 11, 9, 12).getTime();
++
++test('it ships off', () => {
++  assert.equal(TEACHER_FIRST_DAY, false, 'turning it on is the owner\'s decision, asked by the integrator');
++});
++
++test('the step is the first thing missing, and none once any lesson was theirs', () => {
++  assert.equal(firstDayStep({}), FIRST_DAY_STEP.CLASS);
++  const lastYear = { ...CLASS, status: 'archived' };
++  assert.equal(firstDayStep({ classes: [lastYear] }), FIRST_DAY_STEP.CLASS);
++  assert.equal(firstDayStep({ classes: [lastYear], assignments: [LESSON] }), null, 'a teacher who taught last year is not new, with no class yet');
++  assert.equal(firstDayStep({ classes: [lastYear, { ...CLASS, classId: 'c9' }], assignments: [LESSON] }), null, 'nor with this year\'s class and no lesson yet');
++  assert.equal(firstDayStep({ classes: [CLASS] }), FIRST_DAY_STEP.LESSON);
++  assert.equal(firstDayStep({ classes: [CLASS], assignments: [{ ...LESSON, assignedClassIds: [] }] }), FIRST_DAY_STEP.LESSON, 'a Library lesson no class has');
++  assert.equal(firstDayStep({ classes: [CLASS], assignments: [{ ...LESSON, assignedClassIds: ['another'] }] }), FIRST_DAY_STEP.LESSON);
++  assert.equal(firstDayStep({ classes: [{ ...CLASS, classId: 'c1' }, CLASS], assignments: [LESSON] }), null);
++  assert.equal(firstDayStep({ classes: [CLASS], assignments: [{ ...LESSON, archived: true }] }), null, 'an old lesson is not a first day');
++  assert.deepEqual(withoutNoClassAlert([NO_CLASSES, OTHER]), [OTHER], 'only the alert the step repeats goes');
++});
++
++// `on` for the length of `run`: the screens ask the constant when they draw.
++const withSwitch = async (on, run) => {
++  if (on) globalThis.__TEACHER_FIRST_DAY__ = true;
++  try { return await run(); } finally { delete globalThis.__TEACHER_FIRST_DAY__; }
++};
++
++/** One screen, loaded and drawn with the switch on or off: it names its lazy part when it is loaded. */
++const withScreen = (on, file, run) => withSwitch(on, async () => {
++  const loader = await startAppModuleLoader({ components: true });
++  try {
++    const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++    const Screen = (await loader.ssrLoadModule(file)).default;
++    return await run((props) => mount(Screen, props).output);
++  } finally { await loader.close(); }
++});
++const steps = (output) => all(output, (node) => node.props?.step && 'onOpenLibrary' in node.props);
++
++test('classic Home: on, one step and no live room, alert box or recovery; off, or with a lesson, all of them', async () => {
++  const pressed = [];
++  const props = {
++    nowValue: NOON, classes: [CLASS], allStudents: [{ id: '1', classId: 'c3', classPeriod: 'Period 3' }], classSchedule: { version: 2, periods: {} }, teacherEmail: 't@example.test',
++    onOpenLibrary: () => pressed.push('library'),
++  };
++  const drawn = (output) => ({ step: steps(output).map((node) => node.props.step), room: named(output, 'LiveClassMonitor').length, alerts: named(output, 'NeedsAttentionQueue').map((node) => node.props.queue), recovery: /Submission recovery/.test(text(output)), noSession: /No class is in session/.test(text(output)) });
++  const usual = { step: [], room: 1, alerts: [[]], recovery: true, noSession: true };
++  const none = { classes: [], allStudents: [] };
++
++  await withScreen(false, '/src/TeacherHome.jsx', (draw) => {
++    assert.deepEqual(drawn(draw({ ...props, firstStep: 'lesson' })), usual, 'off, nothing asks for the step');
++    assert.deepEqual(drawn(draw({ ...props, ...none, needsAttention: [NO_CLASSES] })), { ...usual, room: 0, alerts: [[NO_CLASSES]], noSession: false }, 'off, no class: as before');
++  });
++  await withScreen(true, '/src/TeacherHome.jsx', (draw) => {
++    const quiet = { room: 0, alerts: [], recovery: false, noSession: false };
++    assert.deepEqual(drawn(draw({ ...props, firstStep: 'lesson' })), { step: ['lesson'], ...quiet });
++    assert.deepEqual(drawn(draw({ ...props, ...none, firstStep: 'class' })), { step: ['class'], ...quiet });
++    assert.deepEqual(drawn(draw({ ...props, ...none, firstStep: 'class', noClassOfTheirs: true })), { step: ['class'], ...quiet }, 'no class of their own');
++    assert.deepEqual(drawn(draw({ ...props, firstStep: 'lesson', needsAttention: [OTHER] })).alerts, [[OTHER]], 'any other alert stays');
++    assert.deepEqual(drawn(draw(props)), usual, 'on, no step: as before');
++    // In session: attendance is taken in the live room.
++    const bell = { version: 2, periods: { 'Period 3': { enabled: true, start: '11:30', end: '12:30' } } };
++    const inSession = drawn(draw({ ...props, firstStep: 'lesson', classSchedule: bell }));
++    assert.deepEqual([inSession.step, inSession.room], [['lesson'], 1]);
++    steps(draw({ ...props, firstStep: 'lesson' }))[0].props.onOpenLibrary();
++    assert.deepEqual(pressed, ['library']);
++  });
++});
++
++test('usual view, no bell times: attendance is one press away, in that class\'s own live room, which calls nobody late', async () => {
++  const student = { id: '1', classId: 'c3', classPeriod: 'Period 3' };
++  await withSwitch(true, async () => {
++    const loader = await startAppModuleLoader({ components: true });
++    try {
++      const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++      const TeacherHome = (await loader.ssrLoadModule('/src/TeacherHome.jsx')).default;
++      const view = mount(TeacherHome, { nowValue: NOON, classes: [CLASS, { classId: 'c4', name: 'Nobody yet', period: 'Period 4' }], allStudents: [student], classSchedule: { version: 2, periods: {} }, firstStep: 'lesson', onOpenLibrary: () => {} });
++      const card = () => steps(view.output)[0].props;
++      assert.deepEqual(card().attendanceFor.map(({ classId }) => classId), ['c3'], 'a class with students');
++      assert.equal(named(view.output, 'LiveClassMonitor').length, 0);
++      card().onOpenRoom('c3');
++      assert.deepEqual(named(view.output, 'LiveClassMonitor').map((node) => node.props.activeClassId), ['c3'], 'a chosen class: nothing open calls nobody late');
++      card().onOpenRoom(null);
++      assert.equal(named(view.output, 'LiveClassMonitor').length, 0);
++      const FirstDayStep = (await loader.ssrLoadModule('/src/components/teacher/firstDay/FirstDayStep.jsx')).default;
++      const asked = [];
++      const chip = (openRoom) => all(mount(FirstDayStep, { step: 'lesson', attendanceFor: [CLASS], openRoom, onOpenRoom: (id) => asked.push(id) }).output, (node) => node.type === 'button' && text(node) === 'Algebra I')[0].props;
++      chip(null).onClick();
++      assert.equal(chip('c3')['aria-pressed'], true);
++      chip('c3').onClick();
++      assert.deepEqual(asked, ['c3', null]);
++    } finally { await loader.close(); }
++  });
++});
++
++test('the workspace works the step out once, for both Homes, and takes the class bar and the alert the step repeats away', () => {
++  const workspace = teacherWorkspaceSource();
++  const on = String.raw`globalThis\.__TEACHER_FIRST_DAY__`;
++  assert.match(workspace, new RegExp(`const firstStep = ${on} && navigator\\.onLine !== false \\? firstDayStep\\(\\{ classes, assignments \\}\\) : null;`));
++  assert.match(workspace, new RegExp(`needsAttention=\\{${on} && firstStep \\? withoutNoClassAlert\\(needsAttentionQueue\\) : needsAttentionQueue\\}`));
++  assert.match(workspace, new RegExp(`${on} \\? \\{ firstStep, onOpenLibrary: \\(\\) => setTeacherTab\\('library'\\) \\} : null`));
++  assert.match(workspace, new RegExp(`const barHidden = ${on} && teacherTab === 'home' && firstStep === FIRST_DAY_STEP\\.CLASS \\? \\{ hidden: true \\} : null;`));
++  assert.match(workspace, /<div \{\.\.\.barHidden\}[^>]*>\s*<ClassContextBar/);
++});
++
++test('the step\'s card: whom to ask, with a button only for who can use it', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const FirstDayStep = (await loader.ssrLoadModule('/src/components/teacher/firstDay/FirstDayStep.jsx')).default;
++  const card = (props) => { const { output } = mount(FirstDayStep, props); return [text(output), all(output, (node) => node.type === 'button').map(text)]; };
++  const open = () => {};
++  const [teacher, none] = card({ step: 'class', onOpenAdministration: open, onOpenLibrary: open });
++  assert.match(teacher, /No classes yet.*Only an administrator can create one\..*ask your administrator/);
++  assert.deepEqual(none, []);
++  const [root, buttons] = card({ step: 'class', isRootAdmin: true, onOpenAdministration: open });
++  assert.doesNotMatch(root, /ask your administrator/);
++  assert.deepEqual(buttons, ['Open Administration']);
++  assert.deepEqual(card({ step: 'lesson', onOpenLibrary: open })[1], ['Open the Library']);
++});
++
++test('the new view\'s Home: the lesson step, on, until the first lesson; its own no-class card is not said twice', async () => {
++  const opened = [];
++  const home = (props) => ({ homeProps: { classes: [CLASS], needsAttention: [], nowValue: NOON, firstStep: 'lesson', ...props }, onOpenTab: (tab) => opened.push(tab) });
++  const FILE = '/src/components/teacher/next/NewTeacherHome.jsx';
++  await withScreen(false, FILE, (draw) => assert.equal(steps(draw(home({}))).length, 0, 'off'));
++  await withScreen(true, FILE, (draw) => {
++    const [step] = steps(draw(home({})));
++    assert.equal(step.props.step, 'lesson');
++    step.props.onOpenLibrary();
++    assert.deepEqual(opened, ['library']);
++    assert.equal(steps(draw(home({ classes: [], firstStep: 'class' }))).length, 0);
++    assert.equal(steps(draw(home({ firstStep: null }))).length, 0);
++  });
++});
++
++test('the empty Library: "Look it over" hands the starter lesson to the ordinary review and saves nothing', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const EmptyLibrary = (await loader.ssrLoadModule('/src/components/teacher/firstDay/EmptyLibrary.jsx')).default;
++  const handed = [];
++  let answer = { ok: true };
++  const view = mount(EmptyLibrary, { onJsonReady: async (lesson) => { handed.push(lesson); return answer; }, onOpenAssignments: () => handed.push('assignments') });
++  const button = (name) => all(view.output, (node) => node.type === 'button' && text(node) === name)[0];
++  assert.match(text(view.output), /Two-Step Equations: Undo, Then Check.*Algebra I · 12 questions · about 45 minutes/);
++  await button('Look it over').props.onClick();
++  assert.equal(handed[0].sourceName, 'Starter lesson');
++  assert.equal(JSON.parse(handed[0].text).schemaVersion, 5);
++  assert.doesNotMatch(text(view.output), /could not be opened/);
++  answer = { ok: false };
++  await button('Look it over').props.onClick();
++  assert.match(text(view.output), /The lesson could not be opened\. Try again\./);
++  button('Open Assignments').props.onClick();
++  assert.equal(handed.at(-1), 'assignments');
++});
++
++test('the Library offers it only with no lesson at all, a connection, and the switch', async () => {
++  const draws = async (on, props, onLine = true) => {
++    const before = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
++    Object.defineProperty(globalThis, 'navigator', { value: { onLine }, configurable: true });
++    try {
++      return await withScreen(on, '/src/AssignmentLibrary.jsx', (draw) => (named(draw({ assignments: [], onJsonReady: () => {}, ...props }), 'AssignmentLibrary').length ? 'usual' : 'starter'));
++    } finally { Object.defineProperty(globalThis, 'navigator', before); }
++  };
++  assert.equal(await draws(false, {}), 'usual');
++  assert.equal(await draws(true, {}), 'starter');
++  assert.equal(await draws(true, { assignments: [LESSON] }), 'usual');
++  assert.equal(await draws(true, {}, false), 'usual', 'offline, an empty list may be an unread one');
++  const workspace = teacherWorkspaceSource();
++  assert.match(workspace, /<AssignmentLibrary[\s\S]{0,900}globalThis\.__TEACHER_FIRST_DAY__ \? \{ onJsonReady: handleAssignmentJsonReady \} : null/);
++});

@@ -2,7 +2,11 @@
 
 Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`). Audit: audit two. The design: `docs/plans/2026-12-29-new-teacher-first-day.md`.
 
-## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. NOT READY: every run is in and green (20:23 UTC); audit two's word is owed
+## 29 December 2026: on the new base (Q691). The line is `slice-patches/track-first-day/LINE.md`
+
+**Audit two on the fourth cut below: TAKE once the owner says yes** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, `c284d9fff`). The patch is cut again on `c7d76ab2144f`: one ledger record, no other line. The walk's button patch is in that base, so one form is left; the files in `slice-patches/new-teacher-first-day/` are for the old base only.
+
+## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. every run green, audit two's TAKE once the owner says yes; replaced by the cut on the new base
 
 **The order, all in `slice-patches/new-teacher-first-day/` but the first:**
 
