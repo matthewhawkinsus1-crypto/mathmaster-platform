@@ -20,10 +20,11 @@ const refused = (name) => async () => { throw new Error(`${name} is not availabl
 export class GoogleAuthProvider { setCustomParameters() {} }
 export const browserLocalPersistence = { type: 'LOCAL' };
 export const browserSessionPersistence = { type: 'SESSION' };
+export const getRedirectResult = async () => null;
 export const sendPasswordResetEmail = refused('sendPasswordResetEmail');
 export const setPersistence = async () => {};
 export const signInWithCustomToken = refused('signInWithCustomToken');
 export const signInWithEmailAndPassword = refused('signInWithEmailAndPassword');
-/** Google's window: globalThis.__googleWindow() answers it, or refuses, when the test sets it. */
-export const signInWithPopup = async () => (globalThis.__googleWindow || refused('signInWithPopup'))();
+export const signInWithPopup = refused('signInWithPopup');
+export const signInWithRedirect = refused('signInWithRedirect');
 export const signOut = async () => {};

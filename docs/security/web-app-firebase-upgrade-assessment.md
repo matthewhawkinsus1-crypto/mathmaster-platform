@@ -140,7 +140,7 @@ In this order, on Node 24, after the repository's CI and the shared setup move t
    - `student-runtime-browser-gates`, `work-view-browser-matrix` and `interactive-capability-certification`;
    - the accessibility and theme certifications, since the bundle changes.
 5. **Sign-in by every method the app offers,** in a browser against a test project:
-   - Google with a pop-up, and what the person is told when the pop-up is blocked (there is no redirect since 28 December 2026);
+   - Google with a pop-up, and Google by redirect (the fallback when a pop-up is blocked);
    - email and password;
    - a student's ID and PIN (a custom token from `studentSignIn`).
 

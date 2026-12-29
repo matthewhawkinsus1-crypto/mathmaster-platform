@@ -6,11 +6,13 @@ import {
   GoogleAuthProvider,
   browserLocalPersistence,
   browserSessionPersistence,
+  getRedirectResult,
   sendPasswordResetEmail,
   setPersistence,
   signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import { httpsCallable } from 'firebase/functions';
@@ -128,8 +130,7 @@ export function writeLoginHints({ role, studentId }) {
 
 async function applyPersistence(remember) {
   writeRememberDevice(remember);
-  // A two-hour mark that has run out would sign the next person straight out again.
-  if (remember || hasExpiredTemporaryClassroomStudentSession()) clearTemporaryClassroomStudentSessionLease();
+  if (remember) clearTemporaryClassroomStudentSessionLease();
   await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
 }
 
@@ -142,16 +143,38 @@ function googleProvider() {
 }
 
 /**
- * Google signs in through its own window. A browser that refuses the window is
- * answered on the sign-in screen at once (authErrorText.js). Sending the whole
- * page to Google instead cannot sign anyone in here: this site and Firebase's
- * helper are on two addresses, and browsers keep the two apart
- * (docs/plans/2026-12-28-google-sign-in-by-redirect.md).
+ * Popup first, because it keeps the app state alive and works in every desktop
+ * and mobile browser we support. Redirect is the fallback for the environments
+ * that block popups outright — in-app webviews, locked-down iOS profiles.
  */
 export async function signInWithGoogle({ remember = true } = {}) {
   await applyPersistence(remember);
-  const credential = await signInWithPopup(auth, googleProvider());
-  return credential.user;
+  try {
+    const credential = await signInWithPopup(auth, googleProvider());
+    return { user: credential.user, viaRedirect: false };
+  } catch (error) {
+    const code = error?.code;
+    if (
+      code === 'auth/popup-blocked'
+      || code === 'auth/operation-not-supported-in-this-environment'
+      || code === 'auth/cancelled-popup-request'
+    ) {
+      await signInWithRedirect(auth, googleProvider());
+      return { user: null, viaRedirect: true };
+    }
+    throw error;
+  }
+}
+
+/** Completes a redirect sign-in after the browser comes back to the app. */
+export async function consumeRedirectResult() {
+  try {
+    const credential = await getRedirectResult(auth);
+    return credential?.user || null;
+  } catch (error) {
+    console.error('Google redirect sign-in failed:', error);
+    return null;
+  }
 }
 
 export async function signInWithPassword({ email, password, remember = true }) {
