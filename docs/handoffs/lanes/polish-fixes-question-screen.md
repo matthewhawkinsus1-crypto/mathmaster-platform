@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 29 Dec, 21:16 UTC: row 66 cut again with no byte added, OWNER-GATED; its whole suite is running
+
+- **`slice-patches/on-c7d76ab2/FOUR-FUNCTION-CALCULATOR-LOOK.patch`, `a6b0c306aa299e35365f34b07699fd23c622d7011d002066c26a5c5ca6dc2e54`,** in place of `81b87e4cb7ae`. Tree `23a3eb80edb352dc9e612a8cff9d882b281363f8` on `c7d76ab2144f`; after row 39 on the track's line (`8405d596fa76`) `0090fb2f34992423bd1ce0542be93481fcaad9f0`. Ledger exit 0 on both, in one step from the base.
+- **What changed against the first cut:** the 46 bytes came from the separate style file, not from the icon. The one rule is now inside `CalculatorPanel.jsx`, so `CalculatorPanel.css` is not made. **First load, before and after: 138,273 / 663,040 / 789,205, change 0 / 0 / 0.**
+- **Run again on this cut,** shared sealed rig, seal proved, no outside address reached: `calculatorKeyboard.mjs` and `calculatorKeypadJourneys.mjs` exit 0; the "=" line red without the change. The icon line was shown red on the first cut, whose line it still is. The two unit tests are red with the rule changed, with the rule not drawn, and with the arrow back.
+- **The two waiting patches** still apply on top of it, and it on top of them (product and test lines; ledger records need joining), and all three together were looked at again.
+- **The picture is redrawn from this cut.** Before this goes to the owner: the whole suite.
+
 ## 29 Dec, 21:07 UTC: the eleven is on the track's line for the finisher; the calculator is NOT ready, it adds 46 bytes
 
 - **The finisher of track 3 (row 59's lane), 29 Dec, 20:41 and 20:48 UTC, in short:** "you are next. Please cut row 39 (the eleven, the form WITHOUT row 47) on my line's end"; the tree is `1430d38a3b0a`, in place of `457b4852f7d4`, because track 2 moved underneath. Not final yet: their suites are running and track 2's audits are open.
