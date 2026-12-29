@@ -140,6 +140,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:54 UTC, 29 December 2026: track 4, audit three's TAKE on patch 01 (the middle form is the owner's choice)
+
+- Audit three, on `claude/track-lightweight` at `cfa1e3e7cde8`, base `c7d76ab2144f`: TAKE. The MIDDLE form, chosen by the owner (LW1, 23:26 UTC): 01c `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2` then 01b `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804` (`vite.config.js`, the integrator's file), tree `d311dd4e0283`. Never 01a with 01c; neither without 01b. Ledger 0. (The full join, not chosen: 01a `7c8295effb6c…`, tree `f636ee6343ee`.)
+- Measured by the audit: base 138,273 / 663,040 / 789,205; middle 133,888 / 629,887 / 759,119. All three marks go down.
+- 62 screens walked on built files: every word and the look of every part the same as today's; the same steps on a slow line. One fault found and cured: a wrong name in a hand-written list could have shipped a page that does not open; the re-cut now stops such a build.
+- FOR THE OWNER AND THE INTEGRATOR, to know before the release that carries it: the first release with it is close to a full download for everybody, once. After most releases a returning student downloads less than now; after a few, up to about 145 KB more, once.
+- Owed by the lane: whole suite, tests/tools, lint and the Firebase build on `d311dd4e0283`; four of CI's browser jobs.
+
 ## 23:38 UTC, 29 December 2026: track 1: lane 1b's whole suite green; the sign-in card is right by the data; one ruling
 
 - Lane 1b, on its end `cd27235803d7`: whole platform suite 25,366 tests, 0 fail, 2 skipped; tests/tools 2,165 of 2,165. Audit two's TAKE is on 01 to 08 and the owner's yes on 08 (DM3). Left: the 27 browser jobs, started 23:37 UTC, some hours.
