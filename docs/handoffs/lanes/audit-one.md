@@ -2,6 +2,27 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 21:13 UTC: row 59 (track 3) on the new base: TAKE as a whole; the two role designs, later text
+
+Base c7d76ab2144f.
+
+**Row 59**, slice-patches/track-sleek-look/ on claude/lane-polish-fixes-assignments-library at 4ee2e8f4f2, 82 files, hashes as in its README: TAKE as a whole, on the owner's yeses named there.
+
+- Trees rebuilt by me: on track 2 after its 07 (963fba04c65b), 20c4d83509cd, eb64db1c6333, 1430d38a3b0a; with 08 and 09 (e5b67bb346d0), 5f27e09d141b, a7ae9501ace6, 20283d015529. Ledger 0 on both.
+- Against the set taken on e621c17f0d0d: 0026 differs by one sentence in two versions; seven files in ledger records only; nothing dropped.
+- 9,760 of 9,760 nearest tests in 843 files, 17 of 17 plain checks, on ed53cf905b14 (the same 82 on track 2's end of 20:46).
+- First load, sign-in / student Home / teacher Home: base 138,273 / 663,040 / 789,205; under it 138,273 / 663,040 / 789,291; after 0082 138,273 / 663,029 / 787,360.
+- Not run by me: the whole suite, the emulator suites, the browser jobs.
+
+**Designs**, claude/lane-company-sign-in-design at 87203eeb202b:
+
+| Page | sha256 | Word |
+| --- | --- | --- |
+| 2026-12-29-company-sign-in.md | 4a37a00ef565a680056b7b8d84f968d1988700971807705e331dac53fe028543 | the TAKE stands |
+| 2026-12-29-coordinator-role.md | d087fafcf9ed6236b12bc619b5714ae0e0f4826b18b2d641982b7936d172a0c1 | NOT YET: a weekly total must leave out a lesson that is not shown; two small additions |
+
+The one rule line both designs now share: the full rules suite on c7d76ab2144f with it, 612 of 612.
+
 ## 2026-12-29 20:44 UTC: the coordinator's role design (Q689): NOT YET; and one change to the company sign-in design before it is built
 
 docs/plans/2026-12-29-coordinator-role.md, sha256 bb5b8a5e0fd322f38219ad8afa8165239ffbacee6a09a439d4645c9d0382134f, claude/lane-company-sign-in-design at ef9c0bb86c47. Read against 9c9f13f819e7. Its base is right and it answers what Q689 asks.
