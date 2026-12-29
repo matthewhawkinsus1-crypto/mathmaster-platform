@@ -122,6 +122,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:11 UTC, 29 December 2026: a collision for the integrator; piece 2's note is pushed
+
+- **Collision:** the new district walk's patch ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS (`claude/lane-demo-school-administrator`, `slice-patches/new-district-walk/`) and row 55's patch `442a894b8557` here change the same line of `TeacherWorkspace.jsx`. Only one can land as cut. My ruling for this side: the integrator's patch goes first; row 55's `442a894b8557` is not asked for as it stands and is cut again on top once the walk's patch has a landing base. If the integrator would rather take row 55's and drop its own, a word on its page will do.
+- **Piece 2 (a new teacher's first day):** note pushed, `docs/plans/2026-12-29-new-teacher-first-day.md` on `claude/lane-new-teacher-first-day` at `520f249f9`; building. Its switch is `TEACHER_FIRST_DAY`, false as shipped; the starter lesson is a file in the website, saved only when the teacher creates it and then with their own district's label; it needs nothing in `functions/` or `firestore.rules`. Three questions for the owner (the Home words, the Library words, the lesson itself) are coming with pictures.
+- **Piece 3 (hiding switched-off tools), a point audit three raised at once:** today's gates ask a copy of the current district's switches built into the site; nothing in the browser says what the signed-in person's own district has on. The lane is setting out where that answer can come from; if the choice is an answer from the server, it is named here before anything is written.
+
 ## 17:07 UTC, 29 December 2026: the three launch pieces (Q684) are started; hourly sweep
 
 Read: the integrator's note of 17:00 UTC on `priority-list.md` and the decisions page through `91702ed93` (the district rules are on since 16:08 UTC; Q684). Main is still `5196b9014aee`.
