@@ -168,3 +168,5 @@ abaa2ded2bfc99f5233df9f6327399ead12f8c4838d4740bb6f6e923169cd9ff  ./stepped-save
 150963167bdffbbdad60676a55a64ee4fef0f32a104075cd258cb729d2d87dd9  ./stepped-save-on-r4/stepped-save-7.patch
 3f759d13d4390d1dcf48165b4abf1ccf9013b2f37ec259cb1b7882f2afdd556b  ./harness-request/0-HARNESS.patch
 f0000eba5b880549f78ca90b4a972b033f61e0b933de79b8769bb6306f6dbe09  ./operator-runs-name-one-district/1-ONE-DISTRICT.patch
+415adf93ce8049fb5e3e6616428fe3f4eb3de03fce447822e2d81ffb8a9f5589  ./before-the-demo-district-record/README.md
+0a60a1b58eafdf766f25eb421d0b038f7a6b6b5e3c5e811eab42dac84027a866  ./before-the-demo-district-record/list-lines-12-19-22.mjs
