@@ -2,6 +2,12 @@
 
 Lane of the lanes lead. Branch `claude/lane-demo-student-five-minutes`. Audit: the student polish audit. Finisher: lane 1a, line `claude/track-demo`.
 
+## Newest (29 December 2026, 23:50 UTC): one small patch more, its suite running
+
+- **The owner said yes to the words (DS1)** and asked for one point first: the teacher and class on the sign-in card. Patches 1 and 2 below are on the demo's joined line as its 4 and 5, with the audit's TAKE. They do not move.
+- **The small patch** goes after the line's 15 (tree `2a98bc1cfdc7`). The card's student, class and teacher are read from Demo Experience's own data; two checks go red if they differ; "Period 2" leaves the student's account menu. No word of the guide changes. The whole platform suite is running on its tree. **No checksum is given before that run has passed.**
+- **The suite on patches 1 and 2 alone was not finished.** It was stopped at 12,801 passed, none failed, for the run on the newer tree, which holds them.
+
 ## Now (29 December 2026, 23:00 UTC): cut once more, not ready yet
 
 **Owed:** the audit's word on what moved, the whole suite once on the line's end (lane 1a runs it after lane 1b's patches), and the owner's yes to the words (DS1, all of them in `demo-student-five-minutes/STUDENT-FIVE-MINUTES.md`).

@@ -2,7 +2,13 @@
 
 Every sentence and button a visitor reads, in order, with its picture in this folder. All of it is behind a switch that is off (`DEMO_STUDENT_FIRST_FIVE`).
 
-**The names:** the student is Alex Quillmere, lane 1b's name. The teacher Avery Daniels and the class Algebra I – Standard are Demo Experience's own today. All are made up.
+**The owner's yes to these words (DS1), 29 December 2026,** by way of the lanes lead's board, with one point to mend first: the teacher and class on the sign-in card. Words and building only; not a merge, a release or the switch.
+
+**The names, and what was mended.** They were right but typed in by hand. Now the card reads the student, the class and the teacher from Demo Experience's own data (`src/demo/demoExperienceData.js`), and two checks go red if they differ. Alex Quillmere is in "Algebra I – Standard" there, and that class's teacher is Avery Daniels. Elena Navarro is the teacher of the separate made-up school used for tests, not of Demo Experience.
+
+**The two ways in** (`13-both-ways-in.jpg`): from Demo Experience the visitor has just seen Avery Daniels and the class. From the last card of the teacher's guide they have not; the card's own sentence introduces them. The lanes lead ruled that this stays as it is. (The lower picture was taken a moment before "See what a student sees" had loaded; it stands under those two buttons.)
+
+**One word taken away:** the student's account menu said "Period 2". It was typed in, and the demo's class has no period. The menu now says only the course, "Algebra I".
 
 The student's own screens (Home, the question, Grades) keep today's words. Only the words below are new.
 
