@@ -4,15 +4,15 @@ Finisher: the lane `claude/lane-new-teacher-first-day`. The line is kept here, o
 
 | # | Patch | sha256 | Tree after | Switch | Owner | Audit |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | `01-NEW-TEACHER-FIRST-DAY.patch` | `b7df0209a70b154897cbddf4cebdc38c7bf03201e58487b95a6c68a04c83c5cf` | `214bf30d50c39a1721fc79cb913b3120db2b506a` | `TEACHER_FIRST_DAY`, off | FD1 to FD3, waiting | Audit two: TAKE once the owner says yes, on the cut for the old base; this one owed a CONFIRMED (one ledger record cut again, no other line) |
+| 01 | `01-NEW-TEACHER-FIRST-DAY.patch` | `b7df0209a70b154897cbddf4cebdc38c7bf03201e58487b95a6c68a04c83c5cf` | `214bf30d50c39a1721fc79cb913b3120db2b506a` | `TEACHER_FIRST_DAY`, off | FD1 to FD3, waiting | Audit two: TAKE once the owner says yes, CONFIRMED on this cut |
 | 02 | `02-VITE-SWITCH-LINE.patch`, **with 01 or not at all** | `32743edb2f549accd7c84619675db7374cd7c9b5fa24f86951d8f2350707f9f0` | `b2730caa2174c1046ab851a83c8b480390da10d4` | the same | the same | the same file the audit took |
-| 03 | `03-FD4-LOOK-AROUND-WITH-NO-CLASS.patch` | `afc90ec31027980bd3050347cb0da136531d604f6ca83cde14d92f11d33aa61b` | `a272939f8bf725b353a5466ab0e64f387e42dba1` | `TEACHER_FIRST_DAY`, off | FD4, waiting | Audit two read the cut before; its changes are in this one; verdict owed |
-| 04 | `04-NOBODY-LATE-BETWEEN-CLASSES.patch` | `4f020f7ca818526a6067f8444fe39cc39ade064553786e24daa195480cd6c451` | `66d50f0251cadaeb0290795c9cf8353ebdeaa2ff` | **none: every teacher sees it** | FD5, waiting | Audit two read the cut before; its changes are in this one; verdict owed |
+| 03 | `03-FD4-LOOK-AROUND-WITH-NO-CLASS.patch` | `afc90ec31027980bd3050347cb0da136531d604f6ca83cde14d92f11d33aa61b` | `a272939f8bf725b353a5466ab0e64f387e42dba1` | `TEACHER_FIRST_DAY`, off | FD4, waiting | Audit two: TAKE, once the owner says yes and the whole suite and browser jobs are green on the line's end |
+| 04 | `04-NOBODY-LATE-BETWEEN-CLASSES.patch` | `4f020f7ca818526a6067f8444fe39cc39ade064553786e24daa195480cd6c451` | `66d50f0251cadaeb0290795c9cf8353ebdeaa2ff` | **none: every teacher sees it** | FD5, waiting | Audit two: TAKE, once the owner says yes and the whole suite and browser jobs are green on the line's end |
 | 05 | `05-HIDE-SWITCHED-OFF-TOOLS.patch`, piece 3's (`claude/lane-hide-switched-off-tools`, `d97ba0df6`), as delivered | `4f308a4ead17017d74c85c0330255db527c7d388b7f4d7445fb5c4efcd2ceb26` | `6210841c8c2303e7bafaaae170865830ff8ddad5` | `HIDE_SWITCHED_OFF_TOOLS`, off | HT1, waiting | Audit three: TAKE once the owner says yes, on the cut for the old base; its word on this cut owed |
 | 06 | `06-HIDE-VITE-SWITCH-LINE.patch`, **with 05 or not at all** | `bd3438128c453a80149d439d6663202a4bbf4dc58a9d210ae960f70b95c0fe3a` | `995d7c32b6b38e6b06b0ee0331e71b5aacaaab27` | the same | the same | the same |
 | 07 | `07-GRADE-EXPORT-WITHOUT-THE-SYNC.patch`, piece 3's | `80779c26d5b6595690fef70668efd3c692bff4265d60a762d30592a3bf957cf2` | `963fba04c65b2bd15da8e084a63ef662b59596b6` | the same | the same | the same |
-| 08 | `08-LATE-ANSWERS-CHECKED-AFTER-CLASS.patch` | `5fa1d371d0e9c0e646c2a6340ae55680b100e94af233445b6ae004e594816cab` | `c0285a11f835d59f55e5c4e740d097c60aa87091` | **none: every teacher in the new view sees it** | FD6, waiting | Audit two read the cut before; its changes are in this one; verdict owed |
-| 09 | `09-OPENED-THEN-LEFT.patch` | `b2b48c0db59ba5182e7a2d3926f97d3c5b1dfd76076d13535ab5e0b182deff1e` | `e5b67bb346d00a47420ae89b5a1e5b8194704459` | **none: every teacher sees it** | FD7, waiting | Audit two read the cut before; its changes are in this one; verdict owed |
+| 08 | `08-LATE-ANSWERS-CHECKED-AFTER-CLASS.patch` | `5fa1d371d0e9c0e646c2a6340ae55680b100e94af233445b6ae004e594816cab` | `c0285a11f835d59f55e5c4e740d097c60aa87091` | **none: every teacher in the new view sees it** | FD6, waiting | Audit two: TAKE, once the owner says yes and the whole suite and browser jobs are green on the line's end |
+| 09 | `09-OPENED-THEN-LEFT.patch` | `b2b48c0db59ba5182e7a2d3926f97d3c5b1dfd76076d13535ab5e0b182deff1e` | `e5b67bb346d00a47420ae89b5a1e5b8194704459` | **none: every teacher sees it** | FD7, waiting | Audit two: TAKE, once the owner says yes and the whole suite and browser jobs are green on the line's end |
 
 FD5 to FD7 are this lane's own numbers until the lanes lead gives others. 04 applies alone on the base. If the owner says no to one of 04, 08 or 09, the line is cut again without it.
 
@@ -26,7 +26,8 @@ For the integrator to place, on any tree that holds 01: `WORKFLOW-01-NEW-TEACHER
 - First load, `slice-patches/first-load-bytes/measure.mjs`, gzip bytes. Sign-in 138,273 and student Home 663,040 at every step, as on the base. Teacher Home: base 789,205; after 04 and after 08, 789,254; **after 09, 789,300: 95 more than the base** (04 adds about 50, 09 adds 46). The first cuts added 145. The rest cannot go without risk: the live room is in the teacher Home's first load, and these are its own rule and words.
 - The whole unit suite: running on this tree; no result yet.
 - CI's browser jobs on this base: not run yet.
-- The drives and pictures below were made with the first cuts of 04 and 09, and are not yet driven again on these smaller ones; the unit tests of both pass on them, and are red without the fixes.
+- Audit two drove 04, 08 and 09 on this cut, both views. The pictures below were made with the first cuts of 04 and 09.
+- For a later patch, not a condition: audit two gave two more cases for `nobodyLateBetweenClasses.test.mjs` (a class with nothing it can open; a class sitting a Test), rules older than 04 that no test holds.
 
 **Off:** 01 to 03 and 05 to 07 change nothing a person sees. 04, 08 and 09 change what teachers see.
 
