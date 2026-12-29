@@ -1,0 +1,271 @@
+diff --git a/docs/plans/switch-ledger/notes/hide-switched-off-tools.md b/docs/plans/switch-ledger/notes/hide-switched-off-tools.md
+index 0d8424467..5e4f5905d 100644
+--- a/docs/plans/switch-ledger/notes/hide-switched-off-tools.md
++++ b/docs/plans/switch-ledger/notes/hide-switched-off-tools.md
+@@ -5,4 +5,5 @@ Q684, piece 3. The list of places: `docs/handoffs/lanes/hide-switched-off-tools.
+ - **Every hunk is box (b).** Each asks `globalThis.__HIDE_SWITCHED_OFF_TOOLS__` first, which the build makes false.
+ - **On, for the current district,** the gates' own copy of the switches stands and every sentence is today's. `tests/platform/hideSwitchedOffTools.test.mjs` asks each model with the switch off, on, and on for another district.
+ - **On, for any other district,** all optional tools are off: the platform's default. A browser cannot read a district's record, so a tool turned on for another district stays hidden until it can.
+-- **Not hidden here:** Grade Export's own words, the district-ID boxes, sign-in, and the administrator's screens.
++- **Grade Export** is a patch of its own: the files alone, "Gradebook" for TEAMS, no row about the overwrite question TEAMS asks.
++- **Not hidden here:** the district-ID boxes, sign-in, and the administrator's screens.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index 5a67ee667..950d1bb76 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -6,6 +6,7 @@
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"2683b14de5dda9b4","at":"+817","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"270185d49ba81b49","at":"+1060","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"3276f4a7d7ae13f4","at":"+811","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"54ed43809816c463","at":"+163","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
+@@ -16,12 +17,17 @@
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"75b316e6c64a2e7d","at":"+913","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
++{"key":"79a2c145fca533e4","at":"+775","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"86919f3bb9dfa44d","at":"+93","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"a582fab7866467be","at":"+57","box":"a","what":"Grade Export says a student has no final grade yet, words for the owner's yes (notes/grade-export-reason-words.md)"},
++{"key":"b73a57b13a42135a","at":"+1056","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
++{"key":"d76fcf5a08f8dbfa","at":"+52","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"d9a97acb1b18961c","at":"+95,11","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"dde460bc72361d3f","at":"+91,3","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+index 7a6bf55ff..7db258872 100644
+--- a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
++++ b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferHistory.js.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"100c61f9ed95e5ee","at":"+241","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"43c3597f65f19b76","at":"+35","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"841bf77085f168c2","at":"+249,8","box":"a","what":"A lesson with finalized grades is not told it has none, for the owner's yes (notes/needs-review-agrees.md)"}
+ ]
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index a40c6278d..eda31c782 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -49,6 +49,7 @@ import { buildTeamsSyncTargets } from '../../platform/gradeTransfer/teamsSync.js
+ import { studentIdsBySis, teamsMakeupOptions } from '../../platform/gradeTransfer/teamsGradebookCopyView.js';
+ import TeamsSyncPanel from './TeamsSyncPanel.jsx';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
++import { districtLacks, followDistrictTools } from '../../platform/districtTools/districtTools.js';
+ import { teamsPanelMount } from '../../platform/gradeTransfer/teamsSyncPanelModel.js';
+ import useActionBarFocusReveal from '../common/useActionBarFocusReveal.js';
+ import useGradeTransferUnits from './useGradeTransferUnits.js';
+@@ -89,10 +90,19 @@ const NO_CLASSES = Object.freeze([]);
+ 
+ // The district's word for its gradebook, and (fetched when a file is made) its grade file writer
+ // (gradeExportDistrict.js). For the current district: "TEAMS" and the TEAMS import file, as always.
+-const EXPORT_WORDS = gradeExportWords();
++let EXPORT_WORDS = gradeExportWords();
+ // Whether this district's gradebook takes grades by sync.
+-const HAS_SYNC = districtScreenOn('teacher.gradeTransfer.sync');
+-const SYNCED = syncedWords(EXPORT_WORDS.gradebook);
++let HAS_SYNC = districtScreenOn('teacher.gradeTransfer.sync');
++let SYNCED = syncedWords(EXPORT_WORDS.gradebook);
++// The answers above are the current district's. These are the signed-in person's own (platform/districtTools/districtTools.js):
++// a district without the sync has the files alone, and the plain word for its gradebook.
++if (globalThis.__HIDE_SWITCHED_OFF_TOOLS__) {
++  followDistrictTools((tools) => {
++    EXPORT_WORDS = tools ? gradeExportWords({ gradebook: { name: '' } }) : gradeExportWords();
++    HAS_SYNC = districtScreenOn('teacher.gradeTransfer.sync', tools);
++    SYNCED = syncedWords(EXPORT_WORDS.gradebook);
++  });
++}
+ const download = (bytes, fileName, type) => {
+   const url = URL.createObjectURL(new Blob([bytes], { type }));
+   const link = document.createElement('a'); link.href = url; link.download = fileName; link.click();
+@@ -762,7 +772,7 @@ export default function GradeTransferCenter({
+     return peopleLabelsByUnit.get(unit);
+   };
+ 
+-  const syncClasses = useMemo(() => authorizedClasses.filter((entry) => !classFilter.size || classFilter.has(entry.classId)), [authorizedClasses, classFilter]);
++  const syncClasses = useMemo(() => authorizedClasses.filter((entry) => !(globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('gradebookSync')) && (!classFilter.size || classFilter.has(entry.classId))), [authorizedClasses, classFilter]);
+ 
+   // One line's buttons, the same functions for as long as the screen is open,
+   // so a line is drawn again only when what it shows changed (ExportRow).
+@@ -1043,11 +1053,11 @@ export default function GradeTransferCenter({
+             <dt>Files</dt><dd>{plan.fileCount} CSV file{plan.fileCount === 1 ? '' : 's'} · {plan.gradeCount} student grade{plan.gradeCount === 1 ? '' : 's'}</dd>
+             <dt>Held back</dt><dd>{plan.withheld.length ? `${plan.withheld.length} with an active extension (${plan.withheld.map(personLabel).join(', ')})` : 'None'}</dd>
+             {plan.excused.length > 0 && <><dt>Excused</dt><dd>{plan.excused.length} (no numeric grade is sent)</dd></>}
+-            <dt>In {EXPORT_WORDS.gradebook}</dt><dd>{!plan.overwrite
++            {!(globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('gradebookSync')) && <dt>In {EXPORT_WORDS.gradebook}</dt>}{!(globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('gradebookSync')) && <dd>{!plan.overwrite
+               ? 'Answer NO to “Overwrite existing grades?” — first export for these files.'
+               : plan.overwriteFileCount === plan.fileCount
+                 ? 'Answer YES to “Overwrite existing grades?” — this replaces grades already sent.'
+-                : `Answer YES to “Overwrite existing grades?” for the ${plan.overwriteFileCount} file${plan.overwriteFileCount === 1 ? '' : 's'} sent before and NO for the ${plan.fileCount - plan.overwriteFileCount} new one${plan.fileCount - plan.overwriteFileCount === 1 ? '' : 's'}. MANIFEST.txt in the ZIP says which is which.`}</dd>
++                : `Answer YES to “Overwrite existing grades?” for the ${plan.overwriteFileCount} file${plan.overwriteFileCount === 1 ? '' : 's'} sent before and NO for the ${plan.fileCount - plan.overwriteFileCount} new one${plan.fileCount - plan.overwriteFileCount === 1 ? '' : 's'}. MANIFEST.txt in the ZIP says which is which.`}</dd>}
+             <dt>File name</dt><dd>{gradePackageFileName(plan.packageUnits)}</dd>
+             {plan.reidentified.length > 0 && <>
+               <dt>District IDs</dt>
+diff --git a/src/platform/gradeTransfer/gradeTransferHistory.js b/src/platform/gradeTransfer/gradeTransferHistory.js
+index ae3aab4d1..f50943cf2 100644
+--- a/src/platform/gradeTransfer/gradeTransferHistory.js
++++ b/src/platform/gradeTransfer/gradeTransferHistory.js
+@@ -32,6 +32,7 @@
+  * Pure: reads units and snapshots, writes nothing.
+  */
+ import { TRANSFER_STATE } from './gradeTransferModel.js';
++import { districtLacks } from '../districtTools/districtTools.js';
+ 
+ const text = (value) => String(value ?? '').trim();
+ const millis = (value) => {
+@@ -237,7 +238,7 @@ export const exportStatusLabel = (summary) => {
+       const gradeChanges = Math.max(0, (Number(summary.changedCount) || 0) - (Number(summary.idOnlyChangedCount) || 0));
+       const sentences = [
+         gradeChanges ? `${gradeChanges} grade${gradeChanges === 1 ? '' : 's'} changed or newly finalized since ${since}.` : '',
+-        corrected ? `District ID corrected for ${corrected} student${corrected === 1 ? '' : 's'} since ${gradeChanges ? 'then' : since} — export again so TEAMS gets their grades under the corrected ID.` : '',
++        corrected ? `District ID corrected for ${corrected} student${corrected === 1 ? '' : 's'} since ${gradeChanges ? 'then' : since} — export again so ${globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('gradebookSync') ? 'your gradebook' : 'TEAMS'} gets their grades under the corrected ID.` : '',
+       ].filter(Boolean);
+       return {
+         label: `Changed since export · ${summary.changedCount}`,
+diff --git a/tests/platform/fixtures/hideSwitchedOffPlaces.json b/tests/platform/fixtures/hideSwitchedOffPlaces.json
+index f8cdf6774..14512618b 100644
+--- a/tests/platform/fixtures/hideSwitchedOffPlaces.json
++++ b/tests/platform/fixtures/hideSwitchedOffPlaces.json
+@@ -209,6 +209,38 @@
+   "path": "src/components/teacher/AssignmentContentUpgradeModal.jsx",
+   "asks": "HIDE && districtLacks('lmsSync')"
+  },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "HIDE",
++  "does": "{ followDistrictTools((tools) => { EXPORT_WORDS = tools ? gradeExportWords({ gradebook: { name: '' } }) : gradeExportWords(); HAS_SYNC = districtScreenOn('teacher.gradeTransfer.sync', tools); SYNCED = syncedWords(EXPORT_…"
++ },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "!(HIDE && districtLacks('gradebookSync'))",
++  "draws": "!classFilter.size || classFilter.has(entry.classId)"
++ },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "!(HIDE && districtLacks('gradebookSync'))",
++  "draws": "<dt>In {EXPORT_WORDS.gradebook}</dt>"
++ },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "!(HIDE && districtLacks('gradebookSync'))",
++  "draws": "<dd>{!plan.overwrite ? 'Answer NO to “Overwrite existing grades?” — first export for these files.' : plan.overwriteFileCount === plan.fileCount ? 'Answer YES to “Overwrite existing grades?” — this replaces grades already…"
++ },
++ {
++  "path": "src/components/teacher/GradeTransferCenter.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
+  {
+   "path": "src/components/teacher/LessonPreflightModal.jsx",
+   "asks": "HIDE && districtLacks('lmsSync')",
+@@ -477,6 +509,16 @@
+   "path": "src/platform/caseReview/studentCaseReview.js",
+   "asks": "HIDE && districtLacks('disciplineTracker')"
+  },
++ {
++  "path": "src/platform/gradeTransfer/gradeTransferHistory.js",
++  "asks": "HIDE && districtLacks('gradebookSync')",
++  "elsewhere": "'your gradebook'",
++  "here": "'TEAMS'"
++ },
++ {
++  "path": "src/platform/gradeTransfer/gradeTransferHistory.js",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
+  {
+   "path": "src/platform/mastery/progressPresentation.js",
+   "asks": "week.gradeSource === 'mathmaster' && !(HIDE && districtLacks('lmsSync'))",
+diff --git a/tests/platform/gradeExportDistrict.test.mjs b/tests/platform/gradeExportDistrict.test.mjs
+index 5070ff305..7ba9fd45c 100644
+--- a/tests/platform/gradeExportDistrict.test.mjs
++++ b/tests/platform/gradeExportDistrict.test.mjs
+@@ -92,7 +92,7 @@ test('a district whose gradebook makes no files gets the package as it always wa
+ 
+ test('the screen fetches the district\'s writer before it records or downloads anything, and hands it and the words to the package', () => {
+   const source = screen();
+-  assert.match(source, /^const EXPORT_WORDS = gradeExportWords\(\);$/m);
++  assert.match(source, /^let EXPORT_WORDS = gradeExportWords\(\);$/m);
+   const runExport = source.slice(source.indexOf('const runExport = async () => {'), source.indexOf('const downloadAgain = async'));
+   const writer = runExport.indexOf('const fileText = await gradeExportWriter();');
+   assert.ok(writer > 0, 'a new export fetches the writer');
+diff --git a/tests/platform/hideSwitchedOffGradeExport.test.mjs b/tests/platform/hideSwitchedOffGradeExport.test.mjs
+new file mode 100644
+index 000000000..439df0175
+--- /dev/null
++++ b/tests/platform/hideSwitchedOffGradeExport.test.mjs
+@@ -0,0 +1,62 @@
++// Grade Export in a district without the gradebook sync, drawn (docs/handoffs/lanes/hide-switched-off-tools.md, T7): the
++// files alone and no TEAMS; and for the current district the very same screen with the switch off and on.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++
++const HERE = CURRENT_DISTRICT_ID;
++let server;
++let Screen;
++let tools;
++let history;
++before(async () => {
++  globalThis.__THE_TESTS_SWITCH__ = true; // as the build's constant is, when a module loads
++  // The build's own settings, but the switch is this test's to turn.
++  server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'silent',
++    define: { 'globalThis.__HIDE_SWITCHED_OFF_TOOLS__': 'globalThis.__THE_TESTS_SWITCH__' } });
++  ({ default: Screen } = await server.ssrLoadModule('/src/components/teacher/GradeTransferCenter.jsx'));
++  tools = await server.ssrLoadModule('/src/platform/districtTools/districtTools.js');
++  history = await server.ssrLoadModule('/src/platform/gradeTransfer/gradeTransferHistory.js');
++});
++after(async () => {
++  delete globalThis.__THE_TESTS_SWITCH__;
++  await server?.close();
++});
++const as = (on, district, ask) => {
++  globalThis.__THE_TESTS_SWITCH__ = on;
++  tools.setDistrictTools(district);
++  return ask();
++};
++const draw = (view) => () => renderToStaticMarkup(React.createElement(Screen, {
++  classes: [{ classId: 'c1', id: 'c1', name: 'Algebra I, Period 1', period: 'Period 1', status: 'active', teacherOfRecord: 'pat@school.example' }],
++  students: [{ id: 's1', classId: 'c1', classPeriod: 'Period 1', firstName: 'Ada', lastName: 'Example' }],
++  assignments: [], teacherUid: 't1', teacherEmail: 'pat@school.example', gradingPeriodSettings: {}, view, onOpenView: () => {},
++}));
++const text = (html) => html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
++
++for (const view of [undefined, 'files', 'sync', 'outlook']) {
++  test(`Grade Export, ${view || 'the usual view'}: the same screen for the current district; the files alone elsewhere`, () => {
++    const off = as(false, null, draw(view));
++    const here = as(true, HERE, draw(view));
++    const elsewhere = as(true, 'another', draw(view));
++    if (view !== 'outlook') assert.match(off, /TEAMS/, 'it names TEAMS today');
++    assert.equal(here, off);
++    assert.doesNotMatch(elsewhere, /TEAMS/, 'not in a word, a title or a label');
++    assert.match(text(elsewhere), /Final grades as CSV files: one folder per lesson/);
++    assert.match(text(elsewhere), /Gradebook files use each student/);
++    assert.equal(as(true, HERE, draw(view)), off, 'and back again on the same page');
++  });
++}
++
++test('a corrected district ID: the same words for the current district, no TEAMS elsewhere', () => {
++  const say = () => history.exportStatusLabel({ status: 'changed', reidentifiedCount: 2, changedCount: 2, idOnlyChangedCount: 2, lastExportedAt: '2026-12-01T12:00:00Z' });
++  const off = as(false, null, say);
++  assert.match(JSON.stringify(off), /so TEAMS gets their grades/);
++  assert.deepEqual(as(true, HERE, say), off);
++  const elsewhere = JSON.stringify(as(true, 'another', say));
++  assert.match(elsewhere, /so your gradebook gets their grades/);
++  assert.doesNotMatch(elsewhere, /TEAMS/);
++});

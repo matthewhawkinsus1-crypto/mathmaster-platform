@@ -22,7 +22,7 @@ Server functions touched: none. `firestore.rules`: not touched. `src/platform/di
 - **The current district:** the built-in copy, as today.
 - **Any other district:** every optional tool off, which is the platform's default. A tool turned **on** for another district stays hidden until a browser can read its own district's switches; that is server work, named to the lead.
 
-Built: 55 of the list's 56 places. Not built: T7, Grade Export's own words.
+Built: 55 of the list's 56 places. T7, Grade Export's own words, is its own patch: `grade-export/`.
 
 ## Shown
 

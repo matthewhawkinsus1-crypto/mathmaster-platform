@@ -111,7 +111,7 @@ With every tool on, each place stays exactly as it is.
 | T11 | Support evidence report: "Each item is a separate gradebook entry in TEAMS; its category and weight are set in TEAMS" | `src/platform/supportEvidence/supportEvidenceReport.js:240` | nothing | code | Shorter: "Item scores use MathMaster question weights." |
 | T12 | New view, a student's page: "No TEAMS average yet", and the call behind it | `src/components/teacher/next/StudentPageParts.jsx:169` | nothing | code | Nothing, and not asked |
 
-**T7 is counted and not built.** The other 55 are.
+**T7 is a patch of its own** (`slice-patches/hide-switched-off-tools/grade-export/`), by the lead's ruling. The other 55 are in the main cut.
 
 ### On the list, not ours to build
 
