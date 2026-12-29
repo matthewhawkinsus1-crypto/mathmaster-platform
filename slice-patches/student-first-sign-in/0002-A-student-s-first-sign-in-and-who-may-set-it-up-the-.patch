@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 28 Dec 2026 23:13:15 +0000
+Date: Tue, 29 Dec 2026 00:10:54 +0000
 Subject: [PATCH] A student's first sign-in and who may set it up: the screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
@@ -18,8 +18,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  src/auth/authService.js                       |   9 +-
  src/platform/teacher/guides/guides.js         |   2 +-
  tests/browser/emulator/firebaseRealRules.js   |   3 +
- .../browser/realRules/studentFirstSignIn.mjs  | 157 ++++++++++++++++++
- 14 files changed, 286 insertions(+), 19 deletions(-)
+ .../browser/realRules/studentFirstSignIn.mjs  | 159 ++++++++++++++++++
+ 14 files changed, 288 insertions(+), 19 deletions(-)
  create mode 100644 tests/browser/realRules/studentFirstSignIn.mjs
 
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
@@ -470,10 +470,10 @@ index 235848e5a6216b41fecbf5714798362ff4932386..35bcf82e3da5329a8d38314811974a88
    listLessonsOfClass: (classId) => answer(
 diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..26e43d9af6b321706ec5f07f2caa1e8bccafe133
+index 0000000000000000000000000000000000000000..572b1bcd823426fda1cfcb79b6e3fa92c3f89f7e
 --- /dev/null
 +++ b/tests/browser/realRules/studentFirstSignIn.mjs
-@@ -0,0 +1,157 @@
+@@ -0,0 +1,159 @@
 +// A STUDENT'S FIRST SIGN-IN AND WHO MAY SET IT UP, IN A REAL BROWSER.
 +//
 +//   npm run test:student-first-sign-in-browser:emulator
@@ -538,7 +538,9 @@ index 0000000000000000000000000000000000000000..26e43d9af6b321706ec5f07f2caa1e8b
 +  const connect = async (page, id) => {
 +    await withAddress(page, mailOf(id));
 +    await page.locator('.mm-login__roles button', { hasText: 'student' }).click({ timeout: 60_000 });
-+    await page.getByPlaceholder('e.g. S1042').fill(id, { timeout: 60_000 });
++    // The sign-in form has the same box: typed in before this form is up, the ID is lost with it.
++    await page.getByRole('heading', { name: 'Connect your account' }).waitFor({ timeout: 60_000 });
++    await page.getByPlaceholder('e.g. S1042').fill(id);
 +    await page.getByPlaceholder('e.g. K7M4QP').fill(CODE);
 +    await page.locator('.mm-login__submit').click();
 +  };

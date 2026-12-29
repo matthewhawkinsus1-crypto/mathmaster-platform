@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 00:01:43 +0000
+Date: Tue, 29 Dec 2026 00:11:07 +0000
 Subject: [PATCH] Set-up codes, one for each student: the server, off as
  shipped
 
@@ -9,24 +9,28 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  docs/commercial/data-map.md                   |   2 +-
  .../2026-12-11-touched-before-refusing.md     |   8 +-
  .../2026-12-28-student-set-up-code-design.md  | 100 ++++++++++++
- .../functions/accountsFunctions.js.json       |  25 +--
- .../functions/classroomFunctions.js.json      |  17 +-
+ .../functions/accountsFunctions.js.json       |  27 ++--
+ .../functions/classroomFunctions.js.json      |  22 ++-
+ .../functions/functionsCommon.js.json         |   4 +-
  .../switch-ledger/functions/lib/auth.js.json  |  10 +-
  .../functions/lib/studentKeptRecords.js.json  |   1 +
  .../notes/student-set-up-codes.md             |  11 ++
- functions/accountsFunctions.js                | 148 ++++++++++++++++--
- functions/classroomFunctions.js               |  52 ++++--
- functions/lib/auth.js                         |  63 +++++++-
+ functions/accountsFunctions.js                | 150 ++++++++++++++++--
+ functions/classroomFunctions.js               |  58 +++++--
+ functions/functionsCommon.js                  |   4 +
+ functions/lib/auth.js                         |  62 +++++++-
  functions/lib/studentKeptRecords.js           |   2 +-
  scripts/lib/districtDataMapNotes.mjs          |   4 +-
  .../callableIsolation.expected.json           |  53 +++++++
  .../callableIsolationCases.mjs                |   6 +
  .../touchedBeforeRefusing.expected.json       |  41 +++++
- .../studentFirstSignIn.test.mjs               | 140 +++++++++++++++++
+ .../studentFirstSignIn.test.mjs               | 141 ++++++++++++++++
  .../platform/districtRequestCoverage.test.mjs |   4 +-
  .../districtStampStoredUnmerged.test.mjs      |   2 +-
+ .../platform/studentIdentityContract.test.mjs |   5 +
+ tests/platform/studentSignInDistrict.test.mjs |   5 +-
  tests/platform/tenancy/tenancyInventory.mjs   |   2 +-
- 20 files changed, 631 insertions(+), 60 deletions(-)
+ 24 files changed, 656 insertions(+), 68 deletions(-)
  create mode 100644 docs/plans/2026-12-28-student-set-up-code-design.md
  create mode 100644 docs/plans/switch-ledger/notes/student-set-up-codes.md
 
@@ -190,74 +194,81 @@ index 0000000000000000000000000000000000000000..a1539134a3fcc0939b49ce366a472851
 +
 +One teacher, one real-size sheet with made-up names, printed on a school printer: are the slips easy to cut, and is the code easy to read and type on a phone and on a Chromebook?
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index f8e00b59fdbc303f5f3706fd059ff2713aa785a1..54e7018bcca4e581339ace77f156b871bd6b1f99 100644
+index 6073b8880e89b44bb5aaa84f92fe7bf29f57ee71..462b0243fe8e6347db0a2391023aac7341f2f2b3 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -11,7 +11,6 @@
+@@ -3,10 +3,11 @@
+ {"key":"06f91abf40180218","at":"+2755","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"0778d8ca42369261","at":"+14","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+-{"key":"0ef653081fb3a304","at":"+70","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
++{"key":"130a00b3cdb4b881","at":"+596,4","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"146216740f0e7957","at":"+420,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): resolveSignedInRole, a linked student: the record through studentRecordFromClass; off, the record as read"},
++{"key":"14ab6215686f31ca","at":"+70,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"1511b5091d07274c","at":"+2982,8","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"1520e08c51a6db07","at":"+1318,2","box":"a","what":"the period migration writes a move job for each student it puts under another teacher (periodMigrationMoves.test.mjs)"},
  {"key":"1578a600a66ddd2d","at":"+3099,13","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
- {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
- {"key":"17d42ca3d4431e00","at":"+3007","box":"d","what":"The audit entry says its counts in the order of their names, now that several records are changed at a time."},
--{"key":"1a81d07730325fed","at":"+600,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -15,7 +16,6 @@
  {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
  {"key":"1d342a65f2b7e39e","at":"+249","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"1fb9af3a68a8787c","at":"+1220","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
-@@ -22,6 +21,7 @@
+-{"key":"238d8a05422fd391","at":"+609,33","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"26481f03758abcf4","at":"+2788,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
+@@ -23,6 +23,7 @@
  {"key":"2a3ddcc31323148a","at":"+293,6","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence's return adds assignedTeacherEmail only with an R2 switch on; off, exactly the object as before"},
  {"key":"2b0ad4df64adeeec","at":"+1037,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
  {"key":"2b3e86279b7919b4","at":"+11,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19), merged with DEACT 4(b)'s currentDistrictRequest on main: accountsFunctions imports studentRecordFromClass and studentDistrictFromClassOn"},
-+{"key":"2c1f75e067ebcfaa","at":"+1138","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"2c1f75e067ebcfaa","at":"+1141","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"2c76e4402beec668","at":"+137","box":"a","what":"the move of a student's records is told when they moved, and whether to keep the recommendation (tests/integration/accessMoves.test.mjs)"},
  {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
  {"key":"2dc4ab63f2863fac","at":"+835,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-@@ -29,10 +29,9 @@
+@@ -30,10 +31,9 @@
  {"key":"319a72e1f09fd1c5","at":"+3896,3","box":"c","what":"the dry run's digest, ok and blocking take the goal-word count: unchanged with none (every account today); 50 or more make the plan one that cannot run, with a line saying so (studentGoalsMerge.test.mjs)"},
  {"key":"3322d42000089a81","at":"+123,5","box":"c","what":"says what movedAtMs, keepRecommendation and taughtBy mean"},
  {"key":"336795852e44595e","at":"+2920","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
 -{"key":"34017ed16fc87f38","at":"+576,11","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"3472e1fa86f88aa8","at":"+1124,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"3472e1fa86f88aa8","at":"+1127,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"384409decf9664f1","at":"+130","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"3882e32192e45ca4","at":"+1339,3","box":"a","what":"a student a class migration puts under another teacher has their records moved (tests/integration/studentAccountMerge/periodMigrationMoves.test.mjs)"},
 -{"key":"38dcbcbf705539dc","at":"+731,57","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"398c0d72780156ee","at":"+2628,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
  {"key":"3a56555437e90062","at":"+2044,12","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
-@@ -41,11 +40,14 @@
+@@ -42,19 +42,25 @@
  {"key":"41494daf51967fac","at":"+3230","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"41844aa1747247c3","at":"+3043","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"42a64b6f58b653b2","at":"+1224","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
-+{"key":"4329cefe74355a41","at":"+543,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"4329cefe74355a41","at":"+545,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"43605141ea0446bb","at":"+433","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"},
  {"key":"43cc6cd841b5c978","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
  {"key":"452ea587178486b3","at":"+857,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"463a054f5423661d","at":"+133","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"48120cedc979f134","at":"+2655,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
-+{"key":"48d25fbc28dbf5ad","at":"+592","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"49a2105660166b9a","at":"+556","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"48d25fbc28dbf5ad","at":"+594","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"49a2105660166b9a","at":"+558","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"4bc749c79039a2bb","at":"+2762,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"4f5b42a9dd88e075","at":"+607,6","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"4fedc03e07e041c3","at":"+672","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-@@ -54,8 +56,11 @@
+ {"key":"5093123949e3b7b9","at":"+2324,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"58f92e64f2770c50","at":"+467","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): studentSignIn's early decision from the class's district; only with requestDistrictFromAccount on"},
++{"key":"594d4ca22e04c7ef","at":"+742,158","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
  {"key":"5d1881709f712e32","at":"+595","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"5d44d3bb7c34640c","at":"+856","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"5ee347c4357e6c21","at":"+576,13","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"5ee347c4357e6c21","at":"+578,13","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"62be7e8899e32496","at":"+2059,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
  {"key":"62cf4250438cd709","at":"+1137,3","box":"a","what":"giving a student another teacher moves their records too, and the job says who (tests/integration/accessMoves.test.mjs)"},
-+{"key":"6358b8994de77e3e","at":"+740,157","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"64a7b606c0d767ce","at":"+594,4","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"64af4ce8fdbbf2ea","at":"+845,13","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"654fc161eba9bcba","at":"+815","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
- {"key":"674418e40b922fa8","at":"+868,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
-@@ -69,29 +74,28 @@
- {"key":"754bcccf15629f35","at":"+2779,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
- {"key":"780136ebb6a444f8","at":"+534","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"7853c6e2ab6d1628","at":"+3890,4","box":"c","what":"the dry run counts the retired id's studentGoalWords documents (the owner's condition on Q76): one read added to every dry run, whatever the switch, root administrator only; an equality on studentId with select() and limit(50), served by Firestore's automatic single-field index (no new index, no rules change: the Admin SDK); with no word documents, as for every account today, the dry-run ANSWER is byte for byte as before (studentGoalsMerge.test.mjs)"},
-+{"key":"787b343e459f3a9b","at":"+613,35","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"79c2d13be972fe26","at":"+1336,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+@@ -74,25 +80,23 @@
  {"key":"7c8e03509b7cd266","at":"+2285,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"7def082bea147e24","at":"+545","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"7e0725a210e4d890","at":"+2947,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
-+{"key":"885cc06b6f986642","at":"+924,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"885cc06b6f986642","at":"+927,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"8bf5a36606635f91","at":"+2916","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"8c17c46608a41dfb","at":"+2857","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
@@ -280,37 +291,37 @@ index f8e00b59fdbc303f5f3706fd059ff2713aa785a1..54e7018bcca4e581339ace77f156b871
  {"key":"a794427ec248b476","at":"+3127","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"a7f0fa68d38e5ce3","at":"+2886","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"aaee91ab9a845392","at":"+564,2","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): studentSignIn's PIN record through studentRecordFromClass; off, the record as read"},
-@@ -99,20 +103,22 @@
+@@ -100,11 +104,12 @@
  {"key":"ae3a34790bc71ad2","at":"+2029","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
  {"key":"b0320fc5bad74d46","at":"+212,4","box":"a","what":"a question to a teacher moves with the student, answered or not (askTeacherLifecycle.test.mjs)"},
  {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
-+{"key":"b4e8786ac14dc7f9","at":"+1097","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"b4be6e7286d65324","at":"+601,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"b4e8786ac14dc7f9","at":"+1100","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"b9cb85ea355ad9df","at":"+2794,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
  {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
--{"key":"c49380201d6ea579","at":"+608,33","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"c7a407f9e2d0db06","at":"+564","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"c7a407f9e2d0db06","at":"+566","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"c8d0458faee9999f","at":"+2785","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
  {"key":"caf25f1d88cf7950","at":"+3042","box":"d","what":"The answer says its counts in the order of their names, as the audit entry does."},
- {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
-+{"key":"cb940e95ce28d472","at":"+605,6","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+@@ -113,8 +118,9 @@
  {"key":"ce4628cbab802aca","at":"+990","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
 -{"key":"dbe70a1b955591db","at":"+1008,8","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"d6a9d3ceabe7bd9a","at":"+570,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"d6a9d3ceabe7bd9a","at":"+572,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"dc07c9c9b420d291","at":"+807,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
++{"key":"e0137c0f7a71f39b","at":"+615,35","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"e3782470c0c7c28b","at":"+307","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
-@@ -139,9 +145,10 @@
+ {"key":"e37ed0a42f36aa90","at":"+2202","box":"d","what":"An empty district on a student's row is no district (the integrator's ruling of 2026-12-27): such a student's linked account is no longer taken for another district's; every other row as before"},
+@@ -140,9 +146,10 @@
  {"key":"f1729d2e0067b096","at":"+2635,8","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"f44f96466b6fe810","at":"+282,2","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): readStudentRosterPresence's comment and classId return, only with an R2 switch on"},
  {"key":"f5ee032365c84137","at":"+2646,0","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
-+{"key":"f6d1b0f96a4d2a86","at":"+915","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"f98160c3b1412120","at":"+907,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"f6d1b0f96a4d2a86","at":"+918","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"f98160c3b1412120","at":"+910,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"faae83c118295492","at":"+11","box":"a","what":"imports for the scheduled job that finishes a move"},
  {"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
 -{"key":"fb652af8a7ba17d6","at":"+555","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
@@ -318,76 +329,108 @@ index f8e00b59fdbc303f5f3706fd059ff2713aa785a1..54e7018bcca4e581339ace77f156b871
  {"key":"fcc7f3e3229dada6","at":"+2493,11","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"fdf7f1de57dfc1ac","at":"+1221,2","box":"a","what":"a class given to another teacher has its students' records moved (tests/integration/accessMoves.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-index 0e82e87e6cb7da1a6d8610ca50b9be3866a7a822..c0b29019b25b8665724752c716d9397f91fdc780 100644
+index 9479a5c7d33299f915f8a5527049eaceb0f59b1f..e5a8ca9b7589ba89f6e3e42485ba8a8f79d83484 100644
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-@@ -2,26 +2,37 @@
+@@ -2,27 +2,39 @@
  {"key":"0f28cc8da9656b32","at":"+414,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount settles the first sign-in from the class's district; off, the record as read"},
  {"key":"10779e951564662e","at":"+432","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount's claims from the decided record; off, the record as read"},
  {"key":"121bf98f1c50d5cd","at":"+463","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
--{"key":"1cf3656ff6c0a079","at":"+467,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"2fa97d455b863141","at":"+470,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"1c1735335b5c546f","at":"+411,15","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"339e84671df17bb2","at":"+533","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"345408384bbe36ed","at":"+416","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
--{"key":"3c384bbdc98dcff6","at":"+400","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"3724a6633395e148","at":"+409,15","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"40e1a4e368d51a73","at":"+4386","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"430a17082b7c2a10","at":"+811,9","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"45b78525b4db3410","at":"+8","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
- {"key":"4b9d9aca85997af6","at":"+426,27","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"4a4e9fb69df07188","at":"+91","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"4cdc702c2aa52d6a","at":"+3559,10","box":"a","what":"a grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
-+{"key":"56201c5cc149b73e","at":"+366","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"5c63060da30df42b","at":"+311","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"56201c5cc149b73e","at":"+368","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"5c63060da30df42b","at":"+313","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"5e96f9b349ecf6f1","at":"+3002,22","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
+-{"key":"61bea1d142fca639","at":"+401","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 -{"key":"746520ef3ae1272e","at":"+485,8","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"75aca5a1bc390077","at":"+3047","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
-+{"key":"76083b0ee6be72ff","at":"+507,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"76cb63522d696587","at":"+488,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"76083b0ee6be72ff","at":"+513,9","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"7ff0b967e157fe84","at":"+68,2","box":"a","what":"imports for the two changes below"},
-+{"key":"8541c0e6ac973a0f","at":"+400,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"8541c0e6ac973a0f","at":"+402,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"a0c131db1adf0a9c","at":"+494,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"a3c734b3dc9397de","at":"+10","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount imports studentRecordFromClass"},
-+{"key":"a822dafffa0986a5","at":"+375,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"a968b3548b256423","at":"+343,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"a822dafffa0986a5","at":"+377,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"a968b3548b256423","at":"+345,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"aba03c292087989c","at":"+821,2","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"b6af82ec9375c5f7","at":"+292","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"b92a3755e2eae6e6","at":"+333,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"b92a3755e2eae6e6","at":"+335,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"c1a9e70451754232","at":"+495","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"c3363f400c7b49f8","at":"+357","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"c3363f400c7b49f8","at":"+359","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"c6d48e99ab3c4c4d","at":"+91,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"cc498b2a3116b076","at":"+4169","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
-+{"key":"ce0d239a8f3db029","at":"+315,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"ce0d239a8f3db029","at":"+317,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"d10f9fd522028876","at":"+645,0","box":"a","what":"the mapping's document id moved to lib/classroomGradeAudience.js, unchanged"},
  {"key":"db009a14d533ec52","at":"+465","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"de3f21c90b87044a","at":"+368","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"de3f21c90b87044a#2","at":"+379","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"e3178af6307ce2fb","at":"+431","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"e121ef785de26016","at":"+428,30","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"de3f21c90b87044a","at":"+370","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"de3f21c90b87044a#2","at":"+381","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"e3178af6307ce2fb","at":"+433","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"f272936094c37d6d","at":"+451,31","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"fcba4711ff1559ba","at":"+502","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
  ]
+diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+index 98c398cd0b83fee4ddf9b6295f9c1324194d7e37..40b3f796b86de555a5bc75ee953a0b03b3de7013 100644
+--- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
++++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
+@@ -12,11 +12,12 @@
+ {"key":"5f08ff15ad6a8c9a","at":"+665,4","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): loadClasses' comment; a comment only"},
+ {"key":"6c590d406207a06a","at":"+1065","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
+ {"key":"83128e10ddc0661f","at":"+1044,2","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+-{"key":"8878de7a552eb5a7","at":"+1488","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"8ac1e61ff4fbd088","at":"+671,2","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): with a listing district, the lists keep such a class while one district is known; with no listing district the same whole read as before"},
+ {"key":"8f7c31e3797c2959","at":"+1482","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
+ {"key":"8fa39f61592f1529","at":"+1061","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"90f371414414e121","at":"+712,8","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"b495fb8bac275c11","at":"+1139,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"b8b99b685b0a00ff","at":"+1491,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"bd7620deecb65d97","at":"+829","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"c0ee56799e3c577f","at":"+708","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"caffd28d14237819","at":"+1034,6","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
+@@ -24,7 +25,6 @@
+ {"key":"e85c8d8a683028ac","at":"+572","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"f1bd49a2c78a75c8","at":"+567","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"f21bc17a69581da4","at":"+852,7","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"f3f43059b09ed68c","at":"+712,5","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"f4e847bc86377cba","at":"+1055,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/auth.js.json b/docs/plans/switch-ledger/functions/lib/auth.js.json
-index 1d391c02d3b0a4258abd2918f3c67e95008477c2..a5875f4ce1eb97ec5122f268d9405b3c286a8123 100644
+index 665deea0c9b2ebc8fd0b201580fd39e8b66ae330..815ff85f82014b212c8203ece426c977234ce23d 100644
 --- a/docs/plans/switch-ledger/functions/lib/auth.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/auth.js.json
-@@ -1,14 +1,18 @@
+@@ -1,16 +1,20 @@
  [
--{"key":"0c1e87b790ec14ae","at":"+269,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
--{"key":"13391621df9df680","at":"+251,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"046503f0d3044592","at":"+217,72","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"1afab50b16051528","at":"+268","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"204f62dff5b5b128","at":"+266","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"20cc4c1779dca2e3","at":"+251","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"22f2f51e8f0cf1e1","at":"+322,6","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"22c232e9d83168ee","at":"+320,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"23bb3c88922e35c5","at":"+253","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"26059e206e4d8b71","at":"+297,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"3b630511cabb5999","at":"+261,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"4066cd6b08950550","at":"+33,5","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"4873dc7be4e8ae6c","at":"+195","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"4e7c6a0c824e7964","at":"+141","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"5cc75cc06442400d","at":"+45,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"61041926f084f9ac","at":"+249,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"4e7c6a0c824e7964","at":"+142","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"5cc75cc06442400d","at":"+46,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"7a93795aa8a19271","at":"+21,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
--{"key":"7d671bc25e81593f","at":"+209,31","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"7d1fa6167b8a1603","at":"+133,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"98fa816e781af877","at":"+136","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"a31574ad02fed538","at":"+300,6","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"7d1fa6167b8a1603","at":"+134,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"92423e51cfe08961","at":"+33,6","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"98fa816e781af877","at":"+137","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"aec08b8207de9693","at":"+218,68","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"bfc012b6c21e4e90","at":"+176","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"c5975bb4015ef67e","at":"+94","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+-{"key":"c9ad0932ea6ce1a7","at":"+210,28","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"fef092dc9ad3ee4a","at":"+184","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 index e2ff4607937e9b2d97cc870527798b7a8a848973..2da30cba576e0fc37a08859d4dde1fb583dd5187 100644
 --- a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
@@ -418,10 +461,18 @@ index 0000000000000000000000000000000000000000..cf03b28e6f3bd6f4c14327c83b64a7e3
 +
 +The design is `docs/plans/2026-12-28-student-set-up-code-design.md`. Held by `npm run test:student-first-sign-in:emulator` and, in a real browser, `npm run test:student-first-sign-in-browser:emulator`.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04eedeb7ce8 100644
+index 1515ed1ab40279ce7c6918abcb3e559850eb6b9e..292b04bc32bebd9188158ceddd944b20193c87a0 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
-@@ -544,7 +544,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -69,6 +69,7 @@ const {
+   districtFeatureEnabled,
+   joinCodeMatchesRoster,
+   rosterRowHasNoClass,
++  rosterTeacherOf,
+   liveChallengeClassPoints,
+   liveChallengeEngine,
+   liveChallengeReportRules,
+@@ -545,7 +546,8 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
    const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
    const credentialSnapshot = await credentialRef.get();
    const credential = credentialSnapshot.exists ? credentialSnapshot.data() : null;
@@ -431,7 +482,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
  
    const DEACTIVATED = "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.";
    let classPeriod = null;
-@@ -558,7 +559,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -559,7 +561,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
        // Not an error the student caused — the UI reveals the setup fields.
        throw new HttpsError(
          "failed-precondition",
@@ -440,7 +491,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
          { reason: "needs-setup" },
        );
      }
-@@ -566,36 +567,40 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -567,36 +569,40 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
      let code;
      let chosenPasscode;
      try {
@@ -484,14 +535,14 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
 -    const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId").get();
 +    const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId", ...(setupCodesOn ? ["assignedTeacherEmail"] : [])).get();
      const existingRoster = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === key);
-+    if (setupCodesOn && !(await authLib.setupCodeOpens(existingRoster ? credential : null, existingRoster?.data(), rawCode))) {
++    if (setupCodesOn && !(await authLib.setupCodeOpens(existingRoster ? credential : null, await rosterTeacherOf(existingRoster?.data()), rawCode))) {
 +      await countMiss();
 +      throw new HttpsError("permission-denied", authLib.SETUP_CODE_REFUSED);
 +    }
      if (!existingRoster) {
        await countMiss();
        throw new HttpsError(
-@@ -607,7 +612,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -608,7 +614,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
        await countMiss();
        throw new HttpsError("failed-precondition", authLib.NOT_IN_A_CLASS);
      }
@@ -500,7 +551,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
        await countMiss();
        throw new HttpsError("permission-denied", "That class code does not match the class assigned to this student ID.");
      }
-@@ -623,7 +628,9 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -624,7 +630,9 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
        if (rosterNow.data()?.status === disabled) return DEACTIVATED;
        if (authLib.pinIsSet(stored)) return "This student ID has a PIN already. Sign in with it, or ask your teacher to reset it.";
        const usesGoogle = !linkNow.empty || Boolean(rosterNow.data()?.linkedEmail) || Boolean(authLib.rosterGoogleEmail(rosterNow.data()));
@@ -509,9 +560,9 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
 +        if (stored?.setupCode?.hash !== credential.setupCode.hash) return authLib.SETUP_CODE_REFUSED;
 +      } else if (stored?.resetRequired === true ? !authLib.pinResetStands(stored) : usesGoogle) {
          return stored?.resetRequired === true
-           ? `Your teacher reset your PIN more than 7 days ago. Ask them to press Reset PIN again${usesGoogle ? ", or press Continue with Google" : ""}.`
+           ? `${authLib.PIN_RESET_TOO_OLD}${usesGoogle ? ", or press Continue with Google" : ""}.`
            : "This student ID signs in with Google. Press Continue with Google. To use a PIN too, ask your teacher to press Reset PIN first.";
-@@ -640,7 +647,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -641,7 +649,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
          actorEmail: null,
          action: "student_pin_set",
          target: existingRoster.id,
@@ -520,7 +571,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
          createdAt: FieldValue.serverTimestamp(),
        }));
        return null;
-@@ -788,6 +795,108 @@ async function studentGoogleLinks(db, studentId) {
+@@ -789,6 +797,109 @@ async function studentGoogleLinks(db, studentId) {
    return links.docs.map((entry) => ({ uid: entry.data()?.uid || null, email: entry.id, ref: entry.ref }));
  }
  
@@ -528,8 +579,8 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
 +async function setupCodeAtReset(db, studentId) {
 +  if (!(await authLib.setupCodesOn(db))) return { made: null, answer: {} };
 +  const row = (await db.collection("grades").doc(studentId).get()).data();
-+  if (!row || authLib.rosterRowHasNoClass(row) || row.status === (await classModel()).ACCOUNT_STATUS.DISABLED) return { made: null, answer: { setupCode: null } };
-+  const made = await authLib.makeSetupCode(row, { lastsMs: authLib.SETUP_CODE_ONE_MS });
++  if (!row || rosterRowHasNoClass(row) || row.status === (await classModel()).ACCOUNT_STATUS.DISABLED) return { made: null, answer: { setupCode: null } };
++  const made = await authLib.makeSetupCode(await rosterTeacherOf(row), { lastsMs: authLib.SETUP_CODE_ONE_MS });
 +  return { made, answer: { setupCode: made.code, setupCodeExpiresAt: new Date(made.stored.setupCode.expiresAtMs).toISOString() } };
 +}
 +
@@ -574,9 +625,10 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
 +  });
 +
 +  const { TEACHER_ROSTER_SELECT_FIELDS, buildTeacherRosterSummaryRow, compareStudentIdentities } = await studentIdentity();
++  const { studentsOfClassFilter } = await import("./shared/rosterMembership.mjs");
 +  const alsoGoogle = request.data?.alsoGoogle === true;
 +  const sheets = await Promise.all(classes.map(async (entry) => {
-+    const rows = await db.collection("grades").where("classId", "==", entry.id).select(...new Set([...TEACHER_ROSTER_SELECT_FIELDS, "googleEmail", "district"])).get();
++    const rows = await db.collection("grades").where(...studentsOfClassFilter(entry.id)).select(...new Set([...TEACHER_ROSTER_SELECT_FIELDS, "googleEmail", "district"])).get();
 +    const students = rows.docs.filter((row) => row.id !== "test_connection" && !inAnotherDistrict(row)
 +      && row.data().status !== model.ACCOUNT_STATUS.DISABLED && !row.data().mergedInto);
 +    const credentials = students.length
@@ -596,7 +648,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
 +  const batch = db.batch();
 +  const codes = new Map();
 +  await Promise.all(forCode.map(async ({ row, credential }) => {
-+    const made = await authLib.makeSetupCode(row.data(), { lastsMs: authLib.SETUP_CODE_CLASS_MS, now });
++    const made = await authLib.makeSetupCode(await rosterTeacherOf(row.data()), { lastsMs: authLib.SETUP_CODE_CLASS_MS, now });
 +    codes.set(row.id, made.code);
 +    batch.set(credential.ref, stamp(credential.ref, { studentIdKey: authLib.studentIdKey(row.id), ...made.stored }, { stored: credential }), { merge: true });
 +  }));
@@ -629,7 +681,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
  /**
   * Teacher action: the student chooses a new PIN at their next sign-in, and is
   * signed out of every page they have open. Also for a student with no PIN: a
-@@ -806,11 +915,13 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
+@@ -807,11 +918,13 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
    const studentId = authLib.normalizeStudentId(request.data?.studentId);
    await requireStudentsTeacherForAccount(db, request, studentId);
    const stamp = await districtStampFor(request.auth);
@@ -643,7 +695,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
        hash: FieldValue.delete(),
        salt: FieldValue.delete(),
        updatedAt: FieldValue.serverTimestamp(),
-@@ -821,11 +932,11 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
+@@ -822,11 +935,11 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
    // just locked themselves out, and they should be able to retry immediately.
    await authLib.clearThrottle(db, authLib.studentThrottleKey(key));
    const sessions = await endStudentSessions({ studentId, googleLinks: await studentGoogleLinks(db, studentId) });
@@ -657,7 +709,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
  }));
  
  /** Teacher action: unlink a Google account so a student can re-link a new one, and sign the student out everywhere. */
-@@ -993,6 +1104,7 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+@@ -994,6 +1107,7 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
      db.collection(authLib.TEACHER_COLLECTION).get().then(ours),
      listingDistrictFor(request.auth).then((district) => loadClasses(db, district)),
    ]);
@@ -665,7 +717,7 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
    const canonicalByKey = {};
    aliases.docs.forEach((aliasDoc) => {
      canonicalByKey[aliasDoc.id] = aliasDoc.data()?.studentId || aliasDoc.id;
-@@ -1027,11 +1139,13 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+@@ -1028,11 +1142,13 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
        // When each was set.
        pinSetAt: authLib.pinIsSet(credentialByStudent[rosterDoc.id]) ? serializableDate(credentialByStudent[rosterDoc.id].updatedAt) : null,
        googleLinkedAt: serializableDate(linkedAtByStudent[rosterDoc.id]),
@@ -680,10 +732,18 @@ index 70960a41c4cdf7a43aae3304eb0155b51fae1e74..8304c3c0c1e57281df94b4a06324c04e
      // classId means or fetch them separately.
      classes: classes
 diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
-index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749b15864d0 100644
+index 84bb83b5f9fb144c7672639b040afa89586b6691..2392caca9455283940bd0adbba72944fa3fdc84c 100644
 --- a/functions/classroomFunctions.js
 +++ b/functions/classroomFunctions.js
-@@ -311,10 +311,12 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -92,6 +92,7 @@ const {
+   classroomLib,
+   joinCodeMatchesRoster,
+   rosterRowHasNoClass,
++  rosterTeacherOf,
+   loadTestCycleAssignment,
+   lookupJoinCode,
+   questionWasAttempted,
+@@ -312,10 +313,12 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    let typedId;
    let key;
    let code;
@@ -697,7 +757,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
    } catch (error) {
      throw translateAuthError(error);
    }
-@@ -331,8 +333,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -332,8 +335,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
      return new HttpsError(code, message);
    };
  
@@ -708,7 +768,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
      throw await refuseAndCount("permission-denied", "That class code is not valid. Ask your teacher for the current one.");
    }
  
-@@ -341,7 +343,11 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -342,7 +345,11 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    // alias so a mistyped/made-up ID leaves no durable identity artifacts.
    const roster = await db.collection("grades").select().get();
    const rosterMatch = roster.docs.find((entry) => entry.id.trim().toUpperCase() === key);
@@ -721,7 +781,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
    // With requestDistrictFromAccount on, an id not on the roster is counted as a wrong guess, and a row of
    // another district than the caller's is answered exactly the same way (the audit's SI2), so a guess
    // learns nothing of another district's ids. Off: not counted, as before, and nothing more is read.
-@@ -351,7 +357,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -352,7 +359,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    const fromAccount = await requestDistrictFromAccountOn();
    let codeClass;
    let earlyMembership;
@@ -730,7 +790,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
      // A code whose class is gone or archived is answered as no longer active before the roster is asked, for
      // every caller, as resolveJoinCodeMembership answers it (the audit's SI2b, b). Then its class (server-written),
      // or, for a period-only code, the code itself.
-@@ -360,17 +366,20 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -361,17 +368,20 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
      codeClass = codeClassId ? (await db.collection("classes").doc(codeClassId).get()).data() : joinCode;
    }
    if (!rosterMatch) {
@@ -754,7 +814,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
      }
    }
    const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
-@@ -391,8 +400,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -392,8 +402,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
        );
      }
    };
@@ -765,14 +825,14 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
    const rosterSnapshot = await db.collection("grades").doc(studentId).get();
    if (!rosterSnapshot.exists) {
      throw new HttpsError(
-@@ -400,8 +409,21 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -401,8 +411,21 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
        "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.",
      );
    }
--  if (authLib.rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
+-  if (rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
 -  if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
 +  const refuseIfInNoClass = async () => {
-+    if (authLib.rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
++    if (rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
 +  };
 +  if (!setupCodesOn) await refuseIfInNoClass();
 +  // A student who is set up already, and one whose Google address is on the roster, need no code.
@@ -780,7 +840,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
 +  if (setupCodesOn && authLib.rosterGoogleEmail(rosterSnapshot.data()) !== email) {
 +    const held = (await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get()).data();
 +    if (!authLib.pinIsSet(held)) {
-+      if (!(await authLib.setupCodeOpens(held, rosterSnapshot.data(), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster);
++      if (!(await authLib.setupCodeOpens(held, await rosterTeacherOf(rosterSnapshot.data()), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster);
 +      codeUsed = held.setupCode.hash;
 +    }
 +  }
@@ -789,7 +849,7 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
      throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
    }
    // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message; "disabled" is
-@@ -409,7 +431,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -410,7 +433,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    if (rosterSnapshot.data()?.status === "disabled") {
      throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
    }
@@ -798,15 +858,25 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
    const record = rosterSnapshot.data() || {};
    // A roster row that already knows this student's Google account (from the
    // Classroom roster) links only that account. And an account already linked
-@@ -470,6 +492,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -433,7 +456,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   const credential = (await credentialRef.get()).data();
+   const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
+   // A reset that no longer stands opens nothing, here as in studentSignIn.
+-  const resetTooOld = (held) => knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
++  // With set-up codes on it is the code that has a last day.
++  const resetTooOld = (held) => !setupCodesOn && knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
+   if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
+   if (needsPin(credential)) {
+     const pinThrottle = await authLib.checkThrottle(db, pinKey);
+@@ -474,6 +498,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
      // Another page set this student up since the checks above: this one asks again.
      const studentLinks = await transaction.get(db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(2));
      const pinNow = credentialNow.data();
 +    if (codeUsed && pinNow?.setupCode?.hash !== codeUsed) return { changed: true };
-     if (studentLinks.docs.some((entry) => entry.id !== email) || (needsPin(pinNow) && pinNow.hash !== credential?.hash)) return { changed: true };
+     if (studentLinks.docs.some((entry) => entry.id !== email) || resetTooOld(pinNow) || (needsPin(pinNow) && pinNow.hash !== credential?.hash)) return { changed: true };
      transaction.set(
        db.collection(authLib.ALIAS_COLLECTION).doc(key),
-@@ -485,12 +508,13 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -489,12 +514,13 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
        { merge: true },
      );
      transaction.set(rosterRef, stamp("grades", { linkedEmail: email }, { stored: rosterNow }), { merge: true });
@@ -821,11 +891,42 @@ index 80ac8c2bf62b2c942117314ddd8e6e106f52fb3c..c5305aa8ba90ca304e3fc5f663e49749
        createdAt: FieldValue.serverTimestamp(),
      }));
      return {};
+@@ -508,7 +534,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+   await authLib.clearThrottle(db, throttleKey);
+   if (needsPin(credential)) await authLib.clearThrottle(db, pinKey);
+ 
+-  return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
++  return { role: "student", studentId, classPeriod: record.classPeriod || joinCode?.classPeriod || "Unassigned" };
+ }));
+ 
+ // --- OAuth connect flow -----------------------------------------------------
+diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
+index ad0980e326b572492a75e67a958f1d5150c2c8bd..06531ce706dac0a207943b0c47578469d174e2a9 100644
+--- a/functions/functionsCommon.js
++++ b/functions/functionsCommon.js
+@@ -716,6 +716,9 @@ function rosterRowHasNoClass(record) {
+   return !String(record?.classId || "").trim() && ["", "Unassigned"].includes(String(record?.classPeriod || "").trim());
+ }
+ 
++/** The teacher a roster row names, lower case; "" for none. A set-up code is good only while it is the same one. */
++const rosterTeacherOf = async (record) => (await import("./shared/rosterMembership.mjs")).teachersOfStudent(record)[0]?.email || "";
++
+ async function lookupJoinCode(db, code) {
+   const snapshot = await db.collection(authLib.JOIN_CODE_COLLECTION).doc(code).get();
+   if (!snapshot.exists) return null;
+@@ -1489,6 +1492,7 @@ module.exports = {
+   getQuestionCredit,
+   joinCodeMatchesRoster,
+   rosterRowHasNoClass,
++  rosterTeacherOf,
+   liveChallengeClassPoints,
+   liveChallengeEngine,
+   liveChallengeReportRules,
 diff --git a/functions/lib/auth.js b/functions/lib/auth.js
-index 2eb7f55113f8985052ac079230764a52290ae082..e71c67e186d6aac7959f90eee6c4e685dfeb60ac 100644
+index b0973d6bb01133daeed34a7de2de31ecad001a7d..58db909b368c82af90c3984e8760e807108e23ae 100644
 --- a/functions/lib/auth.js
 +++ b/functions/lib/auth.js
-@@ -43,6 +43,13 @@ const PIN_RESET_STANDS_MS = 7 * 24 * 60 * 60 * 1000;
+@@ -44,6 +44,13 @@ const PIN_RESET_TOO_OLD = "Your teacher reset your PIN more than 7 days ago. Ask
  const JOIN_CODE_ALPHABET = "ACDEFGHJKMNPQRTUVWXY34679";
  const JOIN_CODE_LENGTH = 6;
  
@@ -839,7 +940,7 @@ index 2eb7f55113f8985052ac079230764a52290ae082..e71c67e186d6aac7959f90eee6c4e685
  // PINs a student would pick in three seconds and an attacker would guess in
  // one. Rejected at the point they are chosen rather than at sign-in.
  const BANNED_PASSCODES = new Set([
-@@ -124,14 +131,15 @@ function assertPasscodeShape(value) {
+@@ -125,14 +132,15 @@ function assertPasscodeShape(value) {
    return cleaned;
  }
  
@@ -858,7 +959,7 @@ index 2eb7f55113f8985052ac079230764a52290ae082..e71c67e186d6aac7959f90eee6c4e685
  
  /**
   * scrypt with a per-credential salt. PINs have a tiny keyspace, so the work
-@@ -239,6 +247,47 @@ const rosterRowHasNoClass = (record) => !String(record?.classId || "").trim()
+@@ -237,6 +245,46 @@ const NOT_IN_A_CLASS = "This student ID is not in a class yet. Ask your teacher
  /** The Google address the roster has for a student (from the Classroom roster); "" for none. */
  const rosterGoogleEmail = (record) => String(record?.googleEmail || "").trim().toLowerCase();
  
@@ -870,32 +971,31 @@ index 2eb7f55113f8985052ac079230764a52290ae082..e71c67e186d6aac7959f90eee6c4e685
 +  return flag.exists && flag.data()?.on === true;
 +}
 +
-+const setupTeacherOf = (row) => String(row?.assignedTeacherEmail || "").trim().toLowerCase();
 +const scryptText = (text, salt) => new Promise((resolve, reject) => {
 +  crypto.scrypt(String(text), salt, 64, (error, derived) => (error ? reject(error) : resolve(derived)));
 +});
 +
-+/** A new code for the student of `row`: as printed, and what is stored of it. */
-+async function makeSetupCode(row, { lastsMs, now = Date.now() }) {
++/** A new code for a student of `teacher`: as printed, and what is stored of it. */
++async function makeSetupCode(teacher, { lastsMs, now = Date.now() }) {
 +  const code = randomCode(SETUP_CODE_LENGTH);
 +  const salt = crypto.randomBytes(16).toString("hex");
 +  return {
 +    code: `${code.slice(0, 4)}-${code.slice(4)}`,
 +    stored: {
-+      setupCode: { hash: (await scryptText(code, salt)).toString("hex"), salt, expiresAtMs: now + lastsMs, madeAtMs: now, teacher: setupTeacherOf(row) },
++      setupCode: { hash: (await scryptText(code, salt)).toString("hex"), salt, expiresAtMs: now + lastsMs, madeAtMs: now, teacher },
 +    },
 +  };
 +}
 +
 +/** Whether `typed` is the student's code, not yet used, in date, and from the teacher they still have. */
-+async function setupCodeOpens(credential, row, typed, now = Date.now()) {
++async function setupCodeOpens(credential, teacher, typed, now = Date.now()) {
 +  const held = credential?.setupCode;
 +  const cleaned = String(typed ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 +  // Worked out whether or not there is a code.
 +  const derived = await scryptText(cleaned, held?.salt || "no-code");
 +  const stored = Buffer.from(String(held?.hash || ""), "hex");
 +  return stored.length === derived.length && crypto.timingSafeEqual(stored, derived)
-+    && Number(held.expiresAtMs) > now && held.teacher === setupTeacherOf(row);
++    && Number(held.expiresAtMs) > now && held.teacher === teacher;
 +}
 +
 +/** The code a student has been given and not used, for their teacher's list: its dates, never the code. */
@@ -906,10 +1006,10 @@ index 2eb7f55113f8985052ac079230764a52290ae082..e71c67e186d6aac7959f90eee6c4e685
  module.exports = {
    AuthInputError,
    ALIAS_COLLECTION,
-@@ -252,6 +301,10 @@ module.exports = {
-   MAX_FAILED_ATTEMPTS,
+@@ -251,6 +299,10 @@ module.exports = {
    MAX_CLASS_SETUP_MISSES,
    NOT_IN_A_CLASS,
+   PIN_RESET_TOO_OLD,
 +  SETUP_CODES_FLAG,
 +  SETUP_CODE_CLASS_MS,
 +  SETUP_CODE_ONE_MS,
@@ -917,10 +1017,10 @@ index 2eb7f55113f8985052ac079230764a52290ae082..e71c67e186d6aac7959f90eee6c4e685
    assertPasscodeShape,
    bootstrapTeacherEmails,
    checkThrottle,
-@@ -270,6 +323,10 @@ module.exports = {
+@@ -268,6 +320,10 @@ module.exports = {
+   pinResetStands,
    recordFailedAttempt,
    rosterGoogleEmail,
-   rosterRowHasNoClass,
 +  makeSetupCode,
 +  setupCodeDates,
 +  setupCodeOpens,
@@ -1092,10 +1192,10 @@ index d34b385860b5c523255cf5f322725d3a1677b658..ae183956ec01405ccf8d7062af750842
        "module": "gradingFunctions.js",
        "audience": "teacher",
 diff --git a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
-index 90f0eec494b65c7d32fb449b6c5904c25bf91496..3dc0be4e9b036e5d4c532955a16e94297d31464a 100644
+index 72ba0593f3e599e64507f48a7c517a9493aa17d0..c9acaa45b06e0b38f900b5501d2d64a6184667bc 100644
 --- a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
 +++ b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
-@@ -320,3 +320,143 @@ test('the administrator\'s log keeps each of the four', async () => {
+@@ -338,3 +338,144 @@ test('the administrator\'s log keeps each of the four', async () => {
    const text = JSON.stringify(entries);
    for (const secret of [PIN, classCode]) assert.ok(!text.includes(`"${secret}"`), 'no PIN and no class code in the log');
  });
@@ -1133,11 +1233,12 @@ index 90f0eec494b65c7d32fb449b6c5904c25bf91496..3dc0be4e9b036e5d4c532955a16e9429
 +});
 +
 +test('a set-up code connects a Google account, once', async () => {
++  await db.doc(`grades/${NOVA}`).update({ classPeriod: null });
 +  await codesOn();
 +  const code = codeOn(await sheet(), NOVA);
 +  const nova = await google(NOVA_MAIL);
 +  const joined = await call('linkGoogleAccount', { studentId: NOVA, classCode: code }, nova.caller);
-+  assert.equal(joined.studentId, NOVA);
++  assert.deepEqual([joined.studentId, joined.classPeriod], [NOVA, 'Unassigned'], 'a class with no period too');
 +  assert.equal((await stored(`studentCredentials/${NOVA}`)).setupCode, undefined);
 +  assert.equal((await sheet()).setUp, 1);
 +});
@@ -1274,6 +1375,52 @@ index 5eb8148a9e2f25b2dd31730233ee12ec1be07ca8..d615cf9f6918410afab94cf1eab50d76
    "functions/accountsFunctions.js :: db.collection(authLib.JOIN_CODE_COLLECTION).doc(code)": [{ count: 1, kind: 'new' }],
    "functions/accountsFunctions.js :: mergeRef": [{ count: 1, kind: 'new' }],
    "functions/accountsFunctions.js :: mergeRef.collection(merge.ACCOUNT_MERGE_PARTS_COLLECTION).doc(String(index))": [{ count: 1, kind: 'new' }],
+diff --git a/tests/platform/studentIdentityContract.test.mjs b/tests/platform/studentIdentityContract.test.mjs
+index 066c17bedf2ecce2235f8bacd0d7747cd2266810..ad0dd10198284e42611f35e058c07c64f54a7518 100644
+--- a/tests/platform/studentIdentityContract.test.mjs
++++ b/tests/platform/studentIdentityContract.test.mjs
+@@ -92,6 +92,11 @@ class FakeDocRef {
+   constructor(db, collection, id) {
+     Object.assign(this, { db, collection, id });
+   }
++
++  async get() {
++    this.db.reads.push({ collection: this.collection, id: this.id, fields: null, via: 'doc.get' });
++    return this.db.snapshot(this.collection, this.id, null);
++  }
+ }
+ 
+ class FakeQuery {
+diff --git a/tests/platform/studentSignInDistrict.test.mjs b/tests/platform/studentSignInDistrict.test.mjs
+index 5de92be34e38815422056ea376b0994bbe52cebc..2460f403ddb5562a09536957bfee3ef86a399a3d 100644
+--- a/tests/platform/studentSignInDistrict.test.mjs
++++ b/tests/platform/studentSignInDistrict.test.mjs
+@@ -124,6 +124,7 @@ const BEFORE = Object.freeze({
+     'calls': [
+       'get authThrottle/student_1500101',
+       'get studentCredentials/1500101',
++      'get platformFlags/studentSetupCodes',
+       'get classJoinCodes/CCCCCC',
+       // Since "a student's first sign-in and who may set it up": the PIN is written
+       // with its line in the administrators' log.
+@@ -179,7 +180,8 @@ const BEFORE = Object.freeze({
+     'answer': 'failed-precondition: First time here, or was your PIN reset? Enter your class code and choose a PIN.',
+     'calls': [
+       'get authThrottle/student_1599999',
+-      'get studentCredentials/1599999'
++      'get studentCredentials/1599999',
++      'get platformFlags/studentSetupCodes'
+     ],
+     'auth': []
+   },
+@@ -188,6 +190,7 @@ const BEFORE = Object.freeze({
+     'calls': [
+       'get authThrottle/student_1599999',
+       'get studentCredentials/1599999',
++      'get platformFlags/studentSetupCodes',
+       'get classJoinCodes/CCCCCC',
+       'get authThrottle/classSetup_CCCCCC',
+       'get classes/c1',
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
 index 74bc59b695de01a11f28f14a1a481cf69bb7bf3f..2b12ae5adc118f1d33396729c662e34928023789 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs

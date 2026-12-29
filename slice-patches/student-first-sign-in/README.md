@@ -4,8 +4,8 @@ Two patches, in this order, on main `37c44e455586319b06a3860d5af0a19aafadc1e7`. 
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `f2729f618ed2d3d39cba29633d5a00a33e6e0d6a` | `3048e545a0552f140dfd80e49ba1d69c1f484058bfba2ce945e26bb5d11eb0aa` |
-| `0002-…` | The screens | `adfcfe1c81a73141427d43c91c9a802d71e4a911` | `d5d13dba0a66d2534de516c80fab6c37cd57ae46c2c1de4f50b320023a8c3166` |
+| `0001-…` | The server | `b1b9e5a80c189ae7a23c1c8289e8255576938547` | `d1f770c84b5ce972a73d8bf415864599d8b38404c334f148a4da51730ed6960f` |
+| `0002-…` | The screens | `ebb92c687f046b125bb0f4a8f0093d4f076550d6` | `9af5360bb7d3d62b234e1b1b9d7e00fa4802df9d7ea3b80a197bdf8a73b740aa` |
 
 Each was applied with `git apply --index` to a clean checkout and gave the tree above.
 
@@ -23,22 +23,30 @@ The build stamp was held fixed, so the same code always measures the same.
 
 ## Checks
 
-On tree `adfcfe1c8`:
+On tree `ebb92c687`:
 
 - Switch ledger: every hunk has a box, after each patch. Lint: no errors.
 - `test:student-first-sign-in:emulator` (new): green. Before the patches: 3 pass, 16 fail.
-- The new browser journey, and the student deletion, roster link, callable boundaries and callable isolation jobs: green. The isolation table did not change.
-- The full platform suite is still being run on this tree.
+- Being run on this tree: the full platform suite and the new browser journey.
+- On the third cut, by this lane and again by audit six: the student deletion, roster link, callable boundaries and callable isolation jobs were green, and the isolation table did not change.
 
 ## Cuts
 
-This is the third cut; the two before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
+This is the fourth cut; the three before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
 
 - A student who is in no class yet is told to ask their teacher to add them. Before, they could set up; now they cannot until they are in a class.
 - A deactivated student sets nothing up.
 - Reset PIN is good for seven days for every student.
 - A permanently deleted student leaves no address in the administrator's log.
 - Student Access says that a new class code ends a wait.
+
+The fourth takes in audit six's second list:
+
+- The seven days of a Reset PIN hold for connecting a Google account too.
+- One rule moved to the file that already holds its kind, as the single-class guard asks.
+- The browser journey waits for the right form before it types. It could fail on a busy machine.
+
+**On the day it goes out:** a student whose PIN was reset more than seven days before, and who has not chosen a new one, needs Reset PIN pressed again. The page tells them so.
 
 ## Tests changed
 
@@ -52,6 +60,7 @@ Each pinned what a first sign-in did before. No test was skipped or loosened.
 | `studentIdentityServerContract` | The same rule (an unlink never makes a roster row), read from the new lines |
 | `studentAuditTargets`, `signInUnderClaimRequired` | The administrator's log has four new kinds of line |
 | `districtWrappedAccounts` | An unlink asked for by someone with no known district is refused before it changes anything, as a PIN reset is; two cases added, and that nothing is written |
+| `serverCallableHarness` (a helper) | It hands the tests one more of the server's own functions |
 | `ciFirestoreSplit` | The new emulator suite is on its list |
 | `districtStampStoredUnmerged` | Two new log lines are on its list, and the first PIN is off it: it now hands in the stored record |
 | `unissuedDistrictRefusedFirst` | The unlink is on its list of callables that refuse first |

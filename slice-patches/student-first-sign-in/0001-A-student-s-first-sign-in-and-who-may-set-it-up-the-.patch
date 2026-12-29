@@ -1,26 +1,27 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Mon, 28 Dec 2026 23:13:15 +0000
+Date: Tue, 29 Dec 2026 00:10:54 +0000
 Subject: [PATCH] A student's first sign-in and who may set it up: the server
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
  .github/workflows/full-platform-suite.yml     |   7 +
- .../functions/accountsFunctions.js.json       |  22 ++
- .../functions/classroomFunctions.js.json      |  10 +
- .../functions/functionsCommon.js.json         |   1 +
+ .../functions/accountsFunctions.js.json       |  23 ++
+ .../functions/classroomFunctions.js.json      |  11 +
+ .../functions/functionsCommon.js.json         |   3 +
  .../switch-ledger/functions/lib/auth.js.json  |  13 +-
  .../notes/student-first-sign-in.md            |  13 +
- functions/accountsFunctions.js                | 197 ++++++++---
- functions/classroomFunctions.js               |  49 ++-
- functions/functionsCommon.js                  |   2 +-
- functions/lib/auth.js                         |  51 ++-
+ functions/accountsFunctions.js                | 198 ++++++++--
+ functions/classroomFunctions.js               |  53 ++-
+ functions/functionsCommon.js                  |   8 +-
+ functions/lib/auth.js                         |  49 ++-
  package.json                                  |   1 +
  .../studentFirstSignIn/firebase.json          |  14 +
- .../studentFirstSignIn.test.mjs               | 322 ++++++++++++++++++
+ .../studentFirstSignIn.test.mjs               | 340 ++++++++++++++++++
  tests/platform/ciFirestoreSplit.test.mjs      |   2 +
  .../districtStampStoredUnmerged.test.mjs      |   4 +-
  .../platform/districtWrappedAccounts.test.mjs |  12 +-
+ .../helpers/serverCallableHarness.mjs         |   2 +-
  .../signInUnderClaimRequired.test.mjs         |   4 +-
  tests/platform/studentAuditTargets.test.mjs   |   2 +-
  .../studentDeactivationTruth.test.mjs         |   2 +-
@@ -30,7 +31,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  tests/platform/studentSignInDistrict.test.mjs |  22 +-
  .../studentSignInIdNotOnRoster.test.mjs       |  24 +-
  .../unissuedDistrictRefusedFirst.test.mjs     |   2 +
- 25 files changed, 716 insertions(+), 68 deletions(-)
+ 26 files changed, 748 insertions(+), 69 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-first-sign-in.md
  create mode 100644 tests/integration/studentFirstSignIn/firebase.json
  create mode 100644 tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
@@ -54,18 +55,26 @@ index be99d48497f4aa2373af0ae616151bdeafa27fb2..70c3f71187eeb4f16188e64bda5de866
        # Firestore: the lease is taken before the queue is read and outlasts a
        # run, and an entry changed since it was read is neither released again
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff2713aa785a1 100644
+index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6073b8880e89b44bb5aaa84f92fe7bf29f57ee71 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -11,6 +11,7 @@
- {"key":"1578a600a66ddd2d","at":"+3099,13","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
- {"key":"15944e0a5a2c3b7c","at":"+3950","box":"c","what":"the merge's write count adds the goal writes: zero with no goal records, as today"},
- {"key":"17d42ca3d4431e00","at":"+3007","box":"d","what":"The audit entry says its counts in the order of their names, now that several records are changed at a time."},
-+{"key":"1a81d07730325fed","at":"+600,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -3,6 +3,7 @@
+ {"key":"06f91abf40180218","at":"+2755","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"0778d8ca42369261","at":"+14","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
+ {"key":"0c458398f120c08e","at":"+3063,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
++{"key":"0ef653081fb3a304","at":"+70","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"101be48597d9bf6e","at":"+2996","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"10641f24ec2aaf58","at":"+3994","box":"c","what":"combineStudentAccounts applies the retired account's goal writes in its transaction: none with no goal records, as today (studentGoalsMerge.test.mjs)"},
+ {"key":"146216740f0e7957","at":"+420,3","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): resolveSignedInRole, a linked student: the record through studentRecordFromClass; off, the record as read"},
+@@ -14,6 +15,7 @@
  {"key":"1d28048d9144148e","at":"+2936,9","box":"d","what":"permanentlyDeleteStudent skips, on its email path, an email whose studentDirectory entry names a non-empty student id other than the deleted one (an unlink stopped before clearing linkedEmail, then the account linked to someone else): that student's Auth account is no longer deleted; an email with no entry, or an entry naming no student, is looked up as before; tests/integration/rosterLinkDeletedStudent tests 18, 19 and 20 (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commits B and C)"},
  {"key":"1d342a65f2b7e39e","at":"+249","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"1fb9af3a68a8787c","at":"+1220","box":"a","what":"saveClass writes each student's move job with the roster and says how many are still waiting (tests/integration/accessMoves.test.mjs)"},
-@@ -23,12 +24,15 @@
++{"key":"238d8a05422fd391","at":"+609,33","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"252998cf5a6da7a1","at":"+2962,3","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"26481f03758abcf4","at":"+2788,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"28635e9357aa21cf","at":"+3114,2","box":"d","what":"Hands the deletion the product's own rules for a game's report, rewards job and standings digest, and the batch's shared record."},
+@@ -23,12 +25,15 @@
  {"key":"2b3e86279b7919b4","at":"+11,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19), merged with DEACT 4(b)'s currentDistrictRequest on main: accountsFunctions imports studentRecordFromClass and studentDistrictFromClassOn"},
  {"key":"2c76e4402beec668","at":"+137","box":"a","what":"the move of a student's records is told when they moved, and whether to keep the recommendation (tests/integration/accessMoves.test.mjs)"},
  {"key":"2c7902929e0fbc85","at":"+3743,5","box":"c","what":"the plan's digest holds the retired account's goal-word count when there are some (the owner's condition on Q76): with none, as for every account today, the digest is the plan's alone, as before; and the refusal text for 50 or more (studentGoalsMerge.test.mjs)"},
@@ -81,7 +90,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff271
  {"key":"398c0d72780156ee","at":"+2628,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"3a3c1788fab739d8","at":"+78,2","box":"a","what":"import of the move job"},
  {"key":"3a56555437e90062","at":"+2044,12","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
-@@ -44,11 +48,15 @@
+@@ -44,11 +49,15 @@
  {"key":"48120cedc979f134","at":"+2655,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"4bc749c79039a2bb","at":"+2762,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"4fe9989725948f58","at":"+2907,7","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
@@ -97,7 +106,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff271
  {"key":"654fc161eba9bcba","at":"+815","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"674418e40b922fa8","at":"+868,6","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"67b5e0e95f7478e4","at":"+110,2","box":"c","what":"a change of teacher names the new collection, empty while HELD_RESULTS_WAIT is off"},
-@@ -59,23 +67,31 @@
+@@ -59,23 +68,31 @@
  {"key":"72f9336a5b78f9ee","at":"+259","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
  {"key":"74ecddc6a2806d0a","at":"+276,4","box":"b","what":"R2, option (b) on audit four's cross-district row (the lead's ruling): readStudentRosterPresence's comment says the roster read also takes the teacher the row names; the switch is asked before the mask is chosen, as before"},
  {"key":"754bcccf15629f35","at":"+2779,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
@@ -129,13 +138,15 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff271
  {"key":"a794427ec248b476","at":"+3127","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"a7f0fa68d38e5ce3","at":"+2886","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
  {"key":"aaee91ab9a845392","at":"+564,2","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): studentSignIn's PIN record through studentRecordFromClass; off, the record as read"},
-@@ -87,13 +103,16 @@
+@@ -83,6 +100,7 @@
+ {"key":"ae3a34790bc71ad2","at":"+2029","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"b0320fc5bad74d46","at":"+212,4","box":"a","what":"a question to a teacher moves with the student, answered or not (askTeacherLifecycle.test.mjs)"},
+ {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
++{"key":"b4be6e7286d65324","at":"+601,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"b9cb85ea355ad9df","at":"+2794,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
- {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
-+{"key":"c49380201d6ea579","at":"+608,33","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"c8d0458faee9999f","at":"+2785","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
- {"key":"caad1ee8d41ae8c7","at":"+3121,7","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids that hold theirs."},
+@@ -92,8 +110,10 @@
  {"key":"caf25f1d88cf7950","at":"+3042","box":"d","what":"The answer says its counts in the order of their names, as the audit entry does."},
  {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
  {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
@@ -146,7 +157,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff271
  {"key":"dc07c9c9b420d291","at":"+807,2","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"e2fc295f7551a007","at":"+131,0","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
  {"key":"e3782470c0c7c28b","at":"+307","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
-@@ -104,9 +123,11 @@
+@@ -104,9 +124,11 @@
  {"key":"e609f5b8bbc63387","at":"+2228,18","box":"d","what":"Turning a student's sign-in back on also keeps when it was off (signInOff) on the roster row, in one transaction; turning it off when it is off already keeps the first day; a row deleted meanwhile is not made again. Nothing on any screen changes. The owner's Q475; live only with a functions release the owner approves"},
  {"key":"e644a55f8d11958b","at":"+16","box":"a","what":"imports for the scheduled job that finishes a move"},
  {"key":"e68098a6c4851378","at":"+3163,3","box":"d","what":"Fix: the deletion goes through every game, so it has nine minutes and 1 GiB in place of the default minute."},
@@ -158,7 +169,7 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff271
  {"key":"e882eb8c684db4ce","at":"+2931","box":"d","what":"permanentlyDeleteStudent re-reads the student's directory entries after its mark (its first snapshot's own query) and revokes, then deletes, those accounts like the others: a first Google sign-in committed between the first read and the mark no longer keeps its Auth account; tests/integration/rosterLinkDeletedStudent (lane roster-link-deleted-students, SIGNIN-AFTER-MARK commit A)"},
  {"key":"eb9925066138ecf3","at":"+3930,5","box":"c","what":"the merge reads the retired account's goals before its digest check (still before its first write) and checks the digest with the count of words it would delete: words that appeared after the dry run refuse it with today's message and nothing written; with no goal records, as today, the same digest as before (studentGoalsMerge.test.mjs)"},
  {"key":"ec1db452faad14c4","at":"+28,7","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
-@@ -120,6 +141,7 @@
+@@ -120,6 +142,7 @@
  {"key":"f5ee032365c84137","at":"+2646,0","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
  {"key":"faae83c118295492","at":"+11","box":"a","what":"imports for the scheduled job that finishes a move"},
  {"key":"fb201d0f290069fe","at":"+3022,2","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
@@ -167,24 +178,24 @@ index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..f8e00b59fdbc303f5f3706fd059ff271
  {"key":"fcc7f3e3229dada6","at":"+2493,11","box":"b","what":"With requestDistrictFromAccount on (release R2, off), the sign-in list, the class codes and the administrators' log leave out another district's records; off, the same reads and the same answer (tests/platform/listingsHeldToTheDistrict.test.mjs)."},
  {"key":"fdf7f1de57dfc1ac","at":"+1221,2","box":"a","what":"a class given to another teacher has its students' records moved (tests/integration/accessMoves.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/classroomFunctions.js.json b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-index d01d91d319e9e56ec78cbffd4df222080fb01d3d..0e82e87e6cb7da1a6d8610ca50b9be3866a7a822 100644
+index d01d91d319e9e56ec78cbffd4df222080fb01d3d..9479a5c7d33299f915f8a5527049eaceb0f59b1f 100644
 --- a/docs/plans/switch-ledger/functions/classroomFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/classroomFunctions.js.json
-@@ -1,17 +1,27 @@
+@@ -1,17 +1,28 @@
  [
  {"key":"0f28cc8da9656b32","at":"+414,4","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount settles the first sign-in from the class's district; off, the record as read"},
  {"key":"10779e951564662e","at":"+432","box":"b","what":"R2, a student's district from their class (audit four; the lead's ruling, 2026-12-19): linkGoogleAccount's claims from the decided record; off, the record as read"},
 +{"key":"121bf98f1c50d5cd","at":"+463","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"1cf3656ff6c0a079","at":"+467,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"2fa97d455b863141","at":"+470,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"31bae81ddced4318","at":"+3051,8","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
 +{"key":"345408384bbe36ed","at":"+416","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"3c384bbdc98dcff6","at":"+400","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"40e1a4e368d51a73","at":"+4386","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"430a17082b7c2a10","at":"+811,9","box":"a","what":"Classroom links are listed for students the teacher teaches now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"45b78525b4db3410","at":"+8","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
-+{"key":"4b9d9aca85997af6","at":"+426,27","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"4a4e9fb69df07188","at":"+91","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"4cdc702c2aa52d6a","at":"+3559,10","box":"a","what":"a grade goes to the Classroom course of the student's teacher now (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"5e96f9b349ecf6f1","at":"+3002,22","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
++{"key":"61bea1d142fca639","at":"+401","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"746520ef3ae1272e","at":"+485,8","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"75aca5a1bc390077","at":"+3047","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"},
  {"key":"7ff0b967e157fe84","at":"+68,2","box":"a","what":"imports for the two changes below"},
@@ -195,14 +206,21 @@ index d01d91d319e9e56ec78cbffd4df222080fb01d3d..0e82e87e6cb7da1a6d8610ca50b9be38
  {"key":"cc498b2a3116b076","at":"+4169","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"d10f9fd522028876","at":"+645,0","box":"a","what":"the mapping's document id moved to lib/classroomGradeAudience.js, unchanged"},
 +{"key":"db009a14d533ec52","at":"+465","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"e121ef785de26016","at":"+428,30","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"fcba4711ff1559ba","at":"+502","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"fcd50f2fa9e574df","at":"+3049","box":"d","what":"The grade monitor lists only the students the caller teaches, asked by the student ids on the caller's own rows and waiting pushes"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/functionsCommon.js.json b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-index 9e21cef6734eaf672733b7b8ca7e87440a12a05a..fce28c553b3d577891592eef244e47c0482dd303 100644
+index 9e21cef6734eaf672733b7b8ca7e87440a12a05a..98c398cd0b83fee4ddf9b6295f9c1324194d7e37 100644
 --- a/docs/plans/switch-ledger/functions/functionsCommon.js.json
 +++ b/docs/plans/switch-ledger/functions/functionsCommon.js.json
-@@ -17,6 +17,7 @@
+@@ -12,16 +12,19 @@
+ {"key":"5f08ff15ad6a8c9a","at":"+665,4","box":"c","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): loadClasses' comment; a comment only"},
+ {"key":"6c590d406207a06a","at":"+1065","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
+ {"key":"83128e10ddc0661f","at":"+1044,2","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
++{"key":"8878de7a552eb5a7","at":"+1488","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"8ac1e61ff4fbd088","at":"+671,2","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): with a listing district, the lists keep such a class while one district is known; with no listing district the same whole read as before"},
+ {"key":"8f7c31e3797c2959","at":"+1482","box":"d","what":"Secure Test questions stay out of practice and live games: the administrator can take old ones out of the practice bank"},
  {"key":"8fa39f61592f1529","at":"+1061","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
  {"key":"b495fb8bac275c11","at":"+1139,4","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
  {"key":"bd7620deecb65d97","at":"+829","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
@@ -210,25 +228,31 @@ index 9e21cef6734eaf672733b7b8ca7e87440a12a05a..fce28c553b3d577891592eef244e47c0
  {"key":"caffd28d14237819","at":"+1034,6","box":"c","what":"The same two files of secure questions, given one name so the hold reads the same list"},
  {"key":"d0c9998939ad78d4","at":"+581","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
  {"key":"e85c8d8a683028ac","at":"+572","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"f1bd49a2c78a75c8","at":"+567","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"f21bc17a69581da4","at":"+852,7","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
++{"key":"f3f43059b09ed68c","at":"+712,5","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"f4e847bc86377cba","at":"+1055,3","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"},
+ {"key":"f8c3b4b995b375de","at":"+1462,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/lib/auth.js.json b/docs/plans/switch-ledger/functions/lib/auth.js.json
-index 5bb903a6829eab80928decf9b7030a3c41d8e477..1d391c02d3b0a4258abd2918f3c67e95008477c2 100644
+index 5bb903a6829eab80928decf9b7030a3c41d8e477..665deea0c9b2ebc8fd0b201580fd39e8b66ae330 100644
 --- a/docs/plans/switch-ledger/functions/lib/auth.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/auth.js.json
 @@ -1,5 +1,16 @@
  [
-+{"key":"0c1e87b790ec14ae","at":"+269,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"13391621df9df680","at":"+251,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"1afab50b16051528","at":"+268","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"204f62dff5b5b128","at":"+266","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"20cc4c1779dca2e3","at":"+251","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"23bb3c88922e35c5","at":"+253","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"3b630511cabb5999","at":"+261,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"4066cd6b08950550","at":"+33,5","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"4873dc7be4e8ae6c","at":"+195","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"61041926f084f9ac","at":"+249,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"7a93795aa8a19271","at":"+21,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
-+{"key":"7d671bc25e81593f","at":"+209,31","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"92423e51cfe08961","at":"+33,6","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"bfc012b6c21e4e90","at":"+176","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
  {"key":"c5975bb4015ef67e","at":"+94","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
 -{"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"}
++{"key":"c9ad0932ea6ce1a7","at":"+210,28","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
 +{"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
 +{"key":"fef092dc9ad3ee4a","at":"+184","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."}
  ]
@@ -252,10 +276,18 @@ index 0000000000000000000000000000000000000000..68d6b8f91efd3124626406295a10aa1d
 +
 +Held by `npm run test:student-first-sign-in:emulator` and, in a real browser, `npm run test:student-first-sign-in-browser:emulator`.
 diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b51fae1e74 100644
+index 2b55449beac97aae18e3155072ad6c5b3b3e875a..1515ed1ab40279ce7c6918abcb3e559850eb6b9e 100644
 --- a/functions/accountsFunctions.js
 +++ b/functions/accountsFunctions.js
-@@ -535,7 +535,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -68,6 +68,7 @@ const {
+   classPoints,
+   districtFeatureEnabled,
+   joinCodeMatchesRoster,
++  rosterRowHasNoClass,
+   liveChallengeClassPoints,
+   liveChallengeEngine,
+   liveChallengeReportRules,
+@@ -535,7 +536,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
      // No roster record: nothing to decide from; the sign-in refuses such an ID itself, further on.
      if (roster.exists) await settleRequestDistrictFromRecord(await studentRecordFromClass(roster));
    }
@@ -264,7 +296,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
    const throttle = await authLib.checkThrottle(db, throttleKey);
    if (throttle.locked) {
      throw new HttpsError("resource-exhausted", authLib.describeLockout(throttle.retryAfterMs));
-@@ -546,6 +546,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -546,6 +547,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
    const credential = credentialSnapshot.exists ? credentialSnapshot.data() : null;
    const needsSetup = !credential || credential.resetRequired === true;
  
@@ -272,7 +304,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
    let classPeriod = null;
    let joinMembership = null;
    // `beforeSignIn`: an ID with no roster record gets this sign-in's own refusals (functions/lib/districtStamp.js).
-@@ -557,9 +558,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -557,9 +559,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
        // Not an error the student caused — the UI reveals the setup fields.
        throw new HttpsError(
          "failed-precondition",
@@ -283,7 +315,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
          { reason: "needs-setup" },
        );
      }
-@@ -579,6 +578,17 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -579,6 +579,17 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
        throw new HttpsError("permission-denied", "That class code is not valid. Ask your teacher for the current one.");
      }
  
@@ -301,7 +333,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
      joinMembership = await resolveJoinCodeMembership(db, joinCode);
      classPeriod = joinMembership.classPeriod || null;
      // If an administrator/teacher already placed this ID on a roster, first-
-@@ -587,22 +597,58 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -587,22 +598,58 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
      const rosterSnapshot = await db.collection("grades").select("classPeriod", "classId").get();
      const existingRoster = rosterSnapshot.docs.find((entry) => entry.id.trim().toUpperCase() === key);
      if (!existingRoster) {
@@ -311,7 +343,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
          "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.",
        );
      }
-+    if (authLib.rosterRowHasNoClass(existingRoster.data())) {
++    if (rosterRowHasNoClass(existingRoster.data())) {
 +      await countMiss();
 +      throw new HttpsError("failed-precondition", authLib.NOT_IN_A_CLASS);
 +    }
@@ -341,7 +373,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
 +      const usesGoogle = !linkNow.empty || Boolean(rosterNow.data()?.linkedEmail) || Boolean(authLib.rosterGoogleEmail(rosterNow.data()));
 +      if (stored?.resetRequired === true ? !authLib.pinResetStands(stored) : usesGoogle) {
 +        return stored?.resetRequired === true
-+          ? `Your teacher reset your PIN more than 7 days ago. Ask them to press Reset PIN again${usesGoogle ? ", or press Continue with Google" : ""}.`
++          ? `${authLib.PIN_RESET_TOO_OLD}${usesGoogle ? ", or press Continue with Google" : ""}.`
 +          : "This student ID signs in with Google. Press Continue with Google. To use a PIN too, ask your teacher to press Reset PIN first.";
 +      }
 +      transaction.set(credentialRef, stamp(credentialRef, {
@@ -368,7 +400,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
    } else if (!authLib.verifyPasscode(passcode, credential)) {
      const result = await authLib.recordFailedAttempt(db, throttleKey);
      if (result.locked) {
-@@ -629,7 +675,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+@@ -629,7 +676,7 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
      );
    }
    if (existingRecord.data()?.status === model.ACCOUNT_STATUS.DISABLED) {
@@ -377,7 +409,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
    }
  
    // The district its class gives (studentRecordFromClass); off, the record as read.
-@@ -690,7 +736,63 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
+@@ -690,7 +737,63 @@ async function requireStudentsTeacherForAccount(db, request, studentId) {
    throw refuse();
  }
  
@@ -442,7 +474,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
  exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode", async (request) => {
    await requireTeacher(request);
    const db = getFirestore();
-@@ -701,7 +803,8 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
+@@ -701,7 +804,8 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
    } catch (error) {
      throw translateAuthError(error);
    }
@@ -452,7 +484,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
    const stamp = await districtStampFor(request.auth);
  
    await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).set(
-@@ -716,11 +819,16 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
+@@ -716,11 +820,16 @@ exports.resetStudentPasscode = onCall(withCallerDistrict("resetStudentPasscode",
    );
    // Clearing the lockout matters: a reset is usually the fix for a student who
    // just locked themselves out, and they should be able to retry immediately.
@@ -472,7 +504,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
  exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount", async (request) => {
    await requireTeacher(request);
    const db = getFirestore();
-@@ -732,29 +840,32 @@ exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount",
+@@ -732,29 +841,32 @@ exports.unlinkStudentAccount = onCall(withCallerDistrict("unlinkStudentAccount",
      throw translateAuthError(error);
    }
    await requireStudentsTeacherForAccount(db, request, studentId);
@@ -522,7 +554,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
  }));
  
  /** Teacher action: rotate the join code for one real class. */
-@@ -887,9 +998,12 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+@@ -887,9 +999,12 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
      canonicalByKey[aliasDoc.id] = aliasDoc.data()?.studentId || aliasDoc.id;
    });
    const emailByStudent = {};
@@ -536,7 +568,7 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
    });
    const credentialByStudent = {};
    credentials.docs.forEach((credentialDoc) => {
-@@ -905,9 +1019,14 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
+@@ -905,9 +1020,14 @@ exports.listSignInAccess = onCall(withCallerDistrict("listSignInAccess", async (
    const students = roster.docs
      .filter((rosterDoc) => rosterDoc.id !== "test_connection")
      .filter((rosterDoc) => isRootAdmin || String(rosterDoc.data()?.assignedTeacherEmail || "").trim().toLowerCase() === caller)
@@ -555,10 +587,18 @@ index 2b55449beac97aae18e3155072ad6c5b3b3e875a..70960a41c4cdf7a43aae3304eb0155b5
      .sort(identity.compareStudentIdentities);
  
 diff --git a/functions/classroomFunctions.js b/functions/classroomFunctions.js
-index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e106f52fb3c 100644
+index 7873ae53140c3f325b8520a84fb74b306eb50551..84bb83b5f9fb144c7672639b040afa89586b6691 100644
 --- a/functions/classroomFunctions.js
 +++ b/functions/classroomFunctions.js
-@@ -292,7 +292,7 @@ function resolveClassroomGradeStage({ assignment, progress, releaseSignal, nowVa
+@@ -91,6 +91,7 @@ const {
+   classPointRewards,
+   classroomLib,
+   joinCodeMatchesRoster,
++  rosterRowHasNoClass,
+   loadTestCycleAssignment,
+   lookupJoinCode,
+   questionWasAttempted,
+@@ -292,7 +293,7 @@ function resolveClassroomGradeStage({ assignment, progress, releaseSignal, nowVa
  /**
   * One-time link between a Google account and a roster entry. The class join
   * code is what proves the person holding the Google account belongs in that
@@ -567,15 +607,15 @@ index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e10
   */
  exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async (request) => {
    if (!request.auth) {
-@@ -400,6 +400,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -400,6 +401,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
        "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.",
      );
    }
-+  if (authLib.rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
++  if (rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
    if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
      throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
    }
-@@ -415,7 +416,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -415,7 +417,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    // to one student is not moved to another by itself: the teacher unlinks it
    // first. Either way a classmate holding the class code cannot take over a
    // student's record (security review 2026-11-28, A1).
@@ -584,7 +624,7 @@ index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e10
    if (knownGoogleEmail && knownGoogleEmail !== email) {
      throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
    }
-@@ -426,6 +427,33 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -426,6 +428,36 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    // The district its class gives, not the row's own (one a browser can write): studentRecordFromClass, refused
    // when the class has none or the row names another. Off: the record as read.
    const decided = await studentRecordFromClass(record);
@@ -592,6 +632,9 @@ index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e10
 +  const pinKey = authLib.studentThrottleKey(key);
 +  const credential = (await credentialRef.get()).data();
 +  const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
++  // A reset that no longer stands opens nothing, here as in studentSignIn.
++  const resetTooOld = (held) => knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
++  if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
 +  if (needsPin(credential)) {
 +    const pinThrottle = await authLib.checkThrottle(db, pinKey);
 +    if (pinThrottle.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(pinThrottle.retryAfterMs));
@@ -618,7 +661,7 @@ index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e10
    await settleFirstSignInFromRecord(decided);
    const stamp = await districtStampFor(request.auth);
    const { rosterRowAcceptsEffects } = await studentDeletionMark();
-@@ -435,9 +463,14 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -435,9 +467,14 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
    // them, and no claim, and is refused as a missing row is
    // (linkClassroomRosterBatch says why).
    const rosterRef = db.collection("grades").doc(studentId);
@@ -630,11 +673,11 @@ index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e10
 +    // Another page set this student up since the checks above: this one asks again.
 +    const studentLinks = await transaction.get(db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(2));
 +    const pinNow = credentialNow.data();
-+    if (studentLinks.docs.some((entry) => entry.id !== email) || (needsPin(pinNow) && pinNow.hash !== credential?.hash)) return { changed: true };
++    if (studentLinks.docs.some((entry) => entry.id !== email) || resetTooOld(pinNow) || (needsPin(pinNow) && pinNow.hash !== credential?.hash)) return { changed: true };
      transaction.set(
        db.collection(authLib.ALIAS_COLLECTION).doc(key),
        stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
-@@ -452,14 +485,24 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
+@@ -452,14 +489,24 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
        { merge: true },
      );
      transaction.set(rosterRef, stamp("grades", { linkedEmail: email }, { stored: rosterNow }), { merge: true });
@@ -660,10 +703,10 @@ index 7873ae53140c3f325b8520a84fb74b306eb50551..80ac8c2bf62b2c942117314ddd8e6e10
    return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
  }));
 diff --git a/functions/functionsCommon.js b/functions/functionsCommon.js
-index c1a726d46d929d7d446ebc1e79677204babd92fc..91d49296db6857fe3884fb0a5911dc6604ead215 100644
+index c1a726d46d929d7d446ebc1e79677204babd92fc..ad0980e326b572492a75e67a958f1d5150c2c8bd 100644
 --- a/functions/functionsCommon.js
 +++ b/functions/functionsCommon.js
-@@ -707,7 +707,7 @@ function joinCodeMatchesRoster(existing = {}, membership = {}) {
+@@ -707,10 +707,15 @@ function joinCodeMatchesRoster(existing = {}, membership = {}) {
      return Boolean(membership.classId && existingClassId === String(membership.classId));
    }
    const period = String(existing.classPeriod || "").trim();
@@ -672,11 +715,27 @@ index c1a726d46d929d7d446ebc1e79677204babd92fc..91d49296db6857fe3884fb0a5911dc66
    return period === String(membership.classPeriod || "");
  }
  
++/** Whether a roster row is in no class: neither a class of its own nor a period. */
++function rosterRowHasNoClass(record) {
++  return !String(record?.classId || "").trim() && ["", "Unassigned"].includes(String(record?.classPeriod || "").trim());
++}
++
+ async function lookupJoinCode(db, code) {
+   const snapshot = await db.collection(authLib.JOIN_CODE_COLLECTION).doc(code).get();
+   if (!snapshot.exists) return null;
+@@ -1483,6 +1488,7 @@ module.exports = {
+   classroomLib,
+   getQuestionCredit,
+   joinCodeMatchesRoster,
++  rosterRowHasNoClass,
+   liveChallengeClassPoints,
+   liveChallengeEngine,
+   liveChallengeReportRules,
 diff --git a/functions/lib/auth.js b/functions/lib/auth.js
-index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52290ae082 100644
+index 86088e16f91b96def19f82f2575182e1c596721e..b0973d6bb01133daeed34a7de2de31ecad001a7d 100644
 --- a/functions/lib/auth.js
 +++ b/functions/lib/auth.js
-@@ -31,6 +31,11 @@ const PASSCODE_PATTERN = /^\d{4,8}$/;
+@@ -31,6 +31,12 @@ const PASSCODE_PATTERN = /^\d{4,8}$/;
  const MAX_FAILED_ATTEMPTS = 8;
  const LOCKOUT_MS = 10 * 60 * 1000;
  const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
@@ -685,10 +744,11 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
 +const MAX_CLASS_SETUP_MISSES = 100;
 +// A teacher's Reset PIN lets a student choose a PIN for this long.
 +const PIN_RESET_STANDS_MS = 7 * 24 * 60 * 60 * 1000;
++const PIN_RESET_TOO_OLD = "Your teacher reset your PIN more than 7 days ago. Ask them to press Reset PIN again";
  
  // Join codes are read aloud in a classroom and typed on phones, so the
  // alphabet drops every character pair that sounds or looks alike
-@@ -168,7 +173,7 @@ async function checkThrottle(db, key, now = Date.now()) {
+@@ -168,7 +174,7 @@ async function checkThrottle(db, key, now = Date.now()) {
    return { locked: false, retryAfterMs: 0 };
  }
  
@@ -697,7 +757,7 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
    const ref = db.collection(THROTTLE_COLLECTION).doc(key);
    const stamp = await districtStampFor(null, { guessCounter: true });
    return db.runTransaction(async (transaction) => {
-@@ -177,7 +182,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
+@@ -177,7 +183,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
      const windowStart = Number(data.windowStart || 0);
      const withinWindow = now - windowStart < ATTEMPT_WINDOW_MS;
      const failures = (withinWindow ? Number(data.failures || 0) : 0) + 1;
@@ -706,7 +766,7 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
  
      transaction.set(ref, stamp(ref, {
        failures: locked ? 0 : failures,
-@@ -188,7 +193,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
+@@ -188,7 +194,7 @@ async function recordFailedAttempt(db, key, now = Date.now()) {
  
      return {
        locked,
@@ -715,7 +775,7 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
        retryAfterMs: locked ? LOCKOUT_MS : 0,
      };
    });
-@@ -203,6 +208,37 @@ function describeLockout(retryAfterMs) {
+@@ -203,6 +209,34 @@ function describeLockout(retryAfterMs) {
    return `Too many incorrect PINs. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}, or ask your teacher to reset it.`;
  }
  
@@ -742,10 +802,7 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
 +const pinResetStands = (credential, now = Date.now()) => credential?.resetRequired === true
 +  && now - storedMillis(credential.updatedAt) <= PIN_RESET_STANDS_MS;
 +
-+/** Whether a roster row is in no class: neither a class of its own nor a period. */
 +const NOT_IN_A_CLASS = "This student ID is not in a class yet. Ask your teacher to add you to their class.";
-+const rosterRowHasNoClass = (record) => !String(record?.classId || "").trim()
-+  && ["", "Unassigned"].includes(String(record?.classPeriod || "").trim());
 +
 +/** The Google address the roster has for a student (from the Classroom roster); "" for none. */
 +const rosterGoogleEmail = (record) => String(record?.googleEmail || "").trim().toLowerCase();
@@ -753,12 +810,13 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
  module.exports = {
    AuthInputError,
    ALIAS_COLLECTION,
-@@ -214,10 +250,14 @@ module.exports = {
+@@ -214,10 +248,15 @@ module.exports = {
    THROTTLE_COLLECTION,
    LOCKOUT_MS,
    MAX_FAILED_ATTEMPTS,
 +  MAX_CLASS_SETUP_MISSES,
 +  NOT_IN_A_CLASS,
++  PIN_RESET_TOO_OLD,
    assertPasscodeShape,
    bootstrapTeacherEmails,
    checkThrottle,
@@ -768,7 +826,7 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
    describeLockout,
    generateJoinCode,
    hashPasscode,
-@@ -225,7 +265,12 @@ module.exports = {
+@@ -225,7 +264,11 @@ module.exports = {
    normalizeEmail,
    normalizeJoinCode,
    normalizeStudentId,
@@ -776,7 +834,6 @@ index 86088e16f91b96def19f82f2575182e1c596721e..2eb7f55113f8985052ac079230764a52
 +  pinResetStands,
    recordFailedAttempt,
 +  rosterGoogleEmail,
-+  rosterRowHasNoClass,
    studentIdKey,
 +  studentThrottleKey,
    verifyPasscode,
@@ -815,10 +872,10 @@ index 0000000000000000000000000000000000000000..b293fbe4e7f3596ff5cbe43e95d7c9ea
 +}
 diff --git a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..90f0eec494b65c7d32fb449b6c5904c25bf91496
+index 0000000000000000000000000000000000000000..72ba0593f3e599e64507f48a7c517a9493aa17d0
 --- /dev/null
 +++ b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
-@@ -0,0 +1,322 @@
+@@ -0,0 +1,340 @@
 +// A STUDENT'S FIRST SIGN-IN AND WHO MAY SET IT UP, IN THE EMULATORS.
 +//
 +//   npm run test:student-first-sign-in:emulator
@@ -999,6 +1056,24 @@ index 0000000000000000000000000000000000000000..90f0eec494b65c7d32fb449b6c5904c2
 +  assert.doesNotMatch(late.message, /Google/);
 +  await asTeacher('resetStudentPasscode', { studentId: NOVA });
 +  assert.equal((await withPin(NOVA, OTHER_PIN, classCode)).studentId, NOVA);
++});
++
++test('the same seven days for connecting a Google account, unless the roster has that very address', async () => {
++  await withPin(NOVA, PIN, classCode);
++  await asTeacher('resetStudentPasscode', { studentId: NOVA });
++  const pressed = (days) => db.doc(`studentCredentials/${NOVA}`).update({ updatedAt: Timestamp.fromMillis(Date.now() - days * DAY) });
++  await pressed(7.1);
++  const nova = await google(NOVA_MAIL);
++  const late = await answer(connect(nova, NOVA));
++  assert.deepEqual([late.code, late.message], ['permission-denied', 'Your teacher reset your PIN more than 7 days ago. Ask them to press Reset PIN again.']);
++  assert.equal((await stored(`grades/${NOVA}`)).linkedEmail, undefined);
++  await pressed(6.9);
++  assert.equal((await connect(nova, NOVA)).studentId, NOVA);
++
++  await db.doc(`grades/${PERRIN}`).update({ googleEmail: PERRIN_MAIL });
++  await asTeacher('resetStudentPasscode', { studentId: PERRIN });
++  await db.doc(`studentCredentials/${PERRIN}`).update({ updatedAt: Timestamp.fromMillis(Date.now() - 60 * DAY) });
++  assert.equal((await connect(await google(PERRIN_MAIL), PERRIN)).studentId, PERRIN);
 +});
 +
 +test('a student who is in no class yet is told to ask their teacher', async () => {
@@ -1205,6 +1280,19 @@ index 9876af9996e50b3748b1e8205284679bab3f4917..fe0776ee733ebbc563d24f6c3c16ad57
 -  assert.equal(signIns.length + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
 +  assert.equal(signIns.length + 2 + STUDENT_AT_A_STAFF_CALLABLE.length + unlinks.length + 4 + accessLists.length + lists.length + 4 + 2 + 2, AS_SHIPPED_DIFFERENCES.size);
  });
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 3f53af609b03e9024cc608e3acc3bd569bee00c9..8a181b6748470fb6a0640cd9ee4d83fee0cf09ef 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -380,7 +380,7 @@ export const callableSource = (name) => withoutDistrictContractWiring(callableSo
+ const HELPERS = [
+   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'translateClassError', 'loadClasses',
+   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
+-  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
++  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'rosterRowHasNoClass', 'writeAdminAudit',
+ ];
+ 
+ /**
 diff --git a/tests/platform/signInUnderClaimRequired.test.mjs b/tests/platform/signInUnderClaimRequired.test.mjs
 index 7916bc0c3555cc0dad0f7917a6fe04b066733811..c5178ea8d94af8c36c35c87cd1ae0499fb89fb6e 100644
 --- a/tests/platform/signInUnderClaimRequired.test.mjs

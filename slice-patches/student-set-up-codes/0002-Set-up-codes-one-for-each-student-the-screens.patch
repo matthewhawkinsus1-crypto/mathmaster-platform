@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 00:01:43 +0000
+Date: Tue, 29 Dec 2026 00:11:07 +0000
 Subject: [PATCH] Set-up codes, one for each student: the screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
@@ -17,8 +17,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  src/components/teacher/SetupCodeSheet.jsx     | 90 +++++++++++++++++++
  src/platform/teacher/guides/guideNames.js     |  4 +-
  src/platform/teacher/guides/guides.js         |  2 +
- .../browser/realRules/studentFirstSignIn.mjs  | 53 ++++++++++-
- 13 files changed, 255 insertions(+), 30 deletions(-)
+ .../browser/realRules/studentFirstSignIn.mjs  | 50 ++++++++++-
+ 13 files changed, 253 insertions(+), 29 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
  create mode 100644 src/components/teacher/SetupCodeSheet.jsx
 
@@ -533,7 +533,7 @@ index 9e8be67d4dd4398e0bc2e5c4c2692437cd34986d..1a9bcbe5e9b8ac73bfddccfee0566358
        { see: 'The student signs in with the wrong Google account.', fix: 'Press {access.unlink} on their row. Then they can connect the right one.' },
      ],
 diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
-index 26e43d9af6b321706ec5f07f2caa1e8bccafe133..2dda2d9f7bc7c594ce1faee02ba24c00acc5de84 100644
+index 572b1bcd823426fda1cfcb79b6e3fa92c3f89f7e..2c0928d4e32deb6d6ed48ba3da552f9da3cbfda7 100644
 --- a/tests/browser/realRules/studentFirstSignIn.mjs
 +++ b/tests/browser/realRules/studentFirstSignIn.mjs
 @@ -8,6 +8,7 @@
@@ -553,17 +553,7 @@ index 26e43d9af6b321706ec5f07f2caa1e8bccafe133..2dda2d9f7bc7c594ce1faee02ba24c00
  
    const withAddress = async (page, email) => {
      await page.goto(`${school.origin}/`, { timeout: 180_000 });
-@@ -62,7 +63,8 @@ try {
-   const connect = async (page, id) => {
-     await withAddress(page, mailOf(id));
-     await page.locator('.mm-login__roles button', { hasText: 'student' }).click({ timeout: 60_000 });
--    await page.getByPlaceholder('e.g. S1042').fill(id, { timeout: 60_000 });
-+    await page.getByRole('heading', { name: 'Connect your account' }).waitFor({ timeout: 60_000 });
-+    await page.getByPlaceholder('e.g. S1042').fill(id);
-     await page.getByPlaceholder('e.g. K7M4QP').fill(CODE);
-     await page.locator('.mm-login__submit').click();
-   };
-@@ -144,7 +146,52 @@ try {
+@@ -146,7 +147,52 @@ try {
    await wantsPin.page.locator('.mm-login__submit').first().click();
    await home(wantsPin.page).waitFor({ timeout: 120_000 });
    check(true, 'the student sets their PIN');
