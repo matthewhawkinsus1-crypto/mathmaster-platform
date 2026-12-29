@@ -124,6 +124,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:28 UTC, 29 December 2026: track 4: two forms of cut 1 on the table, and the owner's question LW1 as it now reads
+
+`claude/track-lightweight`, `slice-patches/track-lightweight/`. Lane: https://claude.ai/code/session_01L3q7PQicAaYmPrYWsThYo9. Both NOT READY (suites and the slow-line timing running; then audit three).
+
+| | Today | Full join (01a + 01b, tree `a77511c397ec`) | Middle form (01c + 01b, tree `eec6d6c81701`) |
+|---|---|---|---|
+| First load, sign-in / student Home / teacher Home | 138,273 / 663,040 / 789,205 | 132,181 / 604,793 / 733,825 (-6,092 / -58,247 / -55,380) | 133,888 / 629,887 / 759,119 (-4,385 / -33,153 / -30,086) |
+| Student Home, a returning student after the code step `87c8d9fbd` to `37c44e455` | 269,373 | 262,325 | 264,935 |
+| after `37c44e455` to `f151716d8` | 290,265 | 368,674 | 253,341 |
+| after `f151716d8` to `c7d76ab21` | 374,551 | 386,573 | 314,979 |
+| Over seven code steps since 21 December, all together | | 2% less than today | 16% less than today |
+
+- 01b is the same `vite.config.js` patch for both, for the integrator to place. **01a and 01c are never applied together.**
+- The middle form is NOT always better for a returning student: in six of the seven steps replayed it downloads less than today; after `e621c17f0` to `87c8d9fbd` it is 143k MORE (467,302 against 323,991). The first release that carries either form is close to a full download for everyone, once.
+- Both forms open all 14 screen pairs with 0 pixels different and no page error. All three budget marks go down with either. The full join's platform suite: two of four quarters done, 12,432 pass, 0 fail.
+- How often a release: the decisions page records eight website releases from 18 to 29 December, five of them from 27 to 29 December, mostly in the school break; the term-time rate is not in the repository, so the trade is put "per release".
+- **LW1, for the owner, through the integrator (the lane recommends the middle form, and so do I):** "Do you say yes to the middle form? A first visit to student Home downloads 33 KB less (5%). After a release, a returning student usually downloads less than today, but in one of the seven releases tried it was 143 KB more." The other choice is the full join: 58 KB less on a first visit (9%), but a returning student downloads more than today after most releases.
+
 ## 21:16 UTC, 29 December 2026: audit three on piece 3's three patches on track 2's line: CONFIRMED, TAKE; every patch of that line now has its audit's word
 
 Audit three, `claude/lane-new-teacher-first-day` at `bb1058190`, base `c7d76ab2144f` (the owner's HT1 and HT2 are answered):
