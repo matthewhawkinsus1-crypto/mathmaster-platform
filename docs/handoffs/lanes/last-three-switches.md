@@ -1,3 +1,5 @@
+STATE (2026-12-29, the integrator's word on R6's end). Pull request 1031's head is `cc396c10894a`: patch 4b applied there, the same tree `1ed10363a8a9` as `d5a541c5e6fa`, a different commit id. Patch 4c goes later, with the operator patch. A lockfiles-only mend merges after R6's release and before R5; the release-page author found the later steps still merge on it. Nothing owed from this lane.
+
 STATE (2026-12-29, R6's end, audited). Audit four: TAKE, nothing owed, on `4b-R6-SEEDS.patch` (commit `d5a541c5e6fa`) and on `4c-R6-UNLABELLED.patch` (commit `3090f85cf28e` on it). On `d5a541c5e6fa`: 45 of 45 emulator suites exit 0, 2,127 tests, 0 fail. Not run on it: the platform suite, the builds, the browser steps. Where 4c goes is the integrator's.
 
 STATE (2026-12-29, the integrator's ruling on R6's end). Only pull request 1031's head moves, to `d5a541c5e6fa` (the tests-only patch 4b), on audit four's TAKE. R5 `d6fdd3328e85`, R7 `e9cc70b5e780`, the end `2e15628c9e26` and the second settings commit stay as they are and merge onto it in order with every tree unchanged. No lane's base moves.
