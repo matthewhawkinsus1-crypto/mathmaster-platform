@@ -19,15 +19,42 @@ Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `071807a
 | 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | `11906abdc779f641d1f99e7da1cf7b5674b0095735682bcd8ba006ae00a5e922` | `f069e23b7554cc4c8a552c7c609b6b9029ca793f` |
 | 5 | `05-STUDENT-VITE-SWITCH-LINE.patch`, for the integrator to place, with 4 | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `1298f889101920a0c75deb40a24bb97908164318` |
 | 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | `7451648cb0b87f18e3c6285dc87a67e9979de59dce7c92541ea6e4bddff4c18d` | `3faf8d2f65ec68b882b033baca27dc500cdbb766` |
-| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch`, **OWNER-GATED: DM4** | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` | `1bfa6728027e135ee73a3bb2a23c2a9b6b77a1cc` |
 
-7 stays last, so a no costs this one file. DM4: "May the last card of the teacher's guide also offer 'See what a student sees'?" Lane 1c's words are DS1. Lane 1b's patches go in before 7.
+Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, its 01 to 07). Tests, `package.json`, `.gitignore` and `scripts/demo-school.mjs` only: nobody in the app sees anything.
+
+| # | Patch | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 7 | `07-SCHOOL-MADE-UP-SCHOOL.patch` | `b2677f2ea0427fa1c552dfdf5e996a5c211839b4c2347f4ab3dd86d30c5ff5d6` | `29d714b0b23b7aef892da8a139d88b803f70785c` |
+| 8 | `08-SCHOOL-NAMES-SIZES-SPREAD.patch` | `caf74996ecf56336403de9c52b456816b2a91bcf38cc4c6e0ec738a2a2bc8324` | `53bce13ee02ee415af8fa9310bba0bdc26cc4b21` |
+| 9 | `09-SCHOOL-DAILY-RECORDS.patch` | `9429fb652d24b9749b888eeb9018f30eca735eb75a3b320775a6b18ad2e46944` | `7a4c6208dd583df124035126c71960fc32db8b81` |
+| 10 | `10-SCHOOL-TEST-AND-CHALLENGE.patch` | `08349fa5c48acad32c890cd8629dfa04192b21c3850d0c3f4f024ba1f3247c65` | `d60d851ee55c27b6df44a4b51dade538a796cdb6` |
+| 11 | `11-SCHOOL-KEPT-APART-PROOF.patch` | `46c2c475884c85dc48d7cee69af199aa3a0a05c5b6984c5d41820b762a69a227` | `87d6468d54215fb2b1d11719c4f7db52414867ad` |
+| 12 | `12-SCHOOL-AUDIT-CHANGES.patch` | `5c56aed05452c409bf99f1e7b2382774e90c9ce05d3722d809401f9eda61942c` | `8c4e6b6d4c8bca4c66c5d1a878611e60b17c1896` |
+| 13 | `13-SCHOOL-ACTION-CENTER-WAITS.patch` | `c86e4c1a191bfd9c09f9c60439cd78d3065bfd8298048b47351e4ccc86b35795` | `8b2261e15258960e3fe54473d1aca884720960a6` |
+
+**OWNER-GATED, last, each droppable alone:**
+
+| # | Patch | Question | sha256 |
+| --- | --- | --- | --- |
+| 14 | `14-OWNER-GATED-DM3-DEMO-EXPERIENCE-WHOLE-CLASSES.patch` (lane 1b's 08; **no switch**: today's teachers see it) | DM3 | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` |
+| 15 | `15-OWNER-GATED-DM4-STUDENT-GUIDE-ON-LAST-CARD.patch` (was 07 here) | DM4 | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` |
+
+**THE LINE'S END, in each case** (switch ledger from the base in one step: exit 0 in all four):
+
+| DM3 | DM4 | End tree |
+| --- | --- | --- |
+| yes | yes | `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1` |
+| yes | no | `005f1af15c0edc6062bbc799c913fde1b5251ae0` |
+| no | yes | `e2fb5a88e5e4f172bca9534d4d2700386c97185f` |
+| no | no | `8b2261e15258960e3fe54473d1aca884720960a6` |
+
+DM3: "Do you say yes to Demo Experience showing whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1?" DM4: "May the last card of the teacher's guide also offer 'See what a student sees'?"
 
 **Lane 1a's own end tree, 1 to 3: `3e74f0161214be3d202ff541087a7efd50d0f34a`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
 
-**Third cut, 22:40 UTC, 29 December: 1, 3, 6 and 7.** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 7 are the same changes on the new 1. The audit read what moved: TAKE on 1, 2, 3 and 6, and on 7 once the owner says yes to DM4.
+**Third cut, 22:40 UTC, 29 December: 1, 3, 6 and the one that is now 15 (then 7).** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 15 are the same changes on the new 1. The audit read what moved: TAKE on 1, 2, 3 and 6, and on 15 once the owner says yes to DM4.
 
-**4 replaced, 23:00 UTC.** The one before, `e05962f27af9`, turned `singleClassGuard.test.mjs` red (a field named `classPeriod`); the new one renames the field. 5, 6 and 7 are the same files, on new trees. The audit's word on the new 4 is asked for by lane 1c.
+**4 replaced, 23:00 UTC.** The one before, `e05962f27af9`, turned `singleClassGuard.test.mjs` red (a field named `classPeriod`); the new one renames the field. 5, 6 and what is now 15 are the same files, on new trees. The audit's word on the new 4 is asked for by lane 1c.
 
 **Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
@@ -58,6 +85,8 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
+**On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite and `tests/tools`: running.**
+
 **On the third cut:**
 
 - `demoTeacherTourJourneys.mjs` on the line's end as it was with the old 4, `535bf9a1f815`, sealed rig ("proved"), CI's fonts: 60 of 60, classic, new view and phone. With the scroll taken out, the new step is red in classic and on the phone; at 1366x768 in the new view the page is too short to show it.
@@ -74,13 +103,13 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 - `demoTeacherTourJourneys.mjs` on the end tree, sealed rig ("proved"), CI's fonts: 57 of 57, classic view, new view at 1366x768, and a phone. Eight breaks, each red: something kept under a key that holds the teacher's id, under an ordinary key, in sessionStorage, in IndexedDB, in a cookie; a web request; a record written; the question drawn over the top bar. The ordinary key was tried on the walk before its last change.
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
 - No existing check was edited.
-- **The audit's word on the second cut (student-polish audit): TAKE on 1 to 6; TAKE on 7 once the owner says yes to DM4.** It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
+- **The audits' words.** Student-polish audit: TAKE on 1, 2, 3, 5 and 6, and on 15 (then 07) once DM4 is yes; its word on the new 4 is awaited. Audit two: lane 1b's 7 to 13 confirmed, 14 once DM3 is yes (by the lanes lead's word). It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
 
 ## Owed
 
-- The whole suite on the line's end, once, after lane 1b's patches. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
+- The whole suite on `2a98bc1cfdc7`: running. After it, the guide's walk and lane 1c's check once more there, because lane 1b's patches change the made-up school they run on.
 - The audit's word on the new 4.
-- The owner's word on DM4 (patch 7).
+- The owner's words on DM3 (14) and DM4 (15).
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 ## Before the switch is turned on

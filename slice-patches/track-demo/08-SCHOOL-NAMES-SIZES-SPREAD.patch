@@ -1,0 +1,469 @@
+diff --git a/tests/browser/teacherWorkflow/demoDistrict.js b/tests/browser/teacherWorkflow/demoDistrict.js
+index 7d94e3015e2a04d68e7f95ec91b39599a64fa26c..da71bb884e2b523ffe5b397c9516ec288b736867 100644
+--- a/tests/browser/teacherWorkflow/demoDistrict.js
++++ b/tests/browser/teacherWorkflow/demoDistrict.js
+@@ -60,15 +60,15 @@ export const DEMO_STAFF = Object.freeze([
+  * differ, as classes do, so no two rows of a report read the same.
+  */
+ export const DEMO_DISTRICT_CLASSES = Object.freeze([
+-  { classId: 'c-whitfield-p2', school: 'Quillfen', period: 'Period 2', course: 'algebra1', teacher: at('mwhitfield'), size: 21, level: 0.1, effort: 0.9 },
+-  { classId: 'c-whitfield-p6', school: 'Quillfen', period: 'Period 6', course: 'algebra1', teacher: at('mwhitfield'), size: 18, level: -0.55, effort: 0.78 },
+-  { classId: 'c-raman-p1', school: 'Quillfen', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('praman'), size: 20, level: 0.95, effort: 0.96 },
++  { classId: 'c-whitfield-p2', school: 'Quillfen', period: 'Period 2', course: 'algebra1', teacher: at('mwhitfield'), size: 21, level: 0.0, effort: 0.9 },
++  { classId: 'c-whitfield-p6', school: 'Quillfen', period: 'Period 6', course: 'algebra1', teacher: at('mwhitfield'), size: 18, level: -0.55, effort: 0.87 },
++  { classId: 'c-raman-p1', school: 'Quillfen', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('praman'), size: 20, level: 0.5, effort: 0.95 },
+   { classId: 'c-raman-p4', school: 'Quillfen', period: 'Period 4', course: 'algebra2', teacher: at('praman'), size: 19, level: 0.15, effort: 0.88 },
+   { classId: 'c-estrada-p2', school: 'Tarnwick', period: 'Period 2', course: 'algebra1', teacher: at('jestrada'), size: 22, level: 0.35, effort: 0.93 },
+-  { classId: 'c-estrada-p5', school: 'Tarnwick', period: 'Period 5', course: 'algebra1', teacher: at('jestrada'), size: 17, level: -0.25, effort: 0.84 },
+-  { classId: 'c-kowalczyk-p4', school: 'Tarnwick', period: 'Period 4', course: 'algebra2', teacher: at('hkowalczyk'), size: 20, level: -0.4, effort: 0.8 },
++  { classId: 'c-estrada-p5', school: 'Tarnwick', period: 'Period 5', course: 'algebra1', teacher: at('jestrada'), size: 17, level: -0.25, effort: 0.88 },
++  { classId: 'c-kowalczyk-p4', school: 'Tarnwick', period: 'Period 4', course: 'algebra2', teacher: at('hkowalczyk'), size: 20, level: -0.4, effort: 0.88 },
+   { classId: 'c-lindqvist-p1', school: 'Ostermere', period: 'Period 1', course: 'algebra1', honors: true, teacher: at('tlindqvist'), size: 19, level: 0.8, effort: 0.95 },
+-  { classId: 'c-okafor-p4', school: 'Ostermere', period: 'Period 4', course: 'algebra2', teacher: at('aokafor'), size: 18, level: 0.4, effort: 0.91 },
++  { classId: 'c-okafor-p4', school: 'Ostermere', period: 'Period 4', course: 'algebra2', teacher: at('aokafor'), size: 18, level: 0.2, effort: 0.91 },
+ ]);
+ 
+ const COURSE = { algebra1: 'Algebra I', algebra2: 'Algebra II' };
+@@ -79,11 +79,24 @@ export const districtClassName = ({ school, course, honors, period }) => `${scho
+ export const DEMO_TEACHER_CLASSES = Object.freeze({
+   'c-alg2-p3': { name: 'Quillfen · Algebra II, Period 3', level: 0.25, effort: 0.9 },
+   // The Lab shares Period 3 on the teacher's page, for a test. Here it has a period of its own.
+-  'c-lab-p3': { name: 'Quillfen · Algebra II Lab, Period 7', period: 'Period 7', level: -0.7, effort: 0.85 },
+-  'c-alg1-p1': { name: 'Quillfen · Algebra I, Period 1', level: 0.3, effort: 0.92 },
+-  'c-alg1-p5': { name: 'Quillfen · Algebra I, Period 5', level: -0.1, effort: 0.86 },
++  'c-lab-p3': { name: 'Quillfen · Algebra II Lab, Period 7', period: 'Period 7', level: -0.5, effort: 0.92 },
++  'c-alg1-p1': { name: 'Quillfen · Algebra I, Period 1', level: 0.05, effort: 0.9 },
++  'c-alg1-p5': { name: 'Quillfen · Algebra I, Period 5', level: -0.05, effort: 0.88 },
+ });
+ 
++/** Students added to three of those classes, which are small on the teacher's page: a class has more. */
++export const DEMO_ADDED_STUDENTS = Object.freeze({ 'c-alg1-p5': 13, 'c-alg1-p1': 8, 'c-lab-p3': 6 });
++
++/**
++ * The two students a teacher should notice, by their place in the class as the roster stores it. `slipping`: did well
++ * until three weeks ago, and has handed in little since. `stuck`: does nearly everything and gets most of it wrong.
++ * Everyone else is as the class's numbers make them.
++ */
++export const DEMO_ATTENTION = Object.freeze([
++  { classId: 'c-alg2-p3', place: 20, how: 'slipping' },
++  { classId: 'c-alg1-p5', place: 9, how: 'stuck' },
++]);
++
+ /** The bell times of the periods the teacher's page has no class in. */
+ export const DEMO_MORE_PERIODS = Object.freeze({
+   'Period 2': { enabled: true, start: '08:40', end: '09:30' },
+@@ -93,8 +106,7 @@ export const DEMO_MORE_PERIODS = Object.freeze({
+ });
+ 
+ /**
+- * The names of the students this page adds. Two lists of invented names, drawn
+- * from the communities a Texas school has; every student gets a different pair.
++ * The first names of the students this page adds, drawn from the communities a Texas school has. Their surnames are the
++ * demo school's invented ones (DEMO_LAST_NAMES); every student gets a different pair.
+  */
+ export const DISTRICT_FIRST = Object.freeze(['Aaliyah', 'Abel', 'Adriana', 'Alejandro', 'Amina', 'Anh', 'Beatriz', 'Benicio', 'Brielle', 'Caleb', 'Camila', 'Chidi', 'Dahlia', 'Darius', 'Dominic', 'Elias', 'Esperanza', 'Ezra', 'Farah', 'Gabriela', 'Hugo', 'Imani', 'Isaac', 'Itzel', 'Jamal', 'Jocelyn', 'Kenji', 'Leila', 'Lucía', 'Malik', 'Mateo', 'Mei', 'Nadia', 'Omar', 'Paloma', 'Rashad', 'Rosalind', 'Samir', 'Sofía', 'Tariq', 'Thalia', 'Trevor', 'Valeria', 'Vihaan', 'Willa', 'Ximena', 'Yusuf', 'Zoe']);
+-export const DISTRICT_LAST = Object.freeze(['Abbott', 'Acosta', 'Adeyemi', 'Aguilar', 'Bautista', 'Blackwood', 'Calloway', 'Chaudhry', 'Dang', 'Delacroix', 'Delgado', 'Eze', 'Fairbanks', 'Fuentes', 'Galindo', 'Hargrove', 'Hinojosa', 'Holloway', 'Iyer', 'Jimenez', 'Kaplan', 'Le', 'Lozano', 'Maddox', 'Marroquin', 'Mbeki', 'Montoya', 'Nakamura', 'Nguyen', 'Osei', 'Pacheco', 'Patel', 'Pham', 'Quintero', 'Ramsey', 'Reyes', 'Salazar', 'Sandoval', 'Shepard', 'Tatum', 'Trevino', 'Tuttle', 'Uribe', 'Vance', 'Villarreal', 'Whitaker', 'Yates', 'Zamora']);
+diff --git a/tests/browser/teacherWorkflow/demoDistrictSeed.js b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+index a41093107d6af75d9b6dc11d8431b5d9fc435c84..2c9a4d62694b58741af87e3c4c1d6a5cc49c0ca8 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictSeed.js
++++ b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+@@ -31,21 +31,22 @@ import { CURATED_STUDENT_LABELS } from '../../../functions/shared/pathSkillLabel
+ import { freezeWeeklyPathGoalProposal } from '../../../functions/shared/weeklyPathSlotAuthority.mjs';
+ import { weekKeyFor } from '../../../functions/shared/weeklyPathGrade.mjs';
+ import { dueAtFor } from '../../../src/platform/path/weeklyPathGoal.js';
++import { projectGradeTransferUnits } from '../../../src/platform/gradeTransfer/gradeTransferProjection.js';
++import { createExportSnapshot, transferSnapshotId } from '../../../src/platform/gradeTransfer/gradeTransferModel.js';
+ import { getQuestionCredit } from '../../../functions/shared/attemptPolicy.mjs';
+ import { recordAssignmentActivity } from '../../../src/assignmentLifecycle.js';
+ import { weightedQuestionTotals } from '../../../src/platform/grading/questionWeights.js';
+ import { schoolYearNonInstructionalRanges } from '../../../src/curriculum/calendars/schoolYear2026-2027.js';
+ import { toCanonicalKey, toDisplayCode } from '../../../src/utils/teksUtils.js';
+-import { DEMO_ASSIGNMENTS } from './demoSchool.js';
++import { DEMO_ASSIGNMENTS, DEMO_LAST_NAMES } from './demoSchool.js';
++import { MORE_CLASS_WORK, addBalanceWork } from './demoSchoolSeed.js';
+ import {
+-  DEMO_ADMINISTRATOR, DEMO_DISTRICT_CLASSES, DEMO_MORE_PERIODS, DEMO_STAFF, DEMO_TEACHER_CLASSES, DISTRICT_FIRST, DISTRICT_LAST, districtClassName,
++  DEMO_ADDED_STUDENTS, DEMO_ADMINISTRATOR, DEMO_ATTENTION, DEMO_DISTRICT_CLASSES, DEMO_MORE_PERIODS, DEMO_STAFF, DEMO_TEACHER_CLASSES, DISTRICT_FIRST, districtClassName,
+ } from './demoDistrict.js';
+ 
+ const MINUTE = 60_000;
+ const DAY = 86_400_000;
+ const fail = (message) => { throw new Error(`Demo district seed: ${message}`); };
+-/** Elena Navarro's afternoon class is five students on the teacher's page; a class has more. */
+-const ADDED_TO_PERIOD_5 = 13;
+ 
+ // ------------------------------------------------------------------- chance
+ // The same school every time: a small generator, one stream for each name asked for.
+@@ -90,14 +91,14 @@ const supportFor = (index) => {
+   return {};
+ };
+ 
+-const addStudents = ({ fixture, classId, classRecord, count, serial, names }) => Array.from({ length: count }, (_, index) => {
++const addStudents = ({ fixture, classId, classRecord, count, serial, names }) => Array.from({ length: count }, () => {
+   const id = String(920000 + serial.next);
+   const [firstName, lastName] = names[serial.next];
+   serial.next += 1;
+   fixture[`grades/${id}`] = {
+     firstName, lastName, displayName: `${firstName} ${lastName}`, sisStudentId: id, classId, classPeriod: classRecord?.period || 'Unassigned',
+     assignedTeacherEmail: classRecord?.teacherOfRecord || null, status: 'active',
+-    profile: supportFor(index + serial.next), gradesByAssignment: {}, assignmentActivity: {},
++    profile: supportFor(serial.next), gradesByAssignment: {}, assignmentActivity: {},
+   };
+   return id;
+ });
+@@ -241,6 +242,33 @@ const addAccounts = ({ fixture, now, Timestamp }) => {
+   });
+ };
+ 
++// ------------------------------------------------------------------ export
++/**
++ * Every class's finished lessons, exported and uploaded by its teacher the morning after late work closed, but for the
++ * newest: that one is still to do, so Grade Export and Action Center have something to show and not a list of dozens.
++ */
++const exportFinishedGrades = ({ fixture, now, Timestamp }) => {
++  const list = (collection, key) => Object.entries(fixture).filter(([path]) => path.startsWith(`${collection}/`) && path.split('/').length === 2)
++    .map(([path, data]) => ({ ...data, [key]: path.split('/')[1] }));
++  const classes = list('classes', 'classId').filter(({ status }) => status === 'active');
++  const assignments = list('assignments', 'id').filter(({ lateDueAt }) => Date.parse(lateDueAt) < now);
++  const students = list('grades', 'id');
++  // A teacher's export is of their own classes: one projection a teacher.
++  const units = [...new Set(classes.map(({ teacherOfRecord }) => teacherOfRecord))].flatMap((teacherEmail) => projectGradeTransferUnits({ classes, assignments, students, teacherEmail, snapshots: [], now }).units);
++  classes.forEach(({ classId, teacherOfRecord }) => {
++    const mine = units.filter((unit) => unit.classId === classId).map((unit) => ({ unit, closed: Date.parse(assignments.find(({ id }) => id === unit.assignmentId).lateDueAt) }));
++    mine.sort((a, b) => b.closed - a.closed).slice(1).forEach(({ unit, closed }) => {
++      const when = closed + 8 * 60 * MINUTE;
++      (unit.sectionUnits?.length ? unit.sectionUnits : [unit]).filter((part) => part.rows.length).forEach((part) => {
++        const snapshot = createExportSnapshot({ unit: part, transferId: transferSnapshotId(part), teacherUid: 'demo-teacher', teacherEmail: teacherOfRecord, packageId: `package_${when}` });
++        fixture[`gradeTransferSnapshots/${snapshot.transferId}`] = {
++          ...snapshot, sectionKey: snapshot.sectionKey || null, createdAt: Timestamp.fromMillis(when), uploadConfirmedAt: Timestamp.fromMillis(when + 4 * MINUTE), uploadConfirmedByEmail: teacherOfRecord,
++        };
++      });
++    });
++  });
++};
++
+ // --------------------------------------------------- the teacher's page's lessons
+ /** Every lesson but `keep`, with all that was recorded on it. */
+ const takeOutLessons = ({ fixture, keep }) => {
+@@ -305,9 +333,9 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+   const everyDay = (days) => Object.fromEntries(Object.entries(days || {}).map(([key, day]) => [key, withMore(day)]));
+   fixture['settings/classSchedule'] = { ...schedule, daySchedules: everyDay(schedule.daySchedules), modifiedSchedules: everyDay(schedule.modifiedSchedules) };
+   const taken = new Set(gradesOf(fixture).map(({ data }) => `${data.firstName} ${data.lastName}`));
+-  const size = DISTRICT_LAST.length;
++  const size = DEMO_LAST_NAMES.length;
+   // Every first name meets every last name once, in an order that repeats neither for a long time.
+-  const names = DISTRICT_LAST.flatMap((_, round) => DISTRICT_FIRST.map((first, index) => [first, DISTRICT_LAST[(index * 7 + round * 11) % size]]))
++  const names = DEMO_LAST_NAMES.flatMap((_, round) => DISTRICT_FIRST.map((first, index) => [first, DEMO_LAST_NAMES[(index * 7 + round * 11) % size]]))
+     .filter(([first, last]) => !taken.has(`${first} ${last}`));
+   const serial = { next: 1 };
+   DEMO_DISTRICT_CLASSES.forEach((entry) => {
+@@ -315,18 +343,27 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+     fixture[`classes/${entry.classId}`] = record;
+     addStudents({ fixture, classId: entry.classId, classRecord: record, count: entry.size, serial, names });
+   });
+-  addStudents({ fixture, classId: 'c-alg1-p5', classRecord: fixture['classes/c-alg1-p5'], count: ADDED_TO_PERIOD_5, serial, names });
++  addStudents({ fixture, classId: 'c-alg1-p5', classRecord: fixture['classes/c-alg1-p5'], count: DEMO_ADDED_STUDENTS['c-alg1-p5'], serial, names });
+   // Two students who are new and not in a class yet, and last year's class, archived.
+   addStudents({ fixture, classId: null, classRecord: null, count: 2, serial, names });
++  // Last, so that every id above is what it was: the script's own numbers rest on them.
++  const added = ['c-alg1-p1', 'c-lab-p3'].map((classId) => addStudents({ fixture, classId, classRecord: fixture[`classes/${classId}`], count: DEMO_ADDED_STUDENTS[classId], serial, names }));
++  addBalanceWork({ fixture, now, studentIds: added[0], work: MORE_CLASS_WORK, questions: fixture[`assignments/${DEMO_ASSIGNMENTS.balance}`].sections.flatMap((section) => section.questions) });
+   fixture['classes/c-prescott-p7'] = { name: 'Tarnwick · Algebra I, Period 7', period: 'Period 7', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: DEMO_STAFF[7].email, status: 'archived' };
+ 
+   const plans = { ...DEMO_TEACHER_CLASSES, ...Object.fromEntries(DEMO_DISTRICT_CLASSES.map((entry) => [entry.classId, entry])) };
++  const noticedStudents = new Map(DEMO_ATTENTION.map(({ classId, place, how }) => [
++    gradesOf(fixture).filter(({ data }) => data.classId === classId)[place]?.id || fail(`${classId} has no student ${place}`), how,
++  ]));
+   const students = gradesOf(fixture).filter(({ data }) => plans[data.classId]).map(({ id, data }) => {
+     const next = chanceFor(`student ${id}`);
+     const plan = plans[data.classId];
+     const grade = { ...data };
+     fixture[`grades/${id}`] = grade;
+     const ability = plan.level + bell(next) * 0.75;
++    const noticed = noticedStudents.get(id);
++    if (noticed === 'slipping') return { id, grade, ability: 0.9, effort: 0.95, growth: 0, slips: true, course: fixture[`classes/${data.classId}`].course };
++    if (noticed === 'stuck') return { id, grade, ability: -1.35, effort: 0.97, growth: 0, course: fixture[`classes/${data.classId}`].course };
+     return { id, grade, ability, effort: Math.max(0.35, Math.min(0.99, plan.effort + bell(next) * 0.08 + ability * 0.03)), growth: 0.02 + next() * 0.05, course: fixture[`classes/${data.classId}`].course };
+   });
+ 
+@@ -359,19 +396,20 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+       const entries = lesson.sections.flatMap((section) => section.questions.map((question) => ({ question, role: section.role })));
+       members.forEach((student) => {
+         const next = chanceFor(`${lesson.id} ${student.id}`);
+-        doLesson({ grade: student.grade, id: student.id, lesson, assignment, entries, day, now, next, ability: student.ability + student.growth * week, effort: student.effort,
++        doLesson({ grade: student.grade, id: student.id, lesson, assignment, entries, day, now, next, ability: student.ability + student.growth * week, effort: student.slips && week >= mine.length - 3 ? 0.12 : student.effort,
+           start: clock(day, (lesson.today && today?.periods?.[student.grade.classPeriod]?.start) || '09:05') });
+       });
+     });
+   });
+ 
++  exportFinishedGrades({ fixture, now, Timestamp });
+   goLive({ fixture, now, lesson: lessons.find((lesson) => lesson.today && lesson.course === 'algebra2') });
+ 
+   // My Math Path: this week and the five school weeks before it.
+   const weeks = [now, ...teachingDays(now - 5 * DAY, 5)].map((ms) => Date.parse(`${weekKeyFor(ms)}T12:00:00Z`));
+   [...new Set(weeks)].forEach((weekStart, week) => students.forEach((student) => doPathWeek({
+     fixture, now, week, weekStart, id: student.id, grade: student.grade, course: student.course,
+-    honors: fixture[`classes/${student.grade.classId}`].courseLevel === 'honors', ability: student.ability, effort: student.effort, next: chanceFor(`path ${week} ${student.id}`),
++    honors: fixture[`classes/${student.grade.classId}`].courseLevel === 'honors', ability: student.ability, effort: student.slips && week < 3 ? 0.15 : student.effort, next: chanceFor(`path ${week} ${student.id}`),
+   })));
+ 
+   Object.entries(coverage).forEach(([courseId, index]) => { fixture[`pathCoverage/${courseId}`] = index; });
+diff --git a/tests/browser/teacherWorkflow/demoSchool.js b/tests/browser/teacherWorkflow/demoSchool.js
+index 3f9946508b0cb86f7acff08c96ed4172b3da88ca..9e91e1d25c9a0179a1b85ee2fc718c181eb4f8b0 100644
+--- a/tests/browser/teacherWorkflow/demoSchool.js
++++ b/tests/browser/teacherWorkflow/demoSchool.js
+@@ -65,12 +65,38 @@ export const DEMO_FORBIDDEN_WORDS = /\b(harness|samples?|sandbox|in-memory|mock\
+ /** Today's schedule as the teacher reads it: an ordinary school day. */
+ export const DEMO_SCHEDULE_LABEL = 'Regular schedule';
+ 
++/**
++ * The students' surnames: plainly made up, so that no student here has the name of a real person. Each was looked for in
++ * the 162,254 surnames of the 2010 United States census (every one that 100 people or more have) and none is there
++ * (29 December 2026). The first names are ordinary ones.
++ */
++export const DEMO_LAST_NAMES = Object.freeze([
++  'Quillmere', 'Fennabrook', 'Tarnwistle', 'Ostrendale', 'Brindlequay', 'Wexamoor', 'Larkenfold', 'Mossendew', 'Pellimarsh', 'Cobblewick', 'Dapplestow', 'Emberlough',
++  'Fallowmint', 'Hazelquist', 'Inkerdale', 'Juniperley', 'Kettlemoor', 'Lanternby', 'Marrowfield', 'Pebblestow', 'Quincewell', 'Rushenby', 'Saffronley', 'Thistlequay',
++  'Umberlow', 'Willowmarch', 'Yarrowstead', 'Applemere', 'Birchenday', 'Cloverstoke', 'Driftwell', 'Elderquill', 'Foxenbury', 'Gladmere', 'Heatherstow', 'Ivoryknoll',
++  'Jasperfield', 'Kindlebrook', 'Lilacombe', 'Meadowquist', 'Nimblewood', 'Orchardby', 'Plumwhistle', 'Quaverley', 'Riddlemarsh', 'Silverquill', 'Teaselwick', 'Underbriar',
++  'Violetstone', 'Wrenfeather', 'Yonderly', 'Zinniaford', 'Amberquist', 'Bramblefen', 'Cinderlow', 'Dewberrow', 'Everquill', 'Fernwhistle', 'Gingerfold', 'Honeymarsh',
++  'Islaquill', 'Kestrelby', 'Lumenfield', 'Mapleknoll', 'Nutmegrove', 'Opalstead', 'Poppyquist', 'Ravenspool', 'Sparrowick', 'Tumblefen', 'Wickenmoss', 'Yewbarrow',
++]);
++
++/** The four students the demo's pages call by name (docs/plans/2026-12-12-demo-school.md), who keep the names they have there. */
++export const NAMED_IN_THE_SCRIPT = Object.freeze(['Devon Hale', 'Finley Flores', 'Tatum Lopez', 'Oakley Garza']);
++
++/** Give every student but those four an invented surname, each a different one while there are enough. */
++const inventSurnames = (students) => {
++  const others = students.filter((student) => !NAMED_IN_THE_SCRIPT.includes(`${student.firstName} ${student.lastName}`));
++  others.forEach((student, index) => {
++    student.lastName = DEMO_LAST_NAMES[(index * 5) % DEMO_LAST_NAMES.length];
++    student.displayName = `${student.firstName} ${student.lastName}`;
++  });
++};
++
+ /**
+  * Every student a different full name, as in a real class: the generated
+  * classes repeat a first and last name now and then (two "Parker Adler"s),
+  * which a viewer reads as a mistake. A repeated name takes the next first
+  * name from `firstNames` that no one in the school has with that last name.
+- * Changes `students` in place; ids, classes and work are untouched.
++ * Then every surname but four is an invented one (inventSurnames). Changes `students` in place; ids, classes and work are untouched.
+  */
+ export const giveUniqueNames = (students, firstNames) => {
+   const taken = new Set();
+@@ -85,6 +111,7 @@ export const giveUniqueNames = (students, firstNames) => {
+       student.displayName = `${first} ${student.lastName}`;
+     }
+   });
++  inventSurnames(students);
+   return students;
+ };
+ 
+diff --git a/tests/browser/teacherWorkflow/demoSchoolSeed.js b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+index dcbcee985776cd70b512c73e4b4969257bf5921d..1092ebba3464b5506716a74a3d6c4bc554f31c82 100644
+--- a/tests/browser/teacherWorkflow/demoSchoolSeed.js
++++ b/tests/browser/teacherWorkflow/demoSchoolSeed.js
+@@ -110,6 +110,18 @@ export const CLASS_WORK = Object.freeze([
+   {},
+ ]);
+ 
++/** The same, for the eight more students the administrator's page puts in that class (demoDistrictSeed.js). */
++export const MORE_CLASS_WORK = Object.freeze([
++  { 0: plan(WARM_UP), 1: plan(FOUR_X), 2: plan(THREE_X) },
++  { 0: plan(WARM_UP), 1: plan(FOUR_X, { stopAfter: 1 }) },
++  { 0: plan(WARM_UP), 1: plan(FOUR_X) },
++  { 0: plan(WARM_UP, { slipAt: 1, slip: '16' }) },
++  { 0: plan(WARM_UP), 1: plan(FOUR_X, { slipAt: 0, slip: '38' }), 2: plan(THREE_X) },
++  { 0: plan(WARM_UP), 1: plan(FOUR_X), 2: plan(THREE_X, { stopAfter: 1 }) },
++  {},
++  { 0: plan(WARM_UP), 1: plan(FOUR_X) },
++]);
++
+ const fail = (message) => { throw new Error(`Demo school seed: ${message}`); };
+ 
+ /**
+@@ -228,30 +240,15 @@ export const demoShotStudents = (fixture) => {
+   };
+ };
+ 
+-/**
+- * Fill in a built demo fixture: each demo assignment's compiled sections
+- * (`sections`, by DEMO_ASSIGNMENTS name), the Algebra I class's work on the
+- * balance lesson and the Algebra II class's on theirs. `Timestamp`: the page's
+- * stored timestamps; node's callers need none.
+- */
+-export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
+-  Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
+-    const path = `assignments/${id}`;
+-    if (!fixture[path]) fail(`${path} is not in the fixture (is this the demo school?)`);
+-    if (!Array.isArray(sections[name]) || !sections[name].length) fail(`no compiled sections for ${name}`);
+-    fixture[path] = { ...fixture[path], sections: sections[name] };
+-  });
+-
+-  const questions = flatQuestions(sections.balance);
+-  const classmates = algebra1Students(fixture).map((student) => student.id);
+-  if (classmates.length < CLASS_WORK.length) fail(`Algebra I Period 1 has ${classmates.length} students, the class work ${CLASS_WORK.length}`);
++/** Play `work`, one plan a student, on the balance lesson, and record it as the server and the board would. */
++export const addBalanceWork = ({ fixture, now, studentIds, work, questions }) => {
+   const assignmentId = DEMO_ASSIGNMENTS.balance;
+-  classmates.slice(0, CLASS_WORK.length).forEach((studentId, place) => {
++  studentIds.forEach((studentId, place) => {
+     const gradePath = `grades/${studentId}`;
+     const tracker = {};
+     const entries = [];
+     let startAt = now - 50 * 60_000 + place * 60_000;
+-    Object.entries(CLASS_WORK[place]).forEach(([index, actions]) => {
++    Object.entries(work[place]).forEach(([index, actions]) => {
+       const questionIndex = Number(index);
+       const question = questions[questionIndex];
+       if (question?.type !== 'stepAlgebra') fail(`question ${questionIndex} of the balance lesson is not on the board`);
+@@ -293,5 +290,25 @@ export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fr
+       updatedAt: new Date(Math.max(...entries.map((entry) => entry.savedAt))).toISOString(),
+     };
+   });
++};
++
++/**
++ * Fill in a built demo fixture: each demo assignment's compiled sections
++ * (`sections`, by DEMO_ASSIGNMENTS name), the Algebra I class's work on the
++ * balance lesson and the Algebra II class's on theirs. `Timestamp`: the page's
++ * stored timestamps; node's callers need none.
++ */
++export const addDemoSchoolScenario = ({ fixture, now, sections, Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms }) } }) => {
++  Object.entries(DEMO_ASSIGNMENTS).forEach(([name, id]) => {
++    const path = `assignments/${id}`;
++    if (!fixture[path]) fail(`${path} is not in the fixture (is this the demo school?)`);
++    if (!Array.isArray(sections[name]) || !sections[name].length) fail(`no compiled sections for ${name}`);
++    fixture[path] = { ...fixture[path], sections: sections[name] };
++  });
++
++  const questions = flatQuestions(sections.balance);
++  const classmates = algebra1Students(fixture).map((student) => student.id);
++  if (classmates.length < CLASS_WORK.length) fail(`Algebra I Period 1 has ${classmates.length} students, the class work ${CLASS_WORK.length}`);
++  addBalanceWork({ fixture, now, studentIds: classmates.slice(0, CLASS_WORK.length), work: CLASS_WORK, questions });
+   return addAlgebraTwoWork({ fixture, now, Timestamp });
+ };
+diff --git a/tests/platform/demoSchoolFilled.test.mjs b/tests/platform/demoSchoolFilled.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e2c989397a3fdc031ae4c70c592c0595b7ffcad7
+--- /dev/null
++++ b/tests/platform/demoSchoolFilled.test.mjs
+@@ -0,0 +1,92 @@
++// THE MADE-UP SCHOOL IS FULL ENOUGH TO SHOW (Q691, track 1; docs/handoffs/lanes/demo-school-filled.md on its lane).
++//
++// The administrator's page of the demo school (`&demo=1&as=administrator`), built here in node as the browser builds it,
++// at 11:00 on Wednesday 20 January 2027. What is held: each screen a visitor is shown has something believable in it.
++// demoSchoolAdministrator.test.mjs holds what the page is; this holds how full it is.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1&questions=systems&as=administrator' } };
++const harness = '../browser/teacherWorkflow';
++const { DEMO_LAST_NAMES, NAMED_IN_THE_SCRIPT, giveItsOwnSettings } = await import(`${harness}/demoSchool.js`);
++const { DEMO_ATTENTION, DEMO_STAFF } = await import(`${harness}/demoDistrict.js`);
++const { buildTeacherWorkflowFixture, stampFixtureDistrict } = await import(`${harness}/fixture.js`);
++const { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await import(`${harness}/demoSchoolLessons.js`);
++const { lessonSectionsFor: staarLessonSections } = await import(`${harness}/staarLesson.js`);
++const { addDemoSchoolScenario } = await import(`${harness}/demoSchoolSeed.js`);
++const { addDemoDistrict } = await import(`${harness}/demoDistrictSeed.js`);
++const { compiledDistrictLessons } = await import(`${harness}/demoDistrictLessons.mjs`);
++const { buildStudentMasteryProfile } = await import('../../src/masteryEngine.js');
++const { teksDashboardAssignments } = await import('../../src/platform/mastery/teksDashboardAssignments.js');
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const lessonFile = (file) => compileLesson(fs.readFileSync(path.join(root, file), 'utf8'));
++const NOW = Date.parse('2027-01-20T17:00:00Z');
++const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) }) };
++const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });
++addDemoSchoolScenario({ fixture, now: NOW, sections: {
++  balance: compileLesson(TWO_STEP_LESSON), staar: staarLessonSections(), practice: compileLesson(TWO_STEP_PRACTICE),
++  threeBy3: lessonFile('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'),
++  solving: lessonFile('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'),
++  remainder: lessonFile('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'),
++} });
++addDemoDistrict({ fixture, now: NOW, Timestamp, lessons: compiledDistrictLessons() });
++stampFixtureDistrict(giveItsOwnSettings(fixture));
++
++const documents = (collection) => Object.entries(fixture).filter(([key]) => key.startsWith(`${collection}/`) && key.split('/').length === 2)
++  .map(([key, data]) => ({ id: key.split('/')[1], ...data }));
++const students = documents('grades');
++const classes = documents('classes').filter((entry) => entry.status === 'active');
++const membersOf = (classId) => students.filter((student) => student.classId === classId);
++const lessons = teksDashboardAssignments(documents('assignments'));
++const scoreOf = (student) => buildStudentMasteryProfile({ student, assignments: lessons }).overall.score;
++const noticed = (how) => { const { classId, place } = DEMO_ATTENTION.find((entry) => entry.how === how); return membersOf(classId)[place]; };
++
++test('every surname is an invented one, but for the four the script calls by name', () => {
++  students.forEach((student) => assert.ok(DEMO_LAST_NAMES.includes(student.lastName) || NAMED_IN_THE_SCRIPT.includes(student.displayName), student.displayName));
++  assert.deepEqual(students.filter((student) => !DEMO_LAST_NAMES.includes(student.lastName)).map((student) => student.displayName).sort(), [...NAMED_IN_THE_SCRIPT].sort());
++  students.forEach((student) => assert.equal(student.displayName, `${student.firstName} ${student.lastName}`));
++});
++
++test('classes of a sensible size, with strong, middling and struggling students and some work missing', () => {
++  const all = [];
++  classes.forEach((entry) => {
++    const members = membersOf(entry.id);
++    assert.ok(members.length >= 10 && members.length <= 30, `${entry.name}: ${members.length}`);
++    const scores = members.map(scoreOf).sort((a, b) => a - b);
++    all.push(...scores);
++    assert.ok(scores[Math.floor(scores.length / 2)] < 90, `${entry.name} is too good`);
++    const set = documents('assignments').filter(({ assignedClassIds }) => assignedClassIds?.includes(entry.id));
++    const missing = members.flatMap((student) => set.filter(({ id }) => !Object.keys(student.gradesByAssignment?.[id] || {}).length)).length / (set.length * members.length);
++    assert.ok(missing > 0.03 && missing < 0.23, `${entry.name}: ${Math.round(missing * 100)}% not started`);
++  });
++  const part = (test_) => all.filter(test_).length / all.length;
++  assert.ok(part((score) => score >= 88) > 0.12 && part((score) => score >= 88) < 0.35, 'strong');
++  assert.ok(part((score) => score < 60) > 0.1 && part((score) => score < 60) < 0.2, 'struggling');
++  assert.ok(part((score) => score >= 100) < 0.02, 'full marks');
++});
++
++test('two students a teacher should notice: one slipping, one stuck', () => {
++  const slipping = noticed('slipping');
++  const mine = documents('assignments').filter(({ assignedClassIds, dueAt }) => assignedClassIds?.includes(slipping.classId) && Date.parse(dueAt) < NOW + 4 * 86_400_000)
++    .sort((a, b) => a.dueAt.localeCompare(b.dueAt)).map(({ id }) => Boolean(slipping.gradesByAssignment[id]));
++  assert.deepEqual([mine.slice(0, 5).filter(Boolean).length >= 4, mine.slice(-3).filter(Boolean).length <= 1], [true, true], mine.join(' '));
++  assert.ok(scoreOf(slipping) > 75, 'did well before');
++  const stuck = noticed('stuck');
++  assert.ok(Object.keys(stuck.gradesByAssignment).length >= 7, 'does the work');
++  assert.ok(scoreOf(stuck) < 45, 'and gets most of it wrong');
++});
++
++test('finished lessons are exported by their own teacher, all but the newest of each class', () => {
++  const sent = documents('gradeTransferSnapshots');
++  classes.forEach(({ id, name, teacherOfRecord }) => {
++    const mine = sent.filter(({ classId }) => classId === id);
++    const closed = documents('assignments').filter(({ assignedClassIds, lateDueAt }) => assignedClassIds.includes(id) && Date.parse(lateDueAt) < NOW);
++    assert.equal(new Set(mine.map(({ assignmentId }) => assignmentId)).size, closed.length - 1, name);
++    assert.ok(mine.every(({ teacherEmail }) => teacherEmail === teacherOfRecord), name);
++  });
++  assert.ok(DEMO_STAFF.length >= 8);
++});
+diff --git a/tests/platform/demoSchoolFixture.test.mjs b/tests/platform/demoSchoolFixture.test.mjs
+index ea21d0d0453afe730886ab59072f325061050d2f..b9b3dc9277b3d58a0ee440035db1794b21eb4f56 100644
+--- a/tests/platform/demoSchoolFixture.test.mjs
++++ b/tests/platform/demoSchoolFixture.test.mjs
+@@ -20,8 +20,8 @@ import { createRequire } from 'node:module';
+ import { DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
+ 
+ globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1' } };
+-const { DEMO_FORBIDDEN_WORDS, DEMO_SCHOOL, DEMO_TEACHER } = await import('../browser/teacherWorkflow/demoSchool.js');
+-const { FIRST, LAST, IDENTITY_EDGE_IDS, TEACHER_EMAIL, buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
++const { DEMO_FORBIDDEN_WORDS, DEMO_LAST_NAMES, DEMO_SCHOOL, DEMO_TEACHER, NAMED_IN_THE_SCRIPT } = await import('../browser/teacherWorkflow/demoSchool.js');
++const { FIRST, IDENTITY_EDGE_IDS, TEACHER_EMAIL, buildTeacherWorkflowFixture } = await import('../browser/teacherWorkflow/fixture.js');
+ const { isRootAdminEmail } = createRequire(import.meta.url)('../../functions/shared/rolePolicyIdentity.cjs');
+ 
+ class Timestamp {
+@@ -84,7 +84,7 @@ test('every student is named from the fixture\'s invented names, once each, with
+   assert.ok(students.length >= 40, `${students.length} students`);
+   assert.deepEqual(students.filter((student) => IDENTITY_EDGE_IDS.includes(student.id)).map((student) => student.id), [], 'no identity edge case');
+   assert.deepEqual(students.filter((student) => !/^\d+$/.test(student.id)).map((student) => student.id), [], 'every id a number');
+-  assert.deepEqual(students.filter((student) => !FIRST.includes(student.firstName) || !LAST.includes(student.lastName) || student.displayName !== `${student.firstName} ${student.lastName}`)
++  assert.deepEqual(students.filter((student) => !FIRST.includes(student.firstName) || !(DEMO_LAST_NAMES.includes(student.lastName) || NAMED_IN_THE_SCRIPT.includes(student.displayName)) || student.displayName !== `${student.firstName} ${student.lastName}`)
+     .map((student) => `${student.id}: ${student.displayName}`), []);
+   const names = students.map((student) => student.displayName);
+   assert.deepEqual(names.filter((name, index) => names.indexOf(name) !== index), [], 'no two students share a name');
