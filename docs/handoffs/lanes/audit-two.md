@@ -4,11 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On `c7d76ab2144f`, track 2's line (Q691):** `09-OPENED-NO-ANSWER` `485f12447719…`, tree `2c2edc94cf27` | **TAKE WITH CHANGES**, then the owner's yes: the words can be untrue; one test |
-| **The same line:** `08-LATE-ANSWERS-CHECKED-AFTER-CLASS` `eec0817af7bd…`, tree `d58571cf661b` | **TAKE WITH CHANGES** (one test), then the owner's yes |
-| **The same line:** `04-NOBODY-LATE-BETWEEN-CLASSES` `18360009c880…`, tree `78f0e0246c86` | **TAKE WITH CHANGES** (one line and its test), then the owner's yes |
-| **The same line:** `03-FD4-LOOK-AROUND-WITH-NO-CLASS` `709dcf5966a1…`, tree `95728b5e5a36` | **TAKE WITH CHANGES** (one test), then the owner's yes |
-| **The same line:** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
+| **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
+| **On `c7d76ab2144f`, track 2's line (Q691):** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
 | **On `9c9f13f819e7`:** a new teacher's first day (Q684, piece 2), fourth cut, `dcb967fc9e67…` then `VITE-SWITCH-LINE` `32743edb2f54…`, tree `dee4e7d03df1`, branch `claude/lane-new-teacher-first-day` at `ed4b9db7d` | **TAKE once the owner says yes.** The two files land together. On the newer base `c7d76ab2144f` one ledger file must be cut again |
 | **On main `37c44e455586`:** Chromebook-day lane, row 47, HELD-OWN-NUMBERS-KEEP-THE-ANSWER, words only `f4f4d0c823c2…`, tree `d765bdf01837` | **CONFIRMED: TAKE.** Replaces `b398cd51a4dc` |
 | **On main `e621c17f0d0d`:** chance failures, D9, work-view-matrix-waits-for-the-balanced-step `c536611db0bd…`, tree `5fc39a6a7bf8`; on the fourth set `a787495c6392`; tests only | **TAKE** |
@@ -363,6 +360,28 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 29 December, 20:52 UTC: track 2's line, second cuts of 03, 04, 08 and 09: TAKE, each, once the owner says yes
+
+**Covers.** Branch `claude/lane-new-teacher-first-day` at `bb1058190`, base `c7d76ab2144f`. Every tree rebuilt here from scratch and equal to the lane's; ledger from the base in one step 0 at every step from 01 to 09. 01 and 02 are the same files as confirmed below. 05 was cut again around this line and, with 06 and 07, is audit three's: applied, not read.
+
+| # | sha256 | Tree after | Teacher Home against the base |
+| --- | --- | --- | --- |
+| 03 | `afc90ec31027980bd3050347cb0da136531d604f6ca83cde14d92f11d33aa61b` | `a272939f8bf7` | not measured again; test only since the first cut |
+| 04 | `4f020f7ca818526a6067f8444fe39cc39ade064553786e24daa195480cd6c451` | `66d50f0251ca` | +49 |
+| 08 | `5fa1d371d0e9c0e646c2a6340ae55680b100e94af233445b6ae004e594816cab` | `c0285a11f835` | +49 |
+| 09 | `b2b48c0db59ba5182e7a2d3926f97d3c5b1dfd76076d13535ab5e0b182deff1e` | `e5b67bb346d0` | +95 |
+
+Sign-in and student Home do not move. The 95 bytes are the owner's to allow: 04 now adds 51 and 09 adds 46, in place of the 55 and 94 in the questions below.
+
+- **My changes are in, all of them.** Read line by line against the first cuts. 03 and 08 changed in tests only.
+- **04 has a new shape:** one bell lookup now serves the Test line and this rule. It does what the first cut did, and a period picked by hand with no bell times is watched as before.
+- **09 says "Opened, then left".** Its note says why, and names the change in Walkthrough. The red and the flag now come from the ordinary "Not started" row and are the same.
+- **Tests:** 57 of 57 in the seven files nearest, 464 of 464 in the 37 files that name the live room or the Test line. Of eleven breaks of mine, nine are red.
+- **Two breaks stay green, and that gap is older than this patch:** the room calm when a class in session has nothing it can open, and the Test line read by the bell of the class shown. 04 rewrites both lines and does them right. Not a condition; I ask for these two assertions in `nobodyLateBetweenClasses.test.mjs` with the lane's next patch (tried: green, and each red with its break): class `c3` in session with `assignments: []` is not late; a Test whose class window is today, with the period list on "all", is not late.
+- **Browser,** sealed rig, made-up school, 1366x768, switch `TEACHER_FIRST_DAY` on, reached from Home by "Live room" in the new view and on Home itself in the usual view. A student who opened a lesson and left reads "Opened, then left" on Home and on the card, with no "Not started" and no advice about the device. One who finished two questions reads as before. The Grading card says "No review, question or retest waiting · Late answers are checked after class". The live room left open past the bell: as in the first cut. Nothing reached a real host.
+
+**Owed by the lane:** the whole unit suite on `e5b67bb346d0` and CI's browser jobs on this line. The owner's questions are in the section below, each with its exact words.
 
 ## 29 December, 20:45 UTC: track 2's line on `c7d76ab2144f`: 01 and 02 CONFIRMED; 03, 04, 08, 09 TAKE WITH CHANGES
 
