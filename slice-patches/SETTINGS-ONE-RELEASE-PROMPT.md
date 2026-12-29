@@ -1,6 +1,6 @@
 # The first settings release, each save goes to both places: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in after the merge.** The integrator gives it to the owner.
 
 **This page is not a yes.** Part one releases the website. Part two copies the settings once more and proves that both places stay the same. Each writing step has its own typed yes. Not run by anybody yet.
 
@@ -19,7 +19,7 @@ It comes after R4 and before the switch of the two-district rules.
 | | |
 |---|---|
 | Live before it | website `37c44e455586319b06a3860d5af0a19aafadc1e7`, functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` |
-| The commit to release | `<SETTINGS1_COMMIT>` |
+| The commit to release | `f151716d8ab1e6f6e3592993fe17b2447763e4cf` |
 | Its tree | starts `5cfc0c4172da`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull request since R4 | `1028` |
 | Program files changed | one: `src/platform/district/ownSettingsSwitch.js` |
@@ -70,7 +70,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-settings1"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='37c44e455586319b06a3860d5af0a19aafadc1e7'
-export NEW='<SETTINGS1_COMMIT>'
+export NEW='f151716d8ab1e6f6e3592993fe17b2447763e4cf'
 export FUNCS='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1

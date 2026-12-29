@@ -18,7 +18,7 @@ It comes after R4 and the first settings release with its copy, the same day if 
 
 | | |
 |---|---|
-| Live | website `<SETTINGS1_COMMIT>`, rules `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` (the last release that sent them), functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` |
+| Live | website `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, rules `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` (the last release that sent them), functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` |
 | Notes folder of the release that sent the rules | `mathmaster-r3` |
 | The commit of this checkout | `<SWITCH_COMMIT>`: `main` with the mended readiness line 6. It may be newer than the website; then only tools, tests and notes may differ (step 1 looks). **The district claims work (pull request 873) is not in it yet:** it changes a file the functions read, so it comes onto `main` after this switch, with R6 |
 | The accounts an earlier deletion left behind | **settled on 27 December 2026.** The 27 are deleted (one run, 20:39 UTC, exit 0). The 7 with no owner are deleted too; I kept none. The check after it, 21:08:30 UTC: PASS on all five lines, 0 left of either kind |
@@ -61,7 +61,7 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-flag"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<SETTINGS1_COMMIT>'
+export OLD='f151716d8ab1e6f6e3592993fe17b2447763e4cf'
 export NEW='<SWITCH_COMMIT>'
 export RULES_NOTES="$HOME/mathmaster-r3"
 export DISTRICT=tx-desoto
@@ -82,7 +82,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-flag/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true > "$NOTES/ready-first.txt" ; grep -E '^[A-Z ]+ +(1|2|6|7|23|24)\.' "$NOTES/ready-first.txt"
 ```
 
-Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6 and one tests-only change); Hosting `<SETTINGS1_COMMIT>`; Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. Lines 1, 2 and 6 (both) READY. **Line 6 for students says `2 carry the district's label`, or more.** NOTED, or no student account at all: STOP, the switch's tool would refuse; the made-up class must be there. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
+Expect: nothing from `status`; HEAD, origin/main and `NEW` are all `<SWITCH_COMMIT>`; the log shows only what the integrator names: `<SINCE_SETTINGS1>` (the mended line 6 and one tests-only change); Hosting `f151716d8ab1e6f6e3592993fe17b2447763e4cf`; Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. Lines 1, 2 and 6 (both) READY. **Line 6 for students says `2 carry the district's label`, or more.** NOTED, or no student account at all: STOP, the switch's tool would refuse; the made-up class must be there. **Line 7: not enforced.** If line 23 or 24 names my own account: STOP.
 
 ```
 . ~/mathmaster-flag/names.sh && git diff --stat "$OLD" "$NEW" -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json package-lock.json functions/package-lock.json ; echo "looked"
