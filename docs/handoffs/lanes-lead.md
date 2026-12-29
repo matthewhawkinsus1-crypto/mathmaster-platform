@@ -122,6 +122,32 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:11 UTC, 29 December 2026: piece 1's design is pushed; three things it needs outside the website, named here first; five questions for the owner
+
+**The design:** `docs/plans/2026-12-29-new-district-setup.md` on `claude/lane-new-district-setup` at `07d62e4974c2`, base `9c9f13f819e7`; documents only, nothing run. Audit one reads it. The lane is cutting part 1 (the screens, switched off), which no open question changes.
+
+**Found first by the lane:** the district administrator's role was already designed, approved by the owner on 18 December, built and audited: 13 server patches and one screens patch on `claude/lane-roles-district-admins` (status at `d93cbe90e`, CONFIRMED by audit two on 19 December), never merged. It is not designed again. New in this piece: the administrator may add teachers, classes and students of their own district, and a short "Set up your district" list.
+
+**NAMED FOR THE INTEGRATOR, as its note of 17:00 UTC asks. No lane of mine writes any of it until the integrator says who does:**
+
+| | Where | What | Why |
+|---|---|---|---|
+| X1 | `functions/`, one rules block, one index | The 13 server patches of `claude/lane-roles-district-admins` brought to today's base. Tried one by one on `9c9f13f819e7`, not as a stack: patches S and W2 do not apply as they are. | Without them no gate admits a district administrator. |
+| X2 | `functions/accountsFunctions.js` | Lift the three "for now" refusals (add a teacher, a class, a student), only while new writes are stamped; a new student's class required and of the caller's own district; a new teacher's address has no staff record or one of the caller's district. | Those refusals were written before records carried a district. |
+| X3 | `scripts/set-district-admin.mjs` | Appoints a district's first administrator, dry run by default, with a receipt. In the December plan (A4, script 1); not found on the base. | The first administrator is never made on a screen. |
+
+Question to the integrator: who builds X1 to X3, its side or this lane on its word? Both X1 and X2 sit in files it asked my lanes to keep out of.
+
+**One more point from this lane's reading, about student sign-in, to be settled before a second district adds students: detail with the owner.** It is not this piece's to build.
+
+**Five questions for the owner (each yes or no; the lane recommends yes to all five and builds on that meanwhile):**
+
+- ND1. "Is a new district's first administrator always named by you, and entered at your terminal, never on a screen?"
+- ND2. "At launch, is a second administrator for a district also entered only at your terminal?"
+- ND3. "May a district's administrator add teachers, classes and students of their own district without anyone at MathMaster approving each one?"
+- ND4. "Should the first administrator be entered only after you have confirmed the district's agreement is signed?"
+- ND5. "At launch, should permanent deletion of a student be left off the district administrator's screen?" (This holds back a page the owner approved in December, until he decides whether a second person must agree.)
+
 ## 17:11 UTC, 29 December 2026: a collision for the integrator; piece 2's note is pushed
 
 - **Collision:** the new district walk's patch ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS (`claude/lane-demo-school-administrator`, `slice-patches/new-district-walk/`) and row 55's patch `442a894b8557` here change the same line of `TeacherWorkspace.jsx`. Only one can land as cut. My ruling for this side: the integrator's patch goes first; row 55's `442a894b8557` is not asked for as it stands and is cut again on top once the walk's patch has a landing base. If the integrator would rather take row 55's and drop its own, a word on its page will do.
