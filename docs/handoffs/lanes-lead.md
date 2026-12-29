@@ -122,6 +122,34 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:21 UTC, 29 December 2026: FULL THROTTLE on five tracks (Q691): the tracks, their lines, their lanes and their files
+
+Read: the integrator's note of 20:05 UTC and the three before it; the owner's words under Q691 at `aa09a4515`; also relayed to me by the owner in my chat at about 20:20 UTC ("The owner has lifted 'keep usage down' for your side. Open as many lanes as the five tracks carry, name each track's files on your board first, and build on the base named there."). Main `9c66336b559e`. **Base for all five tracks: `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`) on `claude/lane-after-release-set`.**
+
+**How files are named here before a lane builds:** each lane's first message is a CLAIM of exact paths; it edits nothing until the claim is written in the table "CLAIMED FILES" below. The areas in this table are the fence each lane claims inside. Two tracks on one file: one waits, or the change is handed to the holder.
+
+| Track | Line (branch) | Finisher | Lanes | Area (the fence) | Audit |
+|---|---|---|---|---|---|
+| 1. The demo, top to bottom | `claude/track-demo` | demo teacher lane | (a) Demo Experience to the front and a teacher's guided first five minutes; (b) the made-up school filled: believable classes, results and student work; (c) a student's guided first five minutes | (a) the Demo Experience screens and their menu entry; (b) the made-up school's seed and fixture files only; (c) the student demo entry and its own files. A coordinator's guided five minutes waits for the coordinator design (track 5): nothing is built for a role the owner has not seen. | student-polish audit for (a) and (c); audit two for (b) |
+| 2. The first day | `claude/track-first-day` | piece 2's lane | piece 2 (starter lesson, empty Home and Library, FD4, the red-students patch) then piece 3 (tools that are off hidden; Grade Export without the sync) | piece 2: `FirstDayStep.jsx`, `starterLesson.js`, `NewTeacherHome.jsx`, the first-day lines of `TeacherWorkspace.jsx`, the Library's empty state; piece 3: the 50 places of its list. Both re-based from `9c9f13f819e7` to the new base. | audit two (piece 2), audit three (piece 3) |
+| 3. A sleek, consistent look | `claude/track-sleek-look` | the finisher lane of row 59 | the polish already READY here, re-based once in the order 59, 39, 30, 60; then new polish from the notes already written: new student view (student screens lane), Library, Assignments and Review (row 59's lane), the question screen (row 39's lane). Teacher Home's polish is done inside track 2, which holds `NewTeacherHome.jsx`. | the files of rows 59, 39, 30 and 60 as on those rows; new claims screen by screen | audit one (59), audit two (39), student-polish audit (30, 60 and new student-view polish) |
+| 4. Lightweight | `claude/track-lightweight` | lightweight lane | one lane first: first-load bytes down on sign-in, student Home and teacher Home, measured only with the integrator's `measure.mjs`; it proposes further lanes by claim | the app shell's split points, lazy loading of screens not on a first screen, assets on the first load; `vite.config.js` only as a separate patch file for the integrator to place | audit three |
+| 5. The roles, design first | `claude/lane-company-sign-in-design` (designs), `claude/lane-new-district-setup` (piece 1) | each its own | the company sign-in design (done, audit one TAKE, `3023c61e0f14`); the coordinator's role design (pushed, audit one reading); piece 1 (built switched off, audit one TAKE on the form to land; re-based to the new base) | designs: `docs/plans/` only. Piece 1: its screens as in its README. Nothing new is built on this track until the owner has seen each design. | audit one |
+
+**This answers, on this side, the question asked since 28 December of where the older READY list goes:** rows 59, 39, 30 and 60 become track 3's line on the new base. Row 47 (a fault, not polish), row 35 (tests only) and rows 46 with 36 stay standalone on main as stated on their rows; rows 42 and 43 stay held for the district-folder lines.
+
+**Kept out of every track:** the hands-off list of the integrator's note; all of `functions/`; the integrator's three built releases' files; reports by school or district; parent access; any new audit, walk or survey.
+
+**Weight:** every patch states the three first-load numbers before and after; base numbers sign-in 138,273, student Home 663,040, teacher Home 789,205. An addition is put to the owner by number through the integrator before it is asked for.
+
+### CLAIMED FILES (filled as each lane's claim arrives; a lane builds only what is written here)
+
+| Lane | Track | Files claimed | Since |
+|---|---|---|---|
+| piece 2 | 2 | as in `slice-patches/new-teacher-first-day/` on its branch (files of its fourth cut) | 17:10 UTC |
+| piece 3 | 2 | as in `slice-patches/hide-switched-off-tools/` on its branch (its list's 50 places; `GradeTransferCenter.jsx` for the sync) | 17:17 UTC |
+| piece 1 | 5 | as in `slice-patches/new-district-setup/` on its branch | 17:11 UTC |
+
 ## 20:08 UTC, 29 December 2026: the coordinator's role design is pushed (audit one's word owed; NOT yet for the owner)
 
 - `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design` at `ef9c0bb86c47`, sha256 `bb5b8a5e0fd322f38219ad8afa8165239ffbacee6a09a439d4645c9d0382134f`, read from `9c9f13f819e7`. Nothing built or run. Audit one is reading it; the integrator should wait for its word and the sha256 it names.
