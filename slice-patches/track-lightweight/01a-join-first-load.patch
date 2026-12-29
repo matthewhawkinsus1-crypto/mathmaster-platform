@@ -27,10 +27,10 @@ index 39376e65f..af5947c63 100644
  }
 diff --git a/scripts/lib/firstLoadChunks.mjs b/scripts/lib/firstLoadChunks.mjs
 new file mode 100644
-index 000000000..e7f86855c
+index 000000000..d6c3fdc90
 --- /dev/null
 +++ b/scripts/lib/firstLoadChunks.mjs
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,205 @@
 +/*
 + * THE FIRST LOAD IS JOINED, NOT SCATTERED.
 + *
@@ -89,8 +89,14 @@ index 000000000..e7f86855c
 + * Modules Home's code names in an import and uses nothing of (or a constant the
 + * bundler writes in place), so Home never fetched them. Which code of a module
 + * is used is not in the graph a plan is made from, so they are named here: in
-+ * the group they were 6 KB gzip of every first load. Naming one is always safe:
-+ * should Home come to use it, it is a file of its own again.
++ * the group they were 6 KB gzip of every first load.
++ *
++ * NOT ANY MODULE MAY BE NAMED. One that a joined file imports, and that imports
++ * from a joined file itself, makes two files import each other: the build is
++ * made, and the page then stops on a function that is not there yet. These four
++ * import nothing, or only what is in a file before them. Should one of them gain
++ * such an import, or another be named that has one, the build stops and says so
++ * (filesImportingEachOther, below).
 + */
 +export const NAMED_BUT_NOT_USED = Object.freeze([
 +  'functions/shared/pathQuestionGeneration.mjs',
@@ -166,8 +172,32 @@ index 000000000..e7f86855c
 +  return plan;
 +};
 +
++/**
++ * The first ring of files that import each other, as file names from one round
++ * to itself again, or null. The browser runs such files in an order in which one
++ * of them uses what the other has not made yet.
++ */
++export const filesImportingEachOther = (bundle = {}) => {
++  const done = new Set();
++  const visit = (name, way) => {
++    if (way.includes(name)) return [...way.slice(way.indexOf(name)), name];
++    if (done.has(name) || bundle[name]?.type !== 'chunk') return null;
++    for (const next of bundle[name].imports || []) {
++      const ring = visit(next, [...way, name]);
++      if (ring) return ring;
++    }
++    done.add(name);
++    return null;
++  };
++  for (const name of Object.keys(bundle)) {
++    const ring = visit(name, []);
++    if (ring) return ring;
++  }
++  return null;
++};
++
 +/** For vite.config.js: a plugin that reads the finished module graph, and the codeSplitting that follows it. */
-+export const joinFirstLoad = () => {
++export const joinFirstLoad = ({ leftOut = NAMED_BUT_NOT_USED } = {}) => {
 +  let root = process.cwd();
 +  let plan = new Map();
 +  return {
@@ -190,8 +220,12 @@ index 000000000..e7f86855c
 +        plan = planFirstLoadChunks(
 +          graph,
 +          Object.fromEntries(Object.entries(FIRST_LOAD_ROOTS).map(([name, files]) => [name, idsOf(files)])),
-+          idsOf(NAMED_BUT_NOT_USED),
++          idsOf(leftOut),
 +        );
++      },
++      generateBundle(_options, bundle) {
++        const ring = filesImportingEachOther(bundle);
++        if (ring) this.error(`Built files import each other, so the page would stop as it loads: ${ring.join(' -> ')}. A module named in NAMED_BUT_NOT_USED (scripts/lib/firstLoadChunks.mjs) must not import from a joined file.`);
 +      },
 +    },
 +    codeSplitting: {
@@ -204,10 +238,10 @@ index 000000000..e7f86855c
 +};
 diff --git a/tests/platform/firstLoadChunks.test.mjs b/tests/platform/firstLoadChunks.test.mjs
 new file mode 100644
-index 000000000..31dc8e233
+index 000000000..26e4a97d1
 --- /dev/null
 +++ b/tests/platform/firstLoadChunks.test.mjs
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,221 @@
 +/*
 + * THE FIRST LOAD IS JOINED (scripts/lib/firstLoadChunks.mjs), and joining makes
 + * nobody download more.
@@ -225,7 +259,7 @@ index 000000000..31dc8e233
 +import os from 'node:os';
 +import path from 'node:path';
 +import { build } from 'vite';
-+import { FIRST_LOAD_ROOTS, NAMED_BUT_NOT_USED, carriesStamp, joinFirstLoad, planFirstLoadChunks } from '../../scripts/lib/firstLoadChunks.mjs';
++import { FIRST_LOAD_ROOTS, NAMED_BUT_NOT_USED, carriesStamp, filesImportingEachOther, joinFirstLoad, planFirstLoadChunks } from '../../scripts/lib/firstLoadChunks.mjs';
 +import { TEACHER_HOME_KEYS } from '../../scripts/lib/firstLoadBudget.mjs';
 +import { firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
 +
@@ -370,6 +404,43 @@ index 000000000..31dc8e233
 +    assert.equal(joined.holding('b.js').name, 'startSteady');
 +    assert.ok(!joined.holding('styled.js').name.startsWith('home'));
 +    assert.deepEqual(joined.css, apart.css, 'every stylesheet is the file it was');
++  } finally {
++    rmSync(root, { recursive: true, force: true });
++  }
++});
++
++test('files that import each other are found, however long the ring, and an ordinary bundle has none', () => {
++  const chunk = (...imports) => ({ type: 'chunk', imports });
++  assert.equal(filesImportingEachOther({ 'a.js': chunk('b.js', 'c.js'), 'b.js': chunk('c.js'), 'c.js': chunk(), 'a.css': { type: 'asset' } }), null);
++  assert.deepEqual(filesImportingEachOther({ 'a.js': chunk('b.js'), 'b.js': chunk('c.js'), 'c.js': chunk('b.js') }), ['b.js', 'c.js', 'b.js']);
++  assert.deepEqual(filesImportingEachOther({ 'a.js': chunk('b.js'), 'b.js': chunk('c.js'), 'c.js': chunk('a.js') }), ['a.js', 'b.js', 'c.js', 'a.js']);
++  // An import() runs later: it makes no ring.
++  assert.equal(filesImportingEachOther({ 'a.js': { type: 'chunk', imports: ['b.js'] }, 'b.js': { type: 'chunk', imports: [], dynamicImports: ['a.js'] } }), null);
++});
++
++test('a build stops when a module named as left out makes two files import each other', async () => {
++  const root = mkdtempSync(path.join(os.tmpdir(), 'mathmaster-join-'));
++  try {
++    const files = {
++      'index.html': '<!doctype html><script type="module" src="/src/main.jsx"></script>',
++      'src/main.jsx': "import('./App.jsx');",
++      'src/App.jsx': "import { uses } from './uses.js';\nconsole.log(uses());",
++      // Joined: uses.js and base.js. Between them, named.js, which imports from one and is imported by the other.
++      'src/uses.js': "import { named } from './named.js';\nexport const uses = () => named(globalThis.x);",
++      'src/named.js': "import { base } from './base.js';\nexport const named = (x) => base(x) + (globalThis.y ?? 1);",
++      'src/base.js': 'export const base = (x) => (globalThis.z ?? 2) * x;',
++    };
++    mkdirSync(path.join(root, 'src'));
++    for (const [name, text] of Object.entries(files)) writeFileSync(path.join(root, name), text);
++    const built = (leftOut) => {
++      const join = joinFirstLoad({ leftOut });
++      return build({
++        root, configFile: false, logLevel: 'silent', plugins: [join.plugin],
++        build: { write: false, minify: false, rolldownOptions: { output: { codeSplitting: join.codeSplitting } } },
++      });
++    };
++    await built([]);
++    await assert.rejects(built(['src/named.js']), /import each other/);
 +  } finally {
 +    rmSync(root, { recursive: true, force: true });
 +  }

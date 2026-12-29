@@ -9,9 +9,9 @@
 
 | File | sha256 | End tree |
 |---|---|---|
-| `01a-join-first-load.patch` (new `scripts/lib/firstLoadChunks.mjs`, new `tests/platform/firstLoadChunks.test.mjs`, `scripts/first-load-baseline.json`) | `2d2e11d833f89b46d0206fc43a01133b01ba65906aafba8232e002c22309dd8a` | `5abbd643621b` |
-| `01b-vite-config-INTEGRATOR.patch` (`vite.config.js` only, for the integrator to place) | `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804` | `a77511c397ec` |
-| `01c-MIDDLE-FORM-instead-of-01a.patch` (the same three files as 01a) | `718b99a21e06aba688275c5ebbf73025abd674a4ba42ec54469e5de659eb25f0` | alone `8e9fc36ab664`, with 01b `eec6d6c81701` |
+| `01a-join-first-load.patch` (new `scripts/lib/firstLoadChunks.mjs`, new `tests/platform/firstLoadChunks.test.mjs`, `scripts/first-load-baseline.json`) | `7c8295effb6c2ff130371cb997b18ba229ea71b949c64f94f619805bebbcb821` | `60f63313e29b` |
+| `01b-vite-config-INTEGRATOR.patch` (`vite.config.js` only, for the integrator to place) | `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804` | on 01a: `f636ee6343ee` |
+| `01c-MIDDLE-FORM-instead-of-01a.patch` (the same three files as 01a) | `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2` | alone `9da6733881ba`, with 01b `d311dd4e0283` |
 
 Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Both also apply on `da38f483a`. 01a or 01c alone is red on one test (`vite.config.js asks for the join`), on purpose: do not land it alone.
 No file under `src/` or `functions/` changes. No server function is touched. Nothing to switch off: no screen changes.
@@ -38,7 +38,7 @@ The middle form is better than today in every row above. **It is not better afte
 | the three above, together | 934,189 | 1,017,572 | 833,255 |
 | **All seven** | 2,745,615 | 2,702,760 | **2,314,334** |
 
-So the middle form is less than today in six of seven, and 16% less over all seven. The exception renewed the file that holds the packages. The likely cause, not proved: that release changed what the app uses of Firebase.
+So the middle form is less than today in six of seven, and 16% less over all seven. The exception renewed the file that holds the packages. The cause, proved by audit three: the release used one more thing from the packages (`startLibrary` went from 41 exports to 42, the same modules), so every short name in that file moved, it got a new name, and so did each file that names it.
 The first release that carries either form is, for every student, close to a full download, once.
 
 **How often is a release?** The decisions page records eight releases of the website between 18 and 29 December (`33782fbd1`, `e281c2f33`, `2bd2bc82a`, `7205e19b4`, `e621c17f0`, `87c8d9fbd`, `37c44e455`, `f151716d8`), five of them from 27 to 29 December. I found none recorded for 29 November to 17 December. Most of these fall in the school break, so **the repository does not show how often a release happens in term time.** "Per release" is the honest unit.
@@ -66,7 +66,7 @@ Two rules keep it from costing anyone else:
 - **A module that can be reached without the teacher's code is not put in the teacher's file.** The first attempt did not have this rule, and made 75 later screens heavier for a student, by up to 91 KB each. Now, of 196 pieces of code loaded on demand, none is more than 24 bytes heavier once its own Home is loaded. After student Home alone, five teacher pieces measure larger; only a teacher asks for them, and with the teacher's files loaded none is.
 - **No stylesheet is joined, nor a module that brings one.** The first attempt moved `uiKit.css` and `rewards.css` behind rules they came before.
 
-Four modules are named in the code as left out: Home's imports reach them, but Home uses nothing of them, and joined they would have been added to the first load. Naming one is always safe.
+Four modules are named in the code as left out: Home's imports reach them, but Home uses nothing of them, and joined they would have been added to the first load. **Not any module may be named.** I had written that naming one is always safe; audit three showed it is not. A module that a joined file imports, and that itself imports from one, makes two files import each other: with `src/firebase.js` named, the build, the tests and the budget all passed and the app then failed to load. The four named are safe today. The build now stops, and names the files, if it ever makes two that import each other; a test builds that case.
 
 ## Why each group is several files
 
@@ -94,9 +94,9 @@ With one file for each arrival, any release cost a returning student Home 578 KB
 
 **CI's browser jobs.** The rig lists 20 jobs because `vite.config.js` changed. All of them run on dev servers, or build with a configuration of their own (`harnessProduction.config.mjs`), and none opens a file this patch changes. Shown by resolving the dev configuration before and after: the same plugins in the same order, and no difference but the build-only option. So none was run again.
 
-**Tests.** Full join (tree `a77511c397ec`): platform suite 25,334 tests, 25,332 pass, 0 fail, 2 skipped (the base: 25,324, of which 2 skipped); `tests/tools` 2,165 of 2,165. Middle form (tree `eec6d6c81701`): platform suite 25,335 tests, 25,333 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; lint, the Firebase build and the first-load check, exit 0.
+**Tests.** The patches were recut after audit three's first word (the guard above, its two tests, and comments). **Both forms build byte for byte as before the recut**, so every browser, timing and byte result here still holds. The whole platform suite is RUNNING again on the new trees (`d311dd4e0283`, `f636ee6343ee`); no result yet. On the trees before the recut: full join (`a77511c397ec`) 25,334 tests, 25,332 pass, 0 fail, 2 skipped; middle form (`eec6d6c81701`) 25,335, 25,333, 0, 2; `tests/tools` 2,165 of 2,165 on each.
 CI's plain checks, 21 commands, all exit 0 (release, seed and audit checks, both builds, first-load budget after each build, lint). `node scripts/switch-ledger.mjs --base c7d76ab21`: exit 0.
-New test: 10 cases (middle form 11). Each rule was broken in turn, 21 ways (middle form 25): every one goes red.
+New test: 12 cases (middle form 13). Each rule was broken in turn, 25 ways (middle form 29): every one goes red.
 The plain checks above ran on the full join. The middle form differs only in the plan, its test and the marks; its build, first-load check and ledger were run again: exit 0.
 `npm run certify:performance` is red on the base too, with the same message; CI does not run it.
 
