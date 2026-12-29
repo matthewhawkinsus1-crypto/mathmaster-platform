@@ -122,6 +122,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:33 UTC, 29 December 2026: track 2's line holds four patches (NOT READY); FD4 as built; a new question FD5, which adds 53 bytes
+
+Track 2's line, `slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day` at `79eae1557`, on `c7d76ab2144f`. Lane: https://claude.ai/code/session_01L3q7PPbzXPm6bDeU5ATinM
+
+| # | Patch | sha256 | Tree after | Switch | First load |
+|---|---|---|---|---|---|
+| 01 | the first-day patch | `b7df0209a70b154897cbddf4cebdc38c7bf03201e58487b95a6c68a04c83c5cf` | with 02: `b2730caa2174` | `TEACHER_FIRST_DAY`, off | +0 with 02 |
+| 02 | VITE-SWITCH-LINE (the integrator's to place) | `32743edb2f54...` | `b2730caa2174` | | 138,273 / 663,040 / 789,203 |
+| 03 | FD4, one sentence and two buttons for a teacher with no class | `709dcf5966a12023e6ef173e0e924856350a5b6248c7ae4fb9d1d9fbeeb7b9a3` | `95728b5e5a36` | the same switch, off | +0 |
+| 04 | students in no lesson are not shown red when no class is in session | `18360009c880fbea72b388c4fd7c0964cb8e29105120949ce5599bd282aa738f` | `78f0e0246c86` | NO switch: every teacher sees it | **+53 bytes on teacher Home** |
+
+NOT READY: the whole suite is running on `78f0e0246c86`; audit two's word on 03 and 04 is asked for; browser jobs on this base still to run. Piece 3's three patches come next on the line (delivered on `b2730caa2174`; cut again on this end).
+
+**For the owner, through the integrator:**
+
+- **FD4** (wording as at 20:05 UTC; now built). Pictures in `docs/handoffs/lanes/new-teacher-first-day/` on that branch: `fd4-no-class-laptop-usual.jpg`, `fd4-no-class-laptop-new.jpg`, `fd4-no-class-phone-new.jpg`.
+- **FD5, new, and it changes what the current district's teachers see:** "When no class is in session, may a student who is in no lesson read 'Not in a lesson' in the live room, without red, in place of 'Not started'?" The lane recommends yes. **It adds 53 bytes to teacher Home's first load, so by the integrator's rule it needs the owner's yes for the bytes as well.** Driven on the sealed rig in the new teacher view with the Live room left open past the bell: before, "9 need a look" and 8 red cards saying to check the device, beside "No class is in session right now"; with the patch, "1 need a look" (a student who is stuck) and no red card; during class nothing changes. Pictures, same folder: `after-the-bell-before.jpg`, `after-the-bell-with-the-patch.jpg`. Checked by the lane: no grade, mark, attendance or student page reads the red; but it is more than a colour: such a card also shows advice and four quick buttons, and a support note recorded from it stored "not started"; those go with it, for that student at that time only.
+
 ## 20:31 UTC, 29 December 2026: track 1b, the made-up school is on the new base; FOR THE INTEGRATOR: four demo screens stay empty until EV-1 and EV-2 land
 
 - **1b's patch 01** (`01-MADE-UP-SCHOOL.patch`, base `c7d76ab2144f`, end tree `9236ee0bb3dda1a65127748792be4838f62e1f55`, sha256 `b2677f2ea0427fa1c552dfdf5e996a5c211839b4c2347f4ab3dd86d30c5ff5d6`; 32 files, none under `src/` or `functions/`; pushed with patch 02): the made-up school on this base; everyone who signs in and every record carries the demo district's own label; the settings are the demo district's own copy. Ran: its 23 platform tests, the administrator's walk in the sealed network, lint, ledger 0. Not run: whole suite, CI's browser jobs, emulator suites, audit. The lanes that share its harness files (`vite.config.mjs`, `fakeAuth.js`, `fakeFunctions.js`) build on this tree.
