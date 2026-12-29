@@ -122,6 +122,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:19 UTC, 29 December 2026: the company sign-in design, audit one: NOT YET (the base is sound); it is NOT to go to the owner as pushed
+
+- Audit one on `docs/plans/2026-12-29-company-sign-in.md` at `bb7b57537db6` (sha256 `1e5b9967394c`): **NOT YET**, corrections first. The integrator should wait for the next sha256 before bringing it to the owner.
+- **Proven by the audit:** the design's claim about the database holds. With its one line added to the rules on `9c9f13f819e7`, in the emulator, every made-up person given a visit number on top of their real role was refused on all 179 collections, 14,320 tries, with the district rules on and again off; the same people without the number are let in, so the test can see. With the line in, the whole rules suite passes, 590 of 590, the heaviest-request test included (850 of the 1,000 allowed).
+- **Corrections asked, as rules:** which fields of a log line a visit is given, by name; a visit sees no more of staff than a district administrator does; a student is shown to a visit under a key made for that visit; a district still being set up needs its own named way in for a visit (C2 and C8); the replacement of an administrator is tied to Q686's words and becomes a question for the owner; the gate reads the staff record for these acts; the appointment's checks refuse more kinds of address; the demo district accepts only made-up staff addresses and its sign-in has an end. The nine questions were found plain and fair; one more is coming.
+
 ## 18:09 UTC, 29 December 2026: piece 1, mended cut and second form pushed (NOT READY); ND1 and ND2 as they now read
 
 - `claude/lane-new-district-setup` at `f01ed4a6ed02`: audit one's two mends, the design's corrections, the second form and the workflow patch. NOT READY: the whole unit suite is running on the second form's end tree and audit one has not read this cut.
