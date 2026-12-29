@@ -7,7 +7,7 @@
 | Piece | State |
 | --- | --- |
 | The design: `docs/plans/2026-12-29-company-sign-in.md` | Pushed. Audit one: TAKE, for the owner to read. **Changed since that TAKE:** its rows R1 and R3 are one row now (one label, `rulesUntil`), with the words about them in sections 3 and 10. **TAKE stands** on that change (`4a37a00ef565`), and the full rules suite ran on it: 612 of 612. That run is the only thing added since |
-| The second design: `docs/plans/2026-12-29-coordinator-role.md` (Q689) | Pushed, for audit one. Read, not run. First reading: NOT YET; all its points and the lanes lead's are in, for a second reading. Second reading: three more lines, now in. Asks for K1 to K13, R1 (shared with the company design), R5 and I2 (its section 10). Ten questions for the owner (its section 13) |
+| The second design: `docs/plans/2026-12-29-coordinator-role.md` (Q689) | Pushed. **Audit one: TAKE, for the owner to read** (`136567fac1e3`). Asks for K1 to K13, R1 (shared with the company design), R5 and I2 (its section 10). Ten questions for the owner (its section 13) |
 | Code, patches | None. This lane builds nothing |
 
 ## How the facts were read
@@ -33,6 +33,8 @@ Ten yes or no questions, section 13.
 **Audit one, 18:19 UTC: NOT YET.** All its corrections are made, for its second reading. Sent here directly: the log's fields as a visit sees them; a key per student in place of an account id; a district being set up, for a visit only (C2, C8); the visit's sign-in in its own tab; the three web addresses outside the function count. Through the lanes lead: "signed in yet", never when; a replacement only at the owner's terminal at launch, and only once the one leaving is off (question 10); the staff record read fresh for every administrator's act; who may not be appointed; the demo's made-up addresses and its own end; no second administrator from this account. 
 
 **Audit one, 18:41 UTC: TAKE, for the owner to read** (`596f0de9b455`, sha256 `77040d95cf0a`). It ran R1 and R3 together. Added after that, at its word and with no new reading needed: its result, and that a demo sign-in's fullest saves are still to be run (section 10), and this verdict on the status line.
+
+**Audit one, 21:14 UTC, on `1f3f3acff5fb`: both TAKE, for the owner to read.** `coordinator-role.md` sha256 `136567fac1e38254f5f0206618fe3363694f72b4491e8d2ecec558799e9bcf06`; `company-sign-in.md` sha256 `c93cf2ef1862e68939370f735b9be3f1de7756d9a230e816cf2feec05cb483b0`. Both texts are left as they were taken, their own status lines included, so this page holds the verdict.
 
 ## Polish notes
 
