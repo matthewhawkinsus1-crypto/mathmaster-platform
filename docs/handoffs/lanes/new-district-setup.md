@@ -7,8 +7,10 @@
 | Piece | State |
 | --- | --- |
 | A. Design: `docs/plans/2026-12-29-new-district-setup.md` | Pushed, for audit one |
-| B1. `DISTRICT-ADMIN-SCREENS`: December's audited screens patch, brought to this base, off | Being cut |
-| B2. `DISTRICT-SETUP-SCREENS`: adding teachers, classes and students; "Set up your district"; off | After B1 |
+| B1. `DISTRICT-ADMIN-SCREENS`, off | Cut. `slice-patches/new-district-setup/README.md` |
+| B2. `DISTRICT-SETUP-SCREENS`, off, on B1 | Cut, the same page |
+| Whole unit suite on the end tree `f6737fba4cec` | Running |
+| Audit | Neither patch is audited yet |
 
 ## Found first
 
@@ -26,3 +28,4 @@ None yet.
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it | file and line if known | made-up data used |
 | --- | --- | --- | --- | --- | --- |
+| Administration, Accounts, after two or more actions | Corner notices of earlier actions stay stacked over the list, an old refusal above a later success | yes, small | administrator | `src/ui/Toast.jsx` (today's behaviour; not this lane's to change) | the made-up district of `districtSetupJourneys.mjs` |
