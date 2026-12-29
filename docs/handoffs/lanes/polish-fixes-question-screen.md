@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 29 Dec, 21:17 UTC: the "Literal Equations" heading is wrong today and already cured on the track's line; no claim
+
+- **The lanes lead, 29 Dec, 21:12 UTC, in full:** "A small one for you, found by the student-polish audit while reading the teacher's demo guide: a system of equations is headed "Literal Equations", fixed text in src/LiteralGrader.jsx:46, in today's app too. A client sees it in the demo. Look once: is the heading wrong for every question that grader shows that is not a literal equation? If so, CLAIM it to me (file, the heading each kind of question should carry, taken from the question's own data and not a new fixed word), OWNER-GATED with one yes/no and a before and after picture, after the calculator. If it is right as it is, tell me why in one line."
+- **Answer, by reading:** yes, it is wrong for every such question: the words are fixed. Row 59's file 0038 on the track's line already makes that heading "Your answer" for all of them, with the owner's yes (Q541). So nothing is claimed.
+- **The same fault on ten other screens** is in `QUESTION-HEADING-NOT-TOOL-NAME` `021fbf306acb` of this lane, audited, waiting for the owner's yes (N1).
+
 ## 29 Dec, 21:16 UTC: row 66 cut again with no byte added, OWNER-GATED; its whole suite is running
 
 - **`slice-patches/on-c7d76ab2/FOUR-FUNCTION-CALCULATOR-LOOK.patch`, `a6b0c306aa299e35365f34b07699fd23c622d7011d002066c26a5c5ca6dc2e54`,** in place of `81b87e4cb7ae`. Tree `23a3eb80edb352dc9e612a8cff9d882b281363f8` on `c7d76ab2144f`; after row 39 on the track's line (`8405d596fa76`) `0090fb2f34992423bd1ce0542be93481fcaad9f0`. Ledger exit 0 on both, in one step from the base.
