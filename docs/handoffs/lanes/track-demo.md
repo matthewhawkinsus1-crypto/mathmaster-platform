@@ -26,7 +26,7 @@ Every word, in order: `docs/handoffs/lanes/track-demo/TEACHER-FIVE-MINUTES.md`. 
 | 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | 1a | `a5145971263d` | `0329dd3498ad` | TAKE |
 | 2 | `02-VITE-SWITCH-LINE.patch` | 1a | `4263c75fc79c` | `85612c44e72f` | TAKE |
 | 3 | `03-DEMO-IN-FRONT-MENUS.patch` | 1a | `5bfe5f9542a2` | `3e74f0161214` | TAKE |
-| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | 1c | `11906abdc779` | `f069e23b7554` | asked |
+| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | 1c | `11906abdc779` | `f069e23b7554` | TAKE |
 | 5 | `05-STUDENT-VITE-SWITCH-LINE.patch` | 1c | `6a6bfc725956` | `1298f8891019` | TAKE |
 | 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | 1a | `7451648cb0b8` | `3faf8d2f65ec` | TAKE |
 | 7 | `07-SCHOOL-MADE-UP-SCHOOL.patch` | 1b | `b2677f2ea042` | `29d714b0b23b` | confirmed (audit two) |

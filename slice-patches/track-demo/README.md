@@ -54,7 +54,7 @@ DM3: "Do you say yes to Demo Experience showing whole classes of 9 to 15 made-up
 
 **Third cut, 22:40 UTC, 29 December: 1, 3, 6 and the one that is now 15 (then 7).** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 15 are the same changes on the new 1. The audit read what moved: TAKE on 1, 2, 3 and 6, and on 15 once the owner says yes to DM4.
 
-**4 replaced, 23:00 UTC.** The one before, `e05962f27af9`, turned `singleClassGuard.test.mjs` red (a field named `classPeriod`); the new one renames the field. 5, 6 and what is now 15 are the same files, on new trees. The audit's word on the new 4 is asked for by lane 1c.
+**4 replaced, 23:00 UTC.** The one before, `e05962f27af9`, turned `singleClassGuard.test.mjs` red (a field named `classPeriod`); the new one renames the field. 5, 6 and what is now 15 are the same files, on new trees. The audit says TAKE on it.
 
 **Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
@@ -103,12 +103,11 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 - `demoTeacherTourJourneys.mjs` on the end tree, sealed rig ("proved"), CI's fonts: 57 of 57, classic view, new view at 1366x768, and a phone. Eight breaks, each red: something kept under a key that holds the teacher's id, under an ordinary key, in sessionStorage, in IndexedDB, in a cookie; a web request; a record written; the question drawn over the top bar. The ordinary key was tried on the walk before its last change.
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
 - No existing check was edited.
-- **The audits' words.** Student-polish audit: TAKE on 1, 2, 3, 5 and 6, and on 15 (then 07) once DM4 is yes; its word on the new 4 is awaited. Audit two: lane 1b's 7 to 13 confirmed, 14 once DM3 is yes (by the lanes lead's word). It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
+- **The audits' words.** Student-polish audit: TAKE on 1 to 6, the new 4 included, and on 15 (then 07) once DM4 is yes; with them, before lane 1b's, every test that reads a source folder: 3,361 of 3,361. Audit two: lane 1b's 7 to 13 confirmed, 14 once DM3 is yes (by the lanes lead's word). It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
 
 ## Owed
 
 - The whole suite on `2a98bc1cfdc7`: running. After it, the guide's walk and lane 1c's check once more there, because lane 1b's patches change the made-up school they run on.
-- The audit's word on the new 4.
 - The owner's words on DM3 (14) and DM4 (15).
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
