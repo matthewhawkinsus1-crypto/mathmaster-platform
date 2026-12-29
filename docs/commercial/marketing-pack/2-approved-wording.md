@@ -58,13 +58,16 @@ Use the left column as it stands. You may shorten a sentence. You may not make i
 
 ## Goal setting
 
-**Nothing here is live or at launch.** Use it only once a teacher can open the screen, and the owner says so.
+**Planned on at launch. Today switched off.** Pages may lead with it. Publish them only once the owner says it is on.
 
-| Say, once it is there | Do not say |
+| Say "at launch" | Do not say |
 | --- | --- |
 | "Goal setting is a core feature of MathMaster." | "Available now" |
-| "Students choose a skill, make a plan and look back each week. The goals belong to the student and the teacher." | "Administrators can track goals", "set targets for teachers". In the owner's words, "it should not be dictated by administration" |
-| **After the lawyer has read it:** "A teacher may choose to use it as one piece of their own evidence in an appraisal such as T-TESS. MathMaster does not rate teachers, and the page is not made or approved by the Texas Education Agency." | "T-TESS aligned", "T-TESS ready", "meets Dimension 2.1", "raises your rating", "TEA approved" |
+| "Students choose one skill, decide how far to take it, and make a simple plan." | "Students write their own goals". They choose from lists. "Students look back each week". That is not built |
+| "MathMaster shows how the skill has moved, from the student's own work. A goal is never a grade." | "Raises scores", "proven to work" |
+| "A class's own teacher sees its goals, and can print a page. Students' names stay off it unless the teacher chooses." | "The page shows that teaching caused the growth". The page itself says it does not |
+| "Goals belong to students and their teacher. MathMaster has no page where administration can set, require or read them." | "Administrators can track goals", "set targets for teachers", "no one else can ever see them". In the owner's words, "it should not be dictated by administration" |
+| **Not until the legal review is done:** "A teacher may choose to use it as one piece of their own evidence in an appraisal such as T-TESS. MathMaster does not rate teachers, and the page is not made or approved by the Texas Education Agency." | "T-TESS aligned", "T-TESS ready", "meets Dimension 2.1", "raises your rating", "TEA approved" |
 
 The owner's own words, for the writer's understanding and not for quoting: goal setting is "something a teacher can use as evidence for their TTESS". The state writes it **T-TESS**.
 

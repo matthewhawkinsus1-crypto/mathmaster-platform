@@ -66,7 +66,7 @@ Not in the live website or functions. Each has a page in `docs/plans/switch-ledg
 
 | Feature | Switch |
 | --- | --- |
-| **Goal setting** | `studentGoals`, off for every district in `functions/shared/districtFeatures.mjs`. The server's part is there. **No file under `src/` calls it, on the launch version or on any goal branch:** there is no screen |
+| **Goal setting** (planned on: the owner's yes to Q693, 29 December) | `studentGoals`, off for every district in `functions/shared/districtFeatures.mjs`. On `d2f9ed119` only the student's three server functions are there, and no file under `src/` calls them. The student's panel, the teacher's page and its server function are patches on `claude/lane-goal-setting-build` (`slice-patches/evidence/`: E1, E2, E3), **not merged**. An earlier copy of this page said no screen existed on any branch: that was wrong |
 | New student view | `src/platform/student/newStudentViewSwitch.js` |
 | Built-in help | `src/platform/teacher/guides/teacherGuidesSwitch.js` |
 | Paste a class list | `src/platform/admin/pastedRosterSwitch.js` |
@@ -78,6 +78,19 @@ Not in the live website or functions. Each has a page in `docs/plans/switch-ledg
 | Moving explanations, calculator techniques, notes to fill in | `functions/shared/learningDesignSwitches.mjs` |
 | New game pace and fairness rules | `functions/shared/liveChallengeSwitches.mjs` |
 | Administrator role for each district | `issueRoleClaims: false` in `districtTenancy.mjs`; `functions/shared/platformRoles.mjs` |
+
+## Goal setting: what was walked
+
+E1, E2, E3 and the two small-number patches were joined on `d2f9ed119` in a scratch copy, with a few lines settled by hand and the switch on there only.
+
+| Line | What was seen |
+| --- | --- |
+| A student sets a goal and sees it move; the teacher sees the same goal and prints it | `tests/browser/goalJourney.mjs` on the database emulator, against the real functions: every check passed |
+| Student's and teacher's screens, phone and laptop | `studentGoalPanel`, `studentGoalNewView`, `goalEvidencePage`, `goalEvidenceNewTeacherView`: every check passed |
+| Names off the printed page unless chosen | The same runs, reading the printed PDF |
+| No page for administration | The made-up administrator has no Goals button, and the server refuses anyone but the class's own teacher, MathMaster's administrator included. People who run the database can still read records, so never write "no one else can ever see them" |
+| A weekly look-back | Not built. Only its empty record type is there |
+| The teacher's page in the pictures | A made-up class built into the test page, not the students of the made-up school |
 
 ## Planned
 

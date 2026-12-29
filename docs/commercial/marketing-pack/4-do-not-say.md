@@ -32,8 +32,8 @@
 
 | Feature | The truth |
 | --- | --- |
-| Goal setting | Planned. No screen yet |
-| T-TESS | Not until the lawyer has read the sentence |
+| Goal setting | Planned on at launch. **Switched off today.** Say "at launch", never "now". The weekly look-back is not built |
+| T-TESS, or goals as evidence for it | Not until the legal review is done |
 | Coordinator, principal or district administrator sign-in | Planned |
 | Reports by school or district | Planned |
 | Parent sign-in | Planned. A family sees a student's page only when the student shows it |

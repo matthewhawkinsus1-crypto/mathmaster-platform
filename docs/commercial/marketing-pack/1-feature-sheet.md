@@ -4,13 +4,16 @@
 
 **How to use the columns.** Write "MathMaster does" only for **Live now**. **At launch** is built and not yet released: say "at launch", and give no date. **Planned** is not finished: say "planned", or leave it out.
 
+**Goal setting is the one special case.** The owner plans to switch it on at launch. It is off today, so publish nothing that says it is there until he says it is on.
+
 **Optional** marks a feature that is **off for a new district** until it is arranged. Never promise it as included.
 
 ## For a teacher
 
 | Live now | At launch | Planned |
 | --- | --- | --- |
-| Give a lesson in four parts: Warm-Up, Classwork, Practice and an exit ticket | A lesson can be saved for many classes, and says plainly if something stops it | Print a page of students' goals and progress |
+| Give a lesson in four parts: Warm-Up, Classwork, Practice and an exit ticket | **Goal setting (planned on; today switched off):** see the goals students in your own class chose, how each skill moved, and print a page. Names stay off the page unless you choose them | A weekly look-back on a goal |
+| | A lesson can be saved for many classes, and says plainly if something stops it | |
 | The Warm-Up and exit ticket open and close by the bell schedule | A colleague's lesson says whose classes already have it | One page to set the class's rules for new lessons (**built, off**) |
 | See who is working, who has not started and who needs help, during class | See when each student's PIN and Google sign-in were set | A set-up code for each student (**built, off**) |
 | Read the steps a student took, not only the answer | A student ID with a letter in it is refused, with a reason, and no longer changed | Paste a class list to create accounts (**built, off**) |
@@ -50,7 +53,8 @@
 
 | Live now | At launch | Planned |
 | --- | --- | --- |
-| Solve an equation one step at a time on a balance. The board shows when a move was made on one side only | Shorter hints that say the same thing | **Goal setting:** pick a skill, make a plan, look back each week. **The server part is built and off. No screen yet** |
+| Solve an equation one step at a time on a balance. The board shows when a move was made on one side only | **Goal setting (planned on; today switched off):** pick one skill, how far to take it and a simple plan, then watch it move over 3 to 4 weeks | A weekly look-back on the goal. **Not built** |
+| | Shorter hints that say the same thing | |
 | Turn three planes in space, then solve the same system by elimination | Sets and absolute values can be typed with spaces and are marked right | A new, calmer student view (**built, off**) |
 | Ask for a hint, see a similar problem worked out, or leave the teacher a question. Hints never lower a grade | A student who struggles with hard questions gets practice and review at course level | Short moving explanations (**built, off**) |
 | My Math Path: a few short practice sessions a week, chosen from the student's own work | On a shared computer, each student starts at their own Home page | A parent can see progress |

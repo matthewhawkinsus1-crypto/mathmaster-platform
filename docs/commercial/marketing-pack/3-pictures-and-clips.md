@@ -2,7 +2,7 @@
 
 > **DRAFT for the owner, 29 December 2026.** Everything shown is made up: the school, the teacher, the students, the work and the scores. No live screen was used.
 
-**Taken on the launch version** (`d2f9ed119`). Every picture says whether a client has the screen. **Put this under any picture you publish:** *"Made-up school, students and results."*
+**Taken on the launch version** (`d2f9ed119`), except the two whose names begin with PLANNED: those screens are not in it yet. Every picture says whether a client has the screen. **Put this under any picture you publish:** *"Made-up school, students and results."*
 
 **The invented names** (Devon Hale, Oakley Garza, Finley Flores and others) may match a real person by chance. Never present one as a real student, and never write a quote for one.
 
@@ -53,10 +53,12 @@
 | File | Why |
 | --- | --- |
 | [OFF-new-student-view](pictures/OFF-new-student-view.jpg) | **Switched off.** No client has it at launch. It is here so the writer can recognise it |
+| [PLANNED-student-sets-a-goal](pictures/PLANNED-student-sets-a-goal.jpg) | **Hold until goal setting is on.** A student's last step: a plan chosen from two short lists |
+| [PLANNED-teacher-goals-page](pictures/PLANNED-teacher-goals-page.jpg) | **Hold until goal setting is on.** The top of the teacher's page for one class. The numbers are made up |
 
 ## Left out on purpose
 
-- **Goal setting.** There is no screen to photograph.
+- **The teacher's printed goal page.** It names T-TESS, so it waits for the lawyer.
 - **The STAAR-style screen.** It looks like the state's own test. The owner decides (README, decision 3).
 - **The student's Rewards page.** It names one gradebook system.
 - **The teacher's side menu.** It lists optional features a new district does not have, so every teacher picture is cut to the page beside it.
