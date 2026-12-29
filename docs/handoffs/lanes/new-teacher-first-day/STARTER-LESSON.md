@@ -1,6 +1,8 @@
 # The starter lesson, in full, for the owner to read (FD3)
 
-**Two-Step Equations: Undo, Then Check.** Algebra I. 12 questions, about 45 minutes. Every sentence is ours. This page is written from the lesson file itself, so it says what a student reads.
+**Two-Step Equations: Undo, Then Check.** Algebra I. 12 questions, about 45 minutes. Every sentence is ours. This page is written from the lesson file itself (`starter-lesson-page.mjs`), so it says what a student reads. Each question lists every standard it names, the first in bold: a student's skills are credited to that one.
+
+It is the lesson with patch 10 of `slice-patches/track-first-day/`: the standards of FD3a, and a negative number in every version of question 8.
 
 Seven questions have numbers that change. In Practice and the exit ticket each student gets their own; in Classwork the whole class gets the same ones. Three examples of each are shown.
 
@@ -8,7 +10,9 @@ Seven questions have numbers that change. In Practice and the exit ticket each s
 
 6 minutes. 3 tries, hints allowed, answers checked at once.
 
-### Question 1 (7.11B)
+### Question 1
+
+Standards: **7.11B** (grade 7, checking a value; first); 7.11A (grade 7, solving two-step equations).
 
 A solution is a number that makes an equation true. Test two numbers in 3x + 4 = 19.
 
@@ -22,7 +26,9 @@ If stuck: Let’s back up. When x = 4, 3x means… *3 times 4; 34.* **Answer:** 
 
 The worked answer, afterwards: When x = 4: 3(4) + 4 = 12 + 4 = 16. That is not 19. When x = 5: 3(5) + 4 = 15 + 4 = 19. That is 19. Only x = 5 makes the equation true, so x = 5 is the solution. Usual mistake: Reading 3x with x = 4 as the number 34.
 
-### Question 2 (7.10A)
+### Question 2
+
+Standards: **7.10A** (grade 7, writing a two-step equation; first).
 
 A climbing gym charges \$7 once to rent shoes, and \$5 for each hour of climbing. Priya paid \$27 in all. Let h be the number of hours she climbed.
 
@@ -39,7 +45,9 @@ The worked answer, afterwards: Each hour costs \$5, so h hours cost 5h dollars. 
 
 18 minutes. 3 tries, hints allowed, answers checked at once.
 
-### Question 3 (7.11A)
+### Question 3
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
 
 Solve 4x + 2 = 18. Use the workspace: one step at a time, the same on both sides.
 
@@ -57,7 +65,9 @@ Notes: **Undo.** To undo an operation is to do its opposite. Adding and subtract
 
 The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
 
-### Question 4 (7.11A)
+### Question 4
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
 
 Rowan solved 4x − 6 = 22 and wrote:  
 Step 1: 4x = 16  
@@ -74,7 +84,9 @@ If stuck: Let’s back up. To undo “subtract 6”, you… *add 6 to both sides
 
 The worked answer, afterwards: Rowan’s answer does not check: 4(4) − 6 = 10, not 22. To undo “subtract 6”, add 6 to both sides: 4x = 22 + 6 = 28. Divide both sides by 4: x = 7. Check: 4(7) − 6 = 28 − 6 = 22. Usual mistake: Subtracting again instead of doing the opposite.
 
-### Question 5 (7.11A)
+### Question 5
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations); 7.10A (grade 7, writing a two-step equation).
 
 A rain barrel holds 18 liters when a hose is turned on. Every 5 minutes the hose adds 6 liters. It is turned off when the barrel holds 78 liters. Let b be the number of 5-minute blocks the hose was on.
 
@@ -88,7 +100,9 @@ If stuck: Let’s back up. After 2 blocks the hose has added… *12 liters; 10 l
 
 The worked answer, afterwards: Each block adds 6 liters, so b blocks add 6b. It began with 18: 6b + 18 = 78. Subtract 18 from both sides: 6b = 60. Divide both sides by 6: b = 10 blocks. Each block is 5 minutes: 10 × 5 = 50 minutes. Usual mistake: Stopping at b = 10 and calling it 10 minutes.
 
-### Question 6 (7.11A)
+### Question 6
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
 
 Solve 2(x + 4) = 22. Multiply through first or divide first: your choice.
 
@@ -108,7 +122,9 @@ The worked answer, afterwards: The number outside the parentheses multiplies eve
 
 15 minutes. 3 tries, hints allowed, answers checked at once.
 
-### Question 7 (7.11A)
+### Question 7
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
 
 Solve 3x + 10 = 43, then check your answer.
 
@@ -122,21 +138,25 @@ Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you
 
 The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
 
-### Question 8 (7.11A)
+### Question 8
 
-Solve 3x - 3 = -12. Watch the signs.
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
+
+Solve 6x - 6 = -24. Watch the signs.
 
 **Three examples of the numbers:**
 
-- 3x - 3 = -12 **Answer:** x = -3
-- -5x - 12 = 8 **Answer:** x = -4
-- 5x + 10 = 25 **Answer:** x = 3
+- 6x - 6 = -24 **Answer:** x = -3
+- 5x - 3 = -13 **Answer:** x = -2
+- 3x + 3 = -12 **Answer:** x = -5
 
 Hints: (1) What was done to the variable last? Undo that first. (2) Whatever you do to one side, do to the other side too. (3) Put your answer back into the equation to check it.
 
 The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
 
-### Question 9 (7.11A)
+### Question 9
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
 
 Solve 4(x + 3) = 16.
 
@@ -150,7 +170,9 @@ Hints: (1) The number outside the parentheses multiplies everything inside. (2) 
 
 The worked answer, afterwards: The number outside the parentheses multiplies everything inside. Multiply it by each term, or divide both sides by it first. Both ways work. Undo the adding or subtracting that is left, then get the variable alone. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Multiplying only the first term inside the parentheses.
 
-### Question 10 (7.11A)
+### Question 10
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations); 7.10A (grade 7, writing a two-step equation).
 
 Lena had 62 stickers. She gave the same number, s, to each of 7 friends and kept 6.
 
@@ -165,7 +187,9 @@ The worked answer, afterwards: 7 friends get s stickers each and 6 are kept: 7s 
 
 6 minutes. One try, no hints, results after the student hands it in.
 
-### Question 11 (7.11A)
+### Question 11
+
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
 
 Solve 3x + 10 = 37.
 
@@ -177,14 +201,16 @@ Solve 3x + 10 = 37.
 
 The worked answer, afterwards: The variable was multiplied first, then a number was added or subtracted. Undo the last thing first: do the opposite of the adding or subtracting on both sides. Then divide both sides by the number multiplying the variable. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Undoing the adding or subtracting on one side only.
 
-### Question 12 (7.11A)
+### Question 12
 
-Solve 5(x + 2) = 25. Before you hand it in, put your answer back into the equation to check it.
+Standards: **A.5A** (Algebra I, solving linear equations; first); 7.11A (grade 7, solving two-step equations).
+
+Solve 5(x + 3) = 35. Before you hand it in, put your answer back into the equation to check it.
 
 **Three examples of the numbers:**
 
-- 5(x + 2) = 25 **Answer:** x = 3
-- 2(x + 8) = 20 **Answer:** x = 2
-- 5(x + 2) = 35 **Answer:** x = 5
+- 5(x + 3) = 35 **Answer:** x = 4
+- 2(x + 2) = 16 **Answer:** x = 6
+- 5(x + 7) = 70 **Answer:** x = 7
 
 The worked answer, afterwards: The number outside the parentheses multiplies everything inside. Multiply it by each term, or divide both sides by it first. Both ways work. Undo the adding or subtracting that is left, then get the variable alone. Check: put your answer back into the equation. The two sides must be equal. Usual mistake: Multiplying only the first term inside the parentheses.

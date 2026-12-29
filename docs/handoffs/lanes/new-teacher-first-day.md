@@ -2,6 +2,10 @@
 
 Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`). Audit: audit two. The design: `docs/plans/2026-12-29-new-teacher-first-day.md`.
 
+## 29 December 2026: patch 10, the starter lesson mended (not in the line yet)
+
+The owner said yes to FD3 with two points mended first, and to FD3a (the lanes lead's board). Both are built as a patch after 09; 01 to 09 do not change. The whole unit suite is running on it; the patch is put here when it is green. `STARTER-LESSON.md` already shows the mended lesson.
+
 ## 29 December 2026, 23:27 UTC: where it stands
 
 Nine patches, end tree `e5b67bb346d0` on `c7d76ab2144f`, all in `slice-patches/track-first-day/LINE.md`. Both audits: TAKE. Whole unit suite, tools, plain checks and ledger green; 20 of 20 browser jobs green once the base has its own one-line test cure. The owner's yes (words and building; no merge, release or switch): FD1, FD2, FD4, FD5, FD6, FD7, HT1, HT2 and the 95 bytes on the teacher Home. **Waiting: FD3, the starter lesson, which the owner reads first; the integrator's go-ahead for three files; the cure in the base.**
