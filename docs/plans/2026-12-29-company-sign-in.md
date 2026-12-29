@@ -1,7 +1,7 @@
 # The company's own sign-in
 
 **Date:** 29 December 2026. **Lane:** `claude/lane-company-sign-in-design`.
-**Status:** design only, for audit one and then the owner. Nothing here is built. It follows the owner's Q685 and Q686.
+**Status:** design only, taken by audit one on 29 December 2026, for the owner to read. Nothing here is built. It follows the owner's Q685 and Q686.
 **Read from:** commit `9c9f13f819e7`, with the district rules on. What the code does today was read, not run, except where section 3 says otherwise; the tests in section 11 are what would prove the rest.
 
 ## In short
@@ -265,7 +265,7 @@ Nobody writes these yet. The lanes lead names them on the board for the integrat
 | **I1** | `firestore.indexes.json` | The administrative log by district, company line or not, newest first | So visits are not buried among other lines. It is separate from December's N1 |
 | **Exists** | `districts/{id}/status` | The setup mark lives here | Already refused to every browser |
 
-- **The limit to watch for R1:** the rules may weigh at most 1,000 things in one request, and this check is asked often. Audit one's run had the heaviest requests in it, and they passed. That run did not have R3's condition in it. Run it again with both, on the commit they land on.
+- **The limit to watch for R1:** the rules may weigh at most 1,000 things in one request, and this check is asked often. Audit one ran R1 and R3 together: the rules suite passed, 590 of 590, heaviest requests included. In the same run a visit and an ended demo sign-in were let in nowhere, and an open demo sign-in got exactly what that person gets today. Those heaviest requests were made with ordinary sign-ins, so **a demo sign-in's fullest saves must still be run with its end on**. Run it all again on the commit the two lines land on.
 - **One switch to fit:** when "refuse a district that is not open" goes on, C2 must still let a visit into a district being set up.
 - **The website:** the company page, loaded only at its own address, so nobody's first page grows; and the **Visits from MathMaster** list.
 - **The calendar** waits for the integrator's calendar for each district.

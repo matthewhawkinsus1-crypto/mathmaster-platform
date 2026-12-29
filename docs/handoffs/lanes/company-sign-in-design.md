@@ -6,7 +6,7 @@
 
 | Piece | State |
 | --- | --- |
-| The design: `docs/plans/2026-12-29-company-sign-in.md` | Pushed, for audit one |
+| The design: `docs/plans/2026-12-29-company-sign-in.md` | Pushed. Audit one: TAKE, for the owner to read |
 | Code, patches | None. This lane builds nothing |
 
 ## How the facts were read
@@ -29,7 +29,9 @@ Ten yes or no questions, section 13.
 
 ## Verdicts
 
-**Audit one, 18:19 UTC: NOT YET.** All its corrections are made, for its second reading. Sent here directly: the log's fields as a visit sees them; a key per student in place of an account id; a district being set up, for a visit only (C2, C8); the visit's sign-in in its own tab; the three web addresses outside the function count. Through the lanes lead: "signed in yet", never when; a replacement only at the owner's terminal at launch, and only once the one leaving is off (question 10); the staff record read fresh for every administrator's act; who may not be appointed; the demo's made-up addresses and its own end; no second administrator from this account. New since that reading and not run: R3, the demo sign-in's end in the rules.
+**Audit one, 18:19 UTC: NOT YET.** All its corrections are made, for its second reading. Sent here directly: the log's fields as a visit sees them; a key per student in place of an account id; a district being set up, for a visit only (C2, C8); the visit's sign-in in its own tab; the three web addresses outside the function count. Through the lanes lead: "signed in yet", never when; a replacement only at the owner's terminal at launch, and only once the one leaving is off (question 10); the staff record read fresh for every administrator's act; who may not be appointed; the demo's made-up addresses and its own end; no second administrator from this account. 
+
+**Audit one, 18:41 UTC: TAKE, for the owner to read** (`596f0de9b455`, sha256 `77040d95cf0a`). It ran R1 and R3 together. Added after that, at its word and with no new reading needed: its result, and that a demo sign-in's fullest saves are still to be run (section 10), and this verdict on the status line.
 
 ## Polish notes
 
