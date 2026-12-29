@@ -1,4 +1,4 @@
-From fc746d4fe73dc48e35234d8f04611c7456416c42 Mon Sep 17 00:00:00 2001
+From 41cce2a7418c67847ac1080aaa5af4745a97ede2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:32 +0000
 Subject: [PATCH 01/23] STAAR view: an answer box takes the student's colour
@@ -165,7 +165,7 @@ index 1ca0989463..393b9785ec 100644
 2.43.0
 
 
-From ce1d84f65d666a9b0795c4ea8d51f3dd18d68687 Mon Sep 17 00:00:00 2001
+From ae4642b363abf72bde52ae3a9f846cea0845db24 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:44:07 +0000
 Subject: [PATCH 02/23] Ledger: STAAR view: an answer box takes the student's
@@ -191,7 +191,7 @@ index b3cc908f1b..3a5136a506 100644
 2.43.0
 
 
-From 4dc4b5f1ed18c6b3e6b0bb6bb11b2d0461a3d277 Mon Sep 17 00:00:00 2001
+From b6aadc626096c13d31cccf671921700cd503edb2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:34 +0000
 Subject: [PATCH 03/23] The regression table has the page's own boxes and
@@ -299,7 +299,7 @@ index 9020988705..6c6bce4705 100644
 2.43.0
 
 
-From f6913b01798141f8a995676a09424d3652ed1dfa Mon Sep 17 00:00:00 2001
+From 76215f1790bd41739a635984e63f6e5e3525b2db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:34 +0000
 Subject: [PATCH 04/23] Ledger: The regression table has the page's own boxes
@@ -327,7 +327,7 @@ index 0000000000..ed52c1cf10
 2.43.0
 
 
-From 6fa8b4f1f67ad017d6057387b49fba3cf3d5b980 Mon Sep 17 00:00:00 2001
+From 44752c1e7791e556df01fc449dc113cc490e1a70 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH 05/23] In dark mode the sample in a math box is paler than an
@@ -414,7 +414,7 @@ index 6c6bce4705..e710f0476f 100644
 2.43.0
 
 
-From 85115065a2a4b77fc5effce983d23ce2234151bd Mon Sep 17 00:00:00 2001
+From 2822e9eacea96246f37a904be93f4177a4e20278 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH 06/23] Ledger: In dark mode the sample in a math box is paler
@@ -439,7 +439,7 @@ index 1d13a21037..252f5019b3 100644
 2.43.0
 
 
-From 986238baa2c358f9d32ed5aa157dd6ddf38646fc Mon Sep 17 00:00:00 2001
+From 235b1494b037b19a05e32f8e09f9490b9d70a061 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:06 +0000
 Subject: [PATCH 07/23] A STAAR question's task card is pinned right under the
@@ -547,7 +547,7 @@ index e710f0476f..072a446e80 100644
 2.43.0
 
 
-From 435ec4c9e6562e2ec8ea8c8e48b14acc9ef0b65e Mon Sep 17 00:00:00 2001
+From 1746201092ca45eef2f0a2639d94b1e7e134c57e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:07 +0000
 Subject: [PATCH 08/23] Ledger: A STAAR question's task card is pinned right
@@ -574,7 +574,7 @@ index 3a5136a506..7c85652035 100644
 2.43.0
 
 
-From 301d1f6a2361cae8943c00724aa020a7f64289c8 Mon Sep 17 00:00:00 2001
+From c6331c65733a49fef3f58f1af898a7c7c592160e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:05:28 +0000
 Subject: [PATCH 09/23] Function Operations: two by two in the new teacher
@@ -671,7 +671,7 @@ index 072a446e80..25dafd4853 100644
 2.43.0
 
 
-From 20fdc4a9a4458c4c36229441b15a06d59066a956 Mon Sep 17 00:00:00 2001
+From 297bff92ea1f477f8acda0bec978987a8647fe68 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:05:31 +0000
 Subject: [PATCH 10/23] Ledger: Function Operations: two by two in the new
@@ -696,7 +696,7 @@ index 85162a0b24..b8126f57ce 100644
 2.43.0
 
 
-From df0291f534dab8a46a1e4c8c690c03da3d4df9c8 Mon Sep 17 00:00:00 2001
+From c150fe8ace08d9dcaab0ab77ef66c8952a0b576b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 11/23] Mapping diagram: the circles sit in the middle of the
@@ -778,7 +778,7 @@ index 25dafd4853..27dafdab87 100644
 2.43.0
 
 
-From 2f63be72f1aace400db4ba7774bce0266bf1d870 Mon Sep 17 00:00:00 2001
+From f245a02f3a063d27908a37f60e3d7caae8c816c1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:54 +0000
 Subject: [PATCH 12/23] Ledger: Mapping diagram: the circles sit in the middle
@@ -804,7 +804,7 @@ index 7ae8ef96ef..7a744e180d 100644
 2.43.0
 
 
-From 4bb31eddcccd33b6e562371b48d7a2fbf68e7ab4 Mon Sep 17 00:00:00 2001
+From 2b57d76e15dfa67326589646727e8ae3253510b7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 13/23] The calculator says "Tap a point", not "a gray point"
@@ -923,7 +923,7 @@ index beb5b23d0c..d805f63323 100644
 2.43.0
 
 
-From 21876b69b3693cbe280bad320df26e8fdd9e9338 Mon Sep 17 00:00:00 2001
+From 3ac04ad86c4c5d1a7cccd9bc2744f76b5d09e8b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH 14/23] Ledger: The calculator says "Tap a point", not "a gray
@@ -948,7 +948,7 @@ index 0000000000..ae7f9673ce
 2.43.0
 
 
-From 952f5d525500201c954b56916cc096e80befdc27 Mon Sep 17 00:00:00 2001
+From d6b9c14ccfd0cc4a02b43a3f9639d6d8ce2b8eb2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:00 +0000
 Subject: [PATCH 15/23] The step solver keeps the keyboard's place after a move
@@ -1177,7 +1177,7 @@ index ab69557ffe..1a65deef31 100644
 2.43.0
 
 
-From c883a178af67c621aad389b2e7826ea0a53a28be Mon Sep 17 00:00:00 2001
+From a3adb7fa25a2a9a5eab5b40e0faa033151d532bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:01 +0000
 Subject: [PATCH 16/23] Ledger: The step solver keeps the keyboard's place
@@ -1229,7 +1229,7 @@ index 0000000000..528b5b4c2f
 2.43.0
 
 
-From 8d2396727df560e157f7cdf78389f0f780c16658 Mon Sep 17 00:00:00 2001
+From bb7016ebe0e977ee52c99df04e6c5ab2e7edf54c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:03 +0000
 Subject: [PATCH 17/23] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
@@ -1342,7 +1342,7 @@ index 5fa0c2139a..22d1fa205e 100644
 2.43.0
 
 
-From ba216955a57e50643b4a36c59beb2d67a64ca206 Mon Sep 17 00:00:00 2001
+From f20b631c11327275c17a3c4d266c00333081623e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 00:34:04 +0000
 Subject: [PATCH 18/23] =?UTF-8?q?Ledger:=20Complex=20Plane's=20Powers=20pa?=
@@ -1377,7 +1377,7 @@ index 71def1d613..b075c5cefd 100644
 2.43.0
 
 
-From d64f03701be2b751ff4aa56a2b09a7526d9a85cd Mon Sep 17 00:00:00 2001
+From ea99f7c3584370ead69a9189448dcbf04a846432 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:11:54 +0000
 Subject: [PATCH 19/23] The example above an empty answer box is heard
@@ -1777,7 +1777,7 @@ index 24b0a6b5d5..5e73a48d0f 100644
 2.43.0
 
 
-From 1539d8a9ab75e501ae3910c4d77502f35a27ecd6 Mon Sep 17 00:00:00 2001
+From d532e477b615845cbb4c7c8a519d5728a83d02b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:11:54 +0000
 Subject: [PATCH 20/23] Ledger: The example above an empty answer box is heard,
@@ -1854,7 +1854,7 @@ index 0000000000..60d160ada9
 2.43.0
 
 
-From 74106a7521a7a30171e2605ae8aa842e9f9fb3d2 Mon Sep 17 00:00:00 2001
+From 968acb5253754188658a8e1d76d040391b028d4e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 21/23] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"?=
@@ -1905,10 +1905,10 @@ index 0000000000..e53d350f6a
 +
 +Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 827f03932d..5e15b672c7 100644
+index 34c6400cb3..09ed921732 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
-@@ -2890,7 +2890,7 @@ function QuestionEngineBody({
+@@ -2877,7 +2877,7 @@ function QuestionEngineBody({
                {/* Named, so the phone's room under the Work View button does not
                    open for this line and close again when the tool loads
                    (WorkViewShell.css). */}
@@ -2140,7 +2140,7 @@ index 4de3010d89..d0d02e7e5c 100644
 2.43.0
 
 
-From 26681f6d3d9e0ddb14dee7e5dde9c7b8c7f7e942 Mon Sep 17 00:00:00 2001
+From f31c3c8d83efcbf7c45a50e17f426837e44c62d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 16:31:37 +0000
 Subject: [PATCH 22/23] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading?=
@@ -2155,22 +2155,22 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index e96b68bfc3..1ff7ccf061 100644
+index 5cd9494f36..59d498b2f3 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -54,6 +54,7 @@
+@@ -51,6 +51,7 @@
  {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
 +{"key":"f1b86232884ce8e8","at":"+2822","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"},
- {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
  {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
 -- 
 2.43.0
 
 
-From d88bd7622ee9e952f791fca3727485d4d61c3de5 Mon Sep 17 00:00:00 2001
+From 931ae57891a5af825340ea51dec22eb58139c855 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 22:40:49 +0000
 Subject: [PATCH 23/23] Ledger: one row of main's is as main has it
