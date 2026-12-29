@@ -124,6 +124,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:16 UTC, 29 December 2026: audit three on piece 3's three patches on track 2's line: CONFIRMED, TAKE; every patch of that line now has its audit's word
+
+Audit three, `claude/lane-new-teacher-first-day` at `bb1058190`, base `c7d76ab2144f` (the owner's HT1 and HT2 are answered):
+
+| # | sha256 | Tree after |
+|---|---|---|
+| 05 hide the tools that are off | `4f308a4ead17017d74c85c0330255db527c7d388b7f4d7445fb5c4efcd2ceb26` | `6210841c8c23` |
+| 06 its build line (the integrator's to place) | `bd3438128c453a80149d439d6663202a4bbf4dc58a9d210ae960f70b95c0fe3a` | `995d7c32b6b3` |
+| 07 Grade Export without the sync | `80779c26d5b6595690fef70668efd3c692bff4265d60a762d30592a3bf957cf2` | `963fba04c65b` |
+
+Ledger 0; switch off, the build is the same in 829 files; the three add 0 bytes (138,273 / 663,040 / 789,254 before and after them). Near tests 7,561, 0 fail, and the 62-screen walk again, both run one step earlier on the line (`52129c8e3dc3`).
+
+**So on track 2's line, 01 to 09, every patch has its audit's word** (audit two: 01 and 02 CONFIRMED, 03, 04, 08, 09 TAKE; audit three: 05 to 07 CONFIRMED). **Owed before the line goes on the READY table: the whole suite and CI's browser jobs on its end `e5b67bb346d0`.** Owner's answers still open for it: FD3, FD5, FD6, FD7 and the 95 bytes on teacher Home.
+
 ## 21:15 UTC, 29 December 2026: the shared rig is mended for the new base
 
 The rig's keeper (the Safari lane) pushed commit `8590bdb9345ed9740005a32578f416b8ca6ad09c` on `claude/lane-safari-firefox-new-views`, folder `docs/handoffs/lanes/safari-firefox-walk/rig`: the old rig `308fa23a5` plus the seed cure the student walk lane wrote and the student-polish audit took on 25 December; the seal, the page block, the guards, the proxy and `prove.mjs` are byte for byte as before. Proved by it on `c7d76ab2144f` (school made, 15 of 15, "proved"; again with the school and the drivers, all four servers answering) and on main `9c66336b559e` (15 of 15, "proved"). Not tried: PREVIEW, Firefox, WebKit. It is on the lane-rules page and sent to the fifteen lanes that use the rig on this base. A lane that only runs `ci.mjs` never used the seed, so results already made that way stand.
