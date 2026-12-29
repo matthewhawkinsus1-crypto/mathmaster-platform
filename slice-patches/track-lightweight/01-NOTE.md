@@ -94,7 +94,7 @@ With one file for each arrival, any release cost a returning student Home 578 KB
 
 **CI's browser jobs.** The rig lists 20 jobs because `vite.config.js` changed. All of them run on dev servers, or build with a configuration of their own (`harnessProduction.config.mjs`), and none opens a file this patch changes. Shown by resolving the dev configuration before and after: the same plugins in the same order, and no difference but the build-only option. So none was run again.
 
-**Tests.** Full join (tree `a77511c397ec`): platform suite 25,334 tests, 25,332 pass, 0 fail, 2 skipped (the base: 25,324, of which 2 skipped); `tests/tools` 2,165 of 2,165. Middle form (tree `eec6d6c81701`): RUNNING, no result yet.
+**Tests.** Full join (tree `a77511c397ec`): platform suite 25,334 tests, 25,332 pass, 0 fail, 2 skipped (the base: 25,324, of which 2 skipped); `tests/tools` 2,165 of 2,165. Middle form (tree `eec6d6c81701`): platform suite 25,335 tests, 25,333 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; lint, the Firebase build and the first-load check, exit 0.
 CI's plain checks, 21 commands, all exit 0 (release, seed and audit checks, both builds, first-load budget after each build, lint). `node scripts/switch-ledger.mjs --base c7d76ab21`: exit 0.
 New test: 10 cases (middle form 11). Each rule was broken in turn, 21 ways (middle form 25): every one goes red.
 The plain checks above ran on the full join. The middle form differs only in the plan, its test and the marks; its build, first-load check and ledger were run again: exit 0.

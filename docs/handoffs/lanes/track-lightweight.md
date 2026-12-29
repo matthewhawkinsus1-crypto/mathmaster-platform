@@ -4,7 +4,7 @@ Branch `claude/track-lightweight`. Base `c7d76ab2144fbb693adca84636d7f500e1953a8
 
 | # | Patch | Before | After | State |
 |---|---|---|---|---|
-| 01 | The first load is joined (`01-NOTE.md`) | 138,273 / 663,040 / 789,205 | middle form (recommended) 133,888 / 629,887 / 759,119; full join 132,181 / 604,793 / 733,825 | OWNER-GATED (LW1: which form). NOT READY: only the middle form's whole suite is still running; then audit three |
+| 01 | The first load is joined (`01-NOTE.md`) | 138,273 / 663,040 / 789,205 | middle form (recommended) 133,888 / 629,887 / 759,119; full join 132,181 / 604,793 / 733,825 | OWNER-GATED (LW1: which form). Built and tested, both forms; WITH AUDIT THREE, no verdict yet |
 
 Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-bytes/measure.mjs`.
 
