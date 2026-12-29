@@ -39,6 +39,10 @@
  *                        (drawn in the new theme, then renamed, as the app follows
  *                        the device): the formula stays white on the white page
  *                        while the words are black
+ *   math-part-fixed-colour  the same defect made by the page, on every browser:
+ *                        the formula's own part (::part(render)) given a fixed
+ *                        white and kept out of forced colours. The page above
+ *                        depends on the browser CI pins; see the note beside it
  *   math-canvastext      fixed: the same, the math element given the theme's
  *                        text colour under forced colours
  *   math-theme-colour    fixed: words in the theme's own colour, which the switch
@@ -188,6 +192,20 @@ export const PAGES = {
   'math-fixed-colour': {
     css: THEMED,
     html: '<p style="color: #fff">Solve <math-span id="planted">2x+5=17</math-span>.</p>',
+    math: true,
+    expect: { dark: [], light: ['mm-forced-math-colour-kept'] },
+  },
+  // The same defect made by the page itself, so every browser shows it: the formula's own part given a fixed white,
+  // kept out of forced colours. 'math-fixed-colour' above shows it only where the browser leaves a typeset formula's
+  // colour behind on the switch, which the browser CI pins does (Playwright 1.55, Chromium 140) and a newer one does
+  // not (Chromium 159 redraws the formula in the new theme: read 24 December 2026). When the pin in
+  // .github/actions/setup/action.yml moves and 'math-fixed-colour' then finds nothing in the light theme, the walk is
+  // not broken: that page has no defect left on that browser. It is a must-find all the same, and what becomes of it
+  // is the owner's decision at that time; this page keeps the rule proven either way.
+  // (docs/ci.md, "Before you move the Playwright version", says the same to whoever moves the pin.)
+  'math-part-fixed-colour': {
+    css: `${THEMED} math-span::part(render) { color: #fff; forced-color-adjust: none; }`,
+    html: '<p>Solve <math-span id="planted">2x+5=17</math-span>.</p>',
     math: true,
     expect: { dark: [], light: ['mm-forced-math-colour-kept'] },
   },
