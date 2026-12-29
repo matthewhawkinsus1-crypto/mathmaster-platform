@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:05 UTC, 29 December 2026: hourly sweep; main moved to `f151716d8ab1` (first settings step merged)
+
+- Main is now `f151716d8ab1` (tree `5cfc0c4172da`), pull request 1028, merged about 02:05 UTC, not released. The integrator's pages read through `f45454310`.
+- As before, only the standalone rows are re-stated at once: row 47, row 35, rows 46 then 36; asked now, trees go on the rows when they answer. Every other row stays proved on `e621c17f0d0d` until the integrator names the base.
+- Row 22 (the settings guard re-cut) sits beside the settings work now on main; it is to be read against it by its lane and audit one before it is asked for, and is not READY on this main until then.
+- All 35 lanes read before the asking: every one at rest, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 02:05 UTC, 29 December 2026: hourly sweep, nothing moved
 
 - Main is still `37c44e455586`. Nothing new on the integrator's pages since `b647e0079`.
