@@ -122,6 +122,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:40 UTC, 29 December 2026: track 2's line holds nine patches (NOT READY); two more questions, FD6 and FD7; the three unswitched patches add 145 bytes to teacher Home
+
+`slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day` at `ac5062e73`; end tree `2c2edc94cf277cd40d346fc02783ed0864c6bfec` on `c7d76ab2144f`. Lane: https://claude.ai/code/session_01L3q7PPbzXPm6bDeU5ATinM
+
+- 01 to 04 as at 20:34 UTC. 05, 06, 07: piece 3's three (hide the tools that are off; its VITE line; Grade Export without the sync), placed as delivered, tree after them `52129c8e3dc3`. 08 and 09: two faults on teacher Home from notes already written, both shown on the rig, NO switch, each applies alone on the base.
+- NOT READY: the whole suite runs on the end since 20:39 UTC; browser jobs on this base follow; audits' words on 03, 04, 08, 09 and on piece 3's new cuts are owed. Two existing test expectations were changed on purpose and are named in `LINE.md` for the audit.
+- **First load:** sign-in and student Home unchanged at every step. **Teacher Home 789,205 on the base, 789,350 at the end: +145 bytes,** all from the three patches with no switch (04 +55, 08 -2, 09 +94). By the integrator's rule that needs the owner's yes; or track 4's cut 1 (-73,780 on teacher Home, measured, not yet built) is placed before them.
+- **For the owner, through the integrator** (pictures in `docs/handoffs/lanes/new-teacher-first-day/` on that branch; both change what the current district's teachers see):
+  - **FD6:** "While a class is in session, may the new Home's Grading card add 'Late answers are checked after class'?" Today it says only "No review, question or retest waiting", though late answers are not looked at until the class ends. Recommended yes. `home-in-class-before.jpg`, `home-in-class-with-08-and-09.jpg`.
+  - **FD7:** "May a student who opened a lesson in this class and answered nothing read 'Opened, no answer' in place of 'Not started', with no advice to check the device?" Still red, counted exactly as before; both teacher views. Recommended yes. `live-room-before.jpg`, `live-room-with-09.jpg`.
+- If the owner says no to 04, 08 or 09 the line is cut again without it.
+
 ## 20:35 UTC, 29 December 2026: track 3's line re-ordered so the website can be taken without the server; the 17 files under `functions/` NAMED
 
 Track 3's line, `slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library` at `ddce8f0af8`, base `c7d76ab2144f` (row 59, the fourth set; every patch number after 0027 has moved from the old list):
