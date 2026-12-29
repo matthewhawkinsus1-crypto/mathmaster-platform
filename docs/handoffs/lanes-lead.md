@@ -122,6 +122,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:05 UTC, 29 December 2026: hourly sweep; main moved to `5196b9014aee` (readiness mend merged)
+
+- Main is now `5196b9014aee` (tree `36fa9d9b04d9`), pull request 1030, merged about 05:20 UTC; scripts and tests only, nothing to release. The integrator's pages read through `7a5a27dca` (first settings step done, Q680).
+- The standalone rows (47, 35, 46 then 36) are asked to re-state on it now; trees go on the rows when they answer. Every other row stays proved on `e621c17f0d0d` until the integrator names the base.
+- Read on the integrator's page and kept clear of here: the lesson import fault, the button that does nothing and the student ID typed with a letter are cut on its side for audit eight; no lane of mine cuts for them. The finisher lane's fourth set (row 59) touches assignment making and the Library, so it is to be read against those patches when they land.
+- Before the rules' switch (Q680) goes on: nothing on this board is asked to land before it. After it is on, each row here that reads or writes records is to show its emulator suites under the district's rules on the base then named; rows 36 with 46 and row 42 already carry that note.
+- All 35 lanes read before the asking: every one at rest, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 05:05 UTC, 29 December 2026: hourly sweep; for the integrator, the walks already made on this side (Q679)
 
 - Main is still `f151716d8ab1`; by the integrator's page (`563a43777`) the website serves it since 03:00 UTC (first settings step, website only).
