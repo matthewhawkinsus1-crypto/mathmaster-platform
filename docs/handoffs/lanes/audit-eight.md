@@ -295,6 +295,20 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Review says it plainly (`claude/lane-demo-school-administrator` at `c63f83cdf`): nothing against it; TAKE when the lane's full platform run is reported with 0 fail
+
+`REVIEW-SAYS-IT-PLAINLY` (`32aad52e748e`), on top of `9ca9a46e6771`. On main `5196b9014a`: tree `5e3c4df70edc` with that one, `2ed105ecd41c` with all four; both match. Ledger 0 from main, lint 0, every hunk read.
+
+**The lane's four questions**
+
+1. **The number is the right one.** 154 lessons made from the repository's files, with none to three faults put in at random places, some with a question marked retired, some with a section without a title: old and new review agree on which may be saved and on every other blocker; the new one names exactly the questions at fault, and the name is the one Create gives. Also right with an empty question, one question standing in two places, a line break in a field name, and a section called "Section 1 Question 1".
+2. **The place reaches the AI request and not the screen.** In the browser, 1366 light and 390 dark: the sentence shows, "Repair with AI" opens by keyboard, the copied request holds "question.hints.extra[0]", and the review does not. A field name outside a question appears nowhere.
+3. **Swapping one fault for another.** The Repair Center's import refuses it. In the review window the replaced question must have no blocker left, so it holds there. Choosing the Honors items starts only from a lesson with no blocker, so it holds there too.
+   **One place does not hold.** Import's check of exam-style questions (`proveImportedCcmrClaims`) does not test on its own whether an item can be stored. With a fault in the written question and another in each item offered, main's way skipped all five items; the new way takes the first. The lesson is blocked either way, with the sentence on that question, so nothing that cannot be stored is saved. It cannot happen with today's items: none of the 1,000 in the bank has such a list. No reason to wait.
+4. **None of the five changed tests is weaker.** Four now hold the whole sentence with a question's number, where they held a few words; one of these, the retired question's, holds the right number. The fifth looks for the new words where it looked for the old.
+
+**Ran:** eight planted faults, all red; 2,787 platform tests in 245 files, 0 fail. **Not run:** first load and the builds (the lane reports 0, −1, −1 bytes), the whole platform suite (the lane's was still going), the emulator suites, the AI's own answer to the new request.
+
 ### A lesson that passed review can be saved, recut with plainer words (`claude/lane-demo-school-administrator` at `c95dd0920`): TAKE, in place of `148bcb7eb15d`
 
 `LESSON-SAVES-WITHOUT-EMPTY-FIELDS`, `9ca9a46e6771`. On main `5196b9014a`: tree `a6992a7e5486` alone, `548432fc75af` with the Administration button and the student ID box; both match. Ledger 0, lint 0. I checked the difference from the cut I took before.
