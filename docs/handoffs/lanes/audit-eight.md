@@ -295,6 +295,21 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Four lesson files say "Ready to create" and cannot be created: REPRODUCED on main (`f151716d8ab1`)
+
+Asked for by the integrator; the finding is the demo-school administrator lane's (their page `2026-12-29-first-day-in-a-new-district.md`, finding 2).
+
+- **Reproduced:** of the 55 Assignment V5 files in `teacher-import-jsons`, four compile to a question with an empty line (`line: { m: undefined, b: undefined }`): Algebra I, Module 3, Topic 2, Lessons 1 and 4, and the Honors file of each. Each time it is Warm-Up question 2. The review model gives none of the four an error. Firestore's own browser library, handed what Create saves, refuses all four with the lane's message; Lesson 2 and its Honors file, tried beside them, are accepted. I did not repeat the browser walk.
+- **Cause, as the lane says:** `authoringIntentV5Core.js:2661`. The question comes from the family `linear.graphFromSlopeIntercept`, whose authors are told not to write the line. The compiler writes the line all the same, with nothing in it, and its last clean-up removes empty values at the top of the question only. The check before the save (`assertFirestoreSafeAssignmentPayload`) looks for a list inside a list and nothing else.
+- **On the live site's code:** the last live commit I can find written down is `e281c2f33c48` (22 December). It has the same line, and the same four files fail there. I did not open the live site.
+- **Since when:** the compiler has dealt with a family's graph question this way since families came in (`efeb2cdb66`, 1 October). The family exists since `39b0c011b2` (21 October). Lesson 1 has failed since its file was written (`8a42217dbd`, 23 October; on main the same day, `7f554dc946`), its Honors file since `16d237d007` (the same day), Lesson 4 and its Honors file since `5baa95f77c` (3 November).
+- **What else can make it:** no other import file does. I compiled 148 student actions with no family and with each of the 73 families: only the graph-a-line question does it, and only this one of the 73 families is for that question. The same question written with no family and no line is stopped by review.
+- **The AI ways are open to it.** The authoring guide handed to an AI lists this family and says not to write its line. A pasted, uploaded or built-in AI lesson goes through the same intake and the same compiler. Any lesson that uses this family for a question therefore fails at Create in the same way.
+
+**What the patch should hold:** no `line` at all when none was written; the check before the save refusing any empty value, by question, so the next one is met in review; a test that hands every import file to that check.
+
+**Not checked:** a real AI build (none was called), the notice that leaves by itself.
+
 ### Demo district patch 07, cut again with the sentence mended (`claude/lane-demo-district-rehearsal` at `2aebf9d34`): TAKE
 
 On the folder: `5ae0cee07e75`, tree `fb8d1ba5df23`. Alone on `54ecf00dcb`: `4d7583e2f5bc`, tree `88be67952b38`. These two replace the cuts below.
