@@ -1093,6 +1093,21 @@ Trial on bare `c7d76ab2144f`: all eleven apply, end tree `3df37aa325fb`, ledger 
 
 **The integrator's landing set (new student view, groups 5 to 9), re-based as a trial, pending its word:** `slice-patches/student-screens/integrators-landing-set-rebased-PENDING-ITS-WORD/README.md`.
 
+## Four browser jobs on track 3's full end tree (29 December, 22:54 UTC): ALL GREEN
+
+Tree `fb27995c347f`, rig `8590bdb9345e`, "proved", nothing got out. Asked 4, ran 4, once each, two at a time: 52 steps, 0 bad.
+
+| Job | Steps | Minutes |
+|---|---|---|
+| pass3-student-screens | 7 | 32 |
+| pass3-student-screens-2 | 22 | **44; CI's limit is 35** |
+| student-runtime | 15 | 19 |
+| student-runtime-2 | 8 | 26 |
+
+The longest steps of `pass3-student-screens-2`: `gateRider` 601 s, `stepAlgebraFirstOperand` 594 s, `afterLastMiss` 274 s. This machine may be slower than CI's.
+
+**Patches 31 and 33, the looks that were owed** (after row 60, tree `e5ad73595234`): dark, larger text at 1366, 390 and 360 wide, and a phone sideways. The Grades boxes stand 18px apart each time, My Math Path's notice is whole and under the name bar, nothing runs sideways.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
