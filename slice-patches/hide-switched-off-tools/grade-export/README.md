@@ -1,6 +1,6 @@
 # Grade Export without the sync (T7), its own patch
 
-**OWNER-GATED**, with the main cut's question. Off as shipped, behind the same switch and the same one function (`toolsOfDistrict`). **Not READY:** near tests only so far.
+**OWNER-GATED**, with the main cut's question. Off as shipped, behind the same switch and the same one function (`toolsOfDistrict`). The audit's word: TAKE once the owner says yes; it would rather read "in your gradebook" and "These files" than "in Gradebook" and "Gradebook files", which were written before this patch. **Not READY:** the whole suite and the browser jobs are to run.
 
 **It sits on this stack, in this order,** on base `9c9f13f819e7`:
 

@@ -1,6 +1,6 @@
 # Hiding the tools a district has switched off: the patches
 
-**OWNER-GATED** (the shortened and reworded sentences below). Off as shipped. Suites and browser jobs are still running: this is not READY.
+**OWNER-GATED** (the shortened and reworded sentences below). Off as shipped. The audit's word: TAKE once the owner says yes. CI's browser jobs are still running: this is not READY.
 
 Base: commit `9c9f13f819e7` (tree `3e6118ccb1e2`). Apply in order.
 
@@ -31,7 +31,8 @@ The walk was made on the third cut. The only product change since is how one sen
 - **Switch off, the build is the base's:** all 784 built files are the same byte for byte, once the hashes in file names are held still. So the first load is the same too.
 - **Switch on, current district, against the base:** the same words, tooltips and labels on 63 screens: a teacher's 22 (usual view) and 23 (new view), a student's 12, an administrator's 6. The same words, without tooltips, in a student record, a lesson's menu and a lesson review. The text was compared, not the pictures.
 - **Switch on, a made-up second district with every tool off:** no AI build, Classroom, Discipline Tracker or TEAMS outside Grade Export: a teacher in the new view, a teacher in the usual view and a student at a phone's width (390), a record, a menu and a review, and seven screens of a coordinator. The two tools' addresses open Home.
-- **Signing out and in as a person of another district** reloads the page, and each saw their own district's tools.
+- **Another person on the same page.** Log Out reloads the page. When another tab signs the first person out it does not, and somebody else can sign in there: each saw their own district's tools, usual view both ways and new view from another district to the current one. The other way round in the new view the tools were right too, but the page had reloaded, so that is not shown on one page.
+- **Whole unit suite** (`test:platform`, four parts, alone on the machine): 25,080 tests, 25,078 pass, 0 fail, 2 skipped. **`tests/tools`:** 2,165, 0 fail. **CI's plain checks:** 17, all exit 0.
 - **Every place, by test:** `tests/platform/fixtures/hideSwitchedOffPlaces.json` holds what each place asks and both its sides, word for word. A place turned round, altered, gone or new goes red: tried with the audit's nine breaks, each red.
 - **By test only, not seen on a screen:** C13 to C20, C24 to C31, A8, D5, T8, T10's dialog, T11.
 - **Ledger** from the base in one step: 120 hunks, all box (b), exit 0.
