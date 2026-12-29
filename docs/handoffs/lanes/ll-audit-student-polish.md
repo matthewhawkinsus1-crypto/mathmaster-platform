@@ -4,6 +4,16 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 20:25 UTC: the five tracks (Q691): what I read, and the measure on the new base
+
+By the lanes lead's order I read tracks 1a and 1c, rows 30 and 60 cut again on track 3's line, and the new student-view polish. New base `c7d76ab2144f` (tree `eb25ffd68496`). No cut has come yet, so there is no verdict here.
+
+**First load on the bare base, built and measured here with the integrator's `measure.mjs`:** sign-in 138,273, student Home 663,040, teacher Home 789,205: the lead's three numbers exactly. Each patch is measured against this build.
+
+**What each patch must show me:** with its switch off, nothing changes; the three numbers before and after, student Home not larger; ledger 0 from the base in one step; each new test red with its fix taken out; the whole unit suite and the browser jobs stated, or named as owed. **For 1c first of all:** no real student ever sees the guide, and the secure Test is untouched.
+
+My words of 28 December on rows 30 and 60 are for main `e621c17f0d0d` only. Eight files of row 30 and one of row 60 (records apart) have moved since, so both wait for their new cuts.
+
 ### 29 December 2026, 00:05 UTC: at rest; what is owed
 
 **Owed: the browser jobs of the student walk's patch 17.** They are held by the lanes lead until the integrator names the base, and do not start on their own.
