@@ -1,0 +1,81 @@
+From e0ffe23ba14f20341bddb56999c8da21bbbbf2be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:54 +0000
+Subject: [PATCH 11/23] Mapping diagram: the circles sit in the middle of the
+ oval
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/mapping-circles-in-the-oval.md      | 11 ++++++++++
+ src/tools/relationMapping/RelationMapping.jsx |  3 ++-
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ 3 files changed, 35 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
+
+diff --git a/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
+new file mode 100644
+index 0000000000..7c1ad94d0d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/mapping-circles-in-the-oval.md
+@@ -0,0 +1,11 @@
++# Mapping diagram: the circles sit in the middle of the oval (lane: polish fixes, question screen; polish walk row 295)
++
++Box **a**, a visible change with no switch. The owner's yes: Q4, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** the circles were drawn half a row too high, so the first sat on the oval's rim and the last left a blank.
++
++**What changes:** they move down half a row, and the arrows with them.
++
++**What does not:** the oval, the drawing's size, marking.
++
++Held by `mappingCircles` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/tools/relationMapping/RelationMapping.jsx b/src/tools/relationMapping/RelationMapping.jsx
+index 33e8a648d3..3a8c2e4928 100644
+--- a/src/tools/relationMapping/RelationMapping.jsx
++++ b/src/tools/relationMapping/RelationMapping.jsx
+@@ -296,7 +296,8 @@ export default function RelationMapping({ questionData = {}, onAction, coachingR
+   const plotBounds = useMemo(() => relationPlotBounds(pairs), [pairs]);
+ 
+   const height = Math.max(domainValues.length, rangeValues.length) * ROW + PAD_Y * 2;
+-  const yFor = (index, count) => PAD_Y + index * ROW + (Math.max(domainValues.length, rangeValues.length) - count) * ROW / 2;
++  // The middle of its row: without the half row the first circle sat on the oval's rim and the last left a blank.
++  const yFor = (index, count) => PAD_Y + (index + 0.5) * ROW + (Math.max(domainValues.length, rangeValues.length) - count) * ROW / 2;
+ 
+   const toggleArrow = (x, y) => {
+     clearFeedback();
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index ca121e8184..d260619539 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -408,6 +408,28 @@ if (wanted('complexWords')) {
+   }
+ }
+ 
++/* ---------------------------------------------------- mappingCircles */
++// mappingCircles: in a mapping diagram every circle is inside its oval, with the same room above the first as below the last.
++if (wanted('mappingCircles')) {
++  for (const count of [3, 5]) {
++    const pairs = [[-2, 3], [1, 2], [3, -1], [5, 6], [7, 8]].slice(0, count).map(([x, y]) => ({ x, y }));
++    const { context, page } = await openOnly({ type: 'relationMapping', prompt: 'Draw the mapping.', pairs, ask: ['mapping', 'domain', 'range', 'isFunction'] });
++    const sides = await page.evaluate(() => {
++      const drawing = document.querySelector('svg[aria-label="Mapping diagram"]');
++      return ['[data-domain-node]', '[data-range-node]'].map((selector, side) => {
++        const box = (element) => element.getBoundingClientRect();
++        const oval = box(drawing.querySelectorAll('ellipse')[side]);
++        const circles = [...drawing.querySelectorAll(`${selector} circle`)].map(box);
++        const scale = oval.width / 116;
++        return { above: Math.round((circles[0].top - oval.top) / scale), below: Math.round((oval.bottom - circles.at(-1).bottom) / scale) };
++      });
++    });
++    check(sides.every(({ above, below }) => above >= 12 && Math.abs(above - below) <= 1), `${count} values: the circles sit in the middle of their ovals`, JSON.stringify(sides));
++    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/295-${count}.png`, caret: 'initial' });
++    await context.close();
++  }
++}
++
+ /* ------------------------------------------------------------- tabClear */
+ if (wanted('tabClear')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
+-- 
+2.43.0
+

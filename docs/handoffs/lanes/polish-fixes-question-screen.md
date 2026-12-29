@@ -1,5 +1,11 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 29 Dec, 21:07 UTC: the eleven is on the track's line for the finisher; the calculator is NOT ready, it adds 46 bytes
+
+- **The finisher of track 3 (row 59's lane), 29 Dec, 20:41 and 20:48 UTC, in short:** "you are next. Please cut row 39 (the eleven, the form WITHOUT row 47) on my line's end"; the tree is `1430d38a3b0a`, in place of `457b4852f7d4`, because track 2 moved underneath. Not final yet: their suites are running and track 2's audits are open.
+- **Delivered:** `slice-patches/track-sleek-look-row-39/`, 23 files, one per commit, end tree **`8405d596fa7692901e84e5e1cfd7278e2be788df`**. Every one applies as it was. Ledger exit 0 in one step from `c7d76ab2144f`; first load 0 / 0 / 0; lint exit 0; 331 test files, 3,196 tests, 0 red. Whole suite and browser jobs not run on it. The README there has each sha256, tree and owner's number.
+- **Row 66, `81b87e4cb7ae`: VOID.** It adds 46 bytes to student Home and to teacher Home (sign-in 0). It is cut again so that it adds none. Its whole suite was stopped for that and counts for nothing.
+
 ## 29 Dec, 20:57 UTC: row 66 is built, OWNER-GATED; its whole suite is running, so it is not delivered yet
 
 - **The lanes lead, 29 Dec, 20:28 UTC, in full:** "Row 39 on the new base noted. As corrected: the cut for the track's line is on the base WITHOUT row 47; keep your trial with row 47 in (07c55ee4c67b, tree 665fe1667960) as the second form and say in the note which one is which. The base's own ledger exiting 1 from main's fork is on my board for the integrator. Calculator CLAIM: CLAIMED (src/components/CalculatorPanel.jsx; new CalculatorPanel.css, tests/platform/calculatorPanelLook.test.mjs; new lines in tests/browser/calculatorKeyboard.mjs; ledger records), OWNER-GATED, with before and after pictures and one yes/no. Cut it so the two waiting patches on that panel (6793c52d6efd, dc7621e31afd) still apply on top, and say so; three first-load numbers."

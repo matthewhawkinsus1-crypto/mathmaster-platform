@@ -1,0 +1,112 @@
+From 0e29950b991acff62758a3e2e19f0670a1364999 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 00:34:03 +0000
+Subject: [PATCH 17/23] =?UTF-8?q?Complex=20Plane's=20Powers=20panel=20writ?=
+ =?UTF-8?q?es=20z=C2=B2=20and=20z=C2=B3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/complex-plane-powers-notation.md    | 13 ++++++++++
+ src/tools/complexPlane/ComplexPlaneLab.jsx    | 12 ++++-----
+ .../assignmentChromeJourneys.mjs              | 25 +++++++++++++++++++
+ 3 files changed, 44 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
+
+diff --git a/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md b/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
+new file mode 100644
+index 0000000000..4dbea92337
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/complex-plane-powers-notation.md
+@@ -0,0 +1,13 @@
++# Complex Plane's Powers panel writes z² and z³ (lane: polish fixes, question screen)
++
++Box **a**, a visible change with no switch. The owner's yes: Q10, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++Follows COMPLEX-PLANE-NOTATION, so the whole tool has one notation.
++
++**What was wrong:** the Powers panel's title read "Compute z^2".
++
++**What it reads now:** "Compute z²", "Compute z³". The name of the answer's point changes the same way; it is drawn only in the teacher's Math Tools Lab, never on a student's question.
++
++**What does not:** marking, saved answers, and the shared formatter in `functions/shared`.
++
++Held by `complexWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`, at 1366 by 768 and at an inner height of 633.
+diff --git a/src/tools/complexPlane/ComplexPlaneLab.jsx b/src/tools/complexPlane/ComplexPlaneLab.jsx
+index c45fe9afaa..45ff661bbb 100644
+--- a/src/tools/complexPlane/ComplexPlaneLab.jsx
++++ b/src/tools/complexPlane/ComplexPlaneLab.jsx
+@@ -27,8 +27,8 @@ import {
+ 
+ // As a student writes it: 3 + i, not 3 + 1i.
+ const complexText = (value) => formatComplex(value).replace(/(^|[^\d.])1i$/, '$1i');
+-// i, i², i³: the power as a raised number, as the hints write it, and no power on a plain i.
+-const powerOfI = (power) => (power === 1 ? 'i' : `i${String(power).replace(/[-\d]/g, (mark) => (mark === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(mark)]))}`);
++// i, i², z³: the power as a raised number, as the hints write it, and no power on a plain i or z.
++const raised = (letter, power) => (power === 1 ? letter : `${letter}${String(power).replace(/[-\d]/g, (mark) => (mark === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(mark)]))}`);
+ const COMPLEX_AXES = { x: 'Re', y: 'Im' };
+ 
+ const inputStyle = { width: '100%', padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' };
+@@ -216,8 +216,8 @@ function Powers({ questionData, feedback, submit, onAction }) {
+   return <ToolShell title="Complex Plane Lab" subtitle="Find integer powers of a complex number and watch how the size changes." badge="Algebra II · Powers">
+     <TaskCard question={questionData} task='Compute the power and its magnitude.' steps={['Multiply z by itself the required number of times.', 'Replace i² with −1 each time it appears.', 'Then find the distance of the result from the origin.']} />
+     <ToolGrid min={330}>
+-      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `z^${exponent}`, color: '#137333', isAnswer: true }]} title="Base and power" />
+-      <Panel title={`Compute z^${exponent}`}>
++      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: raised('z', exponent), color: '#137333', isAnswer: true }]} title="Base and power" />
++      <Panel title={`Compute ${raised('z', exponent)}`}>
+         <p style={{ fontSize: 'calc(20 * var(--mm-px))', fontWeight: 900 }}>z = {complexText(z)}</p>
+         <p style={{ color: 'var(--mm-text-muted)' }}>For integer powers, multiply complex factors carefully. Magnitudes multiply too: |zⁿ| = |z|ⁿ.</p>
+         <NumberFormsLine />
+@@ -248,8 +248,8 @@ function Rotation({ questionData, feedback, submit, onAction }) {
+   return <ToolShell title="Complex Plane Lab" subtitle="Explore what multiplying by powers of i does to a point." badge="Algebra II · Multiplication as Rotation">
+     <TaskCard question={questionData} task='Multiply by the power of i, give the result, and name the net rotation.' steps={['Reduce the exponent on i modulo 4.', 'Apply that many 90° counterclockwise quarter-turns to the point.', 'Enter the new coordinates and pick the matching rotation.']} />
+     <ToolGrid min={330}>
+-      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `${powerOfI(quarterTurns)}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
+-      <Panel title={`Multiply by ${powerOfI(quarterTurns)}`}>
++      <ComplexVisual values={[{ value: z, label: 'z' }, { value: expected, label: `${raised('i', quarterTurns)}z`, color: '#8a3ffc', isAnswer: true }]} title="Before and after rotation" />
++      <Panel title={`Multiply by ${raised('i', quarterTurns)}`}>
+         <p><strong>Starting point:</strong> {complexText(z)}</p>
+         {/* The rule the item measures ("powers of i cycle every four turns") is not
+             written on the work: the task card's steps carry the method, and are
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index af51c593c3..210e340a0c 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -430,6 +430,31 @@ if (wanted('complexWords')) {
+     }
+     await context.close();
+   }
++  // The Powers panel: z², z³, never z^2.
++  for (const [exponent, title] of [[2, 'Compute z²'], [3, 'Compute z³']]) {
++    const { context, page } = await openOnly({ type: 'complexPlaneLab', mode: 'powers', z: { re: 1, im: 1 }, exponent });
++    const work = page.locator('.mathmaster-tool-shell');
++    for (const height of CHROMEBOOK_HEIGHTS) {
++      await setHeight(page, height);
++      const words = (await work.innerText()).replace(/\s+/g, ' ');
++      check(await work.getByRole('heading', { name: title, exact: true }).count() === 1 && !/\^/.test(words), `1366×${height}: the card says "${title}"`, words.slice(0, 160));
++    }
++    // The answer's point is drawn only where answers are shown (a teacher's bench, never a student's question), so the
++    // tool is drawn there as well, to read its name.
++    const names = await page.evaluate(async (power) => {
++      const [{ default: React }, client, { default: Lab }, { ToolRuntimeProvider }] = await Promise.all([import('/@id/react'), import('/@id/react-dom/client'), import('/src/tools/complexPlane/ComplexPlaneLab.jsx'), import('/src/tools/shared/ToolRuntimeContext.jsx')]);
++      const host = document.body.appendChild(document.createElement('div'));
++      const root = (client.createRoot || client.default.createRoot)(host);
++      root.render(React.createElement(ToolRuntimeProvider, { revealAnswers: true }, React.createElement(Lab, { questionData: { mode: 'powers', z: { re: 1, im: 1 }, exponent: power }, onAction: () => {} })));
++      await new Promise((resolve) => { setTimeout(resolve, 500); });
++      const found = [...host.querySelectorAll('svg.mathmaster-responsive-canvas text')].map((text) => text.textContent).filter((text) => /^z./.test(text));
++      root.unmount();
++      host.remove();
++      return found;
++    }, exponent);
++    check(names.length > 0 && names.every((name) => name === title.slice(-2)), `where answers are shown, the answer's point is named ${title.slice(-2)}`, names.join());
++    await context.close();
++  }
+ }
+ 
+ /* ---------------------------------------------------- mappingCircles */
+-- 
+2.43.0
+
