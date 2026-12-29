@@ -2,6 +2,17 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 21:14 UTC: the coordinator's role design: TAKE, for the owner to read; the company sign-in design stands
+
+claude/lane-company-sign-in-design at 1f3f3acff5fb.
+
+| Page | sha256 | Word |
+| --- | --- | --- |
+| 2026-12-29-coordinator-role.md | 136567fac1e38254f5f0206618fe3363694f72b4491e8d2ecec558799e9bcf06 | TAKE, for the owner to read |
+| 2026-12-29-company-sign-in.md | c93cf2ef1862e68939370f735b9be3f1de7756d9a230e816cf2feec05cb483b0 | the TAKE stands, in place of 4a37a00ef565 |
+
+The three lines asked for are in and right. Before anything is built on the figures by lesson and by standard, their printing rules need an audit of their own; the page says so. Nothing of either design is built.
+
 ## 2026-12-29 21:13 UTC: row 59 (track 3) on the new base: TAKE as a whole; the two role designs, later text
 
 Base c7d76ab2144f.
