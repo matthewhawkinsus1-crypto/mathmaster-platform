@@ -2,6 +2,10 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 18:42 UTC: the company sign-in design, later text: the TAKE stands
+
+docs/plans/2026-12-29-company-sign-in.md, sha256 3023c61e0f14abeec6526548d1ec059e9a56e6a85cea96e836114e42e8e2fcf5, claude/lane-company-sign-in-design at 12212b1c3032, in place of 77040d95cf0a. Two lines differ: the status, and the result of my emulator run with what is still to run. Both are true as written.
+
 ## 2026-12-29 18:41 UTC: setting up a new district, second cut: TAKE, switched off; the company sign-in design: TAKE for the owner to read
 
 On 9c9f13f819e7. claude/lane-new-district-setup at f01ed4a6ed02; claude/lane-company-sign-in-design at 596f0de9b455.
