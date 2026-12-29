@@ -4,16 +4,16 @@
 
 **Track 2 still moves; these 82 files have not.** Its audits are open. It moved from `52129c8e3dc3` to `963fba04c65b` in five files, none of them changed here, so every patch file and hash below stayed the same and only the trees are new. Its 08 and 09 change no file of this line either: with them in first, the three ends are `5f27e09d141b`, `a7ae9501ace6` and `20283d015529`, ledger 0.
 
-Then plain `git am slice-patches/track-sleek-look/00*.patch`. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at each of the three ends below.
+Then plain `git am slice-patches/track-sleek-look/0*.patch`, and last the two `WORKFLOW-*.patch`, which are for the integrator to place. The switch ledger is measured from `c7d76ab2144f` in one step: 0 at each end below.
 
-| Row | Files | End tree |
-| --- | --- | --- |
-| 59, website and tests only, nothing under `functions/` | 0001 to 0059 | `20c4d83509cd5d8eaf1a9849d2d9a36f5be96215` |
-| 59, with server files: the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole | 0060 to 0080 | `eb64db1c63337a8f4544b0bc64ed5c211f6787f6` |
-| 59, WORKFLOW, for the integrator to place | 0081, 0082 | **`1430d38a3b0a418935eb7c34ae81449aea6a610a`** |
-| 39, then 30, then 60 | to come | |
+| Row | Files | End tree | With the two WORKFLOW patches after it |
+| --- | --- | --- | --- |
+| 59, website and tests only, nothing under `functions/` | 0001 to 0059 | `20c4d83509cd5d8eaf1a9849d2d9a36f5be96215` | |
+| 59, with server files: the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole | 0060 to 0080 | `eb64db1c63337a8f4544b0bc64ed5c211f6787f6` | `1430d38a3b0a418935eb7c34ae81449aea6a610a` |
+| 39, the eleven, website only | 0081 to 0103 | `e54ed1843f92283a869cf81776b18f682741205d` | **`8405d596fa7692901e84e5e1cfd7278e2be788df`** |
+| 30, then 60 | to come | | |
 
-**State, 29 December 2026, 20:50 UTC: NOT FINAL. No suite has run on this tree yet.** Queued: first-load numbers, lint, `tests/tools`, the whole platform suite on the end and on the website-only end. Emulator suites and browser jobs: not run.
+**State, 29 December 2026, 21:15 UTC: NOT FINAL. The whole suite has not run on these trees yet.** Queued: first-load numbers, lint, `tests/tools` and the whole platform suite on `1430d38a3b0a` and on `8405d596fa76`, then the platform suite on the website-only end. Emulator suites and browser jobs: not run.
 
 ## Row 59
 
@@ -23,6 +23,10 @@ Then plain `git am slice-patches/track-sleek-look/00*.patch`. The switch ledger 
 - **The numbers moved after 0027.** The Grade Export reasons, 0060 in the older folder, are **0054** here.
 - **The integrator's words stand:** its student-ID, Review and lesson-saving lines were read beside the set's in the nine source files both change. No line meets.
 - **Server functions, release order, and the switch each part waits for:** as in the older folder's README. Gate Rider ships with its switch off. The rest has no switch and rests on the owner's yes in the table. X6 (a pasted reply cannot mark an exit ticket) is still open; if no, 0019 to 0023 need a new cut.
+
+## Row 39
+
+As its lane sent it (`claude/lane-polish-fixes-question-screen` at `468a4b9125`, `slice-patches/track-sleek-look-row-39/`, 23 files): the same bytes and hashes, put in as 0081 to 0103. It applies with the WORKFLOW patches before it or after it, to the same tree. Its lane says: against the cut audit two took (`c8f34c47dd21`), only places in ledger records moved; 331 near test files, 3,196 tests, 0 red; first load unchanged. No switch: each piece shows as soon as it lands. If row 47 lands first, one ledger file (`QuestionEngine.jsx.json`) needs its record joined.
 
 The last column is the question the piece was approved under. A merge is still asked by the integrator.
 
@@ -108,5 +112,28 @@ The last column is the question the piece was approved under. A merge is still a
 | `0078-Gate-Rider-5-a-lesson-with-no-exit-ticket` | `5b3eede78b400a034d36bcfed2b006e94bb97040a4e35fae2361b0fa3a743fc5` | `20e0de33f349` | O88, Q543 |
 | `0079-Gate-Rider-10-with-nothing-moved-Submit-i` | `d93ab2a7b2ee6dd32cec14f0edac5de9f1db21cfa541fa5335fcd16ac9138a92` | `cf9e7e9edc87` | O88, Q543 |
 | `0080-Gate-Rider-its-switch-ledger-records-join` | `8a81e5eda6dd8f3d774cae2bc81ea0cbc80a6a757b20949812f5fe089b02a7ba` | `eb64db1c6333` | O88, Q543 |
-| `0081-WORKFLOW-CI-runs-the-check-that-a-Learnin` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `08f41ad6cb10` | Q541 |
-| `0082-WORKFLOW-Gate-Rider-4-its-browser-checks-` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `1430d38a3b0a` | O88, Q543 |
+| `0081-STAAR-view-an-answer-box-takes-the-studen` | `f87ae5f275045efe6b2f069f21b07e56dc1f9392a4024c59098fa3c90c0fbaf6` | `638a7066b000` | Q356, item 4 (row 491) |
+| `0082-Ledger-STAAR-view-an-answer-box-takes-the` | `984f946e7334372916fc8cc71055ac0c7a2e5f496990bd51bc9b6c83b90b358f` | `d55b9e0e912d` | Q356, item 4 (row 491) |
+| `0083-The-regression-table-has-the-page-s-own-b` | `b77fa8c8cffb85f370136c2eba3dd91b332f96bc2cccee11da48774a07262228` | `93260323ecbb` | Q347 (rows 148, 229) |
+| `0084-Ledger-The-regression-table-has-the-page-` | `b81689ef2dcd6286f440cc707e063d015f4956515b08b30fd50ef0cd9c7a9b09` | `c67947ff98f4` | Q347 (rows 148, 229) |
+| `0085-In-dark-mode-the-sample-in-a-math-box-is-` | `336359bcce588279dad75b6b8db75bb602a0eb9fddcc164e2251e40d4313f4db` | `742f50e45dd5` | Q347 (rows 148, 229) |
+| `0086-Ledger-In-dark-mode-the-sample-in-a-math-` | `85be13c55c30f6b1dcaff1afaabec3693554fcaff0a968ac11f741370a4085bd` | `1764c69973de` | Q347 (rows 148, 229) |
+| `0087-A-STAAR-question-s-task-card-is-pinned-ri` | `4022a932245093c57532a7bc98209e3281de6206695b8277bd434221677788c1` | `49e102254d46` | Q3, group 15 (row 285) |
+| `0088-Ledger-A-STAAR-question-s-task-card-is-pi` | `6676715c9dab7aeb88490d4838d4fd9a8fa65a6cdb8449659970fd205a351963` | `53ab649cdfd1` | Q3, group 15 (row 285) |
+| `0089-Function-Operations-two-by-two-in-the-new` | `dc426eeaaff79c9bcbfa155d292bdb63bbe855e2a469efcc4ce4998e27845e83` | `61594eb33f11` | O75, group 3 |
+| `0090-Ledger-Function-Operations-two-by-two-in-` | `963f84662bda3924dd97d8a76bb3bc4ffc7de124dfd35383b5c0b10f51106bd3` | `cd7528be0846` | O75, group 3 |
+| `0091-Mapping-diagram-the-circles-sit-in-the-mi` | `4ea6a85101970ec3ff385752687ce3d455057b266642b8e28e191ddf5b11a6ef` | `7babdbbcb5fc` | Q4, group 15 (row 295) |
+| `0092-Ledger-Mapping-diagram-the-circles-sit-in` | `d729d2c7b1f503d57193f51d825d8304547f14b16facc8bf584e1c49c5064385` | `85531842f11c` | Q4, group 15 (row 295) |
+| `0093-The-calculator-says-Tap-a-point-not-a-gra` | `278f84ffc55603cc3a3335eaceb4851bbdebb66b88ec930ba51f09ccb0fa803b` | `256c22990dd1` | Q5, group 15 (row 326) |
+| `0094-Ledger-The-calculator-says-Tap-a-point-no` | `a0b9405dab95d2565c364998b10a5c14b3cdac20bf73bc8fa14db35f2ae352a6` | `10196f48f414` | Q5, group 15 (row 326) |
+| `0095-The-step-solver-keeps-the-keyboard-s-plac` | `4262530d63b870560b53859cb346c5c7c606253890e8443c66eccc42b2937f1a` | `72472cab1ae9` | Q8, group 15 (row 557) |
+| `0096-Ledger-The-step-solver-keeps-the-keyboard` | `1678809c33c8008853ba54a8370b49fb4cafb67f5e018dcd6fcfe28c8d098abc` | `33e9accbc32f` | Q8, group 15 (row 557) |
+| `0097-Complex-Plane-s-Powers-panel-writes-z-and` | `e58db1958df9b5d98447bd138b5ef5d7c80010557acaf3add5f21c7c77cc3b79` | `4f375e6f394d` | Q10, group 15 |
+| `0098-Ledger-Complex-Plane-s-Powers-panel-write` | `b7f7b941bbf49fa5b077d786e373d32a467c9587a66048a9fbab201a5d67b398` | `0ee0f22c2620` | Q10, group 15 |
+| `0099-The-example-above-an-empty-answer-box-is-` | `35b2a5c081c4f4d8f3a43537543bd166786cfcc233e0d2032ad219bddce278e3` | `a208526dc9f0` | O72, group 4 (row 13) |
+| `0100-Ledger-The-example-above-an-empty-answer-` | `53c4e6f6981ad12ba3d0d39311302c0eb959b89bd75ab170de8465729e9651e9` | `64441c7efa60` | O72, group 4 (row 13) |
+| `0101-A-tool-that-is-loading-says-Loading-the-t` | `bb8fdc8554e13c56c8767307671e8c6d80cd816eea65477b39d64fb8be0aed3b` | `077865118c7b` | Q7, group 15 (row 356) |
+| `0102-Ledger-A-tool-that-is-loading-says-Loadin` | `1b3e8380a0797facf42e4092e8ec537a153b598fc0d13b314a8d31409d2546ad` | `dfafa0ab7cda` | Q7, group 15 (row 356) |
+| `0103-Ledger-one-row-of-main-s-is-as-main-has-i` | `c2581dff397429117fa563e866393a05028dd412643a6bf04008311f6116198a` | `e54ed1843f92` | none needed (records only) |
+| `WORKFLOW-01-CI-runs-the-check-that-a-Learning-` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `33102940587f` | Q541 |
+| `WORKFLOW-02-Gate-Rider-4-its-browser-checks-ru` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `8405d596fa76` | O88, Q543 |

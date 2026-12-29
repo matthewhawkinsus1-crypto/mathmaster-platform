@@ -1,0 +1,285 @@
+From e7c0fd261b5880d92bb2a5929e28d4b17682120d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:31:37 +0000
+Subject: [PATCH 21/23] =?UTF-8?q?A=20tool=20that=20is=20loading=20says=20"?=
+ =?UTF-8?q?Loading=20the=20tool=E2=80=A6"?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/notes/loading-the-tool.md   | 17 ++++++++++++++
+ src/QuestionEngine.jsx                        |  2 +-
+ tests/browser/draftEditTime.mjs               |  2 +-
+ tests/browser/draftPersistence.mjs            |  2 +-
+ tests/browser/everyQuestionRenders.mjs        |  4 ++--
+ tests/browser/familyPinContainment.mjs        |  2 +-
+ .../assignmentChromeJourneys.mjs              | 22 +++++++++++++++++++
+ .../teacherWorkflow/warmupReopenJourneys.mjs  |  6 ++---
+ tests/browser/warmupReopenDraft.mjs           |  2 +-
+ tests/browser/workViewMatrix.mjs              |  6 ++---
+ tests/browser/workViewOpenerCover.mjs         |  2 +-
+ tests/platform/phoneOpenerLane.test.mjs       |  2 +-
+ .../platform/workViewMatrixFindings.test.mjs  |  6 ++---
+ 13 files changed, 57 insertions(+), 18 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/loading-the-tool.md
+
+diff --git a/docs/plans/switch-ledger/notes/loading-the-tool.md b/docs/plans/switch-ledger/notes/loading-the-tool.md
+new file mode 100644
+index 0000000000..e53d350f6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/loading-the-tool.md
+@@ -0,0 +1,17 @@
++# A tool that is loading says "Loading the tool…" (lane: polish fixes, question screen; polish walk row 356)
++
++Box **a**, a visible change with no switch. The owner's yes: Q7, group 15, in the lanes lead's chat, 25 December 2026, 16:23 UTC.
++
++**What was wrong:** while any tool loads, the page said "Opening Work View…", though no Work View was opening.
++
++**What changes:** the words.
++
++**Tests and drivers that named the old words** now name the new ones: two platform tests and eight browser drivers. Most of the drivers wait for that line to go; with the old words they would have stopped waiting, silently.
++
++**Expectations edited, old and new. "Main's copy" is main's own check run against this patch, by audit two.**
++
++| Check | Old | New | Main's copy |
++| --- | --- | --- | --- |
++| `workViewMatrixFindings.test.mjs`, eight browser drivers | "Opening Work View…" | "Loading the tool…" | exit 1, that one red; most drivers would have stopped waiting and passed |
++
++Held by `toolLoadingWords` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 34c6400cb3..09ed921732 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -2877,7 +2877,7 @@ function QuestionEngineBody({
+               {/* Named, so the phone's room under the Work View button does not
+                   open for this line and close again when the tool loads
+                   (WorkViewShell.css). */}
+-              <Suspense fallback={<p role="status" className="mathmaster-work-view-loading">Opening Work View…</p>}>
++              <Suspense fallback={<p role="status" className="mathmaster-work-view-loading">Loading the tool…</p>}>
+                 <WorkViewReadySignal span={workViewSpan} />
+                 <Tool questionData={presentationQuestion} onAction={handleMissingToolAction} draftKey={draftKey} />
+                 {/* After the tool, so its rungs are published first (hint-ladder timing). */}
+diff --git a/tests/browser/draftEditTime.mjs b/tests/browser/draftEditTime.mjs
+index a42c3e5d95..ec4ea98807 100644
+--- a/tests/browser/draftEditTime.mjs
++++ b/tests/browser/draftEditTime.mjs
+@@ -49,7 +49,7 @@ page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
+ 
+ const ready = async (sceneId) => {
+   await page.waitForSelector(`[data-draft-scene="${sceneId}"]`, { timeout: 15000 });
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 15000 });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 15000 });
+   await page.waitForTimeout(500);
+ };
+ const go = async (index) => {
+diff --git a/tests/browser/draftPersistence.mjs b/tests/browser/draftPersistence.mjs
+index 8c688d475e..3ce1f86a93 100644
+--- a/tests/browser/draftPersistence.mjs
++++ b/tests/browser/draftPersistence.mjs
+@@ -58,7 +58,7 @@ const note = (sceneId, journey, detail) => findings.push({ sceneId, journey, det
+ const ready = async (page, sceneId) => {
+   await page.waitForSelector(`[data-draft-scene="${sceneId}"]`, { timeout: 15000 });
+   // Lazy tool chunks and MathLive both resolve after the first paint.
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 15000 });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 15000 });
+   await page.waitForTimeout(350);
+ };
+ 
+diff --git a/tests/browser/everyQuestionRenders.mjs b/tests/browser/everyQuestionRenders.mjs
+index 200e7dcd15..9f0270cffd 100644
+--- a/tests/browser/everyQuestionRenders.mjs
++++ b/tests/browser/everyQuestionRenders.mjs
+@@ -152,7 +152,7 @@ const readScreen = () => {
+     ].join(',')).length;
+     out.loading = [...workspace.querySelectorAll('[role="status"], [aria-busy="true"]')]
+       .some((element) => element.getAttribute('aria-busy') === 'true' || /^\s*Loading/i.test(element.textContent || ''));
+-    if (!out.loading && /^\s*(Loading\b|Opening Work View)/i.test(workspace.innerText || '')) out.loading = true;
++    if (!out.loading && /^\s*Loading\b/i.test(workspace.innerText || '')) out.loading = true;
+   }
+   const boundary = stage.querySelector('[data-harness-boundary], [data-question-resolution-failure], [data-screen-code-failed]')
+     || [...stage.querySelectorAll('[role="alert"] h3, [role="alert"] h2')].find((heading) => /could not be displayed|could not load|was just updated|could not be prepared/i.test(heading.textContent || ''));
+@@ -365,7 +365,7 @@ const showQuestion = async (page, item, { everyPart = false } = {}) => {
+     const workspace = document.querySelector('main .mathmaster-question-tool-workspace');
+     const busy = document.querySelector('main [aria-busy="true"]');
+     const loading = [...document.querySelectorAll('main [role="status"]')].some((element) => /^\s*Loading/i.test(element.textContent || ''))
+-      || /Opening Work View…/.test(workspace?.innerText || '');
++      || /Loading the tool…/.test(workspace?.innerText || '');
+     const failed = document.querySelector('main [role="alert"], main [data-question-resolution-failure]');
+     return failed || (workspace && !busy && !loading);
+   }, null, { timeout: 8000 }).catch(() => {});
+diff --git a/tests/browser/familyPinContainment.mjs b/tests/browser/familyPinContainment.mjs
+index e162678e72..511ddec9d7 100644
+--- a/tests/browser/familyPinContainment.mjs
++++ b/tests/browser/familyPinContainment.mjs
+@@ -45,7 +45,7 @@ const api = (page, expr, ...args) => page.evaluate(([source, values]) => {
+ 
+ const failurePanel = (page) => page.locator('[data-question-resolution-failure]');
+ const settle = async (page) => {
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 60000 }).catch(() => {});
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 60000 }).catch(() => {});
+   await page.waitForTimeout(SLOW ? 900 : 300);
+ };
+ const uncaught = async (page) => (await api(page, (pins) => pins.errors())).filter((entry) => entry.source === 'react.uncaught' || entry.source === 'window.error');
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index 056f3f82d3..6e23d5bf72 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -931,6 +931,28 @@ if (wanted('labTeksLine')) {
+   }
+ }
+ 
++/* -------------------------------------------------- toolLoadingWords */
++// toolLoadingWords: a tool that is still loading says so, and not that Work View is opening.
++if (wanted('toolLoadingWords')) {
++  const context = await newSchoolContext(browser, { viewport: CHROMEBOOK.viewport });
++  const page = await context.newPage();
++  // The tool's own file is slow to come, as on a school's network.
++  await page.route(/TransformationsLab/, async (route) => { await new Promise((resolve) => { setTimeout(resolve, 7000); }); await route.fallback(); });
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&as=student&studentId=${STUDENT}&questions=real&p3StartMin=40`, { timeout: 180_000 });
++  await page.getByText('Log Out').first().waitFor({ timeout: 180_000 });
++  await page.waitForTimeout(800);
++  await page.evaluate(askOnly, { lesson: LESSON, student: STUDENT, question: { type: 'transformationsLab', prompt: 'Match the target.', mode: 'match', family: 'absolute', target: { a: 1, h: 2, k: -1 } } });
++  await page.waitForTimeout(600);
++  await page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first().click();
++  const line = page.locator('.mathmaster-work-view-loading');
++  await line.waitFor({ timeout: 30_000 });
++  check(await line.innerText() === 'Loading the tool…', 'while the tool loads, the page says so', await line.innerText());
++  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/356.png` });
++  await page.locator('.mathmaster-tool-shell').first().waitFor({ timeout: 60_000 });
++  check(await line.count() === 0, 'and the line goes when the tool is there');
++  await context.close();
++}
++
+ /* ------------------------------------------------------------ sections */
+ if (wanted('sections')) {
+   const { context, page } = await openLesson(CHROMEBOOK, {
+diff --git a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
+index d203d652fb..925d734336 100644
+--- a/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
++++ b/tests/browser/teacherWorkflow/warmupReopenJourneys.mjs
+@@ -195,7 +195,7 @@ const openTodayWarmup = async (page) => {
+   // question waits for its pin (RT15), and the question's code then loads
+   // with the stage still on screen. Wait for the question itself.
+   await page.waitForFunction(() => !/Loading this question/.test(document.querySelector('.mathmaster-question-stage')?.innerText || ''), null, { timeout: 60000 * SLOW_FACTOR });
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 60000 * SLOW_FACTOR });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 60000 * SLOW_FACTOR });
+   await page.waitForTimeout(600 * SLOW_FACTOR);
+ };
+ 
+@@ -473,7 +473,7 @@ const openBridge = async (device) => {
+     await next.click();
+     await device.page.waitForFunction((previous) => {
+       const text = (document.querySelector('.mathmaster-question-stage')?.innerText || '').replace(/\s+/g, ' ');
+-      return text !== previous && !document.body.textContent.includes('Opening Work View…');
++      return text !== previous && !document.body.textContent.includes('Loading the tool…');
+     }, before, { timeout: 30000 * SLOW_FACTOR });
+     await device.page.waitForFunction((source) => new RegExp(source, 'i').test(document.querySelector('.mathmaster-question-stage')?.innerText || ''), target.source, { timeout: 5000 * SLOW_FACTOR }).catch(() => {});
+   }
+@@ -641,7 +641,7 @@ const goToQ1 = async (device) => {
+   const picker = questionPicker(device.page);
+   if ((await picker.inputValue()) !== '0') await picker.selectOption('0');
+   await device.page.waitForFunction(() => /Two different lines are hiding in these cards/.test(document.querySelector('.mathmaster-question-stage')?.innerText || '')
+-    && !document.body.textContent.includes('Opening Work View…'), null, { timeout: 30000 * SLOW_FACTOR });
++    && !document.body.textContent.includes('Loading the tool…'), null, { timeout: 30000 * SLOW_FACTOR });
+   await device.page.waitForTimeout(800 * SLOW_FACTOR);
+ };
+ 
+diff --git a/tests/browser/warmupReopenDraft.mjs b/tests/browser/warmupReopenDraft.mjs
+index 21ada30901..8be423aa8a 100644
+--- a/tests/browser/warmupReopenDraft.mjs
++++ b/tests/browser/warmupReopenDraft.mjs
+@@ -67,7 +67,7 @@ const slowNetwork = async () => {
+ const url = `${ORIGIN}/tests/browser/warmupReopenDraft.html?q=${QUESTION}${FAMILY ? '&family=1' : ''}`;
+ const ready = async () => {
+   await page.waitForSelector(`[data-question-id="${QUESTION}"]`, { timeout: 120000 });
+-  await page.waitForFunction(() => !document.body.textContent.includes('Opening Work View…'), null, { timeout: 60000 });
++  await page.waitForFunction(() => !document.body.textContent.includes('Loading the tool…'), null, { timeout: 60000 });
+   await page.waitForTimeout(300);
+ };
+ const wu = (expr, ...args) => page.evaluate(([source, values]) => {
+diff --git a/tests/browser/workViewMatrix.mjs b/tests/browser/workViewMatrix.mjs
+index 738edc090c..30a10c16c7 100644
+--- a/tests/browser/workViewMatrix.mjs
++++ b/tests/browser/workViewMatrix.mjs
+@@ -843,7 +843,7 @@ const shoot = async (page, name) => {
+  * THE TOOL ITSELF, NOT ITS PLACEHOLDER.
+  *
+  * A scene's tool is loaded on demand, and until it is the question shows
+- * "Opening Work View…" (QuestionEngine's Suspense fallback). A fixed 450ms
++ * "Loading the tool…" (QuestionEngine's Suspense fallback). A fixed 450ms
+  * after mounting was enough on a quiet machine; at a load average of 15 to 24
+  * the Systems scene was still that placeholder when its state was first read,
+  * and the run failed it for "opening Work View changed the mathematics" and
+@@ -878,7 +878,7 @@ for (const device of DEVICES) {
+     await page.evaluate((payload) => window.__mmWorkView(payload), { id: scene.id, question: scene.question });
+     await page.waitForSelector(`[data-scene-id="${scene.id}"]`);
+     if (!(await toolLoaded(page))) {
+-      problems.push({ rule: 'controls', detail: `the tool was still loading ("Opening Work View…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after the scene mounted` });
++      problems.push({ rule: 'controls', detail: `the tool was still loading ("Loading the tool…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after the scene mounted` });
+       rows.push({ device: device.id, scene: scene.id, opened: false });
+       findings.push({ device: device.id, scene: scene.id, problems });
+       continue;
+@@ -897,7 +897,7 @@ for (const device of DEVICES) {
+     const loadedInView = await toolLoaded(page);
+     await page.waitForTimeout(400);
+     if (!loadedInView) {
+-      problems.push({ rule: 'controls', detail: `the tool was still loading ("Opening Work View…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after Work View opened` });
++      problems.push({ rule: 'controls', detail: `the tool was still loading ("Loading the tool…") ${TOOL_LOAD_TIMEOUT_MS / 1000}s after Work View opened` });
+       rows.push({ device: device.id, scene: scene.id, opened: false });
+       findings.push({ device: device.id, scene: scene.id, problems });
+       continue;
+diff --git a/tests/browser/workViewOpenerCover.mjs b/tests/browser/workViewOpenerCover.mjs
+index 8b453aeaaf..93265f0a0c 100644
+--- a/tests/browser/workViewOpenerCover.mjs
++++ b/tests/browser/workViewOpenerCover.mjs
+@@ -129,7 +129,7 @@ export const hasWorkView = (size) => size.width > PHONE_WIDTH_MAX;
+ 
+ const goToQuestion = async (page, id, { opener = true } = {}) => {
+   await page.evaluate((qid) => window.__ux.go(qid), id);
+-  // Mounted, its tool loaded (the "Opening Work View…" line gone) and, where the size has one, its opener drawn.
++  // Mounted, its tool loaded (the "Loading the tool…" line gone) and, where the size has one, its opener drawn.
+   await page.waitForFunction(([qid, wantsOpener]) => {
+     const question = document.querySelector(`[data-question-id="${qid}"]`);
+     if (!question?.querySelector('.mathmaster-work-view-surface') || question.querySelector('.mathmaster-work-view-loading')) return false;
+diff --git a/tests/platform/phoneOpenerLane.test.mjs b/tests/platform/phoneOpenerLane.test.mjs
+index 25b5345cd0..8019c882c8 100644
+--- a/tests/platform/phoneOpenerLane.test.mjs
++++ b/tests/platform/phoneOpenerLane.test.mjs
+@@ -71,7 +71,7 @@ test('every row that already makes room for the button is exempt from the defaul
+     '.mathmaster-guided-notes': 'the Guided Notes card has its own room under the button (below)',
+     '.mathmaster-top-panel-row': 'the help panel\'s row starts below it',
+     '.mathmaster-closed-verdict-row': 'the closed verdict chip is the button\'s row',
+-    '.mathmaster-work-view-loading': 'the "Opening Work View…" line would otherwise open the room and close it again when the tool loads',
++    '.mathmaster-work-view-loading': 'the "Loading the tool…" line would otherwise open the room and close it again when the tool loads',
+     '.algebra-toolbar': 'Step Algebra\'s toolbar starts below it',
+     '.algebra-relation-toolbar': 'and so does the relation workspace\'s',
+   };
+diff --git a/tests/platform/workViewMatrixFindings.test.mjs b/tests/platform/workViewMatrixFindings.test.mjs
+index 4de3010d89..d0d02e7e5c 100644
+--- a/tests/platform/workViewMatrixFindings.test.mjs
++++ b/tests/platform/workViewMatrixFindings.test.mjs
+@@ -77,7 +77,7 @@ test('the standard it held them to is the one Stage 3A committed to', () => {
+   assert.ok(audit.minMobileWorkspaceShare > 0.5, 'the mathematics gets the majority of a phone screen');
+ });
+ 
+-test('the matrix reads a tool once it has loaded, not its "Opening Work View…" placeholder, and a tool that never loads fails by name', () => {
++test('the matrix reads a tool once it has loaded, not its "Loading the tool…" placeholder, and a tool that never loads fails by name', () => {
+   // A fixed 450ms after mounting read the Systems scene's placeholder at a load average of 15 to 24, and the run
+   // blamed the tool for arriving late. Each reading waits for the placeholder to go: after the scene mounts and
+   // again after Work View opens, before the state the STATE rule compares is read.
+@@ -95,8 +95,8 @@ test('the matrix reads a tool once it has loaded, not its "Opening Work View…"
+   assert.ok(mounted < firstWait && firstWait < embedded, 'the first state is read after the tool has loaded');
+   assert.ok(opened < secondWait && secondWait < openedState, 'the state in Work View is read after the tool has loaded there');
+   // Never loaded: the scene fails, and says why, rather than being measured as an empty tool.
+-  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Opening Work View…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after the scene mounted` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
+-  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Opening Work View…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after Work View opened` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
++  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Loading the tool…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after the scene mounted` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
++  assert.match(scene, /problems\.push\(\{ rule: 'controls', detail: `the tool was still loading \("Loading the tool…"\) \$\{TOOL_LOAD_TIMEOUT_MS \/ 1000\}s after Work View opened` \}\);\s*rows\.push\(\{ device: device\.id, scene: scene\.id, opened: false \}\);\s*findings\.push\(\{ device: device\.id, scene: scene\.id, problems \}\);\s*continue;/);
+   // What it checks is unchanged: the two readings are still compared.
+   assert.match(scene, /if \(JSON\.stringify\(openedState\) !== JSON\.stringify\(embedded\)\) \{[\s\S]*?problems\.push\(\{ rule: 'state', detail: 'opening Work View changed the mathematics' \}\);/);
+ });
+-- 
+2.43.0
+

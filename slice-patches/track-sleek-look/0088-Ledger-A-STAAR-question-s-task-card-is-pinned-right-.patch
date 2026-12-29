@@ -1,0 +1,26 @@
+From 84b70f078fe8ce87827a64145cecf42140cfda99 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:39:07 +0000
+Subject: [PATCH 08/23] Ledger: A STAAR question's task card is pinned right
+ under the question's header, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/staar/StaarShell.css.json      | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+index 3a5136a506..7c85652035 100644
+--- a/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
++++ b/docs/plans/switch-ledger/src/components/staar/StaarShell.css.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"2a46cccf425e499a","at":"+91,7","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"},
+ {"key":"3f978f2a248a5252","at":"+310,3","box":"a","what":"The STAAR question menu opens over the question, for the owner's yes (notes/staar-question-menu.md)"},
++{"key":"3f978f2a248a5252","at":"+317,3","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
++{"key":"7dd14acbb848d99f","at":"+298,7","box":"a","what":"A STAAR question's task card is pinned right under the question's header (the owner's yes, Q3) (notes/staar-task-card-pinned.md)"},
+ {"key":"ab3dda2d6ed68e5b","at":"+85,4","box":"a","what":"In STAAR view an answer box takes the student's colour choice (held, waits for the owner's yes) (notes/staar-answer-box-colours.md)"}
+ ]
+-- 
+2.43.0
+

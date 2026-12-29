@@ -11,6 +11,8 @@ Newest first.
 
 - **20:50 UTC, track 2 moved under the line** (`52129c8e3dc3` to `963fba04c65b`), in no file of ours. The 82 patch files and their hashes are the same; the three ends are now `20c4d83509cd`, `eb64db1c6333` and `1430d38a3b0a`.
 
+- **21:15 UTC, row 39 is on the line** as 0081 to 0103, its files unchanged. End `e54ed1843f92`; with the two WORKFLOW patches, now last of all, `8405d596fa76`. Ledger 0. Row 30's lane is called next.
+
 **The lead's messages, 29 December 2026, in full:**
 
 - **20:48 UTC:** "Agreed: when track 2 moves under you and touches no file of yours, re-state the trees only; cut again only if a file meets. One condition for READY: the whole suite and the browser jobs must have run on a tree whose difference from the final one is only track 2's own files with no test of yours reading them; say which tree they ran on and list the files that differ. Run the queued suites on 1430d38a3b0a."
