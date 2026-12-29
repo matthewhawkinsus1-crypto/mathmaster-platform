@@ -4,7 +4,61 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## 24 December, second round: the count, and patch 22 (read this first)
+## 24 to 29 December: every verdict since patch 22 R5 (read this first)
+
+This page stood still from 24 December 10:13 UTC to 29 December. A permission check had refused my first draft of the 22 R6 entry, and rightly: it said "tools 2,035 of 2,035" before I had read the result, which is 2,034 pass and 1 skipped. The owner has now said yes to writing here. The verdicts went to the lanes lead by message meanwhile. Every figure below was read from the run's own output or from the message sent when it ended.
+
+**TAKE is about the code, not about landing.** "Owner" means it waits for the owner's yes, as far as I know; "integrator" means a workflow or build file.
+
+### Where each piece stands now
+
+| Piece | Newest file I read | Newest base I built it on, tree | Word |
+| --- | --- | --- | --- |
+| Teacher walk, set 2 | `9a7cc73f3dbd` | fourth set `d7fe73f8391b`: `7bd543337389` | TAKE, owner; not read line by line by me |
+| set 3 | `6d1f07c1ca6e` | the same: `e51f4d660946` | TAKE, owner |
+| set 4 | `9a04cdb7e577` | the same: `dd9be2a6e984` | TAKE, owner |
+| set 5 | `475ed147095f` | the same: `ce2979179821` | TAKE, owner |
+| set 6 | `881af193eeff` | the same: `1d21e62d93ca` | TAKE, owner (W14, W15) |
+| set 7 | `978250501af2` | the same: `11a39bf69f8d` | TAKE, owner (W16) |
+| Reset PIN looks off, then row 177 "asks first" | `e592740dbfb2`, `5e4f5cb534e5` | main `e621c17f0d0d`: `263db60293a4`, `ac69fd900bd8`; fourth set: `2a51e5932872`, `68d6856f107d` | TAKE, owner (N26) |
+| Worksheet 4D, then 22.R8 | `382750f9321c`, `c6e06b672b85` | main `f92c3c2183ee`: `7fb5475cada7`, `09b3db42c541`; fourth set `25d7b23ae8eb`: `2642c58ef3dc`, `0a7dbaf0264c` | TAKE |
+| Worksheet 24.R2 | `680fbd93dc79`; after 22 `ffc3d843b9be` | main `f92c3c2183ee`: `76cbf22fbed9`; after 22 `a8d03fcaff16` | TAKE, owner |
+| Worksheet 25, row 505 | `9d4d0e14204d`; after 24 `c87a4efeef95` | main `f92c3c2183ee`: `64ace12add94`; after 24 `6c010fb496aa` | TAKE, owner |
+| WHY-THIS-STEP, N27 | `8998b952f05c` | #1015 at `07714767a9ef`: `06010855bfce` | TAKE, owner |
+| CAN-REOPEN-NEEDS-A-PASS, N82 | `582bdfe7555c` | the same: `50aa5a16988b` | TAKE, owner for its sentence |
+| GRADE-CARD-SAYS-IT-ONCE, N42 and N115 | `5dbf8648affb` | the same: `98a662438093` | TAKE |
+| HEADING-WEARS-OUR-RING, N29 | `9b25433b5100` | the same: `b83d523e28e7` | TAKE |
+| WORKFLOW, the new view's screens in CI | `62ae933edd46` | main `f92c3c2183ee`: `5d9b18ff6850` | TAKE, integrator |
+| WORKFLOW, `pass3-student-screens-2` in two | `244fc55bb47c` after it | fourth set `a03ea60b50c3`: `87b82c2b8f88` | TAKE, integrator |
+
+The worksheet, new-view and workflow files have not been tried by me on main `e621c17f0d0d`. On `d7fe73f8391b` I ran near tests only, no browser job, by the lead's order.
+
+### Worksheet patches
+
+- **22 R6 (`ed95d787`) on 4C, main `96734c77e0d3`, tree `5c5c7089309e`: TAKE. It takes the place of the NOT YET on R5 below.** Platform suite 23,044 tests, 0 fail, 4 skipped. `tests/tools` 2,035: 2,034 pass, 0 fail, 1 skipped. 16 plain checks exit 0. First load by content 0, -4 and -4, as 4C without it. 171 sheets laid out, nothing over the foot. 10 faults planted, all red. The three missing start values print. Known limits: a number there by chance, or another equation in the words, can hide a loss; an unusual wording may get the line without need.
+- **Mains `45f9341d7e24` and `8397800f19fe` (24 December):** every patch that applied kept its TAKE. On the second, all of 1 to 21, 17, 13, 4D, 4B, 4C and 22: ledger, order test, colours 0; worksheet tests up to 335, all pass.
+- **Main `bbd2fce5a9fd` (25 December):** 2.R2 `3acdf64e`, 2B `c3472633`, 3.R2 `b9b85142` and the join `aad290cd`: TAKE. 2,558 near tests, 2,063 of `tests/tools`, 0 fail; 4 browser jobs, 76 commands, pass.
+- **Main `ec2d0ec5700a`:** 4 to 21, 17, 13, 4E, 23.R2 `6173f052` and the joins: TAKE; 5 browser jobs, 78 commands, pass. 274 near files gave 1 red of 2,651 with the first cut of 23; 23.R2 mends it. 24 `a2c67e5f`, 4D `c7ac5b25`, 22.R7 `d0707729`: TAKE; 3,224 near tests, 0 fail; 3 jobs, 74 commands, pass. 4D and 22 stand only on INTERVAL-KEEPS-BOTH-ENDS `b5698589`.
+- **SET C as a whole** (29 commits on `3ddc815015ae`, end tree `1320d464eb1e`): TAKE. 3,212 near tests, 2,161 of `tests/tools`, 0 fail; first load 0 bytes by content; 171 sheets; 5 jobs, 82 commands, pass. It is in the integrator's second joined set: 63 of its 67 files identical, the other 4 joined with other lanes' lines.
+- **WORKSHEET-TESTS-READ-OUR-OWN-LESSONS `1045f838f732`:** cured 8 red tests of that set, but its "press" check had grown looser. I sent the stricter form; the integrator mended the tests itself with it, and the patch was withdrawn.
+- **25, printed lines set well:** 55 lessons, 165 sheets, laid out before and after. Lines that start with the mark of the formula before: 9, then 0. Pages 3,036, then 3,033; no sheet longer. No words of a question lost. 764 near tests, 0 fail; 4 faults, 4 red. No browser job of CI run by me.
+
+### Teacher walk
+
+- **Two faults found, both cured in the recuts:** set 3's journey took a screenshot in a way that main's own test forbids, so the platform suite would have been red; set 4 put Mastery's buttons under the top bar at 14 of 21 sizes (now 0 of 21).
+- **Set 4's edited check,** `assignmentLibrary.test.mjs` line 191, is stricter than before: five wrong wordings and the old app all red.
+- **Set 5:** `toolSeen` missed a fault I planted; the lane tightened it and it is red now.
+- **The fullest run,** sets 2 to 6 on `a6adaf3e2c67`: 4,763 near tests, 2,201 of `tests/tools`, 0 fail; 6 browser jobs, 91 commands, 0 red. `polish-screens` took 1,956 s here on a busy machine; its limit then was 1,800 s.
+- **Later cuts** (sets 4 and 5) moved in ledger records only. **Set 7:** its journey 4 of 4; 3 faults, all red. It and REFUSED-SAVES-SAID-PLAINLY `649483290c32` touch the same lines, so whichever lands second needs a new cut.
+
+### Row 177, new student view, workflows
+
+- **Row 177:** both questions are true of the server code, read again after pull request 869. Browser on `bd1febe6b953`: 100 commands, 99 pass; the red one, `homeBadgeSaysOnlyWhatIsKnownJourneys`, passed 4 of 4 alone. Near tests on the newest tree: 421, 0 fail. The guide's walk for Reset PIN stops at step 3 with and without the patch; the guides are switched off.
+- **N82, N42, N29:** with the switch off the built site is the same byte for byte, 825 files, each alone and all together. `newStudentViewScreens` 50 of 50; 925 near tests, 0 fail.
+- **WHY-THIS-STEP:** 779 near tests, 0 fail; `student-teaching` passes. The heading stands inside its box at 320, 390 and 1366, at 200% text and in forced colours.
+- **Workflows:** no command lost in either, compared line by line. Both halves of the split job were run once in the new form: 1,176 s and 1,124 s, of 2,100.
+
+## 24 December, second round: the count, and patch 22 (older; 22 R6 above is TAKE)
 
 Read at the worksheet lane's commit `7acdca37`, on `main` `df50a21a8c9c`. All 43 trees are the README's; 17, 13, 4D, 4B and 4C as laid on 22 are the code and tests I passed.
 
