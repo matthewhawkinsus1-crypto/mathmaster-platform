@@ -43,7 +43,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
-- Own tests: 10 of 10. Every platform test that names a changed file, and the switch ledger's: 438 of 438, on a cut whose only later changes are the browser walk and one table cell.
+- Own tests: 9 of 9. Every platform test that names a changed file, and the switch ledger's: 438 of 438, on a cut whose only later changes are the browser walk and one table cell.
 - `demoTeacherTourJourneys.mjs` on the end tree, sealed rig ("proved"), CI's fonts: 57 of 57, classic view, new view at 1366x768, and a phone. Eight breaks, each red: something kept under a key that holds the teacher's id, under an ordinary key, in sessionStorage, in IndexedDB, in a cookie; a web request; a record written; the question drawn over the top bar. The ordinary key was tried on the walk before its last change.
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
 - Lint, `validate:authoring-v5`, the two assignment-source audits, `audit:theme-colors`, `release:path:verify`: exit 0, on the first cut.
