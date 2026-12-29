@@ -20,7 +20,9 @@ Audit four on `4b-R6-SEEDS.patch`: TAKE, nothing owed; it named one gap, closed 
 
 **A job that names no district (tests only, its own patch; offered).** No test said that an access-move job with no district is left by a scoped pass. `district-over-line6/4c-R6-UNLABELLED.patch`, sha256 `dc475faab85ffb63b461be3aab6982d5eaf8cc0c397662973756228740e33c60`: on `d5a541c5e6fa` it is commit `3090f85cf28e29b75388c46e8c26adb3e48af1c0`, tree `4e2a6f2adfe4377377c3596ad23b59a4e47c7f31` (one test file, 5 insertions, 1 deletion). It adds one job with no district to the test of the scheduled job's walk: not taken when the walk is for a district, taken by the unscoped walk. `accessMoves.test.mjs` 16 of 16 with it. Two mutations of `functions/lib/accessMoves.js dueAccessMoves`, each turning that test red (15 of 16): a scoped walk that also takes jobs with no district; an unscoped walk that skips them. It need not sit there: the same file applies with `git am -3` on `2e15628c9e26` (tree `e1f14dc36384`) and on `fced87a0ae84` (tree `933560cbb36d`), and with it on `d5a541c5e6fa` the later commits still merge in order with no conflict. Where it goes is the integrator's.
 
-On `d5a541c5e6fa`: `test:challenge-finish` 869 of 869; switch ledger from `e0cec7684b19` exit 0; lint on the two files clean. The other emulator suites on it: running. NOT RUN on it: the platform suite, the builds (no file they read differs from `a90dd7daead7`), the workflow's browser steps.
+Audit four on `4c-R6-UNLABELLED.patch`: TAKE, nothing owed.
+
+On `d5a541c5e6fa`: `test:challenge-finish` 869 of 869; switch ledger from `e0cec7684b19` exit 0; lint on the two files clean. All 45 emulator suites of the full workflow on it: 45 of 45 exit 0, 2,127 tests, 0 fail (`test:challenge-finish` 869 of 869 again inside that run). NOT RUN on it: the platform suite, the builds (no file they read differs from `a90dd7daead7`), the workflow's browser steps.
 
 What a person in the current district sees change: nothing; two test files.
 
