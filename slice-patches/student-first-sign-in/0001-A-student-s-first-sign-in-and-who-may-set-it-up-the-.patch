@@ -6,6 +6,8 @@ Subject: [PATCH] A student's first sign-in and who may set it up: the server
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
  .github/workflows/full-platform-suite.yml     |   7 +
+ .../2026-12-11-callers-district-design.md     |   2 +-
+ .../2026-12-11-two-district-rehearsal.md      |   2 +-
  .../functions/accountsFunctions.js.json       |  23 ++
  .../functions/classroomFunctions.js.json      |  11 +
  .../functions/functionsCommon.js.json         |   3 +
@@ -18,6 +20,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  package.json                                  |   1 +
  .../studentFirstSignIn/firebase.json          |  14 +
  .../studentFirstSignIn.test.mjs               | 340 ++++++++++++++++++
+ .../twoDistrictRehearsal.rehearsal.mjs        |  23 +-
  tests/platform/ciFirestoreSplit.test.mjs      |   2 +
  .../districtStampStoredUnmerged.test.mjs      |   4 +-
  .../platform/districtWrappedAccounts.test.mjs |  12 +-
@@ -31,7 +34,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  tests/platform/studentSignInDistrict.test.mjs |  22 +-
  .../studentSignInIdNotOnRoster.test.mjs       |  26 +-
  .../unissuedDistrictRefusedFirst.test.mjs     |   2 +
- 26 files changed, 749 insertions(+), 70 deletions(-)
+ 29 files changed, 765 insertions(+), 81 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-first-sign-in.md
  create mode 100644 tests/integration/studentFirstSignIn/firebase.json
  create mode 100644 tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
@@ -54,6 +57,32 @@ index be99d48497f4aa2373af0ae616151bdeafa27fb2..70c3f71187eeb4f16188e64bda5de866
        # Two runs of the every-minute Classroom push drain at once, against real
        # Firestore: the lease is taken before the queue is read and outlasts a
        # run, and an entry changed since it was read is neither released again
+diff --git a/docs/plans/2026-12-11-callers-district-design.md b/docs/plans/2026-12-11-callers-district-design.md
+index 6cf9d4d3956b7408ff53f4d8595f95819590cfe3..ab936444ad458a9fb7d7f02d66cd5884fb7b149a 100644
+--- a/docs/plans/2026-12-11-callers-district-design.md
++++ b/docs/plans/2026-12-11-callers-district-design.md
+@@ -170,7 +170,7 @@ A set without a merge replaces the whole stored record; with stamping on it give
+ 4. **98 are listed**, with why (`tests/platform/districtStampStoredUnmerged.test.mjs`):
+    - **New id every time (38):** nothing can be stored there yet.
+    - **Not handed in although a copy is read (16), the lead's rule: a stale or masked copy handed in is worse than none, because it looks checked.**
+-     - Read outside the transaction that writes (11): the student credential at sign-in, the roster record, the override archives, the pre-production reset, the Teams sync targets, and the six content-release manifest writes (the second write in each of the three handlers is also stale).
++     - Read outside the transaction that writes (11): the student credential at sign-in (handed in since 2026-12-29), the roster record, the override archives, the pre-production reset, the Teams sync targets, and the six content-release manifest writes (the second write in each of the three handlers is also stale).
+      - Read with a field mask that leaves out the district (1): the assignment key shadow.
+      - Not in scope at the write (3): the Test Cycle record (only its caller holds it), an override absorbed in a chunk (only the planner holds it), a retroactive accommodation event (inside an inner block).
+      - The account combine's KEEP records (1): the lookup of the read copy can come back empty for a record that is stored. It is also a record under the KEEP account.
+diff --git a/docs/plans/2026-12-11-two-district-rehearsal.md b/docs/plans/2026-12-11-two-district-rehearsal.md
+index d9e31ae8cc12afbc3fc6f58f04c8afe485158642..1722fab068c64c7a08d1a5a0867d3d04c5da628d 100644
+--- a/docs/plans/2026-12-11-two-district-rehearsal.md
++++ b/docs/plans/2026-12-11-two-district-rehearsal.md
+@@ -39,7 +39,7 @@
+ | 4b | Both present: the browser, under the rules with their switch on (step 3a) and off | Direct reads from B's teacher's and B's student's browsers | Refused: an A student's grades (to both), A's district record. **Switch on: an A class and an A assignment refused too, to both. Switch off: read** (measured 27 December, with the promoted rules). Controls: A's teacher reads A's student; B's student reads their own. | Measured; see below |
+ | 4c | Mark B "suspended" | Reader, and a call by B's teacher; `refuseInactiveDistrict` through the test switch | The reader says "not allowed: suspended". Switch off: **B's teacher is still served**. Switch on: B's teacher and B's PIN student are refused at sign-in, with no claims set, and B's teacher's session that carries B is refused before the handler, with "Your district cannot use MathMaster right now." A's teacher and PIN student are served, with A on the token. | Pass (behind the switch) |
+ | 4d | A B teacher gives a B student a reward, written by a shared store that is handed no caller | `awardRewardGrant`; the request's district (piece 2) and B known from its record (piece 5), through the test switch | Today: the reward is stamped district A. With the request's district on: refused, "not assigned to a district", because B is not known. With `knownDistrictsFromRecords` on as well: written, and stamped B. Control: A's reward is stamped A each time. | Pass (behind the switch) |
+-| 4e | Stamping on: an A request over a record stored as B's (piece 4b) | `applyStudentAttendanceExtension` (the administrator), `saveClassRewardCatalog` (A's teacher), `setMyCcmrPlan` (A's student), each over its record seeded as B's; then the same records as A's; then a PIN setup (`studentSignIn` with a class code) over a credential seeded as B's | The three writers that hand in the record they read are refused, "That record belongs to another district.", and nothing is written (not even the extension's grant: the transaction is refused whole). A Class Points award was tried first and refused even without its hand-in: its account write carries the stored account's district forward, which the stamp already refuses. Over A's records each is written and stamped A. **The PIN setup reads the credential outside the transaction that writes it, so it hands in nothing: the B credential is rewritten as A, not refused.** That is the gap enforcement must cover, measured | Pass (piece 4b); the credential is gap 7's remainder |
++| 4e | Stamping on: an A request over a record stored as B's (piece 4b) | `applyStudentAttendanceExtension` (the administrator), `saveClassRewardCatalog` (A's teacher), `setMyCcmrPlan` (A's student), each over its record seeded as B's; then the same records as A's; then a PIN setup (`studentSignIn` with a class code) over a credential seeded as B's | The writers that hand in the record they read are refused, "That record belongs to another district.", and nothing is written (not even the extension's grant: the transaction is refused whole). A Class Points award was tried first and refused even without its hand-in: its account write carries the stored account's district forward, which the stamp already refuses. Over A's records each is written and stamped A. The PIN setup is refused the same way and the B credential is unchanged (since 2026-12-29: it now reads the credential in the transaction that writes it; before, the B credential was rewritten as A). Over the same credential as A's the student is set up | Pass (piece 4b) |
+ | 5a | Undo B: delete its two records | By hand (the runbook's undo for a record) | The reader lists A only; A's tools no longer refuse. **But B's teacher, class and students are still there, and A's backfill stops at B's first class.** | Gap 9 |
+ | 5a2 | B's record again, to end it | The library, with the completeness report; `scripts/mark-district-ended.mjs` | Refused without the completeness report (gap 8); written with it, A having been complete since 3a. Marked ended with the tool (gap 17). | Pass |
+ | 5a3 | B's export with one stray record of A | `export-district-data.mjs` | "Not complete": one record without a district refuses it. The stray record removed. | Pass (measured) |
 diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
 index 66f6bba58f85a443e1d59a0cb2e708bce9073f62..6073b8880e89b44bb5aaa84f92fe7bf29f57ee71 100644
 --- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
@@ -1216,6 +1245,59 @@ index 0000000000000000000000000000000000000000..72ba0593f3e599e64507f48a7c517a94
 +  const text = JSON.stringify(entries);
 +  for (const secret of [PIN, classCode]) assert.ok(!text.includes(`"${secret}"`), 'no PIN and no class code in the log');
 +});
+diff --git a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+index 7803680a0b16618ffdbc093e96b4c4c40be030fe..907818496a819fcbd6f38351d651dbab9f74015b 100644
+--- a/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
++++ b/tests/integration/twoDistrictRehearsal/twoDistrictRehearsal.rehearsal.mjs
+@@ -895,7 +895,7 @@ test('4d. a B teacher gives a B student a reward, written by a shared store that
+   }
+ });
+ 
+-test('4e. stamping on, a district-A request over a record stored as district B: a writer that hands in the record it read is refused, with nothing written, and succeeds on an A record; one that holds no usable copy is not refused (piece 4b)', async () => {
++test('4e. stamping on, a district-A request over a record stored as district B: a writer that hands in the record it read is refused, with nothing written, and succeeds on an A record (piece 4b)', async () => {
+   // Stamping and the label are on (as 4d leaves them). Each record below is where an A caller's own request writes,
+   // stored as B's. Three writers that hand the stamp the record they read in the same transaction, one for each kind
+   // of caller: an administrator's, a teacher's and a student's.
+@@ -944,26 +944,31 @@ test('4e. stamping on, a district-A request over a record stored as district B:
+   assert.deepEqual([await districtOf(override), await districtOf(catalog), await districtOf(plan)], [A, A, A]);
+   assert.deepEqual((await data(plan)).goals.map((goal) => goal.framework), ['act'], 'the plan is written');
+ 
+-  // One of the 16 that read a copy but do not hand it in (read outside the transaction that writes): a PIN setup
+-  // rewrites the student's sign-in credential. Stored as B, it is NOT refused: the stamp is not told, and the
+-  // credential is moved to A. This is the gap enforcement must cover, measured.
++  // A PIN setup rewrites the student's sign-in credential. It was one of those that read a copy and did not hand it
++  // in; now it reads the credential in the transaction that writes it, and is refused like the three above.
+   const credential = `studentCredentials/${A_STUDENTS[1]}`;
+   const credentialBefore = await data(credential);
+   try {
+-    await db.doc(credential).set({ ...credentialFor(A_STUDENTS[1], { resetRequired: true }), [DISTRICT_FIELD]: B });
++    // Reset today: a reset stands for a week.
++    await db.doc(credential).set({ ...credentialFor(A_STUDENTS[1], { resetRequired: true, updatedAt: new Date() }), [DISTRICT_FIELD]: B });
++    const credentialB = await data(credential);
+     const { code: classCode } = await S.teacherA3.call('issueClassJoinCode', { classId: A_CLASS });
+     const setup = browser('student-a-pin-4e');
+     // A new PIN, as a student whose PIN was reset chooses one (the shared PIN is too easy for a new one).
+-    const signedInAnswer = await setup.call('studentSignIn', { studentId: A_STUDENTS[1], passcode: '5813', classCode });
+-    assert.equal(typeof signedInAnswer.token, 'string', 'the setup signs the student in');
++    const setUp = () => setup.call('studentSignIn', { studentId: A_STUDENTS[1], passcode: '5813', classCode });
++    assert.deepEqual(await refusalOf(setUp()), refusedAsB, 'the PIN setup over a B credential');
++    await unchanged(credential, credentialB, 'the credential');
++    // The same credential stored as A: the student is set up, and it stays A.
++    await db.doc(credential).update({ [DISTRICT_FIELD]: A });
++    assert.equal(typeof (await setUp()).token, 'string', 'the setup signs the student in');
+     const credentialAfter = await data(credential);
+-    assert.deepEqual([credentialAfter[DISTRICT_FIELD], credentialAfter.resetRequired], [A, false], 'MEASURED: the B credential is rewritten as A, not refused');
++    assert.deepEqual([credentialAfter[DISTRICT_FIELD], credentialAfter.resetRequired], [A, false]);
+   } finally {
+     // Put back what this part changed: the credential as it was (later steps sign in with it), and no join code left.
+     await db.doc(credential).set(credentialBefore);
+     for (const entry of (await db.collection(authLib.JOIN_CODE_COLLECTION).where('classId', '==', A_CLASS).get()).docs) await entry.ref.delete();
+   }
+-  saw('4e stored-record refusal', { admin: refusedAsB.message, teacher: refusedAsB.message, student: refusedAsB.message, onA: [A, A, A], credentialNotHandedIn: A });
++  saw('4e stored-record refusal', { admin: refusedAsB.message, teacher: refusedAsB.message, student: refusedAsB.message, pinSetup: refusedAsB.message, onA: [A, A, A, A] });
+ });
+ 
+ /* ---- 5. backward: each undo as the runbooks state it --------------------- */
 diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
 index e666a9bf1d1ebbd4f1231b7f46d409380f31086e..cd8e2e170ddfb741159f4581df3711deebcd2a3f 100644
 --- a/tests/platform/ciFirestoreSplit.test.mjs

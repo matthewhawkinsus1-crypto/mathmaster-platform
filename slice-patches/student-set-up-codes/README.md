@@ -1,11 +1,11 @@
 # Set-up codes, one for each student
 
-The owner's Q670 (yes, 28 December 2026). Two patches, in this order, on top of the two in `../student-first-sign-in/`, whose last tree is `6fc5d39f59c81bd3f2f085e8501867f13e6ce923`. The design is `docs/plans/2026-12-28-student-set-up-code-design.md`.
+The owner's Q670 (yes, 28 December 2026). Two patches, in this order, on top of the two in `../student-first-sign-in/`, whose last tree is `ac0d0fdf1bad11448ce2883186ababb2a2e376ab`. The design is `docs/plans/2026-12-28-student-set-up-code-design.md`.
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `07c591f468c1582e8d1580e15a7ac385c983decb` | `353ae4af6c1ea49d4677847350bf33da2ffa973bc170a2bef0b3297b80a63f2d` |
-| `0002-…` | The screens | `3b8a28450dd35b865b9696ab6b8923188ba8aff5` | `9a843632177df206200fdec6d2613afd458e8cf0c7e1d75fab12313883d837fa` |
+| `0001-…` | The server | `3f473eda7419923f69f00dc1109f5041b74f99a3` | `353ae4af6c1ea49d4677847350bf33da2ffa973bc170a2bef0b3297b80a63f2d` |
+| `0002-…` | The screens | `da0bd315771a6275611678aede64801aecc27373` | `9a843632177df206200fdec6d2613afd458e8cf0c7e1d75fab12313883d837fa` |
 
 All four patches were applied in order with `git apply --index` to a clean checkout of `9c9f13f81` and gave these trees.
 
@@ -48,6 +48,7 @@ On `37c44e455`, before that, the fifth cut was tree `593614e25`. It differs from
 - The sixth moves both patches to the newer base, with no line changed.
 - The seventh follows the seventh cut of the first series, with no line changed.
 - The eighth takes the slips' colours from the theme, as `audit:theme-colors` asks. On a dark screen the slips are dark; on paper they are dark on white.
+- The ninth follows the eighth cut of the first series, with no line changed.
 
 ## Tests changed
 

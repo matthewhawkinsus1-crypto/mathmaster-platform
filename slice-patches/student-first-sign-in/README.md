@@ -4,8 +4,8 @@ Two patches, in this order, on `9c9f13f819e7e6a59a4f9a035f23c8c2bb7a4ef7`, the e
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `412ac9d5b88aa58e14250bcb76b4bd2698910f7a` | `16cb083bf4d7122015707aa06dcc7185d1c4024d947400ed0adb7a4ef00453ec` |
-| `0002-…` | The screens | `6fc5d39f59c81bd3f2f085e8501867f13e6ce923` | `95ce2802db9da4ea747de3f06a899e599da632187ea450a6bf2b070e84325c61` |
+| `0001-…` | The server | `fce73ba97edbb9b3d6ca6f2e3618c92cf6d8381f` | `04647c72cb4842930638db149f319f14a1ad0afc65a079f18dd323bb2e8fedc7` |
+| `0002-…` | The screens | `ac0d0fdf1bad11448ce2883186ababb2a2e376ab` | `95ce2802db9da4ea747de3f06a899e599da632187ea450a6bf2b070e84325c61` |
 
 Each was applied with `git apply --index` to a clean checkout and gave the tree above.
 
@@ -37,7 +37,7 @@ The fifth cut, tree `6e8bc90bd`, differs from the fourth, tree `ebb92c687`, by o
 
 ## Cuts
 
-This is the seventh cut; the six before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
+This is the eighth cut; the seven before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
 
 - A student who is in no class yet is told to ask their teacher to add them. Before, they could set up; now they cannot until they are in a class.
 - A deactivated student sets nothing up.
@@ -57,6 +57,8 @@ The sixth moves both patches to the newer base. `signInUnderClaimRequired` clash
 
 The seventh mends `runCiPlanLocally`, a tool test the after-release lane found red. It counts the browser journeys, which are now seven.
 
+The eighth mends the two-district rehearsal, step 4e, and its row in `docs/plans/2026-12-11-two-district-rehearsal.md`. The rehearsal showed that choosing a first PIN over a sign-in record of another district overwrote it. It is now refused and nothing is written, because these patches read that record in the step that writes it. The test's reset also has a date now. All 28 steps pass.
+
 **On the day it goes out:** a student whose PIN was reset more than seven days before, and who has not chosen a new one, needs Reset PIN pressed again. The page tells them so.
 
 ## Tests changed
@@ -74,4 +76,6 @@ Each pinned what a first sign-in did before. No test was skipped or loosened.
 | `serverCallableHarness` (a helper) | It hands the tests one more of the server's own functions |
 | `ciFirestoreSplit` | The new emulator suite is on its list |
 | `districtStampStoredUnmerged` | Two new log lines are on its list, and the first PIN is off it: it now hands in the stored record |
+| `twoDistrictRehearsal`, step 4e | A first PIN over another district's record is refused, where it was overwritten; and a reset with no date does not stand |
+| `runCiPlanLocally` | It counts the browser journeys: seven |
 | `unissuedDistrictRefusedFirst` | The unlink is on its list of callables that refuse first |
