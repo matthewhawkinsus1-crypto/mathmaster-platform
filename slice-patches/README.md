@@ -14,20 +14,7 @@ One tests-only patch, placed straight after patch 4:
 
 It holds exactly the lines of `5-R5.patch` that label those four records, and nothing else: 2 test files, 10 insertions, 4 deletions. Rebuild: `git am --committer-date-is-author-date` on `a90dd7daead7`.
 
-The patches after it are unchanged files. They are applied with `git am -3 --committer-date-is-author-date` (the three-way form, since `5-R5.patch` finds those lines already there). Their commit ids change; **every tree from R5 on is the same as before**, and the end tree is still `e78a1941175c`:
-
-| # | Patch | Commit with 4b under it | Tree (unchanged) |
-|---|---|---|---|
-| 5 | `district-over-line6/5-R5.patch` | `93f282e63520` | `e0804bfd27fa` |
-| 6 | `district-over-line6/6-R7.patch` | `ad3c7f894820` | `11817218d8e4` |
-| 7 | `district-over-line6/7-LEDGER.patch` | `b3c88e4b9744` | `8314b5fc5632` |
-| 8 | `before-a-second-district/1-a.patch` | `ad8079e4d560` | `046998e213f2` |
-| 9 | `before-a-second-district/2-b.patch` | `e954a87af91c` | `da7b998c46d7` |
-| 10 | `before-a-second-district/3-c.patch` | `2ed787577c47` | `c8a0b72ce99b` |
-| 11 | `before-a-second-district/4-f-tests.patch` | `7e0c2c927ed9` | `131a1d5fd150` |
-| 12 | `before-a-second-district/5-d.patch` | `1d61662c6274` | `6361b89da341` |
-| 13 | `before-a-second-district/6-note.patch` | `e6a7a3a5759d` | `16367fe21e22` |
-| 14 | `r7-t/1-R7-T.patch` | `c12e74530e75` | `e78a1941175c` |
+The later commits are NOT re-made (the integrator's ruling, 2026-12-29). Only R6's head moves to `d5a541c5e6fa`. R5 `d6fdd3328e85`, R7's end `e9cc70b5e780`, the end of the sets `2e15628c9e26` and the second settings commit stay as they are and are merged onto it in order: the lines this patch adds are the same lines `5-R5.patch` adds, so the merges meet no conflict and every later tree is as on its page (R5 `e0804bfd27fa`, R7's end `8314b5fc5632`, the end `e78a1941175c`; the release-page author's trial). Nobody builds on any other ids, and no lane's base moves.
 
 On `d5a541c5e6fa`: `test:challenge-finish` 869 of 869; switch ledger from `e0cec7684b19` exit 0; lint on the two files clean. The other emulator suites on it: running. NOT RUN on it: the platform suite, the builds (no file they read differs from `a90dd7daead7`), the workflow's browser steps.
 
