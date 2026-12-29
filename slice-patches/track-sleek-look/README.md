@@ -13,7 +13,9 @@ Then plain `git am slice-patches/track-sleek-look/0*.patch`, and last the two `W
 | 39, the eleven, website only | 0081 to 0103 | `e54ed1843f92283a869cf81776b18f682741205d` | **`8405d596fa7692901e84e5e1cfd7278e2be788df`** |
 | 30, then 60 | to come | | |
 
-**State, 29 December 2026, 21:15 UTC: NOT FINAL. The whole suite has not run on these trees yet.** Queued: first-load numbers, lint, `tests/tools` and the whole platform suite on `1430d38a3b0a` and on `8405d596fa76`, then the platform suite on the website-only end. Emulator suites and browser jobs: not run.
+**State, 29 December 2026, 21:20 UTC: NOT FINAL. The whole suite has not run on this line.** By the lead's word it runs twice, once rows 30 and 60 are on: on the website-only end, and on the full end with the server pieces and the WORKFLOW patches. Emulator suites and browser jobs run on that full end. Until then each row has its near tests and the ledger; row 59's and 39's near tests, lint and first load are running on `8405d596fa76`.
+
+On the bare base, row 59's earlier cut (`9c36f89b1439`, which will not land) had 15,317 tests pass and 0 red when its platform suite was stopped, unfinished.
 
 ## Row 59
 
