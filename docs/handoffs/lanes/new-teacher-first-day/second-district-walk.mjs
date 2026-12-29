@@ -1,0 +1,31 @@
+/* The starter lesson in a second, made-up district, on the emulators, under the district's rules. Scratch evidence. */
+import fs from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+const S=process.env.S, tree=S+'/wt', R=S+'/rig/docs/handoffs/lanes/safari-firefox-walk/rig'; const { PROJECT } = await import(R+'/where.mjs'); const { chromium } = await import(R+'/engine.mjs');
+Object.assign(process.env,{GCLOUD_PROJECT:PROJECT,FIRESTORE_EMULATOR_HOST:'127.0.0.1:8382',FIREBASE_AUTH_EMULATOR_HOST:'127.0.0.1:9399'});
+const admin=createRequire(tree+'/functions/package.json')('firebase-admin'); admin.initializeApp({projectId:PROJECT}); const db=admin.firestore();
+const load=(f)=>import(pathToFileURL(tree+'/functions/shared/'+f).href); const { districtRecordFromProfile } = await load('districtRecord.mjs'); const { buildDistrictProfile } = await load('districtProfile.mjs');
+const D='quillfen', email='tobias.renn@quillfen.example', password='emulator-only-password';
+const { CURRENT_DISTRICT_ID } = await load('districtProfileData.mjs'); const { resolveDistrictProfile } = await load('districtProfile.mjs'); for (const profile of [resolveDistrictProfile(), buildDistrictProfile(D,{name:'Quillfen Unified',shortName:'Quillfen',state:'TX'})]) { const made=districtRecordFromProfile(profile); await db.doc('districts/'+profile.id).set(made.record); await db.doc('districts/'+profile.id+'/settings/policy').set(made.settings); } if(process.env.SEED){console.log('seeded');process.exit(0);}
+await db.doc('platformFlags/districtTenancy').set({ enforced:true });
+await admin.auth().createUser({ email, password, emailVerified:true, displayName:'Tobias Renn' }).catch(()=>{});
+const others=(await db.collection('classes').get()).docs.filter(d=>d.data().district!==D); const shape=others[0].data();
+await db.collection('teacherDirectory').doc(email).set({ email, active:true, district:D });
+await db.doc('classes/quillfen-1').set({ ...shape, classId:'quillfen-1', name:'Algebra I, 1st hour', teacherOfRecord:email, teacherEmails:[email], district:D });
+for (const d of (await db.collection('assignments').get()).docs) await d.ref.delete();
+const before=JSON.stringify((await db.collection('classes').get()).docs.filter(d=>d.data().district!==D).map(d=>[d.id,d.updateTime.toMillis()]));
+let bad=0; const say=(ok,what,saw='')=>{ if(!ok) bad+=1; console.log((ok?'ok   ':'FAIL ')+what+(saw?': '+saw:'')); };
+const b=await chromium.launch({args:['--no-sandbox']}); const c=await b.newContext({viewport:{width:1366,height:768},timezoneId:'America/Chicago'}); const p=await c.newPage(); p.setDefaultTimeout(15000); const errors=[]; p.on('pageerror',e=>errors.push(e.message)); p.on('console',m=>{ if(m.type()==='error') errors.push(m.text().slice(0,200)); });
+await p.goto('http://127.0.0.1:5411/'); await p.waitForFunction(()=>/sign in/i.test(document.body.innerText),null,{timeout:25000});
+await p.getByRole('tab',{name:/teacher/i}).or(p.getByRole('button',{name:/teacher/i})).or(p.getByRole('radio',{name:/teacher/i})).first().click();
+if(!await p.locator('input[type=password]').isVisible().catch(()=>false)) await p.getByRole('button',{name:/password|email/i}).first().click();
+await p.locator('input[type=email]').fill(email); await p.locator('input[type=password]').fill(password); await p.locator('.mm-login__submit').click();
+await p.waitForTimeout(4000); const alert=await p.locator('[role=alert]').allInnerTexts(); if(alert.length) console.log('alert:',alert.join(' ')); await p.getByRole('heading',{name:'Your next step: give your class its first lesson'}).waitFor({timeout:25000}).catch(()=>{});
+const home=await p.locator('main').innerText().catch(()=>''); say(/Your next step: give your class/.test(home),'signed in for real: Home shows the one next step',/Your next step/.test(home)?'':(await p.locator('body').innerText()).replace(/\s+/g,' ').slice(-700));
+if(!/Your next step/.test(home)){console.log('claims',JSON.stringify((await admin.auth().getUserByEmail(email)).customClaims),'log',errors.join(' / '));await b.close();process.exit(1);} await p.getByRole('button',{name:'Open the Library'}).click(); await p.getByRole('button',{name:'Look it over'}).click();
+const review=p.getByRole('dialog').filter({hasText:'Two-Step Equations'}).first(); await review.waitFor({timeout:30000});
+say((await db.collection('assignments').get()).size===0,'the review is open and nothing is stored');
+await review.getByLabel(/Algebra I, 1st hour/).first().check(); await review.getByRole('button',{name:/^Create & Assign/}).click(); await review.waitFor({state:'detached',timeout:20000}).catch(()=>{});
+const made=(await db.collection('assignments').get()).docs.map(d=>d.data());
+say(made.length===1&&made[0].district===D&&made[0].assignedClassIds?.[0]==='quillfen-1','the lesson is stored once, for the class, with the new district\'s label',made.map(m=>`${m.title}, ${m.district}`).join('; '));
+await p.waitForTimeout(1500); await p.screenshot({path:S+'/district.png'}); say(before===JSON.stringify((await db.collection('classes').get()).docs.filter(d=>d.data().district!==D).map(d=>[d.id,d.updateTime.toMillis()])),'no class of the first district was touched');
+say(!errors.length,'no refusal and no page error',errors.slice(0,3).join(' | ')); await b.close(); process.exit(bad?1:0);
