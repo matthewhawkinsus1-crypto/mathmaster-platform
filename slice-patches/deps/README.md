@@ -22,9 +22,12 @@ certificates (X.509 chains, name constraints, signatures) and forge's own
 `http` client. firebase-admin calls node-forge in one place only,
 `lib/app/credential-internal.js`: `forge.pki.privateKeyFromPem`, to read the
 private key handed to `cert()`. That checks no certificate. And the deployed
-functions never call `cert()`: they use the default credentials. The one
-caller of `cert()` here is `scripts/lib/districtDataCli.mjs`, for the
-emulator only, with a throwaway key. So no user is exposed today; the mend is
+functions never call `cert()`: they start with `initializeApp()` and no key.
+Two other ways reach that call, both only reading a key: `cert()` in
+`scripts/lib/districtDataCli.mjs`, for the emulator with a throwaway key; and
+(audit seven found) the default credentials, when an operator script is run
+with `GOOGLE_APPLICATION_CREDENTIALS` naming a key file. None of the seven
+advisories is about reading a key. So no user is exposed today; the mend is
 to keep the nightly record at 0, not an emergency.
 
 **Why 1.5.0 and not 1.6.0.** 1.5.0 is the first version with all seven
@@ -47,3 +50,8 @@ the live functions get 1.5.0 only at the next deploy of each codebase
 (`default` and `path-admin`). Since no deployed function reaches the changed
 code, it needs no release of its own and can ride with the next functions
 release. On main it turns the nightly check green at once, deploy or not.
+
+**Audit seven: TAKE.** Both packages' checksums match the lockfile lines; 30
+made-up keys read the same on 1.4.4 and 1.5.0 as by Node's own reader. The
+nightly went red on 29 December, 17:32 UTC. 1.5.0 is itself two days old;
+1.6.0 adds stricter reading of malformed keys, and no advisory asks for it.
