@@ -1,4 +1,6 @@
 [
+{"key":"2cbdf668719a17d8","at":"+32,13","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+{"key":"4e72046b21411dc6","at":"+9","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
 {"key":"6edd43feef516fda","at":"+1,31 (added)","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
 {"key":"ca6851ea03d02606","at":"+30,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the one sentence for a refused change of a lesson's classes now holds for both reasons the rules refuse one: 'Only the teacher of this lesson's first class can change which classes have it, and only by adding classes they teach.' A teacher reads it only when a save is refused"}
 ]

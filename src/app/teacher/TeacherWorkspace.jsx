@@ -897,6 +897,7 @@ export default function TeacherWorkspace({
         assignment={assignmentHubTarget ? assignments.find((entry) => entry.id === assignmentHubTarget.assignmentId) || null : null}
         initialClassId={assignmentHubTarget?.classId || null}
         classes={classes}
+        allClasses={allClasses}
         students={allStudents}
         presenceById={presenceById}
         classSchedule={classSchedule}
