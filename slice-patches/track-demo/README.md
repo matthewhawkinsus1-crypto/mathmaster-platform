@@ -2,6 +2,8 @@
 
 Switch: `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as shipped. The build makes it `globalThis.__DEMO_FRONT__`.
 
+**The owner's yes, 29 December 2026 (lanes lead's board):** DM1, Demo Experience right after Home for every teacher, under that one name; DM2, the five-minute guide in place of the "Guided Presentation", in the words of `docs/handoffs/lanes/track-demo/TEACHER-FIVE-MINUTES.md`. It is a yes to the words and to building, switched off. It is not a yes to a merge, a release or turning it on. A changed sentence, other than the made-up names, is a new question.
+
 **Order.** On `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`), first track 2's nine patches, tree `e5b67bb346d00a47420ae89b5a1e5b8194704459` (`slice-patches/track-first-day/` on `claude/lane-new-teacher-first-day` at `bb1058190d8f`). Then:
 
 | # | Patch | Needs | sha256 | Tree after |
@@ -51,6 +53,7 @@ Measured before one comment and one note were reworded; no code line of these pa
 - First load and the ledger on the new end tree.
 - `audit:answer-acceptance` and the seeds' `--check` scripts on the end tree.
 - The audit's word.
+- A row for `DEMO_FRONT` in the table of switches (`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`): with the names, in one cut.
 - The class's names, to be the made-up school's own (lane 1b).
 
 **A check that will need a change when the switch is turned on, not now:** `newTeacherViewParityJourneys.mjs:242` looks for a tab named "Demo" under Setup.

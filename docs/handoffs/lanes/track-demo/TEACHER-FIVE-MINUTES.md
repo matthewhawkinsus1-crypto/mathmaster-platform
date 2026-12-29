@@ -1,6 +1,6 @@
 # The teacher's first five minutes: every word, in order
 
-For the owner (DM1 and DM2). These are all the new words a teacher reads. The students' names will change to the made-up school's own. Numbers are counted from what the made-up students typed.
+DM1 and DM2: the owner said yes on 29 December 2026 (lanes lead's board). These are all the new words a teacher reads. The students' names will change to the made-up school's own. Numbers are counted from what the made-up students typed.
 
 ## The menu (DM1)
 
