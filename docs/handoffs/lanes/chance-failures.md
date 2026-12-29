@@ -15,7 +15,17 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 | D7 | `58072d77b664…` | `f3ba9f7eda42` |
 | D8 | `e2aec1a8308f…` | `74b2eaff98af` |
 
-Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. **Not run on this main:** the whole suite, any browser test. The settings step changes none of the six patches' files. D3, D5 and D8 load two test files it did change (`fakeFirestore.js` and the harness's `vite.config.mjs`), so they run with its switch at "save both"; none of the three names a setting or a batch write.
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. **Not run on this main:** the whole suite, any whole browser job. The settings step changes none of the six patches' files. D3, D5 and D8 load two test files it did change (`fakeFirestore.js` and the harness's `vite.config.mjs`), so they run with its switch at "save both"; none of the three names a setting or a batch write.
+
+Those three, run at the lanes lead's order, 29 December, 03:13 to 03:24, shared sealed rig `308fa23a5`, seal and page block proved in both runs, once each and no more:
+
+| Test | Bare main `f151716d8ab1` | The six, `4b81ebbe3a49` |
+|---|---|---|
+| `teamsRemovalJourneys.mjs` | exit 0, both sizes passed, 48 s | exit 0, both sizes passed, 47 s |
+| `noticesAboveFooterJourneys.mjs` | exit 0, 12 ok, 59 s | exit 0, 12 ok, 59 s |
+| `newStudentViewSecureTest.mjs` | exit 0, 193 of 193, 195 s | exit 0, 193 of 193, 194 s |
+
+No page asked for an outside address; the same 16 background calls of the browser program were refused and logged in each run.
 
 **The base before (28 December, 22:06): main `37c44e455586319b06a3860d5af0a19aafadc1e7`** (tree `d2ba6e58b6b9`, R4). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `f80e66fed1fb5a9222885382d4a1dd4a75cd2cf6`.**
 
