@@ -12,7 +12,7 @@
 
 The second touches `vite.config.js`, an integrator's file; the lanes lead said yes to that one line, apart. The first must not land without it. The third has its own page: `grade-export/README.md`.
 
-**On this base:** the first three first-load numbers are the same before and after each patch, by the integrator's `measure.mjs`: sign-in 138,273, student Home 663,040, teacher Home 789,205. Switch off, all 784 built files are the base's byte for byte. Ledger from this base in one step: 120 hunks after the second, 128 after the third, all box (b), exit 0. Near tests: 355, 0 fail. Nothing that landed since the old base names a tool anywhere new.
+**On this base:** the three first-load numbers are the same before and after each patch, by the integrator's `measure.mjs`: sign-in 138,273, student Home 663,040, teacher Home 789,205. Switch off, all 784 built files are the base's byte for byte. Ledger from this base in one step: 120 hunks after the second, 128 after the third, all box (b), exit 0. Near tests: 355, 0 fail. Nothing that landed since the old base names a tool anywhere new.
 
 **Against the cuts the audit took** (kept in `on-9c9f13f819e7/`): two import lines of `workspaceAssignmentActions.js` are one line now, and the ledger records are cut again. Nothing else. What is under "Shown" was run on those.
 
