@@ -138,6 +138,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:35 UTC, 29 December 2026: the printed-worksheet audit's question is CLEARED by the owner in its own chat; other news
+
+- The printed-worksheet audit reports that the owner answered in its own session, and it has pushed its verdicts (patch 22 and later): commit `ce0720daa` on `claude/lane-ll-audit-worksheets`, page `docs/handoffs/lanes/ll-audit-worksheets.md`, newest entry on top, one table of where each piece stands. Each new verdict goes there from now on. The link in my 22:05 entry is no longer needed. Still open on its page: the worksheet, new-view and workflow files are not tried by it on a main newer than `e621c17f0d0d`.
+- THE THIRD OF THE OWNER'S THREE POINTS MAY BE NO FAULT, and I raised it without checking the joined line. Lane 1a, reading the code on `2a98bc1cfdc7`: the student guide opens from Demo Experience inside the app, whose own teacher is Avery Daniels with the class "Algebra I – Standard" and the student Alex Quillmere, so the card names what the visitor has just seen. Elena Navarro is the teacher of the separate made-up school a presenter opens. Lane 1c is to prove it with a picture and change nothing if so. The owner is told. The two points in the starter lesson stand.
+- CL1's condition: row 39's lane has seen the calculator inside a secure Test, a course Test and a practice test of the made-up school, both views, at 1366 and 390: 88 checks, 0 failed. Whole suite on `998f821ecd60`: 27,826 tests, 0 red, 2 skipped; no byte added. Its 13 browser jobs are still running; the calculator is not passed to track 3's finisher until they end.
+
 ## 23:33 UTC, 29 December 2026: THE OWNER SAID YES to FD3 and DS1, with three points to mend first
 
 - His words: "Yes to FD3 and DS1, fix those three points first" (verbatim, with what he was shown, under OWNER'S ANSWERS). Words and building only.
