@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 12:01:08 +0000
+Subject: [PATCH] Test: the full-screen Log Out check waits for full screen to
+ end
+
+The browser ends full screen a moment after the page asks it to, and the
+check read the page before that. It now waits up to two seconds and then
+reads it as before. It also checks that the page was in full screen first.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ tests/browser/newStudentViewQuestion.mjs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index cfb2fbdaa93d7261f7ff2c799452276e701fdeb3..9d57df9afdef30a868c2cf7d24b951b8fb67b361 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -486,9 +486,13 @@ const frame = () => [
+       check(/Devon Mercer/.test(line) && /Log Out/.test(line), `frame: on ${name}, More says who is signed in and has Log Out`, line);
+       const box = await button.boundingBox();
+       check(box && box.y >= 0 && box.y + box.height <= device.viewport.height && box.height >= 44, `frame: on ${name}, Log Out is on the screen and 44px tall`, JSON.stringify(box));
++      const inFull = () => page.evaluate(() => Boolean(document.fullscreenElement));
++      if (full) check(await inFull(), `frame: on ${name}, the page is in full screen before Log Out`);
+       await button.focus();
+       await page.keyboard.press('Enter');
+       await page.waitForFunction(() => !document.querySelector('.math-tool-workspace'), null, { timeout: 10_000 }).catch(() => {});
++      // The browser ends full screen a moment after the page asks it to: up to 2 seconds, then it is read as it stands.
++      await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 2000 }).catch(() => {});
+       const after = await page.evaluate(() => ({ question: Boolean(document.querySelector('.math-tool-workspace')), full: Boolean(document.fullscreenElement), layout: document.documentElement.dataset.questionLayout || '' }));
+       check(!after.question && !after.full && after.layout === '' && errors.length === 0, `frame: on ${name}, it logs out and leaves nothing of the question behind`, JSON.stringify([after, errors]));
+       await close();
+-- 
+2.43.0
+
