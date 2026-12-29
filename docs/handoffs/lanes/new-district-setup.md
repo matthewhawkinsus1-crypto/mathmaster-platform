@@ -9,7 +9,7 @@
 | A. Design: `docs/plans/2026-12-29-new-district-setup.md` | Pushed, for audit one |
 | B1. `DISTRICT-ADMIN-SCREENS`, off | Cut. `slice-patches/new-district-setup/README.md` |
 | B2. `DISTRICT-SETUP-SCREENS`, off, on B1 | Cut, the same page |
-| Whole unit suite on the end tree `f6737fba4cec` | Running |
+| Whole unit suite on the end tree `f4d96fc65f9c` | Running |
 | Audit | Neither patch is audited yet |
 
 ## Found first

@@ -4,14 +4,14 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 
 | # | Patch | Switch | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
-| 1 | `DISTRICT-ADMIN-SCREENS.patch` | `DISTRICT_ADMIN_SCREENS` | `db7ed2da01e9d49b54ff1b7586d461c7f3a9ad8c6158c46d8ea93e09cd38c08c` | `f932237e881053c28d8dbba4a037e009c3af6694` |
-| 2 | `DISTRICT-SETUP-SCREENS.patch`, on 1 | `DISTRICT_SETUP_SCREENS` | `37cbf9ea2402219eed9f83670738f36e139bcf3b172a4128f2af84b27848f718` | `f6737fba4cec51958dd7ea64be896a605e826f03` |
+| 1 | `DISTRICT-ADMIN-SCREENS.patch` | `DISTRICT_ADMIN_SCREENS` | `9d58940b0fe1717e2f6fe403ece82b537ef7896df959f2dfbc943e0c02ed171f` | `8928132ad85465c1e602a417cb81abdb2832a867` |
+| 2 | `DISTRICT-SETUP-SCREENS.patch`, on 1 | `DISTRICT_SETUP_SCREENS` | `b5d0bd5fa85d66a0ed3636fc3be96a342a08fe36ca7779ba5531cb21e6f71d01` | `f4d96fc65f9ce27a8880065aa1d5f03f2965fa5b` |
 
 `git apply --index`, in this order. Both also apply on `main` `5196b9014aee`; nothing was run there.
 
 ## What each does when on
 
-1. The two tabs the owner approved on 18 December, brought from the audited patch S. **Left out:** S's screen for the company's own account, because what that account may see is the owner's open question. **Changed from S:** "Every change is checked by the server, which acts on your own district only." became "You can change people of your own district only."
+1. The two tabs the owner approved on 18 December, brought from the audited patch S. **Left out:** S's screen for the company's own account, because what that account may see is the owner's open question. **Changed from S:** "Every change is checked by the server, which acts on your own district only." became "You can change people of your own district only." **OWNER-GATED (question 5):** "Permanently delete" is not on this screen, though the approved page shows it; a no puts it back.
 2. An administrator adds teachers, classes and students of their own district, with "Set up your district" above. Home sends an administrator with no class to Administration.
 
 ## What was run, on the end tree
@@ -21,12 +21,12 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 | Off: every built file, by content, against the base | 830 files, 0 differ |
 | First load, off | unchanged |
 | First load, both on (gzip, names held still) | sign-in +16, student +25, teacher +185 bytes. The owner accepted up to 285 for the December screens; part 2 is inside that |
-| Switch ledger from the base, one step | exit 0: 78 hunks, all box (b) |
+| Switch ledger from the base, one step | exit 0: 76 hunks, all box (b) |
 | `districtSetupJourneys.mjs` (new), both on: an empty made-up district, from the first teacher to the first student; desktop, Chromebook, phone | exit 0 |
 | `districtAdminScreens.mjs` (from S), off and on; laptop, phone | exit 0 |
 | 12 of CI's drivers that open the changed screens | each exit 0 |
 | Lint, `functions-manifest --compare`, and nine of CI's plain checks | each exit 0 |
-| 13 deliberate breaks | each turns a new test red |
+| 13 deliberate breaks | each turned a new test red (run on the cut before the last: this one takes one button away and adds its test) |
 | Whole unit suite | see the lane's status file |
 
 Browsers ran in the shared sealed rig, "proved", in CI's fonts.

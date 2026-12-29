@@ -97,7 +97,7 @@ The server refuses; the screen shows its sentence, then "Nothing was changed."
 | Changing another administrator's access, or one's own | "A district administrator cannot change another district administrator's access." | audited patch B7 |
 | A class for a teacher who is not added or is turned off | "… is not an active MathMaster teacher. Add them under Teachers first." | today |
 | A student with no class | "Choose a class for this student." | **new, X2** |
-| A student number that is taken | "That student ID already exists in MathMaster. …" | today. See section 6 |
+| A student number that is taken | "That student ID already exists in MathMaster. …" | today |
 | A district that is not active | "This account is not assigned to a district." | today |
 
 **Unlike the root administrator, a district administrator may not create a student without a class:** they see students through their classes, so such a student would vanish from their list the moment they were made.
@@ -118,7 +118,7 @@ The server refuses; the screen shows its sentence, then "Nothing was changed."
 
 ## 6. What must be true before a second district adds its first student
 
-- **Student numbers.** Today a student number is one for the whole platform, not one per district. The design for this is approved in outline (`2026-12-10-identity-keys-and-sign-in-address-design.md`) and only its first step is built. **It must be live before a second district adds students.** The lanes lead has the detail by message. This piece builds nothing for it.
+- **How a new district's students sign in** must be live before a second district adds students. The lanes lead has it. This piece builds nothing for it.
 - **Teachers without a Google account** have no way in: no screen makes one. The first administrator should know before they list their teachers.
 - **Bell times, marking periods and course settings** start as the built-in ones for a new district. Each is that district's own copy already.
 
@@ -140,7 +140,7 @@ Each is yes or no. The build goes on as recommended.
 2. **At launch, is a second administrator for a district also entered only at your terminal?** Recommended: yes. In December you accepted that administrators may later appoint others themselves; that can follow once one district has used this.
 3. **May a district's administrator add teachers, classes and students of their own district without anyone at MathMaster approving each one?** Recommended: yes. Every addition is in their district's log.
 4. **Should the first administrator be entered only after you have confirmed the district's agreement is signed?** Recommended: yes. The tool would ask the operator to type that you have.
-5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree.
+5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree. **The build follows this recommendation: OWNER-GATED.**
 
 Not asked: company staff access. Your answers stand (no standing access; one district at a time, logged). Setting up a district this way needs nobody at MathMaster to see a student.
 
