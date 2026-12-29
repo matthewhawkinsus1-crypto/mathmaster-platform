@@ -25,7 +25,7 @@ Nobody creates anything in a district that is not on their own sign-in. No scree
 
 ## 2. The whole path, step by step
 
-**The company's steps, before anyone signs in.** At the owner's terminal only until the company's account exists. Then T1, T3 and T4 are that account's "setup", and X3 is no longer the way for a first administrator.
+**The company's steps, before anyone signs in.** At the owner's terminal only until the company's account exists. Then T1, T3 and T4 are that account's "setup", and X3 stays as the spare (section 7).
 
 | Step | What | Reads | Writes | State |
 | --- | --- | --- | --- | --- |
