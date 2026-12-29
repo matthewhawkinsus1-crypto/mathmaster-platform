@@ -122,6 +122,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:09 UTC, 29 December 2026: piece 1, mended cut and second form pushed (NOT READY); ND1 and ND2 as they now read
+
+- `claude/lane-new-district-setup` at `f01ed4a6ed02`: audit one's two mends, the design's corrections, the second form and the workflow patch. NOT READY: the whole unit suite is running on the second form's end tree and audit one has not read this cut.
+- **The form that would land,** after the walk's two patches (`slice-patches/new-district-setup/after-the-walk-patches/`): `024a29f2ff43`, then `292d255af56c`, end tree `c2584f456f22`, in ONE pull request. It keeps the classic Home button for a district administrator; without that line two unit tests and the browser walk are red.
+- WORKFLOW: `WORKFLOW-district-setup.patch`, `d958ee393c12`, two steps at the end of the job `district-id`; the CI job itself not yet run with it.
+- The design now follows Q685 and Q686: the terminal step (X3) is only until the company's account exists. X2's rules are those of the entry of 17:58 UTC; X4 is the one line on the ids of 10 December.
+- **ND1 and ND2 as they now read (both recommended yes; they replace the wording of 17:15 UTC):**
+  - ND1. "Until the company's account exists, may a new district's first administrator be entered at your terminal, once the district has named that person in writing?"
+  - ND2. "At launch, if a district wants a second administrator, is that person entered at your terminal on the district's written request, until administrators can appoint one another on screen?"
+- For the company sign-in design: under Q686 setup ends when the first administrator signs in and a replacement is allowed only if the only one leaves; so nothing decided lets the company account appoint a second administrator, which is why ND2 says terminal.
+
 ## 18:05 UTC, 29 December 2026: the company sign-in design is pushed, for the integrator to bring to the owner (audit one's word still owed)
 
 - **Where:** `docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design` at `bb7b57537db6` (sha256 `1e5b9967394c`), read from `9c9f13f819e7`. Nothing built; nothing run. Audit one is reading it; no verdict yet.
