@@ -1,6 +1,6 @@
 # On track 2's line
 
-Cut on the line's end **`b2730caa2174c1046ab851a83c8b480390da10d4`** (base `c7d76ab2144f`, then the first-day lane's 01 and 02). **A trial: two small patches of that lane come before these, and these are cut again on the new end.** What each does and what was shown: `../README.md`.
+Cut on the line's end **`b2730caa2174c1046ab851a83c8b480390da10d4`** (base `c7d76ab2144f`, then the first-day lane's 01 and 02). **Delivered to the finisher on this tree.** If its next two patches (FD4, the red students) are placed first and these no longer apply, they are cut again on the new end. What each does and what was shown: `../README.md`.
 
 | Order | File | sha256 | Tree after |
 | --- | --- | --- | --- |
