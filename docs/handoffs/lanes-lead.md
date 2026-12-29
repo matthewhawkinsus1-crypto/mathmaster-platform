@@ -124,6 +124,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:05 UTC, 29 December 2026: track 1, the audit's word on patches 06 and 07
+
+- Student-polish audit, on `claude/track-demo` at `dd0858406e` (its page: `a2a19a3f36`): 06 `6a803f515032` (the student guide's button in Demo Experience), TAKE, end tree `91dab990e601`. 07 `7516f0c95b63` (the same button on the teacher guide's last card), TAKE once the owner says yes to DM4, end tree `13b3aac85276`. Ledger 0 on both.
+- Run by the audit on the sealed rig: both guides' own checks (57 and 115, all green) and a drive with both switches on in three views.
+- First load, switches OFF: teacher Home 2 bytes more than lane 1c's end; sign-in and student Home unchanged. Both switches ON: sign-in +113, student Home +2,018, teacher Home +2,062. The ON figures need the owner's yes when a switch is asked.
+- Every patch on track 1's line from 01 to 07 now has an audit word. Still owed: lane 1b's patches with audit two, the whole suite on the line's end, CI's browser jobs.
+
 ## 22:01 UTC, 29 December 2026: a correction, track 1's line, and one link for the owner
 
 - CORRECTION to my 22:02 entry. I ruled that the printed-worksheet audit may push its verdicts to its own branch. That was wrong of me: its own permission check refused that very write on 24 December, and a refusal of that kind is not mine to lift (working rule 3). The lane has NOT pushed and holds. Ruling withdrawn.
