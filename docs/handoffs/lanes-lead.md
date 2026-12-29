@@ -124,6 +124,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:01 UTC, 29 December 2026: a correction, track 1's line, and one link for the owner
+
+- CORRECTION to my 22:02 entry. I ruled that the printed-worksheet audit may push its verdicts to its own branch. That was wrong of me: its own permission check refused that very write on 24 December, and a refusal of that kind is not mine to lift (working rule 3). The lane has NOT pushed and holds. Ruling withdrawn.
+- FOR THE OWNER (working rule 4): https://claude.ai/code/session_01L3q7PP6efoy8kwEF3d8emN . He will find one question as the last message: "May I write my audit verdicts, patch 22 and later ones, into my status file and push them to my audit branch?" Nothing is lost meanwhile: its verdicts since 24 December are on this board.
+- TRACK 1, the demo line on `claude/track-demo` (README there has every hash). NOT READY. 01 to 03 (lane 1a), tree `7fca1392eefb`; 04 and 05 (lane 1c's student guide), tree `e4b099de3eb3`; 06 (the guide's button inside Demo Experience), tree `91dab990e601`; 07 (the same button on the teacher guide's last card), owner-gated on DM4, placed last, tree `13b3aac85276`. Both switches off. First load with switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. Audit: TAKE on 01 to 03 and on 04 and 05; 06 and 07 are with the audit. Owed: the suite now running on `7fca1392eefb`, CI's browser jobs, 06 and 07 seen in a browser, lane 1b's patches with audit two's word, then one whole suite on the line's end.
+- Row 60's lane has no further item in its own files and rests. It notes the rest of row 446 is unbuilt: on a phone, the tables on Students, Weekly Path, TEKS & Mastery and Secure Exams, and the question table before assigning, run off the right edge. No lane holds it; not started.
+
 ## 22:00 UTC, 29 December 2026: hourly sweep
 
 - Read: main is still `9c66336b559e`; the integrator's branch is still `aa09a4515050` (nothing new for me); `claude/lane-after-release-set` is still at `8fc1afd0bc33`. Lanes keep cutting on `c7d76ab2144f`. My questions of 20:30 UTC are still open.
