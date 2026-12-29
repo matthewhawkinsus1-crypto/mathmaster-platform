@@ -3,9 +3,9 @@
 This lane is 1a (Demo Experience to the front; a teacher's guided first five minutes) and the track's finisher.
 
 - **Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Patches are cut on it in a separate checkout. This branch carries patch files, their README and this page; its own tree is three commits past the base and is not the line's end tree.
-- **State, 29 December 2026:** plan and claim sent to the lanes lead. No product file is edited until it answers "claimed".
+- **State, 29 December 2026, 20:55 UTC:** lane 1a's three patches are cut, switched off, and with the audit. The whole suite is running on the end tree `f27b2034fa4c`. Order, hashes, what ran and what is owed: `slice-patches/track-demo/README.md`.
 - **First load on the base** (gzip bytes, `measure.mjs`): sign-in 138,273, student Home 663,040, teacher Home 789,205. Measured here; the same as published.
-- **Switch:** `DEMO_FRONT`, off as shipped (not built yet).
+- **Switch:** `DEMO_FRONT`, off as shipped.
 
 ## The five minutes
 
@@ -14,17 +14,22 @@ This lane is 1a (Demo Experience to the front; a teacher's guided first five min
 3. A class at work: one exit ticket, who has finished, right answers per question.
 4. The most missed question: what it asked, the common wrong answers, who needs help.
 5. The teacher answers it as a student would.
-6. The teacher gives practice to the students who missed it. In this browser only.
-7. The end: one of those students' screens with the practice waiting.
+6. The teacher assigns a lesson to the class. In this browser only. (Not to picked students: MathMaster cannot do that today.)
+7. The end: one student's card with the lesson waiting, which opens.
+
+Pictures: `docs/handoffs/lanes/track-demo/`.
 
 ## The line
 
-| Order | Patch | Lane | sha256 | End tree | Audit |
+| Order | Patch | Lane | sha256 | Tree after | Audit |
 | --- | --- | --- | --- | --- | --- |
-| none yet | | | | | |
+| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | 1a | `12aba4e36cc9` | `c09fb081e811` | asked |
+| 2 | `02-VITE-SWITCH-LINE.patch` | 1a | `4263c75fc79c` | `382650e5732e` | asked |
+| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | 1a | `39c1f30ce280` | `f27b2034fa4c` | asked |
 
 ## Polish notes
 
 | Where | What a visitor sees | Embarrassing in a demo | Who sees it | File and line | Made-up data |
 | --- | --- | --- | --- | --- | --- |
 | Demo Experience, classes | The largest made-up class has five students and two classes have one | yes | visitor, teacher | `src/demo/demoExperienceData.js` | the built-in demo |
+| New teacher view, Demo Experience, answering a question in today's demo (not the guide) | The "Your task" bar slides over the page's top bar. Cured inside the guide only | yes | visitor, teacher | `src/App.css:853` | the built-in demo |

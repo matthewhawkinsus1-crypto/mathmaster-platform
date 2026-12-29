@@ -1,0 +1,335 @@
+diff --git a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+index d6903eb1e..cda62a092 100644
+--- a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"3ec9ca8d66957920","at":"+107,7","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"466c792961ac642d","at":"+3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"47c0e0f47c51140e","at":"+166","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+-{"key":"561be1f47c76d31b","at":"+113,4","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+-{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"}
++{"key":"788b31618284d0e4","at":"+117","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
++{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"},
++{"key":"ae1f121d7da47d16","at":"+120,4","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+index 3c63b96be..26e6ef7a7 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
+@@ -4,6 +4,7 @@
+ {"key":"1c256aa4ce3b8e2b","at":"+268","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"1fa6ecd8310daad5","at":"+109,7","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
+ {"key":"269254bee724a936","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. On an upright iPad every screen starts at the top, and the tabs are all in sight up to 1240px"},
++{"key":"5cf2be1389874587","at":"+71,2","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"6e1f960bae8b15cd","at":"+57","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+ {"key":"70aa0f523ee26043","at":"+302,159","box":"a","what":"The new view only, and only where the system asks for less motion: Opening shows at once"},
+ {"key":"71ec545ff7bdf173","at":"+446,15","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+@@ -12,5 +13,6 @@
+ {"key":"9e5eee662ae191a1","at":"+437","box":"a","what":"Q503, new teacher view only (classic is unchanged): old words and picture characters are hidden and the buttons are this view's own; notes/new-view-names-and-buttons.md"},
+ {"key":"cc4735338bb2c4ec","at":"+272","box":"a","what":"The new view only: whole grid headings, the note on Home, the Opening line, and no menus on paper"},
+ {"key":"d040e447c0bc5d9b","at":"+216","box":"d","what":"a fix: the rail scrolls where its eight places are taller than the window (a phone held sideways, large text), and is as tall as what Safari shows. Where they fit, nothing changes"},
+-{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"}
++{"key":"d6e54342a0c1e82c","at":"+123","box":"a","what":"NEEDS THE OWNER'S YES. New view only (tn- class): the build line in the account menu"},
++{"key":"e447b819cdd1fe44","at":"+247","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+index 3428a730d..2a6a95109 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherPlaces.js.json
+@@ -5,10 +5,12 @@
+ {"key":"32b6756c3244689f","at":"+223,3","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"},
+ {"key":"595a296d7c05346e","at":"+108,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: one more tab in Setup, Class settings"},
+ {"key":"5d627b97bae49570","at":"+145,11","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"945f2e22bfb05e57","at":"+61","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"95512043db83a73e","at":"+103","box":"a","what":"Find takes “goals” to Weekly Path (polish walk row N57); waits for the owner's yes; notes/find-goals.md"},
+ {"key":"9dc060f682f3ff5b","at":"+242","box":"a","what":"The new view only: the chosen class's shape in one function, shared by the class buttons"},
+ {"key":"9fd01dbef4c20710","at":"+137","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"d9d670ec07854c62","at":"+17","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+ {"key":"e5e78c3e1fb2c69f","at":"+142","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
+-{"key":"f690a0d36e7327ed","at":"+183,2","box":"a","what":"A page is found by a name with \"&\" in it, for the owner's yes (notes/find-with-and.md)"}
++{"key":"f690a0d36e7327ed","at":"+183,2","box":"a","what":"A page is found by a name with \"&\" in it, for the owner's yes (notes/find-with-and.md)"},
++{"key":"fd3193af2152f15b","at":"+122,8","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
+ ]
+diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
+index 681cb0996..bdae0e859 100644
+--- a/src/TeacherSidebar.jsx
++++ b/src/TeacherSidebar.jsx
+@@ -104,14 +104,21 @@ const TAB_GROUPS = [
+   { id: 'admin', label: 'Setup', tabs: ['classes', 'classroom', 'access'] },
+ ];
+ 
++// Demo Experience right after Home (platform/demo/demoFrontSwitch.js, off as shipped: folded away).
++const withDemoInFront = (groups) => groups.map((group) => {
++  const rest = group.tabs.filter((tab) => tab !== 'demo');
++  return { ...group, tabs: group.id === 'teach' ? [rest[0], 'demo', ...rest.slice(1)] : rest };
++});
++const ORDERED_TAB_GROUPS = globalThis.__DEMO_FRONT__ ? withDemoInFront(TAB_GROUPS) : TAB_GROUPS;
++
+ // The rail as this district sees it. A tab for an optional feature exists only
+ // for a district that has the feature (platform/district/districtProfile.js
+ // the screen `teacher.<tab>`); a group left with no tab is not drawn.
+-const DISTRICT_TAB_GROUPS = TAB_GROUPS
++const DISTRICT_TAB_GROUPS = ORDERED_TAB_GROUPS
+   .map((group) => ({ ...group, tabs: group.tabs.filter((tab) => teacherTabOn(tab)) }))
+   .filter((group) => group.tabs.length > 0);
+ // The same, for the signed-in person's own district (platform/districtTools/districtTools.js).
+-const tabGroupsFor = (tools) => TAB_GROUPS
++const tabGroupsFor = (tools) => ORDERED_TAB_GROUPS
+   .map((group) => ({ ...group, tabs: group.tabs.filter((tab) => teacherTabOn(tab, tools)) }))
+   .filter((group) => group.tabs.length > 0);
+ 
+diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
+index 3564c221c..e0471ebc7 100644
+--- a/src/components/teacher/next/teacherNext.css
++++ b/src/components/teacher/next/teacherNext.css
+@@ -68,6 +68,8 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+ .tn-rail__item[aria-current='page'] { background: var(--mm-primary-soft); color: var(--mm-primary-text); }
+ .tn-rail__item:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -2px; }
+ .tn-rail__item--last { margin-top: auto; }
++/* Two words, one of them long: its lines close together, and room at each side of "Experience". */
++.tn-rail > .tn-rail__item[data-place='demo'] .tn-rail__label { line-height: 1.2; letter-spacing: -0.01em; font-size: calc(11 * var(--mm-px)); }
+ .tn-rail__more { display: none; }
+ /* Under a contrast theme every other rail item keeps the edge the system gives a button (src/theme/forcedColors.css);
+  * "More" is a <summary>, which that rule does not reach, so it lost its edge. The same line, under a contrast theme only
+@@ -242,6 +244,7 @@ html[data-teacher-view='new'] { scroll-padding-top: 80px; }
+   .tn-day__class { flex: 0 0 auto; }
+ }
+ .tn-icon[data-icon='home'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h5v-6h4v6h5V10'/%3E%3C/svg%3E"); }
++.tn-icon[data-icon='demo'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M10 8.500l5.500 3.500-5.500 3.500z'/%3E%3C/svg%3E"); }
+ .tn-icon[data-icon='class'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='12' rx='2'/%3E%3Cpath d='M8 20h8M12 16v4'/%3E%3C/svg%3E"); }
+ .tn-icon[data-icon='grading'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 3h10l4 4v14H5z'/%3E%3Cpath d='M9 14l2 2 4-5'/%3E%3C/svg%3E"); }
+ .tn-icon[data-icon='teams'] { --tn-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13l-3-3M20 16H7l3 3'/%3E%3C/svg%3E"); }
+diff --git a/src/platform/teacher/nextView/teacherPlaces.js b/src/platform/teacher/nextView/teacherPlaces.js
+index 6e9d35f4c..a69553253 100644
+--- a/src/platform/teacher/nextView/teacherPlaces.js
++++ b/src/platform/teacher/nextView/teacherPlaces.js
+@@ -58,7 +58,7 @@ export const districtSwitchOn = (feature, switches = globalThis.__HIDE_SWITCHED_
+   return switches?.[feature] === true;
+ };
+ 
+-export const ALL_TEACHER_PLACES = Object.freeze([
++const PLACES_AS_LISTED = Object.freeze([
+   Object.freeze({ id: 'home', label: 'Home', tabs: Object.freeze([
+     tab('home', 'Home', 'today live room live class live view warm-up classwork practice dol lesson controls who is stuck needs you'),
+   ]) }),
+@@ -119,6 +119,14 @@ export const ALL_TEACHER_PLACES = Object.freeze([
+   ]) }),
+ ]);
+ 
++// Demo Experience as a place of its own, right after Home (platform/demo/demoFrontSwitch.js, off as shipped: folded away).
++const withDemoInFront = ([home, ...places]) => Object.freeze([
++  home,
++  Object.freeze({ id: 'demo', label: 'Demo Experience', tabs: Object.freeze([tab('demo', 'Demo Experience', 'demo classroom guide try made-up class')]) }),
++  ...places.map((place) => (place.tabs.some((entry) => entry.id === 'demo') ? Object.freeze({ ...place, tabs: Object.freeze(place.tabs.filter((entry) => entry.id !== 'demo')) }) : place)),
++]);
++export const ALL_TEACHER_PLACES = globalThis.__DEMO_FRONT__ ? withDemoInFront(PLACES_AS_LISTED) : PLACES_AS_LISTED;
++
+ /**
+  * The places of a district with these feature switches (a district profile's
+  * `features`); left out, the current district's. Only `true` is on.
+diff --git a/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs b/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
+new file mode 100644
+index 000000000..b8b146959
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
+@@ -0,0 +1,158 @@
++// A TEACHER'S FIRST FIVE MINUTES IN DEMO EXPERIENCE (the owner's Q691).
++//
++//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++//   node tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
++//
++//   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs;
++//   SHOTS=<dir> keeps the pictures.)
++//
++// The switch is off as shipped, so this page turns it on for itself. In both teacher views and on a phone: Demo
++// Experience is right after Home, the guide takes six presses from the menu to its end, a real question is answered in
++// it, it can be left and started again, and none of it reads or writes a record or leaves anything on the device.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const VIEWS = [
++  { name: 'classic', viewport: { width: 1366, height: 768 } },
++  { name: 'new', viewport: { width: 1366, height: 768 }, newView: true },
++  { name: 'phone', viewport: { width: 390, height: 844 }, newView: true, phone: true },
++];
++
++const walk = async ({ name, viewport, newView = false, phone = false }) => {
++  const say = (ok, label, detail) => check(ok, `${name}: ${label}`, detail);
++  const context = await newSchoolContext(browser, { viewport, deviceScaleFactor: SHOTS ? 2 : 1 });
++  await context.addInitScript((next) => {
++    globalThis.__DEMO_FRONT__ = true;
++    if (next) localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on');
++  }, newView);
++  const page = await context.newPage();
++  page.setDefaultTimeout(15000);
++  page.on('pageerror', (error) => failures.push(`${name}: page error ${error.message}`));
++  const shot = (step) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}-${step}.png`) }) : null);
++  const press = async (button) => { await button.click(); presses += 1; };
++  const button = (text) => page.getByRole('button', { name: text });
++  const fits = async (step) => {
++    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++    say(wide <= 0, `${step}: nothing runs off the side`, `${wide}px`);
++    await shot(step);
++  };
++  let presses = 0;
++
++  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  if (!newView) await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  if (newView) {
++    await page.locator('nav.tn-rail').waitFor({ timeout: 30000 });
++  }
++  const menu = newView ? page.locator('nav.tn-rail') : page.getByRole('navigation', { name: 'Teacher dashboard navigation' });
++  if (phone) {
++    await press(menu.locator('summary'));
++    say((await menu.locator('.tn-rail__sheet button').first().innerText()).trim() === 'Demo Experience', 'first under More');
++  } else {
++    const names = (await (newView ? menu.locator(':scope > button') : menu.locator('.mm-nav-group button')).allInnerTexts()).map((text) => text.replace(/^[^\p{L}]+/u, '').trim());
++    say(/^Home/.test(names[0]) && /^Demo Experience/.test(names[1]), 'right after Home', names.slice(0, 3).join(' | '));
++    if (newView) {
++      const rail = await menu.evaluate((node) => ({ over: node.scrollHeight - node.clientHeight, cut: [...node.querySelectorAll('.tn-rail__label')].filter((one) => one.offsetParent && one.scrollWidth > one.clientWidth).map((one) => one.textContent) }));
++      say(names.length === 9 && rail.over <= 0 && !rail.cut.length, 'nine places, all on screen at 1366x768, none cut', JSON.stringify({ ...rail, count: names.length }));
++      await shot('0-menu');
++    }
++  }
++
++  // Everything the guide could leave behind, from here to its end.
++  // Records written, server functions called, records asked for, and what this device keeps (the pretend database, which
++  // the harness itself keeps there, is counted by its writes).
++  const traces = () => page.evaluate(() => {
++    const { clientWrites, callables, reads, queries, subscriptions } = window.__mmHarnessStore.stats();
++    const kept = Object.entries(localStorage).filter(([key]) => !/harness/i.test(key)).sort();
++    return { clientWrites, callables, reads, queries, subscriptions, kept };
++  });
++  await press((phone ? menu.locator('.tn-rail__sheet') : menu).getByRole('button', { name: 'Demo Experience' }).first());
++  await page.getByRole('heading', { name: 'See a class at work in five minutes' }).waitFor({ timeout: 30000 });
++  await page.waitForTimeout(500);
++  const before = await traces();
++  say(Object.keys(before.reads).length + Object.keys(before.subscriptions).length > 0, 'the harness is counting what is read');
++  await fits('1-start');
++
++  await press(button('Start'));
++  const heading = (text) => page.getByRole('heading', { level: 2, name: text });
++  await heading(/19 of 22 have finished/).waitFor();
++  say(await heading(/19 of 22/).evaluate((node) => node === document.activeElement), 'a new step starts at its heading');
++  await fits('2-class');
++  await press(button(/Most missed/));
++  await heading(/10 of 19 missed question 3/).waitFor();
++  say(await page.getByText('6 of them typed 5.').count() === 1, 'the commonest wrong answer is named');
++  await fits('3-question');
++  await press(button('Answer it as a student'));
++  await heading('Now you are the student').waitFor();
++  const player = page.getByRole('region', { name: 'The question, as a student sees it' });
++  const answer = async (typed) => {
++    // As a teacher would: into the box, over what is there.
++    await player.locator('math-field').filter({ visible: true }).last().click();
++    await page.keyboard.press('Control+a');
++    await page.keyboard.type(typed);
++    await player.getByRole('button', { name: /^(Check|Submit)/ }).first().click();
++    await page.waitForTimeout(900);
++    return (await player.innerText()).replace(/\s+/g, ' ');
++  };
++  const wrong = await answer('5');
++  say(/not (quite|correct|yet)|incorrect|try again|tries left|attempts? left/i.test(wrong), 'a wrong answer is told so', wrong.slice(0, 600));
++  if (newView) {
++    await page.mouse.wheel(0, 260);
++    await page.waitForTimeout(300);
++    const over = await page.evaluate(() => { const bar = document.querySelector('.tn-top').getBoundingClientRect(); return [0.1, 0.5, 0.9].map((at) => document.elementFromPoint(bar.left + bar.width * at, bar.bottom - 4)).filter((node) => !node?.closest('.tn-top')).length; });
++    say(over === 0, 'the question scrolls under the top bar, not over it');
++  }
++  await fits('4-answer-wrong');
++  const correct = await answer('7');
++  say(/correct|solved|well done/i.test(correct) && !/incorrect/i.test(correct), 'the right answer is accepted', correct.slice(0, 600));
++  await fits('4-answer-right');
++  await press(button('Next: give the class a lesson'));
++  await heading('Give the class a lesson').waitFor();
++  await fits('5-give');
++  await press(button(/^Assign to Algebra I/));
++  await heading('22 students have the lesson').waitFor();
++  await fits('6-given');
++  say(presses === (phone ? 7 : 6), `${presses} presses from the menu to the end`);
++  await button(/^Open it as/).click();
++  await player.waitFor();
++  await fits('7-lesson-open');
++  const now = await traces();
++  say(JSON.stringify(now) === JSON.stringify(before), 'nothing written, called or kept', JSON.stringify({ before, now }).slice(0, 700));
++
++  // Left and started again, from its end and from the middle.
++  await button('Start again').click();
++  await heading(/19 of 22/).waitFor();
++  await button(/Question 1/).click();
++  await heading(/4 of 19 missed question 1/).waitFor();
++  await button('Back', { exact: true }).first().click();
++  await heading(/19 of 22/).waitFor();
++  await button('Leave the guide').click();
++  await page.getByText('DEMO TEACHER ACCOUNT').waitFor();
++  await fits('8-on-your-own');
++  await button('See the five-minute guide').click();
++  await heading('See a class at work in five minutes').waitFor();
++  await button('Look around on your own').click();
++  say(await page.getByText('DEMO TEACHER ACCOUNT').count() === 1, 'the demo is there to look around in');
++  await context.close();
++};
++
++await Promise.all(VIEWS.map((view) => walk(view).catch((error) => check(false, `${view.name}: the walk ended early`, String(error).slice(0, 900)))));
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)\n${failures.join('\n')}`); process.exit(1); }
++console.log('\nThe guide runs in both views and on a phone, and leaves nothing behind.');
+diff --git a/tests/platform/demoInFrontMenus.test.mjs b/tests/platform/demoInFrontMenus.test.mjs
+new file mode 100644
+index 000000000..f703d5907
+--- /dev/null
++++ b/tests/platform/demoInFrontMenus.test.mjs
+@@ -0,0 +1,35 @@
++// DEMO EXPERIENCE TO THE FRONT (the owner's Q691). Off as shipped: both menus are what they were. On: right after Home in
++// both teacher views, under one name.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { demoFrontLoaded as loaded } from './helpers/demoFrontLoaded.mjs';
++
++test('off as shipped: both menus are the ones before it', async () => {
++  const { menu, demoPlace, demoLabel } = await loaded(false);
++  assert.equal(menu[1], 'Assignments');
++  assert.ok(menu.indexOf('Demo Experience') > 10, 'the classic menu keeps it under Explore');
++  assert.equal(demoPlace, 'setup');
++  assert.equal(demoLabel, 'Demo');
++});
++
++test('on: right after Home in both views, under one name, and nothing lost or listed twice', async () => {
++  const [off, on] = await Promise.all([loaded(false), loaded(true)]);
++  const tabs = ({ places }) => places.flatMap((place) => place.tabs).sort();
++  assert.deepEqual(on.menu.slice(0, 2), ['Home', 'Demo Experience']);
++  assert.deepEqual([...on.menu].sort(), [...off.menu].sort(), 'the classic menu has the same entries, each once');
++  assert.deepEqual(on.places.slice(0, 2).map((place) => place.label), ['Home', 'Demo Experience']);
++  assert.equal(on.demoLabel, 'Demo Experience');
++  assert.equal(on.demoPlace, 'demo');
++  assert.deepEqual(tabs(on), tabs(off), 'the new view has the same screens, each once');
++  assert.equal(on.unknown, 'home', 'an unknown tab still reads as Home');
++  assert.equal(on.found, 'demo');
++  assert.match(readFileSync('src/components/teacher/next/teacherNext.css', 'utf8'), /\.tn-icon\[data-icon='demo'\]/, 'its place in the rail has a drawing');
++});
++
++test('on, with the tools a district does not have hidden as well: still right after Home, in the menu that switch draws', async () => {
++  const { menu, places } = await loaded(true, { hideTools: true });
++  assert.deepEqual(menu.slice(0, 2), ['Home', 'Demo Experience']);
++  assert.equal(menu.filter((title) => title === 'Demo Experience').length, 1);
++  assert.deepEqual(places.slice(0, 2).map((place) => place.label), ['Home', 'Demo Experience']);
++});
