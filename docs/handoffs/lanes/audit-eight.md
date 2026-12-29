@@ -295,6 +295,24 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A lesson that passed review can be saved, recut with plainer words (`claude/lane-demo-school-administrator` at `c95dd0920`): TAKE, in place of `148bcb7eb15d`
+
+`LESSON-SAVES-WITHOUT-EMPTY-FIELDS`, `9ca9a46e6771`. On main `5196b9014a`: tree `a6992a7e5486` alone, `548432fc75af` with the Administration button and the student ID box; both match. Ledger 0, lint 0. I checked the difference from the cut I took before.
+
+**The privacy question: the place that goes to the console shows nothing private. Keep it.**
+
+- It is given only for a fault inside a question, and starts at the word "question". Outside a question there is none, neither on the screen nor in the console.
+- 200,000 made-up lessons, with number-like field names outside the questions and a marked text inside them: 100,014 refused, and no place given outside a question, no field name on the screen, no marked text anywhere.
+- I searched the website and the shared server code for a question's field that holds a student's ID, name or email, and found none in a lesson's questions.
+- One correction to the lane's words, "key names, never values": in the 55 lesson files some field names are the lesson's own text, such as an answer choice. So a place could show a few words of the lesson, to the teacher who is saving it. That is not about a student.
+- Nothing in the website replaces or collects the console. The listener for faults hears only uncaught ones, and this one is caught.
+
+**What is refused is the same.** Old and new, side by side on those 200,000: not one difference in what is refused. The name differs in one case only, when a question itself is empty or a list: it now reads "This assignment". Review stops that first.
+
+**The sentence as written out:** "Question 3 (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question, then create again." Edit Setup ends "then save again".
+
+**Ran:** six planted faults, all red; 1,488 platform tests, 0 fail, among them the new one that puts all 55 lesson files through; first load with all three patches: sign-in the same, a student's Home 25 bytes more, a teacher's 43, inside the budget. **Not run:** the browser journeys again, the new sentence in a browser, the whole platform suite (the lane reports 25,070 tests, 0 fail, on its base), the emulator suites.
+
 ### A student ID box keeps what was typed, recut (`claude/lane-demo-school-administrator` at `30c816ec4`): TAKE, in place of the cut below
 
 `469040f67cf8`. On main `5196b9014a`: tree `f379005914f5` alone, `2eedaf098b67` with the first two; both match. Ledger 0, lint 0. Three files differ from `e833ece274fd`; I read and checked only that difference.
