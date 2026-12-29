@@ -124,6 +124,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:07 UTC, 29 December 2026: track 3, audit two confirms row 39 on the new base
+
+- Audit two (page `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`): row 39 on track 3's line is CONFIRMED. Covers `claude/lane-polish-fixes-assignments-library` at `bb9a4e875`, files 0060 to 0082, tree `ca951fc7cd5f`, rebuilt and equal; the website end `6b3a99816a7a` and the full end `fb27995c347f` rebuilt and equal too; ledger 0. Against the cut it took before (`c8f34c47dd21`): the same 59 files, no added or removed line different. 331 near test files, 3,195 pass, 0 fail.
+- Not run by the audit: a browser. Row 39's four browser jobs on the line are still owed by its lane.
+- All four rows on track 3's line (59, 39, 30, 60) now have an audit word on the new base. Audit two has started on track 1b's six patches.
+
 ## 22:05 UTC, 29 December 2026: track 1, the audit's word on patches 06 and 07
 
 - Student-polish audit, on `claude/track-demo` at `dd0858406e` (its page: `a2a19a3f36`): 06 `6a803f515032` (the student guide's button in Demo Experience), TAKE, end tree `91dab990e601`. 07 `7516f0c95b63` (the same button on the teacher guide's last card), TAKE once the owner says yes to DM4, end tree `13b3aac85276`. Ledger 0 on both.
