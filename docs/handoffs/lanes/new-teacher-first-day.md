@@ -2,7 +2,7 @@
 
 Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`). Audit: audit two. The design: `docs/plans/2026-12-29-new-teacher-first-day.md`.
 
-## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. NOT READY: CI's browser jobs are running, and audit two's word is owed
+## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. NOT READY: every run is in and green (20:23 UTC); audit two's word is owed
 
 **The order, all in `slice-patches/new-teacher-first-day/` but the first:**
 
@@ -30,6 +30,8 @@ Without the walk's patch, on `9c9f13f819e7`: `NEW-TEACHER-FIRST-DAY.patch`, sha2
 
 - **The whole unit suite,** tree `dee4e7d03df1`, 18:32 to 19:13 UTC, four shards with one file at a time in each: 25,075 tests, 25,073 pass, 0 fail, 2 skipped (the two callable tests that need the emulators).
 - **CI's plain checks:** 20 of 20 exit 0, build, first-load check and lint among them.
+- **`tests/tools`:** 2,165 of 2,165.
+- **CI's browser jobs,** sealed rig, two at a time, 19:16 to 20:23 UTC, on tree `b93fb4e67a86` (the WORKFLOW file on top): **13 of 13 pass, 123 commands, every exit 0, no alarm.** `teacher`, `teacher-new-view`, `submit-and-finish` (with this patch's own step), `app-urls`, both halves of `polish-screens` and of `pass3-student-journeys`, `real-rules-browser`, `browser-accessibility-new-teacher-view`, the three `browser-teacher-a11y-sweep`. The other jobs CI would run, because a workflow file changes, were not run: with the switch off one built file differs, by 3 characters.
 - **Emulator suites:** none reads a file this patch changes (looked for by name in `tests/integration`), so none was run. The rules journeys that open the app are among the browser jobs.
 
 - **First load, switch off, by content:** 0 bytes on sign-in, student Home and teacher Home.
@@ -38,11 +40,11 @@ Without the walk's patch, on `9c9f13f819e7`: `NEW-TEACHER-FIRST-DAY.patch`, sha2
 - **In a browser,** made-up school, sealed rig after "proved", CI's fonts: `tests/browser/teacherFirstDay/journeys.mjs`, both views, laptop and phone, 54 checks, no finding.
 - **In a second, made-up district on the emulators,** real sign-in, the rules' district switch on: looking the lesson over stored nothing, creating it stored one lesson with the new district's label, no class of the first district was touched. The script's last line is red: Google Classroom answered "This is not turned on for your district", as the new-district walk found for every lesson given (piece 3 of Q684). The script: `new-teacher-first-day/second-district-walk.mjs`.
 
-**The CI step is a patch of its own, WORKFLOW,** for the integrator to place: `WORKFLOW-NEW-TEACHER-FIRST-DAY.patch`, sha256 `5bedd690ac4f18d186c872dfa44ec0532f016eea39551c1684cbf532b15c84b4`, in the job `submit-and-finish`, on either form. The three tests that read the workflows passed with it on the first cut, 161 of 161; it still applies; the job itself is not run yet.
+**The CI step is a patch of its own, WORKFLOW,** for the integrator to place: `WORKFLOW-NEW-TEACHER-FIRST-DAY.patch`, sha256 `5bedd690ac4f18d186c872dfa44ec0532f016eea39551c1684cbf532b15c84b4`, in the job `submit-and-finish`, on either form. The three tests that read the workflows passed with it on the first cut, 161 of 161. The job, run on the fourth cut, takes 209 seconds of its 20 minutes and passes.
 
 **Needs the integrator's go-ahead by file:** `vite.config.js`, `src/app/teacher/TeacherWorkspace.jsx`, `src/components/teacher/next/NewTeacherHome.jsx`.
 
-**Running:** `tests/tools`, and 13 of CI's browser jobs, those that open a screen this patch changes, on tree `b93fb4e67a86` (the WORKFLOW file on top, so its own step runs too). CI would run more, since a workflow file changes; with the switch off one built file differs, by 3 characters. **Not tried:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
+**Not tried:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
 
 ## Words for the owner
 
@@ -52,7 +54,7 @@ Pictures: `docs/handoffs/lanes/new-teacher-first-day/`, switch on.
 2. Library: "Start with a ready lesson. Your Library is empty. This lesson is ready to use: look it over, change what you like, then give it to a class. Nothing is saved until you create it." Button "Look it over". Below: "Have a lesson of your own? Bring it in under Assignments." Button "Open Assignments". If it fails: "The lesson could not be opened. Try again."
 3. The starter lesson, all 12 questions with their answers, to read: [`new-teacher-first-day/STARTER-LESSON.md`](new-teacher-first-day/STARTER-LESSON.md).
 
-On the lanes lead's board they are FD1, FD2 and FD3.
+On the lanes lead's board they are FD1, FD2 and FD3. FD4, a sentence and two links for a person with no class, is a patch of its own after this one, not cut yet.
 
 ## A finding, not cut (the lanes lead's ruling)
 
