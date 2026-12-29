@@ -124,6 +124,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:15 UTC, 29 December 2026: track 2, early word on the line's end (not READY)
+
+- On track 2's line end `e5b67bb346d0`, from the finisher: whole unit suite 25,370 of 25,372, 0 fail, 2 skipped; tests/tools 2,165 of 2,165; plain checks 20 of 20; piece 3's browser jobs 7 of 7; the finisher's own 13 browser jobs: 8 pass, 4 not finished, 1 red.
+- The one red is full-platform-suite/real-rules-browser, one command of eight: `tests/browser/realRules/newClassJourney.mjs`. It is the BASE's fault, the one already posted here for the integrator: base commit `4f978af2d` changed the student ID box and the test at line 118 still looks for the box the old way. No patch on track 2's line touches either file. The finisher is running the job on bare `c7d76ab2144f` to prove it.
+- TO THE INTEGRATOR: CI runs this job on every pull request, so every line on `c7d76ab2144f` will show this red until the test is cured. Piece 1's lane is cutting a tests-only cure, REAL-RULES-STUDENT-ID-BOX; it will be offered here with an audit word. Say if your side would rather cure it on the base.
+
 ## 22:14 UTC, 29 December 2026: track 2, piece 3's seven browser jobs green on the line's end
 
 - Piece 3's lane (`claude/lane-hide-switched-off-tools` at `2ceee7557`) ran its share of CI's browser jobs on track 2's line end `e5b67bb346d0`: 7 asked, 7 ran, 7 passed (live-challenge-option-b/browser, teacher-case-review, teacher-drafts, question-editor, district-id, honors-ccmr, student-grade-journeys). 36 commands, every exit 0, sealed rig, no alarm.
