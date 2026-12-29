@@ -1,4 +1,4 @@
-From 9b5b87e7eaba7773069d1883f6496f80a62c72bb Mon Sep 17 00:00:00 2001
+From d686ff4a54c285e04a060664d75a0a3a00c9646f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 21:21:44 +0000
 Subject: [PATCH] My Math Path: a Start that cannot start says why where the
@@ -9,8 +9,8 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
  .../student-screens-path-answer-in-sight.md   | 13 +++++++
  .../components/student/MyMathPathApp.jsx.json |  2 ++
  src/components/student/MyMathPathApp.jsx      |  7 +++-
- tests/browser/myMathPathLandmarks.mjs         | 34 ++++++++++++++++++-
- 4 files changed, 54 insertions(+), 2 deletions(-)
+ tests/browser/myMathPathLandmarks.mjs         | 35 ++++++++++++++++++-
+ 4 files changed, 55 insertions(+), 2 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md b/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
@@ -78,7 +78,7 @@ index ac025dbea..bf3999987 100644
            <button type="button" onClick={() => setCoverageNotice(null)} style={{ minHeight: 34, padding: '0 12px', border: '1px solid #d9b64a', borderRadius: 7, background: 'var(--mm-surface)', color: 'var(--mm-warning-text)', fontWeight: 800, cursor: 'pointer' }}>Dismiss</button>
          </div>
 diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
-index 66f147f6f..3e87279cc 100644
+index 66f147f6f..fcd8ff7a1 100644
 --- a/tests/browser/myMathPathLandmarks.mjs
 +++ b/tests/browser/myMathPathLandmarks.mjs
 @@ -9,7 +9,9 @@
@@ -92,7 +92,15 @@ index 66f147f6f..3e87279cc 100644
   *
   *   TEACHER_HARNESS_PORT=5188 npx vite --config tests/browser/accessibilityAppHarness.vite.config.mjs &
   *   node tests/browser/myMathPathLandmarks.mjs
-@@ -168,6 +170,36 @@ try {
+@@ -18,6 +20,7 @@
+  *   CHROMIUM_PATH as for the certification. Nothing leaves localhost.
+  */
+ import { SCREENS, VIEWPORTS } from './accessibilityCertification.mjs';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const origins = { app: process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188' };
+ const screen = SCREENS.find((entry) => entry.id === 'my-math-path');
+@@ -168,6 +171,36 @@ try {
        check(viewport.id, pathTitle && overviewTitle && JSON.stringify(pathLook) === JSON.stringify(overviewLook),
          `the h1 title looks the same as the <strong> title (path ${JSON.stringify(pathLook)} vs overview ${JSON.stringify(overviewLook)})`);
  
@@ -123,7 +131,7 @@ index 66f147f6f..3e87279cc 100644
 +      });
 +      check(viewport.id, from > 150 && answered.clear && answered.top >= 0 && answered.bottom <= answered.window,
 +        `a Start that cannot start says why where the student is looking (page at ${from}px, ${JSON.stringify(answered)})`);
-+      if (process.env.SHOTS) await slow.screenshot({ path: `${process.env.SHOTS}/path-answer-${viewport.id}.png` });
++      if (process.env.SHOTS) await screenshotKeepingTouch(slow, { path: `${process.env.SHOTS}/path-answer-${viewport.id}.png` });
 +      await slow.close();
 +
        check(viewport.id, pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`);

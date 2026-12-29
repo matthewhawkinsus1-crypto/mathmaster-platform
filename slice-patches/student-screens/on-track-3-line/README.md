@@ -34,13 +34,13 @@ First load by `measure.mjs`, gzip bytes, from the line's end 138,273 / 663,029 /
 
 In `waits-for-the-owner/`, on the end tree above, in this order. No switch. **Student-polish audit, 29 December, 21:55 UTC: TAKE for all three once the owner says yes** (SP1, SP2, SP3 on the lanes lead's board).
 
-**On the line as it is now, after row 60** (`6b3a99816a7a`): trees `5300f75d1a87`, `9588a2ee32e0`, `e5ad73595234`, ledger 0; the server and workflow files still go on after them, `583466f13eff`. The audit read 33 as `c7c1678d80f8`; since then one sentence was taken out of its note, at its word, and nothing else.
+**On the line as it is now, after row 60** (`6b3a99816a7a`): trees `5300f75d1a87`, `9588a2ee32e0`, `54123633fa30`, ledger 0; the server and workflow files still go on after them, `aba186fcb029`. **33 is a new cut (23:12 UTC); use no earlier one:** the first turned `touchSurvivesScreenshots.test.mjs` red, by a picture its browser check took. The audit found it and named the cure, which is in, with one sentence out of the note. No app line changed. Platform tests that read the browser checks: 370 files, 3,724 of 3,724; `myMathPathLandmarks` green in the sealed rig.
 
 | Patch | sha256 | Tree after | Question (recommended: yes) | First load, from row 30's end |
 | --- | --- | --- | --- | --- |
 | `31-GRADES-BOXES-ALIKE.patch` | `ccb33737428b0fd4e33f0964987b87d22ca505e6178cbbe67e0651ce3ef84bbe` | `a425d0e472ca` | On a student's Grades, the boxes "What changed" and "Ways to raise your grade" touch and their titles differ. May they look alike, with a space between them; may "Past Marking Periods" start at the left in bold like the other titles; and may a new lesson read "New" and its name, not "New" and then "New: Lesson 4"? | 0 / -12 / -12 |
 | `32-CLOSED-SKILL-OFFERS-NOTHING.patch` | `79b2443437d3b9534b7198e37a55a52a7f23a0f711b3b9163da7e2ef0ae13330` | `f632c5f29a14` | In College and Career, a skill marked "Not available" also says "Not started · Start assessment practice". May it say only "Not started"? | 0 / -12 / -12 |
-| `33-PATH-ANSWER-IN-SIGHT.patch` | `831173e6aa70f1d2d4456acd17b7c49eb4bece4e00799dd427661660ba982ade` | `(note only since)` | On My Math Path, when a session cannot start, the reason is shown at the top of the page, out of sight on a phone. May it stay at the top of the screen, under the student's name, until it is dismissed? | 0 / -13 / -15 |
+| `33-PATH-ANSWER-IN-SIGHT.patch` | `0180bc608a75b9ccba7268b03bfc6294d26d4ab9bdb2ddb435b06432bc0c49f8` | `(note only since)` | On My Math Path, when a session cannot start, the reason is shown at the top of the page, out of sight on a phone. May it stay at the top of the screen, under the student's name, until it is dismissed? | 0 / -13 / -15 |
 
 - **Pictures, today and proposed:** `../pictures-grades-path/`, made-up students.
 - **Notes cured:** the polish walk's rows 135, 513 and 268, and its Grades row. 31 takes the place of this lane's older GRADES-BOXES-APART.

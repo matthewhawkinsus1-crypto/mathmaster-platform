@@ -1106,7 +1106,7 @@ Tree `fb27995c347f`, rig `8590bdb9345e`, "proved", nothing got out. Asked 4, ran
 
 The longest steps of `pass3-student-screens-2`: `gateRider` 601 s, `stepAlgebraFirstOperand` 594 s, `afterLastMiss` 274 s. This machine may be slower than CI's.
 
-**Patches 31 and 33, the looks that were owed** (after row 60, tree `e5ad73595234`): dark, larger text at 1366, 390 and 360 wide, and a phone sideways. The Grades boxes stand 18px apart each time, My Math Path's notice is whole and under the name bar, nothing runs sideways.
+**Patches 31 and 33, the looks that were owed** (after row 60, tree `54123633fa30`, 33 as cut again at 23:12 UTC): dark, larger text at 1366, 390 and 360 wide, and a phone sideways. The Grades boxes stand 18px apart each time, My Math Path's notice is whole and under the name bar, nothing runs sideways.
 
 ## Polish notes
 
