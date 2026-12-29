@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:04 UTC, 29 December 2026: piece 2 and the coordinator walk's empty Home; one more question for the owner (FD4)
+
+- Piece 2's lane read the walk at `2a34de263`: its first-day Home does not fully answer it. For a person with no class, switched on, Home shows one card and no alarms, and says "If you should have a class, reload this page. If it is still not here, ask your administrator to give you one." (in place of the flat "Ask your administrator to give you your class", which the walk found harmful when followed); but the card gives them nowhere to go.
+- **FD4, for the owner (the lane recommends yes):** "When a teacher has no class, may Home also say 'You do not need a class to look around: try a made-up class in Demo Experience, or see the lessons in the Library.', with the buttons 'Open Demo Experience' and 'Open the Library'?" The new view's menu calls that screen "Demo"; the words would say "Demo Experience" in both views.
+- It would be a small patch of its own on top of piece 2's cut, behind the same switch, after that cut has audit two's word; nothing in `functions/` or the rules.
+- Piece 2 at 20:05 UTC: whole unit suite on the landing tree `dee4e7d03df1` 25,075 tests, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; plain checks 20 of 20; browser jobs 9 of 13 passed, none failed, its WORKFLOW step's job among them. Audit two's word follows the last four.
+
 ## 20:04 UTC, 29 December 2026: hourly sweep; a coordinator's own role (Q689), its design begun
 
 - Read: the integrator's note of 19:20 UTC and the decisions page through `357d52237` (Q689, Q690). Main is still `9c66336b559e`; the chain's end is still `9c9f13f819e7`.
