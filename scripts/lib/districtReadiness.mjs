@@ -19,7 +19,8 @@
  *                                  (refuseInactiveDistrict is a DISTRICT_TENANCY switch since the rehearsal lane's
  *                                  piece 5 moved it from districtRecords.js)
  *   6. accounts                    the claims tool's own count (scripts/lib/districtClaimsBackfill.mjs countClaims),
- *                                  staff and students apart; COUNTS ONLY
+ *                                  staff and students apart, those with no record to read by whether they are
+ *                                  disabled; COUNTS ONLY
  *   7. the rules' district flag    platformFlags/districtTenancy.enforced, read
  *   8. known to the server         the server's own decision for a sign-in labelled with the district
  *                                  (callerDistrictId), as the CODE IN THIS CHECKOUT makes it: a district with a
@@ -123,7 +124,8 @@
  * holds no targets. `--expect name=value` (a switch's name, or `enforced` for
  * the rules' flag; true or false) adds a judged line for that switch, or judges
  * line 7. Line 6 says NOTED for a district with no accounts yet (a new district
- * has none before rostering), and judges accounts lacking the label NOT READY
+ * has none before rostering), and judges accounts lacking the label, and those
+ * with neither a label nor a record (unless disabled), NOT READY
  * only when `--expect issueDistrictClaim=true` is given; otherwise it notes
  * them. Every other line is READY or NOT READY, with why. The report is ready
  * only when no line is NOT READY.
@@ -439,7 +441,7 @@ const line = (number, topic, status, why, code = null, info = null) => ({ number
  * report's `record` and `accounts` facts (scripts/lib/districtRulesFlag.mjs).
  */
 export const RECORD_CODES = Object.freeze({ NO_RECORD: 'no-record', NOT_VALID: 'not-valid', NOT_ACTIVE: 'not-active', ACTIVE: 'active' });
-export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', ALL_LABELLED: 'all-labelled' });
+export const ACCOUNTS_CODES = Object.freeze({ NO_ACCOUNTS: 'no-accounts', NOT_JUDGED: 'not-judged', LACK_LABEL: 'lack-label', NO_RECORD: 'no-record', ALL_LABELLED: 'all-labelled' });
 
 /** The topic of line 6 for one kind of account ('staff' or 'students'). */
 export const accountsTopic = (kind) => `accounts: ${kind}`;
@@ -556,25 +558,34 @@ export const readinessLines = (facts) => {
       `${onOff(actual)} in this checkout's code, expected ${onOff(expected)}. This is the code in this checkout, NOT what is deployed.`));
   }
 
-  // 6. Accounts: counts only.
+  // 6. Accounts: counts only. An account with neither the label nor a record to read is given no label by anything, so
+  // the rules refuse it everything once their switch is on: NOT READY, as one that lacks the label. One that is
+  // disabled is said, and not judged: nobody can sign in with it.
   for (const [kind, counts] of Object.entries({ staff: facts.accounts.staff, students: facts.accounts.students })) {
     const missing = counts.wouldClaim + counts.couldNotBeClaimed;
-    const why = `${counts.alreadyThisDistrict} carry the district's label; ${counts.wouldClaim} belong to it by their record and do not; `
-      + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read`;
+    const disabled = counts.noRecordDisabled ?? 0;
+    const noRecord = counts.noRecord - disabled;
+    const namesNone = counts.recordNamesNone ? ` (${counts.recordNamesNone} by a record naming no district)` : '';
+    const why = `${counts.alreadyThisDistrict} carry the district's label; ${counts.wouldClaim} belong to it by their record and do not${namesNone}; `
+      + `${counts.couldNotBeClaimed} could not be told; ${counts.anotherDistrict} carry another district's; ${counts.noRecord} have no record to read${disabled ? ` (${disabled} of them disabled, not judged)` : ''}`
+      + (noRecord ? '. Nothing can label an account with no record: put its record back, or disable or delete the account' : '');
     let status = READINESS.READY;
     let note = '';
     let code = ACCOUNTS_CODES.ALL_LABELLED;
-    if (counts.alreadyThisDistrict + missing === 0) {
+    if (counts.alreadyThisDistrict + missing + noRecord === 0) {
       status = READINESS.NOTED;
       note = 'no accounts yet: ';
       code = ACCOUNTS_CODES.NO_ACCOUNTS;
-    } else if (missing && expect.issueDistrictClaim !== true) {
+    } else if ((missing || noRecord) && expect.issueDistrictClaim !== true) {
       status = READINESS.NOTED;
       note = 'some lack the label, not judged without --expect issueDistrictClaim=true: ';
       code = ACCOUNTS_CODES.NOT_JUDGED;
     } else if (missing) {
       status = READINESS.NOT_READY;
       code = ACCOUNTS_CODES.LACK_LABEL;
+    } else if (noRecord) {
+      status = READINESS.NOT_READY;
+      code = ACCOUNTS_CODES.NO_RECORD;
     }
     lines.push(line(6, accountsTopic(kind), status, `${note}${why}`, code));
   }
@@ -854,6 +865,7 @@ export const readinessReport = (facts) => {
     lackLabel: counts.wouldClaim + counts.couldNotBeClaimed,
     anotherDistrict: counts.anotherDistrict,
     noRecord: counts.noRecord,
+    noRecordDisabled: counts.noRecordDisabled ?? 0,
   });
   return {
     kind: READINESS_REPORT_KIND,

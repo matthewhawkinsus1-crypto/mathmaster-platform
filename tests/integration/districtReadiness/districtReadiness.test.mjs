@@ -490,3 +490,36 @@ test('12. line 24, every staff account\'s own staff record (audit four\'s R5 ver
   }
   assert.deepEqual(await staffOf(), baseline, 'as it was');
 });
+
+test('line 6: an account with neither the label nor a record is NOT READY, staff and students apart; disabled, it is said and not judged; no person in the output', async () => {
+  const topics = { staff: 'accounts: staff', students: 'accounts: students' };
+  const read = () => byTopic(json(['--district', CURRENT, '--project', PROJECT, '--expect', 'issueDistrictClaim=true']).report);
+  const PLANTED = {
+    students: { uid: 'readiness-no-record-student', claims: { role: 'student', studentId: '7777001' }, secret: '7777001' },
+    staff: { uid: 'readiness-no-record-staff', email: 'readiness.no.record@example.test', claims: { role: 'teacher' }, secret: 'readiness.no.record@example.test' },
+  };
+  await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher', district: CURRENT });
+  try {
+    const clean = read();
+    assert.deepEqual([clean[topics.staff].status, clean[topics.students].status], ['ready', 'ready'], 'everybody labelled');
+    for (const [kind, planted] of Object.entries(PLANTED)) {
+      await auth.createUser({ uid: planted.uid, ...(planted.email ? { email: planted.email, emailVerified: true } : {}) }); // eslint-disable-line no-await-in-loop
+      await auth.setCustomUserClaims(planted.uid, planted.claims); // eslint-disable-line no-await-in-loop
+      const before = await everything(); // eslint-disable-line no-await-in-loop
+      const found = read();
+      assert.deepEqual([found[topics[kind]].status, found[topics[kind]].code], ['not ready', 'no-record'], kind);
+      assert.match(found[topics[kind]].why, / 1 have no record to read\. Nothing can label an account with no record/);
+      assert.equal(found[topics[kind === 'staff' ? 'students' : 'staff']].status, 'ready');
+      assert.ok(!JSON.stringify(found).includes(planted.secret) && !JSON.stringify(found).includes(planted.uid), 'no person in the output');
+      assert.deepEqual(await everything(), before, 'nothing was written'); // eslint-disable-line no-await-in-loop
+      await auth.updateUser(planted.uid, { disabled: true }); // eslint-disable-line no-await-in-loop
+      const disabled = read();
+      assert.equal(disabled[topics[kind]].status, 'ready');
+      assert.match(disabled[topics[kind]].why, / 1 have no record to read \(1 of them disabled, not judged\)$/);
+      await auth.deleteUser(planted.uid); // eslint-disable-line no-await-in-loop
+    }
+  } finally {
+    for (const { uid } of Object.values(PLANTED)) await auth.deleteUser(uid).catch(() => {}); // eslint-disable-line no-await-in-loop
+    await auth.setCustomUserClaims(PEOPLE.teacher.uid, { role: 'teacher' });
+  }
+});
