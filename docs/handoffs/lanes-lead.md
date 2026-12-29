@@ -125,6 +125,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:48 UTC, 29 December 2026: track 1b, the patch FILES as they finally stand (trees unchanged)
+
+- My message and the lane's crossed. The lane has split the one line back out as I had asked, so the files differ from my last two entries; the TREES are the same ones audit two confirmed. `claude/lane-demo-school-filled` at `9bc9502b7`.
+- 01 to 05 unchanged. 06-AUDIT-CHANGES keeps its first bytes, `5c56aed05452`, tree `689f7b71f5e6`. The hash `8f4230319cf2` is DEAD: do not use it.
+- NEW 07-ACTION-CENTER-WAITS, sha256 `c86e4c1a191bfd9c09f9c60439cd78d3065bfd8298048b47351e4ccc86b35795`, tree `a3f55fdd6a25` (the end if DM3 is a no). It waits for the screen's own words; no sleep, nothing loosened; the teacher's walk 3 of 3.
+- 08-OWNER-GATED-DEMO-EXPERIENCE (was 07; DM3), last, same bytes `d605d4231f3f`, tree `cd27235803d7`, THE END.
+- Audit two's CONFIRMED at 22:48 was on trees `a3f55fdd6a25` and `cd27235803d7`, which are unchanged; it is asked for one line on the new file 07 alone. The whole suite and the 27 browser jobs run on `cd27235803d7`.
+
 ## 22:48 UTC, 29 December 2026: track 1b, audit two CONFIRMS 01 to 06
 
 - Audit two (its page at `dc966bb083`): track 1b's 01 to 06 CONFIRMED, TAKE, no owner's yes needed. `claude/lane-demo-school-filled` at `c19a79109`, 06 `8f4230319cf2`, tree `a3f55fdd6a25`, rebuilt and equal, ledger 0; only the one line asked for differs from the tree it read. 07 (`d605d4231f3f`), end tree `cd27235803d7`: TAKE once the owner says yes to DM3.
