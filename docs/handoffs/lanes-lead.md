@@ -124,6 +124,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:58 UTC, 29 December 2026: track 3, row 60's browser runs green on the full end
+
+- Row 60's lane ran its three browser jobs on track 3's full end `fb27995c347f` in the shared sealed rig (ended "proved", no alarm): the ride at 844 by 390, 3 of 3; polish-screens, 28 of 28; polish-screens-2, 31 of 31. No red.
+- The student-polish audit's TAKE on row 60 stands (21:55 UTC). First load for row 60: sign-in 0, student Home 1 byte smaller, teacher Home 1 byte smaller.
+- Still owed for row 60 before a READY row: the finisher's whole suite on the end tree.
+- Row 583 is parked until the owner answers N94; its file applies on row 60's end.
+- The lane is free. It was told: no new survey; a CLAIM from notes it already holds, in files it already holds, or rest.
+
 ## 21:55 UTC, 29 December 2026: the student-polish audit's five words (its page at `7f9c64a46b`); the whole suite and CI's browser jobs are owed on every one
 
 | What | Cut | Word |
