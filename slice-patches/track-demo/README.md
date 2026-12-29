@@ -57,8 +57,8 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Before the switch is turned on
 
-- The owner's yes to the 22 and 64 bytes.
-- The question in the guide is a system of equations, and the player heads it "Literal Equations" (`src/LiteralGrader.jsx:46`, the question screen's lane).
+- The owner's yes to the 22 and 64 bytes (on the lanes lead's board, to be asked with the switch).
+- Track 3's line lands: the player heads the guide's system of equations "Literal Equations" (`src/LiteralGrader.jsx:46`), as `new-4-answer-wrong.jpg` shows. Track 3 makes that heading "Your answer" (row 59, file 0038; Q541). Nothing is owed here.
 - `newTeacherViewParityJourneys.mjs:242` looks for a tab named "Demo" under Setup.
 
 ## WORKFLOW, for the integrator to place, on any tree that holds patch 3
