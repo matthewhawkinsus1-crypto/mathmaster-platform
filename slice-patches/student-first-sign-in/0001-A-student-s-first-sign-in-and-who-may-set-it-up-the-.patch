@@ -18,6 +18,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  functions/functionsCommon.js                  |   8 +-
  functions/lib/auth.js                         |  49 ++-
  package.json                                  |   1 +
+ .../securityReview20261128.test.mjs           |  12 +-
  .../studentFirstSignIn/firebase.json          |  14 +
  .../studentFirstSignIn.test.mjs               | 340 ++++++++++++++++++
  .../twoDistrictRehearsal.rehearsal.mjs        |  23 +-
@@ -34,7 +35,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  tests/platform/studentSignInDistrict.test.mjs |  22 +-
  .../studentSignInIdNotOnRoster.test.mjs       |  26 +-
  .../unissuedDistrictRefusedFirst.test.mjs     |   2 +
- 29 files changed, 765 insertions(+), 81 deletions(-)
+ 30 files changed, 776 insertions(+), 82 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/student-first-sign-in.md
  create mode 100644 tests/integration/studentFirstSignIn/firebase.json
  create mode 100644 tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
@@ -879,6 +880,47 @@ index 95b032031d8a0b99091cf55b23e0c2497e80407c..81c26158e623db8210829ea6c8177395
      "test:my-path-journey:emulator": "firebase emulators:exec --only firestore --project demo-my-path-journey --config tests/integration/myPathJourney/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/myPathJourney/*.test.mjs\"",
      "test:district-jobs:emulator": "firebase emulators:exec --only firestore --project demo-district-jobs --config tests/integration/districtJobs/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/districtJobs/*.test.mjs\"",
      "test:demo-people-writer:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-people-writer --config tests/integration/demoPeopleWriter/firebase.json \"node --import ./tests/integration/support/emulatorTransactions.mjs --test --test-concurrency=1 tests/integration/demoPeopleWriter/*.test.mjs\"",
+diff --git a/tests/integration/securityReview20261128.test.mjs b/tests/integration/securityReview20261128.test.mjs
+index 16c7c67ff0022f37d518a351d11d17d00064872e..cdbbf06adc1154a58724a22de68a9a267b5b02cb 100644
+--- a/tests/integration/securityReview20261128.test.mjs
++++ b/tests/integration/securityReview20261128.test.mjs
+@@ -27,6 +27,7 @@
+ import test, { before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import crypto from 'node:crypto';
++import { createRequire } from 'node:module';
+ 
+ import { db, fns, refusal, teacherRequest } from './canonicalPersistenceHarness.mjs';
+ import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
+@@ -83,7 +84,14 @@ before(async () => {
+   await db.collection('studentDirectory').doc('secrev.student2@example.test').set({ email: 'secrev.student2@example.test', studentId: STUDENT_2, uid: 'uid-s2' });
+ });
+ 
+-test('A2: only the student\'s own teacher resets their PIN', async () => {
++// A PIN reset also ends the student's sessions, which is asked of Auth. This suite starts Firestore alone, so
++// that one call is answered here, and what it was asked is kept. Against a real Auth emulator it is measured in
++// tests/integration/studentFirstSignIn.
++const { getAuth } = createRequire(new URL('../../functions/index.js', import.meta.url))('firebase-admin/auth');
++
++test('A2: only the student\'s own teacher resets their PIN', async (t) => {
++  const endSessions = t.mock.method(getAuth(), 'revokeRefreshTokens', async () => {});
++  const sessionsEnded = () => endSessions.mock.calls.map((call) => call.arguments[0]);
+   const other = await refusal(fns.resetStudentPasscode.run(teacherRequest({ studentId: STUDENT_1 }, TEACHER_B)));
+   assert.equal(other?.code, 'permission-denied', 'another teacher is refused');
+   const credential = await read(`studentCredentials/${STUDENT_1.toUpperCase()}`);
+@@ -92,10 +100,12 @@ test('A2: only the student\'s own teacher resets their PIN', async () => {
+ 
+   const unknown = await refusal(fns.resetStudentPasscode.run(teacherRequest({ studentId: `${P}-nobody` }, TEACHER_B)));
+   assert.equal(unknown?.code, 'permission-denied', 'a student who is on no roster is nobody\'s to reset');
++  assert.deepEqual(sessionsEnded(), [], 'a refused reset ends nobody\'s sessions');
+ 
+   const own = await fns.resetStudentPasscode.run(teacherRequest({ studentId: STUDENT_1 }, TEACHER_A));
+   assert.equal(own.resetRequired, true, 'the student\'s teacher still can');
+   assert.equal((await read(`studentCredentials/${STUDENT_1.toUpperCase()}`)).resetRequired, true);
++  assert.deepEqual(sessionsEnded(), [`student:${STUDENT_1.toUpperCase()}`], 'and that student\'s sessions, no one else\'s, were asked to end');
+ });
+ 
+ test('A2: only the student\'s own teacher unlinks their Google account', async () => {
 diff --git a/tests/integration/studentFirstSignIn/firebase.json b/tests/integration/studentFirstSignIn/firebase.json
 new file mode 100644
 index 0000000000000000000000000000000000000000..b293fbe4e7f3596ff5cbe43e95d7c9ea8e7d2157

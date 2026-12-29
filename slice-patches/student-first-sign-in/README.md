@@ -4,8 +4,8 @@ Two patches, in this order, on `9c9f13f819e7e6a59a4f9a035f23c8c2bb7a4ef7`, the e
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `fce73ba97edbb9b3d6ca6f2e3618c92cf6d8381f` | `04647c72cb4842930638db149f319f14a1ad0afc65a079f18dd323bb2e8fedc7` |
-| `0002-…` | The screens | `ac0d0fdf1bad11448ce2883186ababb2a2e376ab` | `95ce2802db9da4ea747de3f06a899e599da632187ea450a6bf2b070e84325c61` |
+| `0001-…` | The server | `5a2a80f3bdcb10c1f8e7b87305ceacf80643429b` | `fe87585e53fcbbd02b13f464a2028e45ef5ddf84ded895253d048fcb3839e1d6` |
+| `0002-…` | The screens | `149de1c5b758d0f4b43125ea65e3ef450d753747` | `95ce2802db9da4ea747de3f06a899e599da632187ea450a6bf2b070e84325c61` |
 
 Each was applied with `git apply --index` to a clean checkout and gave the tree above.
 
@@ -13,17 +13,19 @@ What a student, a teacher and the administrator see is in `docs/plans/switch-led
 
 ## First load, gzip bytes
 
-The build stamp was held fixed, so the same code always measures the same.
+The build stamp was held fixed, so the same code always measures the same. Measured with the after-release lane's `first-load-bytes/measure.mjs`.
 
 | | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
-| `9c9f13f81` | 137,753 | 667,385 | 788,034 |
-| With both patches | 138,030 | 667,662 | 788,312 |
-| Added | 277 | 277 | 278 |
+| `9c9f13f81` | 137,745 | 667,382 | 788,059 |
+| With both patches | 138,026 | 667,663 | 788,338 |
+| Added | 281 | 281 | 279 |
 
 ## Checks
 
-**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it adds or removes is the same, but for the tests named under Cuts. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it. The full platform suite and the emulator and browser jobs are running.
+**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it adds or removes is the same, but for the tests named under Cuts. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it.
+
+On the eighth cut the full platform suite ran 25,058 tests: 25,036 pass, 2 skipped, 20 fail. The 20 need commit signing, which the sandbox lacks; their four files, run outside it on the same tree, are 56 of 56. On the ninth, `test:challenge-finish` and the last emulator and browser jobs are running.
 
 On `37c44e455`, before that:
 
@@ -37,7 +39,7 @@ The fifth cut, tree `6e8bc90bd`, differs from the fourth, tree `ebb92c687`, by o
 
 ## Cuts
 
-This is the eighth cut; the seven before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
+This is the ninth cut; the eight before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
 
 - A student who is in no class yet is told to ask their teacher to add them. Before, they could set up; now they cannot until they are in a class.
 - A deactivated student sets nothing up.
@@ -59,6 +61,8 @@ The seventh mends `runCiPlanLocally`, a tool test the after-release lane found r
 
 The eighth mends the two-district rehearsal, step 4e, and its row in `docs/plans/2026-12-11-two-district-rehearsal.md`. The rehearsal showed that choosing a first PIN over a sign-in record of another district overwrote it. It is now refused and nothing is written, because these patches read that record in the step that writes it. The test's reset also has a date now. All 28 steps pass.
 
+The ninth mends one more test, `securityReview20261128`, which the after-release lane found red. A PIN reset now asks Auth to end the student's sessions, and that suite starts no Auth. The one call is answered in the test, which now also checks whose sessions were asked to end. Nothing but that test file differs from the eighth.
+
 **On the day it goes out:** a student whose PIN was reset more than seven days before, and who has not chosen a new one, needs Reset PIN pressed again. The page tells them so.
 
 ## Tests changed
@@ -79,3 +83,4 @@ Each pinned what a first sign-in did before. No test was skipped or loosened.
 | `twoDistrictRehearsal`, step 4e | A first PIN over another district's record is refused, where it was overwritten; and a reset with no date does not stand |
 | `runCiPlanLocally` | It counts the browser journeys: seven |
 | `unissuedDistrictRefusedFirst` | The unlink is on its list of callables that refuse first |
+| `securityReview20261128` | Its suite has no Auth, so the call that ends a student's sessions is answered in the test; two checks added, on whose sessions were asked to end |

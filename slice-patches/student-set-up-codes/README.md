@@ -1,11 +1,11 @@
 # Set-up codes, one for each student
 
-The owner's Q670 (yes, 28 December 2026). Two patches, in this order, on top of the two in `../student-first-sign-in/`, whose last tree is `ac0d0fdf1bad11448ce2883186ababb2a2e376ab`. The design is `docs/plans/2026-12-28-student-set-up-code-design.md`.
+The owner's Q670 (yes, 28 December 2026). Two patches, in this order, on top of the two in `../student-first-sign-in/`, whose last tree is `149de1c5b758d0f4b43125ea65e3ef450d753747`. The design is `docs/plans/2026-12-28-student-set-up-code-design.md`.
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `3f473eda7419923f69f00dc1109f5041b74f99a3` | `353ae4af6c1ea49d4677847350bf33da2ffa973bc170a2bef0b3297b80a63f2d` |
-| `0002-…` | The screens | `da0bd315771a6275611678aede64801aecc27373` | `9a843632177df206200fdec6d2613afd458e8cf0c7e1d75fab12313883d837fa` |
+| `0001-…` | The server | `b29cb7b2304c51c79e01e04dcb2396fbb501a1a6` | `353ae4af6c1ea49d4677847350bf33da2ffa973bc170a2bef0b3297b80a63f2d` |
+| `0002-…` | The screens | `ccf3cef33c1bd3e2e5b0ab32bd12fdc1127c19cc` | `9a843632177df206200fdec6d2613afd458e8cf0c7e1d75fab12313883d837fa` |
 
 All four patches were applied in order with `git apply --index` to a clean checkout of `9c9f13f81` and gave these trees.
 
@@ -19,14 +19,16 @@ What everyone sees, on and off, is in `docs/plans/switch-ledger/notes/student-se
 
 | | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
-| With a student's first sign-in | 138,030 | 667,662 | 788,312 |
-| With set-up codes too | 138,093 | 667,700 | 788,346 |
-| Added by these two | 63 | 38 | 34 |
-| Added by all four, over `9c9f13f81` | 340 | 315 | 312 |
+| With a student's first sign-in | 138,026 | 667,663 | 788,338 |
+| With set-up codes too | 138,093 | 667,729 | 788,404 |
+| Added by these two | 67 | 66 | 66 |
+| Added by all four, over `9c9f13f81` | 348 | 347 | 345 |
 
 ## Checks
 
-**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it added or removed was the same. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it. The eighth cut changes the colours of the slips and nothing else. The full platform suite and the emulator and browser jobs are running.
+**The sixth cut is the fifth on a newer base**, `9c9f13f81`, tree `3e6118ccb1e2`. Every line it added or removed was the same. On it: switch ledger clean, lint no errors, and every test file these patches change is green. The seventh cut mends one count in a tool test, `runCiPlanLocally`, which the platform suite does not run; nothing else differs. All 2,165 tool tests pass on it. The eighth cut changes the colours of the slips and nothing else.
+
+On the ninth cut the full platform suite ran 25,060 tests: 25,038 pass, 2 skipped, 20 fail. The 20 need commit signing; their four files, run outside the sandbox on the same tree, are 56 of 56. On the tenth, `test:challenge-finish` and the last emulator and browser jobs are running.
 
 On `37c44e455`, before that, the fifth cut was tree `593614e25`. It differs from the fourth, tree `5249abb28`, in three test files only. The first item here and the full platform suite were run on the fifth, the others on the fourth:
 
@@ -49,6 +51,7 @@ On `37c44e455`, before that, the fifth cut was tree `593614e25`. It differs from
 - The seventh follows the seventh cut of the first series, with no line changed.
 - The eighth takes the slips' colours from the theme, as `audit:theme-colors` asks. On a dark screen the slips are dark; on paper they are dark on white.
 - The ninth follows the eighth cut of the first series, with no line changed.
+- The tenth follows the ninth cut of the first series, with no line changed.
 
 ## Tests changed
 
