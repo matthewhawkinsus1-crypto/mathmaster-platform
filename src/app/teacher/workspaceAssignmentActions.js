@@ -939,7 +939,7 @@ export function createAssignmentActions(scope) {
       updatedAt: new Date().toISOString(),
     };
 
-    assertFirestoreSafeAssignmentPayload({ ...existing, ...patch });
+    assertFirestoreSafeAssignmentPayload({ ...existing, ...patch }, { thenDo: 'save' });
     // `dol` as the fields this edit changed, not the whole map from this tab's
     // copy (which would carry students' grants with it).
     const { dol: editedDol, ...patchWithoutDol } = patch;

@@ -1,0 +1,14 @@
+{
+  "emulators": {
+    "firestore": {
+      "port": 8271
+    },
+    "auth": {
+      "port": 9271
+    },
+    "ui": {
+      "enabled": false
+    },
+    "singleProjectMode": true
+  }
+}

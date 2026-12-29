@@ -1201,10 +1201,10 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
     confirmed: true,
   },
   studentCredentials: {
-    holds: 'One student\'s sign-in secret: the PIN hash and salt and whether a reset is required.',
+    holds: 'One student\'s sign-in secret: the PIN hash and salt, whether a reset is required, and the hash and dates of a set-up code not used yet.',
     keyedBy: 'student id (uppercased)',
     studentData: ['ids'],
-    other: 'PIN hash and salt',
+    other: 'PIN hash and salt; set-up code hash and salt',
     readFrom: 'functions/accountsFunctions.js',
     confirmed: true,
   },

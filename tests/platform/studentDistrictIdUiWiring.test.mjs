@@ -21,7 +21,7 @@ import {
   describeStudentDistrictId,
   districtIdChangePreview,
   districtIdSavedMessage,
-  sanitizeDistrictIdDraft,
+  studentIdDraftProblem,
 } from '../../src/platform/teacher/studentDistrictIdModel.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -59,8 +59,28 @@ test('the words a teacher reads: what each ID is for, what a change does not do,
   // The preview makes a change deliberate, with every number labelled.
   assert.equal(districtIdChangePreview({ currentDistrictId: '111111', draft: '222222' }), 'Future grade exports will use district ID 222222 instead of district ID 111111.');
   assert.equal(districtIdChangePreview({ currentDistrictId: '111111', draft: '22a' }), '');
-  assert.equal(sanitizeDistrictIdDraft(' 222-222 '), '222222');
-  assert.equal(sanitizeDistrictIdDraft('1'.repeat(25)).length, 20);
+});
+
+test('a student ID box keeps what was typed and says why it cannot be used; nothing is dropped without a word', () => {
+  const said = 'A district student ID is 1–20 digits, with no letters, spaces or punctuation.';
+  for (const typed of ['S-1042', '222-222', '222 222', '1'.repeat(21), 'e5']) assert.equal(studentIdDraftProblem(typed), said, typed);
+  // Empty, or a number with spaces around it (validated without them): nothing to say.
+  for (const typed of ['', '   ', undefined, '1500123', ' 1500123 ', '1'.repeat(20)]) assert.equal(studentIdDraftProblem(typed), '', String(typed));
+
+  // The three boxes: what is typed goes in as it is, the sentence is shown, and the button waits.
+  const access = region(read('src/SignInAccess.jsx'), '{canCreateStudents && <section', '</section>}', 'Create student account');
+  assert.match(access, /studentId: event\.target\.value \}\)\)/);
+  // Directly under its own box, where an open keyboard does not cover it.
+  assert.match(access, /<div>\s*<label [^\n]*District\/SIS Student ID[^\n]*<\/label>\s*\{newStudentIdProblem && <p role="alert"[^\n]*\{newStudentIdProblem\}<\/p>\}\s*<\/div>/);
+  const editor = read('src/components/teacher/DistrictIdEditor.jsx');
+  assert.match(editor, /const cannotSave = saving \|\| !draft\.trim\(\) \|\| Boolean\(typedProblem\);/);
+  assert.match(editor, /<button type="submit" disabled=\{cannotSave\}/);
+  assert.match(editor, /\{typedProblem && <p role="alert"/);
+  const transfer = region(read('src/components/teacher/GradeTransferCenter.jsx'), 'sisProblems.map((problem) => (', '[sisProblems, sisDrafts, busy, saveSisId]', 'invalid district IDs');
+  assert.match(transfer, /\[problem\.studentId\]: event\.target\.value,/);
+  assert.match(transfer, /disabled=\{busy \|\| !sisDrafts\[problem\.studentId\]\?\.trim\(\) \|\| Boolean\(studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\)\)\}/);
+  assert.match(transfer, /\{studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\) && <p role="alert"[^\n]*\{studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\)\}<\/p>\}/);
+  for (const source of [access, editor, transfer]) assert.doesNotMatch(source, /replace\(\/\\D\/g|maxLength=\{20\}/);
 });
 
 test('each student reads as same, differs (a calm note), or cannot export (a warning)', () => {
@@ -118,7 +138,7 @@ test('the editor validates like the server before it saves, and explains the cha
   const refuse = submit.indexOf('if (!checked.ok)');
   const save = submit.indexOf('onSave?.(checked.value)');
   assert.ok(validate > 0 && refuse > validate && save > refuse, 'only a validated, digits-only ID reaches onSave');
-  assert.match(source, /onChange=\{\(event\) => \{ setDraft\(sanitizeDistrictIdDraft\(event\.target\.value\)\)/);
+  assert.match(source, /onChange=\{\(event\) => \{ setDraft\(event\.target\.value\)/);
   assert.match(source, /DISTRICT_ID_COPY\.effects\.map\(/);
   assert.match(source, /districtIdChangePreview\(\{ currentDistrictId: described\.districtId, draft \}\)/);
   assert.match(source, /\{DISTRICT_ID_COPY\.accountIdLabel\} \{described\.accountId\}/);

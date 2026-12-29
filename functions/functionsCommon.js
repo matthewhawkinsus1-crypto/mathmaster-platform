@@ -708,9 +708,17 @@ function joinCodeMatchesRoster(existing = {}, membership = {}) {
     return Boolean(membership.classId && existingClassId === String(membership.classId));
   }
   const period = String(existing.classPeriod || "").trim();
-  if (!period || period === "Unassigned") return true;
+  if (!period || period === "Unassigned") return false;
   return period === String(membership.classPeriod || "");
 }
+
+/** Whether a roster row is in no class: neither a class of its own nor a period. */
+function rosterRowHasNoClass(record) {
+  return !String(record?.classId || "").trim() && ["", "Unassigned"].includes(String(record?.classPeriod || "").trim());
+}
+
+/** The teacher a roster row names, lower case; "" for none. A set-up code is good only while it is the same one. */
+const rosterTeacherOf = async (record) => (await import("./shared/rosterMembership.mjs")).teachersOfStudent(record)[0]?.email || "";
 
 async function lookupJoinCode(db, code) {
   const snapshot = await db.collection(authLib.JOIN_CODE_COLLECTION).doc(code).get();
@@ -1484,6 +1492,8 @@ module.exports = {
   classroomLib,
   getQuestionCredit,
   joinCodeMatchesRoster,
+  rosterRowHasNoClass,
+  rosterTeacherOf,
   liveChallengeClassPoints,
   liveChallengeEngine,
   liveChallengeReportRules,

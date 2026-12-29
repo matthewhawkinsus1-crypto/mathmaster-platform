@@ -734,19 +734,26 @@ const questionNamesOf = (assignment) => {
   return names;
 };
 
-export const assertFirestoreSafeAssignmentPayload = (value) => {
+/**
+ * Refuses what the database cannot hold: a list directly inside a list, or an
+ * empty place in a list. The teacher reads which question and what to do; where
+ * in the question it is goes in the error's cause, for the console. Outside a
+ * question nothing is added, because a key there can be a student's ID.
+ */
+export const assertFirestoreSafeAssignmentPayload = (value, { thenDo = 'create' } = {}) => {
   const names = questionNamesOf(value);
-  const visit = (current, path = '$', name = '') => {
+  const refuse = (name, place) => {
+    const said = `${name || 'This assignment'} cannot be saved: part of it is written in a way MathMaster cannot store.`;
+    if (!name) throw new Error(said);
+    throw new Error(`${said} Replace that question, then ${thenDo} again.`, { cause: new Error(`A list inside a list, or an empty place in a list, at ${place}`) });
+  };
+  const visit = (current, path = '', name = '') => {
     if (Array.isArray(current)) {
       current.forEach((item, index) => {
-        const refused = `${names.get(item) || name || 'This assignment'} cannot be saved.`;
-        if (Array.isArray(item)) {
-          throw new Error(`${refused} Firestore cannot save an array directly inside another array (found at ${path}[${index}]). Wrap the inner list in an object instead.`);
-        }
-        if (item === undefined) {
-          throw new Error(`${refused} A list in it has an empty place (found at ${path}[${index}]). Fill that place or take it out.`);
-        }
-        visit(item, `${path}[${index}]`, names.get(item) || name);
+        const question = names.get(item);
+        const place = question ? 'question' : `${path}[${index}]`;
+        if (Array.isArray(item) || item === undefined) refuse(name, place);
+        visit(item, place, question || name);
       });
       return;
     }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 import { positionalHookSource } from './helpers/appScreens.mjs';
+import { checkNewStudentAccount } from '../../src/platform/admin/newStudentAccountInput.js';
 
 const read = (path) => fs.readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
@@ -42,7 +43,14 @@ test('new student accounts require a numeric district SIS id before sign-in setu
   const server = functionsBackendSource();
   assert.match(ui, /District\/SIS Student ID/);
   assert.match(ui, /inputMode="numeric"/);
-  assert.match(ui, /replace\(\/\\D\/g, ''\)/);
+  // An ID that is not digits is never sent: the form's check refuses it, and the
+  // submit and the button both wait for that check. (It once dropped the letters.)
+  const typed = { firstName: 'Juno', lastName: 'Vantreese', classId: 'c1' };
+  assert.equal(checkNewStudentAccount({ ...typed, studentId: '1042' }).ok, true);
+  for (const studentId of ['S-1042', '10 42', '10.42', '1'.repeat(21)]) assert.deepEqual(checkNewStudentAccount({ ...typed, studentId }), { ok: false, problem: 'studentId' }, studentId);
+  assert.match(ui, /const newStudentCheck = checkNewStudentAccount\(newStudent\);/);
+  assert.match(ui, /if \(!newStudentCheck\.ok\) return;/);
+  assert.match(ui, /disabled=\{pendingAction === 'student:create' \|\| !newStudentCheck\.ok\}/);
   assert.match(server, /New student accounts must use the district SIS student ID \(digits only\)/);
   assert.match(server, /sisStudentId: studentId/);
 });

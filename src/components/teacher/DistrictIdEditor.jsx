@@ -3,7 +3,7 @@ import {
   DISTRICT_ID_COPY,
   describeStudentDistrictId,
   districtIdChangePreview,
-  sanitizeDistrictIdDraft,
+  studentIdDraftProblem,
   validateDistrictIdDraft,
 } from '../../platform/teacher/studentDistrictIdModel.js';
 import { lacksGradebook } from '../../platform/rewards/practicePassWords.js';
@@ -46,6 +46,7 @@ const input = {
   fontSize: 'calc(15 * var(--mm-px))',
   fontVariantNumeric: 'tabular-nums',
 };
+const problem = { margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 };
 const button = (primary) => ({
   minHeight: 36,
   padding: '0 14px',
@@ -73,7 +74,9 @@ export default function DistrictIdEditor({
   const [draft, setDraft] = useState('');
   const [localError, setLocalError] = useState('');
   const preview = districtIdChangePreview({ currentDistrictId: described.districtId, draft });
-  const shownError = localError || error;
+  const typedProblem = studentIdDraftProblem(draft);
+  const shownError = typedProblem || localError || error;
+  const cannotSave = saving || !draft.trim() || Boolean(typedProblem);
 
   const submit = (event) => {
     event.preventDefault();
@@ -109,15 +112,15 @@ export default function DistrictIdEditor({
         <input
           autoFocus
           value={draft}
-          onChange={(event) => { setDraft(sanitizeDistrictIdDraft(event.target.value)); setLocalError(''); }}
+          onChange={(event) => { setDraft(event.target.value); setLocalError(''); }}
           inputMode="numeric"
           autoComplete="off"
-          maxLength={20}
           placeholder="Digits only"
           aria-invalid={shownError ? 'true' : 'false'}
           style={input}
         />
       </label>
+      {typedProblem && <p role="alert" style={problem}>{typedProblem}</p>}
       {preview && <p aria-live="polite" style={{ margin: 0, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-primary-text, var(--mm-text))' }}>{preview}</p>}
 
       <div style={{ fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>
@@ -128,12 +131,12 @@ export default function DistrictIdEditor({
       </div>
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="submit" disabled={saving || !draft} style={{ ...button(true), opacity: saving || !draft ? 0.6 : 1 }}>
+        <button type="submit" disabled={cannotSave} style={{ ...button(true), opacity: cannotSave ? 0.6 : 1 }}>
           {saving ? 'Saving…' : DISTRICT_ID_COPY.saveAction}
         </button>
         <button type="button" disabled={saving} onClick={() => onCancel?.()} style={button(false)}>Cancel</button>
       </div>
-      {shownError && <p role="alert" style={{ margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{shownError}</p>}
+      {!typedProblem && shownError && <p role="alert" style={problem}>{shownError}</p>}
     </form>
   );
 }

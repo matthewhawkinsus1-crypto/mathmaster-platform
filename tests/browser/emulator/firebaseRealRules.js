@@ -68,6 +68,9 @@ window.__realRulesProbe = Object.freeze({
     await signInWithCustomToken(auth, data.token);
     return auth.currentUser.uid;
   },
+  // The SDK asks the account whether this sign-in still stands, as it does when a page opens. The live service also
+  // answers so at the next token refresh, within the hour; the Auth emulator does not.
+  askWhetherSignInStands: () => auth.currentUser?.reload().then(() => 'stands', (error) => String(error?.code)),
   readOne: (path) => answer(getDoc(doc(db, path)), (snapshot) => ({ exists: snapshot.exists() })),
   listAll: (name) => answer(getDocs(collection(db, name)), (snapshot) => ({ ids: snapshot.docs.map((entry) => entry.id).sort() })),
   listLessonsOfClass: (classId) => answer(

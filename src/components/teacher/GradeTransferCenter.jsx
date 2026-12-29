@@ -21,6 +21,7 @@ import {
   describeStudentDistrictId,
   districtIdSavedMessage,
   validateDistrictIdDraft,
+  studentIdDraftProblem,
 } from '../../platform/teacher/studentDistrictIdModel.js';
 import Dialog from '../../ui/Dialog.jsx';
 import DistrictIdEditor from './DistrictIdEditor.jsx';
@@ -807,13 +808,15 @@ export default function GradeTransferCenter({
                 value={sisDrafts[problem.studentId] || ''}
                 onChange={(event) => setSisDrafts((current) => ({
                   ...current,
-                  [problem.studentId]: event.target.value.replace(/\D/g, '').slice(0, 20),
+                  [problem.studentId]: event.target.value,
                 }))}
                 inputMode="numeric"
                 placeholder="District student ID"
+                aria-invalid={studentIdDraftProblem(sisDrafts[problem.studentId]) ? 'true' : undefined}
               />
-              <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !sisDrafts[problem.studentId]} onClick={() => saveSisId(problem.studentId)}>Save ID</button>
+              <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !sisDrafts[problem.studentId]?.trim() || Boolean(studentIdDraftProblem(sisDrafts[problem.studentId]))} onClick={() => saveSisId(problem.studentId)}>Save ID</button>
             </span>
+            {studentIdDraftProblem(sisDrafts[problem.studentId]) && <p role="alert" className="tw-small" style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-error-text)' }}>{studentIdDraftProblem(sisDrafts[problem.studentId])}</p>}
           </div>
         ))}
       </div>

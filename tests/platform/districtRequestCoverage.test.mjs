@@ -75,7 +75,7 @@ export const WRAPPED = Object.freeze([
   'startMyMathPathSession', 'submitModelingLab', 'suggestMyGoals', 'submitPathResponse', 'updateMyMathPathMasteryFromEvidence', 'withdrawQuestionFromPathBank',
   // functions/accountsFunctions.js: thirty callables and the shared-controls trigger.
   'absorbSharedStudentControls', 'assignStudentToTeacher', 'backfillRecordAuthorization', 'combineStudentAccounts', 'createStudentAccount',
-  'finishAccessMoves',
+  'finishAccessMoves', 'makeStudentSetupCodes', 'setStudentSetupCodesSwitch',
   'issueClassJoinCode', 'listAdminAuditLog', 'listClassJoinCodes', 'listClasses', 'listSignInAccess',
   'lockPreproductionResetForProduction', 'migrateAssignmentPrivacy', 'migrateClassesFromPeriods', 'migrateStudentAssignmentOverrides', 'permanentlyDeleteStudent',
   'resetPreproductionTestData', 'resetStudentPasscode', 'resolveSignedInRole', 'saveClass', 'setAssignmentOverrideStorage',
@@ -193,7 +193,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 257, wrapped: 257 },
+    callable: { functions: 258, wrapped: 258 },
     event: { functions: 12, wrapped: 11 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },

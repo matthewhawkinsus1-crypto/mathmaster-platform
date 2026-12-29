@@ -13,6 +13,7 @@ import {
   DISTRICT_ID_STATUS,
   describeStudentDistrictId,
   districtIdSavedMessage,
+  studentIdDraftProblem,
 } from './platform/teacher/studentDistrictIdModel.js';
 import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
 import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
@@ -23,6 +24,8 @@ import { useToast } from './ui/Toast.jsx';
 
 // Root administrator only, and rarely: loaded when it is opened.
 const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
+// Opened after codes are made: while set-up codes are on, by the administrator's switch.
+const SetupCodeSheet = lazy(() => import('./components/teacher/SetupCodeSheet.jsx'));
 // "Paste a list": declared only while PASTED_LIST_ROSTERING is on, so with the
 // switch off the build drops it and emits no chunk for it; loaded when opened.
 const PastedRosterDialog = PASTED_LIST_ROSTERING ? lazy(() => import('./components/admin/PastedRosterDialog.jsx')) : null;
@@ -79,6 +82,14 @@ const pill = (background, color) => ({
   letterSpacing: '0.04em',
 });
 
+const day = (value) => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+/** When the student's PIN and Google account were set. */
+const signInSetWords = (student) => [
+  student.pinSetAt && `PIN set ${day(student.pinSetAt)}`,
+  student.setupCode && `Set-up code given ${day(student.setupCode.madeAt)}, good until ${day(student.setupCode.expiresAt)}`,
+  student.googleLinkedAt && `Google account linked ${day(student.googleLinkedAt)}`,
+].filter(Boolean).join(' · ');
+
 /**
  * Everything a teacher needs to get a class signed in, in one tab.
  *
@@ -125,6 +136,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [districtEditor, setDistrictEditor] = useState(null);
   // The student whose two accounts are being combined (the account they use).
   const [combineTarget, setCombineTarget] = useState(null);
+  // The set-up codes just made, open to print; and the classes left out of the next sheet.
+  const [madeCodes, setMadeCodes] = useState(null);
+  const [leftOut, setLeftOut] = useState([]);
+  const [alsoGoogle, setAlsoGoogle] = useState(false);
   // "Paste a list" is open (PASTED_LIST_ROSTERING).
   const [pastedRosterOpen, setPastedRosterOpen] = useState(false);
 
@@ -142,6 +157,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         teachers: accessResult.teachers || [],
         bootstrapTeachers: accessResult.bootstrapTeachers || [],
         authority: accessResult.authority || {},
+        setupCodesOn: accessResult.setupCodesOn === true,
       });
       setCodes(codeResult.codes || []);
       if (mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
@@ -204,10 +220,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   );
   const isRootAdmin = access.authority?.isRootAdmin === true;
   const adminMode = mode === 'admin';
+  const setupCodesOn = access.setupCodesOn === true;
   // Who may create a student here: the single form's condition, and "Paste a
   // list" uses this same one (it follows whoever the server's gate admits).
   const canCreateStudents = adminMode && isRootAdmin;
   const newStudentCheck = checkNewStudentAccount(newStudent);
+  const newStudentIdProblem = studentIdDraftProblem(newStudent.studentId);
   const activeClasses = useMemo(
     () => access.classes
       .filter((entry) => entry.status !== 'archived')
@@ -308,7 +326,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
         {adminMode
           ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
-          : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the class code below.'}
+          : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the code you give them.'}
       </p>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
         Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
@@ -345,22 +363,60 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             },
             (result) => `${formatStudentLabel(result, { includeId: true })} was created and is ready for sign-in setup.`,
           );
-        }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+        }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: newStudentIdProblem ? 'start' : 'end' }}>
+          <div>
+            <label style={{ display: 'block', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" value={newStudent.studentId} aria-invalid={newStudentIdProblem ? 'true' : undefined} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+            {newStudentIdProblem && <p role="alert" style={{ margin: '5px 0 0', color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45, fontWeight: 700 }}>{newStudentIdProblem}</p>}
+          </div>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Exampleton" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
-          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
+          <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, marginTop: newStudentIdProblem ? 'calc(31 * var(--mm-px))' : undefined, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
         </form>
         {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
         {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
       </section>}
 
-      {!adminMode && <section style={card}>
+      {!adminMode && setupCodesOn && <section style={card}>
+        <h3 style={{ margin: '0 0 6px' }}>Set-up codes</h3>
+        <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+          Each student needs their own code the first time they sign in. Print a sheet for each class, cut out the slips and hand them out. The codes last 14 days, and each works once. Printing again gives new codes to the students who are still not set up, and their old slips stop working.
+        </p>
+        <fieldset style={{ border: 0, padding: 0, margin: '0 0 12px', display: 'grid', gap: 6 }}>
+          <legend style={{ fontWeight: 800, padding: 0, marginBottom: 6 }}>Classes</legend>
+          {activeClasses.map((entry) => {
+            const count = (need) => access.students.filter((student) => student.classId === entry.classId && student.setupNeed === need).length;
+            const usesGoogle = count('usesGoogle');
+            return (
+              <label key={entry.classId} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
+                <input type="checkbox" checked={!leftOut.includes(entry.classId)} onChange={(event) => setLeftOut((current) => (event.target.checked ? current.filter((id) => id !== entry.classId) : [...current, entry.classId]))} />
+                <span>{entry.name || entry.classId}{entry.period && !String(entry.name || '').includes(entry.period) ? ` · ${entry.period}` : ''} <span style={{ color: 'var(--mm-text-muted)' }}>({count('code')} to set up{usesGoogle ? `, ${usesGoogle} using Google` : ''})</span></span>
+              </label>
+            );
+          })}
+        </fieldset>
+        <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
+          <input type="checkbox" checked={alsoGoogle} onChange={(event) => setAlsoGoogle(event.target.checked)} />
+          <span>Also print for students who use Google, so they can choose a PIN too</span>
+        </label>
+        <button
+          type="button"
+          style={{ ...primaryButton, opacity: pendingAction === 'setup-codes' ? 0.6 : 1 }}
+          disabled={pendingAction === 'setup-codes' || activeClasses.every((entry) => leftOut.includes(entry.classId))}
+          onClick={async () => {
+            const made = await runAction('setup-codes', () => teacherAdmin.makeStudentSetupCodes({ classIds: activeClasses.map((entry) => entry.classId).filter((id) => !leftOut.includes(id)), alsoGoogle }), null);
+            if (made) setMadeCodes(made);
+          }}
+        >
+          {pendingAction === 'setup-codes' ? 'Making codes…' : 'Print set-up codes'}
+        </button>
+      </section>}
+
+      {!adminMode && !setupCodesOn && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Class join codes</h3>
         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
           Show the class&apos;s code on the board on day one. A student needs it once — to set their PIN or to connect a
-          Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out.
+          Google account. Codes belong to the real class, not just its bell period, so two classes that meet in the same period remain separate. Rotating a code never signs anyone out. If the class is told to wait because too many IDs were typed wrong, a new code ends the wait.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 230px), 1fr))', gap: '12px' }}>
@@ -461,6 +517,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
             return (
               <div
                 key={student.studentId}
+                data-sign-in-row
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -480,6 +537,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     {student.assignedTeacherEmail && (adminMode || student.assignedTeacherEmail.toLowerCase() !== String(signedInEmail || '').toLowerCase()) && <> · Teacher: {student.assignedTeacherEmail}</>}
                     {student.linkedEmail && <> · {student.linkedEmail}</>}
                   </div>
+                  {signInSetWords(student) && <div data-sign-in-set style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', marginTop: '3px' }}>{signInSetWords(student)}</div>}
                   {/* The district ID is printed only when it is not the
                       MathMaster ID, so a difference stands out and the same
                       number never appears twice on one row. */}
@@ -499,6 +557,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                 </div>}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
+                  {setupCodesOn && !student.classId && [undefined, null, '', 'Unassigned'].includes(student.classPeriod) && <span style={pill('var(--mm-warning-soft)', 'var(--mm-warning-text)')}>Not in a class yet</span>}
                   {student.resetRequired ? (
                     <span style={pill('var(--mm-warning-soft)', 'var(--mm-warning-text)')}>PIN reset pending</span>
                   ) : student.hasPasscode ? (
@@ -532,17 +591,20 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                   <button
                     type="button"
                     style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
-                    disabled={resetting || !student.hasPasscode}
-                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'This student has no PIN to reset'}
-                    onClick={() =>
-                      runAction(
+                    disabled={resetting}
+                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : setupCodesOn ? 'Give this student a new code to choose a PIN with' : 'Let this student choose a PIN with the class code'}
+                    onClick={async () => {
+                      const reset = await runAction(
                         `reset:${student.studentId}`,
                         () => teacherAdmin.resetStudentPasscode(student.studentId),
-                        `${studentLabel} can now set a new PIN with the class code.`,
-                      )
-                    }
+                        setupCodesOn ? (done) => (done.setupCode
+                          ? `${studentLabel} has a new set-up code. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''}`
+                          : `${studentLabel} has no PIN now, and got no code: they need to be active and in a class first.`) : `${studentLabel} can now set a new PIN with the class code, in the next 7 days. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''} If someone else used this account, make a new class code first.`,
+                      );
+                      if (reset?.setupCode) setMadeCodes({ expiresAt: reset.setupCodeExpiresAt, sheets: [{ slips: [{ ...student, code: reset.setupCode }] }] });
+                    }}
                   >
-                    {resetting ? 'Resetting…' : 'Reset PIN'}
+                    {resetting ? 'Working…' : setupCodesOn ? 'New set-up code' : 'Reset PIN'}
                   </button>
 
                   {student.linkedEmail && (
@@ -555,7 +617,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                         runAction(
                           `unlink:${student.studentId}`,
                           () => teacherAdmin.unlinkStudentAccount(student.studentId),
-                          `${studentLabel} is no longer linked to a Google account.`,
+                          `${studentLabel} is no longer linked to a Google account. They are signed out everywhere within the hour.${student.hasPasscode ? ` Their PIN still works: if your student did not choose it, press ${setupCodesOn ? 'New set-up code' : 'Reset PIN'} too.` : ''}${setupCodesOn ? ' To link another Google account, they need a new set-up code or their PIN.' : ' If someone else used this account, make a new class code first.'}`,
                         )
                       }
                     >
@@ -701,10 +763,24 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       </section>}
 
       {adminMode && isRootAdmin && <section style={card}>
+        <h3 style={{ margin: '0 0 6px' }}>Set-up codes: {setupCodesOn ? 'on' : 'off'}</h3>
+        <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+          {setupCodesOn
+            ? 'Each student needs their own code from their teacher the first time they sign in. Class codes are not used. Turning this off brings the class codes back; students who are set up are not affected. A code not used yet works again if you turn this on before its last day.'
+            : 'Students use their class code the first time they sign in. Turned on, each student needs their own code from a sheet their teacher prints, and class codes are not used. Students who are set up are not affected.'}
+        </p>
+        <button type="button" style={quietButton} disabled={pendingAction === 'setup-codes:turn'} onClick={() => runAction('setup-codes:turn', () => teacherAdmin.turnStudentSetupCodes(!setupCodesOn), (result) => `Set-up codes are ${result.on ? 'on' : 'off'}.`)}>
+          {pendingAction === 'setup-codes:turn' ? 'Working…' : setupCodesOn ? 'Turn set-up codes off' : 'Turn set-up codes on'}
+        </button>
+      </section>}
+
+      {adminMode && isRootAdmin && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
         {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>No administrative actions recorded yet.</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
       </section>}
+
+      {madeCodes && <Suspense fallback={null}><SetupCodeSheet made={madeCodes} onClose={() => setMadeCodes(null)} /></Suspense>}
 
       {combineTarget && adminMode && isRootAdmin && (
         <Suspense fallback={null}>

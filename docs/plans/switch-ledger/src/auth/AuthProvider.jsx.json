@@ -1,10 +1,14 @@
 [
 {"key":"19a874b91d0781e6","at":"+50","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"1e43bd5fdaddf8e2","at":"+275","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 {"key":"20058e993f723f35","at":"+123","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"285cedd6675f1808","at":"+235","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 {"key":"2a84dc57ddb090f8","at":"+61","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"2ac6ec18fa4003dd","at":"+165","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+{"key":"5f894c5862f53ff7","at":"+75,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"81d159085ad8922c","at":"+190,9","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 {"key":"9f18e88b291cdc5e","at":"+120,3","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
 {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"a17b0828aa46cb4f#2","at":"+102","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
@@ -14,5 +18,6 @@
 {"key":"ede5624ac21e9655","at":"+162,16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
 {"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
 {"key":"f664eb43088adfc1","at":"+126","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
-{"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."}
+{"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+{"key":"f7ed236066418ff3","at":"+266,7","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
 ]

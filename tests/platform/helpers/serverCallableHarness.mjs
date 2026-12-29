@@ -382,7 +382,7 @@ export const callableSource = (name) => withoutDistrictContractWiring(callableSo
 const HELPERS = [
   'callerEmail', 'requireTeacher', 'requireRootAdmin', 'translateAuthError', 'translateClassError', 'loadClasses',
   'isAuthorizedTeacher', 'assignClaims', 'mintSignInToken', 'readStudentRosterPresence', 'readCanonicalStudentId', 'resolveCanonicalStudentId',
-  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'writeAdminAudit',
+  'lookupJoinCode', 'resolveJoinCodeMembership', 'joinCodeMatchesRoster', 'rosterRowHasNoClass', 'writeAdminAudit',
 ];
 
 /**

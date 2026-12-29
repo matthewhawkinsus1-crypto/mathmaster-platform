@@ -1,4 +1,6 @@
 [
+{"key":"0f6f33c44fce67c5","at":"+14,0","box":"d","what":"a fix: studentIdDraftProblem in place of dropping every character but digits"},
 {"key":"a3c974a82620ff94","at":"+22","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+{"key":"ae360ae506f6e989","at":"+79,10","box":"d","what":"a fix: studentIdDraftProblem in place of dropping every character but digits"},
 {"key":"cb9f8235d5cf2d63","at":"+116","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
 ]

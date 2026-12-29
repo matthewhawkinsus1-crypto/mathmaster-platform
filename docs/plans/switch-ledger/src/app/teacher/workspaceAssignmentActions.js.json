@@ -57,6 +57,7 @@
 {"key":"a0651661b3b42218","at":"+1349,3","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
 {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 {"key":"a2a970477f03519a#2","at":"+1466","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+{"key":"b0a5cc19e0d0f09f","at":"+903","box":"d","what":"a fix: saves without empty fields, and a failure stays in the open review"},
 {"key":"b3a1efc3254dd65f","at":"+726","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
 {"key":"b49220257fca5c82","at":"+697","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
 {"key":"bb08392557d15868","at":"+542,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): a new lesson is committed with its first step's classes and their periods; within the limit those are the classes and periods it always named"},

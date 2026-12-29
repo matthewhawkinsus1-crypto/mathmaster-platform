@@ -91,6 +91,8 @@ const {
   classPointRewards,
   classroomLib,
   joinCodeMatchesRoster,
+  rosterRowHasNoClass,
+  rosterTeacherOf,
   loadTestCycleAssignment,
   lookupJoinCode,
   questionWasAttempted,
@@ -292,7 +294,7 @@ function resolveClassroomGradeStage({ assignment, progress, releaseSignal, nowVa
 /**
  * One-time link between a Google account and a roster entry. The class join
  * code is what proves the person holding the Google account belongs in that
- * class period.
+ * class period, and their PIN where the server asks for it.
  */
 exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async (request) => {
   if (!request.auth) {
@@ -311,10 +313,12 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   let typedId;
   let key;
   let code;
+  let setupCodesOn;
   try {
     typedId = authLib.normalizeStudentId(request.data?.studentId);
     key = authLib.studentIdKey(typedId);
-    code = authLib.normalizeJoinCode(request.data?.classCode);
+    setupCodesOn = await authLib.setupCodesOn(db);
+    if (!setupCodesOn) code = authLib.normalizeJoinCode(request.data?.classCode);
   } catch (error) {
     throw translateAuthError(error);
   }
@@ -331,8 +335,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     return new HttpsError(code, message);
   };
 
-  const joinCode = await lookupJoinCode(db, code);
-  if (!joinCode) {
+  const joinCode = setupCodesOn ? null : await lookupJoinCode(db, code);
+  if (!joinCode && !setupCodesOn) {
     throw await refuseAndCount("permission-denied", "That class code is not valid. Ask your teacher for the current one.");
   }
 
@@ -341,7 +345,11 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // alias so a mistyped/made-up ID leaves no durable identity artifacts.
   const roster = await db.collection("grades").select().get();
   const rosterMatch = roster.docs.find((entry) => entry.id.trim().toUpperCase() === key);
-  const notOnRoster = "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.";
+  const typedCode = String(request.data?.classCode ?? "").trim();
+  // With set-up codes on, the same words for every ID whose own code this is not.
+  const [notOnRosterCode, notOnRoster] = !setupCodesOn
+    ? ["failed-precondition", "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google."]
+    : ["permission-denied", typedCode ? authLib.SETUP_CODE_REFUSED : "Type your student ID and the code your teacher gave you."];
   // With requestDistrictFromAccount on, an id not on the roster is counted as a wrong guess, and a row of
   // another district than the caller's is answered exactly the same way (the audit's SI2), so a guess
   // learns nothing of another district's ids. Off: not counted, as before, and nothing more is read.
@@ -351,7 +359,7 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   const fromAccount = await requestDistrictFromAccountOn();
   let codeClass;
   let earlyMembership;
-  if (fromAccount) {
+  if (fromAccount && !setupCodesOn) {
     // A code whose class is gone or archived is answered as no longer active before the roster is asked, for
     // every caller, as resolveJoinCodeMembership answers it (the audit's SI2b, b). Then its class (server-written),
     // or, for a period-only code, the code itself.
@@ -360,17 +368,20 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
     codeClass = codeClassId ? (await db.collection("classes").doc(codeClassId).get()).data() : joinCode;
   }
   if (!rosterMatch) {
-    if (fromAccount) {
+    if (fromAccount || setupCodesOn) {
       await db.collection("grades").doc(key).get();
-      throw await refuseAndCount("failed-precondition", notOnRoster);
+      throw await refuseAndCount(notOnRosterCode, notOnRoster);
     }
     throw new HttpsError("failed-precondition", notOnRoster);
   }
   const studentId = rosterMatch.id;
   if (fromAccount) {
     const rosterRow = await db.collection("grades").doc(studentId).get();
+    // With set-up codes on there is no class code's class: the student's own class.
+    const ownClassId = setupCodesOn ? String(rosterRow.data()?.classId || "").trim() : "";
+    if (setupCodesOn) codeClass = ownClassId && !ownClassId.includes("/") ? (await db.collection("classes").doc(ownClassId).get()).data() : null;
     if (await recordOfAnotherDistrict(rosterRow.exists ? rosterRow.data() : null, { awaitingJudgedBy: codeClass })) {
-      throw await refuseAndCount("failed-precondition", notOnRoster);
+      throw await refuseAndCount(notOnRosterCode, notOnRoster);
     }
   }
   const directoryRef = db.collection(authLib.DIRECTORY_COLLECTION).doc(email);
@@ -391,8 +402,8 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
       );
     }
   };
-  if (!fromAccount) await refuseIfLinkedElsewhere();
-  const joinMembership = earlyMembership ?? await resolveJoinCodeMembership(db, joinCode);
+  if (!fromAccount && !setupCodesOn) await refuseIfLinkedElsewhere();
+  const joinMembership = setupCodesOn ? null : earlyMembership ?? await resolveJoinCodeMembership(db, joinCode);
   const rosterSnapshot = await db.collection("grades").doc(studentId).get();
   if (!rosterSnapshot.exists) {
     throw new HttpsError(
@@ -400,7 +411,21 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
       "That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before linking Google.",
     );
   }
-  if (!joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
+  const refuseIfInNoClass = async () => {
+    if (rosterRowHasNoClass(rosterSnapshot.data())) throw await refuseAndCount("failed-precondition", authLib.NOT_IN_A_CLASS);
+  };
+  if (!setupCodesOn) await refuseIfInNoClass();
+  // A student who is set up already, and one whose Google address is on the roster, need no code.
+  let codeUsed = null;
+  if (setupCodesOn && authLib.rosterGoogleEmail(rosterSnapshot.data()) !== email) {
+    const held = (await db.collection(authLib.CREDENTIALS_COLLECTION).doc(key).get()).data();
+    if (!authLib.pinIsSet(held)) {
+      if (!(await authLib.setupCodeOpens(held, await rosterTeacherOf(rosterSnapshot.data()), typedCode))) throw await refuseAndCount(notOnRosterCode, notOnRoster);
+      codeUsed = held.setupCode.hash;
+    }
+  }
+  if (setupCodesOn) await refuseIfInNoClass();
+  if (!setupCodesOn && !joinCodeMatchesRoster(rosterSnapshot.data() || {}, joinMembership)) {
     throw await refuseAndCount("permission-denied", "That class code does not match the class assigned to this student ID.");
   }
   // A deactivated row, refused exactly as studentSignIn refuses it (same code, same message; "disabled" is
@@ -408,14 +433,14 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   if (rosterSnapshot.data()?.status === "disabled") {
     throw new HttpsError("permission-denied", "This MathMaster account is deactivated. Ask your teacher or campus administrator to reactivate it.");
   }
-  if (fromAccount) await refuseIfLinkedElsewhere();
+  if (fromAccount || setupCodesOn) await refuseIfLinkedElsewhere();
   const record = rosterSnapshot.data() || {};
   // A roster row that already knows this student's Google account (from the
   // Classroom roster) links only that account. And an account already linked
   // to one student is not moved to another by itself: the teacher unlinks it
   // first. Either way a classmate holding the class code cannot take over a
   // student's record (security review 2026-11-28, A1).
-  const knownGoogleEmail = String(record.googleEmail || "").trim().toLowerCase();
+  const knownGoogleEmail = authLib.rosterGoogleEmail(record);
   if (knownGoogleEmail && knownGoogleEmail !== email) {
     throw await refuseAndCount("permission-denied", "That student ID belongs to a different Google account. Ask your teacher.");
   }
@@ -426,6 +451,37 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // The district its class gives, not the row's own (one a browser can write): studentRecordFromClass, refused
   // when the class has none or the row names another. Off: the record as read.
   const decided = await studentRecordFromClass(record);
+  const credentialRef = db.collection(authLib.CREDENTIALS_COLLECTION).doc(key);
+  const pinKey = authLib.studentThrottleKey(key);
+  const credential = (await credentialRef.get()).data();
+  const needsPin = (held) => knownGoogleEmail !== email && authLib.pinIsSet(held);
+  // A reset that no longer stands opens nothing, here as in studentSignIn.
+  // With set-up codes on it is the code that has a last day.
+  const resetTooOld = (held) => !setupCodesOn && knownGoogleEmail !== email && held?.resetRequired === true && !authLib.pinResetStands(held);
+  if (resetTooOld(credential)) throw await refuseAndCount("permission-denied", `${authLib.PIN_RESET_TOO_OLD}.`);
+  if (needsPin(credential)) {
+    const pinThrottle = await authLib.checkThrottle(db, pinKey);
+    if (pinThrottle.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(pinThrottle.retryAfterMs));
+    const typedPin = String(request.data?.passcode ?? "").trim();
+    if (!typedPin) {
+      // The page shows its PIN box on this reason; a page from before it had one says these words.
+      throw new HttpsError(
+        "failed-precondition",
+        "This student ID has a PIN. Type the PIN too. If there is no box for it, reload this page.",
+        { reason: "needs-pin" },
+      );
+    }
+    if (!authLib.verifyPasscode(typedPin, credential)) {
+      await authLib.recordFailedAttempt(db, throttleKey);
+      const result = await authLib.recordFailedAttempt(db, pinKey);
+      if (result.locked) throw new HttpsError("resource-exhausted", authLib.describeLockout(result.retryAfterMs));
+      throw new HttpsError(
+        "permission-denied",
+        `That student ID and PIN do not match. ${result.attemptsRemaining} attempt${result.attemptsRemaining === 1 ? "" : "s"} left before a short lockout. If you forgot your PIN, ask your teacher to reset it.`,
+        { reason: "needs-pin" },
+      );
+    }
+  }
   await settleFirstSignInFromRecord(decided);
   const stamp = await districtStampFor(request.auth);
   const { rosterRowAcceptsEffects } = await studentDeletionMark();
@@ -435,9 +491,15 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
   // them, and no claim, and is refused as a missing row is
   // (linkClassroomRosterBatch says why).
   const rosterRef = db.collection("grades").doc(studentId);
+  const auditRef = db.collection(authLib.ADMIN_AUDIT_COLLECTION).doc();
   const outcome = await db.runTransaction(async (transaction) => {
-    const [rosterNow, callerLink] = await transaction.getAll(rosterRef, directoryRef);
+    const [rosterNow, callerLink, credentialNow] = await transaction.getAll(rosterRef, directoryRef, credentialRef);
     if (!rosterRowAcceptsEffects(rosterNow)) return { gone: true };
+    // Another page set this student up since the checks above: this one asks again.
+    const studentLinks = await transaction.get(db.collection(authLib.DIRECTORY_COLLECTION).where("studentId", "==", studentId).limit(2));
+    const pinNow = credentialNow.data();
+    if (codeUsed && pinNow?.setupCode?.hash !== codeUsed) return { changed: true };
+    if (studentLinks.docs.some((entry) => entry.id !== email) || resetTooOld(pinNow) || (needsPin(pinNow) && pinNow.hash !== credential?.hash)) return { changed: true };
     transaction.set(
       db.collection(authLib.ALIAS_COLLECTION).doc(key),
       stamp(authLib.ALIAS_COLLECTION, { key, studentId, createdAt: FieldValue.serverTimestamp() }),
@@ -452,16 +514,27 @@ exports.linkGoogleAccount = onCall(withCallerDistrict("linkGoogleAccount", async
       { merge: true },
     );
     transaction.set(rosterRef, stamp("grades", { linkedEmail: email }, { stored: rosterNow }), { merge: true });
+    if (pinNow?.setupCode) transaction.update(credentialRef, { setupCode: FieldValue.delete() });
+    transaction.set(auditRef, stamp(auditRef, {
+      actorUid: null,
+      actorEmail: null,
+      action: "student_google_linked",
+      target: studentId,
+      details: { by: "student", googleEmail: email, withPin: needsPin(credential), ...(codeUsed ? { withSetupCode: true } : {}) },
+      createdAt: FieldValue.serverTimestamp(),
+    }));
     return {};
   });
+  if (outcome.changed) throw new HttpsError("aborted", "This student's sign-in was just changed on another page. Try again.");
   if (outcome.gone) throw new HttpsError("failed-precondition", notOnRoster);
   if (outcome.linkedElsewhere) {
     throw new HttpsError("already-exists", "This Google account is already linked to a different student ID. Ask your teacher to unlink it.");
   }
   await assignClaims(request.auth.uid, { role: "student", studentId }, decided);
   await authLib.clearThrottle(db, throttleKey);
+  if (needsPin(credential)) await authLib.clearThrottle(db, pinKey);
 
-  return { role: "student", studentId, classPeriod: record.classPeriod || joinCode.classPeriod || "Unassigned" };
+  return { role: "student", studentId, classPeriod: record.classPeriod || joinCode?.classPeriod || "Unassigned" };
 }));
 
 // --- OAuth connect flow -----------------------------------------------------

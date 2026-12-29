@@ -429,6 +429,12 @@ export const CALLABLES = Object.freeze({
   listSignInAccess: { module: 'accountsFunctions.js', ...drive({ takes: [], data: () => ({}), note: 'Takes nothing and lists students\' and classes\' sign-in access: driven because a listing can hand back another district\'s records.' }) },
   resetStudentPasscode: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student }) }) },
   unlinkStudentAccount: { module: 'accountsFunctions.js', ...drive({ takes: ['studentId'], data: (A) => ({ studentId: A.student }) }) },
+  makeStudentSetupCodes: { module: 'accountsFunctions.js', ...drive({
+    takes: ['classIds'],
+    prepare: ({ callAsAdministrator }) => callAsAdministrator('setStudentSetupCodesSwitch', { on: true }),
+    data: (A) => ({ classIds: [A.class] }),
+    note: 'Set-up codes are turned on first by the administrator.',
+  }) },
   issueClassJoinCode: { module: 'accountsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
   setStudentAssignmentControls: { module: 'accountsFunctions.js', ...drive({
     takes: ['assignmentId', 'classId', 'studentIds'],
@@ -463,6 +469,7 @@ export const CALLABLES = Object.freeze({
   migrateAssignmentPrivacy: { module: 'accountsFunctions.js', ...noRecordId('A platform migration over every assignment (the root administrator); takes no record id.') },
   setAssignmentReadScope: { module: 'accountsFunctions.js', ...noRecordId('A platform switch for how students read assignments (the root administrator); takes no record id.') },
   migrateStudentAssignmentOverrides: { module: 'accountsFunctions.js', ...noRecordId('A platform migration of every assignment\'s overrides (the root administrator); takes no record id.') },
+  setStudentSetupCodesSwitch: { module: 'accountsFunctions.js', ...noRecordId('A platform switch for how students first sign in (the root administrator); takes no record id.') },
   setAssignmentOverrideStorage: { module: 'accountsFunctions.js', ...noRecordId('A platform switch for where overrides are stored (the root administrator); takes no record id.') },
   resetPreproductionTestData: { module: 'accountsFunctions.js', ...noRecordId('Resets the whole pre-production project (the root administrator); takes no record id.') },
   lockPreproductionResetForProduction: { module: 'accountsFunctions.js', ...noRecordId('Locks that reset for good (the root administrator); takes no record id.') },

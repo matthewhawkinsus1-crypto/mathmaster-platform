@@ -133,6 +133,8 @@ test('refuseUnissuedDistrict is called from exactly manageAssignmentLifecycle, m
     'accountsFunctions.js: setClassStatus',
     'accountsFunctions.js: setStudentAccountStatus',
     'accountsFunctions.js: setTeacherAccess',
+    // An unlink changes sign-in accounts and the administrators' log; its own proof is districtWrappedAccounts.test.mjs.
+    'accountsFunctions.js: unlinkStudentAccount',
     'authoringFunctions.js: manageAssignmentLifecycle',
     'gradingFunctions.js: ingestStudentSubmissions',
     'platformFunctions.js: managePlatformHealthReporting',

@@ -2,7 +2,7 @@
 //
 // What a student sees today, typing a student ID that is not on the roster (a mistyped ID, or a student
 // their teacher has not added yet):
-//   - with no class code: "First time here? Enter your class code and choose a PIN.", on which the sign-in
+//   - with no class code: "First time here, or was your PIN reset? Enter your class code and choose a PIN.", on which the sign-in
 //     screen opens its first-time fields (src/LoginScreen.jsx does this on the server's needs-setup answer);
 //   - with a class code that is not one: "That class code is not valid. Ask your teacher for the current one.";
 //   - with their class's code: "That student ID is not on the MathMaster roster yet. Ask your teacher to add
@@ -83,7 +83,7 @@ const seedWithClassCode = async () => {
 const storedAt = (after, path) => new Map(after).get(path);
 
 const TODAY = Object.freeze({
-  'no class code': 'failed-precondition: First time here? Enter your class code and choose a PIN.',
+  'no class code': 'failed-precondition: First time here, or was your PIN reset? Enter your class code and choose a PIN.',
   'a class code that is not one': 'permission-denied: That class code is not valid. Ask your teacher for the current one.',
   "the class's code": 'failed-precondition: That student ID is not on the MathMaster roster yet. Ask your teacher to add your district student ID before first sign-in.',
   'a PIN but no roster record, wrong PIN': 'permission-denied: That student ID and PIN do not match. 7 attempts left before a short lockout.',
@@ -118,24 +118,28 @@ test('a student ID that is not on the roster is answered as today, and leaves wh
   // PIN is set for an ID that is not on the roster. With claimRequired on the database after is what it is
   // with it off, but for one field: the counter of a request that nothing gives a district carries none
   // (functions/lib/districtStamp.js, the guess counter), where R1 stamped it the current district's.
-  const COUNTED = { 'a class code that is not one': `authThrottle/student_${NOT_ON_ROSTER}`, 'a PIN but no roster record, wrong PIN': `authThrottle/student_${HAS_A_PIN}` };
-  const withoutDistrictAt = (after, path) => after.map(([at, record]) => (at === path ? [at, Object.fromEntries(Object.entries(record).filter(([field]) => field !== DISTRICT_FIELD))] : [at, record]));
+  const COUNTED = {
+    'a class code that is not one': [`authThrottle/student_${NOT_ON_ROSTER}`],
+    "the class's code": [`authThrottle/classSetup_${classCode}`, `authThrottle/student_${NOT_ON_ROSTER}`],
+    'a PIN but no roster record, wrong PIN': [`authThrottle/student_${HAS_A_PIN}`],
+  };
+  const withoutDistrictAt = (after, paths) => after.map(([at, record]) => (paths.includes(at) ? [at, Object.fromEntries(Object.entries(record).filter(([field]) => field !== DISTRICT_FIELD))] : [at, record]));
   for (const label of Object.keys(tries)) {
-    const counter = COUNTED[label];
+    const counters = COUNTED[label] ?? [];
     for (const name of Object.keys(SWITCHES)) {
       const { after } = ran[name][label];
       assert.equal(storedAt(after, `${authLib.CREDENTIALS_COLLECTION}/${NOT_ON_ROSTER}`), undefined, `${label}, ${name}: no PIN record`);
       const wrote = after.filter(([path, record]) => JSON.stringify(record) !== JSON.stringify(storedAt(seedDump, path))).map(([path]) => path);
-      assert.deepEqual(wrote, counter ? [counter] : [], `${label}, ${name}: what was written`);
-      assert.equal(after.length, seedDump.length + (counter ? 1 : 0), `${label}, ${name}: nothing removed`);
-      if (counter) assert.equal(storedAt(after, counter).failures, 1, `${label}, ${name}: the guess is counted`);
+      assert.deepEqual(wrote.sort(), counters, `${label}, ${name}: what was written`);
+      assert.equal(after.length, seedDump.length + counters.length, `${label}, ${name}: nothing removed`);
+      for (const counter of counters) assert.equal(storedAt(after, counter).failures, 1, `${label}, ${name}: the guess is counted`);
     }
-    if (counter) {
+    for (const counter of counters) {
       assert.equal(storedAt(ran['every switch off'][label].after, counter)[DISTRICT_FIELD], undefined, `${label}: the counter, switches off`);
       assert.equal(storedAt(ran['R1 and R2 on'][label].after, counter)[DISTRICT_FIELD], CURRENT, `${label}: the counter, R1 and R2 on`);
       assert.equal(storedAt(ran['claimRequired on'][label].after, counter)[DISTRICT_FIELD], undefined, `${label}: the counter, claimRequired on`);
     }
-    assert.deepEqual(ran['claimRequired on'][label].after, counter ? withoutDistrictAt(ran['R1 and R2 on'][label].after, counter) : ran['R1 and R2 on'][label].after, `${label}: the database after`);
+    assert.deepEqual(ran['claimRequired on'][label].after, withoutDistrictAt(ran['R1 and R2 on'][label].after, counters), `${label}: the database after`);
   }
   // While one district is known, claimRequired on answers the same and leaves exactly what R1 and R2 on leave, the
   // counter stamped that district's.
@@ -145,7 +149,7 @@ test('a student ID that is not on the roster is answered as today, and leaves wh
     assert.deepEqual(one.accounts, [], `${label}, one district known: no sign-in account is made or changed`);
     const before = await withSwitches(SWITCHES['R1 and R2 on'], () => signIn(data, issued.seed));
     assert.deepEqual(one.after, before.after, `${label}, one district known: the database after`);
-    if (COUNTED[label]) assert.equal(storedAt(one.after, COUNTED[label])[DISTRICT_FIELD], CURRENT, `${label}: the counter, one district known`);
+    for (const counter of COUNTED[label] ?? []) assert.equal(storedAt(one.after, counter)[DISTRICT_FIELD], CURRENT, `${label}: the counter, one district known`);
   }
 });
 

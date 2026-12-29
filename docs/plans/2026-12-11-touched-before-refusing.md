@@ -86,8 +86,8 @@ Mutation: moving storeLessonNotesPdf's check below the assignment read turns its
 - **The five worst.** The ranking is by writes, then by how many other places were touched, then by total reads. All eight findings read the same one place. previewAssignmentContentUpgrade reads two assignments (the assigned copy and the target release). The other seven read one, so places 2 to 5 below are a tie, broken alphabetically. The three left out of the five, tied with places 2 to 5: previewRecoveryContentUpgrade, previewTeacherQuestionRepair and previewTestCycleSecureItems.
 
 <!-- generated:touched-before-refusing:start -->
-176 driven callables; 735 refused calls, 568 of them refused for who the caller is (signed out, or the wrong role), 167 by relationship.
-Of the 568 refused for who the caller is: 566 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
+177 driven callables; 739 refused calls, 571 of them refused for who the caller is (signed out, or the wrong role), 168 by relationship.
+Of the 571 refused for who the caller is: 569 touched nothing; 2 read only the caller's own record to decide; 0 read or wrote something else first. Writes before a refusal, anywhere: 0.
 
 ### The five worst (refused for who the caller is, touching something else first)
 
@@ -102,7 +102,7 @@ None.
 
 - get liveChallengeInvites/{caller}: 2 — ensureLiveChallengeFinalStandings (district B's student), ensureLiveChallengeFinalStandings (district A's student)
 
-### Refused by relationship (out of the proposal's scope): what was read to decide (162 refused calls)
+### Refused by relationship (out of the proposal's scope): what was read to decide (163 refused calls)
 
 | callable | refused to | reads/writes/Auth | touched |
 |---|---|---|---|
@@ -174,6 +174,7 @@ None.
 | loadMyReviewWork | district B's student | 3/0/0 | get assignments/{id}, get grades/{caller}, get studentAssignmentOverrides/{id} |
 | loadStudentCaseEvidence | district B's teacher | 2/0/0 | get classes/{id}, get grades/{id} |
 | loadStudentConductEvidence | district B's teacher | 2/0/0 | get classes/{id}, get grades/{id} |
+| makeStudentSetupCodes | district B's teacher | 2/0/0 | get classes/{id}, get platformFlags/studentSetupCodes |
 | manageAssignmentLifecycle | district B's teacher | 2/0/0 | get assignments/{id}, get classes/{id} |
 | overrideStudentAssignmentGrade | district B's teacher | 3/0/0 | get assignments/{id}, get classes/{id}, get grades/{id} |
 | overrideStudentResponseGrade | district B's teacher | 4/0/0 | get assignments/{id}, get classes/{id}, get grades/{id}, get grades/{id}/responseInspectionEvidence/{id} |
@@ -284,6 +285,7 @@ Each cell: reads/writes/Auth calls before the refusal; blank where the caller wa
 | listClasses | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
 | listClassJoinCodes | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
 | listSignInAccess | teacher | 0/0/0* |  | 0/0/0* |  |  | 0/0/0* |
+| makeStudentSetupCodes | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | permanentlyDeleteStudent | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |
 | resetStudentPasscode | teacher | 0/0/0* | 2/0/0 | 0/0/0* |  |  | 0/0/0* |
 | saveClass | administrator | 0/0/0* | 0/0/0* | 0/0/0* |  | 0/0/0* | 0/0/0* |

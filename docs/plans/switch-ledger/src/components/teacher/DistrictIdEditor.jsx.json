@@ -1,4 +1,12 @@
 [
+{"key":"06dc8f0868b095f0","at":"+76,3","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+{"key":"129bfa51e1dadeed","at":"+6","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+{"key":"12e979a68155375f","at":"+138","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
 {"key":"2498fce5757818d3","at":"+103","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
-{"key":"592a9dc6b5ea5478","at":"+9","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+{"key":"592a9dc6b5ea5478","at":"+9","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+{"key":"894529d9e7056cc6","at":"+133","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+{"key":"94b36086a0504a5b","at":"+48","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+{"key":"a088c06215fa3727","at":"+122","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+{"key":"cff8f89dc5214c85","at":"+114","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+{"key":"e968c1706069b6f8","at":"+116,0","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"}
 ]

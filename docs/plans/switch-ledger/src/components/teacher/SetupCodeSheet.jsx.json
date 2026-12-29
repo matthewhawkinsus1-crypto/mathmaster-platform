@@ -1,0 +1,3 @@
+[
+{"key":"20c7d0e68d50281f","at":"+1,91 (added)","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+]
