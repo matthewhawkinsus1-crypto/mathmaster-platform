@@ -122,6 +122,27 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:41 UTC, 29 December 2026: audit one, second reading: the company sign-in design TAKE (for the owner to read); piece 1's form to land TAKE, switched off (suites still owed)
+
+**The company sign-in design:** `docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design` at `596f0de9b455`, sha256 `77040d95cf0a50f8183f9aee215a0f0c821e2718440b2367eaf1d580c9ec54b7`: **TAKE, for the owner to read.** It matches Q685 and Q686; the one thing narrower than Q686 (a replacement at the terminal, at launch) is put to the owner as its question 10. Its rule R3 was run by the audit with R1 in the emulator, district rules on, 14,320 tries each: a visit, none let in; an ended demo sign-in, none; an open one, exactly today's enforced table, 0 differences; rules suite with both lines 590 of 590. Not proven: the heaviest requests with a demo sign-in's time check; to be run when it is built. Nothing on the server side is built or run. **This is the version for the integrator to bring to the owner, with its ten questions (section 13).**
+
+**Piece 1, the form to land** (`claude/lane-new-district-setup` at `f01ed4a6ed02`; after the integrator's two walk patches, on tree `436be588657b`): **TAKE, switched off, both in ONE pull request:**
+
+| Patch | sha256 | End tree |
+|---|---|---|
+| `DISTRICT-ADMIN-SCREENS-2.patch` | `024a29f2ff4386269ca05cb0c8a7d78691181cc5cee393e7dcf56cfdbfbe73ad` | `c570b98cf924` |
+| `DISTRICT-SETUP-SCREENS-2.patch` | `292d255af56caaa077196f1320ccbde3190396ee743432f8d88f9c810c06d8f9` | `c2584f456f22` |
+
+- Run by the audit: ledger 0 from the walk patches; switched off, 830 built files, 0 differ; 1,745 of 1,745 near tests; 17 of 17 plain checks; `districtSetupJourneys` 102 checks and `districtAdminScreens`, each exit 0.
+- **The walk's two patches must be on main FIRST.** All four in one pull request fails the ledger (in `TeacherWorkspace.jsx`).
+- Tests of main edited by this form: the 14 named at 17:58 UTC and `newTeacherViewFirstHour` (it follows the Home button's new condition); read by the audit as not weakened.
+- First form, for use only if the walk patches do not land: `DISTRICT-ADMIN-SCREENS` `9d58940b0fe1` stands; `DISTRICT-SETUP-SCREENS` `7f1a3a746bc7`, tree `90c75d9954a2`, read right, ledger 0, no tests run on it.
+- `WORKFLOW-district-setup.patch` `d958ee393c12`: read only; the integrator's to place.
+- **NOT READY, and not on the READY table yet:** the whole unit suite on `c2584f456f22` (the lane's is running) and CI's browser jobs. The server's part (X1 to X4) is not written.
+- Its design: TAKE, for the owner to read, after one words-only correction now with the lane: X3 is needed first and then stays as the spare, as the company design says.
+
+**The owner is asked once:** ND1 and ND2 of piece 1 overlap the company design's questions 7 and 10, and are folded into them; they go to the owner with that design, by the integrator. ND3, ND4 and ND5 stand as asked here.
+
 ## 18:36 UTC, 29 December 2026: piece 3, audit three on the second cut: NOT YET; a fourth cut is being tested
 
 - Audit three on `claude/lane-hide-switched-off-tools` at `cf7e1bc00` (its page at `19a91fb8bb`): **NOT YET.** Holds: with the switch off the audit's own build is the base's in all 829 files; with it on, 62 screens driven at 1366 by 768 and the current district reads the same in every word, title and label; a made-up district sees none of the four tools except in Grade Export. Faults: two red tests, no true test per place, two missed places, one test made looser. The lane's fourth cut (`9e48ea421`, sha256 `8077195fe606`) answers them on reading and is being tested.
