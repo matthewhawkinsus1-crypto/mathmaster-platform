@@ -124,6 +124,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:46 UTC, 29 December 2026: track 1b, audit two on the second cut
+
+- Audit two (its page at `2fd43cee40` on `claude/lane-audit-two`), on `claude/lane-demo-school-filled` at `fe815a2e0`; trees rebuilt and equal, ledger 0; all its earlier changes are in.
+- 01 to 05 with 06-AUDIT-CHANGES `5c56aed05452`, tree `689f7b71f5e6`: TAKE WITH CHANGES, one line, no owner's yes needed. The walk's own check of the teacher's Action Center fails by chance (two of four runs) because it does not wait for the screen. The school itself is right; with the line added, six of six.
+- 07-OWNER-GATED-DEMO-EXPERIENCE `d605d4231f3f`, tree `46e3c5b09b72`: TAKE once the owner says yes to DM3. It replaces `6e25c280ea43`.
+- First load unchanged: 138,273 / 663,040 / 789,205.
+- The lane was told (22:47 UTC) to add the wait as a new small patch after 06, keeping the gated patch last, and to start CI's browser jobs only on the new end. Owed: that patch with the audit's word, the whole suite and the browser jobs.
+
 ## 22:36 UTC, 29 December 2026: track 3, whole suite green on the website-only end
 
 - Track 3's finisher (README at `1f3032cf7c` on `claude/lane-polish-fixes-assignments-library`), on the website-only end `6b3a99816a7a`: whole suite 25,553 tests, 25,551 pass, 0 fail, 2 skipped (22:36 UTC); tests/tools 2,165 of 2,165; lint 0; ledger 0.
