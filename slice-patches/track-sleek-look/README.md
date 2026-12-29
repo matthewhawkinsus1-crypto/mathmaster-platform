@@ -11,14 +11,14 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | **Website and tests only**, nothing under `functions/` or `.github/` | | |
 | row 59, its website part | 0001 to 0059 | `20c4d83509cd5d8eaf1a9849d2d9a36f5be96215` |
 | row 39, the eleven | 0060 to 0082 | `ca951fc7cd5f3df9a65c534251131174f9188844` |
-| row 30, student screens 11 to 20 | 0083 to 0092 | **`dae5fd6a8098bafd6c58a82b80e08a4736a0c745`** |
-| row 60 | to come, here | |
-| **With server files:** row 59's (the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole), then row 30's 20b (one word) | SERVER-01 to SERVER-22 | `ed68036daa38e5fad96a5cb02033253163e9e8a3` |
-| **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`e6c084714423fe21a9404984c20a14113c2b0cbf`** |
+| row 30, student screens 11 to 20 | 0083 to 0092 | `dae5fd6a8098bafd6c58a82b80e08a4736a0c745` |
+| row 60, its five with the owner's yes | 0093 to 0097 | **`6b3a99816a7af435ec67513669a9e19132c615c2`** |
+| **With server files:** row 59's (the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole), then row 30's 20b (one word), then one check of row 60's that needs Gate Rider's file | SERVER-01 to SERVER-23 | `ec566e4ecc71485a0707b1f43eba05091b0c6e8c` |
+| **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`fb27995c347f2593cf0bc9b4fc08b32bca174cc3`** |
 
 **The order changed at 21:40 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 29 December 2026, 21:40 UTC: NOT FINAL. The whole suite has not run on this line.** By the lead's word it runs twice, once row 60 is on: on the website-only end, and on the full end. Emulator suites and browser jobs run on the full end. Until then each row has its near tests and the ledger.
+**State, 29 December 2026, 21:50 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. Emulator suites and browser jobs on the full end: not run yet.
 
 **Near tests of rows 59 and 39 together,** on `8405d596fa76` (974 test files: those the rows change and those that name a source file they change): 10,471 tests, 10,470 passed. The one red, `testsAffected`, "over past pull requests", needs the repository's whole history, which this clone did not have; with the history fetched, its file passes there, 5 of 5, and on the bare base.
 
@@ -52,6 +52,10 @@ As its lane sent it (`claude/lane-polish-fixes-question-screen` at `468a4b9125`,
 ## Row 30
 
 As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice-patches/student-screens/on-track-3-line/`, 11 files), the same bytes; 20b, its one file under `functions/` (`functions/shared/weeklyPathGrade.mjs`), goes with the SERVER files. Its lane says: every added and removed line is the same as in the cut its audit took; 398 near test files, 4,153 tests, 0 red. No switch: each piece shows to students as soon as it lands. Its three later patches (31 to 33) wait for the owner and are not here.
+
+## Row 60
+
+As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `8258359a8d`, `slice-patches/track-3-row-60/`), the same bytes, with one left out: **its 0006, the late answers list (row 583), is OWNER-GATED and not on this line.** It applies after 0097 at any time. 0096 lands only with 0097. 0095 needs row 59 before it. SERVER-23 is a test only: it holds one check of 0094's that reads Gate Rider's file, which the website end does not have. No switch: each piece shows as soon as it lands.
 
 | File | sha256 | Tree | Owner |
 | --- | --- | --- | --- |
@@ -147,27 +151,33 @@ As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice
 | `0090-Row-30-18-ROW-416-PATH-TABS-ONE-ROW.patch` | `561b345aab2b3ee49ad2bd2930ce711c91985146d3326b96d461f5eed14f16d1` | `e39cbdad1854` | group 4, O59 |
 | `0091-Row-30-19-HISTORY-NO-ANSWERS-YET.patch` | `4850dd54b8a3dea85547b0154b9241d9ee46cf943919905168bcab84dee13406` | `59219aa61da5` | group 14, S9 |
 | `0092-Row-30-20-ROW-212-PRACTICE-SPELLING.patch` | `93b03d7561d64202a145227c9621dd23f5273330acfb55eed57228338ad03719` | `dae5fd6a8098` | group 14, S6 |
-| `SERVER-01-HELD-a-content-upgrade-that-takes-ou` | `17267c9d95b24b245125d829e362c41cfe53b334b564e55ce0d4ecde9d97f364` | `7c25e5eb6880` | Q541 |
-| `SERVER-02-Switch-ledger-HELD-a-content-upgrade` | `e4727892c33f8b2c4097512403e48e93a33f20e77be6a9026055ac46f7d2e7c7` | `2168dcaa9fdc` | Q541 |
-| `SERVER-03-Case-review-does-not-call-a-lesson-M` | `47ae1e03ee8729548e3b11d864e93db9eb213a68c50c3978eede7caff162f30d` | `878d40e16205` | Q541 |
-| `SERVER-04-Ledger-Case-review-does-not-call-a-l` | `64b3a2d33539cb81e938f7bfd3623744442ff51ee802261ee29cfc616d251fb1` | `2c907a3cbeed` | Q541 |
-| `SERVER-05-Set-F-01-TEST-CHECKS-TEN-LINES.patch` | `6e57ef57296fc8ed1d433a03e5a82b8055049857575bf4dbf27b6b3afec25aa4` | `6c1517ed83f2` | Q389, O28 |
-| `SERVER-06-Gate-Rider-1-the-switch-off-as-shipp` | `75358ef02c8435582087ffe3a9d557a3562ccacb38579b62f2cb53f6f27a4f80` | `bb4112c61172` | O88, Q543 |
-| `SERVER-07-Gate-Rider-2-the-server-s-own-markin` | `ad3072a5c6a6a78b296c219c1948d4d432d73237d662180c6c38cfd7074be681` | `7c672e53cbad` | O88, Q543 |
-| `SERVER-08-Gate-Rider-3-the-tool-its-question-c` | `a875248e7a6fc28d51cfbb4cc4e99f32356d75673535df7f1174128741e3eb8b` | `697c922c8347` | O88, Q543 |
-| `SERVER-09-Gate-Rider-6-the-ride-stays-in-view.` | `49c4b584b03baedccd9fe6faf8ab441b15bc11f80f7d678b99452a9047c04264` | `6ef18a08c08d` | O88, Q543 |
-| `SERVER-10-Gate-Rider-7-your-own-track.patch` | `d1c9c345222517ad1129b82fad5d292f1ebaf1204c9e3c967788ec85fc615677` | `72a86ea05608` | O88, Q543 |
-| `SERVER-11-Gate-Rider-8-the-method-line-by-line` | `f5dd135e503b4761d3bd40cbf9f63064da0e62eaa0dcb90afabe3993b7d61db3` | `094002740493` | O88, Q543 |
-| `SERVER-12-Gate-Rider-9A-right-in-the-real-app.` | `afd0652b3fa8ea7f3672a6ad7d93ef24aa183e89dbfe1ec3a1debcc3adfb9bb0` | `de1bc081f461` | O88, Q543 |
-| `SERVER-13-Gate-Rider-9B-the-ride.patch` | `2685518d816841e553f3e326fa7e11b36d880db2051845659e28ac87ef630778` | `ba463efe8cf5` | O88, Q543 |
-| `SERVER-14-Gate-Rider-9C-room-on-every-screen.p` | `3f94281a79867969b4511f9d6f0051cbb746da29e23eee57f1ce0947b909b5da` | `054f9a104c61` | O88, Q543 |
-| `SERVER-15-Gate-Rider-9D-the-note-on-the-method` | `66a2f4e7b28e9796f0197b74fd5a42d0d5cce1734a3e72de7e55d4640cabfc23` | `708a21abc48b` | O88, Q543 |
-| `SERVER-16-Gate-Rider-9E-Check-my-work-where-a-` | `8c6b143d238058092292d78136820da42cf504e7ee5a0290f909d06ddb4ec27f` | `e9afae922617` | O88, Q543 |
-| `SERVER-17-Gate-Rider-9F-Start-over-keeps-the-k` | `33b146534d2282b076db1688a110fa8eb31278b19ded7714f176fc3b144f0b7a` | `cb6021c622c6` | O88, Q543 |
-| `SERVER-18-Gate-Rider-9G-the-scroll-check-no-lo` | `ce2617a144ad6787b8552e99ea42ea33328a2f003ae511941892444b20b1d4c1` | `7236a9695ecb` | O88, Q543 |
-| `SERVER-19-Gate-Rider-5-a-lesson-with-no-exit-t` | `5b3eede78b400a034d36bcfed2b006e94bb97040a4e35fae2361b0fa3a743fc5` | `92b71c5979e0` | O88, Q543 |
-| `SERVER-20-Gate-Rider-10-with-nothing-moved-Sub` | `d93ab2a7b2ee6dd32cec14f0edac5de9f1db21cfa541fa5335fcd16ac9138a92` | `f3b817f53634` | O88, Q543 |
-| `SERVER-21-Gate-Rider-its-switch-ledger-records` | `8a81e5eda6dd8f3d774cae2bc81ea0cbc80a6a757b20949812f5fe089b02a7ba` | `c7be41123529` | O88, Q543 |
-| `SERVER-22-Row-30-20b-S6-NO-PRACTISE-LEFT.patch` | `dab5e2eb5452e9da8e217c921962f1e11244117afb13772a9fb9b572fb3b80a8` | `ed68036daa38` | group 14, S6 |
-| `WORKFLOW-01-CI-runs-the-check-that-a-Learning-` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `ecfb92093815` | Q541 |
-| `WORKFLOW-02-Gate-Rider-4-its-browser-checks-ru` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `e6c084714423` | O88, Q543 |
+| `0093-Row-60-The-verdict-on-a-closed-question-c` | `10164776dfa85f1ff83ddd7970d35bed8fd56aedba1c0a26f560f45504b13d5a` | `0f79de1cf3cf` | Q347 |
+| `0094-Row-60-The-verdict-stays-in-sight-when-a-` | `39917d9c252418ed18d61a27d83ad68c1d511fa3eff21e6f000431a3d16fa0f7` | `bbed0e2c8bc6` | Q347, Q356 item 6 |
+| `0095-Row-60-The-bell-schedule-s-times-are-on-t` | `231209f39301a04ec030dca898afbe82785d57848b34f66aa50ca9049ba4e082` | `39d7b336370e` | Q347 |
+| `0096-Row-60-The-last-try-line-says-how-the-que` | `5fdc83b421e2836283c6277d488f4c94462e94bbfea6e652e3dd4fa68f7a58f2` | `fa7c66ea46dd` | O21 |
+| `0097-Row-60-The-bottom-bar-does-not-cover-That` | `4487c4954b1f650db4724e330e790347175e701597d4b713c6a15e3f455445ac` | `6b3a99816a7a` | O20 |
+| `SERVER-01-HELD-a-content-upgrade-that-takes-ou` | `17267c9d95b24b245125d829e362c41cfe53b334b564e55ce0d4ecde9d97f364` | `4d291f467d30` | Q541 |
+| `SERVER-02-Switch-ledger-HELD-a-content-upgrade` | `e4727892c33f8b2c4097512403e48e93a33f20e77be6a9026055ac46f7d2e7c7` | `eaca51bd437a` | Q541 |
+| `SERVER-03-Case-review-does-not-call-a-lesson-M` | `47ae1e03ee8729548e3b11d864e93db9eb213a68c50c3978eede7caff162f30d` | `d372e32f78de` | Q541 |
+| `SERVER-04-Ledger-Case-review-does-not-call-a-l` | `64b3a2d33539cb81e938f7bfd3623744442ff51ee802261ee29cfc616d251fb1` | `49da5036473a` | Q541 |
+| `SERVER-05-Set-F-01-TEST-CHECKS-TEN-LINES.patch` | `6e57ef57296fc8ed1d433a03e5a82b8055049857575bf4dbf27b6b3afec25aa4` | `d2b1c96eccd9` | Q389, O28 |
+| `SERVER-06-Gate-Rider-1-the-switch-off-as-shipp` | `75358ef02c8435582087ffe3a9d557a3562ccacb38579b62f2cb53f6f27a4f80` | `f8439d679f1f` | O88, Q543 |
+| `SERVER-07-Gate-Rider-2-the-server-s-own-markin` | `ad3072a5c6a6a78b296c219c1948d4d432d73237d662180c6c38cfd7074be681` | `c98c27f212dd` | O88, Q543 |
+| `SERVER-08-Gate-Rider-3-the-tool-its-question-c` | `a875248e7a6fc28d51cfbb4cc4e99f32356d75673535df7f1174128741e3eb8b` | `691ad576e041` | O88, Q543 |
+| `SERVER-09-Gate-Rider-6-the-ride-stays-in-view.` | `49c4b584b03baedccd9fe6faf8ab441b15bc11f80f7d678b99452a9047c04264` | `2f4bb32f5445` | O88, Q543 |
+| `SERVER-10-Gate-Rider-7-your-own-track.patch` | `d1c9c345222517ad1129b82fad5d292f1ebaf1204c9e3c967788ec85fc615677` | `1a0566baf976` | O88, Q543 |
+| `SERVER-11-Gate-Rider-8-the-method-line-by-line` | `f5dd135e503b4761d3bd40cbf9f63064da0e62eaa0dcb90afabe3993b7d61db3` | `038386eafa60` | O88, Q543 |
+| `SERVER-12-Gate-Rider-9A-right-in-the-real-app.` | `afd0652b3fa8ea7f3672a6ad7d93ef24aa183e89dbfe1ec3a1debcc3adfb9bb0` | `e2eafdcad227` | O88, Q543 |
+| `SERVER-13-Gate-Rider-9B-the-ride.patch` | `2685518d816841e553f3e326fa7e11b36d880db2051845659e28ac87ef630778` | `5ab54bcd7620` | O88, Q543 |
+| `SERVER-14-Gate-Rider-9C-room-on-every-screen.p` | `3f94281a79867969b4511f9d6f0051cbb746da29e23eee57f1ce0947b909b5da` | `3621089a909d` | O88, Q543 |
+| `SERVER-15-Gate-Rider-9D-the-note-on-the-method` | `66a2f4e7b28e9796f0197b74fd5a42d0d5cce1734a3e72de7e55d4640cabfc23` | `b62b3c65ae76` | O88, Q543 |
+| `SERVER-16-Gate-Rider-9E-Check-my-work-where-a-` | `8c6b143d238058092292d78136820da42cf504e7ee5a0290f909d06ddb4ec27f` | `5d15df82767d` | O88, Q543 |
+| `SERVER-17-Gate-Rider-9F-Start-over-keeps-the-k` | `33b146534d2282b076db1688a110fa8eb31278b19ded7714f176fc3b144f0b7a` | `79806634c838` | O88, Q543 |
+| `SERVER-18-Gate-Rider-9G-the-scroll-check-no-lo` | `ce2617a144ad6787b8552e99ea42ea33328a2f003ae511941892444b20b1d4c1` | `3cb2ea97e81c` | O88, Q543 |
+| `SERVER-19-Gate-Rider-5-a-lesson-with-no-exit-t` | `5b3eede78b400a034d36bcfed2b006e94bb97040a4e35fae2361b0fa3a743fc5` | `89ff3337eed9` | O88, Q543 |
+| `SERVER-20-Gate-Rider-10-with-nothing-moved-Sub` | `d93ab2a7b2ee6dd32cec14f0edac5de9f1db21cfa541fa5335fcd16ac9138a92` | `aa28d5561e71` | O88, Q543 |
+| `SERVER-21-Gate-Rider-its-switch-ledger-records` | `8a81e5eda6dd8f3d774cae2bc81ea0cbc80a6a757b20949812f5fe089b02a7ba` | `85fd96e500d5` | O88, Q543 |
+| `SERVER-22-Row-30-20b-S6-NO-PRACTISE-LEFT.patch` | `dab5e2eb5452e9da8e217c921962f1e11244117afb13772a9fb9b572fb3b80a8` | `1b07b84fda06` | group 14, S6 |
+| `SERVER-23-Row-60-The-verdict-s-step-aside-held` | `468ec81fae8e8ce1c0b85b9ab9c272ec30437118bcace3b609964f1ab9b19e82` | `ec566e4ecc71` | none needed (a test only) |
+| `WORKFLOW-01-CI-runs-the-check-that-a-Learning-` | `fef5b7683464007949aadfececcec6548848c19bb51aebbce7dddea5bb71b4c9` | `22fd7d1b1634` | Q541 |
+| `WORKFLOW-02-Gate-Rider-4-its-browser-checks-ru` | `d138b201ade88e871c1edf937ee6992c8691836943d3e045ab6286e9d9c8b7b1` | `fb27995c347f` | O88, Q543 |

@@ -15,6 +15,8 @@ Newest first.
 
 - **21:40 UTC, row 30 is on the line**, its files unchanged, and the order is now website, SERVER, WORKFLOW. Website end `dae5fd6a8098`, full end `e6c084714423`, ledger 0 at both. Row 60's lane is called next.
 
+- **21:50 UTC, row 60 is on: the re-base is whole.** Its five approved files; its owner-gated one (row 583) is left out. Website end `6b3a99816a7a`, full end `fb27995c347f`, ledger 0 at both. The two whole-suite runs have started.
+
 **Audit one, 29 December 2026, 21:13 UTC, in full:** "AUDIT ONE: row 59, slice-patches/track-sleek-look/ at 4ee2e8f4f2, 82 files: TAKE AS A WHOLE, on the owner's yeses the README names. All hashes and the six end trees rebuilt (1430d38a3b0a on track 2 after 07, 20283d015529 with 08 and 09), ledger 0 on both. 0026 and the seven ledger files are right; nothing else changed. Run on these 82 over track 2's end of 20:46 (ed53cf905b14): 9,760 of 9,760 near tests, 17 of 17 plain checks. First load after 0082: 138,273 / 663,029 / 787,360, against 138,273 / 663,040 / 789,291 under it. The whole suite, emulator suites and browser jobs stay yours; send their counts to the lead."
 
 **The lead's messages, 29 December 2026, in full:**
