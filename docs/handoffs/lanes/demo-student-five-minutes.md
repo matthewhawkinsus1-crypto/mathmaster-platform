@@ -4,7 +4,7 @@ Lane of the lanes lead. Branch `claude/lane-demo-student-five-minutes`. Audit: t
 
 ## Now (29 December 2026, about 20:52 UTC): cut, not ready yet
 
-**Owed:** the end of the whole platform suite (running; no failure so far), `tests/tools`, CI's plain checks, the audit's word, the owner's yes to the words, and the student's name from lane 1b.
+**Owed:** the end of the whole platform suite and of `tests/tools` (both running, no failure so far), the audit's word, the owner's yes to the words (DS1, all of them in `demo-student-five-minutes/STUDENT-FIVE-MINUTES.md`), and the student's name from lane 1b.
 
 Base: `c7d76ab2144fbb693adca84636d7f500e1953a82`. Folder: `slice-patches/demo-student-five-minutes/`.
 
