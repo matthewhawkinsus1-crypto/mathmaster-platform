@@ -4,6 +4,14 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 23:16 UTC: track 1c's new cut: TAKE, and track 1's whole line stands. Student screens 33: my word is changed to TAKE WITH CHANGE
+
+**Track 1c, `claude/lane-demo-student-five-minutes` at `071807a19`: 1 `11906abdc779`, 2 `6a6bfc725956`: TAKE.** What moved is my own change of 22:54, line for line, and the two ledger records it touches; no test is edited. Built here on 1a's 03 (`3e74f0161214`): `f069e23b7554`, `1298f8891019`; then 1a's 06 `3faf8d2f65ec` and 07 `1bfa6728027e`; ledger from `c7d76ab2144f` in one step 0 at each. So 1a's 06 stays TAKE, and 07 TAKE once the owner says yes (DM4).
+
+**Ran on the line's end `1bfa6728027e`:** every test of `tests/platform` and `tests/tools` that reads the source folders, or names a changed file, 324 files: 3,361 of 3,361. The browser check on this cut is the lane's word (115 of 115). **Owed:** the whole unit suite on this end, CI's browser jobs.
+
+**Student screens 33, `c7c1678d80f8`: TAKE WITH CHANGE, not TAKE as I wrote at 21:53.** I ran the same wide set on 31 to 33 after row 60 (`a04286fb5fc6`): 3,026 of 3,027. The one red is `touchSurvivesScreenshots.test.mjs`, from 33 on: its new line in `tests/browser/myMathPathLandmarks.mjs` takes a picture in a way that turns the phone into a laptop. Exact change, tried, green: import `screenshotKeepingTouch` from `./support/touchEmulation.mjs` and call `screenshotKeepingTouch(slow, { path: ... })` in place of `slow.screenshot({ path: ... })`. No line of the app moves. **31 `ccb33737428b` and 32 `79b2443437d3` stay TAKE once the owner says yes.**
+
 ### 29 December 2026, 22:52 UTC: track 1c: my TAKE of 21:55 is WITHDRAWN: TAKE WITH CHANGE. Track 1a's third cut: TAKE
 
 **Two reds I missed, both in tests that read every source file.** Track 1a's 01 was red on `pxFontSizeRatchet` when I gave TAKE at 21:53; the lane's own whole suite found it. Track 1c's 04 is red on `singleClassGuard` and I gave TAKE at 21:55; I found it only now. Both times I had run the tests that name a changed file, and these two name none. From here I run every test that reads the source folders on a cut before I give TAKE.
@@ -50,7 +58,7 @@ I read only what moved: my four changes as I wrote them, the lane's note naming 
 
 The browser check on this cut (115 of 115, sealed rig) is the lane's word; the same check was green twice here on the cut before. **Owed:** the whole unit suite and tests/tools on the end that lands, CI's browser jobs, and the button, which 1a has still to place: I read that when it comes. What stands before the switch is turned on is as in the entry of 21:43: the bytes on every student's Home, the heading "Literal Equations", the owner's yes to the words.
 
-### 29 December 2026, 21:53 UTC: track 1a's re-cut: TAKE. Rows 30 and 60 on track 3's line: TAKE stands. Three new student patches: TAKE once the owner says yes
+### 29 December 2026, 21:53 UTC: track 1a's re-cut: TAKE. Rows 30 and 60 on track 3's line: TAKE stands. Three new student patches: TAKE once the owner says yes (33 CHANGED, see the entry at the top)
 
 **Track 1a, `claude/track-demo` at `703fa6e37`: TAKE, read right, checks owed.** 01 `834558a8d917`, 02 `4263c75fc79c`, 03 `d4b7b765fba0`; built here on track 2's end `e5b67bb346d0`: `c9ea27e291f6`, `3986a6dedc34`, end `7fca1392eefb`, ledger 0 in one step. I read only what moved. The menu is reordered as each group is drawn, not by my splice: it holds for both of the sidebar's lists, touches no pinned line, and only `demo` leaves its group, which keeps three others. The row in the switches' table, the stricter walk and lane 1b's names are in. The menu, seam, ledger, guide and blink tests: 41 of 41, none edited. Off, the build differs from track 2's in the same two files as before; first load 138,273 / 663,040 / 789,298. Its walk on this cut, and the better scroll check, are the lane's word. **Owed:** the whole unit suite, CI's browser jobs. **On**, the lane now states +22 student Home and +64 teacher Home, for the owner's yes.
 
