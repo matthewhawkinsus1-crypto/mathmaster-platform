@@ -4,12 +4,12 @@
 
 ## Row 60 is on track 3's line, 29 December, 22:00 UTC
 
-Files, trees, hashes and results: [`slice-patches/track-3-row-60/README.md`](../../../slice-patches/track-3-row-60/README.md). The line's full end is `fb27995c347f`; the finisher (row 59's lane) runs the whole suite. Row 583 waits for the owner's answer to N94.
+Files, trees, hashes and results: [`slice-patches/track-3-row-60/README.md`](../../../slice-patches/track-3-row-60/README.md). The line's full end is `fb27995c347f`; the finisher (row 59's lane) runs the whole suite. Row 583 has the owner's yes (N94) and goes on after `0097`.
 
 - **On `fb27995c347f`, sealed rig, proved, no alarm:** the ride at 844 by 390, 3 of 3; `polish-screens` 28 of 28 steps; `polish-screens-2` 31 of 31.
 - **First load,** sign-in / student Home / teacher Home: 138,273 / 662,952 / 787,246, which is 0 / 1 / 1 bytes smaller than before row 60.
 - **The student-polish audit:** TAKE stands on row 60 (21:55 UTC). On row 583, TAKE once the owner says yes.
-- **Row 583 is parked:** it is not applied anywhere until N94 is answered.
+- **Row 583: the owner said yes to N94,** by the lanes lead's board (23:27 UTC): to the words and to building, not to a merge, a release or a switch. The file is `slice-patches/track-3-row-60/0006`, `e1975e65bc69`. The finisher places it first after `0097` once its running suite is in; then both halves of `polish-screens` run here on the new end.
 - **Nothing else is claimed.** These notes hold no other polish item in the files this lane has on the board.
 
 ## Track 3, "a sleek, consistent look": the new base, 29 December, 20:30 UTC

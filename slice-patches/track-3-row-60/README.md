@@ -9,7 +9,7 @@ Base: the line's website end, tree `dae5fd6a8098bafd6c58a82b80e08a4736a0c745` (c
 | `0003`, the bell schedule on a phone | `231209f39301a04ec030dca898afbe82785d57848b34f66aa50ca9049ba4e082` | `39d7b336370e` | Q347 | its ledger record, joined with row 59's for the same heading row, and a line in its note |
 | `0004`, the last-try line (L) | `5fdc83b421e2836283c6277d488f4c94462e94bbfea6e652e3dd4fa68f7a58f2` | `fa7c66ea46dd` | O21 | the ledger record of `esSupport.js`: the base has one now |
 | `0005`, the bottom bar | `4487c4954b1f650db4724e330e790347175e701597d4b713c6a15e3f455445ac` | **`6b3a99816a7af435ec67513669a9e19132c615c2`** | O20 | nothing |
-| `0006`, the late answers list (row 583) | `e1975e65bc697e724b999404f7f20245a94d0165120f007504df6134a2c34451` | **`b813246371555584275f04459b258f4fa1a78784`** | **OWNER-GATED** | nothing |
+| `0006`, the late answers list (row 583) | `e1975e65bc697e724b999404f7f20245a94d0165120f007504df6134a2c34451` | **`b813246371555584275f04459b258f4fa1a78784`** | N94, by the lanes lead's board, 23:27 UTC, 29 December | nothing |
 | after `SERVER-22`: `AFTER-SERVER-22`, a test only | `468ec81fae8e8ce1c0b85b9ab9c272ec30437118bcace3b609964f1ab9b19e82` | `a63397ffe13e` | none needed | the check taken out of `0002`, word for word |
 
 **`0004` lands only with `0005`.** `0003` lands only after row 59: alone on row 59's parent, its ledger record would not fit.
@@ -27,7 +27,7 @@ Nothing here is under `functions/` or `.github/`. **No switch: each file changes
 
 ## Placed on the line, and what ran, 29 December
 
-The finisher placed `0001` to `0005` as `0093` to `0097` and `AFTER-SERVER-22` as `SERVER-23`; `0006` stays out until the owner answers N94. Full end `fb27995c347f`, built here from the finisher's files and the same. The audit: TAKE stands (21:55 UTC).
+The finisher placed `0001` to `0005` as `0093` to `0097` and `AFTER-SERVER-22` as `SERVER-23`; `0006` goes on after `0097`: the owner said yes to N94 (23:27 UTC). Full end `fb27995c347f`, built here from the finisher's files and the same. The audit: TAKE stands (21:55 UTC).
 
 - **First load,** `measure.mjs`, sign-in / student Home / teacher Home: before `138,273 / 662,953 / 787,247`, after `138,273 / 662,952 / 787,246`.
 - **On `fb27995c347f`, sealed rig, proved, no alarm:** the ride at 844 by 390, 3 of 3, 30 checks each; `polish-screens` 28 of 28 steps, 11 minutes; `polish-screens-2` 31 of 31, 12 minutes.
