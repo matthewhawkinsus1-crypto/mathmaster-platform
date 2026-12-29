@@ -1,0 +1,21 @@
+diff --git a/vite.config.js b/vite.config.js
+index c93cec336..765b9abe8 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -13,6 +13,7 @@ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platfor
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+ import { CURRENT_DISTRICT_ID } from './functions/shared/districtProfileData.mjs'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
++import { DEMO_STUDENT_FIRST_FIVE } from './src/demo/firstFive/demoStudentFirstFiveSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+@@ -70,6 +71,8 @@ export default defineConfig(() => {
+       ...ownSettingsConstants(OWN_SETTINGS, CURRENT_DISTRICT_ID),
+       // The no-calculator rule for grades 6 and 7 (src/platform/policies/courseCalculatorSwitch.js).
+       'globalThis.__COURSE_CALCULATOR_RULE__': JSON.stringify(COURSE_CALCULATOR_RULE),
++      // A student's guided first five minutes, in Demo Experience (src/demo/firstFive/demoStudentFirstFiveSwitch.js), OFF as shipped: folded out.
++      'globalThis.__DEMO_STUDENT_FIRST_FIVE__': JSON.stringify(DEMO_STUDENT_FIRST_FIVE),
+       'globalThis.__NEW_STUDENT_VIEW__': JSON.stringify(NEW_STUDENT_VIEW),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),

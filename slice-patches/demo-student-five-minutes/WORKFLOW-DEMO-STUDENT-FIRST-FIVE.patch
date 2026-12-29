@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index fe66240b5..b5cfbc0dd 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -941,6 +941,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/teacherWorkflow/demoPathNamedJourneys.mjs
++      - name: Demo Experience, a student's guided first five minutes (its switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/demoStudentFirstFive.mjs
+       - name: Upgrade to Content V2 names and shows its questions
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6e976599c..3c3558171 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -472,6 +472,8 @@ export const CI_AREAS = {
+     'tests/browser/teamsFailureNotices*',
+     'functions/lib/ccmrAssignmentBank.js',
+     'tests/browser/teacherWorkflow/**',
++    // Demo Experience's guided first five minutes of a student, on the same harness.
++    'tests/browser/demoStudentFirstFive*',
+     // The teacher harness swaps two services with it (NV14).
+     'tests/browser/emulator/swapModules.mjs',
+     'tests/browser/accessibilityAppHarness*',
