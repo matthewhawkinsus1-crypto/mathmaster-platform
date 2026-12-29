@@ -4,7 +4,20 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (28 December, 22:06): main `37c44e455586319b06a3860d5af0a19aafadc1e7`** (tree `d2ba6e58b6b9`, R4). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `f80e66fed1fb5a9222885382d4a1dd4a75cd2cf6`.**
+**THE BASE NOW (29 December, 03:05): main `f151716d8ab1e6f6e3592993fe17b2447763e4cf`** (tree `5cfc0c4172da`, the first settings step). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `4b81ebbe3a49f6a629fef9577944eeb07f408b69`.**
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `68ce78a13079` |
+| D4 | `bc55ca198373…` | `6b8e6e889a7d` |
+| D5 | `573448a2eeda…` | `7e2be0a533f6` |
+| D6 | `d20ac2f2205d…` | `afc4b8695a7c` |
+| D7 | `58072d77b664…` | `f3ba9f7eda42` |
+| D8 | `e2aec1a8308f…` | `74b2eaff98af` |
+
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail. **Not run on this main:** the whole suite, any browser test. The settings step changes none of the six patches' files. D3, D5 and D8 load two test files it did change (`fakeFirestore.js` and the harness's `vite.config.mjs`), so they run with its switch at "save both"; none of the three names a setting or a batch write.
+
+**The base before (28 December, 22:06): main `37c44e455586319b06a3860d5af0a19aafadc1e7`** (tree `d2ba6e58b6b9`, R4). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `f80e66fed1fb5a9222885382d4a1dd4a75cd2cf6`.**
 
 | Patch | sha256 | Tree on main, alone |
 |---|---|---|
