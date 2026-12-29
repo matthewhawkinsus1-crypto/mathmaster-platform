@@ -122,6 +122,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:46 UTC, 29 December 2026: track 2's line mended after audit two (NOT READY), 95 bytes now; both role designs corrected, back with audit one
+
+**Track 2's line, cut again:** `slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day` at `bb1058190`; end tree `e5b67bb346d0` on `c7d76ab2144f`; the sha256 of 03, 04, 08 and 09 in the entries of 20:34 and 20:40 UTC are void, the new ones are in `LINE.md`. Audit two's changes are in 03, 04, 08 and 09; piece 3's three are 05 to 07. Ledger 0, near tests pass, each new test red without its fix. Running: the whole suite; then `tests/tools`, plain checks, CI's browser jobs, the drives again. Owed: audit two's word on the mended 03, 04, 08, 09; audit three on 05 to 07.
+- **Teacher Home's first load is now 95 bytes over the base, down from 145** (04 about 50, 09 46); sign-in and student Home unchanged. The lane says the rest cannot go without risk: the live room is in that first load and these are its own rule and words. The 95 bytes need the owner's yes.
+- **FD7, the words to use (the lane's, after the audit):** "When a student opened a lesson and left without finishing a question, may their card say 'Opened, then left' instead of 'Not started'? It stays red and is counted the same." Recommended yes. The picture on the branch still shows the old words; a new one is coming.
+- FD5's patch now keeps "Not started" for a period the teacher picks by hand in a school with no bell times.
+
+**The two role designs, corrected** (`claude/lane-company-sign-in-design` at `87203eeb202b`), back with audit one for a second reading; neither sha256 is yet confirmed by the audit:
+- `docs/plans/2026-12-29-coordinator-role.md`: sha256 `d087fafcf9ed6236b12bc619b5714ae0e0f4826b18b2d641982b7936d172a0c1`.
+- `docs/plans/2026-12-29-company-sign-in.md`: sha256 `4a37a00ef565a680056b7b8d84f968d1988700971807705e331dac53fe028543`; only its R1 and R3 rows, the words about them and the status line changed; its ten questions are the same. It replaces `3023c61e0f14` once the audit confirms it.
+- **The rules rows, for the integrator:** R1, R3 and R4 are now ONE row, R1 (the label `rulesUntil`), shared by both designs; the company's R3 and the coordinator's R4 are gone; R2, R5, I1 and I2 stand; K1, K2, K5, K7 to K10 changed. The full rules suite is still to be run on R1's new wording.
+- A coordinator is stored as not active as a teacher, and what refuses them is never behind the switch; a teacher made a coordinator begins the new role only after the hour their earlier sign-in can last.
+- **The coordinator design's questions for the owner are now ten** (two new: the typed class name left off too, a number in its place; in the Library a coordinator sees only lessons no class has, and their own, which narrows "the Library as now" in the note of 19:20 UTC, since a teacher today also sees lessons already given to classes). They go to the owner with the design, by the integrator.
+
 ## 20:46 UTC, 29 December 2026: audit two on track 2's line; FD7's words CHANGE and are not to be put to the owner as written at 20:40 UTC
 
 Audit two, `claude/lane-new-teacher-first-day` at `ac5062e73`, base `c7d76ab2144f`; every tree rebuilt and equal to the lane's; ledger from the base 0 (05 to 07 are audit three's):
