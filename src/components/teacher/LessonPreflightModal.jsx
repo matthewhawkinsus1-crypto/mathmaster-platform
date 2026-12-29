@@ -809,6 +809,8 @@ export const LessonPreflightModal = ({
     const lines = [
       'MathMaster found these blockers for this question:',
       ...(issue?.errors || []).map((message) => `- ${message}`),
+      // Where a question cannot be stored: the screen says only that it cannot.
+      ...preflightModel.diagnostics.filter((entry) => entry.source === 'persistence' && entry.severity === 'blocking' && entry.questionIndex === repairTargetIndex).map((entry) => `- ${entry.repairRequirement}`),
     ];
     if (String(repairInstruction || '').trim()) {
       lines.push('', 'Teacher note:', String(repairInstruction).trim());

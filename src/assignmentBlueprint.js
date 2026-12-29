@@ -723,7 +723,7 @@ export const parseAssignmentBlueprintText = (rawValue) => {
 };
 
 /** Each question of an assignment, by the name Assignment Review gives it. */
-const questionNamesOf = (assignment) => {
+export const questionNamesOf = (assignment) => {
   const names = new Map();
   (Array.isArray(assignment?.sections) ? assignment.sections : []).forEach((section) => {
     (Array.isArray(section?.questions) ? section.questions : []).forEach((question) => {

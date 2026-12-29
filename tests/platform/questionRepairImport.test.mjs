@@ -159,7 +159,7 @@ test('staging rejects stale/id-mismatched repair input and blocks a replacement 
   });
 
   assert.equal(unsafe.canCommit, false);
-  assert.ok(unsafe.validation.newBlockingDiagnostics.some((item) => /Firestore/i.test(item.message)));
+  assert.ok(unsafe.validation.newBlockingDiagnostics.some((item) => /^Question \d+ \([^)]+\) cannot be saved: part of it is written in a way MathMaster cannot store\./.test(item.message)));
   assert.equal(source.sections[0].questions[0].xIntercepts, undefined);
 });
 

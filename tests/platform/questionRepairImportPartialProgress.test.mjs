@@ -92,12 +92,25 @@ test('a replacement that introduces a NEW failure is still refused on an already
   });
 
   assert.equal(staged.canCommit, false, 'a new blocking issue must block even when the assignment was already invalid');
-  assert.ok(staged.validation.newBlockingDiagnostics.some((entry) => /Firestore/i.test(entry.message)));
+  assert.ok(staged.validation.newBlockingDiagnostics.some((entry) => /^Question \d+ \([^)]+\) cannot be saved: part of it is written in a way MathMaster cannot store\./.test(entry.message)));
   assert.throws(() => commitStagedQuestionRepairImport({
     stagedImport: staged,
     currentRevision: 12,
     nextRevision: 13,
   }), /cannot be committed|blocking/i);
+});
+
+test('a question that cannot be stored: another fault in its place is refused, and one of two mended is progress', () => {
+  const source = brokenAssignment();
+  const [question] = source.sections[0].questions;
+  const withFaults = (faults) => ({ ...source, sections: source.sections.map((section, at) => (at ? section : { ...section, questions: section.questions.map((entry, index) => (index ? entry : { ...entry, ...faults })) })) });
+  const stage = (from, to) => stageSingleQuestionRepairImport({ assignmentV5: withFaults(from), questionId: 'q-cw-1', replacementQuestion: { ...question, ...to }, baseRevision: 12, currentRevision: 12 });
+  const x = { xIntercepts: [[3, 0, 99]] };
+  const y = { yIntercepts: [[0, 7, 42]] };
+  assert.equal(stage(x, y).canCommit, false, 'the sentence is the same, the fault is not');
+  assert.equal(stage(x, { ...x, ...y }).canCommit, false);
+  assert.equal(stage({ ...x, ...y }, x).canCommit, true);
+  assert.equal(stage(x, {}).canCommit, true);
 });
 
 console.log('questionRepairImportPartialProgress.test.mjs: all assertions passed');

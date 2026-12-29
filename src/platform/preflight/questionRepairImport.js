@@ -109,6 +109,8 @@ const validationSummary = (beforeModel, afterModel) => {
   const beforeBlocking = blockingDiagnostics(beforeModel);
   const afterBlocking = blockingDiagnostics(afterModel);
   const beforeKeys = new Set(beforeBlocking.map(diagnosticKey));
+  // One sentence can stand for several places in a question: a fault at a new place is a new blocker.
+  const beforePlaces = new Set(beforeBlocking.flatMap((item) => list(item?.places).map((place) => `${diagnosticKey(item)}|${place}`)));
   const afterKeys = new Set(afterBlocking.map(diagnosticKey));
 
   return {
@@ -121,7 +123,7 @@ const validationSummary = (beforeModel, afterModel) => {
       blocking: afterBlocking.length,
       warnings: list(afterModel?.warnings).length,
     },
-    newBlockingDiagnostics: uniqueByDiagnosticKey(afterBlocking.filter((item) => !beforeKeys.has(diagnosticKey(item)))),
+    newBlockingDiagnostics: uniqueByDiagnosticKey(afterBlocking.filter((item) => !beforeKeys.has(diagnosticKey(item)) || list(item?.places).some((place) => !beforePlaces.has(`${diagnosticKey(item)}|${place}`)))),
     resolvedBlockingDiagnostics: uniqueByDiagnosticKey(beforeBlocking.filter((item) => !afterKeys.has(diagnosticKey(item)))),
     remainingBlockingDiagnostics: uniqueByDiagnosticKey(afterBlocking),
   };
