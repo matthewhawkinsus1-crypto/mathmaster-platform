@@ -13,6 +13,8 @@ Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb
 | Server functions, rules, indexes | none |
 | Ledger from the base in one step | exit 0; 25 hunks, all (b) |
 
+**To land after the walk's Administration button patch** (the lanes lead's ruling: that one goes first, `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS.patch`, sha256 `6d972fd0b1a9…`, tree `952a367b6283`): use `NEW-TEACHER-FIRST-DAY-AFTER-ADMINISTRATION-BUTTON.patch` in place of the one above, sha256 `8001b1b0a5a43a9fa5a0b9c0c86998db6a8e7657cef02a303058cbe8bd8158f4`, end tree `8b190a15c9545b8833b0eac82987b8ccc5b7ce96`. The same code; one ledger file differs. Ledger 0 from that tree and from the base in one step; the two near test files 11 of 11.
+
 **What it does, switched on.** Until a teacher's classes have had a first lesson, Home (both views) shows one next step. The usual view's live room, with its red cards, is not drawn then unless a class is in session. A Library with no lesson at all offers the starter lesson, a file of the website, through the ordinary review.
 
 **What ran**
