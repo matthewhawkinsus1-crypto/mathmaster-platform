@@ -1,6 +1,6 @@
 # Track 3, a sleek, consistent look: the one line, in landing order
 
-**This line sits on track 2's end as it was delivered:** tree `52129c8e3dc37d334884b4c4ea6ecda3482ee113`. Track 2's audits and its whole suite are not all through. If that tree moves, this line is cut again.
+**This line sits on track 2's end as it was delivered:** tree `52129c8e3dc37d334884b4c4ea6ecda3482ee113`. Track 2's audits and its whole suite are not all through. If that tree moves, this line is cut again. Track 2 has since put two more patches after piece 3 (08 and 09, the teacher's Home; its end is `2c2edc94cf27`). They change no file of this line, and by the lead's word of 20:41 UTC this line stays on `52129c8e3dc3`.
 
 To build that tree, on commit `c7d76ab2144fbb693adca84636d7f500e1953a82` (`claude/lane-after-release-set`), with `git apply --index`:
 
