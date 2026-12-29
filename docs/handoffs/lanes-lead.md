@@ -140,6 +140,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:38 UTC, 29 December 2026: track 1: lane 1b's whole suite green; the sign-in card is right by the data; one ruling
+
+- Lane 1b, on its end `cd27235803d7`: whole platform suite 25,366 tests, 0 fail, 2 skipped; tests/tools 2,165 of 2,165. Audit two's TAKE is on 01 to 08 and the owner's yes on 08 (DM3). Left: the 27 browser jobs, started 23:37 UTC, some hours.
+- DS1's point, walked by lane 1c on the joined tree `2a98bc1cfdc7` (sealed rig, both demo switches on): the card is RIGHT by the data. Alex Quillmere's record is in "Algebra I – Standard", whose teacher is Avery Daniels. Elena Navarro is only the test school's signed-in account and appears on none of the pages on the way. No word of the card changes.
+- Lane 1c is building one small new patch after 15, no word of the card changed: the student, class and teacher are read from the demo's own data, with a unit test and a browser check that go red if the card names anyone else; and "Period 2" is dropped from the made-up student's account menu, where the lane had typed it in (the demo's class has no period).
+- RULED by me: on the route from the teacher guide's last card (DM4), where the visitor has not yet seen Alex or Avery Daniels, the card stays as it is on both routes. The lane's other idea (a second made-up student from the class just seen, with new words) is NOT built. The owner is told and may overrule.
+
 ## 23:36 UTC, 29 December 2026: THE OWNER SAID YES to FD3a
 
 - His words: "Yes to FD3a" (verbatim under OWNER'S ANSWERS). The starter lesson stays Algebra I; its ten solving questions name A.5A first; the two warm-up questions keep their grade 7 standards as review. Track 2's finisher is told; it goes into the new patch 10 with the mend of question 8.
