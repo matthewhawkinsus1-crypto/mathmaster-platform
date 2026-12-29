@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 18:04 UTC, 29 December 2026: hourly sweep
+
+- Main is still `5196b9014aee`; the chain's end is still `9c9f13f819e7` (head of `claude/lane-rules-promotion-december-26`). The integrator's pages read through `be7a39891` (Q687, the node-forge mend after R6's release; R6's pull request 1031 took a tests-only commit for the four red tests, which answers the watchdog's note of 16:43 UTC).
+- All 39 lanes read. Working: the four new lanes and audits two and three; audit one waits for the company sign-in design. None failed, none on a permission prompt. The 33 older lanes at rest as before.
+- Where the four pieces stand: piece 1, patch 1 TAKE (suites owed), patch 2 and the design being mended; piece 2, third cut, whole suite running, with audit two; piece 3, first cut NOT YET at audit three (four points with the lane); the company sign-in design being written.
+- Owner's questions gathered since 17:15 UTC: ND3, ND4, ND5 (ND1 and ND2 being reworded after Q686); HT1; FD1 (with its attendance line), FD2, FD3 (the lesson's text is `docs/handoffs/lanes/new-teacher-first-day/STARTER-LESSON.md` on that lane's branch).
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; the base for the older READY list; the lines in the district folder that hold row 42's browser jobs; who builds X1 to X4; the files piece 2 touches; the two collisions with the walk's patches.
+
 ## 17:59 UTC, 29 December 2026: the company's own sign-in, a design lane opened (Q685, Q686); piece 1, audit one's word; X2 made tighter, X4 named
 
 Read: the integrator's note of 17:40 UTC and the decisions page through `42dd5413a` (Q685, Q686; the rules' switch page complete). Main is still `5196b9014aee`.
