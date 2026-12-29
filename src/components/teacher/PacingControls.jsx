@@ -5,6 +5,7 @@ import { CLASS_PERIODS, assignmentIsForStudent } from '../../assignmentLifecycle
 import { getSkillGraph, describeSkill } from '../../platform/path/skillGraph';
 import { explainForStudent } from '../../platform/path/recommendationEngine';
 import { buildStudentPathOptions, deriveAutomaticClassPacing, resolvePacingProvider } from '../../platform/path/studentPathOptions';
+import { districtHasNoCalendar } from '../../platform/path/districtUnits';
 import { describeToday, loadCalendar } from '../../platform/path/curriculumCalendar';
 import {
   OVERRIDE_ACTIONS, normalizePacingByClass, overridesForClassContext, removeOverride, upsertOverride,
@@ -60,6 +61,9 @@ const STATUS_STYLE = {
 };
 
 const PREVIEW_ORDER = ['required', 'remediation', 'priority', 'recommended', 'available', 'extension', 'future', 'locked'];
+
+// What a teacher in a district with no teaching calendar reads, in the owner's words (Q324).
+const NO_DISTRICT_CALENDAR_SENTENCE = 'This district has no teaching calendar in MathMaster yet. Windows are spread evenly across the year until one is added.';
 
 export default function PacingControls({
   // The fallback for a class with no course set, not a global setting.
@@ -216,9 +220,13 @@ export default function PacingControls({
         </div>
         {isProvisional ? (
           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>
-            <strong>No district calendar is in use for this course right now.</strong> MathMaster has
-            split its skills evenly into parts. The part you choose here counts; which skills fall in
-            it is an estimate until a calendar is in use.
+            {globalThis.__PACING_CALENDARS__ && districtHasNoCalendar() ? NO_DISTRICT_CALENDAR_SENTENCE : (
+              <>
+                <strong>No district calendar is in use for this course right now.</strong> MathMaster has
+                split its skills evenly into parts. The part you choose here counts; which skills fall in
+                it is an estimate until a calendar is in use.
+              </>
+            )}
           </div>
         ) : (
           <div style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, marginBottom: 14 }}>

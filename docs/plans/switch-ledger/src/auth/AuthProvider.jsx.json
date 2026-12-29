@@ -8,6 +8,7 @@
 {"key":"2b3a450d1948c179","at":"+22","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 {"key":"5f894c5862f53ff7","at":"+75,3","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 {"key":"7e80e7306073d27f","at":"+132","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+{"key":"8184574fcd5f4640","at":"+170,7","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
 {"key":"81d159085ad8922c","at":"+190,9","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 {"key":"9f18e88b291cdc5e","at":"+120,3","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
 {"key":"a17b0828aa46cb4f","at":"+87","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},

@@ -1,3 +1,7 @@
 [
-{"key":"16535198e0975909","at":"+161,5","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
+{"key":"16535198e0975909","at":"+161,5","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+{"key":"1b1a978284811eed","at":"+42,2","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+{"key":"3e5db59abb62a297","at":"+12","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+{"key":"8468148119967d69","at":"+136","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"},
+{"key":"8f9a0fa1b9f8a0a6","at":"+131","box":"b","what":"PACING_BY_DISTRICT, off: every look-up uses the shipped calendars, as before; pacingCalendarByDistrict.test.mjs"}
 ]

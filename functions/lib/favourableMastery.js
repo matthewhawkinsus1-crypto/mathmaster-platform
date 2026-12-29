@@ -119,11 +119,11 @@ async function courseChallengeEarnedByOneRule({
     const code = text(targetDisplayCode);
     const course = text(courseId || classRecord?.course);
     if (!planner || !code || !course) return false;
-    const { pacing, teacherOverrides, assignments } = await loadServerPathInputs({ db, studentId, classRecord, planner, now });
+    const { pacing, teacherOverrides, assignments, calendarSet } = await loadServerPathInputs({ db, studentId, classRecord, studentData, planner, now });
     // Every record whole: its detail is stored beside the grades document.
     const wholeData = await wholeStudentRecord(db, studentId, studentData);
     const record = wholeData && typeof wholeData === "object" ? wholeData : {};
-    const options = planner.options.buildStudentPathOptions({
+    const options = planner.districtUnits.withCalendarSet(calendarSet, () => planner.options.buildStudentPathOptions({
       // App.jsx's studentRecord, as the weekly server plan builds it.
       student: { id: studentId, gradesByAssignment: record.gradesByAssignment || {}, supportUsageByAssignment: record.supportUsageByAssignment || {} },
       assignments,
@@ -132,7 +132,7 @@ async function courseChallengeEarnedByOneRule({
       teacherOverrides,
       serverMasteryProfiles: serverProfiles || {},
       nowValue: now,
-    });
+    }));
     const { teksSkillId } = await import("../shared/pathSkillGraph.mjs");
     const skillId = teksSkillId(code);
     const row = Object.values(options || {})
