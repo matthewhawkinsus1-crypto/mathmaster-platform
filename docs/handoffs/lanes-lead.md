@@ -124,6 +124,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:31 UTC, 29 December 2026: track 1b re-cut after audit two (not READY)
+
+- `claude/lane-demo-school-filled` at `fe815a2e0`, folder `slice-patches/demo-school-filled/`. 01 to 05 are unchanged (the bytes the audit read), tree `2b19d5ee93fc`.
+- NEW 06-AUDIT-CHANGES, sha256 `5c56aed05452c409bf99f1e7b2382774e90c9ce05d3722d809401f9eda61942c`, tree `689f7b71f5e6`: eight staff surnames invented, with a test that holds it; the references to the absent plan page dropped. The five names in my ruling of 22:28 are kept.
+- 07-OWNER-GATED-DEMO-EXPERIENCE (was 06; DM3), last, sha256 `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657`, tree `46e3c5b09b72`: the test now checks what its name says. The old 06 `6e25c280ea43` and tree `01c2523f1ca2` are replaced.
+- Run before these changes, on `01c2523f1ca2`: platform 25,365 tests, 0 fail; tests/tools 2,165; rules suite 616; 18 plain checks; first load 138,273 / 663,040 / 789,205 (+0). On the new end so far: the demo's own tests, ledger and lint, green.
+- Owed: audit two's reading of 06 and 07; on `46e3c5b09b72` the whole suite, first load, the screens' walk and CI's browser jobs. I told the lane to stop the browser run on the old tree and run it once on the new end.
+
 ## 22:26 UTC, 29 December 2026: track 1b, audit two's verdicts (the made-up school filled)
 
 - Audit two (page `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`), on `claude/lane-demo-school-filled` at `2e5a96501`, base `c7d76ab2144f`; every tree rebuilt and equal, ledger 0.
