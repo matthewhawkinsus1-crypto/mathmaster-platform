@@ -11,7 +11,7 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 
 ## THE FORM FOR THE NEW BASE (29 December, Q691): `on-c7d76ab21/`
 
-**Not ready: the whole unit suite and the two browser checks have not run on it, and no audit has read it.** Base: `c7d76ab2144fbb693adca84636d7f500e1953a82` on `claude/lane-after-release-set`, which holds both walk patches. In this order, one pull request:
+**Its own checks are right. No audit has read it yet, and it is cut once more when its turn to land comes.** Base: `c7d76ab2144fbb693adca84636d7f500e1953a82` on `claude/lane-after-release-set`, which holds both walk patches. In this order, one pull request:
 
 | # | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -21,6 +21,9 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 
 - **Off:** 830 built files, 0 differ. First load by `measure.mjs`: before 138,273 / 663,040 / 789,205, after the same. Both on: +14 / +22 / +183 bytes.
 - **Ledger** from the base in one step: exit 0, 77 hunks, all box (b). 16 plain checks: each exit 0. The 631 tests of the files that read the workflows, with the WORKFLOW patch: right.
+- **Whole unit suite on the end tree:** `tests/platform` 25,340 tests, 25,338 passed, 0 failed, 2 skipped (they need an emulator); `tests/tools` 2,165 passed, 0 failed.
+- **Its two browser checks, on the sealed rig, no alarm:** `districtSetupJourneys.mjs` 102 of 102, `districtAdminScreens.mjs` 44 of 44.
+- **CI's browser jobs on this tree:** the seven nearest its files are running; none is claimed here. `real-rules-browser` is red on the base itself and needs the patch below. `private-controls` passes on the base alone.
 - **Joined by hand:** `SignInAccess.jsx` and `ClassesAdmin.jsx`, from the base's files. A district administrator is offered none of the base's new parts for others: "Maintenance", "More…", the set-up codes' switch, the class sheet of codes. A new test holds that; taking each guard out turns a test red.
 - **It lands last on the shared files** (the lanes lead's order), so one more cut is expected. With the made-up school's patch 01 in front, `fakeFunctions.js` clashes once: both sides' lines stay.
 

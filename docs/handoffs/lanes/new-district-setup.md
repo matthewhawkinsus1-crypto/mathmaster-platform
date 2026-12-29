@@ -10,8 +10,9 @@
 | B1. `DISTRICT-ADMIN-SCREENS`, off | Cut. `slice-patches/new-district-setup/README.md` |
 | B2. `DISTRICT-SETUP-SCREENS`, off, on B1 | Cut, the same page |
 | Whole unit suite, on the second form's end tree `c2584f456f22` | **Right.** `tests/platform`: 25,075 tests, 25,073 passed, 0 failed, 2 skipped (they need an emulator; not this lane's file). `tests/tools`: 2,165 passed, 0 failed. Not run on the first form |
-| CI's browser jobs on that tree | 23 of the 76 the planner names: 19 passed, 4 red. Two are the rig's known local row, one is another patch's (`real-rules-browser`), one is being run again (`private-controls`). Each named in the README |
-| **Re-cut on the new base `c7d76ab2144f` (Q691)** | Cut, NOT READY: whole suite, browser checks and audit still to come. `slice-patches/new-district-setup/on-c7d76ab21/`, and the README's section on it |
+| CI's browser jobs on that tree | 23 of the 76 the planner names: 19 passed, 4 red. Two are the rig's known local row, one is another patch's (`real-rules-browser`), one is unexplained, seen once (`private-controls`; it passes on the new base alone and is being run on the re-cut). Each named in the README |
+| **Re-cut on the new base `c7d76ab2144f` (Q691)** | Cut. Whole suite right (25,338 of 25,340, 2 skipped; tools 2,165), both browser checks right (102 and 44). Seven CI browser jobs running; audit still to come. `slice-patches/new-district-setup/on-c7d76ab21/`, and the README's section on it |
+| `REAL-RULES-STUDENT-ID-BOX`, tests only, on the bare new base | `5b8824ff74ac`: the job exit 1 without it, exit 0 with it; two breaks of the form each red. With audit one |
 | Second form, after the integrator's two walk patches | Cut, the same page. This is the one that would land |
 | `WORKFLOW-district-setup.patch` | Cut, for the integrator to place |
 | Audit | Below |
