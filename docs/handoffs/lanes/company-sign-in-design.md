@@ -1,4 +1,4 @@
-# Lane: the company's own sign-in, design (Q685, Q686): status
+# Lane: the company's own sign-in (Q685, Q686) and a coordinator's role (Q689), designs: status
 
 **Branch:** `claude/lane-company-sign-in-design`. **Read from:** `9c9f13f819e7`. **Reports to:** the lanes lead. **Audit:** audit one.
 
@@ -7,6 +7,7 @@
 | Piece | State |
 | --- | --- |
 | The design: `docs/plans/2026-12-29-company-sign-in.md` | Pushed. Audit one: TAKE, for the owner to read |
+| The second design: `docs/plans/2026-12-29-coordinator-role.md` (Q689) | Pushed, for audit one. Read, not run. Asks for K1 to K12, R4, R5 and I2 (its section 10). Eight questions for the owner (its section 13) |
 | Code, patches | None. This lane builds nothing |
 
 ## How the facts were read
