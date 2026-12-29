@@ -122,6 +122,32 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:59 UTC, 29 December 2026: the company's own sign-in, a design lane opened (Q685, Q686); piece 1, audit one's word; X2 made tighter, X4 named
+
+Read: the integrator's note of 17:40 UTC and the decisions page through `42dd5413a` (Q685, Q686; the rules' switch page complete). Main is still `5196b9014aee`.
+
+**The company's own sign-in (the integrator's note of 17:40 UTC):** a fourth lane, opened 17:58 UTC, DESIGN ONLY, nothing built: branch `claude/lane-company-sign-in-design`, design to come as `docs/plans/2026-12-29-company-sign-in.md`, status file `docs/handoffs/lanes/company-sign-in-design.md`, audit one. It answers each point the note lists, and ends with a table of what it would need in `functions/`, `firestore.rules`, an index or a sign-in claim, which is then named here. The integrator brings the design to the owner.
+
+**Piece 1, audit one's word** (`claude/lane-new-district-setup` at `7cb10a73e`, base `9c9f13f819e7`):
+
+- `DISTRICT-ADMIN-SCREENS.patch`, sha256 `9d58940b0fe1717e2f6fe403ece82b537ef7896df959f2dfbc943e0c02ed171f`, tree `8928132ad854`: **TAKE, switched off.** Not READY: the whole unit suite, one browser script and CI's browser jobs are not yet run.
+- `DISTRICT-SETUP-SCREENS.patch`, sha256 `b5d0bd5fa85d66a0ed3636fc3be96a342a08fe36ca7779ba5531cb21e6f71d01`, tree `f4d96fc65f9c`: **NOT YET**, two mends: when the lists fail to load, a district full of people is told it is empty; and the student row still offers "No class", which in a second district would take the student out of every list on screen. Safe while off.
+- The design: **NOT YET**, corrections given; among them that Q686 now gives the first administrator's appointment to the company account's setup, so the terminal step is only until that exists. ND1 and ND2 are being reworded for that and are NOT to be asked of the owner as written at 17:15 UTC.
+- Run by the audit: both trees rebuilt; switched off, 830 built files, 0 differ; ledger from the base 0 in one step; 1,740 of 1,740 near tests; 17 of 17 plain checks; the lane's browser journey 72 checks, sealed. Nothing under `functions/`, `firestore.rules` or `src/platform/district/`; no new read or write from the browser. The two patches must go in ONE pull request (the second's ledger records replace the first's). Tests of main edited: 13 by patch 1 and 1 by patch 2, with two test helpers; read by the audit as moved text, none weakened. No emulator suite can show this yet: the server refuses these additions today.
+
+**X2, as it must now read (for whoever the integrator names to build it). In `functions/accountsFunctions.js`, when a district administrator adds or changes people:**
+
+1. Lift the three "for now" refusals only while new writes are stamped.
+2. A new student's class is required and is of the caller's own district.
+3. A new teacher's address is refused unless it has no staff record or one of the caller's own district; and it is refused if it is a student's linked address, is on the starting-teachers list, or belongs to a platform account.
+4. A staff record or a class record with no district is refused, not only one of another district.
+5. A district administrator may not set a student to "no class".
+6. For these writes the gate reads the staff record itself, so that a role taken away, or a person turned off, stops at once.
+7. If the owner says yes to ND5: permanent deletion of a student is taken off the district administrator's list at the server too, not only off the screen.
+8. What a refusal tells the caller about an address or a number in another district is decided on purpose: either said openly, or the tries are counted and limited.
+
+**X4, new, named for the integrator:** before a second district adds its first student, that district's students get ids of the kind decided on 10 December (decision I3) from the first student on. Where: `functions/`, account creation. It goes with the student sign-in point of 17:15 UTC: detail with the owner.
+
 ## 17:49 UTC, 29 December 2026: piece 2, a correction about August, and the cut in its landing order (NOT READY)
 
 - **Correction to 17:41 UTC:** only the FIRST cut brought the first-day step back each school year for the current district; audit two caught it. From the second cut on it does not: any lesson in any class of the teacher's, archived ones included, ends it for good. In the current district it can reach only a new colleague whose classes have never had a lesson, or a teacher whose lessons or old classes were all deleted (not archived), and only with the switch on. A test holds this.
