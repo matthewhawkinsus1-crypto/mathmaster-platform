@@ -30,7 +30,9 @@ First load by `measure.mjs`, gzip bytes, from the line's end 138,273 / 663,029 /
 
 **Patch 20's expected value.** Row 59 already carries the words "Not enough work yet", so on this line the form with `d05b4b69c197` to `8ea8843ed519` is right, not the bare base's form in `../on-track-c7d76ab2/`. Made again on this line over all 600 made-up students: the answers differ by the spelling alone.
 
-## Three new ones, after row 30: each WAITS FOR THE OWNER
+## Three new ones, after row 30: THE OWNER SAID YES TO ALL THREE
+
+**29 December 2026, 23:27 UTC, by the lanes lead's board: yes to SP1 (31), SP2 (32) and SP3 (33).** Words and building only: no merge, no release. The finisher places them after 0097 and after row 583. The folder keeps its name so that links hold.
 
 In `waits-for-the-owner/`, on the end tree above, in this order. No switch. **Student-polish audit, 29 December, 21:55 UTC: TAKE for all three once the owner says yes** (SP1, SP2, SP3 on the lanes lead's board).
 

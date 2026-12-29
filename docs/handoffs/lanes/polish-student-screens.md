@@ -1089,7 +1089,7 @@ Trial on bare `c7d76ab2144f`: all eleven apply, end tree `3df37aa325fb`, ledger 
 
 **THE CUT TO LAND, on track 3's line end `e54ed1843f92` (21:40 UTC):** end tree `ed68036daa38`, ledger 0, near tests 4,153 of 4,153, student Home 81 bytes smaller. Files, hashes and trees: `slice-patches/student-screens/on-track-3-line/README.md`.
 
-**Three new ones wait for the owner** (same page; pictures in `slice-patches/student-screens/pictures-grades-path/`): 31 the Grades boxes alike (rows 135 and Grades), 32 a closed skill offers nothing to start (row 513), 33 My Math Path's answer in sight (row 268). End tree `8164d0c1268c`; near tests 1,104 of 1,104; each browser check red without its patch.
+**Three new ones, the owner's yes to each, SP1, SP2 and SP3 (29 December, 23:27 UTC); the finisher places them after 0097 and row 583** (same page; pictures in `slice-patches/student-screens/pictures-grades-path/`): 31 the Grades boxes alike (rows 135 and Grades), 32 a closed skill offers nothing to start (row 513), 33 My Math Path's answer in sight (row 268). End tree `8164d0c1268c`; near tests 1,104 of 1,104; each browser check red without its patch.
 
 **The integrator's landing set (new student view, groups 5 to 9), re-based as a trial, pending its word:** `slice-patches/student-screens/integrators-landing-set-rebased-PENDING-ITS-WORD/README.md`.
 
