@@ -6,7 +6,9 @@ From findings 1, 2 and 7 of [the walk](2026-12-29-first-day-in-a-new-district.md
 | --- | --- | --- |
 | A. `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` | `cc82c1564b7d` | `e539b9b7fe45` |
 | B. `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` | `952a367b6283` | `476e9b13eb12` |
-| Both, in either order | `a7b7a00e8a04` | `04d600b5fbd7` |
+| C. `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` | `3fc3e25c71f4` | `ec27d83235f9` |
+| A and B | `a7b7a00e8a04` | `04d600b5fbd7` |
+| All three | `40aeb9413004` | |
 
 ## A. A lesson that passed review can be saved
 
@@ -27,15 +29,25 @@ By hand: as a teacher with a class, Assignments, upload `teacher-import-jsons/al
 
 **Could a stored lesson already hold such a line?** Not an undefined one: the browser and the server both refuse it, and neither is told to ignore it. One other shape is possible: a question corrected through the question repair travels to the server, and on the way undefined becomes `null`, so a stored line could read "slope null, intercept null". No student is harmed by that: a question family writes its own line over the stored one for each student. This is from the code; no stored lesson was read.
 
+**The words, exactly.** In a red box at the foot of the open review, until the next press. The first line depends on what is wrong:
+
+> **Could not create assignment**
+> Question 3 (Practice) cannot be saved. A list in it has an empty place (found at $.sections[1].questions[0].choices[1]). Fill that place or take it out.
+> Nothing was created. Your review is still open with every choice kept, so you can fix this and create again.
+
+> Question 3 (Practice) cannot be saved. Firestore cannot save an array directly inside another array (found at $.sections[1].questions[0].table.rows[0]). Wrap the inner list in an object instead.
+
+The second was there before; only the question's name is new. Both are written for whoever made the file, not for a teacher. **Plainer words, if the owner prefers them** (not in the patch): "Question 3 (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question, then create again."
+
 **Seen in a browser**, on both patches together with the database rules on: Lessons 1 and 4 were created for a class. The Honors files were checked by the test only. The review's failure message was still there after 12 seconds on a desktop, a Chromebook and a phone.
 
 ## B. "Open Administration" on the classic Home
 
 Only someone who has Administration is offered the button. The new teacher view already did this. Seen in a browser: a teacher with no class reads whom to ask, and has no button.
 
-## C. A student ID with a letter: a proposal, nothing cut
+## C. A student ID with a letter: part 1 is cut, part 2 waits
 
-**What happens now.** Three boxes throw away everything but digits as you type, without a word:
+**What happened.** Three boxes threw away everything but digits as you type, without a word:
 
 | Box | "S-1042" becomes | What goes wrong |
 | --- | --- | --- |
@@ -45,15 +57,19 @@ Only someone who has Administration is offered the button. The new teacher view 
 
 The server accepts digits only for a new account, and says so. The box hides that answer. The sign-in page's example, "e.g. S1042", shows an ID nobody can be given today.
 
-**Proposed:**
+**Part 1, the patch.** The three boxes keep what was typed. While it cannot be a student ID, all three show the same sentence and the button stays off:
 
-1. The three boxes keep what was typed. Spaces at the ends are ignored.
-2. If it is not 1 to 20 digits, a line under the box says: "A student ID is digits only. "S-1042" has other characters. Check the number with the district." The button stays off, and nothing is sent.
-3. The sign-in page's example becomes a number, "e.g. 1500123", in both places. Older accounts whose ID has letters still sign in: only the example changes.
+> A district student ID is 1–20 digits, with no letters, spaces or punctuation.
+
+It is the sentence the server already gives for a district ID. Spaces around a number are allowed, and a number longer than 20 digits is no longer cut short. The server is unchanged. Two tests held the old dropping, one of them in a browser; they now hold the new rule.
+
+![](2026-12-29-first-day-in-a-new-district/9-student-id-boxes.jpg)
+
+**Part 2, not cut:** the sign-in page's example becomes a number, "e.g. 1500123". Older accounts whose ID has letters still sign in.
 
 **Not proposed:** accounts with letters in the ID. A district whose IDs have letters would need that, but the server, the district ID rules and the export files all expect digits. That is the owner's decision.
 
-**How it sits with the support-records lane.** Its two series change `LoginScreen.jsx` and `SignInAccess.jsx`, and its browser journey finds the ID box by the words "e.g. S1042". So parts 1 and 2 can be cut on their own, and part 3 is best cut after its first series, with that journey changed in the same patch.
+**How it sits with the support-records lane.** With all three patches on, its first-sign-in series applies but for one bookkeeping file, `docs/plans/switch-ledger/src/SignInAccess.jsx.json`, where both add records: keep both. No code clashes there. Part 2 waits for that series, because its browser journey finds the ID box by the words "e.g. S1042".
 
 ## Checks
 
@@ -64,10 +80,13 @@ The server accepts digits only for a new account, and says so. The box hides tha
 | `9c9f13f819e7` | 137,753 | 667,385 | 788,034 |
 | With A | +1 | +14 | +25 |
 | With B | −1 | −21 | −28 |
+| With C | −1 | −15 | −15 |
 
-Neither patch changes code that a student or the sign-in page loads: those few bytes are file names that changed.
+No patch changes code that a student or the sign-in page loads: those few bytes are file names that changed.
 
 - Switch ledger: every hunk has a box (all are fixes), after each patch. Lint: no errors.
 - The Honors review journey in the browser is green on three devices, with the new check that the failure stays.
 - **The full platform run on the first cut of A with B found one failure.** `assignmentExistingSetupEditor` holds that "Review / Edit Setup" writes the whole reviewed patch, and A had changed that line. A now takes the empty fields out one step earlier and that test is unchanged. The browser walk was on the first cut; creating a lesson is the same in both.
 - The full platform run on both patches (tree `a7b7a00e8a04`): 25,068 tests, 25,066 pass, 0 fail, 2 skipped.
+- C in a browser: Edit district ID on the fakes; Create student account and Grade Export with the real server functions and database rules. "S-1042" was kept and refused in all three; a number with spaces around it was saved without them.
+- The full platform run on all three (tree `40aeb9413004`): running.

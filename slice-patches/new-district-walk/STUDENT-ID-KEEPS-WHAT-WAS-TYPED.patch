@@ -1,0 +1,350 @@
+From a70c9ca4151c0f7adefffd38c6f0c27462b511a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 06:50:30 +0000
+Subject: [PATCH] STUDENT-ID-KEEPS-WHAT-WAS-TYPED: a student ID with a letter
+ is no longer changed without a word
+
+Create student account, Edit district ID and Grade Export's "Save ID" dropped
+everything but digits as a person typed, so "S-1042" became 1042: a new
+account's ID for good, or the number grade exports use. The three boxes now
+keep what was typed, say why it cannot be a student ID, and do not offer to
+save until it can. Spaces around a number are still allowed. What the server
+accepts is unchanged.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/student-id-keeps-what-was-typed.md  |  3 +++
+ .../switch-ledger/src/SignInAccess.jsx.json   |  4 +++
+ .../teacher/DistrictIdEditor.jsx.json         | 10 +++++++
+ .../teacher/GradeTransferCenter.jsx.json      |  7 ++++-
+ .../teacher/studentDistrictIdModel.js.json    |  4 +++
+ src/SignInAccess.jsx                          |  5 +++-
+ src/components/teacher/DistrictIdEditor.jsx   | 15 ++++++-----
+ .../teacher/GradeTransferCenter.jsx           |  7 +++--
+ .../teacher/studentDistrictIdModel.js         | 13 +++++++---
+ .../teacherWorkflow/districtIdJourneys.mjs    |  6 +++--
+ .../studentDistrictIdUiWiring.test.mjs        | 26 ++++++++++++++++---
+ 11 files changed, 81 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-id-keeps-what-was-typed.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-id-keeps-what-was-typed.md b/docs/plans/switch-ledger/notes/student-id-keeps-what-was-typed.md
+new file mode 100644
+index 000000000..2aff7c024
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-id-keeps-what-was-typed.md
+@@ -0,0 +1,3 @@
++# A student ID keeps what was typed
++
++All boxes are (d), a fix. There is no switch, and the server is unchanged: it always refused an ID that is not 1 to 20 digits, but the three boxes dropped the other characters first, so it never saw them. The sentence shown is the one the server already gives for a district ID. `studentDistrictIdUiWiring.test.mjs` holds the three boxes, and `districtIdJourneys.mjs` types letters in a browser. Both held the old dropping before.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index a06fc6b5e..d5f074b13 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
+ {"key":"1029304d1a2886c5","at":"+231,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"1708dc203d0a8b3d","at":"+16","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"1d5d717238b38c83","at":"+620","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+@@ -13,14 +14,17 @@
+ {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
++{"key":"79f556213c453e0e","at":"+349","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"a0a03d52ad152e85","at":"+354","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"e58d4111c1f91e7d","at":"+210","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
+new file mode 100644
+index 000000000..256960b88
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/DistrictIdEditor.jsx.json
+@@ -0,0 +1,10 @@
++[
++{"key":"06dc8f0868b095f0","at":"+76,3","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"129bfa51e1dadeed","at":"+6","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"12e979a68155375f","at":"+138","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"894529d9e7056cc6","at":"+133","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"94b36086a0504a5b","at":"+48","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"a088c06215fa3727","at":"+122","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"cff8f89dc5214c85","at":"+114","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"e968c1706069b6f8","at":"+116,0","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index cd02904f8..a76c9d855 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -5,8 +5,12 @@
+ {"key":"1bef53433f2aae56","at":"+122","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
++{"key":"2683b14de5dda9b4","at":"+817","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"3276f4a7d7ae13f4","at":"+811","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"550f36ea8ae465c3","at":"+819","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"66a86466f3e48ec5","at":"+24","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+ {"key":"6b940f1f4488f333","at":"+917","box":"a","what":"The new view only (view is null in the classic one): the same words on the TEAMS tabs"},
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+@@ -20,5 +24,6 @@
+ {"key":"dece60ba258d5d4b","at":"+494,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"deefaa09642f12e9","at":"+911","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"eee24e18b3722727","at":"+899,2","box":"a","what":"The new view only (view is null in the classic one): with no class, each TEAMS tab says so instead of staying empty"},
+-{"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"}
++{"key":"f398c74d86c493bc","at":"+963","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"f9fbe91d40b548d2","at":"+815","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
+new file mode 100644
+index 000000000..78435a499
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/studentDistrictIdModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0f6f33c44fce67c5","at":"+14,0","box":"d","what":"a fix: studentIdDraftProblem in place of dropping every character but digits"},
++{"key":"ae360ae506f6e989","at":"+79,10","box":"d","what":"a fix: studentIdDraftProblem in place of dropping every character but digits"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index d389d1751..9acb26fa9 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -13,6 +13,7 @@ import {
+   DISTRICT_ID_STATUS,
+   describeStudentDistrictId,
+   districtIdSavedMessage,
++  studentIdDraftProblem,
+ } from './platform/teacher/studentDistrictIdModel.js';
+ import DistrictIdEditor from './components/teacher/DistrictIdEditor.jsx';
+ import { checkNewStudentAccount } from './platform/admin/newStudentAccountInput.js';
+@@ -206,6 +207,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   // list" uses this same one (it follows whoever the server's gate admits).
+   const canCreateStudents = adminMode && isRootAdmin;
+   const newStudentCheck = checkNewStudentAccount(newStudent);
++  const newStudentIdProblem = studentIdDraftProblem(newStudent.studentId);
+   const activeClasses = useMemo(
+     () => access.classes
+       .filter((entry) => entry.status !== 'archived')
+@@ -344,11 +346,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+             (result) => `${formatStudentLabel(result, { includeId: true })} was created and is ready for sign-in setup.`,
+           );
+         }} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 175px), 1fr))', gap: 10, alignItems: 'end' }}>
+-          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" pattern="[0-9]{1,20}" maxLength={20} value={newStudent.studentId} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value.replace(/\D/g, '').slice(0, 20) }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
++          <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>District/SIS Student ID<input required inputMode="numeric" value={newStudent.studentId} aria-invalid={newStudentIdProblem ? 'true' : undefined} onChange={(event) => setNewStudent((current) => ({ ...current, studentId: event.target.value }))} placeholder="1500123" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>First name<input required value={newStudent.firstName} onChange={(event) => setNewStudent((current) => ({ ...current, firstName: event.target.value }))} placeholder="Marlowe" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Last name<input required value={newStudent.lastName} onChange={(event) => setNewStudent((current) => ({ ...current, lastName: event.target.value }))} placeholder="Exampleton" style={{ ...inputStyle, width: '100%', boxSizing: 'border-box', marginTop: 5 }} /></label>
+           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
+           <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
++          {newStudentIdProblem && <p role="alert" style={{ gridColumn: '1 / -1', margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{newStudentIdProblem}</p>}
+         </form>
+         {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
+         {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
+diff --git a/src/components/teacher/DistrictIdEditor.jsx b/src/components/teacher/DistrictIdEditor.jsx
+index 7aeb3d604..a6e9780ee 100644
+--- a/src/components/teacher/DistrictIdEditor.jsx
++++ b/src/components/teacher/DistrictIdEditor.jsx
+@@ -3,7 +3,7 @@ import {
+   DISTRICT_ID_COPY,
+   describeStudentDistrictId,
+   districtIdChangePreview,
+-  sanitizeDistrictIdDraft,
++  studentIdDraftProblem,
+   validateDistrictIdDraft,
+ } from '../../platform/teacher/studentDistrictIdModel.js';
+ 
+@@ -45,6 +45,7 @@ const input = {
+   fontSize: 'calc(15 * var(--mm-px))',
+   fontVariantNumeric: 'tabular-nums',
+ };
++const problem = { margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 };
+ const button = (primary) => ({
+   minHeight: 36,
+   padding: '0 14px',
+@@ -72,7 +73,9 @@ export default function DistrictIdEditor({
+   const [draft, setDraft] = useState('');
+   const [localError, setLocalError] = useState('');
+   const preview = districtIdChangePreview({ currentDistrictId: described.districtId, draft });
+-  const shownError = localError || error;
++  const typedProblem = studentIdDraftProblem(draft);
++  const shownError = typedProblem || localError || error;
++  const cannotSave = saving || !draft.trim() || Boolean(typedProblem);
+ 
+   const submit = (event) => {
+     event.preventDefault();
+@@ -108,15 +111,15 @@ export default function DistrictIdEditor({
+         <input
+           autoFocus
+           value={draft}
+-          onChange={(event) => { setDraft(sanitizeDistrictIdDraft(event.target.value)); setLocalError(''); }}
++          onChange={(event) => { setDraft(event.target.value); setLocalError(''); }}
+           inputMode="numeric"
+           autoComplete="off"
+-          maxLength={20}
+           placeholder="Digits only"
+           aria-invalid={shownError ? 'true' : 'false'}
+           style={input}
+         />
+       </label>
++      {typedProblem && <p role="alert" style={problem}>{typedProblem}</p>}
+       {preview && <p aria-live="polite" style={{ margin: 0, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-primary-text, var(--mm-text))' }}>{preview}</p>}
+ 
+       <div style={{ fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>
+@@ -127,12 +130,12 @@ export default function DistrictIdEditor({
+       </div>
+ 
+       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+-        <button type="submit" disabled={saving || !draft} style={{ ...button(true), opacity: saving || !draft ? 0.6 : 1 }}>
++        <button type="submit" disabled={cannotSave} style={{ ...button(true), opacity: cannotSave ? 0.6 : 1 }}>
+           {saving ? 'Saving…' : DISTRICT_ID_COPY.saveAction}
+         </button>
+         <button type="button" disabled={saving} onClick={() => onCancel?.()} style={button(false)}>Cancel</button>
+       </div>
+-      {shownError && <p role="alert" style={{ margin: 0, color: 'var(--mm-error-text)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.45 }}>{shownError}</p>}
++      {!typedProblem && shownError && <p role="alert" style={problem}>{shownError}</p>}
+     </form>
+   );
+ }
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 7b561c7c4..44bf8a785 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -21,6 +21,7 @@ import {
+   describeStudentDistrictId,
+   districtIdSavedMessage,
+   validateDistrictIdDraft,
++  studentIdDraftProblem,
+ } from '../../platform/teacher/studentDistrictIdModel.js';
+ import Dialog from '../../ui/Dialog.jsx';
+ import DistrictIdEditor from './DistrictIdEditor.jsx';
+@@ -807,13 +808,15 @@ export default function GradeTransferCenter({
+                 value={sisDrafts[problem.studentId] || ''}
+                 onChange={(event) => setSisDrafts((current) => ({
+                   ...current,
+-                  [problem.studentId]: event.target.value.replace(/\D/g, '').slice(0, 20),
++                  [problem.studentId]: event.target.value,
+                 }))}
+                 inputMode="numeric"
+                 placeholder="District student ID"
++                aria-invalid={studentIdDraftProblem(sisDrafts[problem.studentId]) ? 'true' : undefined}
+               />
+-              <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !sisDrafts[problem.studentId]} onClick={() => saveSisId(problem.studentId)}>Save ID</button>
++              <button type="button" className="tw-btn tw-btn--sm" disabled={busy || !sisDrafts[problem.studentId]?.trim() || Boolean(studentIdDraftProblem(sisDrafts[problem.studentId]))} onClick={() => saveSisId(problem.studentId)}>Save ID</button>
+             </span>
++            {studentIdDraftProblem(sisDrafts[problem.studentId]) && <p role="alert" className="tw-small" style={{ flex: '1 1 100%', margin: 0, color: 'var(--mm-error-text)' }}>{studentIdDraftProblem(sisDrafts[problem.studentId])}</p>}
+           </div>
+         ))}
+       </div>
+diff --git a/src/platform/teacher/studentDistrictIdModel.js b/src/platform/teacher/studentDistrictIdModel.js
+index 949082603..adc627dc7 100644
+--- a/src/platform/teacher/studentDistrictIdModel.js
++++ b/src/platform/teacher/studentDistrictIdModel.js
+@@ -12,7 +12,6 @@
+ 
+ import {
+   DISTRICT_ID_SOURCE,
+-  DISTRICT_STUDENT_ID_MAX_LENGTH,
+   districtStudentIdSource,
+   effectiveDistrictStudentId,
+   storedDistrictStudentId,
+@@ -77,8 +76,16 @@ export const describeStudentDistrictId = (student = {}) => {
+   return describe(DISTRICT_ID_STATUS.DIFFERS, DISTRICT_ID_COPY.differsNote, 'info');
+ };
+ 
+-/** What the district ID box keeps of what was typed: digits, at most 20. */
+-export const sanitizeDistrictIdDraft = (value) => String(value ?? '').replace(/\D/g, '').slice(0, DISTRICT_STUDENT_ID_MAX_LENGTH);
++/**
++ * What a box for a student ID says while what is in it cannot be one; '' when
++ * it can, or is empty. The box keeps exactly what was typed: it once dropped
++ * every character but the digits without a word, so "S-1042" was saved as 1042.
++ */
++export const studentIdDraftProblem = (value) => {
++  if (!String(value ?? '').trim()) return '';
++  const checked = validateDistrictStudentIdInput(value);
++  return checked.ok ? '' : checked.error;
++};
+ 
+ /** The same validation the server runs, for the form: { ok, value } | { ok, error }. */
+ export const validateDistrictIdDraft = (value) => validateDistrictStudentIdInput(value);
+diff --git a/tests/browser/teacherWorkflow/districtIdJourneys.mjs b/tests/browser/teacherWorkflow/districtIdJourneys.mjs
+index cbb2a6714..9f63283b1 100644
+--- a/tests/browser/teacherWorkflow/districtIdJourneys.mjs
++++ b/tests/browser/teacherWorkflow/districtIdJourneys.mjs
+@@ -180,9 +180,11 @@ const run = async (page, context, viewport) => {
+   expect('D1', refusal.includes(`${classmateId} is another MathMaster student's account ID`) && refusal.includes('Nothing was changed'), `a number another student answers to is refused (${refusal})`);
+   expect('D1', same((await store(page))[`grades/${ACCOUNT}`], accountBefore), 'the refusal wrote nothing');
+ 
+-  // Letters cannot even be typed; the box keeps digits only.
++  // What was typed stays; the form says why it cannot be saved, and does not offer to.
+   await input.fill('22a2-22');
+-  expect('D1', await input.inputValue() === '22222', 'the box keeps digits only');
++  expect('D1', await input.inputValue() === '22a2-22', 'the box keeps what was typed');
++  expect('D1', /1–20 digits, with no letters, spaces or punctuation/.test(await form.getByRole('alert').innerText()), 'the form says what a district ID is');
++  expect('D1', await form.getByRole('button', { name: 'Save district ID' }).isDisabled(), 'a district ID with letters cannot be saved');
+ 
+   await input.fill(DISTRICT);
+   const preview = await text(form).catch(() => '');
+diff --git a/tests/platform/studentDistrictIdUiWiring.test.mjs b/tests/platform/studentDistrictIdUiWiring.test.mjs
+index 68d9aab37..0eaaa0bf3 100644
+--- a/tests/platform/studentDistrictIdUiWiring.test.mjs
++++ b/tests/platform/studentDistrictIdUiWiring.test.mjs
+@@ -21,7 +21,7 @@ import {
+   describeStudentDistrictId,
+   districtIdChangePreview,
+   districtIdSavedMessage,
+-  sanitizeDistrictIdDraft,
++  studentIdDraftProblem,
+ } from '../../src/platform/teacher/studentDistrictIdModel.js';
+ 
+ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -59,8 +59,26 @@ test('the words a teacher reads: what each ID is for, what a change does not do,
+   // The preview makes a change deliberate, with every number labelled.
+   assert.equal(districtIdChangePreview({ currentDistrictId: '111111', draft: '222222' }), 'Future grade exports will use district ID 222222 instead of district ID 111111.');
+   assert.equal(districtIdChangePreview({ currentDistrictId: '111111', draft: '22a' }), '');
+-  assert.equal(sanitizeDistrictIdDraft(' 222-222 '), '222222');
+-  assert.equal(sanitizeDistrictIdDraft('1'.repeat(25)).length, 20);
++});
++
++test('a student ID box keeps what was typed and says why it cannot be used; nothing is dropped without a word', () => {
++  const said = 'A district student ID is 1–20 digits, with no letters, spaces or punctuation.';
++  for (const typed of ['S-1042', '222-222', '222 222', '1'.repeat(21), 'e5']) assert.equal(studentIdDraftProblem(typed), said, typed);
++  // Empty, or a number with spaces around it (validated without them): nothing to say.
++  for (const typed of ['', '   ', undefined, '1500123', ' 1500123 ', '1'.repeat(20)]) assert.equal(studentIdDraftProblem(typed), '', String(typed));
++
++  // The three boxes: what is typed goes in as it is, the sentence is shown, and the button waits.
++  const access = region(read('src/SignInAccess.jsx'), '{canCreateStudents && <section', '</section>}', 'Create student account');
++  assert.match(access, /studentId: event\.target\.value \}\)\)/);
++  assert.match(access, /\{newStudentIdProblem && <p role="alert"/);
++  const editor = read('src/components/teacher/DistrictIdEditor.jsx');
++  assert.match(editor, /const cannotSave = saving \|\| !draft\.trim\(\) \|\| Boolean\(typedProblem\);/);
++  assert.match(editor, /<button type="submit" disabled=\{cannotSave\}/);
++  assert.match(editor, /\{typedProblem && <p role="alert"/);
++  const transfer = region(read('src/components/teacher/GradeTransferCenter.jsx'), 'sisProblems.map((problem) => (', '[sisProblems, sisDrafts, busy, saveSisId]', 'invalid district IDs');
++  assert.match(transfer, /\[problem\.studentId\]: event\.target\.value,/);
++  assert.match(transfer, /disabled=\{busy \|\| !sisDrafts\[problem\.studentId\]\?\.trim\(\) \|\| Boolean\(studentIdDraftProblem\(sisDrafts\[problem\.studentId\]\)\)\}/);
++  for (const source of [access, editor, transfer]) assert.doesNotMatch(source, /replace\(\/\\D\/g|maxLength=\{20\}/);
+ });
+ 
+ test('each student reads as same, differs (a calm note), or cannot export (a warning)', () => {
+@@ -118,7 +136,7 @@ test('the editor validates like the server before it saves, and explains the cha
+   const refuse = submit.indexOf('if (!checked.ok)');
+   const save = submit.indexOf('onSave?.(checked.value)');
+   assert.ok(validate > 0 && refuse > validate && save > refuse, 'only a validated, digits-only ID reaches onSave');
+-  assert.match(source, /onChange=\{\(event\) => \{ setDraft\(sanitizeDistrictIdDraft\(event\.target\.value\)\)/);
++  assert.match(source, /onChange=\{\(event\) => \{ setDraft\(event\.target\.value\)/);
+   assert.match(source, /DISTRICT_ID_COPY\.effects\.map\(/);
+   assert.match(source, /districtIdChangePreview\(\{ currentDistrictId: described\.districtId, draft \}\)/);
+   assert.match(source, /\{DISTRICT_ID_COPY\.accountIdLabel\} \{described\.accountId\}/);
