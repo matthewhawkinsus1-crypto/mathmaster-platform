@@ -100,4 +100,4 @@ Nothing is added: every file the patches change loads later than the first load.
 - The full platform run on the third cut (all three, tree `f39c8617b2e1`): 25069 tests, 25067 pass, 0 fail, 2 skipped.
 - Audit eight: TAKE on the third cut of C (sha256 `469040f67cf8`), in place of the second.
 - The second cut of A has the owner's words, and its test now holds every lesson file in the repository (55): each passes review and is accepted by the Firestore client's own check. The Honors review journey is green again on three devices. The new sentence itself is held by a test, not seen in a browser: review catches the ordinary cases first.
-- The full platform run on all three with it (tree `72ad6874d83a`): running.
+- The full platform run on all three with it (tree `72ad6874d83a`): 25070 tests, 25068 pass, 0 fail, 2 skipped.
