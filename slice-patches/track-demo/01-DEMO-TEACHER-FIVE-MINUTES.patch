@@ -26,15 +26,15 @@ index 000000000..0eb601716
 +
 +Held by `tests/platform/demoTeacherTour.test.mjs`, `tests/platform/demoInFrontMenus.test.mjs` and `tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
-index 2e69c5443..c39cb364b 100644
+index 2e69c5443..d6f179b63 100644
 --- a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
 @@ -1,8 +1,12 @@
  [
  {"key":"1b1d799035a31b27","at":"+276","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
-+{"key":"4fad205cdc5b8256","at":"+281,11","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
 +{"key":"5408582a024e3934","at":"+265","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
 +{"key":"5df15c40b9115963","at":"+238","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
++{"key":"632e0afa3ef8bc7e","at":"+281,11","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
  {"key":"6f668be01e7000d6","at":"+231,4","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
  {"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
  {"key":"86a5431c48eb3de5","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
@@ -44,12 +44,12 @@ index 2e69c5443..c39cb364b 100644
  {"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/demo/DemoTeacherTour.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoTeacherTour.jsx.json
 new file mode 100644
-index 000000000..9d1126025
+index 000000000..efa508bd6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/DemoTeacherTour.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a6aff0f40d17c703","at":"+1,198 (added)","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
++{"key":"d8a4fbee2b7badd1","at":"+1,197 (added)","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/demoTourClass.js.json b/docs/plans/switch-ledger/src/demo/demoTourClass.js.json
 new file mode 100644
@@ -70,7 +70,7 @@ index 000000000..4155a6ca8
 +{"key":"9daa264c58465d23","at":"+1,14 (added)","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
 +]
 diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
-index 0efb4cf96..7c954facc 100644
+index 0efb4cf96..d0381fb5b 100644
 --- a/src/components/demo/DemoExperience.jsx
 +++ b/src/components/demo/DemoExperience.jsx
 @@ -1,4 +1,4 @@
@@ -107,7 +107,7 @@ index 0efb4cf96..7c954facc 100644
 +const DemoTeacherTour = globalThis.__DEMO_FRONT__ ? lazy(() => import('./DemoTeacherTour.jsx')) : null;
 +function DemoWithTour() {
 +  const [touring, setTouring] = useState(true);
-+  return touring ? <Suspense fallback={null}><DemoTeacherTour onLeave={() => setTouring(false)} /></Suspense> : <DemoExperience onTour={() => setTouring(true)} />;
++  return touring ? <Suspense fallback={null}><DemoTeacherTour onLeave={() => { window.scrollTo(0, 0); setTouring(false); }} /></Suspense> : <DemoExperience onTour={() => setTouring(true)} />;
 +}
 +
 +export default globalThis.__DEMO_FRONT__ ? DemoWithTour : DemoExperience;
@@ -115,10 +115,10 @@ index 0efb4cf96..7c954facc 100644
  export const freshDemoStateForTests = () => createDemoSeed();
 diff --git a/src/components/demo/DemoTeacherTour.jsx b/src/components/demo/DemoTeacherTour.jsx
 new file mode 100644
-index 000000000..1bff1dad6
+index 000000000..523cfd7d2
 --- /dev/null
 +++ b/src/components/demo/DemoTeacherTour.jsx
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,197 @@
 +/*
 + * A TEACHER'S FIRST FIVE MINUTES (the owner's Q691; switch: platform/demo/demoFrontSwitch.js).
 + *
@@ -135,13 +135,12 @@ index 000000000..1bff1dad6
 +import { emptyQuestionRecord, recordQuestionAttempt } from '../../attemptPolicy.js';
 +import { TOUR_CLASS_NAME, TOUR_LESSON, TOUR_TICKET, commonestMiss, tourResults } from '../../demo/demoTourClass.js';
 +
-+const px = (size) => `calc(${size} * var(--mm-px))`;
 +const card = { border: '1px solid var(--mm-border-soft)', borderRadius: 14, padding: 20, background: 'var(--mm-surface)' };
 +const quiet = { minHeight: 44, padding: '10px 14px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit', fontWeight: 700, cursor: 'pointer' };
 +const main = { ...quiet, padding: '10px 20px', borderColor: 'var(--mm-primary)', background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 800 };
 +const muted = { margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.55 };
-+const label = { fontSize: px(12), fontWeight: 800, color: 'var(--mm-text-muted)' };
-+const badge = { display: 'inline-block', padding: '3px 10px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: px(12), fontWeight: 800 };
++const label = { fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' };
++const badge = { display: 'inline-block', padding: '3px 10px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 };
 +const twoColumns = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16, alignItems: 'start' };
 +
 +const STEPS = ['class', 'question', 'answer', 'give', 'given'];
@@ -200,13 +199,13 @@ index 000000000..1bff1dad6
 +    headingRef.current?.scrollIntoView({ block: 'center' });
 +  }, [step]);
 +
-+  const heading = (text) => <h2 ref={headingRef} tabIndex={-1} style={{ margin: '0 0 6px', fontSize: px(26), fontWeight: 800, lineHeight: 1.25, color: 'var(--mm-text-strong)', outline: 'none' }}>{text}</h2>;
++  const heading = (text) => <h2 ref={headingRef} tabIndex={-1} style={{ margin: '0 0 6px', fontSize: 'calc(26 * var(--mm-px))', fontWeight: 800, lineHeight: 1.25, color: 'var(--mm-text-strong)', outline: 'none' }}>{text}</h2>;
 +
 +  if (step === null) {
 +    return (
 +      <section style={{ ...card, padding: 'clamp(20px, 5vw, 44px)', textAlign: 'left' }}>
 +        {heading('See a class at work in five minutes')}
-+        <p style={{ ...muted, maxWidth: '58ch', fontSize: px(16) }}>Read a class&apos;s exit ticket, find the question they missed, answer it as a student would, and give the class a lesson.</p>
++        <p style={{ ...muted, maxWidth: '58ch', fontSize: 'calc(16 * var(--mm-px))' }}>Read a class&apos;s exit ticket, find the question they missed, answer it as a student would, and give the class a lesson.</p>
 +        <p style={{ ...muted, marginTop: 10 }}>Every person here is made up. Nothing you do reaches a real class.</p>
 +        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 24 }}>
 +          <button type="button" onClick={() => go('class')} style={main}>Start</button>
@@ -267,8 +266,8 @@ index 000000000..1bff1dad6
 +        <div style={twoColumns}>
 +          <section style={card}>
 +            <div style={label}>What it asked</div>
-+            <p style={{ margin: '8px 0', fontSize: px(18), fontWeight: 700 }}>{question.prompt}</p>
-+            <div style={{ margin: '0 0 12px', fontSize: px(20) }}><MathDisplay value={question.formulaLatex} /></div>
++            <p style={{ margin: '8px 0', fontSize: 'calc(18 * var(--mm-px))', fontWeight: 700 }}>{question.prompt}</p>
++            <div style={{ margin: '0 0 12px', fontSize: 'calc(20 * var(--mm-px))' }}><MathDisplay value={question.formulaLatex} /></div>
 +            <p style={muted}>Answer: x = {question.acceptedAnswers[0]}</p>
 +            <button type="button" onClick={() => go('answer')} style={{ ...main, marginTop: 18 }}>Answer it as a student</button>
 +          </section>
@@ -293,7 +292,7 @@ index 000000000..1bff1dad6
 +        <p style={{ ...muted, marginBottom: 18 }}>This one is ready in the Library: {TOUR_LESSON.questions.length} more systems like the one they missed.</p>
 +        <section style={{ ...card, maxWidth: 620 }}>
 +          <div style={label}>TEKS {TOUR_LESSON.teks} · {TOUR_LESSON.questions.length} questions</div>
-+          <h3 style={{ margin: '6px 0 10px', fontSize: px(20) }}>{TOUR_LESSON.title}</h3>
++          <h3 style={{ margin: '6px 0 10px', fontSize: 'calc(20 * var(--mm-px))' }}>{TOUR_LESSON.title}</h3>
 +          <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.8 }}>{TOUR_LESSON.questions.map((entry) => <li key={entry.questionId} style={{ padding: '4px 0' }}><MathDisplay value={entry.formulaLatex} /></li>)}</ol>
 +          <button type="button" onClick={() => go('given')} style={{ ...main, marginTop: 18 }}>Assign to {TOUR_CLASS_NAME}</button>
 +        </section>

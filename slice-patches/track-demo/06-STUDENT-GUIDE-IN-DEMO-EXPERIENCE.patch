@@ -9,18 +9,18 @@ index 0eb601716..46adb285e 100644
 +
 +**Where a student's guided five minutes is offered:** behind its own switch, `DEMO_STUDENT_FIRST_FIVE` (lane 1c), off as shipped. On the page a teacher reaches from the guide, under the dark band with the made-up teacher's name.
 diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
-index c39cb364b..4a392831e 100644
+index d6f179b63..23da7f564 100644
 --- a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
-@@ -1,13 +1,14 @@
+@@ -1,6 +1,6 @@
  [
  {"key":"1b1d799035a31b27","at":"+276","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
-+{"key":"4f6e72042177e78e","at":"+267,3","box":"b","what":"DEMO_STUDENT_FIRST_FIVE (off as shipped): where Demo Experience offers a student's guided five minutes (notes/demo-in-front.md)"},
- {"key":"4fad205cdc5b8256","at":"+281,11","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
 -{"key":"5408582a024e3934","at":"+265","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
++{"key":"4f6e72042177e78e","at":"+267,3","box":"b","what":"DEMO_STUDENT_FIRST_FIVE (off as shipped): where Demo Experience offers a student's guided five minutes (notes/demo-in-front.md)"},
  {"key":"5df15c40b9115963","at":"+238","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"632e0afa3ef8bc7e","at":"+281,11","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
  {"key":"6f668be01e7000d6","at":"+231,4","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
- {"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+@@ -8,6 +8,7 @@
  {"key":"86a5431c48eb3de5","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
  {"key":"8aee352471ce051b","at":"+1","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
  {"key":"919f4612fe9fed85","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
@@ -29,7 +29,7 @@ index c39cb364b..4a392831e 100644
  {"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
  {"key":"efa3536fe3cf53be","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
 diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
-index 7c954facc..a1d324298 100644
+index d0381fb5b..3bf5c1989 100644
 --- a/src/components/demo/DemoExperience.jsx
 +++ b/src/components/demo/DemoExperience.jsx
 @@ -5,6 +5,9 @@ import { emptyQuestionRecord, getQuestionCardState, normalizeQuestionRecord, rec

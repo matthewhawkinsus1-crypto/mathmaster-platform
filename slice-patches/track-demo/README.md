@@ -8,22 +8,24 @@ Switch: `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as shipped. T
 
 | # | Patch | Needs | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
-| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | the base alone is enough | `834558a8d91702bc74add35a2c0afb68d725a4a864dd386b774cd563e019aae6` | `c9ea27e291f6d8356ba17f864d65858573296df1` (alone on the base: `8763389ad0fc852d7ef55438c8a70792e77cbde6`) |
-| 2 | `02-VITE-SWITCH-LINE.patch`, for the integrator to place | track 2's end | `4263c75fc79cb765d7235be0b52ae7cc3fb26ed1f6c47d26d0bf78fb5aefdb28` | `3986a6dedc341879503407a3aedcf4fe1a441078` |
-| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | track 2's end | `d4b7b765fba0ecde8cbd5c9749af7ec5b0422f485ae52084b4c5f7fd46f0a5f7` | `7fca1392eefb165c5f274db303f978a43521c322` |
+| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | the base alone is enough | `a5145971263d51e5cf7fdb6715a556a1d365095f43d79bb6aec40d56fb834243` | `0329dd3498ad8272d12660b2a1aeefc395f8bdfb` (alone on the base: `21e932256f90af169e03a4737313db5a91eac775`) |
+| 2 | `02-VITE-SWITCH-LINE.patch`, for the integrator to place | track 2's end | `4263c75fc79cb765d7235be0b52ae7cc3fb26ed1f6c47d26d0bf78fb5aefdb28` | `85612c44e72fbc73ce2ccefa97fa25141055d07e` |
+| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | track 2's end | `5bfe5f9542a2798879c404add6f78dadfbc7d9d9c40f5f7ab0c397bb7ca5c4b0` | `3e74f0161214be3d202ff541087a7efd50d0f34a` |
 
 Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `33bb28393`), then the placing of its button. Its own switch, `DEMO_STUDENT_FIRST_FIVE`, off:
 
 | # | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
-| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | `e05962f27af9cd94e3a3a998cf56ae484a6ff66ee1d1ef821b2616a1b42f0d0d` | `43759d59151e7dff938bb30dc1fb9e18699fb125` |
-| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch`, for the integrator to place, with 4 | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `e4b099de3eb3c8122ff54e8d5ac88c349b0dd675` |
-| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | `6a803f515032ed344db5ee5f2c80a5cb0821116f99e12e0826142f8ce84dd140` | `91dab990e60116ddd9b9d8c0f1b0cc005fc411cc` |
-| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch`, **OWNER-GATED: DM4** | `7516f0c95b6376892bd4965e2d6d1ff534208c04f55f9d2b737c0a4394e47950` | `13b3aac852764ca36d2269320371787fc56d889f` |
+| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | `e05962f27af9cd94e3a3a998cf56ae484a6ff66ee1d1ef821b2616a1b42f0d0d` | `789b3f9c96f391ef45778087d1741f3480a55f2e` |
+| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch`, for the integrator to place, with 4 | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `21a3b27f2dbf205b1a2e81e20d005e9d9d3a061a` |
+| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | `7451648cb0b87f18e3c6285dc87a67e9979de59dce7c92541ea6e4bddff4c18d` | `b31f67a4dc4db664efcd460e72ee054977c78635` |
+| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch`, **OWNER-GATED: DM4** | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` | `535bf9a1f8153873e89bd43f85511ed9266c200f` |
 
 7 stays last, so a no costs this one file. DM4: "May the last card of the teacher's guide also offer 'See what a student sees'?" Lane 1c's words are DS1. Lane 1b's patches go in before 7.
 
-**Lane 1a's own end tree, 1 to 3: `7fca1392eefb165c5f274db303f978a43521c322`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
+**Lane 1a's own end tree, 1 to 3: `3e74f0161214be3d202ff541087a7efd50d0f34a`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
+
+**Third cut, 22:40 UTC, 29 December: 1, 3, 6 and 7.** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 7 are the same changes on the new 1. **The audit's words below were given on the second cut; it reads what moved.**
 
 **Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
@@ -63,7 +65,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- The whole platform suite and `tests/tools` on the end tree: running.
+- What ran, above, was run on the second cut unless it says otherwise.
 - CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
 - The whole suite on the line's end, once, after lane 1b's patches. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
 - The owner's word on DM4 (patch 7).
@@ -71,7 +73,6 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Before the switch is turned on
 
-- A mend, to come in the next cut: "Look around on your own" on the last card leaves the demo page scrolled part-way down (found by the audit).
 - With **both** switches on the three first loads grow by 113 / 2,018 / 2,062 bytes (the audit's measure): most of it is lane 1c's, and it needs the owner's yes too.
 - The owner's yes to the 22 and 64 bytes (on the lanes lead's board, to be asked with the switch).
 - Track 3's line lands: the player heads the guide's system of equations "Literal Equations" (`src/LiteralGrader.jsx:46`), as `new-4-answer-wrong.jpg` shows. Track 3 makes that heading "Your answer" (row 59, file 0038; Q541). Nothing is owed here.

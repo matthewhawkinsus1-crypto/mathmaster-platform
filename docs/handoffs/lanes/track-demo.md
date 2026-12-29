@@ -3,7 +3,7 @@
 This lane is 1a (Demo Experience to the front; a teacher's guided first five minutes) and the track's finisher.
 
 - **Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Patches are cut on it in a separate checkout. This branch carries patch files, their README and this page; its own tree is three commits past the base and is not the line's end tree.
-- **State, 29 December 2026, 22:06 UTC:** the line holds lane 1a's three patches, lane 1c's two and two that place its button, all with the audit's TAKE (the last waits for the owner, DM4). Not ready: the platform suite is running on `7fca1392eefb`; CI's browser jobs, lane 1b's patches and one whole suite on the line's end are owed. Everything else: `slice-patches/track-demo/README.md`.
+- **State, 29 December 2026, 22:40 UTC:** third cut of 1, 3, 6 and 7, after the whole suite found one red (the guide's text sizes) on the second; the audit is asked to read what moved. End of the line `535bf9a1f815`, or `b31f67a4dc4d` without the owner-gated last patch. Owed: CI's browser jobs, lane 1b's patches, one whole suite on the line's end. Everything else: `slice-patches/track-demo/README.md`.
 - **First load on the base** (gzip bytes, `measure.mjs`): sign-in 138,273, student Home 663,040, teacher Home 789,205. Measured here; the same as published.
 - **Switch:** `DEMO_FRONT`, off as shipped.
 
@@ -23,13 +23,13 @@ Every word, in order: `docs/handoffs/lanes/track-demo/TEACHER-FIVE-MINUTES.md`. 
 
 | Order | Patch | Lane | sha256 | Tree after | Audit |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | 1a | `834558a8d917` | `c9ea27e291f6` | TAKE |
-| 2 | `02-VITE-SWITCH-LINE.patch` | 1a | `4263c75fc79c` | `3986a6dedc34` | TAKE |
-| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | 1a | `d4b7b765fba0` | `7fca1392eefb` | TAKE |
-| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | 1c | `e05962f27af9` | `43759d59151e` | TAKE |
-| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch` | 1c | `6a6bfc725956` | `e4b099de3eb3` | TAKE |
-| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | 1a | `6a803f515032` | `91dab990e601` | TAKE |
-| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch` (DM4) | 1a | `7516f0c95b63` | `13b3aac85276` | TAKE once DM4 is yes |
+| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | 1a | `a5145971263d` | `0329dd3498ad` | TAKE |
+| 2 | `02-VITE-SWITCH-LINE.patch` | 1a | `4263c75fc79c` | `85612c44e72f` | TAKE |
+| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | 1a | `5bfe5f9542a2` | `3e74f0161214` | TAKE |
+| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | 1c | `e05962f27af9` | `789b3f9c96f3` | TAKE |
+| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch` | 1c | `6a6bfc725956` | `21a3b27f2dbf` | TAKE |
+| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | 1a | `7451648cb0b8` | `b31f67a4dc4d` | TAKE |
+| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch` (DM4) | 1a | `056bbebad7b4` | `535bf9a1f815` | TAKE once DM4 is yes |
 
 ## Polish notes
 

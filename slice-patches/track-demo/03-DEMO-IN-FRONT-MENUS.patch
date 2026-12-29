@@ -124,10 +124,10 @@ index 6e9d35f4c..a69553253 100644
   * `features`); left out, the current district's. Only `true` is on.
 diff --git a/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs b/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
 new file mode 100644
-index 000000000..307ec14d0
+index 000000000..4e1c3aade
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
-@@ -0,0 +1,170 @@
+@@ -0,0 +1,188 @@
 +// A TEACHER'S FIRST FIVE MINUTES IN DEMO EXPERIENCE (the owner's Q691).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -291,6 +291,24 @@ index 000000000..307ec14d0
 +  await heading('See a class at work in five minutes').waitFor();
 +  await button('Look around on your own').click();
 +  say(await page.getByText('DEMO TEACHER ACCOUNT').count() === 1, 'the demo is there to look around in');
++
++  // To the end once more, and out from the foot of the last card with the lesson open: the demo opens at its top, where
++  // the line that says everyone is made up is.
++  await button('See the five-minute guide').click();
++  await button('Start').click();
++  await button(/Most missed/).click();
++  await button('Answer it as a student').click();
++  await button('Next: give the class a lesson').click();
++  await button(/^Assign to Algebra I/).click();
++  await button(/^Open it as/).click();
++  await player.waitFor();
++  await page.waitForTimeout(600);
++  await button('Look around on your own').scrollIntoViewIfNeeded();
++  const down = await page.evaluate(() => window.scrollY);
++  await button('Look around on your own').click();
++  await page.getByText('DEMO TEACHER ACCOUNT').waitFor();
++  const at = await page.evaluate(() => window.scrollY);
++  say(down > 0 && at === 0, 'left from the foot of the last card, the demo opens at its top', `${down}, then ${at}`);
 +  await context.close();
 +};
 +
