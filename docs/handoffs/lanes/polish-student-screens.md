@@ -1083,6 +1083,10 @@ Ten jobs, named by the lanes lead, once each on row 60's end tree `41c9f09ae224`
 
 The riding check (`ONLY=RIDING SIZE=844x390`), alone, three times: **3 of 3 green** with the new patch B `00cce05e09a5`. The Gate Rider red of 27 December is cured.
 
+## Track 3, a sleek look (Q691): row 30 on the new base (29 December, 20:50 UTC)
+
+Trial on bare `c7d76ab2144f`: all eleven apply, end tree `3df37aa325fb`, ledger 0, student Home 80 bytes smaller. Seven are the same bytes; 16, 17, 18 and 20 have records cut again. Row 59 must go first. Table: `slice-patches/student-screens/on-track-c7d76ab2/README.md`. The cut to land waits for the finisher's call.
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
