@@ -125,6 +125,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:07 UTC, 29 December 2026: row 63's job split is cut for track 3 (offered; the integrator's to place)
+
+- Worksheet lane, folder `slice-patches/workflow-split-on-track-3/` on `claude/lane-worksheet-whole`, `git am` on track 3's full end `fb27995c347f`:
+  - WORKFLOW-03, sha256 `bf16dc607025c399701a10a215a65e50e71971166dfa8c7be945201bf1e8b04b`, tree `2dc0472e11db17c51f9f6622fbd957fb4c050b3d`: the workflow file only.
+  - WORKFLOW-04, sha256 `7745b6548bb0c56f6562ad044fd5458dd1c71fff8cce432ac46aaaf110a5e16a`, tree `15721e4313bcad6b1c7b60f231a8a74e12f30805`: two test files (`pass3BrowserDriversInCi`, `ciLongJobSplits`) that hold which job runs what. With 03 alone the first is red, so 03 AND 04 LAND TOGETHER.
+- pass3-student-screens-2 keeps 17 steps; the new pass3-student-screens-3 has 5; the planner names both; every step once. Ledger 0. 50 test files that read the workflows, 588 tests, 0 fail. A NEW CHECK NAME, as on row 63.
+- Not run: the two jobs themselves. Track 3's finisher will time them on the sealed rig. No audit word yet; I will ask one once the timing is in.
+- Left out on purpose: the newStudentViewScreens step (`62ae933edd46`), which is no part of the split.
+
 ## 23:05 UTC, 29 December 2026: track 3, emulator suites on the full end: 51 of 52, the one red is the base's
 
 - Teacher data lane, on track 3's full end `fb27995c347f`, district rules on: 44 of 44 ordinary suites, 2,334 tests, 0 fail. 7 of 8 browser suites on the sealed rig, no alarm: district-switches 76 checks, late-sign-in-answer 18, real-rules 25, shared-device-sign-out 50, shared-device-supports 9, stored-copy 25, student-first-sign-in 32.
