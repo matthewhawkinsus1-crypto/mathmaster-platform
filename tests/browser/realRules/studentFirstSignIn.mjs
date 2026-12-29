@@ -8,6 +8,7 @@
 // Google is given a first PIN by their teacher.
 //
 // Exit code 1 on any finding. REAL_RULES_SHOTS=<directory> keeps pictures.
+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
 import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
 import { PIN, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
@@ -48,7 +49,7 @@ try {
   await school.db.doc(`classJoinCodes/${CODE}`).set({ code: CODE, classId: CLASS, classPeriod: '3', active: true, [DISTRICT_FIELD]: resolveDistrictProfile().id });
   // Signed in with an address and password, which the sign-in screen has a form for; to the app it is a verified address, as a Google account's is.
   const mailOf = (id) => `s${id}@student.example.test`;
-  for (const email of [teacher, mailOf(HAS_PIN), mailOf(usesGoogle)]) await school.adminAuth.createUser({ email, emailVerified: true, password: PASSWORD });
+  for (const email of [teacher, ROOT_ADMIN_EMAIL, mailOf(HAS_PIN), mailOf(usesGoogle)]) await school.adminAuth.createUser({ email, emailVerified: true, password: PASSWORD });
 
   const withAddress = async (page, email) => {
     await page.goto(`${school.origin}/`, { timeout: 180_000 });
@@ -146,7 +147,52 @@ try {
   await wantsPin.page.locator('.mm-login__submit').first().click();
   await home(wantsPin.page).waitFor({ timeout: 120_000 });
   check(true, 'the student sets their PIN');
-  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
+  console.log('\n== 4. set-up codes, one for each student');
+  const office = await newSchoolPage(browser);
+  await withAddress(office.page, ROOT_ADMIN_EMAIL);
+  await office.page.getByRole('button', { name: /^Administration/ }).first().click({ timeout: 120_000 });
+  await office.page.getByRole('tab', { name: /Accounts/ }).first().click().catch(() => {});
+  await office.page.getByRole('button', { name: 'Turn set-up codes on' }).click({ timeout: 120_000 });
+  await says(office.page, 'Set-up codes are on.', 'the administrator turns them on');
+  await openAccounts();
+  await desk.page.getByRole('button', { name: 'Print set-up codes' }).click({ timeout: 60_000 });
+  await desk.page.locator('[data-set-up-slip]').first().waitFor({ timeout: 60_000 });
+  const slips = desk.page.locator('[role="dialog"] [data-set-up-slip]');
+  const total = await slips.count();
+  check(total > 10, 'a slip for each student still to set up', String(total));
+  await shot(desk.page, 'codes-made');
+  await desk.page.emulateMedia({ media: 'print' });
+  const paper = await desk.page.pdf({ format: 'Letter' });
+  if (process.env.REAL_RULES_SHOTS) (await import('node:fs')).writeFileSync(`${process.env.REAL_RULES_SHOTS}/slips.pdf`, paper);
+  check(!await desk.page.locator('#root').isVisible() && await desk.page.locator('.mm-slips-paper [data-set-up-slip]').first().isVisible(), 'only the slips are printed');
+  await desk.page.emulateMedia({ media: null });
+  const first = await slips.first().innerText();
+  const [id, code] = [/Student ID: (\S+)/.exec(first)[1], /[A-Z0-9]{4}-[A-Z0-9]{4}/.exec(first)[0]];
+  await desk.page.keyboard.press('Escape');
+  await says(desk.page, 'These codes can\'t be shown again.', 'closing says the codes cannot be shown again');
+  await desk.page.getByRole('button', { name: 'Close for good' }).click();
+  const withSlip = await newSchoolPage(browser, { viewport: { width: 390, height: 844 } });
+  await withSlip.page.goto(`${school.origin}/`, { timeout: 180_000 });
+  await withSlip.page.getByRole('button', { name: 'First time here?' }).click({ timeout: 120_000 });
+  await withSlip.page.getByPlaceholder('e.g. S1042').first().fill(id);
+  await withSlip.page.getByLabel('Code from your teacher').fill(CODE);
+  await withSlip.page.getByLabel('Choose a PIN', { exact: true }).fill(NEW_PIN);
+  await withSlip.page.locator('input[name="confirmPasscode"]').fill(NEW_PIN);
+  await shot(withSlip.page, 'code-form');
+  await withSlip.page.locator('.mm-login__submit').first().click();
+  await says(withSlip.page, 'That code did not work. Check it, or ask your teacher for a new one.', 'the class code is not used any more');
+  await withSlip.page.getByLabel('Code from your teacher').fill(code);
+  await withSlip.page.locator('.mm-login__submit').first().click();
+  await home(withSlip.page).waitFor({ timeout: 120_000 });
+  check(true, 'the code on the slip: they are in');
+  await openAccounts();
+  theirs = await row(HAS_PIN);
+  await theirs.getByRole('button', { name: 'New set-up code' }).click();
+  await desk.page.getByRole('heading', { name: 'Set-up code', exact: true }).waitFor({ timeout: 60_000 });
+  check(await slips.count() === 1, 'one student, one slip');
+  await shot(desk.page, 'one-code');
+
+  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin, office, withSlip })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
 } catch (error) {
   for (const context of browser.contexts()) for (const page of context.pages()) await shot(page, 'stopped').catch(() => {});
   check(false, 'the journey ran to its end', String(error?.stack || error).slice(0, 700));

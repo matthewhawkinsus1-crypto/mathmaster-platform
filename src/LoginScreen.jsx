@@ -142,7 +142,7 @@ export default function LoginScreen({ launchAssignment }) {
         auth.clearError();
         setNotice(
           error.message
-            || 'First time here, or was your PIN reset? Enter the class code from your teacher and choose a PIN.',
+            || 'First time here, or was your PIN reset? Enter the code from your teacher and choose a PIN.',
         );
       }
     }
@@ -232,7 +232,7 @@ export default function LoginScreen({ launchAssignment }) {
 
         {setupMode && (
           <label className="mm-login__field">
-            <span className="mm-login__label">Class code</span>
+            <span className="mm-login__label">Code from your teacher</span>
             <input
               ref={classCodeRef}
               className="mm-login__input"
@@ -248,7 +248,7 @@ export default function LoginScreen({ launchAssignment }) {
               enterKeyHint="next"
               required
             />
-            <p className="mm-login__help">Your teacher shows this code in class. You only need it once.</p>
+            <p className="mm-login__help">It is on your slip, or your teacher shows it in class. You only need it once.</p>
           </label>
         )}
 
@@ -432,7 +432,7 @@ export default function LoginScreen({ launchAssignment }) {
         </label>
 
         <label className="mm-login__field">
-          <span className="mm-login__label">Class code</span>
+          <span className="mm-login__label">Code from your teacher</span>
           <input
             className="mm-login__input"
             type="text"
@@ -444,9 +444,8 @@ export default function LoginScreen({ launchAssignment }) {
             autoCorrect="off"
             spellCheck="false"
             enterKeyHint={linkAsksPin ? 'next' : 'go'}
-            required
           />
-          <p className="mm-login__help">Ask your teacher for the code for your class period.</p>
+          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. If your teacher gave you none, leave this empty.</p>
         </label>
 
         {linkAsksPin && (

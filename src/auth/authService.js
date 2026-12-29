@@ -227,6 +227,9 @@ export const teacherAdmin = {
   listClassJoinCodes: () => callable('listClassJoinCodes')().then((result) => result.data || {}),
   issueClassJoinCode: ({ classId = '', classPeriod = '' } = {}) =>
     callable('issueClassJoinCode')({ classId, classPeriod }).then((result) => result.data || {}),
+  makeStudentSetupCodes: ({ classIds, alsoGoogle = false }) =>
+    callable('makeStudentSetupCodes')({ classIds, alsoGoogle }).then((result) => result.data || {}),
+  turnStudentSetupCodes: (on) => callable('setStudentSetupCodesSwitch')({ on }).then((result) => result.data || {}),
   resetStudentPasscode: (studentId) =>
     callable('resetStudentPasscode')({ studentId }).then((result) => result.data || {}),
   unlinkStudentAccount: (studentId) =>
