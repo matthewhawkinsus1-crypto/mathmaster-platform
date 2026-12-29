@@ -58,7 +58,7 @@ Pictures: `docs/handoffs/lanes/new-teacher-first-day/`, switch on.
 2. Library: "Start with a ready lesson. Your Library is empty. This lesson is ready to use: look it over, change what you like, then give it to a class. Nothing is saved until you create it." Button "Look it over". Below: "Have a lesson of your own? Bring it in under Assignments." Button "Open Assignments". If it fails: "The lesson could not be opened. Try again."
 3. The starter lesson, all 12 questions with their answers, to read: [`new-teacher-first-day/STARTER-LESSON.md`](new-teacher-first-day/STARTER-LESSON.md).
 
-On the lanes lead's board they are FD1, FD2 and FD3. FD4, a sentence and two links for a person with no class, is a patch of its own after this one, not cut yet.
+On the lanes lead's board they are FD1, FD2 and FD3. FD4, a sentence and two links for a person with no class, is a patch of its own after this one: 03 in `slice-patches/track-first-day/LINE.md`, where the whole track's line and its state are kept.
 
 ## A finding, not cut (the lanes lead's ruling)
 
