@@ -4,6 +4,10 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 23:17 UTC: student screens 33, new cut `0180bc608a75`: TAKE once the owner says yes
+
+`claude/lane-polish-student-screens` at `6e00fcc36f`. Against `c7c1678d80f8`: my two lines in the browser check, and the note without its sentence on the teacher's view. No line of the app. Built here after row 60, 31 and 32: `54123633fa30`, ledger 0; the touch and ledger tests green. With it nothing is red that I know of in 31 to 33: the wide set had this one red and no other. The whole unit suite is owed.
+
 ### 29 December 2026, 23:16 UTC: track 1c's new cut: TAKE, and track 1's whole line stands. Student screens 33: my word is changed to TAKE WITH CHANGE
 
 **Track 1c, `claude/lane-demo-student-five-minutes` at `071807a19`: 1 `11906abdc779`, 2 `6a6bfc725956`: TAKE.** What moved is my own change of 22:54, line for line, and the two ledger records it touches; no test is edited. Built here on 1a's 03 (`3e74f0161214`): `f069e23b7554`, `1298f8891019`; then 1a's 06 `3faf8d2f65ec` and 07 `1bfa6728027e`; ledger from `c7d76ab2144f` in one step 0 at each. So 1a's 06 stays TAKE, and 07 TAKE once the owner says yes (DM4).
