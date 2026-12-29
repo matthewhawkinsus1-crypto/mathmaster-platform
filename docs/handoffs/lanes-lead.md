@@ -124,6 +124,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:14 UTC, 29 December 2026: track 2, piece 3's seven browser jobs green on the line's end
+
+- Piece 3's lane (`claude/lane-hide-switched-off-tools` at `2ceee7557`) ran its share of CI's browser jobs on track 2's line end `e5b67bb346d0`: 7 asked, 7 ran, 7 passed (live-challenge-option-b/browser, teacher-case-review, teacher-drafts, question-editor, district-id, honors-ccmr, student-grade-journeys). 36 commands, every exit 0, sealed rig, no alarm.
+- Patches 05, 06 and 07 have audit three's TAKE; `LINE.md` records the whole unit suite green on this tree.
+- Still owed before track 2's line is READY: the finisher's 13 browser jobs, tests/tools and the plain checks. And the owner's answers on FD3, FD5, FD6, FD7 with the 95 bytes.
+
 ## 22:14 UTC, 29 December 2026: the audit's word on the calculator's look
 
 - Student-polish audit (its page: `cc65c83a41`): `FOUR-FUNCTION-CALCULATOR-LOOK` `a6b0c306aa29`, TAKE once the owner says yes to CL1. The branch is `claude/lane-polish-fixes-question-screen` at `e1c7b45e2d`. Both trees rebuilt and equal (`23a3eb80edb3` on the base, `998f821ecd60` on track 3's full end), ledger 0, first load 0 / 0 / 0. Seen on the sealed rig at 1366 and 390 wide: "=" fills its row on the four-function and square-root calculators, the scientific one unchanged but for the icon, icon clear in light and dark. Each new check went red when broken. calculatorKeyboard green, calculatorKeypad 96 of 96, near tests 463 of 463.
