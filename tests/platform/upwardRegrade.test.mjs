@@ -32,7 +32,7 @@ import {
   questionCredit,
   teacherOverrideApplies,
 } from '../../scripts/lib/upwardRegrade.mjs';
-import { parseApplyArgs, runUpwardRegrade } from '../../scripts/apply-upward-regrade.mjs';
+import { ANOTHER_DISTRICT, NO_DISTRICT, parseApplyArgs, runUpwardRegrade } from '../../scripts/apply-upward-regrade.mjs';
 import { FakeFieldPath, FakeFirestore, topLevelFunction } from './helpers/serverCallableHarness.mjs';
 import { readOnlyStore } from './helpers/readOnlyFirestore.mjs';
 import { FIXTURES, STORED, oldGradingFor, storedAttempt, toolResponseFor } from './helpers/classroomRegradeFixtures.mjs';
@@ -279,6 +279,63 @@ test('apply raises exactly the planned attempts as "Apply Corrected Grade" would
   const again = await runUpwardRegrade({ db, FieldPath: FakeFieldPath, candidates: CANDIDATES, mode: 'apply', actor: 'ops@example.com', now: () => NOW, confirm: async () => true });
   assert.equal(again.counts.byOutcome.raise, 0);
   assert.equal(again.execution, null);
+});
+
+test('a run for one district raises only its students\' attempts, counts the others, and its one entry carries the district', async () => {
+  const HERE = 'tx-desoto';
+  const SECOND = 'second-isd';
+  const districts = { 'd-right': HERE, 'c-mirror-right': SECOND, 'd-lower': HERE };
+  const world = () => {
+    const collections = seed();
+    Object.entries(districts).forEach(([tag, district]) => { collections.grades[studentOf(tag)].district = district; });
+    return collections;
+  };
+  const apply = (db, run, extra = {}) => runUpwardRegrade({ db, FieldPath: FakeFieldPath, candidates: CANDIDATES, mode: 'apply', actor: 'ops@example.com', now: () => NOW, confirm: async () => true, run, ...extra });
+  const raisedIn = (db) => ['d-right', 'c-mirror-right', 'e-right'].filter((tag) => db.data('grades', studentOf(tag)).teacherGradeOverridesByAssignment?.[ASSIGNMENT_ID]);
+
+  // A second district known: a row that names none is nobody's.
+  const two = new FakeFirestore(world());
+  const before = two.dump();
+  const report = await apply(two, { district: HERE, only: null });
+  assert.equal(report.district, HERE);
+  assert.deepEqual({ raise: report.counts.byOutcome.raise, another: report.counts.byOutcome[ANOTHER_DISTRICT], none: report.counts.byOutcome[NO_DISTRICT], right: report.counts.byOutcome[SKIP.ALREADY_RIGHT] }, { raise: 1, another: 1, none: 2, right: 1 });
+  assert.equal(report.execution.raised, 1);
+  assert.deepEqual(raisedIn(two), ['d-right']);
+  for (const tag of ['c-mirror-right', 'e-right', 'd-wrong']) assert.deepEqual(two.data('grades', studentOf(tag)), before.grades[studentOf(tag)], `${tag}: another's, untouched`);
+  assert.deepEqual(Object.values(two.dump().adminAuditLog).map((entry) => [entry.action, entry.district]), [['regrade_upward_d8', HERE]]);
+  // The other district's own run raises its own, and only its own.
+  const theirs = await apply(two, { district: SECOND, only: null });
+  assert.equal(theirs.execution.raised, 1);
+  assert.deepEqual(raisedIn(two), ['d-right', 'c-mirror-right']);
+  assert.deepEqual(Object.values(two.dump().adminAuditLog).map((entry) => entry.district).sort(), [SECOND, HERE].sort());
+
+  // One district known: a row that names none is that district's, as the server takes it.
+  const one = new FakeFirestore(world());
+  const alone = await apply(one, { district: HERE, only: HERE });
+  assert.deepEqual({ raise: alone.counts.byOutcome.raise, another: alone.counts.byOutcome[ANOTHER_DISTRICT], none: alone.counts.byOutcome[NO_DISTRICT] }, { raise: 2, another: 1, none: 0 });
+  assert.deepEqual(raisedIn(one), ['d-right', 'e-right']);
+
+  // A run that names none is as it was: every attempt, no district on the report or the entry, no new count.
+  for (const run of [null, { district: null, only: HERE }]) {
+    const db = new FakeFirestore(world());
+    const asBefore = await apply(db, run);
+    assert.equal(asBefore.execution.raised, 3);
+    assert.equal('district' in asBefore, false);
+    assert.equal(ANOTHER_DISTRICT in asBefore.counts.byOutcome || NO_DISTRICT in asBefore.counts.byOutcome, false);
+    assert.equal(Object.values(db.dump().adminAuditLog).some((entry) => 'district' in entry), false);
+  }
+
+  // The row moves to another district between the plan and the write: left as it is.
+  const moved = new FakeFirestore(world());
+  const late = await apply(moved, { district: HERE, only: null }, {
+    confirm: async () => {
+      moved.docsOf('grades').set(studentOf('d-right'), { ...moved.data('grades', studentOf('d-right')), district: SECOND });
+      return true;
+    },
+  });
+  assert.equal(late.execution.raised, 0);
+  assert.deepEqual(late.execution.changedSincePlan, { [ANOTHER_DISTRICT]: 1 });
+  assert.deepEqual(raisedIn(moved), []);
 });
 
 test('not confirmed: nothing is written; a teacher who acts between the plan and the write is not overwritten', async () => {

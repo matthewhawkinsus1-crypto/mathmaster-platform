@@ -26,7 +26,11 @@
  *   - each attempt is one transaction that reads and plans again, so a teacher
  *     acting meanwhile is never overwritten;
  *   - each raise writes a gradeOverrideAudits record beside the grade, and
- *     the run one adminAuditLog entry naming --actor.
+ *     the run one adminAuditLog entry naming --actor;
+ *   - --district <id> makes the run that district's: an attempt of a student of another, or of one whose row names
+ *     no district once a second is known, is left and counted, and the run's entry carries it. Once another district
+ *     has a record it is required
+ *     (scripts/lib/operatorRunDistrict.mjs).
  *
  * GOOGLE CLASSROOM. Nothing here calls it. The override and the
  * classroomReleaseSignals entry wake syncGradeToClassroom, the platform's own
@@ -44,6 +48,7 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { SKIP, candidatesFromReports, planUpwardRegrade, upwardRegradeWrites } from './lib/upwardRegrade.mjs';
+import { DISTRICT_USAGE, isOfRun, leftAs, runEntryDistrict, settleRunDistrict, typedRunDistrict } from './lib/operatorRunDistrict.mjs';
 import { responseInspectionEvidenceDocumentId } from '../functions/shared/responseInspector.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -55,6 +60,10 @@ export const RUN_AUDIT_ACTION = 'regrade_upward_d8';
 export const REPORT_DIR = 'release-reports';
 export const UNREADABLE = 'unreadable';
 export const OUTCOMES = Object.freeze(['raise', ...Object.values(SKIP), UNREADABLE]);
+/** In a run for one district: the student's roster row is not that district's. Left as it is. */
+export const ANOTHER_DISTRICT = 'another-district';
+/** In a run for one district, once a second is known: the student's roster row names no district. Left as it is. */
+export const NO_DISTRICT = 'no-district';
 
 const USAGE = `Re-grade upward only (decision D8): raise the classroom answers a read-only re-grade report listed.
 
@@ -68,11 +77,12 @@ With no --apply this is a DRY RUN: it reads and plans, and writes nothing.
                     (repeatable; at least one)
   --apply           write the plan (asks you to type the project id)
   --actor <email>   who is running it; recorded in the audit (required with --apply)
+${DISTRICT_USAGE}
   --yes             skip the typed project id; refused unless FIRESTORE_EMULATOR_HOST is set
   --report <path>   where the JSON outcome goes (default ${REPORT_DIR}/, gitignored)
   --help            this text`;
 
-const VALUE_FLAGS = new Set(['project', 'from', 'actor', 'report']);
+const VALUE_FLAGS = new Set(['project', 'from', 'actor', 'report', 'district']);
 const BOOLEAN_FLAGS = new Set(['apply', 'yes', 'help']);
 
 export const parseApplyArgs = (argv, env = process.env) => {
@@ -107,6 +117,7 @@ export const parseApplyArgs = (argv, env = process.env) => {
     from: options.from,
     mode: options.apply ? 'apply' : 'dry-run',
     actor: options.actor || null,
+    district: options.district === undefined ? null : typedRunDistrict(options.district),
     yes: Boolean(options.yes),
     reportPath: options.report || null,
   };
@@ -155,21 +166,27 @@ export const runUpwardRegrade = async ({
   actor = null,
   now = () => new Date().toISOString(),
   runId = null,
+  run = null,
 } = {}) => {
   if (!['dry-run', 'apply'].includes(mode)) throw new Error(`Unknown mode "${mode}".`);
   const startedAt = now();
   const id = runId || `regrade-upward-${startedAt.replace(/[:.]/g, '-')}`;
-  const byOutcome = Object.fromEntries(OUTCOMES.map((outcome) => [outcome, 0]));
+  // `run`: the district the run is for (settleRunDistrict), or none for a run as before.
+  const byOutcome = Object.fromEntries([...OUTCOMES, ...(run?.district ? [ANOTHER_DISTRICT, NO_DISTRICT] : [])].map((outcome) => [outcome, 0]));
+  const planOf = (candidate, snapshots) => (snapshots[0]?.exists && !isOfRun(run, snapshots[0])
+    ? { ...candidate, outcome: leftAs(snapshots[0]) === 'none' ? NO_DISTRICT : ANOTHER_DISTRICT }
+    : planFrom(candidate, snapshots));
   const planned = [];
   for (const candidate of candidates) {
     const { gradeRef, assignmentRef, evidenceRef } = refsFor(db, candidate);
     // eslint-disable-next-line no-await-in-loop
-    const plan = planFrom(candidate, await db.getAll(gradeRef, assignmentRef, evidenceRef));
+    const plan = planOf(candidate, await db.getAll(gradeRef, assignmentRef, evidenceRef));
     byOutcome[plan.outcome] = (byOutcome[plan.outcome] || 0) + 1;
     planned.push(summary(plan));
   }
   const report = {
     tool: TOOL, version: VERSION, mode, runId: id, startedAt,
+    ...(run?.district ? { district: run.district } : {}),
     counts: { candidates: candidates.length, byOutcome },
     attempts: planned,
     execution: null,
@@ -187,7 +204,7 @@ export const runUpwardRegrade = async ({
     // eslint-disable-next-line no-await-in-loop
     const outcome = await db.runTransaction(async (transaction) => {
       const snapshots = await transaction.getAll(gradeRef, assignmentRef, evidenceRef);
-      const plan = planFrom(candidate, snapshots);
+      const plan = planOf(candidate, snapshots);
       if (plan.outcome !== 'raise') return { outcome: plan.outcome };
       const gradeData = snapshots[0].data() || {};
       const assignment = snapshots[1].data() || {};
@@ -218,6 +235,7 @@ export const runUpwardRegrade = async ({
   }
   report.execution = execution;
   await db.collection('adminAuditLog').add({
+    ...runEntryDistrict(run),
     action: RUN_AUDIT_ACTION,
     actorEmail: actor,
     at: now(),
@@ -313,9 +331,20 @@ const main = async () => {
       return typed.trim() === options.project;
     }
     : null;
+  const db = app.firestore();
+  let run;
+  try {
+    run = await settleRunDistrict({ named: options.district, db });
+  } catch (error) {
+    console.error(`${TOOL}: ${error.message}`);
+    process.exitCode = 2;
+    await app.delete().catch(() => {});
+    return;
+  }
+  if (run.district) console.log(`  district: ${run.district} (its students only)`);
   let report;
   try {
-    report = await runUpwardRegrade({ db: app.firestore(), FieldPath, candidates, mode: options.mode, confirm, actor: options.actor });
+    report = await runUpwardRegrade({ db, FieldPath, candidates, mode: options.mode, confirm, actor: options.actor, run });
   } finally {
     await app.delete().catch(() => {});
   }
