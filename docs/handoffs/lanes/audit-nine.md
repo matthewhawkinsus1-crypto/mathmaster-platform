@@ -30,6 +30,20 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Continue with Google when pop-ups are blocked, patch 2 on patch 1: TAKE
+
+`30e9c5dd193f`, end tree `93ee2d4444d5`. When the browser refuses Google's window, the page itself goes to Google and comes back signed in. The window stays the first way, unchanged.
+
+- **Owed:** nothing in the code. Two conditions for release:
+  - **The owner's steps 1 to 5 come first** (`docs/plans/2026-12-28-google-sign-in-without-pop-ups.md`). Until then a person whose pop-up is blocked would meet a Google error page.
+  - **Patches 1 and 2 go in one pull request.** The switch ledger is clean for the two together. Measured from patch 1 alone it is not, so patch 2 on its own would need its entries made again.
+- **Ran:** the lane's journey, 71 checks, clean; 417 related unit tests; switch ledger for both patches together; lint; both builds. The new code is a file of its own, loaded only when the window was refused.
+- **Tried by me, not in the lane's run:** a teacher signs in by page. A student on a Classroom link comes back to that assignment with the two-hour mark set. Two trips in two tabs each bring back their own person. A trip finished later by Forward signs nobody in.
+- **Ten faults planted, eight caught by unit tests.** The two missed are both in `AuthProvider.jsx`: listening for the account before the return is finished, and not showing the return's error. I did not run the browser journey against those two.
+- **Suggested, not holding it:** if Google's script never answers on the way back, the page says "Finishing sign in…" with no way out; it still did after 100 seconds. Reloading should clear it, because the trip's note is already used up. A time limit would be kinder.
+- **Not run:** a full suite, Firefox, Safari, the live site, Google itself.
+- **Seen beside it, not from these patches:** two students signed in with PINs in two tabs of one browser. The second tab says "MathMaster could not load your account", and so does the first after a reload. Seen in the test school only; the cause is not known.
+
 ## Continue with Google says why, patch 1 on `5b8c6bb9e`: TAKE
 
 `f9c8faa61860`, end tree `8627e80f12a4`. This replaces `95ed651eb5ea`, which was TAKE WITH CHANGES: the one number below is mended, and nothing else in the patch changed. When the browser refuses Google's window, the person is told on the sign-in screen, and the page is no longer sent to Google.
