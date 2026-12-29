@@ -53,23 +53,24 @@ index 952de0e6c..341d67508 100644
 +{"key":"afc8b2ac4b26aece","at":"+1","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-index 409f38fe2..e19bea9b4 100644
+index 409f38fe2..e95fe2a98 100644
 --- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
-@@ -2,6 +2,7 @@
+@@ -2,29 +2,39 @@
  {"key":"03dff7ed595debbd","at":"+166,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
  {"key":"106085f8b6d38ecd","at":"+191,2","box":"a","what":"Home asks for a class only when there is one, for the owner's yes (notes/no-class-to-choose.md)"},
  {"key":"135512eb64c1085f","at":"+155","box":"a","what":"A student who answered in this class and left the lesson reads No assignment open with the number answered, not Not started, for the owner's yes (notes/left-the-lesson.md)"},
-+{"key":"1463cf584a2f873d","at":"+200,8","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
++{"key":"1ba745bbbdf22b5d","at":"+205,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"2038c7df09438754","at":"+214","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
  {"key":"205b59fcf03ee441","at":"+267","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
  {"key":"25a90a146dab0679","at":"+351","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
-@@ -10,21 +11,29 @@
++{"key":"2b0b39a275a6ff1e","at":"+121","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"2bfe97eadd25e642","at":"+36","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
  {"key":"2ff9ca902034fb5d","at":"+25","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
  {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"46f896141d776f92","at":"+158,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 +{"key":"4c6c9f0a22d49d45","at":"+26,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
-+{"key":"516984d9d3fc0b77","at":"+372","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
  {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
 +{"key":"5d37e5dd6743a16a","at":"+1","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
@@ -92,18 +93,20 @@ index 409f38fe2..e19bea9b4 100644
 +{"key":"bc18c54f18e0fb95","at":"+363","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 -{"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"}
++{"key":"dca1369ba2f55c78","at":"+44,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
 +{"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
 +{"key":"e7c9ecb002d18329","at":"+410","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 7d6a112f3..d54926875 100644
+index 7d6a112f3..e594be932 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -8,6 +8,8 @@
+@@ -7,7 +7,9 @@
+ {"key":"0797bf14775218cd","at":"+1650","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"0829fea1fec26e0a","at":"+785,4","box":"a","what":"A content upgrade says it saved once, for the owner's yes (notes/upgrade-says-it-once.md)"},
  {"key":"0dd684ef5647ec6b","at":"+1601","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
++{"key":"13424512333c6886","at":"+555,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
-+{"key":"191f184b5af7528f","at":"+555,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
 +{"key":"235798adeb81dab0","at":"+1275","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
  {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
  {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
@@ -116,7 +119,15 @@ index 7d6a112f3..d54926875 100644
  {"key":"4729c7a30106a569","at":"+1096,2","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"4c5dc58995cd16f8","at":"+29","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
  {"key":"4ed5cb4978c3821f","at":"+35","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-@@ -81,6 +84,7 @@
+@@ -36,6 +39,7 @@
+ {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
++{"key":"6e1daf3ddc288350","at":"+1188","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"74eb92fe47113404","at":"+1324,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+@@ -81,6 +85,7 @@
  {"key":"be85bc3edd9cf4f4","at":"+611,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"c965fc614a7a385a","at":"+1316","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
  {"key":"cb399cdfc53882ae","at":"+761","box":"a","what":"THE OWNER'S YES IS Q487. F23: a class chosen on one of the new view's screens while another opens is that screen's class (WCAG 2.4.3)"},
@@ -124,14 +135,6 @@ index 7d6a112f3..d54926875 100644
  {"key":"d053333662628607","at":"+1448","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
  {"key":"d0851537425d5396","at":"+44","box":"d","what":"takes the sign-out, the visit to Home and the check of who has left from the module that loads them after Home"},
  {"key":"d16db3467a9d678a","at":"+706","box":"a","what":"NEEDS THE OWNER'S YES. Hands the new view's Home every class, for its not-on-a-roster row only; the classic Home does not read it"},
-@@ -102,5 +106,6 @@
- {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
- {"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
- {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
--{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
-+{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
-+{"key":"fed8fc4262dd3fe8","at":"+1184","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
- ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/firstDay/EmptyLibrary.jsx.json b/docs/plans/switch-ledger/src/components/teacher/firstDay/EmptyLibrary.jsx.json
 new file mode 100644
 index 000000000..7fb6ecf0c
@@ -180,12 +183,12 @@ index 1264f9f96..4bd45636f 100644
  {"key":"dcd89d20a5cff050","at":"+93,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only, Home: draws the not-on-a-roster row, and its button. Whether a student is on no roster is told by every class of the school, so a period shared with a colleague counts; every other row still reads only the teacher's own classes"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDayModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDayModel.js.json
 new file mode 100644
-index 000000000..6107e7976
+index 000000000..c13568758
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDayModel.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b78820d00cfc996d","at":"+1,24 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
++{"key":"e2e0af1cfaf638f0","at":"+1,24 (added)","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDaySwitch.js.json b/docs/plans/switch-ledger/src/platform/teacher/firstDay/firstDaySwitch.js.json
 new file mode 100644
@@ -235,7 +238,7 @@ index 4b22d3867..a0d4a2fde 100644
      <>
        {repairOpen && <section
 diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
-index 0f07e1a4c..4822253be 100644
+index 0f07e1a4c..02666ed94 100644
 --- a/src/TeacherHome.jsx
 +++ b/src/TeacherHome.jsx
 @@ -1,4 +1,4 @@
@@ -254,16 +257,32 @@ index 0f07e1a4c..4822253be 100644
  
  const formatClock = (date) => date instanceof Date ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
  
-@@ -194,7 +197,14 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
-   }, [liveFocus?.nonce]);
- 
-   const timeRange = (window) => (window ? `${formatClock(window.start)} – ${formatClock(window.end)}` : 'Not meeting today');
--  const attentionQueue = (
+@@ -38,6 +41,11 @@ const greetingFor = (date) => {
+ // class-period dropdown on Grades or scrolling the full Classes grid.
+ export default function TeacherHome({ allStudents = [], studentIdentityIndex = null, assignments = [], classSchedule, nowValue = Date.now(), presenceById = {}, onSelectPeriod, onOpenStudent, onUnlockDOL = null, dolUnlockBusyKey = null, onGrantDOLAttempt = null, dolAttemptGrantBusyKey = null, onToggleWarmup = null, warmupControlBusyKey = null, onToggleSectionAccess = null, sectionAccessBusyKey = null, needsAttention = [], needsAttentionCompletionCoverage = true, needsAttentionAcademicCoverage = true, needsAttentionWeeklyLine = '', onOpenWeeklyPath = null, onOpenAdministration = null, learningProfilesByStudentId = {}, activeClassId = null, classes = [], noClassOfTheirs = false, teacherUid = '', teacherEmail = '', teacherLabel = 'Your teacher', isRootAdmin = false, studentSupportEvents = [], studentSessionSummaries = [], onRecordStudentSupportEvent = null, onRecommendPersonalPath = null, pathInterventionBusyStudentId = null, liveTeachingSession = null, onTeachAssignment = null, onResumeTeaching = null, onEndLiveTeaching = null, onDolControl = null, dolControlBusyKey = null, onOpenAssignment = null, onSelectClass = null, liveFocus = null, gradingPeriodSettings = null, onLiveClassChange = null, onInspectResponse = null }) {
+   const now = nowValue instanceof Date ? nowValue : new Date(nowValue);
 +  // Read here and not among the props above: a prop named there stays in every teacher's first load, switch off or on.
 +  const firstDay = globalThis.__TEACHER_FIRST_DAY__ ? arguments[0] : null;
 +  // The class whose live room the teacher opened from the step's card, to take attendance: with no bell times no class
 +  // is ever in session, and this view has no other place for it.
 +  const roomFor = useRoomFor();
+   const [recoveryClassId, setRecoveryClassId] = useState('');
+   // The live tiles are on the projector (LiveClassMonitor's Large room tiles).
+   const [roomProjected, setRoomProjected] = useState(false);
+@@ -110,7 +118,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+     || todaysClasses.find((entry) => entry.isNow)
+     || null;
+   const periodInSession = currentClass?.period || 'all';
+-  const classIdInSession = currentClass?.classId || null;
++  const classIdInSession = currentClass?.classId || (globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass ? roomFor[0] : null);
+   const classContextInSession = currentClass
+     ? { classId: classIdInSession, classPeriod: periodInSession }
+     : null;
+@@ -194,7 +202,9 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+   }, [liveFocus?.nonce]);
+ 
+   const timeRange = (window) => (window ? `${formatClock(window.start)} – ${formatClock(window.end)}` : 'Not meeting today');
+-  const attentionQueue = (
 +  // `firstStep`: until their classes have had a first lesson, one next step, and nothing about work that cannot
 +  // exist yet. A class in session keeps its live room: attendance is taken there.
 +  const alerts = (
@@ -304,15 +323,6 @@ index 0f07e1a4c..4822253be 100644
            students={monitoredStudents}
            assignments={assignments.filter((assignment) => getAssignmentLifecycle(assignment, nowValue).isOpen)}
            timerAssignments={assignments}
-@@ -350,7 +369,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
-           nowValue={nowValue}
-           onOpenStudent={onOpenStudent}
-           learningProfilesByStudentId={learningProfilesByStudentId}
--          activeClassId={classIdInSession}
-+          activeClassId={globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass ? roomFor[0] : classIdInSession}
-           classes={classes}
-           classSchedule={classSchedule}
-           onProjectingChange={reportRoomProjected}
 @@ -395,7 +414,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
  
        {/* Recovery is permanent teacher work, not a live-period control. The
@@ -332,7 +342,7 @@ index 0f07e1a4c..4822253be 100644
    );
  }
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 2c9d8aa48..e31da25c4 100644
+index 2c9d8aa48..d794a1c3a 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -28,6 +28,7 @@ import '../../components/teacher/teacherWorkspace.css';
@@ -343,17 +353,19 @@ index 2c9d8aa48..e31da25c4 100644
  import { matchesSmartView } from '../../assignmentSmartViews';
  import { assignmentFolderMatches, titleOrFolderMatches } from '../../assignmentFolders';
  import { isLibraryAssignment } from '../../assignmentDestinations';
-@@ -551,6 +552,9 @@ export default function TeacherWorkspace({
+@@ -551,6 +552,11 @@ export default function TeacherWorkspace({
    });
    // No class of their own, in a school that has classes: the class screens say so, and never fall back to periods.
    const noClassOfTheirs = teachesNoClass({ classes, allClasses });
 +  // What a new teacher does next, until their classes have had a first lesson (firstDaySwitch.js, OFF as shipped).
 +  // With no connection, no lessons may only be lessons not read: no step then.
 +  const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false ? firstDayStep({ classes, assignments }) : null;
++  // The step's card says there is no class yet, so on Home the class bar does not say it too.
++  const barHidden = globalThis.__TEACHER_FIRST_DAY__ && teacherTab === 'home' && firstStep === FIRST_DAY_STEP.CLASS ? { hidden: true } : null;
    const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
    const selectedGradebookPeriod = selectedGradebookClass?.period || gradebookFilter.classPeriod || '';
    const selectedClassStudents = allStudents.filter((student) => (
-@@ -727,7 +731,8 @@ export default function TeacherWorkspace({
+@@ -727,7 +733,8 @@ export default function TeacherWorkspace({
        nowValue={now}
        presenceById={presenceById}
        onSelectPeriod={handleGoToClassFromHome}
@@ -363,16 +375,16 @@ index 2c9d8aa48..e31da25c4 100644
        needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
        needsAttentionWeeklyLine={weeklyPathLine({
          hasClasses: classes.length > 0, classChosen: Boolean(activeClass.classId), now,
-@@ -1177,7 +1182,7 @@ export default function TeacherWorkspace({
-             not exist there, which is worse than not showing it at all.
+@@ -1178,7 +1185,7 @@ export default function TeacherWorkspace({
            */}
            {/* In the new view the class chooser is in the top bar, on every screen. */}
--          {!newView.on && CLASS_SCOPED_TABS[teacherTab] && (
-+          {!newView.on && CLASS_SCOPED_TABS[teacherTab] && !(globalThis.__TEACHER_FIRST_DAY__ && teacherTab === 'home' && firstStep === FIRST_DAY_STEP.CLASS) && (
-             <div style={{ marginBottom: 20 }}>
+           {!newView.on && CLASS_SCOPED_TABS[teacherTab] && (
+-            <div style={{ marginBottom: 20 }}>
++            <div {...barHidden} style={{ marginBottom: 20 }}>
                <ClassContextBar
                  classes={classes}
-@@ -1268,6 +1273,7 @@ export default function TeacherWorkspace({
+                 allClasses={allClasses}
+@@ -1268,6 +1275,7 @@ export default function TeacherWorkspace({
                onDeleteFolder={handleDeleteFolder}
                onMoveAssignment={handleMoveAssignmentToFolder}
                onAssignAssignment={beginAssignLibraryAssignment}
@@ -507,7 +519,7 @@ index 5eb744c59..ed1c3da98 100644
            {day.classes.map((entry) => (
 diff --git a/src/platform/teacher/firstDay/firstDayModel.js b/src/platform/teacher/firstDay/firstDayModel.js
 new file mode 100644
-index 000000000..fa721e355
+index 000000000..84e6d98ee
 --- /dev/null
 +++ b/src/platform/teacher/firstDay/firstDayModel.js
 @@ -0,0 +1,24 @@
@@ -528,7 +540,7 @@ index 000000000..fa721e355
 +
 +export const firstDayStep = ({ classes = [], assignments = [] } = {}) => {
 +  const theirs = list(classes).filter((entry) => entry?.classId);
-+  const given = list(assignments).some((assignment) => theirs.some(({ classId, period }) => assignmentIsForStudent(assignment, { classId, classPeriod: period })));
++  const given = list(assignments).some((assignment) => theirs.some(({ classId }) => assignmentIsForStudent(assignment, { classId })));
 +  if (given) return null;
 +  return theirs.some((entry) => entry.status !== 'archived') ? FIRST_DAY_STEP.LESSON : FIRST_DAY_STEP.CLASS;
 +};
@@ -1053,10 +1065,10 @@ index 000000000..45e839842
 +});
 diff --git a/tests/platform/teacherFirstDay.test.mjs b/tests/platform/teacherFirstDay.test.mjs
 new file mode 100644
-index 000000000..044e6827a
+index 000000000..270d0bb5b
 --- /dev/null
 +++ b/tests/platform/teacherFirstDay.test.mjs
-@@ -0,0 +1,193 @@
+@@ -0,0 +1,194 @@
 +/*
 + * A NEW TEACHER'S FIRST DAY (src/platform/teacher/firstDay/firstDaySwitch.js; Q684, piece 2): off as shipped,
 + * and on, one next step in place of alarms about work that cannot exist yet.
@@ -1180,7 +1192,8 @@ index 000000000..044e6827a
 +  assert.match(workspace, new RegExp(`const firstStep = ${on} && navigator\\.onLine !== false \\? firstDayStep\\(\\{ classes, assignments \\}\\) : null;`));
 +  assert.match(workspace, new RegExp(`needsAttention=\\{${on} && firstStep \\? withoutNoClassAlert\\(needsAttentionQueue\\) : needsAttentionQueue\\}`));
 +  assert.match(workspace, new RegExp(`${on} \\? \\{ firstStep, onOpenLibrary: \\(\\) => setTeacherTab\\('library'\\) \\} : null`));
-+  assert.match(workspace, new RegExp(`!\\(${on} && teacherTab === 'home' && firstStep === FIRST_DAY_STEP\\.CLASS\\) && \\(\\s*<div[^>]*>\\s*<ClassContextBar`));
++  assert.match(workspace, new RegExp(`const barHidden = ${on} && teacherTab === 'home' && firstStep === FIRST_DAY_STEP\\.CLASS \\? \\{ hidden: true \\} : null;`));
++  assert.match(workspace, /<div \{\.\.\.barHidden\}[^>]*>\s*<ClassContextBar/);
 +});
 +
 +test('the step\'s card: whom to ask, with a button only for who can use it', async (t) => {

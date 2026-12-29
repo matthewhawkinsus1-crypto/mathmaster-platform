@@ -2,37 +2,43 @@
 
 Branch `claude/lane-new-teacher-first-day`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`). Audit: audit two. The design: `docs/plans/2026-12-29-new-teacher-first-day.md`.
 
-## 29 December 2026, 17:50 UTC: the third cut: the build's switch line is a file of its own. NOT READY: the whole unit suite is running on it
+## 29 December 2026, 18:40 UTC: the fourth cut, after the whole unit suite found four faults in the third. NOT READY: the whole unit suite is running again
 
 **The order, all in `slice-patches/new-teacher-first-day/` but the first:**
 
 | | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
 | 1 | the walk's `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS.patch` | `6d972fd0b1a9dd5da24e81f3fb6afc19d95fa2e68df1a7d2f9981e1adb48c1d3` | `952a367b62834c757f39b4571d9f49240448af2f` |
-| 2 | `NEW-TEACHER-FIRST-DAY-AFTER-ADMINISTRATION-BUTTON.patch` | `352214ce893d5f96781fbc576caa693cb167ec9dd43a5aaa7a487b89b6e728a0` | `0758846cd3db2fe29f274bda09e41ed9218e16cd` |
-| 3 | `VITE-SWITCH-LINE.patch` | `32743edb2f549accd7c84619675db7374cd7c9b5fa24f86951d8f2350707f9f0` | `20b06f6abe9eaaefe6ad24be68b2779980461957` |
+| 2 | `NEW-TEACHER-FIRST-DAY-AFTER-ADMINISTRATION-BUTTON.patch` | `dcb967fc9e672b72080934defb3a84f73b1ffb6d14d93c11161376ed9c4b93bb` | `bde184f3449eeee815fa287738eaee21ee1e17d6` |
+| 3 | `VITE-SWITCH-LINE.patch` | `32743edb2f549accd7c84619675db7374cd7c9b5fa24f86951d8f2350707f9f0` | `dee4e7d03df15a924903262c14d70b6e0a210f9a` |
 | 4 | `WORKFLOW-NEW-TEACHER-FIRST-DAY.patch`, for the integrator to place | `5bedd690ac4f18d186c872dfa44ec0532f016eea39551c1684cbf532b15c84b4` | |
 
-**2 and 3 land together, never 2 alone.** Without 3 the screens draw as before, but nothing folds away: teacher Home's first load grows by 859 bytes and student Home's by 31. With both, 0 on all three (by content).
+**2 and 3 land together, never 2 alone.** Without 3 the screens draw as before, but nothing folds away: teacher Home's first load grows by 859 bytes and student Home's by 31 (measured on the third cut). With both, 0 on all three (by content).
 
-Without the walk's patch, on `9c9f13f819e7`: `NEW-TEACHER-FIRST-DAY.patch`, sha256 `1d60c1e7e6abb003997378a39f2802ed6f1bdaaa9798e35e8aa839cddd331211`, tree `b71bdf8ccc6b822a9b5c6b4785ede7d82603abbb`; then the same file 3, tree `4b49b4571e01ff1c6ba9509126d6c27252451a61`. One ledger file differs between the two forms.
+Without the walk's patch, on `9c9f13f819e7`: `NEW-TEACHER-FIRST-DAY.patch`, sha256 `ab7bd93692d8446d30e3b095fcb5bd4e2f0787f7806ce4362d8edb4ebc4baf5a`, tree `e91c5c69fa6f7ce7a551a38c8a676d86349bee63`; then the same file 3, tree `e66c24211fa7d0eac9d9fc6f77b412c2857de585`. One ledger file differs between the two forms.
 
-**OWNER-GATED** on FD1 to FD3. Switch `TEACHER_FIRST_DAY`, false. No server function, rule or index. Ledger from `9c9f13f819e7` in one step: 0 on every tree above that holds file 2 or its other form and was measured (`20b06f6a`, `4b49b457`, `b71bdf8c`). The earlier cuts are void.
+**OWNER-GATED** on FD1 to FD3. Switch `TEACHER_FIRST_DAY`, false. No server function, rule or index. Ledger from `9c9f13f819e7` in one step: 0 on each of the four trees above that hold this patch. The earlier cuts are void.
 
 **Changed for audit two:** the exit ticket's second question is now one the lesson teaches (a two-step equation with parentheses; before, a check with the variable on both sides); each question names its own standard first; a teacher who taught a lesson last year is not "new" in August; attendance has a way in when a class has no bell times; no step with no connection; the percent story is now liters.
 
-**What ran.** The screens and the lesson are byte for byte the second cut's; only the build line and its test moved.
+**The whole unit suite on the third cut** (tree `20b06f6abe9e`, 17:50 to 18:28 UTC): 25,070 tests, 25,061 pass, 7 fail, 2 skipped.
 
-- **Own tests:** 15 of 15 on the second cut; `teacherFirstDay.test.mjs` 9 of 9 again after the split. Twelve breaks tried in all, seven of them on the first cut; each red. Lint 0.
-- **The lesson:** the authoring validator passes it with no error and no warning; every key marked right by the server's grader, usual slips wrong. The dollar amounts of question 2 draw as money in the student preview.
-- **In a browser,** made-up school, sealed rig after "proved", CI's fonts: `tests/browser/teacherFirstDay/journeys.mjs`, both views, laptop and phone, 54 checks, no finding, attendance with no bell times among them.
-- **On the first cut only:** the walk in a second, made-up district on the emulators, real sign-in, the rules' district switch on: looking the lesson over stored nothing, creating it stored one lesson with the new district's label, no class of the first district was touched. Google Classroom answered "This is not turned on for your district" (piece 3 of Q684). The script: `new-teacher-first-day/second-district-walk.mjs`. The way the lesson is saved has not changed since.
+- **Four were this patch's,** green on the bare base: `firstLoadBudget`, `newTeacherView`, `singleClassGuard`, `studentSupportMonitoring`. Each holds a rule of the repository's. The code was changed to keep the rule; no existing test was edited.
+- **Three were this machine's:** `myTeamsGradeRender` and `hintPanelRoom` ran out of a 60-second limit for loading a file, and `districtWrappedTestCycle` was killed when memory ran out (sixteen test files at once on four cores). All three pass alone, on that tree and on the bare base. The run now under way does four files at once.
+
+**What ran on this cut**
+
+- **First load, switch off, by content:** 0 bytes on sign-in, student Home and teacher Home.
+- **Own tests, and the seven files above:** 81 of 81. Twelve breaks were tried on the earlier cuts, each red. Lint 0.
+- **The lesson,** unchanged since the second cut: the authoring validator passes it with no error and no warning; every key marked right by the server's grader, usual slips wrong. The dollar amounts of question 2 draw as money in the student preview.
+- **In a browser,** made-up school, sealed rig after "proved", CI's fonts: `tests/browser/teacherFirstDay/journeys.mjs`, both views, laptop and phone, 54 checks, no finding.
+- **In a second, made-up district on the emulators,** real sign-in, the rules' district switch on: looking the lesson over stored nothing, creating it stored one lesson with the new district's label, no class of the first district was touched. The script's last line is red: Google Classroom answered "This is not turned on for your district", as the new-district walk found for every lesson given (piece 3 of Q684). The script: `new-teacher-first-day/second-district-walk.mjs`.
 
 **The CI step is a patch of its own, WORKFLOW,** for the integrator to place: `WORKFLOW-NEW-TEACHER-FIRST-DAY.patch`, sha256 `5bedd690ac4f18d186c872dfa44ec0532f016eea39551c1684cbf532b15c84b4`, in the job `submit-and-finish`, on either form. The three tests that read the workflows passed with it on the first cut, 161 of 161; it still applies; the job itself is not run yet.
 
 **Needs the integrator's go-ahead by file:** `vite.config.js`, `src/app/teacher/TeacherWorkspace.jsx`, `src/components/teacher/next/NewTeacherHome.jsx`.
 
-**Not run yet:** the whole unit suite (running), `tests/tools`, CI's plain checks, the emulator suites, CI's browser jobs. **Not tried:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
+**Not run yet on this cut:** the whole unit suite (running), `tests/tools`, CI's plain checks, the emulator suites, CI's browser jobs. **Not tried:** a student doing the lesson from start to end, a screen reader, dark mode, Safari, Firefox.
 
 ## Words for the owner
 
