@@ -1085,7 +1085,13 @@ The riding check (`ONLY=RIDING SIZE=844x390`), alone, three times: **3 of 3 gree
 
 ## Track 3, a sleek look (Q691): row 30 on the new base (29 December, 20:50 UTC)
 
-Trial on bare `c7d76ab2144f`: all eleven apply, end tree `3df37aa325fb`, ledger 0, student Home 80 bytes smaller. Seven are the same bytes; 16, 17, 18 and 20 have records cut again. Row 59 must go first. Table: `slice-patches/student-screens/on-track-c7d76ab2/README.md`. The cut to land waits for the finisher's call.
+Trial on bare `c7d76ab2144f`: all eleven apply, end tree `3df37aa325fb`, ledger 0, student Home 80 bytes smaller. Seven are the same bytes; 16, 17, 18 and 20 have records cut again. Row 59 must go first. Table: `slice-patches/student-screens/on-track-c7d76ab2/README.md`.
+
+**THE CUT TO LAND, on track 3's line end `e54ed1843f92` (21:40 UTC):** end tree `ed68036daa38`, ledger 0, near tests 4,153 of 4,153, student Home 81 bytes smaller. Files, hashes and trees: `slice-patches/student-screens/on-track-3-line/README.md`.
+
+**Three new ones wait for the owner** (same page; pictures in `slice-patches/student-screens/pictures-grades-path/`): 31 the Grades boxes alike (rows 135 and Grades), 32 a closed skill offers nothing to start (row 513), 33 My Math Path's answer in sight (row 268). End tree `8164d0c1268c`; near tests 1,104 of 1,104; each browser check red without its patch.
+
+**The integrator's landing set (new student view, groups 5 to 9), re-based as a trial, pending its word:** `slice-patches/student-screens/integrators-landing-set-rebased-PENDING-ITS-WORD/README.md`.
 
 ## Polish notes
 

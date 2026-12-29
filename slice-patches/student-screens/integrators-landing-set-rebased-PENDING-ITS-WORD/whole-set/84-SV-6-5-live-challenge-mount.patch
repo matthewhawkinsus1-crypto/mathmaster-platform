@@ -1,0 +1,150 @@
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index c40513699..2b79e8749 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -15,7 +15,7 @@
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"2be1c6c581d79467","at":"+1702","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's setter to useAssignmentListeners; called only with QUERIES_ASK_BY_DISTRICT on"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
+-{"key":"35436ef0adde268d","at":"+4657","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
++{"key":"35436ef0adde268d","at":"+4657","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: one folded prop spread on today's screen: with NEW_STUDENT_VIEW off it folds to `...null` and is dropped"},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"3a6fd27797ba00d9","at":"+377","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/lazyScreens.js.json b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+index 9f3c1a2bb..39f23eeb8 100644
+--- a/docs/plans/switch-ledger/src/app/lazyScreens.js.json
++++ b/docs/plans/switch-ledger/src/app/lazyScreens.js.json
+@@ -7,11 +7,12 @@
+ {"key":"5f5b9bc11348d5a2","at":"+71,3","box":"b","what":"Slice 6: the Test Cycle drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"85e05b19d3d56896","at":"+142,4","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"8698de4e94f9daf3","at":"+163,3","box":"b","what":"Slice 6: My Rewards drawn in the new look's box. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+-{"key":"a3aaa2a98bdbdc70","at":"+150,2","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"a3aaa2a98bdbdc70","at":"+152,2","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"a4851b461a9354c8","at":"+13","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"ba105c73702c8d63","at":"+159","box":"b","what":"Changed by SV-2b-join-hide, inside what is boxed as: mounts the new view's screens (slices 2b and 3) in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"cd643cdca20dea01","at":"+154","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
++{"key":"cd643cdca20dea01","at":"+156","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+ {"key":"d90c81d4f1502281","at":"+240,2","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
++{"key":"efe5883ae3d17d0f","at":"+67,3","box":"b","what":"Slice 6: a Live Challenge drawn in the new look's box, which hands its way out to the top bar. The fold's off side is today's line, word for word (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"f3c9c7928ebfe772","at":"+13","box":"b","what":"mounts slice 3's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"},
+-{"key":"fe2fdc1d11161e84","at":"+174,9","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
++{"key":"fe2fdc1d11161e84","at":"+176,9","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: mounts the new view's screens in folded statements: with NEW_STUDENT_VIEW off they, and this import, are dropped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+index 8e099e231..62ff1a3bb 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentPlace.jsx.json
+@@ -1,4 +1,4 @@
+ [
+-{"key":"ab4f8aaaeae56d81","at":"+27","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
++{"key":"ab4f8aaaeae56d81","at":"+27","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"b18973a4f49059f8","at":"+1,64 (added)","box":"b","what":"Slice 6, a new later file: tells the frame the way out and the open question. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index 6f6c9b052..da0e88bf4 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: Slice 4: whether the device may open the new view, asked before sign-in; and slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls either and the build drops them (diff -r). tests/platform/newStudentViewFold.test.mjs, studentNextTimeToHome.test.mjs, studentQuestionFrame.test.mjs"},
++{"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: Slice 4: whether the device may open the new view, asked before sign-in; and slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls either and the build drops them (diff -r). tests/platform/newStudentViewFold.test.mjs, studentNextTimeToHome.test.mjs, studentQuestionFrame.test.mjs"},
+ {"key":"4bbc2458da577de8","at":"+98,4","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"the new student view's own file, called only from folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+index 982469d0a..a3c5acd0b 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentNextScreen.js.json
+@@ -1,10 +1,10 @@
+ [
+-{"key":"230bd94c6bc3ad7d","at":"+60","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"343b0ff656da7db3","at":"+49,9","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"347fdced011e9e05","at":"+23,2","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"48cf4128546d2d54","at":"+81,27","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"987b0112c9385d86","at":"+64,5","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"c1bff26a2a4d9fc0","at":"+28,7","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+-{"key":"d94c62cb59bc4a3f","at":"+16,4","box":"b","what":"Changed by SV-6-4-live-challenge, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"230bd94c6bc3ad7d","at":"+60","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"343b0ff656da7db3","at":"+49,9","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"347fdced011e9e05","at":"+23,2","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"48cf4128546d2d54","at":"+81,27","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"987b0112c9385d86","at":"+64,5","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"c1bff26a2a4d9fc0","at":"+28,7","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
++{"key":"d94c62cb59bc4a3f","at":"+16,4","box":"b","what":"Changed by SV-6-5-live-challenge-mount, inside what is boxed as: a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"},
+ {"key":"f29dc034b2626d8d","at":"+1,59 (added)","box":"b","what":"a new file reached only from lazyScreens.js's folded statements: with NEW_STUDENT_VIEW off it is not in the build"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+index 9b37d3b8f..e6df8085b 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeStudent.jsx.json
+@@ -15,6 +15,7 @@
+ {"key":"3d9df46404763478","at":"+1260,3","box":"d","what":"What a Live Challenge round keeps on the device is keyed by student, so one student's work is never sent or shown as the next one's. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
+ {"key":"4f9484fc4b440d33","at":"+736,2","box":"d","what":"Student countdown: the card is as tall as its words"},
+ {"key":"56cbe35ec962357f","at":"+466,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
++{"key":"5a2ca06eefc87d53","at":"+1500","box":"b","what":"Slice 6: a folded spread on today's way out, for the top bar's Up to press (two exact builds, diff -r). tests/platform/newStudentViewPlaces.test.mjs"},
+ {"key":"6019c052cf5e0ffb","at":"+564","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"6262668956278e0c","at":"+520","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a refused blank reopens the round"},
+ {"key":"63fc1eecbc0c6fee","at":"+287,2","box":"d","what":"A Pace Race with no deadline is no longer drawn as its last ten seconds (red, pulsing); a timed round is as it was. Test: tests/platform/liveChallengePaceRaceBanner.test.mjs."},
+diff --git a/src/app/lazyScreens.js b/src/app/lazyScreens.js
+index fe949871c..f0daffb7a 100644
+--- a/src/app/lazyScreens.js
++++ b/src/app/lazyScreens.js
+@@ -64,7 +64,9 @@ export const PacingControls = lazy(() => import('../components/teacher/PacingCon
+ export const MarkingPeriodSettings = lazy(() => import('../components/teacher/MarkingPeriodSettings.jsx'));
+ export const WarmupChallengeGate = lazy(() => import('../components/liveChallenge/WarmupChallengeGate.jsx'));
+ export const LiveChallengeTeacher = lazy(() => import('../components/liveChallenge/LiveChallengeTeacher.jsx'));
+-export const LiveChallengeStudent = lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
++export const LiveChallengeStudent = globalThis.__NEW_STUDENT_VIEW__
++  ? lazy(inPlace(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'), 'liveChallenge'))
++  : lazy(() => import('../components/liveChallenge/LiveChallengeStudent.jsx'));
+ // Only a student opening a Test Cycle needs this, and it brings the secure
+ // exam player, the calculator and all of MathLive with it — about 1 MB that a
+ // static import put in front of every sign-in.
+diff --git a/src/components/liveChallenge/LiveChallengeStudent.jsx b/src/components/liveChallenge/LiveChallengeStudent.jsx
+index 4e6703d5f..38fb96249 100644
+--- a/src/components/liveChallenge/LiveChallengeStudent.jsx
++++ b/src/components/liveChallenge/LiveChallengeStudent.jsx
+@@ -1524,6 +1524,7 @@ export default function LiveChallengeStudent({ invite, studentProfile = {}, onEx
+               {soundOn ? 'Sound on' : 'Sound off'}
+             </button>
+             <button
++              {...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}
+               type="button"
+               onClick={onExit}
+               style={{ minHeight: 44, padding: '9px 14px', border: '1px solid rgba(255,255,255,.35)', borderRadius: 8, background: 'transparent', color: '#eef1f6', fontWeight: 900, cursor: 'pointer' }}
+diff --git a/tests/platform/liveChallengeStudentScreen.test.mjs b/tests/platform/liveChallengeStudentScreen.test.mjs
+index eb4f63272..03360d42a 100644
+--- a/tests/platform/liveChallengeStudentScreen.test.mjs
++++ b/tests/platform/liveChallengeStudentScreen.test.mjs
+@@ -36,7 +36,8 @@ test('no board and no rank under the question while the student is thinking', ()
+ });
+ 
+ test('the header shows the student\'s own score and never their place', () => {
+-  const code = executableSource(header);
++  // This one mark hands the exit button to the new student view's top bar ("place" there is a screen, not a rank).
++  const code = executableSource(header).replace('{...(globalThis.__NEW_STUDENT_VIEW__ ? globalThis.mathmasterPlace?.placeExit(room.title, exitLabel) : null)}', '');
+   assert.match(code, /Your score/);
+   assert.doesNotMatch(code, /headerPlace|standings|shortPlaceText|place/i);
+ });
+diff --git a/tests/platform/newStudentViewPlaces.test.mjs b/tests/platform/newStudentViewPlaces.test.mjs
+index c0aa2bcef..1c87c9eb0 100644
+--- a/tests/platform/newStudentViewPlaces.test.mjs
++++ b/tests/platform/newStudentViewPlaces.test.mjs
+@@ -152,6 +152,7 @@ test('each place is today\'s own screen, and with the switch off it is today\'s
+   assert.deepEqual(called, [
+     ['path', 'lazy', "() => import('../components/student/MyMathPathApp.jsx')"],
+     ['tests', 'lazy', "() => import('../components/assessment/StudentSecureExamDashboard.jsx')"],
++    ['liveChallenge', 'lazy', "() => import('../components/liveChallenge/LiveChallengeStudent.jsx')"],
+     ['testCycle', 'lazy', "() => import('../components/student/TestCycleCard.jsx')"],
+     ['recovery', 'lazy', "() => import('../components/student/SectionRecoveryRunner.jsx')"],
+     ['rewards', 'studentScreen', "() => import('../components/student/rewards/StudentRewardsCenter.jsx')"],
+@@ -192,6 +193,7 @@ const MARKED = {
+   'src/components/student/TestCycleCorrections.jsx': ['placeExit', 'placeExit'],
+   'src/components/assessment/SecureExamReview.jsx': ['placeGrade', 'placeGradeAway', 'placeGradeAway', 'placeExit', 'placeGrade', 'placeGradeAway', 'placeExit'],
+   'src/components/student/WeeklyPathGoalPanel.jsx': ['placeGrade'],
++  'src/components/liveChallenge/LiveChallengeStudent.jsx': ['placeExit'],
+ };
+ const same = (a, b) => JSON.stringify(a, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value)) === JSON.stringify(b, (key, value) => (['start', 'end', 'range', 'loc'].includes(key) ? undefined : value));
+ test('today\'s screens are marked in folds only: `{...(switch ? globalThis.mathmasterPlace?.mark(…) : null)}`, or `{switch ? globalThis.mathmasterPlace?.placeGrade(today) ?? today : today}`', () => {
