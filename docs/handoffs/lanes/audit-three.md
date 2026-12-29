@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 29 December 2026, 21:15 UTC: hiding the tools a district has switched off, and Grade Export, on the first-day track's line: CONFIRMED, TAKE
+
+**Covers:** files 05, 06 and 07 of `slice-patches/track-first-day/`, `claude/lane-new-teacher-first-day` at `bb1058190` (the same files are on `claude/lane-hide-switched-off-tools`), on base `c7d76ab2144f` (tree `eb25ffd68496`) with the line's 01 to 04 under them, tree `66d50f0251ca`. I built it all from the base; every tree is the line's.
+
+| File | sha256 | Tree |
+|---|---|---|
+| 05 `HIDE-SWITCHED-OFF-TOOLS` | `4f308a4ead17017d74c85c0330255db527c7d388b7f4d7445fb5c4efcd2ceb26` | `6210841c8c23` |
+| 06 `HIDE-VITE-SWITCH-LINE`, with 05 or not at all | `bd3438128c453a80149d439d6663202a4bbf4dc58a9d210ae960f70b95c0fe3a` | `995d7c32b6b3` |
+| 07 `GRADE-EXPORT-WITHOUT-THE-SYNC` | `80779c26d5b6595690fef70668efd3c692bff4265d60a762d30592a3bf957cf2` | `963fba04c65b` |
+
+**Both TAKEs carry over, and the owner's yes is given:** the lanes lead's board records it at 20:59 UTC, as HT1 and HT2. It is a yes to the words and to building, not to a merge, a release or turning the switch on.
+
+Against the cuts I took, no line of code or test differs but two imports from one file written as one, and a row in the switches' table.
+
+- **Switch off:** my build is that of the tree under it in all 829 files. First load 138,273 / 663,040 / 789,254 before and after these three.
+- **Ledger** 0, from the tree under it and from the base in one step.
+- **On this line one step earlier** (tree `52129c8e3dc3`; since then only file 04 and two tests under these moved): 7,561 of 7,561 near tests in 711 files, none skipped; and the walk of 62 screens at 1366 by 768 again: today's district the same in every word, title and label with the switch on, and another district names none of the four tools anywhere, Grade Export included. On this very tree, 724 of 724 in the tests of these files, of the district gates and of the ledger.
+
+**Still true before the switch is turned on:** it takes every district but the current one as having none of these tools; and the list inside the downloaded ZIP still asks about overwriting. **The lane's and the line's, before READY:** the whole unit suite and CI's browser jobs on the line's end. Files 01 to 04 are not mine and are not read here.
+
 ## 29 December 2026, 19:11 UTC: Grade Export in a district without the gradebook sync (Q684, piece 3, its own patch): TAKE once the owner says yes
 
 **Covers:** `GRADE-EXPORT-WITHOUT-THE-SYNC`, `claude/lane-hide-switched-off-tools` at `98a5be615`, folder `slice-patches/hide-switched-off-tools/grade-export/`, sha256 `c6c933b3ef38b7366e32038a57b90cc0869f4f035c270806b143f527082b2041`. It stands on base `9c9f13f819e7` with the fourth cut below, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` `469040f67cf8` and `0060` of the fourth set `6174b6e12220`. I built that stack myself. `0060` meets the district-ID patch in one ledger record file; I joined it by hand, both kept, and my tree under this patch is the lane's, `507af9e261c9`. After it: `2c80ee6690e2`, the lane's. Ledger 0 from the tree under it and from the base in one step. Off as shipped.
