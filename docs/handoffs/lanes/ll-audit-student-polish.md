@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 22:52 UTC: track 1c: my TAKE of 21:55 is WITHDRAWN: TAKE WITH CHANGE. Track 1a's third cut: TAKE
+
+**Two reds I missed, both in tests that read every source file.** Track 1a's 01 was red on `pxFontSizeRatchet` when I gave TAKE at 21:53; the lane's own whole suite found it. Track 1c's 04 is red on `singleClassGuard` and I gave TAKE at 21:55; I found it only now. Both times I had run the tests that name a changed file, and these two name none. From here I run every test that reads the source folders on a cut before I give TAKE.
+
+**Track 1c, `e05962f27af9`: TAKE WITH CHANGE.** `singleClassGuard.test.mjs`, "no file outside the list names assignedTeacherEmail or classPeriod": `DemoStudentFirstFive.jsx` and `firstFiveStudent.js` name `classPeriod`. The test's own rule is not to add to its list. Exact change, in `ll-audit-student-polish/track-1c-class-period.diff` (it applies on `535bf9a1f815`): the made-up student's field is called `period`, and the screens are asked by class alone. What the screens are given is the same to the letter but for the clock; the guard, 1c's own test and the size ratchet are 23 of 23. Nothing a visitor sees moves. No test is edited. The ledger record is the lane's to cut again.
+
+**Track 1a, `claude/track-demo` at `2ba67eb15`: TAKE for 01 `a5145971263d`, 02 `4263c75fc79c`, 03 `5bfe5f9542a2` and 06 `7451648cb0b8`; 07 `056bbebad7b4` once the owner says yes (DM4).** I read what moved: seven text sizes written in place with the same values, the page taken to its top on leaving, and a step in the walk that holds that. Trees built here, each the lane's: `0329dd3498ad`, `85612c44e72f`, `3e74f0161214`, `789b3f9c96f3`, `21a3b27f2dbf`, `b31f67a4dc4d`, end `535bf9a1f815`; ledger from the base in one step 0 at each of the seven. The walk on the end, sealed rig ("proved"): 60 of 60; with the scroll taken out, red in the classic view and on the phone. 06 and 07 sit on 1c's, so they move when 1c's is cut again.
+
+**Ran on `535bf9a1f815`:** the 307 test files that read the source folders or name a changed file, 3,193 tests, 3,192 pass; the one red is 1c's above, green on 03 and before, red from 04 on.
+
+**Owed:** the whole unit suite on the new end, CI's browser jobs.
+
 ### 29 December 2026, 22:14 UTC: polish row 66, the keypad calculator's look: TAKE once the owner says yes (CL1). And "Literal Equations" is already cured on track 3's line
 
 **`FOUR-FUNCTION-CALCULATOR-LOOK.patch`, `a6b0c306aa29`**, on `claude/lane-polish-fixes-question-screen` at `e1c7b45e2d`. Trees rebuilt here, both the lane's: `23a3eb80edb3` on `c7d76ab2144f`, `998f821ecd60` on track 3's full end `fb27995c347f`; ledger 0 from the base in one step on each. First load 0 / 0 / 0 on both. **No switch:** it shows wherever the keypad calculator opens, a secure Test too, as soon as it lands.
@@ -30,7 +42,7 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 **Owed:** the whole unit suite on the line's end, CI's browser jobs.
 
-### 29 December 2026, 21:55 UTC: track 1c's re-cut: TAKE, read right, checks owed
+### 29 December 2026, 21:55 UTC: track 1c's re-cut: TAKE, read right, checks owed (WITHDRAWN, see the entry at the top)
 
 `claude/lane-demo-student-five-minutes` at `33bb28393`: 1 `e05962f27af9`, 2 `6a6bfc725956`, on 1a's end `7fca1392eefb`. Built here: `43759d59151e`, `e4b099de3eb3`, ledger 0 for each and from `c7d76ab2144f` in one step. The WORKFLOW file is the same `144e0aca1d24`.
 

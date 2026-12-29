@@ -1,0 +1,35 @@
+diff --git a/src/components/demo/firstFive/DemoStudentFirstFive.jsx b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
+index c11371834f..a76d219059 100644
+--- a/src/components/demo/firstFive/DemoStudentFirstFive.jsx
++++ b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
+@@ -124,7 +124,7 @@ function FirstFivePage({ student, onClose }) {
+     lateOrMissing: screens.dashboard.lateOrMissingCount || 0,
+     skipLink: null,
+     observeThenPublish,
+-    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: student.classPeriod, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
++    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: student.period, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
+     live: null,
+   };
+   const next = { student: null, latePass: null, rewardWallet: null, weeklyPath: screens.weeklyPath, gradeCenter: screens.gradeCenter, gradingPeriodSettings: null, recoveryByAssignment: {}, ways: NO_WAYS };
+diff --git a/src/demo/firstFive/firstFiveStudent.js b/src/demo/firstFive/firstFiveStudent.js
+index 5b69ac7157..a2f49b367d 100644
+--- a/src/demo/firstFive/firstFiveStudent.js
++++ b/src/demo/firstFive/firstFiveStudent.js
+@@ -27,7 +27,7 @@ export const FIRST_FIVE_STUDENT = Object.freeze({
+   firstName: 'Alex',
+   lastName: 'Quillmere',
+   className: 'Algebra I – Standard',
+-  classPeriod: '2',
++  period: '2',
+   course: 'algebra1',
+   teacherName: 'Avery Daniels',
+ });
+@@ -120,7 +120,7 @@ const PROVIDERS = Object.freeze({
+ 
+ /** What Home, Assignments and Grades are handed, from the models a real student's are. */
+ export const firstFiveScreens = (work, nowValue = Date.now()) => {
+-  const who = { classId: CLASS_ID, classPeriod: FIRST_FIVE_STUDENT.classPeriod };
++  const who = { classId: CLASS_ID };
+   const { assignments, tracker } = work;
+   const dashboard = buildStudentDashboardModel({ assignments, ...who, nowValue, tracker, providers: PROVIDERS });
+   const gradeCenter = buildStudentGradeCenter({ assignments, ...who, nowValue, tracker, courseLabel: FIRST_FIVE_STUDENT.className });
