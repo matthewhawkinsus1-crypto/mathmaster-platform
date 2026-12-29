@@ -130,7 +130,7 @@ const pinSignIn = (db, auth) => runServerCallable('studentSignIn', { db, auth, r
 const tokenClaims = (result) => JSON.parse(result.token.slice(`custom-token:student:${STUDENT}:`.length));
 const resolveGoogle = (db, auth) => runServerCallable('resolveSignedInRole', { db, auth, request: { auth: { uid: 'google-uid-ada', token: { email: STUDENT_EMAIL, email_verified: true } }, data: {} } });
 const link = (db, auth) => runServerCallable('linkGoogleAccount', {
-  db, auth, request: { auth: { uid: 'google-uid-ada', token: { email: STUDENT_EMAIL, email_verified: true } }, data: { studentId: STUDENT, classCode: JOIN } },
+  db, auth, request: { auth: { uid: 'google-uid-ada', token: { email: STUDENT_EMAIL, email_verified: true } }, data: { studentId: STUDENT, classCode: JOIN, passcode: PIN } },
 });
 const writesBut = (db, ...kept) => db.writes.filter((entry) => !kept.some((prefix) => String(entry.collection).startsWith(prefix)));
 const claimsOf = (district) => ({ role: 'student', studentId: STUDENT, [DISTRICT_FIELD]: district });

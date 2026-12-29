@@ -38,6 +38,7 @@ export const GUIDES = Object.freeze([
     ],
     after: 'From now on a student types only their ID and PIN. A student with a school Google account can press {login.google} instead.',
     wrong: [
+      { see: 'The screen has {access.printCodes} and no class codes.', fix: 'Each student has their own code. Press {access.printCodes}, print the slips and hand them out. The rest is the same.' },
       { see: 'A student is not on the list.', fix: 'They are not on your roster yet. Ask your MathMaster administrator to add them.' },
       { see: 'The code is refused.', fix: 'Check that it is the code for that student\'s own class. Someone may have pressed {access.newCode}, which stops the old one.' },
       { see: 'A student shows as "Name unavailable".', fix: 'Press {access.addName} beside them.' },
@@ -59,7 +60,8 @@ export const GUIDES = Object.freeze([
     ],
     after: 'Their work and grades do not change.',
     wrong: [
-      { see: 'You press {access.reset} and nothing happens.', fix: 'Look for {access.noPin} on their row. There is no PIN to reset. They only need the class code.' },
+      { see: 'The row says {access.noPin}, and the student uses Google.', fix: 'Press {access.reset}. Then they can choose a first PIN with the class code, in the next 7 days.' },
+      { see: 'The button says {access.newSetupCode}.', fix: 'Press it. The student gets a code of their own, on a slip you can print or read out.' },
       { see: 'The class has no code.', fix: 'Press {access.create} under the class.' },
       { see: 'The student signs in with the wrong Google account.', fix: 'Press {access.unlink} on their row. Then they can connect the right one.' },
     ],

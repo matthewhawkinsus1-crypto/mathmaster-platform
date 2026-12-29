@@ -170,7 +170,7 @@ A set without a merge replaces the whole stored record; with stamping on it give
 4. **98 are listed**, with why (`tests/platform/districtStampStoredUnmerged.test.mjs`):
    - **New id every time (38):** nothing can be stored there yet.
    - **Not handed in although a copy is read (16), the lead's rule: a stale or masked copy handed in is worse than none, because it looks checked.**
-     - Read outside the transaction that writes (11): the student credential at sign-in, the roster record, the override archives, the pre-production reset, the Teams sync targets, and the six content-release manifest writes (the second write in each of the three handlers is also stale).
+     - Read outside the transaction that writes (11): the student credential at sign-in (handed in since 2026-12-29), the roster record, the override archives, the pre-production reset, the Teams sync targets, and the six content-release manifest writes (the second write in each of the three handlers is also stale).
      - Read with a field mask that leaves out the district (1): the assignment key shadow.
      - Not in scope at the write (3): the Test Cycle record (only its caller holds it), an override absorbed in a chunk (only the planner holds it), a retroactive accommodation event (inside an inner block).
      - The account combine's KEEP records (1): the lookup of the read copy can come back empty for a record that is stored. It is also a record under the KEEP account.

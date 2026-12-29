@@ -418,6 +418,13 @@ jobs:
         timeout-minutes: 10
         run: npm run test:roster-link-deleted-student:emulator
 
+      # A student's first sign-in and who may set it up (tests/integration/studentFirstSignIn): the real
+      # callables on the Auth and Firestore emulators. About half a minute.
+      - name: Certify a student's first sign-in and who may set it up
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: npm run test:student-first-sign-in:emulator
+
       # Two runs of the every-minute Classroom push drain at once, against real
       # Firestore: the lease is taken before the queue is read and outlasts a
       # run, and an entry changed since it was read is neither released again
@@ -484,7 +491,7 @@ jobs:
         run: npm run test:callable-boundaries:emulator
 
   # The real app in a real browser, a real sign-in, the real callables and the
-  # repository's firestore.rules, together: what no fake school can show. Seven
+  # repository's firestore.rules, together: what no fake school can show. Eight
   # journeys (tests/browser/realRules), each starting its own emulators, one
   # after another because they share ports. About 10 minutes with setup.
   # It is in this suite because the rules, the functions and the app can each
@@ -493,8 +500,8 @@ jobs:
     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
     name: The app in a browser with the real rules and callables
     runs-on: ubuntu-24.04
-    # The seven steps' own limits add up to 60: the job outlasts them all, so a slow run never loses its last step.
-    timeout-minutes: 68
+    # The eight steps' own limits add up to 68: the job outlasts them all, so a slow run never loses its last step.
+    timeout-minutes: 78
     env:
       PLAYWRIGHT_MODULE: playwright
     steps:
@@ -536,6 +543,12 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 8
         run: npm run test:shared-device-sign-out-browser:emulator
+
+      # The same first sign-in in a real browser: a student's screens and their teacher's.
+      - name: A student's first sign-in and who may set it up, in a real browser
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        run: npm run test:student-first-sign-in-browser:emulator
 
   # The standalone tool tests, the release and content audits, the builds and
   # lint.

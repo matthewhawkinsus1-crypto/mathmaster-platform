@@ -346,7 +346,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     listGradeTransferState listProctorExamSessions listPublishedAssignments listSignInAccess
     listStudentSecureExamSessions listTeacherTestCycleRecords listTeamsNotices loadMyExtensionReasons
     loadMyReviewWork loadStudentCaseEvidence loadStudentConductEvidence
-    lockPreproductionResetForProduction manageAssignmentLifecycle migrateAssignmentPrivacy
+    lockPreproductionResetForProduction makeStudentSetupCodes manageAssignmentLifecycle migrateAssignmentPrivacy
     migrateClassesFromPeriods migrateStudentAssignmentOverrides overrideStudentAssignmentGrade
     overrideStudentResponseGrade permanentlyDeleteStudent persistGradeTransferSnapshot
     postTeamsReportCards preflightTestCycleAssignment preflightTestCycleCandidate prepareTeamsNotices
@@ -370,7 +370,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
     saveDisciplineSettings saveSecureExamDraft saveTeamsNoticeDefault setAssignmentOverrideStorage
     setAssignmentReadScope setAssignmentRepairerAccess setClassStatus setDisciplineIncidentDetail
     setFamilyMessagingMode setLatePassClassPolicy setMyCcmrPlan setMyGoal setStudentAccountStatus
-    setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention
+    setStudentAssignmentControls setStudentClass setStudentName setStudentPathIntervention setStudentSetupCodesSwitch
     setStudentSisId setTeacherAccess setTeamsLongGameNotices setTeamsNoticeSwitch setTeamsSyncCategory
     setTeamsSyncMakeup setTeamsSyncMakeupRule setTeamsSyncMatches setTeamsSyncPracticePass
     setTeamsSyncRemoval setTeamsSyncRoute setTeamsSyncSections setTeamsSyncSelection

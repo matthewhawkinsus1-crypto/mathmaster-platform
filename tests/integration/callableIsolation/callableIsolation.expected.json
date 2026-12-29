@@ -3980,6 +3980,58 @@
       },
       "class": "onlyAdministrator"
     },
+    "makeStudentSetupCodes": {
+      "module": "accountsFunctions.js",
+      "takes": [
+        "classIds"
+      ],
+      "teacher": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "student": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "administrator": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerTeacher": {
+        "outcome": "accepted",
+        "readA": true,
+        "dependsOnA": true,
+        "wroteA": true,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "ownerStudent": {
+        "outcome": "refused: permission-denied",
+        "readA": false,
+        "dependsOnA": false,
+        "wroteA": false,
+        "namedA": false,
+        "wroteOther": false,
+        "outside": 0
+      },
+      "class": "onlyAdministrator"
+    },
     "manageAssignmentLifecycle": {
       "module": "authoringFunctions.js",
       "takes": [
@@ -9290,6 +9342,7 @@
     "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
     "setMyGoal": "Sets the caller's own goal, a skill they name; takes no record id (behind studentGoals, off).",
     "setStudentDataCaptureSwitch": "The platform's student data capture switches (one capture, on or off); root administrator only; takes no record id.",
+    "setStudentSetupCodesSwitch": "A platform switch for how students first sign in (the root administrator); takes no record id.",
     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
     "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
     "suggestMyGoals": "Suggests skills from the caller's own record; takes no record id (behind studentGoals, off).",

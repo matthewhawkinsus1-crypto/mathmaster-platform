@@ -3182,6 +3182,47 @@
         }
       }
     },
+    "makeStudentSetupCodes": {
+      "module": "accountsFunctions.js",
+      "audience": "teacher",
+      "refused": {
+        "signedOut": {
+          "outcome": "refused: unauthenticated",
+          "kind": "signedOut",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "teacher": {
+          "outcome": "refused: permission-denied",
+          "kind": "relationship",
+          "reads": 2,
+          "writes": 0,
+          "auth": 0,
+          "touched": [
+            "get classes/{id}",
+            "get platformFlags/studentSetupCodes"
+          ]
+        },
+        "student": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        },
+        "ownerStudent": {
+          "outcome": "refused: permission-denied",
+          "kind": "role",
+          "reads": 0,
+          "writes": 0,
+          "auth": 0,
+          "touched": []
+        }
+      }
+    },
     "manageAssignmentLifecycle": {
       "module": "authoringFunctions.js",
       "audience": "teacher",
