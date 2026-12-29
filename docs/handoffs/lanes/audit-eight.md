@@ -295,6 +295,28 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### A student ID box keeps what was typed (`claude/lane-demo-school-administrator` at `e334ab665`): TAKE
+
+`STUDENT-ID-KEEPS-WHAT-WAS-TYPED` (`e833ece274fd`). On main `5196b9014a`: tree `667cf1f300a1` alone, `7dc95568f281` with the two patches in the next entry; both match. I ran everything on the second. Ledger 0, lint 0, every hunk read. No switch: it changes what an administrator or a teacher sees in three boxes.
+
+**What it does, seen or read**
+
+- **Create student account, typed by keyboard at 1366 wide (light) and 390 wide (dark):** "S-1042" stays as typed, the sentence shows, the button is off. A number of 21 digits is refused, not cut. "1042" and " 1042 " can be sent. The cursor stays in the box and nothing scrolls sideways.
+- **Edit district ID:** the lane's browser journey, exit 0.
+- **Grade Export, "Save ID":** read only. The same check holds the box, the button and the save.
+- **Spaces at the ends are safe:** Create sends them as typed, and the server trims before its own digits check. The other two trim before sending.
+- **The server is unchanged** and refuses the same things. No other box drops characters but the sign-in passcode's two.
+
+**Are the three changed tests weaker?** No. Each held "letters are dropped"; each now holds "letters stay and cannot be saved". For the account form that is more than before: the old line only looked for the dropping in the source, the new ones also run the form's check on four bad IDs and hold the button and the submit to it.
+
+**Ten planted faults, nine red.** The one that passed: take away the sentence under Grade Export's box, and no test notices. The button would be off with no reason given. One more line in `studentDistrictIdUiWiring` closes it.
+
+**One thing to look at, not a reason to wait:** on a phone the Create form's sentence stands under the button, four boxes below the ID, where an open keyboard is likely to hide it. A screen reader is told at once. Under its own box, as the lane's page proposed, it would be seen by everyone.
+
+**Ran:** 1,069 platform tests in 93 files, 0 fail; three browser journeys (district ID, the accounts tab, administration answers), exit 0. Four built files differ, all a teacher's or an administrator's; first load no larger (a teacher's Home 35 bytes less).
+
+**Not run:** the whole platform suite (the lane reports 25,069 tests, 0 fail, on its base), the emulator suites, Grade Export's box in a browser.
+
 ### A lesson that passed review can be saved, and "Open Administration" only for administrators (`claude/lane-demo-school-administrator` at `16a292306f`): TAKE both
 
 `LESSON-SAVES-WITHOUT-EMPTY-FIELDS` (`148bcb7eb15d`) and `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` (`6d972fd0b1a9`). On main `f151716d8ab1` the trees match: `e539b9b7fe45` with the first, `476e9b13eb12` with the second, `04d600b5fbd7` with both. Main has moved since: on `5196b9014a` they apply unchanged, to `8e95276b0523`, and that is where I ran the rest. Ledger 0 each way, lint 0; every hunk read. Both wait for the owner's yes: neither has a switch.
