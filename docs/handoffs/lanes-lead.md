@@ -125,6 +125,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:12 UTC, 29 December 2026: track 3's one emulator red is green with the base's cure on top
+
+- Teacher data lane (status file at `94078f92ab`): REAL-RULES-STUDENT-ID-BOX `5b8824ff74ac` on top of track 3's full end gives tree `982004e850225bddaf0578f67d312cef7f1e096e`; `test:new-class-browser:emulator` exit 0, 17 checks, 0 fail, the whole journey ran to its end, sealed rig, no alarm.
+- Without the cure the same suite is red in the same way on the bare base (`eb25ffd68496`), on the base with track 2 (`963fba04c65b`) and on the full end: it is the base's.
+- So track 3's emulator suites stand at 52 of 52 with the cure, 51 of 52 without. Only that one suite ran on the cured tree.
+
 ## 23:12 UTC, 29 December 2026: SP3's patch is cut again after the audit's wide scan
 
 - The student-polish audit's wider scan found that SP3's own browser check turned one existing unit test red (`touchSurvivesScreenshots.test.mjs`). Row 30's lane has cured it with the audit's exact change; no app line and no word of SP3 changes. New sha256 `0180bc608a75`, replacing `c7c1678d80f8`; tree after row 60 with 31 and 32: `54123633fa30`. 3,724 of 3,724 tests that read the browser checks; its own browser check green.
