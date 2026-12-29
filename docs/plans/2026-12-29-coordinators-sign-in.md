@@ -75,7 +75,7 @@ Both in one commit, `slice-patches/coordinators-sign-in/`, on `9c9f13f819e7`. It
 
 - Every teacher in the district sees this, and only for lessons of colleagues' classes. What is refused is the same as before.
 - First load: 0 at sign-in, −1 byte at student Home, +1 at teacher Home (gzip, `measure.mjs`).
-- The full platform run on both patches together is under way; the result is added here when it ends.
+- The full platform run on both patches together (tree `62b02622863b`): 25,073 tests, 25,071 pass, 0 fail, 2 skipped. Neither patch adds a skip.
 - Seen in the browser with the real rules: Isolde is refused in those words and the stored lesson does not change; Tobias, whose lesson it is, saves as before. Two new tests in `teacherScreenClasses.test.mjs`.
 
 | File | sha256 | Tree on `9c9f13f819e7` | On `main` `9c66336b559e` |

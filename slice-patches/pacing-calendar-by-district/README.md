@@ -27,7 +27,8 @@ That cut (`d19016e5314f`, 23 December) had no switch of its own. It went by `BRO
 
 ## Checked
 
-- The full platform run on both patches together is under way; the result is added here when it ends.
+- The full platform run on both patches together (tree `62b02622863b`): 25,073 tests, 25,071 pass, 0 fail, 2 skipped. Neither patch adds a skip.
+- With the switch off, the pacing controls file still differs by 33 bytes (an empty wrapper; same screen, not in the first load).
 - My Path Journey, the server's own week plan on a test database: 54 of 54, with the switch off and with it on.
 - In a browser, with the switch on in a local copy only, the real rules and server functions and a made-up second district: a teacher and a student in each district saw what the table says. No page error.
 - Eleven faults planted one at a time, and a twelfth that audit eight found uncaught: all are caught now by `tests/platform/pacingCalendarByDistrict.test.mjs`.
