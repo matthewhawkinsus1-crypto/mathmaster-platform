@@ -4,6 +4,20 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 22:14 UTC: polish row 66, the keypad calculator's look: TAKE once the owner says yes (CL1). And "Literal Equations" is already cured on track 3's line
+
+**`FOUR-FUNCTION-CALCULATOR-LOOK.patch`, `a6b0c306aa29`**, on `claude/lane-polish-fixes-question-screen` at `e1c7b45e2d`. Trees rebuilt here, both the lane's: `23a3eb80edb3` on `c7d76ab2144f`, `998f821ecd60` on track 3's full end `fb27995c347f`; ledger 0 from the base in one step on each. First load 0 / 0 / 0 on both. **No switch:** it shows wherever the keypad calculator opens, a secure Test too, as soon as it lands.
+
+**Read:** "=" fills the last row only where it stands alone in it; the scientific calculator's rows are full and do not change. The move handle is the graphing calculator's icon, hidden from a screen reader; its name, keys and dragging are as before. No calculation, key or rule of who gets a calculator is touched.
+
+**Seen on `998f821ecd60`, sealed rig ("proved"), CI's fonts, at 1366 and at 390:** four-function and square-root, "=" is as wide as the keys and in a row of its own; scientific, "=" is the last of four, as before; the icon is 20 pixels in a button of 44; dark, seen on the four-function one, the icon takes the light ink; nothing in the panel scrolls. "=" pressed at its far right end gives the answer. `calculatorKeyboard.mjs` exit 0, `calculatorKeypadJourneys.mjs` 96 of 96.
+
+**Its new checks, broken by me:** the rule taken out, the rule aimed at another place, and the old arrow put back are each red in the unit test and in the browser; "=" losing its name is red in the unit test. Existing checks: none changed, one browser file gains lines. Every test that names a changed file, 463 of 463.
+
+**Not run by me:** the whole unit suite (the lane: 27,491 tests, 0 red, on the base's tree; none on track 3's end), the calculator inside a real secure Test or in the new student view's question screen, larger text, Safari.
+
+**Correction to my entries of today on tracks 1a and 1c:** the heading "Literal Equations" is as I said on the base and on track 1's line, but row 39 on track 3's line already changes it to "Your answer". Nobody needs to build it: it is cured when track 3 lands.
+
 ### 29 December 2026, 22:04 UTC: the student guide's button in Demo Experience: 06 TAKE; 07 TAKE once the owner says yes (DM4)
 
 `claude/track-demo` at `dd0858406e`: 06 `6a803f515032`, 07 `7516f0c95b63`, after 1c's two, which stand there as 04 and 05 with the bytes I took. Built here: `91dab990e601`, `13b3aac85276`; ledger from `c7d76ab2144f` in one step 0 at each.
