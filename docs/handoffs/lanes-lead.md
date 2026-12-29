@@ -122,6 +122,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:01 UTC, 29 December 2026: piece 3, audit three on the fourth cut: TAKE once the owner says yes to HT1 (suites still owed)
+
+`claude/lane-hide-switched-off-tools` at `9e48ea421`, base `9c9f13f819e7`, the two together, ledger 0:
+
+| Patch | sha256 | End tree |
+|---|---|---|
+| `1-HIDE-SWITCHED-OFF-TOOLS` | `8077195fe606a1ca69b2fae3c687d607d9032396762e59c1c98ecbfa37e17a95` | `519026985ea1` |
+| `2-VITE-SWITCH-LINE` | `a9da8b0441a9c13137b81d9db96eae5e17b32a86d67ccc78b81c5b0376baf9b1` | `ec8cabcfb650` |
+
+- Run by the audit: switch off, its build is the base's in all 829 files. Switch on: the current district reads the same on 62 screens at 1366 by 768, titles and labels too; a made-up district sees the tools only in Grade Export. Near tests 7,284, 0 fail; 17 of the audit's 18 breaks go red, the last is not a condition.
+- **NOT READY, and not on the READY table yet.** Owed by the lane: the whole unit suite, CI's browser jobs, and two people of different districts signing in on one page.
+- **Before it is ever turned ON:** it does not read a district's own setting (server work named at 17:18 UTC); and Grade Export still offers TEAMS in another district (its own small patch, ruled at 18:36 UTC).
+- **HT1 as it now reads (audit three's wording; it replaces 17:18 UTC):** "Where a district does not have Google Classroom, TEAMS, the Discipline Tracker or the AI lesson build, may MathMaster leave them out and shorten the sentences that name them? For example, a student would read '3 missing — not counted in this grade' in place of '3 missing — your Classroom grade may be lower'. Your district's screens stay as they are."
+
 ## 18:42 UTC, 29 December 2026: the company sign-in design, the version for the owner
 
 **Audit one's TAKE stands on the later file:** `docs/plans/2026-12-29-company-sign-in.md`, sha256 `3023c61e0f14abeec6526548d1ec059e9a56e6a85cea96e836114e42e8e2fcf5`, `claude/lane-company-sign-in-design` at `12212b1c3032`, in place of `77040d95cf0a`. Two lines differ, both true as written. This is the one for the integrator to bring to the owner, with its ten questions (section 13). Design only; nothing is built.
