@@ -64,7 +64,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 - The whole platform suite and `tests/tools` on the end tree: running.
 - CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
-- 4 to 7: the whole suite on the line's end, and 6 and 7 seen in a browser. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step, first load the same as before them.
+- 4 to 7: the whole suite on the line's end, and 6 and 7 seen in a browser. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step. First load after 7, both switches off: 138,273 / 663,040 / 789,300, which is 2 bytes more at teacher Home than after 3 and the same as track 2's end.
 - The audit's word on 6 and 7. It said TAKE on 1 to 3 (this cut) and on 4 and 5.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
