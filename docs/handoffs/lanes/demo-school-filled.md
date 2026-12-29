@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
-## 29 December 2026: BUILT, NOT READY YET. The whole platform suite is running on the end tree
+## 29 December 2026: BUILT AND GREEN. NOT READY YET: the browser jobs are running and the audit has not read it
 
 Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had changed them, which is the wrong order: the claim comes first. Six patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
 
@@ -44,9 +44,16 @@ Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had c
 | The demo school's own tests and Demo Experience's | pass; 18 planted breaks, all caught |
 | Under the district rules, in the emulator (`tests/rules/demoSchoolKeptApart.test.mjs`) | 4 of 4: whatever the demo's people open is refused to another district, and the other way round |
 | Ledger, in one step from the base | exit 0 |
-| Whole platform suite, `tests/tools` | running |
-| First-load bytes, CI's plain checks, the whole rules suite, the audit | not run yet |
-| CI's browser jobs that use the teacher harness | not run |
+| Whole platform suite on `01c2523f1ca2`, in CI's four parts | 25,365 tests: 25,363 pass, 0 fail, 2 skip themselves |
+| `tests/tools` | 2,165 of 2,165 |
+| First-load bytes, before and after (sign-in / student Home / teacher Home) | 138,273 / 663,040 / 789,205 both times: **+0 / +0 / +0** |
+| CI's plain checks with lint and the ledger, 18 | all exit 0 |
+| The whole rules suite | 616 of 616 |
+| Pages of the harness that are not the demo school, 17 kinds | the school each opens on is the same, byte for byte, before and after |
+| CI's browser jobs that open the teacher harness (`student-teacher-journeys`, two of `work-view-browser-matrix`) | running |
+| CI's other browser jobs, which the planner names only because `package.json` gained four script lines | not run |
+| The other emulator suites: no file they read has changed | not run |
+| The audit | not yet |
 
 **Edited checks:** `demoSchoolFixture.test.mjs` (surnames: the invented list, was the harness's); `demoSchoolAdministrator.test.mjs` (the two Tests' titles are allowed beside MathMaster's own lessons); `demoExperiencePlainWords.test.mjs` ("1 student" is now read from a school kept with one student in each class, as no class has one any more); `demoAdministratorJourneys.mjs` (254 students, was 240; *Quaverley*, was *Adeyemi*).
 
