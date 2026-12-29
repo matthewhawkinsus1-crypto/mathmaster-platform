@@ -32,6 +32,7 @@
 ![](2026-12-29-first-day-in-a-new-district/2-lesson-not-created.jpg)
 
 - The first lesson file tried passed the whole review. "Create & Assign" then answered "Function WriteBatch.set() called with invalid data. Unsupported field value: undefined". The teacher cannot fix that or tell which question it is.
+- The notice then leaves by itself. The picture is 24 seconds after the failure: "Ready to create" again, and nothing about it.
 - **Which:** 4 of the 55 lesson files in `teacher-import-jsons`: Algebra I, Module 3, Topic 2, Lessons 1 and 4, and the Honors file of each. Each has one graph question made by a question family, with no line written in it.
 - **Why:** `src/platform/contract/authoringIntentV5Core.js:2661` writes a line with an empty slope and intercept. The check just before the save looks for nested lists, not for empty values.
 - It has nothing to do with districts. `main` gives the same result for the same 4 files (checked by running its code, not in a browser).
