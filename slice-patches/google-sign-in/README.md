@@ -6,8 +6,9 @@ For the end of the district chain. Not part of R4 or of the first set.
 |---|---|
 | `patch-1-google-sign-in-says-why.patch` | `f9c8faa61860d58bfda12741fbeb53ab5af43a92b30ccb1e327eca333deb21a4` |
 | `patch-2-google-sign-in-without-pop-ups.patch` | `30e9c5dd193fdf0cf4d0c487565d5e1ca277abd0fd04cdf99961c05626b533ef` |
+| `patch-3-google-sign-in-shared-computers.patch` | `aaf1880de533495bb2ad14031d8d30fdcd04207ec948d14d973ce58d3fe99eef` |
 
-Patch 2 goes on top of patch 1. Patch 1 stands alone. The design of patch 2, with **the owner's steps**, is `design-without-pop-ups.md` here; the patch adds the same page under `docs/plans/`.
+They go on in order, and **in one pull request**: the switch ledger is right for them together, not one at a time. The design of patch 2, with **the owner's steps**, is `design-without-pop-ups.md` here; the patch adds the same page under `docs/plans/`.
 
 ## Patch 1: the sign-in screen says why
 
@@ -69,3 +70,14 @@ After the full run, four more browsers were added to one unit test and one sente
 **Not run:** the Work View and forced-colours jobs; Firefox and Safari; a teacher's account by page; anything on the live site.
 
 **Not real in the journey:** Google and the script Firebase loads from it, and Hosting's own helper page (the Auth emulator's stands in for it). The owner's steps 4 to 6 are the check of those.
+
+## Patch 3: tidying up after a trip to Google
+
+Cut on patch 2 (end tree `1df67672fa18`). From audit nine's suggestions on patch 2.
+
+- Nothing of a trip to Google stays in the tab once the page has loaded again, however the trip ended.
+- If Google does not answer on the way back, the person is told after half a minute and can go on. An answer that comes later signs nobody in.
+
+The sign-in screen is 138,149 bytes with it (student Home 667,110; teacher Home 787,763).
+
+**Checked, on all three together:** unit tests 24,983 (24,981 pass, 0 fail, 2 skipped); tool tests 2,165 pass; lint, build, first-load budget and ledger pass; the journey, now with an eleventh case, and the other real-browser journeys pass; the new code broken five ways, and the unit tests stopped each. One unit test was made stricter after the full run and run again, with lint and the ledger.
