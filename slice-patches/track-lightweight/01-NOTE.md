@@ -1,22 +1,21 @@
 # 01: the first load is joined, not scattered
 
-**Status: see `docs/handoffs/lanes/track-lightweight.md`.** There are two forms; **the owner chooses one (LW1)**. Recommended: the middle form.
+**Status: see `docs/handoffs/lanes/track-lightweight.md`.** **The owner chose the MIDDLE FORM (LW1, 29 December 2026): `01c` with `01b`, end tree `d311dd4e0283`.** Building only: no merge, release or switch by that answer.
 
-- **Middle form (recommended): `01c` and `01b`.**
-- **Full join: `01a` and `01b`.**
+**`01a` (the full join) is NOT CHOSEN: do not apply it.** It stays here, with its numbers, only as the record of what was compared.
 
-`01a` and `01c` are never applied together. `01b` is the same file for both. The change is one pull request of two files:
+The change is one pull request of two files, `01c` and `01b`. (His answer named tree `eec6d6c81701`. The end tree changed after it, for audit three's guard; what the build makes is the same byte for byte.)
 
 | File | sha256 | End tree |
 |---|---|---|
-| `01a-join-first-load.patch` (new `scripts/lib/firstLoadChunks.mjs`, new `tests/platform/firstLoadChunks.test.mjs`, `scripts/first-load-baseline.json`) | `7c8295effb6c2ff130371cb997b18ba229ea71b949c64f94f619805bebbcb821` | `60f63313e29b` |
+| NOT CHOSEN, DO NOT APPLY: `01a-join-first-load.patch` (new `scripts/lib/firstLoadChunks.mjs`, new `tests/platform/firstLoadChunks.test.mjs`, `scripts/first-load-baseline.json`) | `7c8295effb6c2ff130371cb997b18ba229ea71b949c64f94f619805bebbcb821` | `60f63313e29b` |
 | `01b-vite-config-INTEGRATOR.patch` (`vite.config.js` only, for the integrator to place) | `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804` | on 01a: `f636ee6343ee` |
-| `01c-MIDDLE-FORM-instead-of-01a.patch` (the same three files as 01a) | `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2` | alone `9da6733881ba`, with 01b `d311dd4e0283` |
+| **CHOSEN: `01c-MIDDLE-FORM-instead-of-01a.patch`** (the same three files as 01a) | `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2` | alone `9da6733881ba`, with 01b `d311dd4e0283` |
 
 Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Both also apply on `da38f483a`. 01a or 01c alone is red on one test (`vite.config.js asks for the join`), on purpose: do not land it alone.
 No file under `src/` or `functions/` changes. No server function is touched. Nothing to switch off: no screen changes.
 
-## For the owner: the choice in one table (LW1)
+## What the owner chose between (LW1, answered: the middle form)
 
 Bytes downloaded (gzip) to open **student Home**:
 
@@ -94,7 +93,7 @@ With one file for each arrival, any release cost a returning student Home 578 KB
 
 **CI's browser jobs.** The rig lists 20 jobs because `vite.config.js` changed. All of them run on dev servers, or build with a configuration of their own (`harnessProduction.config.mjs`), and none opens a file this patch changes. Shown by resolving the dev configuration before and after: the same plugins in the same order, and no difference but the build-only option. So none was run again.
 
-**Tests.** The patches were recut after audit three's first word (the guard above, its two tests, and comments). **Both forms build byte for byte as before the recut**, so every browser, timing and byte result here still holds. The whole platform suite is RUNNING again on the new trees (`d311dd4e0283`, `f636ee6343ee`); no result yet. On the trees before the recut: full join (`a77511c397ec`) 25,334 tests, 25,332 pass, 0 fail, 2 skipped; middle form (`eec6d6c81701`) 25,335, 25,333, 0, 2; `tests/tools` 2,165 of 2,165 on each.
+**Tests.** The patches were recut after audit three's first word (the guard above, its two tests, and comments). **Both forms build byte for byte as before the recut**, so every browser, timing and byte result here still holds. The whole platform suite is RUNNING again on the chosen form's new tree (`d311dd4e0283`); no result yet. It was not run again on the full join's (`f636ee6343ee`), which was not chosen. On the trees before the recut: full join (`a77511c397ec`) 25,334 tests, 25,332 pass, 0 fail, 2 skipped; middle form (`eec6d6c81701`) 25,335, 25,333, 0, 2; `tests/tools` 2,165 of 2,165 on each.
 CI's plain checks, 21 commands, all exit 0 (release, seed and audit checks, both builds, first-load budget after each build, lint). `node scripts/switch-ledger.mjs --base c7d76ab21`: exit 0.
 New test: 12 cases (middle form 13). Each rule was broken in turn, 25 ways (middle form 29): every one goes red.
 The plain checks above ran on the full join. The middle form differs only in the plan, its test and the marks; its build, first-load check and ledger were run again: exit 0.

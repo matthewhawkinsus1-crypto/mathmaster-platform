@@ -4,13 +4,13 @@ Branch `claude/track-lightweight`. Base `c7d76ab2144fbb693adca84636d7f500e1953a8
 
 | # | Patch | Before | After | State |
 |---|---|---|---|---|
-| 01 | The first load is joined (`01-NOTE.md`) | 138,273 / 663,040 / 789,205 | middle form (recommended) 133,888 / 629,887 / 759,119; full join 132,181 / 604,793 / 733,825 | OWNER-GATED (LW1: which form). WITH AUDIT THREE. Its first word asked for one change, made in both forms; the build is byte for byte the same; whole suites running again on the new trees |
+| 01 | The first load is joined (`01-NOTE.md`) | 138,273 / 663,040 / 789,205 | **133,888 / 629,887 / 759,119** (the middle form, `01c` + `01b`, tree `d311dd4e0283`) | OWNER CHOSE THE MIDDLE FORM (LW1, 29 December). `01a`, the full join: NOT CHOSEN, do not apply. Owed: audit three's word, the whole suite again on the new tree, and CI's nearest browser jobs |
 
 Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-bytes/measure.mjs`.
 
 ## Next
 
-Nothing new is started until audit three has answered. Then rest unless the owner answers LW1.
+Nothing new is started until audit three has answered. Then rest.
 
 
 - Cut 2, the open assignment's screen on demand: DROPPED by the lanes lead (29 December). The integrator's 91 covers the new view. See the end of `01-NOTE.md`.
