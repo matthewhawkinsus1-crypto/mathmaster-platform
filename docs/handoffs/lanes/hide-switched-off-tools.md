@@ -6,8 +6,8 @@ Status: **the list is ready; nothing is built yet.** All line numbers are on the
 ## In short
 
 - **50 places** offer or name one of the four tools: AI lesson build, Google Classroom, the Discipline Tracker, TEAMS.
-- **25 of them already have a check, and the check asks the wrong thing.** The screens ask a copy of the *current* district's switches that is built into the app, so every district gets the current district's answer. The server asks the person's own district and refuses. That is why a teacher sees a tool and is then told "This is not turned on for your district."
-- **25 have no check at all**; these are mostly sentences.
+- **26 of them already have a check, and the check asks the wrong thing.** The screens ask a copy of the *current* district's switches that is built into the app, so every district gets the current district's answer. The server asks the person's own district and refuses. That is why a teacher sees a tool and is then told "This is not turned on for your district."
+- **24 have no check at all**; these are mostly sentences.
 - The fix is one place that answers "what does this person's district have", and each place asking it.
 
 ## How it was found
@@ -48,7 +48,7 @@ With every tool on, each place stays exactly as it is.
 | C8 | Lesson review: "Google Classroom preview (4 posts)" | `LessonPreflightModal.jsx:2055` | nothing | seen | Nothing |
 | C9 | Lesson review: the blue box "Google Classroom post and student notes", with topic and post titles | `LessonPreflightModal.jsx:1435-1442` | nothing | seen | Words: "**Student notes.** MathMaster saves the notes plan with this lesson. You still choose the classes and dates before anything is published." Topic and post lines gone, the notes line stays |
 | C10 | Weekly Path grade: the "GOOGLE CLASSROOM" row | `src/components/teacher/WeeklyPathGradePanel.jsx:139` | built-in copy | code | Nothing |
-| C11 | "Publish weekly Path grades to Google Classroom" | `src/components/teacher/WeeklyPathAutoPublish.jsx:116` | nothing | code | Nothing |
+| C11 | "Publish weekly Path grades to Google Classroom" | `src/components/teacher/WeeklyPathAutoPublish.jsx:116` | built-in copy (inside C10's check) | code | Nothing |
 | C12 | Class settings: "Google Classroom" and "Weekly Path grades to Classroom" | `src/platform/teacher/nextView/classSettingsModel.js:29`, `:46` | follows C2 | code | Nothing (comes with C2) |
 | C13 | "Choose the class and dates … publish the saved Google Classroom post, notes, resources, and grade-passback settings." | `TeacherWorkspace.jsx:543` | nothing | code | Shorter: "… will preserve the exact questions." |
 | C14 | "No question, student record, grade or Classroom post changed." | `TeacherWorkspace.jsx:931`; `src/components/teacher/RecoveryUpgradeModal.jsx:141` | nothing | code | Shorter |
