@@ -122,6 +122,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:05 UTC, 29 December 2026: hourly sweep, nothing moved
+
+- Main is still `37c44e455586`. Nothing new on the integrator's pages since `b647e0079`.
+- All 35 lanes read: every one at rest, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 01:05 UTC, 29 December 2026: hourly sweep; R4 is live, nothing moved for the lanes
 
 - Main is still `37c44e455586`, and by the integrator's page (`b647e0079`) the website now serves it: R4 released 00:28 to 00:31 UTC, website only; the functions stay on `87c8d9fbd69a`. Also read: Q676, Q677.
