@@ -11,13 +11,13 @@
 
 ## How the facts were read
 
-- Read from the code on `9c9f13f819e7`. **No test suite, emulator or browser was run**, and nothing against a live project.
-- The rules count in section 3 comes from a script that expands each rule's helpers: 130 rules that let somebody in (79 for reading, 51 for writing). All 130 reach `signedIn()`, and all 51 also reach a role check. That shows the check is reached, not that it always decides: the first test in section 11 is the proof.
+- Read from the code on `9c9f13f819e7`. **This lane ran no test suite, emulator or browser**, and nothing against a live project.
+- The rules count in section 3 comes from a script that expands each rule's helpers: 130 rules that let somebody in (79 for reading, 51 for writing). All 130 reach `signedIn()`, and all 51 also reach a role check. Audit one then ran the line in the rules emulator (its numbers are in section 3): all refused, and the rules suite 590 of 590.
 - "256 functions, all inside the wrapper" is what `tests/platform/districtRequestCoverage.test.mjs` pins on that commit.
 
 ## Asked for, not written here
 
-C1 to C9, R1, R2 and I1: section 10 of the design.
+C1 to C9, R1 to R3 and I1: section 10 of the design.
 
 ## For the new-district lane
 
@@ -25,11 +25,11 @@ Section 7 says how the two designs meet. That lane's files were not edited. Its 
 
 ## For the owner, through the lanes lead
 
-Nine yes or no questions, section 13.
+Ten yes or no questions, section 13.
 
 ## Verdicts
 
-None yet.
+**Audit one, 18:19 UTC: NOT YET.** All its corrections are made, for its second reading. Sent here directly: the log's fields as a visit sees them; a key per student in place of an account id; a district being set up, for a visit only (C2, C8); the visit's sign-in in its own tab; the three web addresses outside the function count. Through the lanes lead: "signed in yet", never when; a replacement only at the owner's terminal at launch, and only once the one leaving is off (question 10); the staff record read fresh for every administrator's act; who may not be appointed; the demo's made-up addresses and its own end; no second administrator from this account. New since that reading and not run: R3, the demo sign-in's end in the rules.
 
 ## Polish notes
 
