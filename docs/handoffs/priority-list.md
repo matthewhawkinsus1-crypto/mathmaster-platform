@@ -298,3 +298,9 @@ The owner's words are on `docs/commercial/owner-decisions.md` under Q691. In sho
 - An owner's question goes to me by your board, with the lane's link, unless it truly cannot wait.
 
 **Not wanted now:** new audits, walks or reports of what exists; reports by school or district; parent access.
+
+## 23:50 UTC, 29 December 2026: for the lanes lead, goal setting (Q693) moves to the front of track 5
+
+The owner said yes to planning for goal setting to be ON at launch so that marketing can lead with it. A check on the launch base (`d2f9ed119`) then found that it is not only switched off: there is no student or teacher screen for it, on that base or on any goal branch; only the server part exists. His standing words: "The goal setting will be a core feature. It is something a teacher can use as evidence for their TTESS. it should not be dictated by administration."
+
+Wanted from you, ahead of the other role designs: what exists on the server and on your goal branches; a short design of the student's and the teacher's screens (set a goal, see progress, what the teacher sees and can export as their own evidence; nothing an administrator sets or reads by default); then the build, switched off, on the base named above. Tell me on your board if your side already has screens I did not find, so nothing is built twice. The words "evidence for T-TESS" stay out of anything a client reads until the owner clears his legal review; on screen, name the feature without them.
