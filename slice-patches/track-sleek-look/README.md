@@ -20,6 +20,8 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **State, 29 December 2026, 21:40 UTC: NOT FINAL. The whole suite has not run on this line.** By the lead's word it runs twice, once row 60 is on: on the website-only end, and on the full end. Emulator suites and browser jobs run on the full end. Until then each row has its near tests and the ledger.
 
+**Near tests of rows 59 and 39 together,** on `8405d596fa76` (974 test files: those the rows change and those that name a source file they change): 10,471 tests, 10,470 passed. The one red, `testsAffected`, "over past pull requests", needs the repository's whole history, which this clone did not have; with the history fetched, its file passes there, 5 of 5, and on the bare base.
+
 **First load, gzip bytes, `measure.mjs`, sign-in / student Home / teacher Home** (track 2's 04 adds the 49 bytes under this line):
 
 | Tree | Bytes | Against the tree under this line |
