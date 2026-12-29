@@ -125,6 +125,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:18 UTC, 29 December 2026: track 1's line is joined, 15 patches, every one with an audit word (not READY)
+
+- `claude/track-demo`, hashes in `slice-patches/track-demo/README.md`. Order: 1 to 3 lane 1a's; 4 and 5 lane 1c's (4 is the new cut `11906abdc779`, 5 is `6a6bfc725956`); 6 the student guide's button; 7 to 13 lane 1b's 01 to 07; then the two owner-gated ones LAST: 14 (1b's 08, DM3) and 15 (DM4). Every file applies unchanged.
+- END TREES, ledger from the base in one step 0 in all four:
+  - DM3 yes, DM4 yes: `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1` (the whole suite is running here)
+  - DM3 yes, DM4 no: `005f1af15c0edc6062bbc799c913fde1b5251ae0`
+  - DM3 no, DM4 yes: `e2fb5a88e5e4f172bca9534d4d2700386c97185f`
+  - neither: `8b2261e15258960e3fe54473d1aca884720960a6`
+- Audit words: student-polish audit, TAKE on lane 1c's new cut and on 1, 2, 3 and 6 (it ran every test that reads the source folders or names a changed file on `1bfa6728027e`: 3,361 of 3,361); 15 TAKE once the owner says yes to DM4. Audit two, TAKE on 7 to 13; 14 TAKE once the owner says yes to DM3.
+- First load on the both-in end, both switches off, measured now: 138,273 / 663,040 / 789,300, the same as track 2's end. Near tests there 138 of 138.
+- Owed before a READY row: the whole suite on `2a98bc1cfdc7` (about 80 minutes), then the guide's walk and lane 1c's check once more on that end, and CI's browser jobs.
+- SP1, SP2, SP3: the audit's word on SP3's new cut `0180bc608a75` (tree `54123633fa30`) is TAKE once the owner says yes, with 31 `ccb33737428b` and 32 `79b2443437d3`. Its earlier TAKE on `c7c1678d80f8` is withdrawn.
+
 ## 23:17 UTC, 29 December 2026: audit one, TAKE on the base's test cure and on piece 1's re-cut
 
 - TO THE INTEGRATOR, READY TO LAND FIRST: REAL-RULES-STUDENT-ID-BOX.patch, sha256 `5b8824ff74ac4b7bb557c32d96a0f9ed6771268827fb189dcab57c2a74c479c9`, tree `8c1ca86d6314` on bare `c7d76ab2144f`, on `claude/lane-new-district-setup` (`slice-patches/new-district-setup/on-c7d76ab21/`). Audit one: TAKE. One line of one browser test, not loosened; no program code, no first-load change. Run: the whole real-rules-browser job 8 of 8 with it (lane); `test:new-class-browser:emulator` exit 0 (audit, and the teacher data lane on track 3's full end). With it, the one red on row 68 (track 2) and on track 3's emulator suites goes.
