@@ -22,11 +22,18 @@ import {
   writeFunctionsProvenance,
 } from '../../scripts/write-functions-provenance.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+import { noDistrictRecords } from './helpers/knownDistricts.mjs';
 
 const require = createRequire(import.meta.url);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const firebaseConfig = JSON.parse(fs.readFileSync(path.join(repoRoot, 'firebase.json'), 'utf8'));
 const core = require('../../functions/lib/deployProvenance.js');
+
+// platformBuildInfo is run here with no database: the district records its wrapper reads (releases R5 and R7) are stood
+// in, or it would open a real one, which a test may not reach (helpers/outsideConnectionsGuard.mjs).
+test.after(standInDistrictsFromTheList());
+test.after(noDistrictRecords());
 
 const HEAD = 'c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00';
 const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'mm-provenance-'));
