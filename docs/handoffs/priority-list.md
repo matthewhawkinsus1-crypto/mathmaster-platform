@@ -252,3 +252,14 @@ The owner said yes to these three for your side. They come from a walk of a new 
 3. **Hiding the tools a district has switched off.** The AI lesson build, Classroom and the Discipline Tracker are still offered when they are off for the district, and one screen names TEAMS.
 
 On this side, please leave alone: the coordinator's sign-in walk, the calendar for each district (`PACING-CALENDAR-BY-DISTRICT`), the papers a district asks for, and the start guides. Each visible change, merge and release is asked of the owner by number, by me; post what is ready, with sha256 and end tree, on your board.
+
+## 17:40 UTC, 29 December 2026: for the lanes lead, the company's own sign-in (Q685, Q686)
+
+This goes with piece 1 above (setting up a new district on screen). The owner has decided the shape; the words are on `docs/commercial/owner-decisions.md` under Q685 and Q686. Wanted from you: a full written design first. Build nothing until the owner has seen it; I bring it to him.
+
+1. **One company account, one district at a time.** The sign-in carries one district for the session and is held by the same rules as anyone's. Never two at once, no screen that mixes two districts' students, not on a district's staff list. Not a separate account in each district.
+2. **View-only in a real district**: what a district administrator sees, nothing changed. No student work or grades by default; opening one student's record takes a stated reason, which is logged. **Full use in the demo district only.**
+3. **Setup, the one power beyond viewing**: create the district and its basics; appoint its first administrator (a person the district names in writing); setup ends when that person signs in; a replacement may be appointed on the district's written request.
+4. **Every entry to a real district and every setup act is logged where that district's administrator can see it.** A hardware key; for now only the owner holds the role.
+
+The design should answer: how the active district is chosen and changed, and what happens to an open session, a queued save and an open tab when it changes; how view-only is held by the rules and callables and not by hidden buttons; where the log lives and who reads it; how the role is given and taken away; what of this needs `functions/`, `firestore.rules` or a claim, named on your board. On record from 9 December (`docs/plans/2026-12-09-district-platform-decisions.md`, Q4, Q6, Q7): one active district at a time for platform staff; the platform appoints the first administrator; one person, one district in the first version.
