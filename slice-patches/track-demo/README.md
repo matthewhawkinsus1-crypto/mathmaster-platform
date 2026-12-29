@@ -12,7 +12,18 @@ Switch: `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as shipped. T
 | 2 | `02-VITE-SWITCH-LINE.patch`, for the integrator to place | track 2's end | `4263c75fc79cb765d7235be0b52ae7cc3fb26ed1f6c47d26d0bf78fb5aefdb28` | `3986a6dedc341879503407a3aedcf4fe1a441078` |
 | 3 | `03-DEMO-IN-FRONT-MENUS.patch` | track 2's end | `d4b7b765fba0ecde8cbd5c9749af7ec5b0422f485ae52084b4c5f7fd46f0a5f7` | `7fca1392eefb165c5f274db303f978a43521c322` |
 
-**End tree: `7fca1392eefb165c5f274db303f978a43521c322`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
+Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `33bb28393`), then the placing of its button. Its own switch, `DEMO_STUDENT_FIRST_FIVE`, off:
+
+| # | Patch | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | `e05962f27af9cd94e3a3a998cf56ae484a6ff66ee1d1ef821b2616a1b42f0d0d` | `43759d59151e7dff938bb30dc1fb9e18699fb125` |
+| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch`, for the integrator to place, with 4 | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `e4b099de3eb3c8122ff54e8d5ac88c349b0dd675` |
+| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | `6a803f515032ed344db5ee5f2c80a5cb0821116f99e12e0826142f8ce84dd140` | `91dab990e60116ddd9b9d8c0f1b0cc005fc411cc` |
+| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch`, **OWNER-GATED: DM4** | `7516f0c95b6376892bd4965e2d6d1ff534208c04f55f9d2b737c0a4394e47950` | `13b3aac852764ca36d2269320371787fc56d889f` |
+
+7 stays last, so a no costs this one file. DM4: "May the last card of the teacher's guide also offer 'See what a student sees'?" Lane 1c's words are DS1. Lane 1b's patches go in before 7.
+
+**Lane 1a's own end tree, 1 to 3: `7fca1392eefb165c5f274db303f978a43521c322`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
 
 **Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
@@ -53,7 +64,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 - The whole platform suite and `tests/tools` on the end tree: running.
 - CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
-- The audit's word on this cut. On the first cut: TAKE WITH CHANGE; its three points are in.
+- 4 to 7: the whole suite on the line's end, and 6 and 7 seen in a browser. Ran so far on 6 and on 7: lane 1c's own tests and the guide's (18 of 18), ledger 0 from the base in one step, first load the same as before them.
+- The audit's word on 6 and 7. It said TAKE on 1 to 3 (this cut) and on 4 and 5.
+- If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 ## Before the switch is turned on
 

@@ -1,0 +1,53 @@
+diff --git a/docs/plans/switch-ledger/notes/demo-in-front.md b/docs/plans/switch-ledger/notes/demo-in-front.md
+index 0eb601716..46adb285e 100644
+--- a/docs/plans/switch-ledger/notes/demo-in-front.md
++++ b/docs/plans/switch-ledger/notes/demo-in-front.md
+@@ -7,3 +7,5 @@ Box **b**: behind `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as
+ **What it touches:** nothing. The guide keeps everything in the page's own memory; it reads no record, saves none and calls no server.
+ 
+ Held by `tests/platform/demoTeacherTour.test.mjs`, `tests/platform/demoInFrontMenus.test.mjs` and `tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs`.
++
++**Where a student's guided five minutes is offered:** behind its own switch, `DEMO_STUDENT_FIRST_FIVE` (lane 1c), off as shipped. On the page a teacher reaches from the guide, under the dark band with the made-up teacher's name.
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+index c39cb364b..4a392831e 100644
+--- a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -1,13 +1,14 @@
+ [
+ {"key":"1b1d799035a31b27","at":"+276","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"4f6e72042177e78e","at":"+267,3","box":"b","what":"DEMO_STUDENT_FIRST_FIVE (off as shipped): where Demo Experience offers a student's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"4fad205cdc5b8256","at":"+281,11","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+-{"key":"5408582a024e3934","at":"+265","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"5df15c40b9115963","at":"+238","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"6f668be01e7000d6","at":"+231,4","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"86a5431c48eb3de5","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"8aee352471ce051b","at":"+1","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"919f4612fe9fed85","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"bae6496c89d6e024","at":"+8,3","box":"b","what":"DEMO_STUDENT_FIRST_FIVE (off as shipped): where Demo Experience offers a student's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"c112cf7d47716e1f","at":"+135","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"efa3536fe3cf53be","at":"+81","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index 7c954facc..a1d324298 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -5,6 +5,9 @@ import { emptyQuestionRecord, getQuestionCardState, normalizeQuestionRecord, rec
+ import { getAssignmentLifecycle, formatDateTime } from '../../assignmentLifecycle.js';
+ import { createDemoSeed, loadDemoSeed, resetDemoSeed, saveDemoSeed } from '../../demo/demoExperienceData.js';
+ 
++// The student's guided first five minutes (demo/firstFive/), fetched only with its switch on.
++const DemoFirstFiveEntry = globalThis.__DEMO_STUDENT_FIRST_FIVE__ ? lazy(() => import('./firstFive/DemoFirstFiveEntry.jsx')) : null;
++
+ const card = { border: '1px solid var(--mm-border)', borderRadius: 12, padding: 16, background: 'var(--mm-surface)' };
+ const pill = (background, color) => ({ display: 'inline-block', padding: '3px 8px', borderRadius: 999, background, color, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 });
+ const button = { padding: '9px 13px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' };
+@@ -263,6 +266,8 @@ function DemoExperience({ onTour = null }) {
+       <div role="status" style={{ marginBottom: 18, padding: '11px 14px', border: '2px solid #7627a6', borderRadius: 10, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Demo: every person, class and grade below is made up. No real student is shown.</div>
+       <section style={{ ...card, marginBottom: 18, background: '#202124', color: '#fff', border: 0 }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}><div style={{ minWidth: 0, overflowWrap: 'anywhere' }}><div style={{ color: '#c6dafc', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>DEMO TEACHER ACCOUNT</div><h2 style={{ margin: '5px 0 2px', color: 'inherit' }}>{demoState.teacher.name}</h2><div style={{ color: '#dadce0' }}>{demoState.teacher.email} · 4 demo classes</div></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{globalThis.__DEMO_FRONT__ ? <button type="button" onClick={onTour} style={{ ...button, borderColor: 'var(--mm-accent-border)', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>See the five-minute guide</button> : <button type="button" onClick={() => setPresentationStep((value) => value == null ? 0 : null)} style={{ ...button, borderColor: 'var(--mm-accent-border)', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>{presentationStep == null ? 'Start Guided Presentation' : 'Exit Guided Presentation'}</button>}<button type="button" onClick={reset} style={{ ...button, borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)' }}>Reset Demo Classroom</button></div></div></section>
+ 
++      {globalThis.__DEMO_STUDENT_FIRST_FIVE__ && <Suspense fallback={null}><DemoFirstFiveEntry /></Suspense>}
++
+       {presentationStep != null && <section style={{ ...card, marginBottom: 18, border: '3px solid #9334e6', background: 'var(--mm-accent-subtle)' }}><div style={{ color: 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED PRESENTATION · {presentationStep + 1} OF {PRESENTATION_STEPS.length}</div><h2 style={{ margin: '6px 0' }}>{PRESENTATION_STEPS[presentationStep].title}</h2><p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>{PRESENTATION_STEPS[presentationStep].body}</p>{presentationStep === 1 && <button type="button" onClick={() => openStudent('fresh', { assignmentId: 'equations-classwork', tab: 'assignments' })} style={primaryButton}>Open blank student&apos;s live assignment</button>}{presentationStep === 2 && <button type="button" onClick={() => openStudent('alex', { tab: 'path' })} style={primaryButton}>Open Alex&apos;s live My Math Path</button>}{presentationStep === 3 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['morgan', 'taylor', 'riley'].map((id) => <button type="button" key={id} onClick={() => openStudent(id, { tab: 'progress' })} style={button}>View {demoState.students.find((entry) => entry.id === id)?.name}</button>)}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}><button type="button" disabled={presentationStep === 0} onClick={() => setPresentationStep((value) => Math.max(0, value - 1))} style={{ ...button, opacity: presentationStep === 0 ? 0.45 : 1 }}>← Previous</button><button type="button" disabled={presentationStep === PRESENTATION_STEPS.length - 1} onClick={() => setPresentationStep((value) => Math.min(PRESENTATION_STEPS.length - 1, value + 1))} style={{ ...primaryButton, opacity: presentationStep === PRESENTATION_STEPS.length - 1 ? 0.45 : 1 }}>Next →</button></div></section>}
+ 
+       <nav aria-label="Demo teacher account sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{[['overview', 'Overview'], ['students', 'Students'], ['assignments', 'Assignments'], ['paths', 'Student Paths']].map(([key, label]) => <button key={key} type="button" onClick={() => setTeacherSection(key)} style={{ ...button, background: teacherSection === key ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: teacherSection === key ? 'var(--mm-primary-text)' : 'var(--mm-text)', borderColor: teacherSection === key ? '#1a73e8' : 'var(--mm-border)' }}>{label}</button>)}</nav>

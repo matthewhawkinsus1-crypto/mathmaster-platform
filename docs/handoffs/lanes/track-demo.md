@@ -23,9 +23,13 @@ Every word, in order: `docs/handoffs/lanes/track-demo/TEACHER-FIVE-MINUTES.md`. 
 
 | Order | Patch | Lane | sha256 | Tree after | Audit |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | 1a | `834558a8d917` | `c9ea27e291f6` | TAKE WITH CHANGE on the first cut; this one asked |
-| 2 | `02-VITE-SWITCH-LINE.patch` | 1a | `4263c75fc79c` | `3986a6dedc34` | TAKE WITH CHANGE on the first cut; this one asked |
-| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | 1a | `d4b7b765fba0` | `7fca1392eefb` | TAKE WITH CHANGE on the first cut; this one asked |
+| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | 1a | `834558a8d917` | `c9ea27e291f6` | TAKE |
+| 2 | `02-VITE-SWITCH-LINE.patch` | 1a | `4263c75fc79c` | `3986a6dedc34` | TAKE |
+| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | 1a | `d4b7b765fba0` | `7fca1392eefb` | TAKE |
+| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | 1c | `e05962f27af9` | `43759d59151e` | TAKE |
+| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch` | 1c | `6a6bfc725956` | `e4b099de3eb3` | TAKE |
+| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | 1a | `6a803f515032` | `91dab990e601` | asked |
+| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch` (DM4) | 1a | `7516f0c95b63` | `13b3aac85276` | asked |
 
 ## Polish notes
 
