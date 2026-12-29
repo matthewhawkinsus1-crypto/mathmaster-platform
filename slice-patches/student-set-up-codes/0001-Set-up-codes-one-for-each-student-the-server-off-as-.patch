@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 02:03:19 +0000
+Date: Tue, 29 Dec 2026 02:34:19 +0000
 Subject: [PATCH] Set-up codes, one for each student: the server, off as
  shipped
 
@@ -34,8 +34,10 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../platform/studentIdentityContract.test.mjs |   5 +
  .../studentIdentityServerContract.test.mjs    |   2 +-
  tests/platform/studentSignInDistrict.test.mjs |   5 +-
+ .../teacherIdentityArchitecture.test.mjs      |   4 +-
+ .../platform/teacherMemoryFootprint.test.mjs  |   5 +-
  tests/platform/tenancy/tenancyInventory.mjs   |   4 +-
- 29 files changed, 725 insertions(+), 73 deletions(-)
+ 31 files changed, 730 insertions(+), 77 deletions(-)
  create mode 100644 docs/plans/2026-12-28-student-set-up-code-design.md
  create mode 100644 docs/plans/switch-ledger/notes/student-set-up-codes.md
 
@@ -1252,7 +1254,7 @@ index d34b385860b5c523255cf5f322725d3a1677b658..1b1db922a0a90b4a4436448c37bb9b39
        "module": "authoringFunctions.js",
        "audience": "teacher",
 diff --git a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
-index 72ba0593f3e599e64507f48a7c517a9493aa17d0..5da312d8196bce35ce2550603f83cccea89becc4 100644
+index 72ba0593f3e599e64507f48a7c517a9493aa17d0..63580bd0b97c3799658045d145d51da8dae500ba 100644
 --- a/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
 +++ b/tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs
 @@ -338,3 +338,197 @@ test('the administrator\'s log keeps each of the four', async () => {
@@ -1369,7 +1371,7 @@ index 72ba0593f3e599e64507f48a7c517a9493aa17d0..5da312d8196bce35ce2550603f83ccce
 +  assert.equal((await listed(NOVA)).setupNeed, undefined, 'not said while codes are off');
 +  await codesOn();
 +  assert.deepEqual([(await listed(NOVA)).setupNeed, (await listed(PERRIN)).setupNeed], ['usesGoogle', 'code']);
-+  assert.ok(!JSON.stringify(await listed(NOVA)).includes(NOVA_MAIL), 'and not the address');
++  assert.ok(!JSON.stringify(await asTeacher('listSignInAccess', {})).includes(NOVA_MAIL), 'and the address is nowhere in the answer');
 +  const [slip] = (await sheet()).slips;
 +  await withPin(PERRIN, PIN, slip.code);
 +  assert.equal((await listed(PERRIN)).setupNeed, 'setUp');
@@ -1574,6 +1576,38 @@ index 5de92be34e38815422056ea376b0994bbe52cebc..2460f403ddb5562a09536957bfee3ef8
        'get classJoinCodes/CCCCCC',
        'get authThrottle/classSetup_CCCCCC',
        'get classes/c1',
+diff --git a/tests/platform/teacherIdentityArchitecture.test.mjs b/tests/platform/teacherIdentityArchitecture.test.mjs
+index dca2dbf132333181157203e5b8af5222354a4ac5..0e04209b0b5a00472187657e12161eeb47430599 100644
+--- a/tests/platform/teacherIdentityArchitecture.test.mjs
++++ b/tests/platform/teacherIdentityArchitecture.test.mjs
+@@ -141,9 +141,9 @@ test('Test F: listSignInAccess selects exactly the shared roster fields — ever
+   const callable = topLevelDeclaration(SERVER, 'exports.listSignInAccess');
+   const gradesReads = callable.match(/collection\("grades"\)/g) || [];
+   assert.equal(gradesReads.length, 1, 'listSignInAccess reads the grades collection once');
+-  const select = callable.match(/collection\("grades"\)\.select\(([^)]*)\)\.get\(\)/);
++  const select = callable.match(/collection\("grades"\)\.select\((.*?)\)\.get\(\)/s);
+   assert.ok(select, 'the grades read must be a projection');
+-  assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS,...districtField');
++  assert.equal(select[1].replace(/\s+/g, '').replace(/,$/, ''), '...identity.TEACHER_ROSTER_SELECT_FIELDS,...districtField,...(setupCodesOn?["googleEmail"]:[])');
+   assert.doesNotMatch(callable, /\.getAll\(|\.doc\([^)]*\)\.get\(\)/, 'no per-student document reads in the roster callable');
+ 
+   HISTORY_FIELDS.forEach((field) => assert.ok(!identity.TEACHER_ROSTER_SELECT_FIELDS.includes(field), `the roster must not select ${field}`));
+diff --git a/tests/platform/teacherMemoryFootprint.test.mjs b/tests/platform/teacherMemoryFootprint.test.mjs
+index b5b336d4f177b94defbc9bf7a2c5dfa6f95b11c5..2764f54cb584049e6d85c564bac0aa37b50c5dfe 100644
+--- a/tests/platform/teacherMemoryFootprint.test.mjs
++++ b/tests/platform/teacherMemoryFootprint.test.mjs
+@@ -119,8 +119,9 @@ test('compact roster callable explicitly excludes attempt history fields', () =>
+     'compact grades projection',
+   );
+   // Exactly the shared list: nothing listed locally, and beside it only the field that says whose the record is,
+-  // once districts are kept apart (`district`, a word; it is not sent to the browser).
+-  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField\s*$/);
++  // once districts are kept apart (`district`, a word; it is not sent to the browser),
++  // and, while set-up codes are on, the roster's Google address (only that there is one is sent).
++  const spread = projection.match(/^db\.collection\("grades"\)\.select\(\s*\.\.\.(\w+)\.TEACHER_ROSTER_SELECT_FIELDS, \.\.\.districtField, \.\.\.\(setupCodesOn \? \["googleEmail"\] : \[\]\)\s*$/);
+   assert.ok(callable.includes('const districtField = inAnotherDistrict.active ? ["district"] : [];'));
+   assert.ok(spread, 'listSignInAccess must select exactly ...TEACHER_ROSTER_SELECT_FIELDS and nothing else');
+   assert.match(callable, new RegExp(`const ${spread[1]} = await studentIdentity\\(\\);`));
 diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
 index 74bc59b695de01a11f28f14a1a481cf69bb7bf3f..15fcfae249bf7d70cc9e1de41d676d7b1e571a76 100644
 --- a/tests/platform/tenancy/tenancyInventory.mjs
