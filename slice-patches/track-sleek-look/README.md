@@ -18,7 +18,7 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. The emulator suites on the full end, under the district's rules, are the teacher data lane's.
+**State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite has run on the website end `6b3a99816a7a`: **25,553 tests, 25,551 pass, 0 fail, 2 skipped**; `tests/tools` 2,165 of 2,165; lint 0. It is running on the full end `fb27995c347f`. The emulator suites on the full end, under the district's rules, are the teacher data lane's.
 
 **Browser jobs, on the full end `fb27995c347f`, shared sealed rig at `8590bdb9345e`, each once. 13 of the 88 the planner names; results as they come in:**
 
