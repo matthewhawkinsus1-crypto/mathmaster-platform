@@ -1,6 +1,6 @@
 # R6, each nightly job stays in its own district: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 29 December**, after the merge. The integrator gives it to the owner.
 
 **This page is not a yes.** It releases R6, the switch `scopeJobWalks`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -17,13 +17,13 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | | |
 |---|---|
 | Live before it | `f151716d8ab1e6f6e3592993fe17b2447763e4cf`: the first settings release, website only; functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. The mended line 6 came onto `main` after it, but was never released: it is a tool |
-| The commit to release | `<R6_COMMIT>` |
+| The commit to release | `9c66336b559e99ab2a5b130501ab909295211c06` |
 | Its tree | starts `1ed10363a8a9`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in order | `1031` |
+| Pull requests, in order | `1030` (the mended line 6: a tool, already on `main`, nothing of it is sent) and `1031` (R6) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), and `functions/lib/districtRequest.js`, which changes only what R7 turns on later |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | `Q688` |
 
 Measured on 28 December on the last-three-switches lane's commit `a90dd7daead7`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
@@ -66,7 +66,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r6"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='f151716d8ab1e6f6e3592993fe17b2447763e4cf'
-export NEW='<R6_COMMIT>'
+export NEW='9c66336b559e99ab2a5b130501ab909295211c06'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -89,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r6/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `1ed10363a8a9`; the log shows exactly `1031`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `1ed10363a8a9`; the log shows exactly two, `1030` and then `1031`. In the first list **five** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so are `claimRequired` and `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting runs `f151716d8ab1e6f6e3592993fe17b2447763e4cf`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -144,7 +144,7 @@ Expect: only the changed files of the table; `Every function's definition is ide
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, release R6 (<NUMBER>), with every record labelled and the seven indexes READY`
+`yes, release R6 (Q688), with every record labelled and the seven indexes READY`
 
 ## 4. The release (this changes the live site)
 

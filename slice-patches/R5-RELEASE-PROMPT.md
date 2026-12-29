@@ -17,7 +17,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 
 | | |
 |---|---|
-| Live before it | `<R6_COMMIT>`: R6 |
+| Live before it | `9c66336b559e99ab2a5b130501ab909295211c06`: R6 |
 | The commit to release | `<R5_COMMIT>` |
 | Its tree | starts `e0804bfd27fa`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<R5_PULL_REQUESTS>` |
@@ -64,7 +64,7 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r5"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R6_COMMIT>'
+export OLD='9c66336b559e99ab2a5b130501ab909295211c06'
 export NEW='<R5_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -88,7 +88,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r5/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e0804bfd27fa`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R6_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e0804bfd27fa`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `9c66336b559e99ab2a5b130501ab909295211c06`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -214,7 +214,7 @@ Then step 2's three commands once more, with `ready-after.json` in the place of 
 
 **After this release the tool that pays late-pass bonuses needs `--district tx-desoto`.** Without it, it refuses.
 
-**The way back:** on a new yes, a release of `<R6_COMMIT>` through the integrator. An unmarked sign-in then counts as your district's again, whatever there is. **R5 must be off before any release that turns R2's switches off.** No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
+**The way back:** on a new yes, a release of `9c66336b559e99ab2a5b130501ab909295211c06` through the integrator. An unmarked sign-in then counts as your district's again, whatever there is. **R5 must be off before any release that turns R2's switches off.** No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
 ## When may the next R7 start?
 
