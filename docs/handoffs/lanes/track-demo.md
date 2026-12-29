@@ -3,7 +3,7 @@
 This lane is 1a (Demo Experience to the front; a teacher's guided first five minutes) and the track's finisher.
 
 - **Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Patches are cut on it in a separate checkout. This branch carries patch files, their README and this page; its own tree is three commits past the base and is not the line's end tree.
-- **State, 29 December 2026, 22:40 UTC:** third cut of 1, 3, 6 and 7, after the whole suite found one red (the guide's text sizes) on the second; the audit is asked to read what moved. End of the line `535bf9a1f815`, or `b31f67a4dc4d` without the owner-gated last patch. Owed: CI's browser jobs, lane 1b's patches, one whole suite on the line's end. Everything else: `slice-patches/track-demo/README.md`.
+- **State, 29 December 2026, 22:40 UTC:** third cut of 1, 3, 6 and 7, after the whole suite found one red (the guide's text sizes) on the second; the audit says TAKE on them (7 once DM4 is yes). **4 is not to be taken: lane 1c cuts it again (one red, `singleClassGuard`).** End of the line `535bf9a1f815`, or `b31f67a4dc4d` without the owner-gated last patch. Owed: CI's browser jobs, lane 1b's patches, one whole suite on the line's end. Everything else: `slice-patches/track-demo/README.md`.
 - **First load on the base** (gzip bytes, `measure.mjs`): sign-in 138,273, student Home 663,040, teacher Home 789,205. Measured here; the same as published.
 - **Switch:** `DEMO_FRONT`, off as shipped.
 

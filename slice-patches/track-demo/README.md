@@ -25,7 +25,9 @@ Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `33bb283
 
 **Lane 1a's own end tree, 1 to 3: `3e74f0161214be3d202ff541087a7efd50d0f34a`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
 
-**Third cut, 22:40 UTC, 29 December: 1, 3, 6 and 7.** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 7 are the same changes on the new 1. **The audit's words below were given on the second cut; it reads what moved.**
+**Third cut, 22:40 UTC, 29 December: 1, 3, 6 and 7.** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 7 are the same changes on the new 1. The audit read what moved: TAKE on 1, 2, 3 and 6, and on 7 once the owner says yes to DM4.
+
+**DO NOT TAKE 4 YET.** From 4 on, `singleClassGuard.test.mjs` is red (found by the audit; lane 1c's two files name `classPeriod`). Lane 1c sends a new 4; then the trees after 4 to 7 are stated again. 1 to 3 are not touched by it.
 
 **Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
