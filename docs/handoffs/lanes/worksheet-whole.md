@@ -2,6 +2,19 @@
 
 Branch `claude/lane-worksheet-whole`, from `main` at `870b3d78159b`. Newest first. Every patch here **waits for the owner's yes**.
 
+## 2026-12-29: the split of `pass3-student-screens-2`, cut for track 3
+
+`slice-patches/workflow-split-on-track-3/`, two files for `git am` on track 3's full end `fb27995c347f`. An offer: the integrator places workflow files.
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| `WORKFLOW-03-The-student-screens-second-job-is-two-jobs` | `bf16dc607025c399701a10a215a65e50e71971166dfa8c7be945201bf1e8b04b` | `2dc0472e11db17c51f9f6622fbd957fb4c050b3d` |
+| `WORKFLOW-04-Tests-that-hold-the-two-jobs` | `7745b6548bb0c56f6562ad044fd5458dd1c71fff8cce432ac46aaaf110a5e16a` | `15721e4313bcad6b1c7b60f231a8a74e12f30805` |
+
+- 03 is the workflow file alone. **With 03 alone `pass3BrowserDriversInCi.test.mjs` is red,** as it holds which job runs what, so the two tests that hold it are 04. They land together.
+- The planner names all three jobs: 7, 17 and 5 steps. The file's 78 `run: node` lines are the same before and after. Ledger 0 from `c7d76ab2144f`. 50 test files that read the workflows: 588 tests, 0 fail. The jobs were not run here.
+- Left out: the step for `newStudentViewScreens` (`62ae933e`). 04 does not apply after it as it stands. Four comments still name the job `-2`: in `ciAreas.mjs`, `blankSubmit`, `newStudentViewBarText` and `newStudentViewSecureTest`.
+
 ## 2026-12-28: on main `e621c17f0d0d`, and on the fourth set `f80367512598`
 
 **Every file is unchanged.** Ledger 0 for each, in one step from main. No browser job, by the lead's word. The trees below this section no longer count.

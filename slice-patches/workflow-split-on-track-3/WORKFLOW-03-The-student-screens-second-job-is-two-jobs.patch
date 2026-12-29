@@ -1,0 +1,78 @@
+From d52bd6e345d69d4e304d25c8065b46abee598a32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 22:59:31 +0000
+Subject: [PATCH] WORKFLOW: the student screens' second job is two jobs, every
+ step kept
+
+pass3-student-screens-2 took 44 minutes for its 22 drivers on one machine, of
+the 35 a run is given. Five of them are now pass3-student-screens-3, with its
+own checkout, browser and server; the other 17 stay. Every command runs once.
+The two tests that hold which job runs what are in the file after this one.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
+---
+ .../student-runtime-browser-gates.yml         | 30 ++++++++++++++-----
+ 1 file changed, 23 insertions(+), 7 deletions(-)
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index d2c7a1ba81..46c8944d4e 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -148,7 +148,9 @@ name: Student Runtime Browser Gates
+ # Student pass 3's own drivers, each in a job of its own size (they ran by
+ # hand only until wave 7):
+ #
+-#   pass3-student-screens and pass3-student-screens-2 (plain Vite, 5199)
++#   pass3-student-screens, pass3-student-screens-2 and pass3-student-screens-3
++#   (plain Vite, 5199; the new student view's drivers, gateRider and blankSubmit
++#   each start their own)
+ #     submitNotQueued, toolDraftSyncSweep, matrixLabFeedback, afterLastMiss,
+ #     day1SystemsJourney, day2NonuniqueJourneys, assignmentMobile,
+ #     studentHomeToday, studentGradesRaise, studentResultUpNext,
+@@ -665,18 +667,33 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/toolOutcomeReach.mjs
+-      - name: Feedback reasons, part 2
++      - name: Tool choices are radio groups
+         if: ${{ !cancelled() }}
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+-        run: node tests/browser/feedbackReasons2.mjs
+-      - name: Tool choices are radio groups
+-        if: ${{ !cancelled() }}
++        run: node tests/browser/toolChoiceGroups.mjs
++
++  # The second half of pass3-student-screens-2, which one runner no longer finished in its 35 minutes: 39 for its 22
++  # drivers on 26 December 2026, two of them ten and eight (gateRider, stepAlgebraFirstOperand). About 20 minutes of
++  # drivers each. A half that outgrows its time is divided again, not given more.
++  pass3-student-screens-3:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 35
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Start the harness server
++        run: |
++          npx vite --host 127.0.0.1 --port 5199 --strictPort >/tmp/pass3-student-vite.log 2>&1 &
++          for i in {1..60}; do curl -fsS http://127.0.0.1:5199/tests/browser/toolOpenAudit.html >/dev/null && exit 0; sleep 1; done
++          cat /tmp/pass3-student-vite.log; exit 1
++      - name: Feedback reasons, part 2
+         env:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+-        run: node tests/browser/toolChoiceGroups.mjs
++        run: node tests/browser/feedbackReasons2.mjs
+       - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
+         if: ${{ !cancelled() }}
+         env:
+@@ -692,7 +709,6 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/gateRider.mjs
+-
+       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+         if: ${{ !cancelled() }}
+         env:
