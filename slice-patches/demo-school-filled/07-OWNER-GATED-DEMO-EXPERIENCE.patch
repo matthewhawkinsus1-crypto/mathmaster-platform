@@ -14,7 +14,7 @@ index 0000000000000000000000000000000000000000..e2e66e6390eb3e6fab9ddffad626b966
 +- Tests: `tests/platform/demoExperienceWholeClasses.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/demo/demoExperienceData.js.json b/docs/plans/switch-ledger/src/demo/demoExperienceData.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..fae2bcb5a1d4596e137d1fab13c2fd99fb038122
+index 0000000000000000000000000000000000000000..0052e8763100ad647c7a38e24b3f4ba8e506977d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/demo/demoExperienceData.js.json
 @@ -0,0 +1,17 @@
@@ -22,7 +22,6 @@ index 0000000000000000000000000000000000000000..fae2bcb5a1d4596e137d1fab13c2fd99
 +{"key":"0476740d7aded3e6","at":"+41","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"064f01658b53263e","at":"+55","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"0aec7bdae5e01aac","at":"+248","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
-+{"key":"111e1d1bf8eb610b","at":"+91,37","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"1d0c52350acdf94d","at":"+263","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"1d38940c8b72c491","at":"+221","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"7b4175e33d81fdd5","at":"+62","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
@@ -30,13 +29,14 @@ index 0000000000000000000000000000000000000000..fae2bcb5a1d4596e137d1fab13c2fd99
 +{"key":"89dfa3f465f77bc2","at":"+27","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"8ceab10fcf230e6c","at":"+232","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"96d3ca04aba31aa0","at":"+3,4","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
++{"key":"993d1f78eb5e6eb2","at":"+91,40","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"9d850ac9fa3062ae","at":"+34","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"baf5402d100a939b","at":"+76","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"e85c67ba120b266a","at":"+255","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"},
 +{"key":"efdf28f19c358aa7","at":"+69","box":"a","what":"Demo Experience shows whole classes with invented surnames; made up, seen inside the app, for the owner's yes (notes/demo-experience-whole-classes.md)"}
 +]
 diff --git a/src/demo/demoExperienceData.js b/src/demo/demoExperienceData.js
-index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78de76a0f2 100644
+index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..cd587226d271104fb48e5c566b242039343db9f0 100644
 --- a/src/demo/demoExperienceData.js
 +++ b/src/demo/demoExperienceData.js
 @@ -1,6 +1,9 @@
@@ -115,7 +115,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
      domainReadiness: { 'Functions & Inverses': 'advanced', 'Systems & Models': 'advanced', 'Data Modeling': 'advanced' },
      mathPath: { current: 'Model Selection & Critical Judgment', next: 'Honors CCMR data-model extension', recommendation: 'Extend strong Algebra II evidence through multi-model comparison and college-readiness reasoning.', history: ['Inverse functions · Advanced', 'Linear–quadratic systems · Advanced', 'Regression/model selection · Active'] },
      readiness: { sat: 91, act: 89, tsia2: 94, confidence: 'High' },
-@@ -85,6 +88,43 @@ const STUDENT_PROFILES = Object.freeze([
+@@ -85,6 +88,46 @@ const STUDENT_PROFILES = Object.freeze([
    }),
  ]);
  
@@ -128,7 +128,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
 +const CLASSMATES = Object.freeze({
 +  'demo-a1-standard': [['Aaliyah', 'Tarnwistle', 84], ['Mateo', 'Cobblewick', 76], ['Imani', 'Dapplestow', 71], ['Kenji', 'Fallowmint', 68, ['linear-warmup']], ['Rosalind', 'Inkerdale', 79], ['Omar', 'Kettlemoor', 58, ['systems-dol', 'college-readiness']], ['Willa', 'Marrowfield', 88], ['Darius', 'Pebblestow', 73], ['Itzel', 'Rushenby', 64], ['Hugo', 'Saffronley', 45, ['equations-classwork', 'systems-quiz']]],
 +  'demo-a1-honors': [['Beatriz', 'Umberlow', 92], ['Caleb', 'Willowmarch', 81], ['Nadia', 'Yarrowstead', 89], ['Vihaan', 'Applemere', 85], ['Esperanza', 'Birchenday', 77, ['ccmr-practice']], ['Tariq', 'Cloverstoke', 83], ['Jocelyn', 'Driftwell', 94], ['Isaac', 'Elderquill', 66, ['systems-quiz']], ['Mei', 'Foxenbury', 87], ['Trevor', 'Gladmere', 79]],
-+  'demo-a2-standard': [['Camila', 'Heatherstow', 74], ['Elias', 'Ivoryknoll', 82], ['Leila', 'Jasperfield', 69], ['Malik', 'Kindlebrook', 61, ['a2-linear-quadratic']], ['Thalia', 'Lilacombe', 86], ['Dominic', 'Meadowquist', 77], ['Zoe', 'Nimblewood', 71], ['Samir', 'Orchardby', 48, ['a2-inverse-functions', 'college-readiness']], ['Ximena', 'Plumwhistle', 80], ['Ezra', 'Quaverley', 90]],
++  'demo-a2-standard': [['Camila', 'Heatherstow', 74], ['Elias', 'Ivoryknoll', 82], ['Leila', 'Jasperfield', 69], ['Malik', 'Kindlebrook', 61, ['a2-linear-quadratic']], ['Thalia', 'Lilacombe', 86], ['Dominic', 'Meadowquist', 77], ['Zoe', 'Nimblewood', 71], ['Samir', 'Orchardby', 48, ['a2-inverse-functions']], ['Ximena', 'Plumwhistle', 80], ['Ezra', 'Quaverley', 90]],
 +  'demo-a2-honors': [['Adriana', 'Riddlemarsh', 88], ['Chidi', 'Teaselwick', 93], ['Paloma', 'Underbriar', 82], ['Yusuf', 'Violetstone', 76, ['ccmr-practice']], ['Dahlia', 'Wrenfeather', 91], ['Benicio', 'Yonderly', 85], ['Gabriela', 'Zinniaford', 79], ['Rashad', 'Amberquist', 95]],
 +});
 +const LIKE = Object.freeze({
@@ -138,7 +138,10 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
 +const PURPOSE = Object.freeze({ advanced: 'Ready for more', onTrack: 'On grade level', developing: 'Building foundations' });
 +const levelBand = (level) => (level >= 85 ? 'advanced' : level >= 65 ? 'onTrack' : 'developing');
 +
++const COURSE_OF = Object.fromEntries(demoAssignmentBank.map(({ id, course }) => [id, course]));
++
 +const classmatesOf = (classId) => CLASSMATES[classId].map(([first, last, level, notStarted = []], place) => {
++  const { course } = DEMO_CLASSES.find(({ id }) => id === classId);
 +  const band = levelBand(level);
 +  const like = STUDENT_PROFILES.find((student) => student.id === LIKE[classId][band]);
 +  // Each piece of work a step of 20 above or below the level, by a fixed turn.
@@ -150,7 +153,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
 +    domainReadiness: Object.fromEntries(Object.keys(like.domainReadiness).map((domain, index) => [domain, levelBand(level + [6, -7, 2][(place + index) % 3])])),
 +    mathPath: { ...like.mathPath, history: [...like.mathPath.history] },
 +    readiness: { sat: readiness(0), act: readiness(1), tsia2: readiness(2), confidence: band === 'advanced' ? 'High' : 'Medium' },
-+    assignments: Object.fromEntries(Object.entries(like.assignments).map(([id, state], index) => [id, notStarted.includes(id) ? assignmentState(null, 'Assigned') : done(index, state)])),
++    assignments: Object.fromEntries(Object.entries(like.assignments).filter(([id]) => [course, 'both'].includes(COURSE_OF[id])).map(([id, state], index) => [id, notStarted.includes(id) ? assignmentState(null, 'Assigned') : done(index, state)])),
 +  };
 +});
 +
@@ -159,7 +162,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
  const addDays = (base, days, endOfDay = false) => {
    const date = new Date(base);
    date.setDate(date.getDate() + Number(days || 0));
-@@ -178,7 +218,7 @@ export const buildDemoPathQuestions = (student) => pathQuestionSet(student).map(
+@@ -178,7 +221,7 @@ export const buildDemoPathQuestions = (student) => pathQuestionSet(student).map(
  export const createDemoSeed = (nowValue = Date.now()) => {
    const assignments = demoAssignmentBank.map((assignment) => resolveAssignmentDates(assignment, nowValue));
    const assignmentById = Object.fromEntries(assignments.map((assignment) => [assignment.id, assignment]));
@@ -168,7 +171,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
      ...student,
      domainReadiness: { ...student.domainReadiness },
      mathPath: { ...student.mathPath, history: [...student.mathPath.history], questions: buildDemoPathQuestions(student) },
-@@ -189,7 +229,7 @@ export const createDemoSeed = (nowValue = Date.now()) => {
+@@ -189,7 +232,7 @@ export const createDemoSeed = (nowValue = Date.now()) => {
      ])),
    }));
    return {
@@ -177,7 +180,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
      generatedAt: new Date(nowValue).toISOString(),
      teacher: { ...DEMO_TEACHER },
      classes: DEMO_CLASSES.map((item) => ({ ...item })),
-@@ -205,14 +245,14 @@ export const loadDemoSeed = () => {
+@@ -205,14 +248,14 @@ export const loadDemoSeed = () => {
      const stored = window.localStorage.getItem(DEMO_STORAGE_KEY);
      if (!stored) return createDemoSeed();
      const parsed = JSON.parse(stored);
@@ -194,7 +197,7 @@ index f8744b47f9dcdd39109f9c63ce368bbdd6479ae3..b3202f65beaeb47639de8e034e547c78
    if (typeof window !== 'undefined') window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(safeState));
    return safeState;
  };
-@@ -220,4 +260,4 @@ export const saveDemoSeed = (state) => {
+@@ -220,4 +263,4 @@ export const saveDemoSeed = (state) => {
  export const resetDemoSeed = () => saveDemoSeed(createDemoSeed());
  
  export const DEMO_ASSIGNMENTS = demoAssignmentBank;
@@ -228,10 +231,10 @@ index c19a23b6ebb41b6deca4cdcc323c07c971ee5270..c29e536d587a3ded0e2cb10bbe801e25
  });
 diff --git a/tests/platform/demoExperienceWholeClasses.test.mjs b/tests/platform/demoExperienceWholeClasses.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..4131aeee279148d8ac1ad6521bb47fe418907d92
+index 0000000000000000000000000000000000000000..ecbe13096b73261ff240fbe71471fd16a5ae53a3
 --- /dev/null
 +++ b/tests/platform/demoExperienceWholeClasses.test.mjs
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,56 @@
 +// DEMO EXPERIENCE SHOWS WHOLE CLASSES (Q691, track 1). A visitor opens it inside the app; it had classes of five, two, one
 +// and one. src/demo/demoExperienceData.js; made up, and kept in the visitor's own browser.
 +import test from 'node:test';
@@ -261,10 +264,17 @@ index 0000000000000000000000000000000000000000..4131aeee279148d8ac1ad6521bb47fe4
 +  assert.ok(everyone.filter((student) => Object.values(student.assignments).some(({ status, score }) => status === 'Assigned' && score === null)).length >= 8, 'work not started');
 +});
 +
-+test('a student\'s level and scores tell one story, and the work is all of their own course', () => {
++test('a student\'s level and scores tell one story, and a classmate\'s work is all of their own course', () => {
 +  seed.students.filter(({ isFreshAccount }) => !isFreshAccount).forEach((student) => {
 +    assert.ok(Math.abs(mean(scoresOf(student)) - student.overallMastery) < 16, `${student.name}: ${mean(scoresOf(student))} beside ${student.overallMastery}`);
-+    Object.keys(student.assignments).forEach((id) => assert.ok(seed.assignments.some((assignment) => assignment.id === id), id));
++    const { course } = seed.classes.find(({ id }) => id === student.classId);
++    // The eight with a story keep the work they had, two of them a college check that is listed under Algebra I.
++    const classmate = student.id.startsWith('demo-');
++    Object.keys(student.assignments).forEach((id) => {
++      const assignment = seed.assignments.find((entry) => entry.id === id);
++      assert.ok(assignment, id);
++      if (classmate) assert.ok([course, 'both'].includes(assignment.course), `${student.name}: ${id} is ${assignment.course}'s`);
++    });
 +  });
 +});
 +
