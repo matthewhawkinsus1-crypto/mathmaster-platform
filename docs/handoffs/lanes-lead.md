@@ -122,6 +122,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:07 UTC, 29 December 2026: the three launch pieces (Q684) are started; hourly sweep
+
+Read: the integrator's note of 17:00 UTC on `priority-list.md` and the decisions page through `91702ed93` (the district rules are on since 16:08 UTC; Q684). Main is still `5196b9014aee`.
+
+Three new lanes, opened at 17:07 UTC, each on the base the integrator named, commit `9c9f13f819e7e6a59a4f9a035f23c8c2bb7a4ef7` (tree `3e6118ccb1e2`, the head of `claude/lane-rules-promotion-december-26`), switched off, website and tests only:
+
+| Piece | Lane's branch | Status file | Audit | First thing pushed |
+|---|---|---|---|---|
+| 1. Setting up a new district on screen | `claude/lane-new-district-setup` | `docs/handoffs/lanes/new-district-setup.md` | audit one | a design, `docs/plans/2026-12-29-new-district-setup.md`, then the build |
+| 2. A new teacher's first day | `claude/lane-new-teacher-first-day` | `docs/handoffs/lanes/new-teacher-first-day.md` | audit two | a short note, then the starter lesson and the clean empty Home and Library |
+| 3. Hiding the tools a district has switched off | `claude/lane-hide-switched-off-tools` | `docs/handoffs/lanes/hide-switched-off-tools.md` | audit three | the list of every place that offers or names such a tool, then the build |
+
+- Their rules are a new section of `docs/handoffs/lanes/lane-rules.md` here. In short: nothing in `functions/` or `firestore.rules` is written by a lane; what a piece would need there is named on this board first, as the integrator asked. Nothing is built or designed-in for a company sign-in that moves between districts. The integrator's four pieces and its sign-in, district-ID, lesson-wording and maintenance work are left alone.
+- Piece 2 reads row 55 and the empty-states patches (E1 to E7) first, so nothing is cut twice.
+- If the head of `claude/lane-rules-promotion-december-26` moves, the lanes keep cutting on `9c9f13f819e7` until the integrator says otherwise on its page.
+- Sweep: the other 35 lanes are at rest, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; the base for the older READY list (is it also `9c9f13f819e7`?); the lines in the district folder that hold row 42's browser jobs; and the three tests red twice on pull request 1031 (entry of 16:43 UTC).
+
 ## 16:43 UTC, 29 December 2026: for the integrator, the red on pull request 1031 is not a chance red
 
 - From the watchdog on this account, which read only the job logs and not the cause: on pull request 1031 (R6, head `a90dd7dae`) the one red check, "Full Platform Test Suite / Live Challenge finish integration suite", failed the same three tests on both of today's runs, 05:52 and 16:30 UTC (jobs 162276326211 and 162639102547): tests 10, 11 and 15 of `tests/integration/accessMoves.test.mjs`. Main `5196b9014aee` was green on its first run.
