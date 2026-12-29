@@ -1,0 +1,36 @@
+From 82b822cad0d9d63da04979d03cf47ab3d797915c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:36:38 +0000
+Subject: [PATCH] The verdict's step aside for Gate Rider is held to the tool's
+ own name
+
+A test only. It reads the tool's file, which comes with the server patches, so
+it lands after them.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ tests/platform/closedVerdictInSight.test.mjs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/tests/platform/closedVerdictInSight.test.mjs b/tests/platform/closedVerdictInSight.test.mjs
+index a2292d71c..c0b3665ee 100644
+--- a/tests/platform/closedVerdictInSight.test.mjs
++++ b/tests/platform/closedVerdictInSight.test.mjs
+@@ -4,6 +4,7 @@
+ // the top. The real layout is checked by tests/browser/closedVerdictChip.mjs; here, how far the work is moved.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ import { scrollFocusedControlVertically } from '../../src/platform/mobile/mobileFocusViewport.js';
+ 
+ // The work scrolls in a box from 300 to 700. Things are placed by where they start in the work, and move with it.
+@@ -84,4 +85,6 @@ test('beside Gate Rider, which keeps its own ride in sight, it is as it was, and
+   const still = page({ verdictAt: 12, cardAt: 380, cardHeight: 8, gateRider: true });
+   still.focus();
+   assert.deepEqual(still.moves, [], 'the smooth scroll the submit began goes on');
++  // The tool is found by the name it draws itself with.
++  assert.match(readFileSync(new URL('../../src/tools/gateRider/GateRider.jsx', import.meta.url), 'utf8'), /className="mm-gate-rider" data-gate-rider=""/);
+ });
+-- 
+2.43.0
+
