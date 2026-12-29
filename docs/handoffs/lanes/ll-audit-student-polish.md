@@ -4,6 +4,12 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 00:05 UTC: at rest; what is owed
+
+**Owed: the browser jobs of the student walk's patch 17.** They are held by the lanes lead until the integrator names the base, and do not start on their own.
+
+By the lead's word I stopped my watch on the student walk's and the Safari lane's branches. It looked for new patch files, not for browser jobs, and found none since 28 December, 03:07 UTC. From here a new cut reaches me only by message from its lane or the lead. Every word below stands on main `e621c17f0d0d`; nothing was rebuilt by me on `87c8d9fbd69a` or `37c44e455586`.
+
 ### 28 December 2026, 06:38 UTC: rows 30 and 60: the whole unit suite figure is in; nothing more is owed to my word
 
 From the lanes lead's board (its entry of 02:38 UTC; not run by me): on the last tree of the order, `4abd8cddfc8c` (main `e621c17f0d0d` with rows 47, 59, 39, 30, 60 and 42), 27,522 tests, 27,520 pass, 0 fail, 2 skipped as on main. It proves the order together, not each tree between. With the ten green browser jobs below, **TAKE stands for rows 30 and 60**, and the board has both READY for the order. This closes the "still owed" line of the 04:36 entry.
