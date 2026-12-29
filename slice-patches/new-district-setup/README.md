@@ -24,7 +24,10 @@ Design: `docs/plans/2026-12-29-new-district-setup.md`. Base: `9c9f13f819e7` (tre
 - **Joined by hand:** `SignInAccess.jsx` and `ClassesAdmin.jsx`, from the base's files. A district administrator is offered none of the base's new parts for others: "Maintenance", "More…", the set-up codes' switch, the class sheet of codes. A new test holds that; taking each guard out turns a test red.
 - **It lands last on the shared files** (the lanes lead's order), so one more cut is expected. With the made-up school's patch 01 in front, `fakeFunctions.js` clashes once: both sides' lines stay.
 
-**`REAL-RULES-STUDENT-ID-BOX.patch`** is apart from this piece: tests only, one line of `tests/browser/realRules/newClassJourney.mjs`, for the integrator to take or leave. sha256 `ef93d234283511bccc23e5219e5aa920de01c4c41a4d5a0dce14e4bd17e0eba8`, tree on the base `c24ff773c8c452d02dc4f3f1413c9fabaef3b8d1`. Not yet run.
+**`REAL-RULES-STUDENT-ID-BOX.patch`** is apart from this piece: tests only, one line of `tests/browser/realRules/newClassJourney.mjs`, for the integrator to take or leave, on the bare base. sha256 `5b8824ff74ac4b7bb557c32d96a0f9ed6771268827fb189dcab57c2a74c479c9`, tree `8c1ca86d6314f2d465bfce0b5c6231abf27cae3a`. It finds the box by its label and still waits for that box to be empty. (An earlier cut, `ef93d2342835`, found it by its placeholder and was never run: do not take it.)
+
+- The whole `real-rules-browser` job, on the sealed rig: base alone, exit 1 (7 of 8 commands pass, `newClassJourney.mjs` red at line 118). With the patch, exit 0, 8 of 8.
+- Two breaks of the form, each run with the patch: the form never empties, and every box empties but this one. Both red at that line.
 
 ## What each does when on
 

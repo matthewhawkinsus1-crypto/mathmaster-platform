@@ -1,5 +1,5 @@
 diff --git a/tests/browser/realRules/newClassJourney.mjs b/tests/browser/realRules/newClassJourney.mjs
-index 293396746..5d621c236 100644
+index 293396746..4a728c752 100644
 --- a/tests/browser/realRules/newClassJourney.mjs
 +++ b/tests/browser/realRules/newClassJourney.mjs
 @@ -115,7 +115,7 @@ try {
@@ -7,7 +7,7 @@ index 293396746..5d621c236 100644
        await page.getByRole('status').filter({ hasText: studentId }).first().waitFor({ timeout: 60_000 });
        // The form empties only after the lists behind it are read again: what is typed before that is lost.
 -      await form.locator('input[pattern="[0-9]{1,20}"]:placeholder-shown').waitFor({ timeout: 60_000 });
-+      await form.locator('input[placeholder="1500123"]:placeholder-shown').waitFor({ timeout: 60_000 });
++      await field(form, 'District/SIS').locator('input:placeholder-shown').waitFor({ timeout: 60_000 });
        check((await row(studentId))?.[DISTRICT_FIELD] === HERE, `student ${studentId}'s roster row, made on the screen, carries the district`);
      }
    });
