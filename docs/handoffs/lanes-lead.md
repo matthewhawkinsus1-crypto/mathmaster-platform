@@ -122,6 +122,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:40 UTC, 29 December 2026: track 1c runs start to finish; its build line claimed; what its switch costs when ON; one thing a client would ask
+
+- **1c (a student's guided five minutes)** runs from start to finish at laptop, tablet and phone size. Not done yet: its browser check, the whole suite, the audit. The question shown is now the last one of the lesson "phone-modeling-lab" (one number and Submit), so a right answer finishes the lesson and the grade goes from 85% to 90%.
+- **CLAIMED, added:** `vite.config.js`, two lines for the switch `DEMO_STUDENT_FIRST_FIVE`, as its own patch file for the integrator to place; it and the main patch land together.
+- **First load by `measure.mjs` on `c7d76ab2144f` (sign-in / student Home / teacher Home):** switch off with those lines: 0 / 0 / -2 (without them it would be +84 / +2,018 / +2,018, so they are needed). **Switch ON, new student view off: +113 / +2,018 / +2,018. Switch ON after the new student view is on: +22 / +161 / +161.** So shipping it off costs nothing; turning it on is an addition that needs the owner's yes when the switch is asked for, and the lane recommends turning it on only after the new student view. It is trying once to keep a real student's Home from paying for the demo at all.
+- **Seen on the way, today's real rule and not a demo fault, but a client would ask:** in an untouched lesson the first right answer LOWERS the grade shown (87% to 70% in the made-up lesson), because unanswered questions count as nothing yet. Given to the integrator and the owner as seen; nothing is cut for it.
+
 ## 20:40 UTC, 29 December 2026: track 2's line holds nine patches (NOT READY); two more questions, FD6 and FD7; the three unswitched patches add 145 bytes to teacher Home
 
 `slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day` at `ac5062e73`; end tree `2c2edc94cf277cd40d346fc02783ed0864c6bfec` on `c7d76ab2144f`. Lane: https://claude.ai/code/session_01L3q7PPbzXPm6bDeU5ATinM
