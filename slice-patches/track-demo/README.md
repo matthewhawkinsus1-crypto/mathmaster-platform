@@ -32,14 +32,14 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 | 12 | `12-SCHOOL-AUDIT-CHANGES.patch` | `5c56aed05452c409bf99f1e7b2382774e90c9ce05d3722d809401f9eda61942c` | `8c4e6b6d4c8bca4c66c5d1a878611e60b17c1896` |
 | 13 | `13-SCHOOL-ACTION-CENTER-WAITS.patch` | `c86e4c1a191bfd9c09f9c60439cd78d3065bfd8298048b47351e4ccc86b35795` | `8b2261e15258960e3fe54473d1aca884720960a6` |
 
-**OWNER-GATED, last, each droppable alone:**
+**The last two, answered by the owner on 29 December 2026 (lanes lead's board): YES to DM3 and YES to DM4.** Words and building only; not a merge, a release or a switch. **DM3b, no:** the demo's teacher and the four students the script names keep their names, as they do on this line. The files keep the names they were audited under.
 
 | # | Patch | Question | sha256 |
 | --- | --- | --- | --- |
 | 14 | `14-OWNER-GATED-DM3-DEMO-EXPERIENCE-WHOLE-CLASSES.patch` (lane 1b's 08; **no switch**: today's teachers see it) | DM3 | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` |
 | 15 | `15-OWNER-GATED-DM4-STUDENT-GUIDE-ON-LAST-CARD.patch` (was 07 here) | DM4 | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` |
 
-**THE LINE'S END, in each case** (switch ledger from the base in one step: exit 0 in all four):
+**THE LINE'S END IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both.** The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
 
 | DM3 | DM4 | End tree |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 
 DM3: "Do you say yes to Demo Experience showing whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1?" DM4: "May the last card of the teacher's guide also offer 'See what a student sees'?"
 
-**Lane 1a's own end tree, 1 to 3: `3e74f0161214be3d202ff541087a7efd50d0f34a`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
+**Lane 1a's own end tree, 1 to 3: `3e74f0161214be3d202ff541087a7efd50d0f34a`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. The owner said yes to track 2's 04, 08 and 09 (FD5 to FD7) the same day.
 
 **Third cut, 22:40 UTC, 29 December: 1, 3, 6 and the one that is now 15 (then 7).** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 15 are the same changes on the new 1. The audit read what moved: TAKE on 1, 2, 3 and 6, and on 15 once the owner says yes to DM4.
 
@@ -108,7 +108,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 ## Owed
 
 - The whole suite on `2a98bc1cfdc7`: running. After it, the guide's walk and lane 1c's check once more there, because lane 1b's patches change the made-up school they run on.
-- The owner's words on DM3 (14) and DM4 (15).
+- DS1, the student guide's words: the owner has not read them yet. Before that switch is turned on.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 ## Before the switch is turned on

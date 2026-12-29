@@ -3,7 +3,7 @@
 This lane is 1a (Demo Experience to the front; a teacher's guided first five minutes) and the track's finisher.
 
 - **Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Patches are cut on it in a separate checkout. This branch carries patch files, their README and this page; its own tree is three commits past the base and is not the line's end tree.
-- **State, 29 December 2026, 23:25 UTC:** all three lanes' patches are on the line, 15 in order, the last two owner-gated (DM3, DM4). End with both in: `2a98bc1cfdc7`; the other three ends are in the README. The one whole suite is running on it. CI's four browser jobs that open a screen of 1 to 3 and its 20 plain checks were green before lane 1b's patches went in. NOT READY until the suite and the two browser walks are green there. Everything else: `slice-patches/track-demo/README.md`.
+- **State, 29 December 2026, 23:30 UTC:** all three lanes' patches are on the line, 15 in order, end `2a98bc1cfdc7`. Every patch has its audit's TAKE, and the owner said yes to DM1, DM2, DM3 and DM4 (DM3b no: named people keep their names). DS1 waits for his reading. NOT READY: the one whole suite is running there; the two browser walks and CI's browser jobs on that end come after it. Everything else: `slice-patches/track-demo/README.md`.
 - **First load on the base** (gzip bytes, `measure.mjs`): sign-in 138,273, student Home 663,040, teacher Home 789,205. Measured here; the same as published.
 - **Switch:** `DEMO_FRONT`, off as shipped.
 
@@ -36,8 +36,8 @@ Every word, in order: `docs/handoffs/lanes/track-demo/TEACHER-FIVE-MINUTES.md`. 
 | 11 | `11-SCHOOL-KEPT-APART-PROOF.patch` | 1b | `46c2c475884c` | `87d6468d5421` | confirmed (audit two) |
 | 12 | `12-SCHOOL-AUDIT-CHANGES.patch` | 1b | `5c56aed05452` | `8c4e6b6d4c8b` | confirmed (audit two) |
 | 13 | `13-SCHOOL-ACTION-CENTER-WAITS.patch` | 1b | `c86e4c1a191b` | `8b2261e15258` | confirmed (audit two) |
-| 14 | `14-OWNER-GATED-DM3-DEMO-EXPERIENCE-WHOLE-CLASSES.patch` | 1b | `d605d4231f3f` | see README | once DM3 is yes |
-| 15 | `15-OWNER-GATED-DM4-STUDENT-GUIDE-ON-LAST-CARD.patch` | 1a | `056bbebad7b4` | see README | TAKE once DM4 is yes |
+| 14 | `14-OWNER-GATED-DM3-DEMO-EXPERIENCE-WHOLE-CLASSES.patch` | 1b | `d605d4231f3f` | `005f1af15c0e` | TAKE (audit two); DM3 yes |
+| 15 | `15-OWNER-GATED-DM4-STUDENT-GUIDE-ON-LAST-CARD.patch` | 1a | `056bbebad7b4` | `2a98bc1cfdc7` | TAKE; DM4 yes |
 
 ## Polish notes
 
