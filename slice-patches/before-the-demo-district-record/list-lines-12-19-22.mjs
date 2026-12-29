@@ -1,6 +1,7 @@
 // READS ONLY. Lists, by id and kind, the records readiness lines 12, 19 and 22 count.
 // Run from the repository's root:  node <this file> --project <project-id> --district <district-id>
-// It prints no name, no email and no student work. It writes nothing, anywhere.
+// It prints no name, no email and no student work: a stored value is printed only when it is one the code knows.
+// It writes nothing, anywhere.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -25,24 +26,29 @@ if (!project || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(district) || args.length !== 
 
 const { db } = openDatabase(project);
 const names = (value) => typeof value === 'string' && value !== '';
+// As line 12 reads a student record's own district, and as line 22 reads an assignment's.
+const rowLabel = (value) => (value === undefined || value === null || value === '' ? 'no district' : value === district ? 'this district' : 'ANOTHER district');
 const label = (value) => (!names(value) ? 'no district' : value === district ? 'this district' : 'ANOTHER district');
+// A stored value is printed only when it is one of these; anything else could be a person's detail.
+const known = (value, values, none) => (value === undefined || value === null || value === '' ? none : values.includes(value) ? value : 'another value');
 
-const classes = await db.collection('classes').select(DISTRICT_FIELD, 'teacherOfRecord').get();
+const classes = await db.collection('classes').select(DISTRICT_FIELD, 'teacherOfRecord', 'status').get();
 const students = await db.collection('grades').select('classId', 'assignedTeacherEmail', DISTRICT_FIELD, 'status').get();
 const staff = await db.collection('teacherDirectory').select(DISTRICT_FIELD).get();
 const assignments = await db.collection('assignments').select('assignedClassIds', DISTRICT_FIELD, 'assignedClassPeriods', 'archived', 'unpublished', 'contentLineage.releaseStatus').get();
 const classById = new Map(classes.docs.map((doc) => [doc.id, doc.data() ?? {}]));
 const staffDistricts = new Map(staff.docs.map((doc) => [doc.id, doc.data()?.[DISTRICT_FIELD]]));
-const status = (data) => (names(data?.status) ? data.status : 'no status');
+const status = (data) => known(data?.status, ['active', 'disabled'], 'no status');
+const archivedClass = (ids) => (ids.some((id) => classById.get(id)?.status === 'archived') ? '; its class is ARCHIVED' : '');
 
 // LINE 12: student records in no class, or whose class no longer exists.
 const twelve = [];
 for (const doc of students.docs) {
-  if (isConnectionProbe('grades', doc.id)) continue;
   const data = doc.data() ?? {};
   const ids = classIdsOfStudent(data);
-  const kind = !ids.length ? 'in no class' : ids.some((id) => !classById.has(id)) ? 'its class no longer exists' : null;
-  if (kind) twelve.push(`grades/${doc.id}  ${kind}; record carries ${label(data[DISTRICT_FIELD])}; account ${status(data)}${kind === 'in no class' ? '' : `; class id ${ids.join(',')}`}`);
+  // As scripts/lib/districtReadiness.mjs counts: the connection check's own document is left out of "in no class".
+  const kind = !ids.length ? (isConnectionProbe('grades', doc.id) ? null : 'in no class') : ids.some((id) => !classById.has(id)) ? 'its class no longer exists' : null;
+  if (kind) twelve.push(`grades/${doc.id}  ${kind}; record carries ${rowLabel(data[DISTRICT_FIELD])}; account ${status(data)}${kind === 'in no class' ? '' : `; class id ${ids.join(',')}`}`);
 }
 
 // LINE 19: student records in a class of this district whose class's teacher of record is not the teacher the
@@ -61,7 +67,7 @@ for (const doc of students.docs) {
   const kind = !rowTeachers.length ? (classTeachers.every((list) => !list.length) ? 'names no teacher, and its class has none either' : 'names no teacher')
     : classTeachers.some((list) => !list.length) ? 'its class has no teacher of record' : 'names a teacher other than its class\'s';
   const other = [...rowTeachers, ...classTeachers.flat()].some(ofAnother) ? '; a teacher named is on ANOTHER district\'s staff' : '';
-  nineteen.push(`grades/${doc.id}  ${kind}${other}; class id ${failing.join(',')}; account ${status(data)}`);
+  nineteen.push(`grades/${doc.id}  ${kind}${other}; class id ${failing.join(',')}${archivedClass(failing)}; account ${status(data)}`);
 }
 
 // LINE 22: assignments in no class.
@@ -72,7 +78,7 @@ for (const doc of assignments.docs) {
   const periods = (Array.isArray(data.assignedClassPeriods) ? data.assignedClassPeriods : []).filter((value) => String(value ?? '').trim() && String(value ?? '').trim() !== 'Unassigned');
   const release = data.contentLineage?.releaseStatus;
   const kind = periods.length ? `assigned by period only (${periods.length} period${periods.length === 1 ? '' : 's'}; the older shape, may be in use)`
-    : names(release) ? `content release (${release})` : 'in no class and no period (a library item, or one whose classes were all removed)';
+    : release !== undefined && release !== null && release !== '' ? `content release (${known(release, ['current', 'superseded'], 'no status')})` : 'in no class and no period (a library item, or one whose classes were all removed)';
   const state = [data.archived === true ? 'archived' : null, data.unpublished === true ? 'unpublished' : null].filter(Boolean).join(', ') || 'not archived';
   twentyTwo.push(`assignments/${doc.id}  ${kind}; carries ${label(data[DISTRICT_FIELD])}; ${state}`);
 }
@@ -88,5 +94,8 @@ console.log(`Read only. ${students.size} student records, ${classes.size} classe
 print('LINE 12, student records in no class', twelve);
 print('LINE 19, student records not naming their class\'s teacher', nineteen, toolNineteen);
 print(`LINE 22, assignments in no class (${toolTwentyTwo.noDistrict} of them carrying no district)`, twentyTwo, toolTwentyTwo.inNoClass);
-console.log('\nNothing was written.');
-process.exit(0);
+console.log(`\n${twelve.length + nineteen.length + twentyTwo.length} rows listed.`);
+console.log('Nothing was written.');
+// The database is closed and the script ends by itself, so everything printed is written out first.
+await db.terminate();
+process.exitCode = 0;
