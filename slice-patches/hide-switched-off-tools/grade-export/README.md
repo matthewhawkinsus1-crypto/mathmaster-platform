@@ -1,6 +1,6 @@
 # Grade Export without the sync (T7), its own patch
 
-**OWNER-GATED**, with the main cut's question. Off as shipped, behind the same switch and the same one function (`toolsOfDistrict`). The audit's word: TAKE once the owner says yes; it would rather read "in your gradebook" and "These files" than "in Gradebook" and "Gradebook files", which were written before this patch. **Not READY:** the whole suite and the browser jobs are to run.
+**The owner said yes to HT1 and HT2** (29 December 2026, 20:59 UTC, on the lanes lead's board under OWNER'S ANSWERS): the words and the building. Not a merge, not a release, not turning the switch on; each of those is asked by number. Off as shipped, behind the same switch and the same one function (`toolsOfDistrict`). The audit's word: TAKE once the owner says yes; it would rather read "in your gradebook" and "These files" than "in Gradebook" and "Gradebook files", which were written before this patch. **Not READY:** the whole suite and the browser jobs are to run.
 
 **The patch is `../3-GRADE-EXPORT-WITHOUT-THE-SYNC.patch`,** on base `c7d76ab2144f` after files 1 and 2. The integrator's district-ID patch (Q681) is already in that base (`4f978af2d`). It no longer sits on row 59's file 0060.
 
@@ -14,7 +14,7 @@
 
 - No "Automatic TEAMS sync", in either view.
 - "Final grades as CSV files", and "Gradebook" where it said TEAMS. Both were written already for such a district and never reached.
-- After a corrected ID: "export again so **your gradebook** gets their grades" (new words, for the owner).
+- After a corrected ID: "export again so **your gradebook** gets their grades" (new words).
 - In the review before a download, no row about "Overwrite existing grades?": that is TEAMS's own question.
 
 ## Shown

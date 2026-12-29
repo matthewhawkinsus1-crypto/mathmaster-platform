@@ -1,5 +1,9 @@
 # On track 2's line
 
+**The owner said yes to HT1 and HT2** (29 December 2026, 20:59 UTC, on the lanes lead's board under OWNER'S ANSWERS): the words and the building. Not a merge, not a release, not turning the switch on; each of those is asked by number.
+
+**On the line since 20:46 UTC as 05, 06 and 07.** The files are unchanged; the trees under them moved when the first-day lane cut its 03 and 04 again. The page that counts is `slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day`; at `bb1058190` the trees after them are `6210841c8c23`, `995d7c32b6b3` and `963fba04c65b`.
+
 Cut on the line's end **`78f0e0246c8626baea9ef17f5e14357673c2e286`** (base `c7d76ab2144f`, then the first-day lane's 01 to 04). **Delivered to the finisher on this tree.** It takes the place of the cut on `b2730caa2174`. What each does and what was shown: `../README.md`.
 
 | Order | File | sha256 | Tree after |

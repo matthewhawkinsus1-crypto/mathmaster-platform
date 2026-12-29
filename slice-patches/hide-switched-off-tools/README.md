@@ -1,6 +1,6 @@
 # Hiding the tools a district has switched off: the patches
 
-**OWNER-GATED** (the shortened and reworded sentences below, HT1). Off as shipped. Not READY: on the new base only near tests have run.
+**The owner said yes to HT1 and HT2** (29 December 2026, 20:59 UTC, on the lanes lead's board under OWNER'S ANSWERS): the words and the building. Not a merge, not a release, not turning the switch on; each of those is asked by number. Off as shipped. Not READY: on the new base only near tests have run.
 
 **Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`).** Apply in order.
 
@@ -52,7 +52,7 @@ The walk was made on the third cut. The only product change since is how one sen
 | `disciplineActionItems.test.mjs` | the Action Center's four conditions | the same four and "the district has no tracker" |
 | `disciplineTrackerScreen.test.mjs` | any condition with one level of brackets | the exact condition |
 
-## Words for the owner (another district only; the current district reads what it reads today)
+## Words the owner approved (another district only; the current district reads what it reads today)
 
 | Place | Today | There |
 | --- | --- | --- |

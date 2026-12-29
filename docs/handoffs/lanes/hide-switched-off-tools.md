@@ -151,7 +151,7 @@ S1 is the same check as T1 and would come almost free. Recommended: S1 and S5 ne
 1. Another district's switches: the server need is on the lead's board. Not written here.
 2. `vite.config.js`: one line, as its own patch, `2-VITE-SWITCH-LINE.patch`.
 3. `functions/shared/rewardGrants.mjs` is left alone; the screens shorten what they draw.
-4. The sentences are the owner's question HT1. Built on the recommendation; OWNER-GATED.
+4. The sentences are the owner's questions HT1 and HT2: yes, 29 December 2026, 20:59 UTC (the lanes lead's board), to the words and the building, not to a merge, a release or the switch.
 
 ## Polish notes
 
