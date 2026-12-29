@@ -2,6 +2,37 @@
 
 Branch `claude/lane-last-three-switches`, cut from `main` `e281c2f33`. Nothing here is merged, deployed, or run against any Firebase project. Emulators only. No pull request.
 
+## R6's end, alone: four integration tests need their records' district (2026-12-29; offered, not yet taken)
+
+On R6's end commit `a90dd7daead7` alone, `npm run test:challenge-finish` is 865 of 869: `tests/integration/accessMoves.test.mjs` tests 10, 11 and 15 and one test of `tests/integration/sectionRecoveryTurnIn.test.mjs` (the release tester's finding on pull request 1031; the same four here). Each writes a record by hand with no district (three access-move jobs, one exit-ticket checkpoint), and with `scopeJobWalks` on the scheduled passes ask by district and do not find it. No product code is at fault. The four tests' records were given their district in the R5 patch (`5-R5.patch`), which in the order now on `main` comes after R6; so every end from R5 on is green, and R6's end alone is not.
+
+One tests-only patch, placed straight after patch 4:
+
+| Patch | Commit on `a90dd7daead7` | Tree | sha256 of the patch |
+|---|---|---|---|
+| `district-over-line6/4b-R6-SEEDS.patch` | `d5a541c5e6fadcefb8ca030953932146bebdba43` | `1ed10363a8a9f66c0e401cb1730fce1e55cf8491` | `f362faa4f55573ab591e66a25c6d74feec6845401532356faae520124fbacc23` |
+
+It holds exactly the lines of `5-R5.patch` that label those four records, and nothing else: 2 test files, 10 insertions, 4 deletions. Rebuild: `git am --committer-date-is-author-date` on `a90dd7daead7`.
+
+The patches after it are unchanged files. They are applied with `git am -3 --committer-date-is-author-date` (the three-way form, since `5-R5.patch` finds those lines already there). Their commit ids change; **every tree from R5 on is the same as before**, and the end tree is still `e78a1941175c`:
+
+| # | Patch | Commit with 4b under it | Tree (unchanged) |
+|---|---|---|---|
+| 5 | `district-over-line6/5-R5.patch` | `93f282e63520` | `e0804bfd27fa` |
+| 6 | `district-over-line6/6-R7.patch` | `ad3c7f894820` | `11817218d8e4` |
+| 7 | `district-over-line6/7-LEDGER.patch` | `b3c88e4b9744` | `8314b5fc5632` |
+| 8 | `before-a-second-district/1-a.patch` | `ad8079e4d560` | `046998e213f2` |
+| 9 | `before-a-second-district/2-b.patch` | `e954a87af91c` | `da7b998c46d7` |
+| 10 | `before-a-second-district/3-c.patch` | `2ed787577c47` | `c8a0b72ce99b` |
+| 11 | `before-a-second-district/4-f-tests.patch` | `7e0c2c927ed9` | `131a1d5fd150` |
+| 12 | `before-a-second-district/5-d.patch` | `1d61662c6274` | `6361b89da341` |
+| 13 | `before-a-second-district/6-note.patch` | `e6a7a3a5759d` | `16367fe21e22` |
+| 14 | `r7-t/1-R7-T.patch` | `c12e74530e75` | `e78a1941175c` |
+
+On `d5a541c5e6fa`: `test:challenge-finish` 869 of 869; switch ledger from `e0cec7684b19` exit 0; lint on the two files clean. The other emulator suites on it: running. NOT RUN on it: the platform suite, the builds (no file they read differs from `a90dd7daead7`), the workflow's browser steps.
+
+What a person in the current district sees change: nothing; two test files.
+
 ## Where the two sets sit now: on the mend line's `e0cec7684b19` (2026-12-28, the cut that stands)
 
 The mend line gained one tests-only commit (the real-rules journey's tests, `5b8c6bb9e5df`), so the base moved; nothing else did. Base: `09c376ab73708c28113a9515ae28fad3d6b8c011`, tree `84dd599695a00e158e2da66b4831c063f6622177` = the base of the next section (`840f1fdcb154`) merged with the rules lane's `e0cec7684b19`, no file joined by hand; it differs from that base by four test files. The same fifteen patch files, same sha256, `git am --committer-date-is-author-date`, no conflict:

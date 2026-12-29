@@ -1,0 +1,84 @@
+From d5a541c5e6fadcefb8ca030953932146bebdba43 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 16:59:46 +0000
+Subject: [PATCH] R6-SEEDS: four records the integration tests write by hand
+ carry their district
+
+Three access-move jobs and one exit-ticket checkpoint are written by the
+tests themselves, not by the server. With scopeJobWalks on, the scheduled
+passes ask by district and do not find a record without one. Each now
+carries the district, as the server's own writes do. Tests only.
+
+https://claude.ai/code/session_01CM3eFjjsJQhWVUsvc1Jruc
+---
+ tests/integration/accessMoves.test.mjs           | 11 ++++++++---
+ tests/integration/sectionRecoveryTurnIn.test.mjs |  3 ++-
+ 2 files changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/tests/integration/accessMoves.test.mjs b/tests/integration/accessMoves.test.mjs
+index 37e1e60ca..85b575884 100644
+--- a/tests/integration/accessMoves.test.mjs
++++ b/tests/integration/accessMoves.test.mjs
+@@ -14,6 +14,8 @@ import fs from 'node:fs';
+ import os from 'node:os';
+ import path from 'node:path';
+ import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ 
+ const require = createRequire(import.meta.url);
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
+@@ -30,6 +32,9 @@ const A = `${RUN}-a@example.test`;
+ const B = `${RUN}-b@example.test`;
+ const CLASS_A = `${RUN}-class-a`;
+ const CLASS_B = `${RUN}-class-b`;
++// A job written by hand here carries its district, as every job the server queues does: the scheduled job's walk is
++// scoped by district (scopeJobWalks) and does not find one without.
++const LABEL = Object.freeze({ [DISTRICT_FIELD]: resolveDistrictProfile().id });
+ const root = (data) => ({
+   auth: { uid: `${RUN}-root`, token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } }, data, rawRequest: { headers: {} },
+ });
+@@ -241,7 +246,7 @@ test('a combined account has no teacher, whatever class its row still names', as
+   const studentId = await seedStudent('combined');
+   await db.collection('grades').doc(studentId).update({ mergedInto: `${RUN}-kept` });
+   const batch = db.batch();
+-  moves.queueAccessMoves(batch, db, [studentId], { stamp: (_ref, data) => data, nowMs: Date.now() - 120_000 });
++  moves.queueAccessMoves(batch, db, [studentId], { stamp: (_ref, data) => ({ ...data, ...LABEL }), nowMs: Date.now() - 120_000 });
+   await batch.commit();
+   await sweep();
+   await assertAllNamed(studentId, [], null);
+@@ -249,7 +254,7 @@ test('a combined account has no teacher, whatever class its row still names', as
+ 
+ test('a student deleted before their job runs: the job ends and nothing of theirs comes back', async () => {
+   const studentId = `${RUN}-deleted`;
+-  await jobRef(studentId).set({ studentId, moveId: 'm', requestedAtMs: Date.now() - 60_000, nextAtMs: Date.now() - 1, attempts: 0 });
++  await jobRef(studentId).set({ studentId, moveId: 'm', requestedAtMs: Date.now() - 60_000, nextAtMs: Date.now() - 1, attempts: 0, ...LABEL });
+   await sweep();
+   assert.equal((await jobRef(studentId).get()).exists, false);
+   assert.equal((await db.collection('grades').doc(studentId).get()).exists, false);
+@@ -341,7 +346,7 @@ test('the operator\'s count (scripts/report-record-readers.mjs) finds a student
+     const sizes = await sizesOf(copy);
+     assert.deepEqual(sizes, Object.fromEntries(['grades', 'classes', ...RECORDS_WITH_READERS.map(({ name }) => name)].map((name) => [name, 1])));
+ 
+-    await jobRef(studentId).set({ studentId, moveId: `${RUN}-by-hand`, requestedAtMs: Date.now(), nextAtMs: Date.now() - 1, attempts: 0 });
++    await jobRef(studentId).set({ studentId, moveId: `${RUN}-by-hand`, requestedAtMs: Date.now(), nextAtMs: Date.now() - 1, attempts: 0, ...LABEL });
+     await sweep();
+     assert.deepEqual(await counted(), { students: 1, readByAnother: 0, toRewrite: 0, collections: each({ right: 1 }) });
+   } finally {
+diff --git a/tests/integration/sectionRecoveryTurnIn.test.mjs b/tests/integration/sectionRecoveryTurnIn.test.mjs
+index d945926e5..9cc4b1e51 100644
+--- a/tests/integration/sectionRecoveryTurnIn.test.mjs
++++ b/tests/integration/sectionRecoveryTurnIn.test.mjs
+@@ -537,7 +537,8 @@ test('when the Recovery half has used its time, the exit tickets still run and t
+   const waiting = [S.oneSaved, S.missing];
+   await Promise.all(waiting.map((studentId) => rowRef(studentId).update({ status: 'recovery-open', candidateFinalizeAt: new Date(0) })));
+   const exitTicket = db.collection('studentResponseCheckpoints').doc(`${P}exit-ticket`);
+-  await exitTicket.set({ status: 'active', studentId: S.oneSaved, assignmentId: ID, candidateFinalizeAt: new Date(0) });
++  // With its district, as the browser saves one (BROWSER_CARRIES_DISTRICT): the job's walk is scoped by district.
++  await exitTicket.set({ status: 'active', studentId: S.oneSaved, assignmentId: ID, candidateFinalizeAt: new Date(0), [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   // The first Recovery really takes the whole 20 seconds; nothing here fakes a clock.
+   const real = db.runTransaction;
+   let slowed = false;
+-- 
+2.43.0
+
