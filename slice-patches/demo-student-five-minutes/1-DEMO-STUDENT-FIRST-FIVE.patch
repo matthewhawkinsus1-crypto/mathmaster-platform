@@ -1,21 +1,21 @@
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index d3c992e18..ec6016ee0 100644
+index 888ef65cc..ff7e4abba 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-@@ -155,6 +155,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
- | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+@@ -156,6 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
  | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
  | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_FIRST_DAY` | `src/platform/teacher/firstDay/firstDaySwitch.js` (the build defines `globalThis.__TEACHER_FIRST_DAY__` from it, `vite.config.js`; `docs/plans/2026-12-29-new-teacher-first-day.md`) | off | `true`: until a teacher's classes have had a first lesson, Home shows one next step in place of the live room, and a Library with no lesson at all offers the starter lesson, which is a file of the website and is saved only when a teacher creates it. No server function and no stored record is new | `teacherFirstDay.test.mjs` (it ships off, and off every screen draws as before) |
 +| `DEMO_STUDENT_FIRST_FIVE` | `src/demo/firstFive/demoStudentFirstFiveSwitch.js` (the build defines `globalThis.__DEMO_STUDENT_FIRST_FIVE__` from it, `vite.config.js`) | off | one button in Demo Experience, for a teacher, opens a made-up student's guided first five minutes in the new student view's screens; nothing is saved and no real student can reach it. Off: the path is in no file of the build (`tests/platform/demoStudentFirstFive.test.mjs`) |
  | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
  | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
- | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `HIDE_SWITCHED_OFF_TOOLS` | `src/platform/districtTools/hideSwitchedOffToolsSwitch.js` (the build defines `globalThis.__HIDE_SWITCHED_OFF_TOOLS__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/hide-switched-off-tools.md`) | off | `true`: a person of any district but the current one is not offered, or told about, a tool their district does not have: the AI lesson build, Google Classroom, the Discipline Tracker, TEAMS. Such a tool's address opens Home. The current district's screens and words are the same with it on. No server function, rule or read added | Off, the built site is the one before it, byte for byte. `tests/platform/hideSwitchedOffTools.test.mjs` holds both sides of every place |
 diff --git a/docs/plans/switch-ledger/notes/demo-student-first-five.md b/docs/plans/switch-ledger/notes/demo-student-first-five.md
 new file mode 100644
-index 000000000..27947e328
+index 000000000..cf77d7e4b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/demo-student-first-five.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# A student's guided first five minutes, in Demo Experience (lane: demo student five minutes)
 +
 +Box **b**, behind a switch that is off: every hunk is a new file. Track 1 of Q691.
@@ -27,6 +27,8 @@ index 000000000..27947e328
 +**Why no real student can meet it:** the only way in is Demo Experience, a tab of the teacher workspace; the page draws the made-up student and refuses any record with an id; and no student screen names it. **Why nothing is saved:** the screens are given no student id and the question no draft key, and the answers are held in the page.
 +
 +**What proves it:** `tests/platform/demoStudentFirstFive.test.mjs`, and in a browser `tests/browser/demoStudentFirstFive.mjs`, which compares the school's records and the device's storage before and after the whole path.
++
++**One existing check is edited,** `tests/platform/studentQuestionFrame.test.mjs`, "no file of today's imports the frame but the workspace". Old: the workspace is the only importer of the question's frame. New: the workspace and `src/components/demo/firstFive/FirstFiveQuestion.jsx`, those two and no other. The test holds the build still while the new student view is off; with this switch off that file is in no build. The student polish audit asked for the edit and wrote it.
 diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/DemoFirstFiveEntry.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoFirstFiveEntry.jsx.json
 new file mode 100644
 index 000000000..016b85d2b
@@ -65,12 +67,12 @@ index 000000000..fa34ce1eb
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/firstFive.css.json b/docs/plans/switch-ledger/src/components/demo/firstFive/firstFive.css.json
 new file mode 100644
-index 000000000..0ceb55571
+index 000000000..9a9d3e756
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/firstFive/firstFive.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c5d4d39b1fb6651b","at":"+1,53 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the path's own styles, loaded only with its page"}
++{"key":"91800af5ea20c8a8","at":"+1,53 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the path's own styles, loaded only with its page"}
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/firstFive/demoStudentFirstFiveSwitch.js.json b/docs/plans/switch-ledger/src/demo/firstFive/demoStudentFirstFiveSwitch.js.json
 new file mode 100644
@@ -566,7 +568,7 @@ index 000000000..4cdf82a3b
 +}
 diff --git a/src/components/demo/firstFive/firstFive.css b/src/components/demo/firstFive/firstFive.css
 new file mode 100644
-index 000000000..ef95badcb
+index 000000000..303f2d74f
 --- /dev/null
 +++ b/src/components/demo/firstFive/firstFive.css
 @@ -0,0 +1,53 @@
@@ -617,7 +619,7 @@ index 000000000..ef95badcb
 +.dff-scrim { position: fixed; inset: 0; z-index: 1003; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, 0.45); }
 +
 +@media (prefers-reduced-motion: no-preference) {
-+  .dff-ring { animation: dff-ring 1.6s ease-in-out infinite; }
++  .dff-ring { animation: dff-ring 1.6s ease-in-out 3; }
 +  @keyframes dff-ring { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--mm-primary) 25%, transparent); } }
 +}
 +@media (forced-colors: active) { .dff-ring { border-color: Highlight; } .dff-card { border: 2px solid CanvasText; } }
@@ -906,10 +908,10 @@ index 000000000..5b69ac715
 +};
 diff --git a/tests/browser/demoStudentFirstFive.mjs b/tests/browser/demoStudentFirstFive.mjs
 new file mode 100644
-index 000000000..7d1758818
+index 000000000..39e205558
 --- /dev/null
 +++ b/tests/browser/demoStudentFirstFive.mjs
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,214 @@
 +/*
 + * A STUDENT'S GUIDED FIRST FIVE MINUTES, FROM DEMO EXPERIENCE TO ITS END
 + * (src/components/demo/firstFive/), with its switch on
@@ -974,16 +976,17 @@ index 000000000..7d1758818
 +
 +const seen = (page, selector) => page.locator(selector).locator('visible=true').first();
 +const press = (page, name) => page.locator('.dff-page').getByRole('button', { name }).locator('visible=true').first();
-+// Everything a visit could leave behind on this device, the made-up school's records among it. The harness keeps its
-+// own made-up students "still here" every 15 seconds, whatever the page does (fakeFirestore.js beatSimulatedPresence):
-+// the two times it moves are left out, on the records it marks as its own, and nothing else is.
-+const kept = (page) => page.evaluate(() => {
-+  const settle = (key, value) => (value?.__simulated === true ? { ...value, lastInteractionAt: 0, updatedAt: 0 } : value);
-+  const read = (text) => { try { return JSON.parse(text, settle); } catch { return text; } };
-+  return JSON.stringify([localStorage, sessionStorage].map((store) => Object.fromEntries(Object.keys(store).sort().map((key) => [key, read(store.getItem(key))]))));
++// Everything a visit could leave behind or ask for: this device's storage, the made-up school's records among it, and
++// what the school's database and server were asked. The harness's own "still here" beat is off (presenceBeat=manual), so
++// nothing has to be left out.
++const kept = (page) => page.evaluate(async () => {
++  const { clientWrites, callables, reads, queries, subscriptions } = window.__mmHarnessStore.stats();
++  const stores = [localStorage, sessionStorage].map((store) => Object.entries(store).sort());
++  const databases = (await indexedDB.databases()).map(({ name }) => name).sort();
++  return JSON.stringify([stores, databases, document.cookie, { clientWrites, callables, reads, queries, subscriptions }]);
 +});
 +const openDemo = async (page) => {
-+  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.goto(`${PAGE}?reset=1&presenceBeat=manual`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
 +  const item = page.locator('nav, aside').getByRole('button', { name: /Demo Experience/ }).first();
 +  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
@@ -1034,6 +1037,7 @@ index 000000000..7d1758818
 +
 +  await openDemo(page);
 +  await shot('entry');
++  await wait(1500);
 +  const before = await kept(page);
 +  await page.getByRole('button', { name: 'See what a student sees' }).click();
 +  await press(page, /^Continue as /).waitFor();
@@ -1148,10 +1152,10 @@ index 000000000..c1ad7d8b4
 +};
 diff --git a/tests/platform/demoStudentFirstFive.test.mjs b/tests/platform/demoStudentFirstFive.test.mjs
 new file mode 100644
-index 000000000..5e74430a3
+index 000000000..b14b9dc0c
 --- /dev/null
 +++ b/tests/platform/demoStudentFirstFive.test.mjs
-@@ -0,0 +1,214 @@
+@@ -0,0 +1,216 @@
 +// A STUDENT'S GUIDED FIRST FIVE MINUTES, IN DEMO EXPERIENCE
 +// (src/demo/firstFive/, src/components/demo/firstFive/; switched by
 +// DEMO_STUDENT_FIRST_FIVE).
@@ -1218,9 +1222,11 @@ index 000000000..5e74430a3
 +  const config = read('vite.config.js');
 +  assert.match(config, /^import \{ DEMO_STUDENT_FIRST_FIVE \} from '\.\/src\/demo\/firstFive\/demoStudentFirstFiveSwitch\.js'$/m);
 +  assert.match(config, /^\s*'globalThis\.__DEMO_STUDENT_FIRST_FIVE__': JSON\.stringify\(DEMO_STUDENT_FIRST_FIVE\),$/m);
-+  // Demo Experience itself is a tab of the teacher workspace and of nothing else.
-+  const opensDemo = sources.filter((file) => /<DemoExperience\b/.test(executableSource(read(file))));
-+  assert.deepEqual(opensDemo, ['src/app/teacher/TeacherWorkspace.jsx']);
++  // Demo Experience itself is a tab of the teacher workspace and of nothing else (it may draw itself, in its own file).
++  const itself = 'src/components/demo/DemoExperience.jsx';
++  const others = (pattern) => sources.filter((file) => file !== itself && pattern.test(executableSource(read(file))));
++  assert.deepEqual(others(/<DemoExperience\b/), ['src/app/teacher/TeacherWorkspace.jsx']);
++  assert.deepEqual(others(/DemoExperience\.jsx['"]/), ['src/app/lazyScreens.js'], 'and it is loaded in one place');
 +});
 +
 +test('it draws the made-up student and nobody else', async () => {
@@ -1366,3 +1372,17 @@ index 000000000..5e74430a3
 +  // A corner step keeps its corner while it is free.
 +  assert.deepEqual([at({ target: box(850, 160, 110, 45), corner: true }).left], [1366 - 276 - 12]);
 +});
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index 7067b9591..8fdbd10d3 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -75,7 +75,8 @@ test('today\'s files reach the frame in two folded places only', () => {
+ test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
+   const importers = sourceFiles('src').filter((file) => !file.startsWith(NEXT) && /(studentQuestionSlot|questionFrameStore|questionFrameModel|StudentQuestionFrame|studentQuestion\.css)/.test(
+     raw(file).split('\n').filter((line) => /\bfrom '|import\(|^import '/.test(line)).join('\n')));
+-  assert.deepEqual(importers, [WORKSPACE]);
++  // And Demo Experience's guided path of a made-up student, which is in no build while its switch is off (demoStudentFirstFive.test.mjs).
++  assert.deepEqual(importers, [WORKSPACE, 'src/components/demo/firstFive/FirstFiveQuestion.jsx']);
+ });
+ 
+ test('the slot and its store leave nothing behind with the switch off', () => {
