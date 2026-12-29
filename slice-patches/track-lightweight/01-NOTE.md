@@ -41,7 +41,7 @@ The middle form is better than today in every row above. **It is not better afte
 So the middle form is less than today in six of seven, and 16% less over all seven. The exception renewed the file that holds the packages. The likely cause, not proved: that release changed what the app uses of Firebase.
 The first release that carries either form is, for every student, close to a full download, once.
 
-**How often is a release?** The decisions page records eight releases of the website between 18 and 29 December (`33782fbd1`, `e281c2f33`, `2bd2bc82a`, `7205e19b4`, `e621c17f0`, `87c8d9fbd`, `37c44e455`, `f151716d8`), five of them on 28 and 29 December. I found none recorded for 29 November to 17 December. Most of these fall in the school break, so **the repository does not show how often a release happens in term time.** "Per release" is the honest unit.
+**How often is a release?** The decisions page records eight releases of the website between 18 and 29 December (`33782fbd1`, `e281c2f33`, `2bd2bc82a`, `7205e19b4`, `e621c17f0`, `87c8d9fbd`, `37c44e455`, `f151716d8`), five of them from 27 to 29 December. I found none recorded for 29 November to 17 December. Most of these fall in the school break, so **the repository does not show how often a release happens in term time.** "Per release" is the honest unit.
 
 ## The three numbers (gzip bytes)
 
