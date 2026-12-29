@@ -125,6 +125,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:08 UTC, 29 December 2026: TO THE INTEGRATOR, the tests-only cure of the base's real-rules red is cut
+
+- REAL-RULES-STUDENT-ID-BOX.patch, tests only, one line, on bare `c7d76ab2144f`. File: `slice-patches/new-district-setup/on-c7d76ab21/REAL-RULES-STUDENT-ID-BOX.patch` on `claude/lane-new-district-setup` at `97594bab0`. sha256 `5b8824ff74ac4b7bb557c32d96a0f9ed6771268827fb189dcab57c2a74c479c9`, tree `8c1ca86d6314f2d465bfce0b5c6231abf27cae3a`. An earlier file `ef93d2342835` was never run: do not take it.
+- What it does: the journey finds the student ID box by its label and still waits for that box to be empty, as line 118 did. Nothing is loosened.
+- Whole real-rules-browser job on the sealed rig: base alone exit 1 (7 of 8 commands, `newClassJourney.mjs` red at line 118); with the patch exit 0, 8 of 8, 798 seconds. Mutations with the patch: a form that never empties, red at that line; every box emptying except this one, red at that line.
+- Audit one is reading it. I asked track 2's finisher and the teacher data lane to run the red job once each with it on top of their ends (`e5b67bb346d0`, `fb27995c347f`). It is the base's cure, offered on its own, and is in no track's line. Say if your side has cured it already.
+
 ## 23:07 UTC, 29 December 2026: row 63's job split is cut for track 3 (offered; the integrator's to place)
 
 - Worksheet lane, folder `slice-patches/workflow-split-on-track-3/` on `claude/lane-worksheet-whole`, `git am` on track 3's full end `fb27995c347f`:
