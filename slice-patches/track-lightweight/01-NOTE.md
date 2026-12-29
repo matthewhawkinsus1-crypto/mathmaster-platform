@@ -1,27 +1,61 @@
 # 01: the first load is joined, not scattered
 
-**Status: see `docs/handoffs/lanes/track-lightweight.md`.** Two files that land together as one change:
+**Status: see `docs/handoffs/lanes/track-lightweight.md`.** There are two forms; **the owner chooses one (LW1)**. Recommended: the middle form.
+
+- **Middle form (recommended): `01c` and `01b`.**
+- **Full join: `01a` and `01b`.**
+
+`01a` and `01c` are never applied together. `01b` is the same file for both. The change is one pull request of two files:
 
 | File | sha256 | End tree |
 |---|---|---|
 | `01a-join-first-load.patch` (new `scripts/lib/firstLoadChunks.mjs`, new `tests/platform/firstLoadChunks.test.mjs`, `scripts/first-load-baseline.json`) | `2d2e11d833f89b46d0206fc43a01133b01ba65906aafba8232e002c22309dd8a` | `5abbd643621b` |
 | `01b-vite-config-INTEGRATOR.patch` (`vite.config.js` only, for the integrator to place) | `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804` | `a77511c397ec` |
+| `01c-MIDDLE-FORM-instead-of-01a.patch` (the same three files as 01a) | `718b99a21e06aba688275c5ebbf73025abd674a4ba42ec54469e5de659eb25f0` | alone `8e9fc36ab664`, with 01b `eec6d6c81701` |
 
-Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Both also apply on `da38f483a`. 01a alone is red on one test (`vite.config.js asks for the join`), on purpose: do not land it alone.
+Base: commit `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Both also apply on `da38f483a`. 01a or 01c alone is red on one test (`vite.config.js asks for the join`), on purpose: do not land it alone.
 No file under `src/` or `functions/` changes. No server function is touched. Nothing to switch off: no screen changes.
+
+## For the owner: the choice in one table (LW1)
+
+Bytes downloaded (gzip) to open **student Home**:
+
+| | Today | Full join | Middle form |
+|---|---|---|---|
+| **First visit** (or a Chromebook that clears itself) | 663,040 | 604,793 | **629,887** |
+| Returning, after `87c8d9fbd` to `37c44e455` (6 files changed) | 269,373 | 262,325 | **264,935** |
+| Returning, after `37c44e455` to `f151716d8` (1 file) | 290,265 | 368,674 | **253,341** |
+| Returning, after `f151716d8` to `c7d76ab21` (96 files, not released yet) | 374,551 | 386,573 | **314,979** |
+
+The middle form is better than today in every row above. **It is not better after every release.** Replayed on all seven steps since 21 December that could be built:
+
+| Returning student, student Home | Today | Full join | Middle form |
+|---|---|---|---|
+| `e281c2f33` to `2bd2bc82a` | 422,306 | 438,582 | 369,936 |
+| `2bd2bc82a` to `7205e19b4` | 391,124 | 401,739 | 342,927 |
+| `7205e19b4` to `e621c17f0` | 356,338 | 380,144 | 300,914 |
+| `e621c17f0` to `87c8d9fbd` | 323,991 | 464,723 | **467,302 (143,311 more than today)** |
+| the three above, together | 934,189 | 1,017,572 | 833,255 |
+| **All seven** | 2,745,615 | 2,702,760 | **2,314,334** |
+
+So the middle form is less than today in six of seven, and 16% less over all seven. The exception renewed the file that holds the packages. The likely cause, not proved: that release changed what the app uses of Firebase.
+The first release that carries either form is, for every student, close to a full download, once.
+
+**How often is a release?** The decisions page records eight releases of the website between 18 and 29 December (`33782fbd1`, `e281c2f33`, `2bd2bc82a`, `7205e19b4`, `e621c17f0`, `87c8d9fbd`, `37c44e455`, `f151716d8`), five of them on 28 and 29 December. I found none recorded for 29 November to 17 December. Most of these fall in the school break, so **the repository does not show how often a release happens in term time.** "Per release" is the honest unit.
 
 ## The three numbers (gzip bytes)
 
 | | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
 | Before (`measure.mjs`) | 138,273 | 663,040 | 789,205 |
-| After (`measure.mjs`) | 132,181 | 604,793 | 733,825 |
-| Change | -6,092 | -58,247 | -55,380 |
-| Files, before and after | 19, 8 | 191, 20 | 235, 66 |
-| After, by CI's own check (now the mark) | 132,198 | 604,760 | 733,776 |
+| Full join | 132,181 (-6,092) | 604,793 (-58,247) | 733,825 (-55,380) |
+| **Middle form** | **133,888 (-4,385)** | **629,887 (-33,153)** | **759,119 (-30,086)** |
+| Files: before, full, middle | 19, 8, 8 | 191, 20, 103 | 235, 66, 149 |
 | Mark before | 134,803 | 698,455 | 812,815 |
+| Mark after, full join (CI's own check) | 132,198 | 604,760 | 733,776 |
+| Mark after, middle form (CI's own check) | 133,900 | 629,877 | 759,098 |
 
-All three marks move, all down. The allowance (8,192) is as it was. `--write-baseline` was not used.
+All three marks move, all down, in either form. The allowance (8,192) is as it was. `--write-baseline` was not used.
 
 ## What it does
 
@@ -34,28 +68,18 @@ Two rules keep it from costing anyone else:
 
 Four modules are named in the code as left out: Home's imports reach them, but Home uses nothing of them, and joined they would have been added to the first load. Naming one is always safe.
 
-## The honest cost: a returning student after a release
+## Why each group is several files
 
-What is downloaded again (gzip bytes), replayed on the last three real steps of the code with their own commit stamps:
-
-| Release step | Sign-in | Student Home | Teacher Home |
-|---|---|---|---|
-| `87c8d9fbd` to `37c44e455` (6 files) | 82,614 to 26,021 | 269,373 to 262,325 | 365,812 to 371,581 |
-| `37c44e455` to `f151716d8` (1 file) | 82,604 to 13,363 | 290,265 to **368,674** | 389,151 to **477,966** |
-| `f151716d8` to `c7d76ab21` (96 files) | 85,837 to 26,625 | 374,551 to **386,573** | 484,411 to **501,222** |
-
-("before to after".) Sign-in is always better. Student Home is 7 KB better, 78 KB worse and 12 KB worse. **So a first visit, or a Chromebook that clears itself, always gains 58 KB; a student whose browser keeps its files can lose up to about 78 KB once per release.** The first release that carries this patch is a full download of the joined files for everybody, once.
-
-This was worse before it was cut: with one file each, any release cost Home 578 KB again against 267 KB today. Each group is therefore up to four files: packages; shared rules; code that holds neither the build's stamp nor an `import()`; and the rest. Splitting further was tried: it cost 3.7 KB more on Home and saved nothing on these three.
+With one file for each arrival, any release cost a returning student Home 578 KB again, against 267 KB today, because the build's stamp gave the file a new name. So each group is up to four files: packages; shared rules; code that holds neither the stamp nor an `import()`; and the rest. **The middle form also leaves apart the shared rules that a later screen loads too.** That is its only difference from the full join.
 
 ## Proof
 
-1. **Signed-in first screens** (shared rig `308fa23a5`, "proved" first; built files, not a dev server). At 1366 and 390 wide, base and patched build opened at the same moment: student Home usual and new, teacher Home usual and new, a lesson, the secure Test's start rules, and inside the Test. Fourteen pairs: no page error, the same words (running clocks set aside), 0 pixels different. The new student view and the Test's sandbox were switched on for these two scratch builds only.
-   Real sign-in on the emulators, patched build, both widths: first time with a class code, reload, Log Out, wrong PIN, ID and PIN, teacher by password: all pass. Google sign-in cannot be tried in the rig. **"Every kind of storage refused" is red on the base too**, at the same screen.
+1. **Signed-in first screens** (shared rig `308fa23a5`, "proved" first; built files, not a dev server). At 1366 and 390 wide, base and patched build opened at the same moment: student Home usual and new, teacher Home usual and new, a lesson, the secure Test's start rules, and inside the Test. Fourteen pairs for each form: no page error, the same words (running clocks set aside), 0 pixels different. The new student view and the Test's sandbox were switched on for these two scratch builds only.
+   Real sign-in on the emulators, patched build (full join at both widths, middle form at 1366): first time with a class code, reload, Log Out, wrong PIN, ID and PIN, teacher by password: all pass. Google sign-in cannot be tried in the rig. **"Every kind of storage refused" is red on the base too**, at the same screen.
    Changed in the scratch copy of the rig: its seed read the administrator's address from an export this base no longer has. A made-up administrator was used instead, in the scratch trees only.
-2. **Module order.** Read from the finished bundles: the same 598 modules run on the first load. None runs before a module it imports (on the base one does, harmlessly). There is no import cycle between files. Eight of the app's own modules do something as they run, not only declare. Two of them moved (`masteryRule.mjs`, `lazyScreens.js`), and each touches only its own exports.
+2. **Module order** (the same result in both forms). Read from the finished bundles: the same 598 modules run on the first load. None runs before a module it imports (on the base one does, harmlessly). There is no import cycle between files. Eight of the app's own modules do something as they run, not only declare. Two of them moved (`masteryRule.mjs`, `lazyScreens.js`), and each touches only its own exports.
 3. **Stylesheets.** All 35 have the same content; the eight on the first loads link in the same order.
-4. **Returning student:** above.
+4. **Returning student:** the tables above.
 5. **Cache lists.** The app has no service worker and no cache list. `mathmaster-build.json` names no code file. Hosting's cache rules go by folder and are unchanged.
 6. **Slow connection:** PENDING. One early reading only, on a busy machine: do not use it. To be measured when the suite is done.
 7. **The integrator's unlanded 81, 82 and 91:** they do not meet it. Their changes to `vite.config.js`, `scripts/check-first-load-budget.mjs` and `scripts/lib/` were applied on top of this patch in a scratch tree, in order, without a conflict; the rest of those patches touches no file of this one. The join is worked out from each build's own imports, so what 81 and 91 take out of Home leaves the joined file too. Their numbers must be measured again on this patch. 91 already loads the open assignment's screen on demand in the new view, which is most of what I had listed as my cut 2.
@@ -64,5 +88,6 @@ This was worse before it was cut: with one file each, any release cost Home 578 
 
 **Tests.** PENDING: the whole platform suite and tests/tools are running on tree `a77511c397ec`; no result yet.
 CI's plain checks, 21 commands, all exit 0 (release, seed and audit checks, both builds, first-load budget after each build, lint). `node scripts/switch-ledger.mjs --base c7d76ab21`: exit 0.
-New test: 10 cases. Each rule was broken in turn, 21 ways: every one goes red.
+New test: 10 cases (middle form 11). Each rule was broken in turn, 21 ways (middle form 25): every one goes red.
+The plain checks above ran on the full join. The middle form differs only in the plan, its test and the marks; its build, first-load check and ledger were run again: exit 0.
 `npm run certify:performance` is red on the base too, with the same message; CI does not run it.
