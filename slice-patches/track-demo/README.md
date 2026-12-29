@@ -12,14 +12,14 @@ Switch: `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as shipped. T
 | 2 | `02-VITE-SWITCH-LINE.patch`, for the integrator to place | track 2's end | `4263c75fc79cb765d7235be0b52ae7cc3fb26ed1f6c47d26d0bf78fb5aefdb28` | `85612c44e72fbc73ce2ccefa97fa25141055d07e` |
 | 3 | `03-DEMO-IN-FRONT-MENUS.patch` | track 2's end | `5bfe5f9542a2798879c404add6f78dadfbc7d9d9c40f5f7ab0c397bb7ca5c4b0` | `3e74f0161214be3d202ff541087a7efd50d0f34a` |
 
-Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `33bb28393`), then the placing of its button. Its own switch, `DEMO_STUDENT_FIRST_FIVE`, off:
+Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `071807a19`), then the placing of its button. Its own switch, `DEMO_STUDENT_FIRST_FIVE`, off:
 
 | # | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
-| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | `e05962f27af9cd94e3a3a998cf56ae484a6ff66ee1d1ef821b2616a1b42f0d0d` | `789b3f9c96f391ef45778087d1741f3480a55f2e` |
-| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch`, for the integrator to place, with 4 | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `21a3b27f2dbf205b1a2e81e20d005e9d9d3a061a` |
-| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | `7451648cb0b87f18e3c6285dc87a67e9979de59dce7c92541ea6e4bddff4c18d` | `b31f67a4dc4db664efcd460e72ee054977c78635` |
-| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch`, **OWNER-GATED: DM4** | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` | `535bf9a1f8153873e89bd43f85511ed9266c200f` |
+| 4 | `04-DEMO-STUDENT-FIRST-FIVE.patch` | `11906abdc779f641d1f99e7da1cf7b5674b0095735682bcd8ba006ae00a5e922` | `f069e23b7554cc4c8a552c7c609b6b9029ca793f` |
+| 5 | `05-STUDENT-VITE-SWITCH-LINE.patch`, for the integrator to place, with 4 | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `1298f889101920a0c75deb40a24bb97908164318` |
+| 6 | `06-STUDENT-GUIDE-IN-DEMO-EXPERIENCE.patch` | `7451648cb0b87f18e3c6285dc87a67e9979de59dce7c92541ea6e4bddff4c18d` | `3faf8d2f65ec68b882b033baca27dc500cdbb766` |
+| 7 | `07-OWNER-GATED-STUDENT-GUIDE-ON-LAST-CARD.patch`, **OWNER-GATED: DM4** | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` | `1bfa6728027e135ee73a3bb2a23c2a9b6b77a1cc` |
 
 7 stays last, so a no costs this one file. DM4: "May the last card of the teacher's guide also offer 'See what a student sees'?" Lane 1c's words are DS1. Lane 1b's patches go in before 7.
 
@@ -27,7 +27,7 @@ Lane 1c's two, as delivered (`claude/lane-demo-student-five-minutes` at `33bb283
 
 **Third cut, 22:40 UTC, 29 December: 1, 3, 6 and 7.** The whole suite on the second (`7fca1392eefb`) had one red of this work's making: `pxFontSizeRatchet` could not read the guide's text sizes, which followed the text-size setting through a helper. They are now written as the rest of the code writes them; the test is not edited. In the same cut, leaving the guide from its last card opens the demo page at its top. 6 and 7 are the same changes on the new 1. The audit read what moved: TAKE on 1, 2, 3 and 6, and on 7 once the owner says yes to DM4.
 
-**DO NOT TAKE 4 YET.** From 4 on, `singleClassGuard.test.mjs` is red (found by the audit; lane 1c's two files name `classPeriod`). Lane 1c sends a new 4; then the trees after 4 to 7 are stated again. 1 to 3 are not touched by it.
+**4 replaced, 23:00 UTC.** The one before, `e05962f27af9`, turned `singleClassGuard.test.mjs` red (a field named `classPeriod`); the new one renames the field. 5, 6 and 7 are the same files, on new trees. The audit's word on the new 4 is asked for by lane 1c.
 
 **Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
@@ -60,8 +60,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 **On the third cut:**
 
-- `demoTeacherTourJourneys.mjs` on the line's end `535bf9a1f815`, sealed rig ("proved"), CI's fonts: 60 of 60, classic, new view and phone. With the scroll taken out, the new step is red in classic and on the phone; at 1366x768 in the new view the page is too short to show it.
-- `pxFontSizeRatchet`, the own tests, lane 1c's and `districtGradebookSeam`: 35 of 35. Switch ledger from the base in one step: 0 after every patch.
+- `demoTeacherTourJourneys.mjs` on the line's end as it was with the old 4, `535bf9a1f815`, sealed rig ("proved"), CI's fonts: 60 of 60, classic, new view and phone. With the scroll taken out, the new step is red in classic and on the phone; at 1366x768 in the new view the page is too short to show it.
+- With the new 4, on the line's end: `singleClassGuard`, `pxFontSizeRatchet`, the own tests and lane 1c's, 29 of 29; ledger 0. Lane 1c's browser check there, by its word: 115 of 115.
+- Before it: `pxFontSizeRatchet`, the own tests, lane 1c's and `districtGradebookSeam`: 35 of 35. Switch ledger from the base in one step: 0 after every patch.
 
 **On the second cut, `7fca1392eefb`:** the whole platform suite, 25,381 tests: 25,378 pass, 2 skipped, 1 fail (`pxFontSizeRatchet`, mended in the third cut). `tests/tools`: 2,165 of 2,165.
 
@@ -72,7 +73,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 - Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
 - Lint, `validate:authoring-v5`, the two assignment-source audits, `audit:theme-colors`, `release:path:verify`: exit 0, on the first cut.
 - No existing check was edited.
-- **The audit's word (student-polish audit): TAKE on 1 to 6; TAKE on 7 once the owner says yes to DM4.** It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
+- **The audit's word on the second cut (student-polish audit): TAKE on 1 to 6; TAKE on 7 once the owner says yes to DM4.** It also drove `13b3aac85276` on the sealed rig: the teacher's walk 57 of 57, lane 1c's check 115 of 115, and with both switches on, in classic, new view and phone, into the student's guide from the last card and back to it with focus on the button, nothing left behind.
 
 ## Owed
 
