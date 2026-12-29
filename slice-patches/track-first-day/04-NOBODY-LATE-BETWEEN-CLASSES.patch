@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/nobody-late-between-classes.md b/docs/plans/switch-ledger/notes/nobody-late-between-classes.md
 new file mode 100644
-index 000000000..5d9dccd62
+index 000000000..af120635f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/nobody-late-between-classes.md
 @@ -0,0 +1,9 @@
@@ -8,23 +8,23 @@ index 000000000..5d9dccd62
 +
 +Lane `claude/lane-new-teacher-first-day`, track 2 of Q691. **No switch: every teacher sees it, so box (a), and it needs the owner's yes.**
 +
-+Left open past the bell, or opened outside class time, the live room called every student in no lesson "Not started", in red, and said to check their device, beside "No class is in session right now". Both teacher views. Now such a student reads "Not in a lesson", the words the room already uses while a class sits a Test. A raised hand, a stuck student and one who is working are as before, and so is everything while a class is in session or a teacher has chosen a class to watch.
++Left open past the bell, or opened outside class time, the live room called every student in no lesson "Not started", in red, and said to check their device, beside "No class is in session right now". Both teacher views. Now such a student reads "Not in a lesson", the words the room already uses while a class sits a Test. A raised hand, a stuck student and one who is working are as before, and so is everything while a class is in session or a teacher has chosen a class to watch, or has picked by hand a period that has no bell times (a new school starts with every bell off, and no clock can say that period is over).
 +
 +What goes with the red, for that student and that time only: the count and the tabs' numbers, the advice, and the card's row of quick buttons (Watch Practice, Adjust Path, Small-group candidate, Parent follow-up). A support note a teacher recorded from such a card stored "not started" with it; there is no such card now to record it from. No grade, mark, attendance or student page reads this.
 +
 +Held by `tests/platform/nobodyLateBetweenClasses.test.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index ac9a912d1..772484e57 100644
+index ac9a912d1..9038e7f1e 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -17,6 +17,7 @@
- {"key":"6f895f26e63f5f65","at":"+39","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
- {"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
- {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
-+{"key":"849d1b23d9f13048","at":"+814,4","box":"a","what":"PROPOSED, needs the owner's yes: with no class in session, a student in no lesson reads Not in a lesson, with no alarm, in the live room of both teacher views (notes/nobody-late-between-classes.md)"},
- {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
- {"key":"8f21e9c6b1796d39","at":"+51","box":"d","what":"The live monitor asks for Spotlight requests only for students whose own row holds the class id, so one student placed by period alone no longer stops a group of eight (SPOTLIGHT-CLASS-GROUP). Tests: liveSpotlight.test.mjs, spotlightClassGroup.test.mjs."},
- {"key":"92d910496e3c266d","at":"+297","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+@@ -4,6 +4,7 @@
+ {"key":"0d60e0265ac5e730","at":"+793,3","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+ {"key":"111fc4b2da24b982","at":"+1185","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"1bd3e536816b5423","at":"+265,2","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
++{"key":"28eef8ca5d5f4fee","at":"+814,5","box":"a","what":"PROPOSED, needs the owner's yes: with no class in session, a student in no lesson reads Not in a lesson, with no alarm, in the live room of both teacher views (notes/nobody-late-between-classes.md)"},
+ {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"3ff6fe0dd602554f","at":"+1008,3","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"},
+ {"key":"5032d54482619e44","at":"+211,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json b/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
 index f088d3c79..be4cbc81b 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/liveAttendance.js.json
@@ -43,10 +43,10 @@ index f088d3c79..be4cbc81b 100644
  {"key":"febef6bb5eea3e48","at":"+175,24","box":"a","what":"NEEDS THE OWNER'S YES: Live Class counts the room by the new Home's rule, the first five minutes included (notes/live-challenge-one-room-count.md)"}
  ]
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index 5a7b92254..3359bd22d 100644
+index 5a7b92254..cc8307aa2 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
-@@ -811,8 +811,10 @@ export default function LiveClassMonitor({
+@@ -811,8 +811,11 @@ export default function LiveClassMonitor({
    const eligibleAssignmentIds = useMemo(() => new Set(eligibleAssignments.map((assignment) => String(assignment.id))), [eligibleAssignments]);
    const teachableAssignments = eligibleAssignments;
    // The class has nothing it can open, or is sitting a Test, so nobody in it is late (liveAttendance.js).
@@ -54,8 +54,9 @@ index 5a7b92254..3359bd22d 100644
 -  const nothingOpen = testLine ? 'test' : Boolean(activeClassId) && eligibleAssignments.length === 0;
 +  const bell = getPeriodWindow(classSchedule, activeClassId ? activeClassPeriodLabel : classPeriod, nowValue);
 +  const testLine = testOpenLine(eligibleAssignments, activeClassId, bell, nowValue);
-+  // Nor is anybody late with no class in session: every period together, or the period of a bell that has rung.
-+  const nothingOpen = testLine ? 'test' : activeClassId ? eligibleAssignments.length === 0 : !(nowValue >= bell?.start && nowValue <= bell?.end) && 'between';
++  // Nor is anybody late with no class in session: every period together, or the period of a bell that has rung. A period
++  // picked by hand that has no bell times is watched as before: no clock can say it is over.
++  const nothingOpen = testLine ? 'test' : activeClassId ? eligibleAssignments.length === 0 : !(bell ? nowValue >= bell.start && nowValue <= bell.end : classPeriod !== 'all') && 'between';
  
    // Switching class starts the room over: no assignment, question position or
    // "checked" mark from the previous class may carry into this one. The
@@ -91,10 +92,10 @@ index 14c5b4bf6..ef442812a 100644
  };
 diff --git a/tests/platform/nobodyLateBetweenClasses.test.mjs b/tests/platform/nobodyLateBetweenClasses.test.mjs
 new file mode 100644
-index 000000000..c6dffad97
+index 000000000..8d6ca6740
 --- /dev/null
 +++ b/tests/platform/nobodyLateBetweenClasses.test.mjs
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,61 @@
 +/*
 + * THE LIVE ROOM WITH NO CLASS IN SESSION (src/components/teacher/LiveClassMonitor.jsx). Left open past the bell, or
 + * opened outside class time, it called every student in no lesson "Not started", in red, and said to check their
@@ -148,7 +149,9 @@ index 000000000..c6dffad97
 +  assert.doesNotMatch(between.said, /need a look/);
 +  assert.equal(late({ activeClassId: null, initialClassPeriod: 'Period 3', nowValue: at(11, 30) }), false, 'left open past its own bell');
 +  assert.equal(late({ activeClassId: null, initialClassPeriod: 'Period 3', nowValue: at(9, 30) }), false, 'before it');
-+  assert.equal(late({ activeClassId: null, initialClassPeriod: 'Period 3', classSchedule: { version: 2, periods: {} }, nowValue: at(10, 30) }), false, 'no bell times: no class is ever in session');
++  const noBells = { version: 2, periods: {} };
++  assert.equal(late({ activeClassId: null, initialClassPeriod: 'all', classSchedule: noBells, nowValue: at(10, 30) }), false, 'no bell times, every period together: no class is ever in session');
++  assert.equal(late({ activeClassId: null, initialClassPeriod: 'Period 3', classSchedule: noBells, nowValue: at(10, 30) }), true, 'no bell times, a period picked by hand: watched as before');
 +
 +  assert.equal(late({ activeClassId: 'c3', initialClassPeriod: 'Period 3', nowValue: at(10, 30) }), true, 'in class, with a lesson open');
 +  assert.equal(late({ activeClassId: null, initialClassPeriod: 'Period 3', nowValue: at(10, 30) }), true, 'in session, in a school that has periods and no classes');

@@ -182,7 +182,7 @@ index 8de8b9692..383ded247 100644
      }
      {
 diff --git a/tests/platform/teacherFirstDay.test.mjs b/tests/platform/teacherFirstDay.test.mjs
-index 270d0bb5b..e5a36b468 100644
+index 270d0bb5b..142a0838b 100644
 --- a/tests/platform/teacherFirstDay.test.mjs
 +++ b/tests/platform/teacherFirstDay.test.mjs
 @@ -84,6 +84,7 @@ test('classic Home: on, one step and no live room, alert box or recovery; off, o
@@ -202,7 +202,7 @@ index 270d0bb5b..e5a36b468 100644
    assert.match(workspace, new RegExp(`const barHidden = ${on} && teacherTab === 'home' && firstStep === FIRST_DAY_STEP\\.CLASS \\? \\{ hidden: true \\} : null;`));
    assert.match(workspace, /<div \{\.\.\.barHidden\}[^>]*>\s*<ClassContextBar/);
  });
-@@ -138,20 +139,40 @@ test('the step\'s card: whom to ask, with a button only for who can use it', asy
+@@ -138,20 +139,44 @@ test('the step\'s card: whom to ask, with a button only for who can use it', asy
    const [root, buttons] = card({ step: 'class', isRootAdmin: true, onOpenAdministration: open });
    assert.doesNotMatch(root, /ask your administrator/);
    assert.deepEqual(buttons, ['Open Administration']);
@@ -243,6 +243,10 @@ index 270d0bb5b..e5a36b468 100644
 +    assert.doesNotMatch(text(none), /No classes yet/, 'the step says it, and nothing else does');
 +    steps(none)[0].props.onOpenDemo();
 +    assert.deepEqual(opened, ['library', 'demo']);
++    const root = draw(home({ classes: [], firstStep: 'class', isRootAdmin: true, onOpenAdministration: () => opened.push('administration') }));
++    assert.equal(steps(root)[0].props.isRootAdmin, true, 'an administrator with no class keeps their button');
++    steps(root)[0].props.onOpenAdministration();
++    assert.deepEqual(opened, ['library', 'demo', 'administration']);
 +    assert.match(text(draw(home({ classes: [], firstStep: null }))), /No classes yet/, 'a teacher who taught before, with no class now: the usual card');
      assert.equal(steps(draw(home({ firstStep: null }))).length, 0);
    });

@@ -95,7 +95,7 @@ index f332363ea..24a9921f7 100644
  };
  
 diff --git a/tests/platform/newTeacherViewLateAnswers.test.mjs b/tests/platform/newTeacherViewLateAnswers.test.mjs
-index 1af6ff1e2..f8edfae16 100644
+index 1af6ff1e2..dadfb450f 100644
 --- a/tests/platform/newTeacherViewLateAnswers.test.mjs
 +++ b/tests/platform/newTeacherViewLateAnswers.test.mjs
 @@ -53,6 +53,10 @@ test('the Grading card counts the late answers, and says so when they could not
@@ -123,3 +123,15 @@ index 1af6ff1e2..f8edfae16 100644
    assert.equal(row(before).length, 1);
  
    // No more classes than the server and To review take.
+@@ -137,6 +143,11 @@ test('Home asks for this teacher\'s own classes, draws the row, opens To review
+   home(at(8), CLASSES, { allStudents, teacherEmail: 'nobody@school.test' });
+   await settle();
+   assert.equal(asked.length, without, 'a teacher with no class asks nothing');
++  const visitor = home(at(10), CLASSES, { allStudents, teacherEmail: 'nobody@school.test' });
++  await settle();
++  assert.equal(asked.length, without);
++  assert.ok(grading(visitor));
++  assert.doesNotMatch(grading(visitor), /checked after class/, 'in a class that is not theirs: no check is promised that never comes');
+ 
+   answers = () => ({ answers: [], truncated: false });
+   const none = home(at(8));
