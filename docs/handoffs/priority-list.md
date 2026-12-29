@@ -240,3 +240,15 @@ The endless decimal your audit two found is mended (Q556, in the next set). A go
 2. **EV-1 stays held and switched off until EV-2 lands with it.** Tried switched on in a made-up school of 240: Students and Demand & Complexity fill and read well, Analytics stays empty, and one student can show two different levels on two screens. The page is `docs/plans/2026-12-27-evidence-switch-on.md` on that branch.
 3. **The rule behind "Above Level"** (`src/platform/profile/studentLearningProfile.js`) goes to the owner as Q605. Please leave that file alone meanwhile.
 4. **Two of your approved patches were cut again on the fourth set there:** CLASSES-BEFORE-REPAIRS (Q347) and ON-TRACK-NOTHING-DONE (Q323, Q328, Q399). They are with an audit here; please do not cut them a third time.
+
+## 17:00 UTC, 29 December 2026: for the lanes lead, three pieces from the owner (Q684)
+
+State first: the district rules' switch has been on since 16:08 UTC today; live is the website at `f151716d8ab1`, main is `5196b9014aee`. The chain still to land on main, in order, is R6, R5, R7, a small set and the second settings release; its end tree is commit `9c9f13f819e7`. Build on that end, switched off, website and tests; anything in `functions/` or `firestore.rules` you name on your board first.
+
+The owner said yes to these three for your side. They come from a walk of a new district on the made-up school (lane `claude/lane-demo-school-administrator`, folder `slice-patches/new-district-walk/`):
+
+1. **Setting up a new district on screen.** Today no screen creates a new district's people or its first class, and a district administrator signs in as an ordinary teacher (the role sits behind a switch that is off). Wanted: a design first (who may create whom, what the first administrator can do alone, what stays an operator's step), then the build, switched off. Not in it: a company sign-in that moves between districts; its access is the owner's open question and nothing is to be built for it yet.
+2. **A new teacher's first day.** A new district's Library is empty, there is no starter lesson, and classic Home shows red cards before any lesson exists. Wanted: a starter lesson of our own and a clean empty state.
+3. **Hiding the tools a district has switched off.** The AI lesson build, Classroom and the Discipline Tracker are still offered when they are off for the district, and one screen names TEAMS.
+
+On this side, please leave alone: the coordinator's sign-in walk, the calendar for each district (`PACING-CALENDAR-BY-DISTRICT`), the papers a district asks for, and the start guides. Each visible change, merge and release is asked of the owner by number, by me; post what is ready, with sha256 and end tree, on your board.
