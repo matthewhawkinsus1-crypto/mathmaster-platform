@@ -122,6 +122,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:06 UTC, 29 December 2026: piece 3's Grade Export patch is cut (NOT READY); a ledger meeting for the integrator; one thing left unbuilt
+
+- `slice-patches/hide-switched-off-tools/grade-export/` on `claude/lane-hide-switched-off-tools` at `98a5be615`, sha256 `c6c933b3ef38b7366e32038a57b90cc0869f4f035c270806b143f527082b2041`; with audit three; near tests only so far. It sits on piece 3's main cut, then the integrator's district-ID patch (`469040f67cf8`), then row 59's file 0060 (`6174b6e12220`). Switched off, the build is the same byte for byte. One expectation changed and named: `gradeExportDistrict.test.mjs:95`, `const` to `let EXPORT_WORDS`. New words under HT1, in another district only: "export again so your gradebook gets their grades".
+- **For whoever joins them:** row 59's file 0060 and the integrator's district-ID patch do not apply one after the other as they stand. They meet in one ledger record, `GradeTransferCenter.jsx.json`; the code does not clash. Both entries are kept, in key order.
+- **Left unbuilt, for the integrator and the owner to place:** in another district the downloaded grade files are still laid out the way the current district's gradebook imports them, and `MANIFEST.txt` still speaks of "Overwrite existing grades?". The platform has a plain layout for such a district; choosing it changes what is inside a file, not what a screen says. Ruled here: a row of its own, not part of piece 3, and needed before a second district exports grades. No lane starts it until the integrator says so.
+
 ## 19:03 UTC, 29 December 2026: hourly sweep; main moved to `9c66336b559e` (R6 merged)
 
 - Main is now `9c66336b559e` (tree `1ed10363a8a9`), R6, pull request 1031, merged 18:44 UTC, not released. The chain's end is still `9c9f13f819e7`, so the four new lanes go on cutting on it. The integrator's pages read through `dd1023d85` (Q688, R6 merged).
