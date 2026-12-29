@@ -144,6 +144,23 @@ with counts only.
   also require `--actor <email>`, and ask you to type the project id unless you
   pass `--yes`.
 
+## One district at a time (`--district <id>`)
+
+Add `--district <id>` to any of the commands below to make the run that district's: only its students are
+counted, planned, written or rolled back, no Google profile of a student on another district's roster is read, and
+the run's `adminAuditLog` entry carries the district. While MathMaster knows one district and no other district has
+a record, the option can be left out and the run is as it always was. Once another district has a record, whatever
+its status (still being set up, active, suspended or ended), the option is required, for the dry run too, and a run
+without it stops before any student's record is read. Use the same `--district` for the dry run, the execute and
+any rollback of that run; the printed `Undo:` line carries it.
+
+What the summary shows for a named run: the students of another district and those naming no district, each left
+out and counted apart. A student whose row names no district is the run's own only while MathMaster knows one
+district; give such rows their district (the backfill) before a second district's record is made active. A
+rollback takes back a row naming no district when the run it undoes was this district's own; it prints how many
+rows that run stamped it left, and why. Only a district MathMaster knows (its own list, or a record marked active)
+can be named: a suspended or ended district's students cannot be repaired by name.
+
 ## Step 1: dry run (always first)
 
 ```bash

@@ -369,3 +369,97 @@ test('rollback removes exactly what the run filled; a teacher\'s later correctio
   const again = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId, actor: ACTOR });
   assert.equal(again.rollback.rolledBack, 0, 'a second rollback finds nothing stamped');
 });
+
+test('a run for one district counts, plans, writes and rolls back only its students, reads no profile of another\'s, and its entries carry the district', { skip: SKIP }, async () => {
+  await clearProject();
+  await seed();
+  const SECOND = 'second-isd';
+  const HERE = 'tx-desoto';
+  for (const [id, district] of Object.entries({ 'IR-ROWAN': SECOND, 'IR-AVERY': SECOND, 'IR-QUINN': HERE, 'IR-MARLO': HERE })) {
+    await db.collection('grades').doc(id).update({ district });
+  }
+  const asked = [];
+  const auth = { getUsers: async (identifiers) => { asked.push(...identifiers.map(({ uid }) => uid)); return fakeAuth.getUsers(identifiers); } };
+  const theirs = { district: SECOND, only: null };
+
+  const audit = await repair.runStudentIdentityRepair({ FieldValue, db, auth, mode: 'audit', actor: ACTOR, run: theirs });
+  assert.equal(audit.district, SECOND);
+  assert.equal(audit.sources.students, 2);
+  assert.deepEqual([audit.sources.studentsOfAnotherDistrict, audit.sources.studentsNamingNoDistrict], [2, 7], 'the rows naming no district are counted apart');
+  assert.equal(audit.sources.directoryLinks, 1);
+  assert.deepEqual(asked, ['uid-rowan'], 'no Google profile of another district\'s student is read');
+  assert.equal(audit.counts.totalStudents, 2);
+  assert.equal(audit.counts.plannedUpdates, 2);
+  const { aliasesWithoutRoster, directoryLinksWithoutRoster, rosterLinksWithoutRoster, credentialsWithoutRoster } = audit.counts.identityRecordMismatches;
+  assert.deepEqual({ aliasesWithoutRoster, directoryLinksWithoutRoster, rosterLinksWithoutRoster, credentialsWithoutRoster },
+    { aliasesWithoutRoster: 0, directoryLinksWithoutRoster: 0, rosterLinksWithoutRoster: 0, credentialsWithoutRoster: 0 },
+    'what is on file for another district\'s students is not counted as belonging to nobody');
+
+  // The other district's run: what is on file for these two students (an alias, a credential, a roster link, a
+  // directory link, an audit) is not counted as belonging to nobody, and is not in its sources.
+  const others = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'audit', actor: ACTOR, run: { district: HERE, only: null } });
+  assert.deepEqual([others.sources.students, others.sources.aliases, others.sources.credentials, others.sources.accountCreationAudits, others.sources.directoryLinks], [2, 0, 0, 0, 2]);
+  assert.deepEqual([others.counts.identityRecordMismatches.aliasesWithoutRoster, others.counts.identityRecordMismatches.credentialsWithoutRoster], [0, 0]);
+
+  const before = await snapshotAll();
+  const done = await repair.runStudentIdentityRepair({ FieldValue, db, auth, mode: 'execute', actor: ACTOR, now: new Date('2026-11-01T12:00:00Z'), run: theirs });
+  assert.equal(done.execution.applied, 2);
+  assert.equal((await student('IR-ROWAN')).displayName, 'Rowan Exampleton');
+  assert.equal((await student('IR-AVERY')).displayName, 'Avery Fixtureton');
+  const after = await snapshotAll();
+  const written = [...after.keys()].filter((key) => key.startsWith('grades/') && JSON.stringify(after.get(key)) !== JSON.stringify(before.get(key)));
+  assert.deepEqual(written, ['grades/IR-AVERY', 'grades/IR-ROWAN'], 'no other student is written');
+  const entryOf = async (action) => (await db.collection('adminAuditLog').where('action', '==', action).get()).docs.map((doc) => doc.data());
+  assert.deepEqual((await entryOf(repair.BACKFILL_AUDIT_ACTION)).map((entry) => [entry.target, entry.district]), [[done.runId, SECOND]]);
+
+  // Another district may not undo that run; the run's own district undoes it. A student who moves to another
+  // district between the way back's plan and its write is left as they are.
+  await assert.rejects(repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: done.runId, actor: ACTOR, run: { district: HERE, only: null } }), /That run was for second-isd, not tx-desoto\. Nothing has been written\./);
+  assert.equal((await student('IR-ROWAN')).displayName, 'Rowan Exampleton');
+  let transactions = 0;
+  const moving = {
+    collection: (...where) => db.collection(...where),
+    runTransaction: async (work) => {
+      transactions += 1;
+      if (transactions === 1) await db.collection('grades').doc('IR-AVERY').update({ district: 'third-isd' });
+      return db.runTransaction(work);
+    },
+  };
+  const prompted = [];
+  const undone = await repair.runStudentIdentityRepair({ FieldValue, db: moving, mode: 'rollback', runId: done.runId, actor: ACTOR, run: theirs, chunkSize: 1, confirm: async ({ counts }) => { prompted.push(counts); return true; } });
+  assert.deepEqual(prompted, [{ stampedStudents: 2, stampedLeft: { anotherDistrict: 0, namingNoDistrict: 0 } }], 'the count the prompt shows is the run\'s own rows');
+  assert.deepEqual([undone.rollback.stampedStudents, undone.rollback.rolledBack, undone.rollback.skipped.stampChanged], [2, 1, 1]);
+  assert.equal('displayName' in (await student('IR-ROWAN')), false);
+  assert.equal((await student('IR-AVERY')).displayName, 'Avery Fixtureton', 'moved after the plan: left as it is');
+  await db.collection('grades').doc('IR-AVERY').update({ district: SECOND });
+  assert.equal((await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: done.runId, actor: ACTOR, run: theirs })).rollback.rolledBack, 1);
+  assert.deepEqual((await entryOf(repair.ROLLBACK_AUDIT_ACTION)).map((entry) => entry.district), [SECOND, SECOND]);
+
+  // A student who moves to another district between the plan and the write is left as they are.
+  const late = await repair.runStudentIdentityRepair({
+    FieldValue, db, auth, mode: 'execute', actor: ACTOR, now: new Date('2026-11-01T18:00:00Z'), run: theirs,
+    confirm: async () => { await db.collection('grades').doc('IR-AVERY').update({ district: 'third-isd' }); return true; },
+  });
+  assert.deepEqual([late.execution.attempted, late.execution.applied, late.execution.skipped.planChanged], [2, 1, 1]);
+  assert.equal('displayName' in (await student('IR-AVERY')) && (await student('IR-AVERY')).displayName !== null, false);
+  await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: late.runId, actor: ACTOR, run: theirs });
+  await db.collection('grades').doc('IR-AVERY').update({ district: SECOND });
+
+  // A run that names none is as it was: every student, and no district on the report or its entry.
+  const asBefore = await repair.runStudentIdentityRepair({ FieldValue, db, auth: fakeAuth, mode: 'execute', actor: ACTOR, now: new Date('2026-11-02T12:00:00Z'), run: { district: null, only: HERE } });
+  assert.equal(asBefore.sources.students, 11);
+  assert.equal('studentsOfAnotherDistrict' in asBefore.sources, false);
+  assert.equal('district' in asBefore, false);
+  assert.equal(asBefore.counts.plannedUpdates, 7);
+  const own = (await entryOf(repair.BACKFILL_AUDIT_ACTION)).find((entry) => entry.target === asBefore.runId);
+  assert.equal('district' in own, false);
+
+  // The way back of that run, for one district with a second known: its own rows are taken back, and the rows the
+  // run stamped that it leaves are counted apart, in the prompt and in the report. A run whose own entry carries
+  // the district takes back the rows naming none too (tests beside this file run that as a process).
+  const shown = [];
+  const part = await repair.runStudentIdentityRepair({ FieldValue, db, mode: 'rollback', runId: asBefore.runId, actor: ACTOR, run: theirs, confirm: async ({ counts }) => { shown.push(counts); return true; } });
+  assert.deepEqual(shown, [{ stampedStudents: 2, stampedLeft: { anotherDistrict: 2, namingNoDistrict: 3 } }]);
+  assert.deepEqual([part.rollback.stampedStudents, part.rollback.rolledBack, part.rollback.stampedLeft], [2, 2, { anotherDistrict: 2, namingNoDistrict: 3 }]);
+  assert.equal((await student('IR-QUINN')).displayName, 'Quinn Samplewood', 'another district\'s: left stamped');
+});

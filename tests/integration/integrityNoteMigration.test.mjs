@@ -72,3 +72,60 @@ test('an incident the migration creates carries its student\'s district when the
   assert.equal(none.kind, 'academicIntegrityIncident');
   assert.equal('district' in none, false);
 });
+
+test('a run for one district migrates only its students\' rows, counts the others, and its entry carries the district', async () => {
+  const { migratedIncidentId } = await import(path.join(repo, 'functions/shared/integrityOverridePrivacy.mjs'));
+  const { MIGRATION_AUDIT_ACTION } = await import(path.join(repo, 'scripts/migrate-integrity-override-notes.mjs'));
+  const zero = { active: true, score: 0, reasonCode: 'academicDishonesty', reason: 'Unauthorized assistance / cheating', note: 'A NOTE', source: 'teacher-assignment-zero', participantRole: 'received', actor: ACTOR, at: NOW };
+  const rows = { 'inm-run-second': { district: 'second-isd' }, 'inm-run-here': { district: 'tx-desoto' }, 'inm-run-none': {} };
+  for (const [studentId, label] of Object.entries(rows)) {
+    await db.collection('grades').doc(studentId).set({ ...label, classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
+  }
+  const noteOf = async (studentId) => (await db.collection('grades').doc(studentId).get()).data().teacherGradeOverridesByAssignment.A9.__assignment.note;
+  const created = async (studentId) => (await db.collection('studentSupportEvents').doc(migratedIncidentId({ studentId, assignmentId: 'A9', groupKey: 'assignment' })).get()).exists;
+  const entryAt = async (at) => (await db.collection('adminAuditLog').where('action', '==', MIGRATION_AUDIT_ACTION).get()).docs.map((doc) => doc.data()).filter((entry) => entry.at === at);
+  const scanned = (await db.collection('grades').get()).size;
+
+  // A second district known: a row that names none is nobody's.
+  const AT = '2026-11-01T12:00:00.000Z';
+  const report = await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => AT, run: { district: 'second-isd', only: null } });
+  assert.equal(report.district, 'second-isd');
+  assert.equal(report.counts.gradeDocsScanned, scanned);
+  const labelled = (await db.collection('grades').get()).docs.filter((doc) => typeof doc.get('district') === 'string' && doc.get('district') !== '' && doc.get('district') !== 'second-isd').length;
+  assert.ok(labelled >= 1 && scanned - 1 - labelled >= 1);
+  assert.deepEqual([report.counts.gradeDocsOfAnotherDistrict, report.counts.gradeDocsNamingNoDistrict], [labelled, scanned - 1 - labelled], 'the rows naming no district are counted apart');
+  assert.deepEqual(report.ids.planned, ['inm-run-second']);
+  assert.equal(report.execution.applied, 1);
+  assert.deepEqual([await created('inm-run-second'), await created('inm-run-here'), await created('inm-run-none')], [true, false, false]);
+  assert.deepEqual([await noteOf('inm-run-second'), await noteOf('inm-run-here'), await noteOf('inm-run-none')], [undefined, 'A NOTE', 'A NOTE']);
+  assert.deepEqual((await entryAt(AT)).map((entry) => entry.district), ['second-isd']);
+
+  // One district known: a row that names none is that district's.
+  const LATER = '2026-11-02T12:00:00.000Z';
+  const alone = await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => LATER, run: { district: 'tx-desoto', only: 'tx-desoto' } });
+  assert.ok(alone.ids.planned.includes('inm-run-here') && alone.ids.planned.includes('inm-run-none'));
+  assert.deepEqual([await noteOf('inm-run-here'), await noteOf('inm-run-none')], [undefined, undefined]);
+  assert.deepEqual((await entryAt(LATER)).map((entry) => entry.district), ['tx-desoto']);
+
+  // A row that moves to another district between the plan and the write is left as it is.
+  await db.collection('grades').doc('inm-run-moves').set({ district: 'second-isd', classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
+  const moved = await runIntegrityOverrideNoteMigration({
+    db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => LATER, run: { district: 'second-isd', only: null },
+    confirm: async () => { await db.collection('grades').doc('inm-run-moves').update({ district: 'third-isd' }); return true; },
+  });
+  assert.deepEqual(moved.ids.planned, ['inm-run-moves']);
+  assert.deepEqual([moved.execution.applied, moved.execution.unchanged], [0, 1]);
+  assert.equal(await noteOf('inm-run-moves'), 'A NOTE');
+  assert.equal(await created('inm-run-moves'), false);
+  await db.collection('grades').doc('inm-run-moves').delete();
+
+  // A run that names none is as it was: no district on the report or its entry, and no new count.
+  await db.collection('grades').doc('inm-run-again').set({ district: 'second-isd', classId: 'inm-class', assignedTeacherEmail: 'teacher@example.test', teacherGradeOverridesByAssignment: { A9: { __assignment: zero } } });
+  const LAST = '2026-11-03T12:00:00.000Z';
+  const asBefore = await runIntegrityOverrideNoteMigration({ db, FieldPath, mode: 'execute', actor: 'ops@example.test', listIds: true, now: () => LAST });
+  assert.ok(asBefore.ids.planned.includes('inm-run-again'));
+  assert.equal('district' in asBefore, false);
+  assert.equal('gradeDocsOfAnotherDistrict' in asBefore.counts, false);
+  const [entry] = await entryAt(LAST);
+  assert.equal('district' in entry, false);
+});
