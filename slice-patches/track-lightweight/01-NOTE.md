@@ -99,3 +99,12 @@ CI's plain checks, 21 commands, all exit 0 (release, seed and audit checks, both
 New test: 10 cases (middle form 11). Each rule was broken in turn, 21 ways (middle form 25): every one goes red.
 The plain checks above ran on the full join. The middle form differs only in the plan, its test and the marks; its build, first-load check and ledger were run again: exit 0.
 `npm run certify:performance` is red on the base too, with the same message; CI does not run it.
+
+## Not measured
+
+**The time a returning student waits after a release.** Only the bytes were measured (the tables at the top). The times in proof 6 are first visits.
+
+## Not built, and why
+
+- **Cut 2, the open assignment's screen loaded on demand: dropped by the lanes lead, 29 December 2026.** The integrator's unlanded patch 91 already does it for the new student view and belongs to its landing set; a second patch would serve today's view only, which is being replaced. The estimate was up to 17 KB on both Homes; it was never built or measured.
+- **Cut 3, the Weekly Path plan and the teacher dialogs out of the teacher's first load: blocked.** It needs `src/app/teacher/useTeacherLearningPaths.js`, which the integrator holds until EV-2 is READY. The estimate was up to 11 KB on teacher Home.

@@ -8,9 +8,12 @@ Branch `claude/track-lightweight`. Base `c7d76ab2144fbb693adca84636d7f500e1953a8
 
 Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-bytes/measure.mjs`.
 
-## Next, not started
+## Next
 
-- Cut 2, the open assignment's screen on demand: claimed in principle; waits for the lanes lead's tree. The integrator's unlanded 91 already does it in the new view.
+Nothing new is started until audit three has answered. Then rest unless the owner answers LW1.
+
+
+- Cut 2, the open assignment's screen on demand: DROPPED by the lanes lead (29 December). The integrator's 91 covers the new view. See the end of `01-NOTE.md`.
 - Cut 3, teacher only (Weekly Path plan, dialogs): not claimed, because `useTeacherLearningPaths.js` is closed until EV-2 is READY.
 - Firebase Auth without its pop-up and redirect parts until used: not now.
 
