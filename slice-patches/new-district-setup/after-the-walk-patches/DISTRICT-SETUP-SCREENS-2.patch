@@ -1,0 +1,1117 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index ec717cabd..2e53b9e2f 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -158,6 +158,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `DISTRICT_ADMIN_SCREENS` | `src/platform/roles/districtAdminScreens.js` (the build defines `globalThis.__DISTRICT_ADMIN_SCREENS__` from it, `vite.config.js`; the screens the owner approved with W2 on 2026-12-18; `docs/plans/2026-12-29-new-district-setup.md`) | off | `true`: Administration opens for a district administrator (the sign-in's `districtAdmin` label, which nobody carries while `ROLE_SWITCHES.issueRoleClaims` is off) with two tabs, their district's Classes and Accounts. Every action stays the server's. No new server function, rule or index | `districtAdminScreens.test.mjs` (off as shipped; only the named files ask it); off, every built file has the content it had before; `tests/browser/districtAdminScreens.mjs` drives the real app with it off and on |
++| `DISTRICT_SETUP_SCREENS` | `src/platform/roles/districtSetupScreens.js` (the build defines `globalThis.__DISTRICT_SETUP_SCREENS__` from it, `vite.config.js`, and refuses it without `DISTRICT_ADMIN_SCREENS`; `docs/plans/2026-12-29-new-district-setup.md`) | off | `true`: on those two tabs a district administrator is offered today's forms for adding a teacher, a class and a student of their own district, and a short list, "Set up your district", until each is there; Home sends an administrator with no class to Administration. The server refuses the three additions until its own change is live. No new server function, rule or index | `districtSetupScreens.test.mjs` (off as shipped; refused alone; the steps); off, every built file has the content it had before; `tests/browser/teacherWorkflow/districtSetupJourneys.mjs` sets up an empty made-up district with it on |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
+diff --git a/docs/plans/switch-ledger/notes/new-district-setup.md b/docs/plans/switch-ledger/notes/new-district-setup.md
+index 00d017142..fb821eaae 100644
+--- a/docs/plans/switch-ledger/notes/new-district-setup.md
++++ b/docs/plans/switch-ledger/notes/new-district-setup.md
+@@ -11,3 +11,11 @@ Lane `claude/lane-new-district-setup`. Design: `docs/plans/2026-12-29-new-distri
+ - **Every hunk is box (b).** Off, each folds to today's code. A build with the switch off has the same content, file by file, as the base's.
+ - **Tests whose pins moved with the code,** each asserting the same thing of the new text: `appShellSplit`, `firstLoadTeacherHome`, `firstLoadTeacherHeadroom`, `firstLoadTeacherWorkspace`, `phase8DemoAdminPractice`, `teacherLargeTextAndTargets`, `teacherMainLandmark` (four mains, not three), `districtSettings` (`claims.district\b`), `studentAccountMergeUiWiring`, `teacherHomeStudentIdentity`, `teacherIdentityArchitecture` (three Sign-in Access screens), `adminTabList`.
+ - **No server function, rule, index or callable input.**
++
++## Part 2: adding the first teachers, classes and students (`DISTRICT_SETUP_SCREENS`, off)
++
++- **What it is:** today's three forms offered to a district administrator, "Set up your district" above them, and Home's words for an administrator with no class. Design, sections 3.1 to 3.3.
++- **It stands on part 1.** The build stops if this switch is on and `DISTRICT_ADMIN_SCREENS` is off.
++- **Every hunk is box (b).** Off, each folds to the code before it: a property read through `arguments[0]`, never a new name among a component's own, because an unused default stays in the build.
++- **Each new module has one importer,** or it would be a file of its own in every build.
++- **The server refuses the three additions today.** The forms call the callables they always called, with the same input. The browser check's answers are stand-ins (`fakeDistrictSetup.js`).
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index eefc34949..dab2c9d79 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,10 +1,10 @@
+ [
+ {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
+-{"key":"01f33519bfaacdea","at":"+653","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"02984b29de9dea58","at":"+672,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"058dfcbfa9dfdc5d","at":"+344","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"0d92f756e4cda217","at":"+218","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"0ee1006df49e5b65","at":"+692","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"1029304d1a2886c5","at":"+231,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+-{"key":"1062f256516e4fe0","at":"+622","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"1708dc203d0a8b3d","at":"+16","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"17bdd9079a0bbb35","at":"+649","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+@@ -13,8 +13,10 @@
+ {"key":"19b87578395ba80e","at":"+614","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"19b87578395ba80e#2","at":"+706","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"1d5d717238b38c83","at":"+620","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+-{"key":"246d460e50d20935","at":"+417,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"29bec214daec4b35","at":"+628,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"2ff2d4290893a29a","at":"+133,6","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"37f130d580055660","at":"+623,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"3da72db96e62bcd5","at":"+311","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+@@ -26,6 +28,7 @@
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"56c581d0b08e9557","at":"+313,3","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"5bd08cd5cf9d88d1","at":"+557","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"5c60e3992f9a5d74","at":"+423,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"5fcfc2a474d5c107","at":"+712","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"6b84b2ccfe561184","at":"+708,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"6dc86c50c26faf5d","at":"+368","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+@@ -33,8 +36,7 @@
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+-{"key":"898e0cad643b2e0d","at":"+617,3","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+-{"key":"92436c0641fa2155","at":"+452,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"8dae7870f87046bf","at":"+370","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"93754af44c13ef57","at":"+95,4","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"9d82b850611e171f","at":"+356","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"a0696f811f7039e5","at":"+150","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+@@ -48,6 +50,8 @@
+ {"key":"c8ef594e5a79c6f4","at":"+157","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"cafc1996587fd650","at":"+505","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"cffef77d940f4b01","at":"+660","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"d0f36972bccac07b","at":"+458,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"d8210fcb1ea6256b","at":"+420","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"e58d4111c1f91e7d","at":"+210","box":"d","what":"a fix: the new student box keeps what was typed and says why it cannot be a student ID"},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index 409f38fe2..8ed857747 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"2ce6821a70083eb5","at":"+54","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"2ff9ca902034fb5d","at":"+25","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"342049233d3ad822","at":"+22","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"356019ac425dc83f","at":"+336","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"46f896141d776f92","at":"+158,2","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+ {"key":"53548e837cc9afaf","at":"+51,2","box":"a","what":"Home before a teacher's first class, for the owner's yes (notes/home-before-first-class.md)"},
+ {"key":"5b086bb1232092b2","at":"+64","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 4720fdee0..98e0cf1aa 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -39,6 +39,7 @@
+ {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
+ {"key":"71994c313820273d","at":"+99","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"74eb92fe47113404","at":"+1324,0","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
++{"key":"757ea959e4fde37e","at":"+1189","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"7996c8fd1c381ad6","at":"+880","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"79fc4ec7faa5de58","at":"+883","box":"c","what":"A handler passed as it is, where a function only passed its arguments on: no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"7b2cd94dd415eb82","at":"+33","box":"a","what":"owner's yes to Q315, 23 December: Assignment Review no longer stores exit ticket timing off when nobody chose it (notes/exit-ticket-timing-never-set.md). Tests: exitTicketTimingNeverSet.test.mjs, exitTicketTimingNeverSet.mjs"},
+@@ -95,6 +96,7 @@
+ {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
+ {"key":"e4b0ad99db6f5534","at":"+599","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"e52873e2c1dab221","at":"+745","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"e73b04259e33d048","at":"+498","box":"a","what":"Edit Setup says the title once, for the owner's yes (notes/setup-title-once.md)"},
+ {"key":"e7aedeacaa22a896","at":"+997","box":"a","what":"NEEDS THE OWNER'S YES. F23: the sidebar's change is wrapped; it takes the class to open on"},
+ {"key":"e7d62d926a78a2b9","at":"+1470","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+index cd545fbdc..eadbd5846 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -1,10 +1,11 @@
+ [
+-{"key":"2356ce1ca2cd03c0","at":"+99,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+-{"key":"2d4730b1c26ee8bd","at":"+143,42","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"28281f27e9e3fb12","at":"+144,50","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
++{"key":"309ad6a99ee0f896","at":"+100,2","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+ {"key":"5d039efb51f09c9b","at":"+76","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"7b92b1c4fed902d5","at":"+83","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"8083040523d5a0ff","at":"+80,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"92980dd29bfdf161","at":"+138","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"a786ab5a7d0d3ab9","at":"+21","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+index 99ae8734f..c7df6c80e 100644
+--- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
+@@ -11,16 +11,18 @@
+ {"key":"23c6835c0c5fa790","at":"+373","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"2cbb4b44d9f63ec7","at":"+127,11","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"3181542585aec80f","at":"+3,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+-{"key":"3935edc4e3ae2d56","at":"+376,9","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"32fd2d480cca3cd6","at":"+43,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"39414881003b9382","at":"+8","box":"a","what":"The administration checks name the right next step (polish walk row 472); waits for the owner's yes; notes/administration-checks-name-the-next-step.md"},
+ {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+-{"key":"3d00bfadbdb7b9b7","at":"+422","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"48fbc53dc669ccde","at":"+447","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
++{"key":"4cbc02d24c894d31","at":"+429","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"66eb7cfbdce31c3b","at":"+154,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"6a234ec49a5e53a3","at":"+145","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+-{"key":"71084aefe9b4f5af","at":"+171","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"75cf09593df38c5d","at":"+13","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"7fb7f711e3a237c4","at":"+83","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"8eae59cddc7abab2","at":"+459","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"95d2ce1a520116b0","at":"+176,3","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"9e06a5ef866291f2","at":"+250","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"9e68a938c90bb53a","at":"+72,2","box":"a","what":"A second class of one name and period is asked about; half a period’s times are not saved (polish walk row 452); waits for the owner's yes; notes/class-twin-and-bell-times.md"},
+ {"key":"9fd7aa1a6a10d1dc","at":"+499","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+@@ -30,7 +32,8 @@
+ {"key":"bac4ae143084d4ab","at":"+461","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"bee4c034d6c42ae8","at":"+147,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"bfa413fb67ff3c9f","at":"+290","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+-{"key":"e49b01314695e366","at":"+440","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
++{"key":"ccf0e39fa3c310b7","at":"+383,9","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"f7150bfd9d2a8819","at":"+85","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"ffb6635077574ec6","at":"+526","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/admin/DistrictSetupSteps.jsx.json b/docs/plans/switch-ledger/src/components/admin/DistrictSetupSteps.jsx.json
+new file mode 100644
+index 000000000..74416657d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/admin/DistrictSetupSteps.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"aecab05cc529762f","at":"+1,33 (added)","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+index 4f7b4123e..b3ec27fe1 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"0476fc6fadcddb2c","at":"+4","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"4040bf7f830fdfcf","at":"+113","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
+ {"key":"4fae741cb8fefbab","at":"+58,6","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
++{"key":"c1e35b81762f1582","at":"+115","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"d2f49ad80dfbb097","at":"+97,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"d4d0b9d6e0226bcc","at":"+233","box":"a","what":"A space in the notice about a student on no roster, for the owner's yes (notes/no-roster-notice-space.md)"},
+ {"key":"f102a7584d69f0d0","at":"+232","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."}
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index 1264f9f96..55b5f8b20 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -43,6 +43,7 @@
+ {"key":"eb4fb4697fee6bb9","at":"+161,4","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
+ {"key":"f466ffaab7f70b84","at":"+69","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
++{"key":"f47f4d6c160d3350","at":"+228","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"f8786e5413863459","at":"+45","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
+ {"key":"ff74caba2ecf9523","at":"+90,9","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/roles/districtSetup.js.json b/docs/plans/switch-ledger/src/platform/roles/districtSetup.js.json
+new file mode 100644
+index 000000000..6895d53b9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/roles/districtSetup.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"af82c12eed302ce3","at":"+1,29 (added)","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/roles/districtSetupScreens.js.json b/docs/plans/switch-ledger/src/platform/roles/districtSetupScreens.js.json
+new file mode 100644
+index 000000000..4afb85084
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/roles/districtSetupScreens.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"38b2ae62b71e1251","at":"+1,26 (added)","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/roles/openSetupForm.js.json b/docs/plans/switch-ledger/src/platform/roles/openSetupForm.js.json
+new file mode 100644
+index 000000000..c5a9e309d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/roles/openSetupForm.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"146adc5a88a9dbfc","at":"+1,14 (added)","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"}
++]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 06baedd27..6b2b40897 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -130,6 +130,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const [combineTarget, setCombineTarget] = useState(null);
+   // "Paste a list" is open (PASTED_LIST_ROSTERING).
+   const [pastedRosterOpen, setPastedRosterOpen] = useState(false);
++  // "Set up your district" sent the person to one of the two forms here: once, when the lists above it have been drawn
++  // (roles/districtSetupScreens.js; off: folded away).
++  if (globalThis.__DISTRICT_SETUP_SCREENS__) {
++    // eslint-disable-next-line react/rules-of-hooks, prefer-rest-params -- a build constant: the same on every draw
++    useEffect(() => { if (!loading) arguments[0].openSetupForm?.(); }, [loading]);
++  }
+ 
+   const refresh = useCallback(async () => {
+     setLoading(true);
+@@ -209,7 +215,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const adminMode = mode === 'admin';
+   // Who may create a student here: the single form's condition, and "Paste a
+   // list" uses this same one (it follows whoever the server's gate admits).
+-  const canCreateStudents = adminMode && isRootAdmin;
++  const canCreateStudents = globalThis.__DISTRICT_SETUP_SCREENS__ ? districtView || (adminMode && isRootAdmin) : adminMode && isRootAdmin;
+   const newStudentCheck = checkNewStudentAccount(newStudent);
+   const newStudentIdProblem = studentIdDraftProblem(newStudent.studentId);
+   const activeClasses = useMemo(
+@@ -335,7 +341,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         </div>
+       )}
+ 
+-      {canCreateStudents && <section style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
++      {canCreateStudents && <section {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'student' } : null)} style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
+         <h3 style={{ margin: '0 0 6px' }}>Create student account</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>Use the student&apos;s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. The number becomes both the student&apos;s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student&apos;s row.</p>
+         <form onSubmit={(event) => {
+@@ -361,7 +367,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
+           <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, marginTop: newStudentIdProblem ? 'calc(31 * var(--mm-px))' : undefined, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
+         </form>
+-        {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
++        {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? 'Create a class under Classes before adding a student.' : 'Create an active class under Classes & rosters before adding a student.'}</p>}
+         {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
+       </section>}
+ 
+@@ -415,7 +421,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       <section style={card}>
+         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '6px' }}>
+           <h3 style={{ margin: 0 }}>{districtView || adminMode ? 'Student accounts' : 'Student sign-in'}</h3>
+-          {districtView ? <><button type="button" style={{ ...quietButton, opacity: 0.6, cursor: 'not-allowed', marginLeft: 'auto' }} disabled aria-describedby="district-add-student-reason">Add a student</button><button type="button" style={quietButton} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button><p id="district-add-student-reason" style={{ flexBasis: '100%', margin: 0, padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>New students are added by the MathMaster administrator for now.</p></> : <button type="button" style={quietButton} onClick={refresh} disabled={loading}>
++          {(globalThis.__DISTRICT_SETUP_SCREENS__ ? false : districtView) ? <><button type="button" style={{ ...quietButton, opacity: 0.6, cursor: 'not-allowed', marginLeft: 'auto' }} disabled aria-describedby="district-add-student-reason">Add a student</button><button type="button" style={quietButton} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button><p id="district-add-student-reason" style={{ flexBasis: '100%', margin: 0, padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>New students are added by the MathMaster administrator for now.</p></> : <button type="button" style={quietButton} onClick={refresh} disabled={loading}>
+             {loading ? 'Refreshing…' : 'Refresh'}
+           </button>}
+         </div>
+@@ -450,7 +456,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+         {/* Only about a search: an empty roster is counted above ("0 students on the roster"). */}
+         {!loading && (districtView ? search.trim() || !access.students.length : search.trim()) && filteredStudents.length === 0 && (
+-          <p style={{ color: 'var(--mm-text-muted)' }}>{districtView && !access.students.length ? 'Your district has no students yet. The MathMaster administrator adds them. Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them.' : 'No students match that search.'}</p>
++          <p style={{ color: 'var(--mm-text-muted)' }}>{districtView && !access.students.length ? globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no students yet. Create the first account above. Students in no class are not shown here. The MathMaster administrator can see them.' : 'Your district has no students yet. The MathMaster administrator adds them. Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them.' : 'No students match that search.'}</p>
+         )}
+ 
+         <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+@@ -615,11 +621,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+           {districtView
+-            ? 'Your district\u2019s teachers. You can turn a teacher\u2019s access on or off; a district administrator\u2019s access, yours included, is changed by the MathMaster administrator.'
++            ? globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district\u2019s teachers. Add one with the Google address they sign in with. They see the students in the classes you give them. A district administrator\u2019s access, yours included, is changed by the MathMaster administrator.' : 'Your district\u2019s teachers. You can turn a teacher\u2019s access on or off; a district administrator\u2019s access, yours included, is changed by the MathMaster administrator.'
+             : 'Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of their own students, and the lessons other teachers have made. Only the root administrator sees every student.'}
+         </p>
+ 
+-        {!districtView && <form
++        {(globalThis.__DISTRICT_SETUP_SCREENS__ ? true : !districtView) && <form
++          {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'teacher' } : null)}
+           onSubmit={(event) => {
+             event.preventDefault();
+             if (!teacherEmail.trim()) return;
+@@ -650,7 +657,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+         <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+           {access.teachers.length === 0 && !loading && (
+-            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>{districtView ? 'Your district has no teachers yet. The MathMaster administrator adds them.' : 'No teachers have been added in-app yet.'}</p>
++            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no teachers yet. Add the first one above.' : 'Your district has no teachers yet. The MathMaster administrator adds them.') : 'No teachers have been added in-app yet.'}</p>
+           )}
+           {access.teachers.map((teacher) => {
+             const isSelf = signedInEmail && teacher.email === signedInEmail.toLowerCase();
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index 0f07e1a4c..44212eaf1 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -333,7 +333,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+       ) : (!noClassYet || noClassOfTheirs) && (
+         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
+           <strong>No class is in session right now.</strong>
+-          {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
++          {noClassOfTheirs ? <div className="tw-small tw-muted">{globalThis.__DISTRICT_SETUP_SCREENS__ && arguments[0].administersDistrict ? 'You teach no class. Your district\u2019s classes are in Administration.' : NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
+         </div>
+       )}
+ 
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 0f2411170..3b43bd323 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -742,6 +742,7 @@ export default function TeacherWorkspace({
+       classes={classes}
+       allClasses={allClasses}
+       noClassOfTheirs={noClassOfTheirs}
++      {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { administersDistrict: user.districtAdmin === true } : null)}
+       teacherUid={auth.session?.uid || user.uid || ''}
+       teacherEmail={user.email || ''}
+       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
+@@ -1185,6 +1186,7 @@ export default function TeacherWorkspace({
+                 classes={classes}
+                 allClasses={allClasses}
+                 noClassOfTheirs={noClassOfTheirs}
++                {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { administersDistrict: user.districtAdmin === true } : null)}
+                 isRootAdmin={rootAdminUiEligible}
+                 students={allStudents}
+                 activeClassId={activeClass.classId}
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index 2af44579f..fd7d081ea 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -18,6 +18,7 @@ import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChro
+ import { app } from '../../firebaseApp.js';
+ import { adminSectionsFor, isLiveProject } from '../../platform/runtime/liveProject.js';
+ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
++import { openSetupForm } from '../../platform/roles/openSetupForm.js';
+ 
+ // The administrator's five sections, as a tab list (TT27): the selected tab is
+ // the one Tab stop, the arrow keys, Home and End move focus between the tabs
+@@ -97,7 +98,7 @@ export function renderAdministration(scope) {
+               </button>
+             ))}
+           </div>}
+-          {globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? districtMain({ ClassesAdmin, SignInAccess, adminTab, refreshTeacherRosterAfterNameChange, user }) : <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
++          {globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? districtMain({ ClassesAdmin, SignInAccess, adminTab, setAdminTab, refreshTeacherRosterAfterNameChange, user }) : <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
+             <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={ADMIN_TABS.some(([id]) => id === adminTab) ? adminTabId(adminTab) : undefined} aria-label={ADMIN_TABS.some(([id]) => id === adminTab) ? undefined : 'Pre-production reset'}>
+             {/* Platform health is on the landing section, not a sixth tab: the
+                 owner sees a crash alert on opening Administration, and the
+@@ -149,6 +150,14 @@ export function renderAdministration(scope) {
+ // header, written once (scripts/audit-theme-colors.mjs counts it once, as today).
+ const DISTRICT_SECTIONS = [['classes', 'Classes'], ['accounts', 'Accounts']];
+ const districtTab = (adminTab) => (DISTRICT_SECTIONS.some(([id]) => id === adminTab) ? adminTab : 'classes');
++// The form "Set up your district" sent the person to (platform/roles/districtSetupScreens.js), until they choose a tab.
++let wantedSetupForm = null;
++const openWantedSetupForm = () => { if (wantedSetupForm && openSetupForm(wantedSetupForm)) wantedSetupForm = null; };
++const goToSetupForm = (setAdminTab) => (id) => {
++  if (id === 'class') { openSetupForm(id); return; }
++  wantedSetupForm = id;
++  setAdminTab('accounts');
++};
+ function districtTabList({ adminTab, setAdminTab }) {
+   const tab = districtTab(adminTab);
+   return (
+@@ -162,7 +171,7 @@ function districtTabList({ adminTab, setAdminTab }) {
+                 aria-selected={tab === id}
+                 aria-controls={ADMIN_PANEL_ID}
+                 tabIndex={tab === id ? 0 : -1}
+-                onClick={() => setAdminTab(id)}
++                onClick={() => { if (globalThis.__DISTRICT_SETUP_SCREENS__) wantedSetupForm = null; setAdminTab(id); }}
+                 style={{ minHeight: 40, padding: '8px 16px', borderRadius: '9px 9px 0 0', cursor: 'pointer', border: '1px solid var(--mm-border)', borderBottom: 0, background: tab === id ? 'var(--mm-surface)' : 'var(--mm-surface-control)', color: tab === id ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 900, fontSize: 'calc(14 * var(--mm-px))' }}
+               >
+                 {label}
+@@ -171,13 +180,13 @@ function districtTabList({ adminTab, setAdminTab }) {
+           </div>
+   );
+ }
+-function districtMain({ ClassesAdmin, SignInAccess, adminTab, refreshTeacherRosterAfterNameChange, user }) {
++function districtMain({ ClassesAdmin, SignInAccess, adminTab, setAdminTab, refreshTeacherRosterAfterNameChange, user }) {
+   const tab = districtTab(adminTab);
+   return (
+           <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
+             <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={adminTabId(tab)}>
+-            {tab === 'classes' && <ClassesAdmin mode="districtAdmin" />}
+-            {tab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="districtAdmin" onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
++            {tab === 'classes' && <ClassesAdmin mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { onOpenForm: goToSetupForm(setAdminTab) } : null)} />}
++            {tab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { openSetupForm: openWantedSetupForm } : null)} onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+             </div>
+           </main>
+   );
+diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
+index dfa37b837..916b8b549 100644
+--- a/src/components/admin/ClassesAdmin.jsx
++++ b/src/components/admin/ClassesAdmin.jsx
+@@ -10,6 +10,7 @@ import {
+ import { recordAccessVerdict } from '../../platform/admin/recordAccessVerdict.js';
+ import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
+ import { accountStatusMessage } from './accountStatusMessage.js';
++import DistrictSetupSteps from './DistrictSetupSteps.jsx';
+ 
+ // Where an administrator establishes the school: classes, who teaches them,
+ // what course they are, and who is in them.
+@@ -39,6 +40,9 @@ export default function ClassesAdmin() {
+   const [students, setStudents] = useState([]);
+   const [teachers, setTeachers] = useState([]);
+   const [loading, setLoading] = useState(true);
++  // The staff rows as the server answered them, for "Set up your district" (roles/districtSetupScreens.js; off: folded away).
++  // eslint-disable-next-line react/rules-of-hooks -- a build constant: the same on every draw
++  const staffRef = globalThis.__DISTRICT_SETUP_SCREENS__ ? useRef(null) : null;
+   const [busy, setBusy] = useState(null);
+   const [error, setError] = useState(null);
+   const [status, setStatus] = useState(null);
+@@ -78,6 +82,7 @@ export default function ClassesAdmin() {
+       const access = await teacherAdmin.listSignInAccess();
+       setClasses(access.classes || []);
+       setStudents(access.students || []);
++      if (globalThis.__DISTRICT_SETUP_SCREENS__) staffRef.current = access.teachers || [];
+       setTeachers((access.teachers || []).filter((entry) => entry.active !== false).map((entry) => entry.email));
+     } catch (caught) {
+       setError(districtView ? 'Loading your district failed. Try again in a moment.' : describeAuthError(caught));
+@@ -168,7 +173,9 @@ export default function ClassesAdmin() {
+ 
+       {/* The migration is the deployment gate for the scoped security rule, so
+           it reports rather than just runs, and it can be re-run safely. */}
+-      {!districtView && <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
++      {districtView ? globalThis.__DISTRICT_SETUP_SCREENS__ && !loading && <DistrictSetupSteps teachers={staffRef.current} classes={classes} students={students}
++        // eslint-disable-next-line prefer-rest-params
++        onOpenForm={arguments[0].onOpenForm} /> : <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
+         <h3 style={{ margin: 0, color: migration?.readyForScopedRule ? 'var(--mm-success-text)' : 'var(--mm-warning-text)' }}>
+           {classes.length === 0 ? 'No classes exist yet' : 'Roster migration check'}
+         </h3>
+@@ -373,7 +380,7 @@ export default function ClassesAdmin() {
+       {!districtView && <StudentControlsMigrationCard />}
+ 
+       {/* --- Create / edit a class ------------------------------------------- */}
+-      {districtView && !draft.classId ? (
++      {(globalThis.__DISTRICT_SETUP_SCREENS__ ? false : districtView && !draft.classId) ? (
+         <section style={card}>
+           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+             <h3 style={{ margin: 0 }}>Your district&rsquo;s classes</h3>
+@@ -381,7 +388,7 @@ export default function ClassesAdmin() {
+           </div>
+           <p id="district-add-class-reason" style={{ margin: '10px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>New classes are added by the MathMaster administrator for now.</p>
+         </section>
+-      ) : <section style={card}>
++      ) : <section style={card} {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'class' } : null)}>
+         <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
+         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+           The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
+@@ -419,7 +426,7 @@ export default function ClassesAdmin() {
+             {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
+           </button>
+           {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
+-          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{districtView ? 'Ask the MathMaster administrator to hand this class to another teacher.' : 'Add a teacher under Accounts & sign-in before assigning one.'}</span>}
++          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Add a teacher under Accounts first.' : 'Ask the MathMaster administrator to hand this class to another teacher.') : 'Add a teacher under Accounts & sign-in before assigning one.'}</span>}
+         </div>
+       </section>}
+ 
+@@ -437,7 +444,7 @@ export default function ClassesAdmin() {
+         </div>
+ 
+         {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
+-        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? 'Your district has no classes yet. The MathMaster administrator adds them.' : 'No classes yet. Create one above.'}</p>}
++        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no classes yet. Create one above.' : 'Your district has no classes yet. The MathMaster administrator adds them.') : 'No classes yet. Create one above.'}</p>}
+ 
+         <div style={{ display: 'grid', gap: 10 }}>
+           {visibleClasses.map((entry) => {
+diff --git a/src/components/admin/DistrictSetupSteps.jsx b/src/components/admin/DistrictSetupSteps.jsx
+new file mode 100644
+index 000000000..93e2deadf
+--- /dev/null
++++ b/src/components/admin/DistrictSetupSteps.jsx
+@@ -0,0 +1,33 @@
++import { TEACHERS_DO_THE_REST, districtSetupSteps } from '../../platform/roles/districtSetup.js';
++
++/*
++ * "SET UP YOUR DISTRICT", at the top of a district administrator's Classes tab until the district has a teacher, a
++ * class with one, and a student (docs/plans/2026-12-29-new-district-setup.md, section 3.1). It reads nothing: the
++ * lists are the ones the tab holds.
++ */
++const card = { border: '1px solid var(--mm-primary-border)', borderRadius: 12, padding: '20px 22px', marginBottom: 20, textAlign: 'left', background: 'var(--mm-surface-tint)' };
++const button = { minHeight: 44, padding: '0 14px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontSize: 'calc(14 * var(--mm-px))', fontWeight: 700, cursor: 'pointer' };
++const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 0', borderTop: '1px solid var(--mm-border-soft)', color: 'var(--mm-text)', fontSize: 'calc(15 * var(--mm-px))', lineHeight: 1.5 };
++
++export default function DistrictSetupSteps({ teachers, classes, students, onOpenForm }) {
++  const steps = districtSetupSteps({ teachers, classes, students });
++  if (!steps) return null;
++  return (
++    <section aria-labelledby="district-setup-title" style={card}>
++      <h3 id="district-setup-title" style={{ margin: '0 0 10px', color: 'var(--mm-text-strong)' }}>Set up your district</h3>
++      <ol style={{ margin: 0, padding: 0, listStyle: 'none' }}>
++        {steps.map((step, index) => (
++          <li key={step.id} style={row}>
++            <span style={{ flex: '1 1 260px' }}>{index + 1}. <strong>{step.title}</strong> {step.text}</span>
++            {step.done
++              ? <span style={{ color: 'var(--mm-success-text)', fontWeight: 700 }}><span aria-hidden="true">✓ </span>Done</span>
++              : step.waits
++                ? <span style={{ color: 'var(--mm-text-muted)' }}>{step.waits}</span>
++                : <button type="button" style={button} onClick={() => onOpenForm(step.id)}>{step.action}</button>}
++          </li>
++        ))}
++        <li style={row}><span style={{ flex: '1 1 260px' }}>{steps.length + 1}. <strong>{TEACHERS_DO_THE_REST.title}</strong> {TEACHERS_DO_THE_REST.text}</span></li>
++      </ol>
++    </section>
++  );
++}
+diff --git a/src/components/teacher/ClassContextBar.jsx b/src/components/teacher/ClassContextBar.jsx
+index c70db2988..d60f8886b 100644
+--- a/src/components/teacher/ClassContextBar.jsx
++++ b/src/components/teacher/ClassContextBar.jsx
+@@ -112,7 +112,7 @@ export default function ClassContextBar({
+     return (
+       <div style={{ ...surface, color: 'var(--mm-text-muted)' }}>
+         <span style={{ fontWeight: 800 }}>No classes yet.</span>
+-        {noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{isRootAdmin ? 'Create a class in Administration' : 'Ask your administrator to create a class'} so rosters, pacing and grades have somewhere to live.</span>}
++        {globalThis.__DISTRICT_SETUP_SCREENS__ && arguments[0].administersDistrict ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{noClassOfTheirs ? 'You teach no class. Your district\u2019s classes are in Administration.' : 'Create your district\u2019s first class in Administration.'}</span> : noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{isRootAdmin ? 'Create a class in Administration' : 'Ask your administrator to create a class'} so rosters, pacing and grades have somewhere to live.</span>}
+       </div>
+     );
+   }
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 5eb744c59..f5a3971e6 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -225,7 +225,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+         <section aria-labelledby="tn-no-class" className="tn-first">
+           <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
+           <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
+-          {isRootAdmin && onOpenAdministration
++          {(globalThis.__DISTRICT_SETUP_SCREENS__ ? isRootAdmin || homeProps.administersDistrict === true : isRootAdmin) && onOpenAdministration
+             ? <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>
+             : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
+         </section>
+diff --git a/src/platform/roles/districtSetup.js b/src/platform/roles/districtSetup.js
+new file mode 100644
+index 000000000..fe7c5a0a2
+--- /dev/null
++++ b/src/platform/roles/districtSetup.js
+@@ -0,0 +1,29 @@
++/*
++ * "SET UP YOUR DISTRICT": what is done, from the lists the Classes tab already holds
++ * (docs/plans/2026-12-29-new-district-setup.md, section 3.1). Pure: nothing is read or stored. Reached only with
++ * DISTRICT_SETUP_SCREENS on (districtSetupScreens.js).
++ */
++const list = (value) => (Array.isArray(value) ? value : []);
++
++/**
++ * `teachers` as listSignInAccess answers them (email, active, accessLevel). Returns null once the first three steps
++ * are done. A step that cannot be done yet carries `waits`, the sentence shown in place of its button.
++ */
++export const districtSetupSteps = ({ teachers = [], classes = [], students = [] } = {}) => {
++  const taught = list(classes).some((entry) => entry?.status !== 'archived' && Boolean(entry?.teacherOfRecord));
++  // An administrator may teach: a class with a teacher answers the first step too.
++  const hasTeacher = taught || list(teachers).some((entry) => entry?.active !== false && entry?.accessLevel !== 'districtAdmin');
++  const hasStudent = list(students).length > 0;
++  if (hasTeacher && taught && hasStudent) return null;
++  return [
++    { id: 'teacher', done: hasTeacher, title: 'Add your teachers.', text: 'They sign in with the Google address you enter.', action: 'Add teachers', waits: null },
++    { id: 'class', done: taught, title: 'Create a class for each teacher.', text: 'A class needs its teacher first.', action: 'Create a class', waits: hasTeacher ? null : 'Add a teacher first.' },
++    { id: 'student', done: hasStudent, title: 'Add students to their classes.', text: 'Each needs their district student ID and their name.', action: 'Add students', waits: taught ? null : 'Create a class first.' },
++  ];
++};
++
++/** What the last line says: the part that is each teacher's own. */
++export const TEACHERS_DO_THE_REST = {
++  title: 'Teachers do the rest.',
++  text: 'Each teacher finds their class code under Student Access. Students use it once, the first time they sign in.',
++};
+diff --git a/src/platform/roles/districtSetupScreens.js b/src/platform/roles/districtSetupScreens.js
+new file mode 100644
+index 000000000..3c956f2cf
+--- /dev/null
++++ b/src/platform/roles/districtSetupScreens.js
+@@ -0,0 +1,26 @@
++/*
++ * SETTING UP A NEW DISTRICT ON SCREEN (docs/plans/2026-12-29-new-district-setup.md, sections 3.1 to 3.3).
++ *
++ * DISTRICT_SETUP_SCREENS is THE switch, OFF as shipped. The build turns it into the constant
++ * globalThis.__DISTRICT_SETUP_SCREENS__ (vite.config.js). It adds to the district administrator's two tabs
++ * (districtAdminScreens.js), so the build refuses it without them. On:
++ *
++ *   - src/components/admin/ClassesAdmin.jsx: "Set up your district" (src/components/admin/DistrictSetupSteps.jsx) and
++ *     today's "Create a class" form;
++ *   - src/SignInAccess.jsx: today's forms for adding a teacher and a student;
++ *   - Home (ClassContextBar.jsx, NewTeacherHome.jsx, TeacherHome.jsx): an administrator with no class is sent to
++ *     Administration, not to "your administrator".
++ *
++ * Off, each folds to the code before it. On, the screens only ask: the server decides, and until its three "for now"
++ * refusals are lifted (section 7 of the design, X2) it refuses each addition. In node, where nothing defines the
++ * constant, it reads undefined: off as well.
++ *
++ * Its row: "The switches" in docs/plans/2026-12-11-what-changes-with-every-switch-off.md.
++ */
++export const DISTRICT_SETUP_SCREENS = false;
++
++/** The constant's value; refuses the setup screens without the tabs they stand on. */
++export const districtSetupConstant = ({ setup = DISTRICT_SETUP_SCREENS, tabs }) => {
++  if (setup && !tabs) throw new Error('DISTRICT_SETUP_SCREENS is on and DISTRICT_ADMIN_SCREENS is off: the setup screens stand on the district administrator\'s two tabs.');
++  return JSON.stringify(setup === true);
++};
+diff --git a/src/platform/roles/openSetupForm.js b/src/platform/roles/openSetupForm.js
+new file mode 100644
+index 000000000..2c125e273
+--- /dev/null
++++ b/src/platform/roles/openSetupForm.js
+@@ -0,0 +1,14 @@
++/*
++ * "Set up your district" (components/admin/DistrictSetupSteps.jsx) sends the person to one of three forms. Each form is
++ * marked `data-setup-form` by the screen that draws it. Reached only with DISTRICT_SETUP_SCREENS on, and imported by
++ * Administration's screen alone: a second importer would make this a file of its own in every build.
++ */
++
++/** Put the person in the form's first field, when it is on the page. */
++export const openSetupForm = (id, root = document) => {
++  const field = root.querySelector(`[data-setup-form="${id}"] :is(input, select)`);
++  if (!field) return false;
++  field.scrollIntoView({ block: 'center' });
++  field.focus({ preventScroll: true });
++  return true;
++};
+diff --git a/tests/browser/teacherWorkflow/districtSetup.vite.config.mjs b/tests/browser/teacherWorkflow/districtSetup.vite.config.mjs
+new file mode 100644
+index 000000000..6b98c299e
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/districtSetup.vite.config.mjs
+@@ -0,0 +1,15 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs) with the district administrator's tabs and the setup screens switched
++ * ON, for districtSetupJourneys.mjs. Test only: the app's own vite.config.js defines both from src/platform/roles/,
++ * where both stay false.
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/districtSetup.vite.config.mjs --host 127.0.0.1 --port 5294 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__DISTRICT_ADMIN_SCREENS__': 'true', 'globalThis.__DISTRICT_SETUP_SCREENS__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-district-setup`,
++};
+diff --git a/tests/browser/teacherWorkflow/districtSetupJourneys.mjs b/tests/browser/teacherWorkflow/districtSetupJourneys.mjs
+new file mode 100644
+index 000000000..3cb2e6f73
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/districtSetupJourneys.mjs
+@@ -0,0 +1,147 @@
++// A NEW DISTRICT, SET UP ON SCREEN BY ITS OWN ADMINISTRATOR (docs/plans/2026-12-29-new-district-setup.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/districtSetup.vite.config.mjs --port 5294 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5294 node tests/browser/teacherWorkflow/districtSetupJourneys.mjs
++//
++//   (PLAYWRIGHT_MODULE, CHROMIUM_PATH as in journeys.mjs; SHOTS=<dir> keeps the pictures.)
++//
++// The real app with both switches on (districtSetup.vite.config.mjs), over a made-up district that holds only its
++// administrator. The three callables that add people are stand-ins (fakeDistrictSetup.js): this proves the screens.
++//
++// Exit code 1 on any finding.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const PAGE = `${process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5294'}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const text = (page) => page.evaluate(() => document.body.innerText);
++const TEACHER = 'imogen.vale@quillfen.example';
++
++for (const [name, width, height] of [['desktop', 1440, 900], ['chromebook', 1366, 768], ['phone', 390, 844]]) {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${name}: page error ${error.message}`));
++  const shot = (what) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${what}-${name}.png`) }) : null);
++  const says = async (label, sentence) => {
++    await page.getByText(sentence, { exact: false }).first().waitFor({ timeout: 15_000 }).catch(() => {});
++    check((await text(page)).includes(sentence), `${name}: ${label}`, `"${sentence}" is not on the page`);
++  };
++  const focused = () => page.evaluate(() => document.activeElement?.closest('[data-setup-form]')?.dataset.setupForm || null);
++  const inView = () => page.evaluate(() => { const box = document.activeElement.getBoundingClientRect(); return box.top >= 0 && box.bottom <= window.innerHeight; });
++  const steps = page.getByRole('region', { name: 'Set up your district' });
++  const tab = (label) => page.getByRole('tab', { name: label, exact: true }).click();
++
++  await page.goto(`${PAGE}?reset=1&districtAdmin=1&emptyDistrict=1`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++  await says('Home sends the administrator to Administration', 'Create your district’s first class in Administration.');
++  check(!/Ask your administrator/.test(await text(page)), `${name}: Home does not tell the administrator to ask their administrator`);
++  await shot('1-home');
++
++  // Home's own button, not only the switch at the top.
++  const homeButton = page.getByRole('button', { name: 'Open Administration', exact: true });
++  check(await homeButton.count() === 1, `${name}: Home's own "Open Administration" is there for the administrator`);
++  await (await homeButton.count() ? homeButton : page.getByRole('button', { name: 'Administration', exact: true })).first().click();
++  await steps.waitFor({ timeout: 60_000 });
++  check(await steps.getByRole('button').count() === 1 && await steps.getByRole('button', { name: 'Add teachers' }).count() === 1, `${name}: at first only teachers can be added`);
++  check(/Add a teacher first\./.test(await steps.innerText()) && /Create a class first\./.test(await steps.innerText()), `${name}: the other two say what comes first`);
++  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name}: nothing runs off the side`);
++  await shot('2-set-up-your-district');
++
++  // Teachers.
++  await steps.getByRole('button', { name: 'Add teachers' }).click();
++  await page.getByRole('heading', { name: 'Teacher accounts' }).waitFor();
++  await page.waitForFunction(() => document.activeElement?.closest('[data-setup-form]'), null, { timeout: 15_000 }).catch(() => {});
++  check(await focused() === 'teacher' && await inView(), `${name}: the button puts the person in the teacher form, in sight`, String(await focused()));
++  const addTeacher = async (address) => { await page.getByLabel('Teacher email to grant access').fill(address); await page.getByRole('button', { name: 'Grant teacher access' }).click(); };
++  await addTeacher('teacher.elsewhere@other.example');
++  await says('a teacher of another district is refused in the server’s words', 'A district administrator acts on the students, classes and staff of their own district only. Nothing was changed.');
++  check(!/another district already|belongs to/.test(await text(page)), `${name}: and nothing says where that person is`);
++  await shot('3-refused');
++  await addTeacher(TEACHER);
++  await says('a teacher is added', `${TEACHER} can now sign in as a teacher.`);
++  check(await page.getByLabel('Teacher email to grant access').inputValue() === '', `${name}: the box is empty for the next teacher`);
++  await shot('4-teacher-added');
++  await says('students wait for a class', 'Create a class under Classes before adding a student.');
++
++  // A class.
++  await tab('Classes');
++  await steps.waitFor();
++  check(/Add your teachers\.[\s\S]*Done/.test(await steps.innerText()), `${name}: teachers are done`);
++  await steps.getByRole('button', { name: 'Create a class' }).click();
++  check(await focused() === 'class' && await inView(), `${name}: the button puts the person in the class form, in sight`);
++  await page.getByLabel('CLASS NAME').fill('Algebra I, 2nd Period');
++  await page.locator('[data-setup-form="class"] label', { hasText: /^PERIOD/ }).locator('select').selectOption('Period 2');
++  const teachers = await page.getByLabel('TEACHER OF RECORD').evaluate((select) => [...select.options].map((option) => option.value).filter(Boolean));
++  check(teachers.length === 2 && teachers.includes(TEACHER), `${name}: the teachers offered are the district's own`, teachers.join(', '));
++  await page.getByLabel('TEACHER OF RECORD').selectOption(TEACHER);
++  await page.getByRole('button', { name: 'Create class', exact: true }).click();
++  await says('the class is saved', 'Algebra I, 2nd Period saved.');
++  await shot('5-class-created');
++
++  // A student.
++  await steps.getByRole('button', { name: 'Add students' }).click();
++  await page.waitForFunction(() => document.activeElement?.closest('[data-setup-form]'), null, { timeout: 15_000 }).catch(() => {});
++  check(await focused() === 'student' && await inView(), `${name}: the button puts the person in the student form, in sight`, String(await focused()));
++  const form = page.locator('[data-setup-form="student"]');
++  const addStudent = async (id) => {
++    await form.getByLabel('District/SIS Student ID').fill(id);
++    await form.getByLabel('First name').fill('Perrin');
++    await form.getByLabel('Last name').fill('Ashgrove');
++    await form.locator('select').selectOption({ index: 1 });
++    await form.getByRole('button', { name: 'Create Student Account' }).click();
++  };
++  check(await form.getByRole('button', { name: 'Create Student Account' }).isDisabled(), `${name}: a student with nothing typed cannot be sent`);
++  await addStudent('7700001');
++  await says('a number that is taken is refused', 'That student ID already exists in MathMaster.');
++  await addStudent('1500123');
++  await says('a student is added', 'was created and is ready for sign-in setup.');
++  await shot('6-student-added');
++
++  // Done: the list goes, the tab stays.
++  await tab('Classes');
++  await page.getByRole('heading', { name: 'Create a class' }).waitFor();
++  await page.waitForTimeout(700);
++  check(await steps.count() === 0, `${name}: with a teacher, a class and a student the list is gone`);
++  await tab('Accounts');
++  await page.waitForTimeout(900);
++  check(await focused() === null, `${name}: a tab the person chose does not move them into a form`);
++
++  // Home again: the district has a class, and this administrator teaches none.
++  await page.goto(`${PAGE}?districtAdmin=1&emptyDistrict=1`, { waitUntil: 'domcontentloaded' });
++  await says('Home says whose classes are where', 'Your district’s classes are in Administration.');
++  check(!/Ask your administrator/.test(await text(page)), `${name}: and still asks no one else`);
++  await shot('7-home-after');
++  await context.close();
++
++  // A teacher who administers nothing reads what teachers read today, with both switches on.
++  const other = await newSchoolContext(browser, { viewport: { width, height } });
++  const theirs = await other.newPage();
++  theirs.on('pageerror', (error) => failures.push(`${name}: page error ${error.message}`));
++  await theirs.addInitScript(() => {
++    const key = 'mm-teacher-workflow-harness-db-v1'; const saved = localStorage.getItem(key);
++    if (saved) localStorage.setItem(key, JSON.stringify(JSON.parse(saved).filter(([where]) => !/^(classes|users|students|grades|assignments|livePresence|presence)\//.test(where))));
++  });
++  await theirs.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180_000 });
++  await theirs.getByText('IN SESSION NOW').waitFor({ timeout: 60_000 });
++  await theirs.goto(PAGE, { waitUntil: 'domcontentloaded' });
++  await theirs.getByText('No classes yet.').first().waitFor({ timeout: 60_000 });
++  check(/Ask your administrator to create a class/.test(await text(theirs)) && await theirs.getByRole('button', { name: 'Administration', exact: true }).count() === 0, `${name}: a teacher who is no administrator reads what they read today`);
++  await other.close();
++}
++await browser.close();
++if (failures.length) {
++  console.log(`\n${failures.length} finding(s):\n${failures.join('\n')}`);
++  process.exit(1);
++}
++console.log('\nA new district can be set up on screen by its own administrator (screens only; the server is a stand-in).');
+diff --git a/tests/browser/teacherWorkflow/fakeDistrictSetup.js b/tests/browser/teacherWorkflow/fakeDistrictSetup.js
+new file mode 100644
+index 000000000..11dd8a349
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/fakeDistrictSetup.js
+@@ -0,0 +1,66 @@
++/*
++ * A NEW DISTRICT WITH NOBODY IN IT BUT ITS ADMINISTRATOR: `?districtAdmin=1&emptyDistrict=1` (fakeAuth.js), for
++ * tests/browser/teacherWorkflow/districtSetupJourneys.mjs. The harness's classes, students and lessons are taken out of
++ * the store on `&reset=1`, and three callables answer a district administrator.
++ *
++ * THEY STAND IN FOR SERVER WORK THAT IS NOT WRITTEN: setTeacherAccess, saveClass and createStudentAccount as they would
++ * answer once a district administrator may add a teacher, a class and a student of their own district
++ * (docs/plans/2026-12-29-new-district-setup.md, section 7, X1 and X2). The real functions refuse today, and so do these
++ * without `&emptyDistrict=1`. They prove the screens, not the server.
++ *
++ * Two refusals can be met: ELSEWHERE, an invented teacher this district may not add, and TAKEN, an invented student ID
++ * that is in use.
++ */
++import { membershipFieldsFor, normalizeClassInput } from '../../../functions/shared/classModel.mjs';
++import { validateStudentNameInput } from '../../../functions/shared/studentIdentity.mjs';
++import { harnessStore } from './fakeFirestore.js';
++import { TEACHER_EMAIL } from './fixture.js';
++
++const params = new URLSearchParams(window.location.search);
++export const emptyDistrict = params.get('districtAdmin') === '1' && params.get('emptyDistrict') === '1';
++const ELSEWHERE = 'teacher.elsewhere@other.example';
++const TAKEN = '7700001';
++
++const refusal = (code, message) => Object.assign(new Error(message), { code: `functions/${code}` });
++const OWN_ONLY = 'A district administrator acts on the students, classes and staff of their own district only.';
++const email = (value) => String(value || '').trim().toLowerCase();
++
++if (emptyDistrict && params.get('reset') === '1') {
++  harnessStore.paths().filter((path) => /^(classes|users|students|grades|assignments|livePresence|presence|teacherDirectory|studentAliases|studentCredentials|studentDirectory)\//.test(path)).forEach((path) => harnessStore.remove(path));
++}
++
++/** The staff rows of W2: five fields, never when a teacher last signed in. */
++export const newDistrictStaff = () => [
++  { email: TEACHER_EMAIL, active: true, assignmentRepairer: false, accessLevel: 'districtAdmin', hasSignedIn: true },
++  ...harnessStore.paths('teacherDirectory/').map((path) => ({
++    email: path.split('/')[1], active: harnessStore.get(path).active !== false, assignmentRepairer: false, accessLevel: 'teacher', hasSignedIn: false,
++  })),
++].sort((a, b) => a.email.localeCompare(b.email));
++
++export const districtSetupCallables = emptyDistrict ? {
++  setTeacherAccess: ({ email: given, active = true } = {}) => {
++    const address = email(given);
++    if (address === TEACHER_EMAIL) throw refusal('permission-denied', 'A district administrator cannot change another district administrator\'s access.');
++    if (address === ELSEWHERE) throw refusal('permission-denied', OWN_ONLY);
++    harnessStore.set(`teacherDirectory/${address}`, { email: address, active: active !== false });
++    return { email: address, active: active !== false };
++  },
++  saveClass: (data = {}) => {
++    const classId = data.classId || `harness-new-class-${harnessStore.paths('classes/').length + 1}`;
++    const record = normalizeClassInput(data, { existing: data.classId ? harnessStore.get(`classes/${classId}`) : null });
++    if (record.teacherOfRecord && !newDistrictStaff().some((row) => row.active && row.email === record.teacherOfRecord)) throw refusal('failed-precondition', `${record.teacherOfRecord} is not an active MathMaster teacher. Add them under Teachers first.`);
++    harnessStore.set(`classes/${classId}`, record);
++    return { classId, ...record, rostersUpdated: 0 };
++  },
++  createStudentAccount: ({ studentId, firstName, lastName, classId } = {}) => {
++    if (!classId) throw refusal('invalid-argument', 'Choose a class for this student.');
++    const record = harnessStore.get(`classes/${classId}`);
++    if (!record) throw refusal('permission-denied', OWN_ONLY);
++    if (studentId === TAKEN || harnessStore.get(`grades/${studentId}`)) throw refusal('already-exists', 'That student ID already exists in MathMaster. Refresh the account list before creating it again.');
++    const name = validateStudentNameInput({ firstName, lastName }, { studentId, sisStudentId: studentId });
++    if (!name.ok) throw refusal('invalid-argument', name.error);
++    const identity = { firstName: name.firstName, lastName: name.lastName, displayName: name.displayName, sisStudentId: studentId };
++    harnessStore.set(`grades/${studentId}`, { ...identity, ...membershipFieldsFor({ classId, ...record }), status: 'active', profile: {}, gradesByAssignment: {} });
++    return { studentId, ...identity, classId, signInSetupRequired: true };
++  },
++} : {};
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index ec37f1762..063ff961f 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -17,6 +17,7 @@ import { collapsedQuestionRepairs, emptiedRecordsOf, lessonWithRepairs } from '.
+ import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
+ import { TEACHER_EMAIL } from './fixture.js';
+ import { teachingSettings } from './fakeTeachingSettings.js';
++import { districtSetupCallables, emptyDistrict, newDistrictStaff } from './fakeDistrictSetup.js';
+ import {
+   DisciplineInputError,
+   disciplineDateKey,
+@@ -772,7 +773,7 @@ const handlers = {
+       teachers: isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
+         email: id, active: data.active !== false, assignmentRepairer: data.assignmentRepairer === true,
+         accessLevel: 'teacher', hasSignedIn: Boolean(data.uid), lastSignInAt: null,
+-      })) : districtAdmin ? DISTRICT_STAFF.map((row) => ({ ...row })) : [],
++      })) : districtAdmin ? (emptyDistrict ? newDistrictStaff() : DISTRICT_STAFF.map((row) => ({ ...row }))) : [],
+       bootstrapTeachers: [],
+     };
+   },
+@@ -1757,6 +1758,8 @@ const handlers = {
+ 
+ // The four administrator / integration screens the accessibility scenes open (fakeAdminScreens.js): a callable
+ // this file implements itself is never replaced by them.
++// A new district's administrator adding its people (fakeDistrictSetup.js); nothing without `&emptyDistrict=1`.
++Object.assign(handlers, districtSetupCallables);
+ Object.entries(adminScreenHandlers).forEach(([name, handler]) => { if (!handlers[name]) handlers[name] = handler; });
+ 
+ export const getFunctions = () => ({ region: 'harness' });
+diff --git a/tests/platform/districtAdminScreens.test.mjs b/tests/platform/districtAdminScreens.test.mjs
+index 634f6aca2..7319200f5 100644
+--- a/tests/platform/districtAdminScreens.test.mjs
++++ b/tests/platform/districtAdminScreens.test.mjs
+@@ -66,10 +66,10 @@ test('a district administrator\'s Administration is never today\'s administrator
+   assert.match(view, /const DISTRICT_SECTIONS = \[\['classes', 'Classes'\], \['accounts', 'Accounts'\]\];/);
+   assert.equal(view.split('<header ').length - 1, 1, 'one header, today\'s');
+   assert.ok(view.includes(`{${district} ? districtTabList({ adminTab, setAdminTab }) : <div role="tablist"`));
+-  assert.ok(view.includes(`{${district} ? districtMain({ ClassesAdmin, SignInAccess, adminTab, refreshTeacherRosterAfterNameChange, user }) : <main id={MAIN_CONTENT_ID}`));
++  assert.ok(view.includes(`{${district} ? districtMain({ ClassesAdmin, SignInAccess, adminTab, setAdminTab, refreshTeacherRosterAfterNameChange, user }) : <main id={MAIN_CONTENT_ID}`));
+   assert.ok(view.includes(`{${district} ? null : <button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }}`));
+   const districtPart = view.slice(view.indexOf('const DISTRICT_SECTIONS'));
+-  assert.match(districtPart, /<ClassesAdmin mode="districtAdmin" \/>/);
++  assert.match(districtPart, /<ClassesAdmin mode="districtAdmin"/);
+   assert.match(districtPart, /<SignInAccess signedInEmail=\{user\.email\} mode="districtAdmin"/);
+   assert.doesNotMatch(districtPart, /PlatformHealth|PathCoverageAudit|AssignmentAiHealth|PreproductionReset|YourSchool/);
+   // A section of today's administrator's in the address opens Classes, never that section.
+diff --git a/tests/platform/districtSetupScreens.test.mjs b/tests/platform/districtSetupScreens.test.mjs
+new file mode 100644
+index 000000000..e4867135e
+--- /dev/null
++++ b/tests/platform/districtSetupScreens.test.mjs
+@@ -0,0 +1,143 @@
++// SETTING UP A NEW DISTRICT ON SCREEN (docs/plans/2026-12-29-new-district-setup.md; the switch
++// src/platform/roles/districtSetupScreens.js).
++//
++// Off as shipped, and refused without the district administrator's tabs. The real Classes and Accounts screens are drawn
++// here with it on and off; tests/browser/teacherWorkflow/districtSetupJourneys.mjs sets up a made-up district in a browser.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { DISTRICT_SETUP_SCREENS, districtSetupConstant } from '../../src/platform/roles/districtSetupScreens.js';
++import { districtSetupSteps } from '../../src/platform/roles/districtSetup.js';
++import { openSetupForm } from '../../src/platform/roles/openSetupForm.js';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++import { AUTH_STUB, startPastedRosterLoader } from './helpers/pastedRosterLoader.mjs';
++
++const ADMIN = { email: 'lead@example.org', active: true, accessLevel: 'districtAdmin' };
++const TEACHER = { email: 't@example.org', active: true, accessLevel: 'teacher' };
++const CLASS = { classId: 'c1', name: 'Algebra I', course: 'algebra1', courseLevel: 'standard', period: 'Period 2', teacherOfRecord: TEACHER.email, status: 'active' };
++const STUDENT = { studentId: '1500001', firstName: 'Avery', lastName: 'Stone', displayName: 'Avery Stone', classId: 'c1', status: 'active' };
++const state = (given) => districtSetupSteps(given)?.map((step) => (step.done ? 'done' : step.waits || 'ready'));
++
++test('the switch is off as shipped, the build defines it, and it cannot be on without the tabs it stands on', () => {
++  assert.equal(DISTRICT_SETUP_SCREENS, false);
++  assert.equal(globalThis.__DISTRICT_SETUP_SCREENS__, undefined, 'in node, off as well');
++  assert.match(readFileSync('vite.config.js', 'utf8'), /'globalThis\.__DISTRICT_SETUP_SCREENS__': districtSetupConstant\(\{ tabs: DISTRICT_ADMIN_SCREENS \}\),/);
++  assert.equal(districtSetupConstant({ tabs: false }), 'false');
++  assert.equal(districtSetupConstant({ setup: true, tabs: true }), 'true');
++  assert.throws(() => districtSetupConstant({ setup: true, tabs: false }), /DISTRICT_ADMIN_SCREENS is off/);
++});
++
++test('the steps come in the order that works, and go once there is a teacher, a class with one, and a student', () => {
++  assert.deepEqual(state({ teachers: [ADMIN] }), ['ready', 'Add a teacher first.', 'Create a class first.']);
++  assert.deepEqual(state({ teachers: [ADMIN, { ...TEACHER, active: false }] }), ['ready', 'Add a teacher first.', 'Create a class first.'], 'a teacher turned off is no teacher');
++  assert.deepEqual(state({ teachers: [ADMIN, TEACHER] }), ['done', 'ready', 'Create a class first.']);
++  assert.deepEqual(state({ teachers: [ADMIN, TEACHER], classes: [{ ...CLASS, teacherOfRecord: null }] }), ['done', 'ready', 'Create a class first.'], 'a class with no teacher is not done');
++  assert.deepEqual(state({ teachers: [ADMIN, TEACHER], classes: [{ ...CLASS, status: 'archived' }] }), ['done', 'ready', 'Create a class first.'], 'nor is an archived one');
++  assert.deepEqual(state({ teachers: [ADMIN, TEACHER], classes: [CLASS] }), ['done', 'done', 'ready']);
++  assert.deepEqual(state({ teachers: [ADMIN], classes: [{ ...CLASS, teacherOfRecord: ADMIN.email }] }), ['done', 'done', 'ready'], 'an administrator may teach');
++  assert.equal(state({ teachers: [ADMIN, TEACHER], classes: [CLASS], students: [STUDENT] }), undefined);
++});
++
++test('a step puts the person in the first field of its form, and says when the form is not there yet', () => {
++  const did = [];
++  const field = { scrollIntoView: () => did.push('scroll'), focus: () => did.push('focus') };
++  const root = { querySelector: (selector) => (selector === '[data-setup-form="student"] :is(input, select)' ? field : null) };
++  assert.equal(openSetupForm('student', root), true);
++  assert.deepEqual(did, ['scroll', 'focus']);
++  assert.equal(openSetupForm('teacher', root), false);
++});
++
++// --- The two screens, drawn --------------------------------------------------------------------------------------
++let loader; let shim; let auth; let ClassesAdmin; let SignInAccess;
++test.before(async () => {
++  loader = await startPastedRosterLoader();
++  shim = await loader.ssrLoadModule(RERENDERING_SHIM);
++  auth = await loader.ssrLoadModule(AUTH_STUB);
++  auth.teacherAdmin.listAdminAuditLog ||= async () => ({ events: [] });
++  ({ default: ClassesAdmin } = await loader.ssrLoadModule('/src/components/admin/ClassesAdmin.jsx'));
++  ({ default: SignInAccess } = await loader.ssrLoadModule('/src/SignInAccess.jsx'));
++});
++test.after(async () => { await loader?.close(); });
++
++const all = (node, match, found = []) => {
++  if (!node || typeof node !== 'object') return found;
++  if (Array.isArray(node)) { node.forEach((child) => all(child, match, found)); return found; }
++  if ('props' in node && match(node)) found.push(node);
++  all(node.props?.children, match, found);
++  return found;
++};
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const settle = async () => { for (let index = 0; index < 5; index += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
++const form = (view, name) => all(view.output, (node) => node.props?.['data-setup-form'] === name)[0] || null;
++const button = (view, words) => all(view.output, (node) => node.type === 'button' && text(node).trim() === words)[0] || null;
++
++/** A screen drawn for `mode`, with the tabs' switch on and the setup switch as asked; both are put back after. */
++const draw = async (t, Screen, { setup, mode = 'districtAdmin', access = {}, ...props }) => {
++  globalThis.__DISTRICT_ADMIN_SCREENS__ = true;
++  if (setup) globalThis.__DISTRICT_SETUP_SCREENS__ = true;
++  t.after(() => { delete globalThis.__DISTRICT_ADMIN_SCREENS__; delete globalThis.__DISTRICT_SETUP_SCREENS__; });
++  auth.resetCalls();
++  auth.setAccess({ students: [], classes: [], teachers: [ADMIN], bootstrapTeachers: [], authority: { isRootAdmin: mode === 'admin' }, ...access });
++  const view = shim.mount(Screen, { signedInEmail: ADMIN.email, mode, ...props });
++  await settle();
++  return view;
++};
++const stepsOf = (view) => all(view.output, (node) => typeof node.type === 'function' && node.type.name === 'DistrictSetupSteps')[0] || null;
++
++test('Classes: with the switch on, the steps from the lists the tab holds and today\'s form; off, neither', async (t) => {
++  const asked = [];
++  const on = await draw(t, ClassesAdmin, { setup: true, access: { teachers: [ADMIN, TEACHER] }, onOpenForm: (id) => asked.push(id) });
++  const steps = stepsOf(on);
++  assert.ok(steps, '"Set up your district" is drawn');
++  assert.deepEqual(steps.props.teachers, [ADMIN, TEACHER], 'the rows as the server answered them, so an administrator is known from a teacher');
++  steps.props.onOpenForm('student');
++  assert.deepEqual(asked, ['student']);
++  assert.ok(form(on, 'class') && button(on, 'Create class'), 'the form is there to use');
++  assert.doesNotMatch(text(on.output), /added by the MathMaster administrator|Roster migration check/);
++  delete globalThis.__DISTRICT_SETUP_SCREENS__;
++  const off = await draw(t, ClassesAdmin, { setup: false });
++  assert.equal(stepsOf(off), null);
++  assert.equal(button(off, 'Create class'), null);
++  assert.equal(button(off, 'Add a class').props.disabled, true, 'the approved page stands');
++});
++
++test('Classes: today\'s administrator gets no steps, whatever is on', async (t) => {
++  const view = await draw(t, ClassesAdmin, { setup: true, mode: 'root', access: { authority: { isRootAdmin: true } } });
++  assert.equal(stepsOf(view), null);
++  assert.match(text(view.output), /No classes exist yet/);
++});
++
++test('Accounts: with the switch on, a district administrator has the two forms, and a student is sent as today\'s form sends one', async (t) => {
++  const on = await draw(t, SignInAccess, { setup: true, access: { teachers: [ADMIN, TEACHER], classes: [CLASS] } });
++  assert.ok(form(on, 'teacher') && form(on, 'student'));
++  assert.equal(button(on, 'Add a student'), null, 'the disabled button is gone');
++  const box = (placeholder) => all(form(on, 'student'), (node) => node.props?.placeholder === placeholder)[0];
++  box('1500123').props.onChange({ target: { value: STUDENT.studentId } });
++  box('Marlowe').props.onChange({ target: { value: STUDENT.firstName } });
++  box('Exampleton').props.onChange({ target: { value: STUDENT.lastName } });
++  assert.equal(button(on, 'Create Student Account').props.disabled, true, 'not without a class');
++  all(form(on, 'student'), (node) => node.type === 'select')[0].props.onChange({ target: { value: CLASS.classId } });
++  assert.equal(button(on, 'Create Student Account').props.disabled, false);
++  all(form(on, 'student'), (node) => node.type === 'form')[0].props.onSubmit({ preventDefault() {} });
++  await settle();
++  assert.deepEqual(auth.createCalls().map((call) => ({ ...call.payload })), [{ studentId: STUDENT.studentId, firstName: STUDENT.firstName, lastName: STUDENT.lastName, classId: CLASS.classId }], 'no district and no teacher from the browser: the server decides both');
++});
++
++test('Accounts: a district administrator turns an account off and is not offered permanent deletion (question 5 of the design); today\'s administrator is', async (t) => {
++  const words = (view) => all(view.output, (node) => node.type === 'button').map((node) => text(node).trim());
++  const theirs = words(await draw(t, SignInAccess, { setup: true, access: { classes: [CLASS], students: [STUDENT] } }));
++  assert.ok(theirs.includes('Turn off'));
++  assert.ok(!theirs.includes('Permanently delete'));
++  assert.ok(words(await draw(t, SignInAccess, { setup: true, mode: 'admin', access: { classes: [CLASS], students: [STUDENT] } })).includes('Permanently delete'));
++});
++
++test('Accounts: off, or for a teacher, neither form is drawn', async (t) => {
++  const off = await draw(t, SignInAccess, { setup: false, access: { classes: [CLASS] } });
++  assert.equal(button(off, 'Create Student Account'), null);
++  assert.equal(button(off, 'Grant teacher access'), null);
++  assert.equal(button(off, 'Add a student').props.disabled, true);
++  const teacher = await draw(t, SignInAccess, { setup: true, mode: 'teacher', access: { classes: [CLASS] } });
++  assert.equal(button(teacher, 'Create Student Account'), null);
++  assert.equal(button(teacher, 'Grant teacher access'), null);
++});
+diff --git a/tests/platform/pastedRosterSwitch.test.mjs b/tests/platform/pastedRosterSwitch.test.mjs
+index 661c9231e..2d88d275f 100644
+--- a/tests/platform/pastedRosterSwitch.test.mjs
++++ b/tests/platform/pastedRosterSwitch.test.mjs
+@@ -87,7 +87,8 @@ test('on, for anyone the single form is not drawn for: no button (a teacher; an
+ 
+ test('the button and the dialog follow the single form\'s condition itself, not a copy', () => {
+   const access = executableSource(readFileSync(path.join(repo, 'src/SignInAccess.jsx'), 'utf8'));
+-  assert.match(access, /const canCreateStudents = adminMode && isRootAdmin;/);
++  // And a district administrator with DISTRICT_SETUP_SCREENS on (roles/districtSetupScreens.js), who is given the form too.
++  assert.match(access, /const canCreateStudents = globalThis\.__DISTRICT_SETUP_SCREENS__ \? districtView \|\| \(adminMode && isRootAdmin\) : adminMode && isRootAdmin;/);
+   assert.match(access, /\{canCreateStudents && <section[^\n]*\n\s*<h3[^>]*>Create student account<\/h3>/, 'the single form is drawn under canCreateStudents');
+   const sectionStart = access.indexOf('{canCreateStudents && <section');
+   const sectionEnd = access.indexOf('</section>}', sectionStart);
+diff --git a/vite.config.js b/vite.config.js
+index 9c7f4b87d..fb856f40a 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -22,6 +22,7 @@ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
++import { districtSetupConstant } from './src/platform/roles/districtSetupScreens.js'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -103,6 +104,8 @@ export default defineConfig(() => {
+       // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
+       // to exactly today's code.
+       'globalThis.__DISTRICT_ADMIN_SCREENS__': JSON.stringify(DISTRICT_ADMIN_SCREENS),
++      // Adding a new district's teachers, classes and students on those tabs (districtSetupScreens.js), OFF as shipped.
++      'globalThis.__DISTRICT_SETUP_SCREENS__': districtSetupConstant({ tabs: DISTRICT_ADMIN_SCREENS }),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student

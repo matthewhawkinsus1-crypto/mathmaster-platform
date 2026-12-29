@@ -35,7 +35,7 @@ Browsers ran in the shared sealed rig, "proved", in CI's fonts.
 
 - **The server.** It refuses every one of these additions today. In the browser check, three answers are stand-ins written from the design (`fakeDistrictSetup.js`). The emulator suites under the district rules can show it only once X1 and X2 of the design exist.
 - **CI's other browser jobs.** The planner names 76 because `App.jsx` changed. They were not run: with the switches off, no built file differs.
-- **The two new browser checks are in no CI job.** That needs `.github/`, which is the integrator's.
+- **The two new browser checks are in no CI job** until the WORKFLOW patch below is placed.
 
 ## Tests whose expectation changed
 
@@ -43,10 +43,26 @@ Browsers ran in the shared sealed rig, "proved", in CI's fonts.
 - `administrationPlainWords`: finds the same sentence in its new place, and holds the district's sentence to the same words.
 - The rest are pins on moved text, listed in `docs/plans/switch-ledger/notes/new-district-setup.md`.
 
-## Meets
+## The second form: after the integrator's two patches
 
-- `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` (new-district walk): does not apply on these two, in `SignInAccess.jsx` and its ledger file. One of them is cut again.
-- `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS`: applies. But it gives the button on the classic Home to the root administrator only. On top of part 2 it must also give it to a district administrator, or their button goes.
+By the lanes lead's ruling of 29 December, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` lands first. This form sits on it and on `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS` (both in `slice-patches/new-district-walk/` on `claude/lane-demo-school-administrator`). In this order, on `9c9f13f819e7`:
+
+| # | Patch | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 1 | `STUDENT-ID-KEEPS-WHAT-WAS-TYPED.patch` | `469040f67cf862e1eddc4621b0366e5014ad69a42c3b8e96f4f6b35c031dbd62` | `31290373edf807a35fe7d761cbf19e8e3bdeb934` |
+| 2 | `ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS.patch` | `6d972fd0b1a9dd5da24e81f3fb6afc19d95fa2e68df1a7d2f9981e1adb48c1d3` | `436be588657bdeebc91a9356744d5f75758d0800` |
+| 3 | `DISTRICT-ADMIN-SCREENS-2.patch` | `024a29f2ff4386269ca05cb0c8a7d78691181cc5cee393e7dcf56cfdbfbe73ad` | `c570b98cf924084185764a7e81be254b210593b0` |
+| 4 | `DISTRICT-SETUP-SCREENS-2.patch` | `4eb51c65b2904ff47895f6550f73d0e543a389144346b77ef3b2a7e5de00701e` | `913c9c0274a113f9d4aba0182298c36d0e2f2ef5` |
+
+3 and 4 are in `after-the-walk-patches/`.
+
+**Whoever joins them needs this line.** Patch 2 gives the classic Home's "Open Administration" to the root administrator only. In `TeacherWorkspace.jsx` it must read `(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)`, or a district administrator loses the button. Patch 3 has it. Taking the line out was tried: `newTeacherViewFirstHour` and `districtAdminScreens` go red, and `districtSetupJourneys` goes red at all three sizes.
+
+**Run on this form's end tree:** off, 830 built files, 0 differ from the two walk patches alone; ledger from those two, exit 0, 77 hunks, all (b); lint 0; 83 near tests; `districtSetupJourneys` (75 checks), `districtAdminScreens` (44), `districtIdJourneys`, `homeBeforeFirstClass`, `accountsTabNamed` and `adminAnswerInSight`, each exit 0. `districtIdJourneys` failed once while the unit suite ran beside it, on a page still opening; alone it passed, on this form and on the two walk patches alone. Whole unit suite: see the status file.
+
+## WORKFLOW: `WORKFLOW-district-setup.patch`, for the integrator to place
+
+Apart from the rest, because it changes `.github/workflows/student-teacher-journeys.yml` and `scripts/lib/ciAreas.mjs`. It adds the two browser checks as two steps at the end of the job `district-id` (five steps, limit 20 minutes; about a minute each here), and the first check's file to that workflow's area. sha256 `d958ee393c126fb605a4fddba4f556fd58a0221a4543c2edd26d944f231b73ea`. It applies on either form: tree `fe9dd97b851876a5c6b6bac75d1029d0f5d6fff0` on the first, `59ce450a1c33aeec43b10c60add106ae03f9f1f3` on the second. The 547 tests of the files that read the workflows pass with it (on the first form).
 
 ## Pictures
 

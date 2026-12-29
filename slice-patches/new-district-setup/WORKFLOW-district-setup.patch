@@ -1,0 +1,40 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 5a7c20aca..f39b5f261 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -706,6 +706,22 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           VIEWPORTS: "1440x900,390x844"
+         run: node tests/browser/teacherWorkflow/actionCenterReopenJourneys.mjs
++      - name: A district administrator's two tabs, switched off and on
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5188
++        run: node tests/browser/districtAdminScreens.mjs
++      # Its switches are off in the app, so it has a server of its own with them on.
++      - name: A new district, set up on screen by its own administrator
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          TEACHER_HARNESS_ORIGIN: http://127.0.0.1:5294
++        run: |
++          npx vite --config tests/browser/teacherWorkflow/districtSetup.vite.config.mjs --host 127.0.0.1 --port 5294 --strictPort >/tmp/district-setup-harness.log 2>&1 &
++          for i in {1..120}; do curl -fsS http://127.0.0.1:5294/tests/browser/teacherWorkflow/index.html >/dev/null && break; sleep 1; done
++          node tests/browser/teacherWorkflow/districtSetupJourneys.mjs || { cat /tmp/district-setup-harness.log; exit 1; }
+ 
+   # Its own runner: the teacher job is near its time limit. About six
+   # minutes: four journeys on desktop, Chromebook and phone.
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6e976599c..e1f8fc24f 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -472,6 +472,8 @@ export const CI_AREAS = {
+     'tests/browser/teamsFailureNotices*',
+     'functions/lib/ccmrAssignmentBank.js',
+     'tests/browser/teacherWorkflow/**',
++    // A district administrator's two tabs (job district-id).
++    'tests/browser/districtAdminScreens.mjs',
+     // The teacher harness swaps two services with it (NV14).
+     'tests/browser/emulator/swapModules.mjs',
+     'tests/browser/accessibilityAppHarness*',

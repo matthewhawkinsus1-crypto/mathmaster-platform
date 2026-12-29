@@ -10,6 +10,8 @@
 | B1. `DISTRICT-ADMIN-SCREENS`, off | Cut. `slice-patches/new-district-setup/README.md` |
 | B2. `DISTRICT-SETUP-SCREENS`, off, on B1 | Cut, the same page |
 | Whole unit suite on the end tree `f4d96fc65f9c` | Running |
+| Second form, after the integrator's two walk patches | Cut, the same page. Its whole unit suite follows the first form's |
+| `WORKFLOW-district-setup.patch` | Cut, for the integrator to place |
 | Audit | Neither patch is audited yet |
 
 ## Found first
