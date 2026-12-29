@@ -124,6 +124,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 21:34 UTC, 29 December 2026: track 3's line with rows 59, 39 and 30 on it; its parts renamed (this replaces the numbers of 20:36 UTC)
+
+`slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library` at `127098338a`, sitting on track 2's line; no patch file changed, only names and order:
+
+| Part | Patches | End tree | Ledger |
+|---|---|---|---|
+| website and tests only: row 59, row 39, row 30's 11 to 20 | 0001 to 0092 | `dae5fd6a8098bafd6c58a82b80e08a4736a0c745` | 0 |
+| the server pieces: row 59's, then row 30's 20b | SERVER-01 to SERVER-22 | `ed68036daa38` | |
+| for the integrator to place | WORKFLOW-01, WORKFLOW-02 | `e6c084714423fe21a9404984c20a14113c2b0cbf` | 0 |
+
+- **The 17 files under `functions/` named at 20:36 UTC keep their paths; their patches are now** SERVER-01 (was 0060), SERVER-03 (0062), SERVER-05 (0064), SERVER-06 (0065), SERVER-07 (0066), SERVER-08 (0067), SERVER-10 (0069), SERVER-11 (0070), SERVER-15 (0074); and SERVER-22 is row 30's one word in `functions/shared/weeklyPathGrade.mjs`.
+- First load after row 30 by its lane: 138,273 / 662,948 / 787,242. One red so far in the finisher's near tests, `testsAffected` "over past pull requests", which is also red on bare main in a shortened clone (known since the fourth set).
+- Row 60 is called to cut on `dae5fd6a8098`. Then the whole suite twice (website-only end, full end), the emulator suites under the district's rules and the browser jobs on the full end. NOT READY.
+
 ## 21:32 UTC, 29 December 2026: row 30 delivered to track 3's line; three student-screen items built, with questions SP1 to SP3; the trial re-base of the integrator's landing set works
 
 On the student screens lane's branch at `b1ab81741`, `slice-patches/student-screens/`. Lane: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
