@@ -18,8 +18,8 @@ The build stamp was held fixed, so the same code always measures the same.
 | | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
 | `37c44e455` | 137,756 | 666,730 | 787,393 |
-| With both patches | 138,016 | 666,979 | 787,628 |
-| Added | 260 | 249 | 235 |
+| With both patches | 138,030 | 666,980 | 787,626 |
+| Added | 274 | 250 | 233 |
 
 ## Checks
 
@@ -27,7 +27,8 @@ On tree `adfcfe1c8`:
 
 - Switch ledger: every hunk has a box, after each patch. Lint: no errors.
 - `test:student-first-sign-in:emulator` (new): green. Before the patches: 3 pass, 16 fail.
-- Being run on this tree: the full platform suite, the new browser journey, and the student deletion, roster link, callable boundaries and callable isolation jobs.
+- The new browser journey, and the student deletion, roster link, callable boundaries and callable isolation jobs: green. The isolation table did not change.
+- The full platform suite is still being run on this tree.
 
 ## Cuts
 

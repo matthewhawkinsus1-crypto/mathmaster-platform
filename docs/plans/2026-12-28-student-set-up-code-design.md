@@ -1,4 +1,4 @@
-# A set-up code for each student (design)
+# A set-up code for each student (design, built)
 
 The owner said yes on 28 December 2026 (Q670): build it, and his students are loaded after it is live. It is about a student's first sign-in and who may set it up.
 
@@ -26,7 +26,7 @@ In Student Access, **Print set-up codes** opens a list of the teacher's classes,
 
 - Each class starts on its own page, with the class name and period at the top.
 - Each student has one slip to cut off: name, student ID, code, the web address, and the three steps above. Ten slips to a page, so 150 students are about 15 to 20 pages.
-- Slips are in alphabetical order, the same as the roster.
+- Slips are in the same order as the roster.
 - Only students who are not set up yet are printed. The sheet says how many were left out because they are already set up.
 - The codes are made in one go. If something stops part-way, no sheet is shown and the teacher is told to press it again.
 
@@ -34,27 +34,27 @@ Paper is the first version. Nothing is emailed to students.
 
 ### One student
 
-Each student's row in Student Access has **New set-up code**. It shows the code large enough to read from the screen, with a Print button for one slip. It is what a teacher uses for a new student, a lost slip or a forgotten PIN.
+Each student's row in Student Access has **New set-up code**. It shows the slip, with a Print button. It is what a teacher uses for a new student, a lost slip or a forgotten PIN.
 
-**Reset PIN** becomes this button's second half: it clears the PIN and shows the new code at once, so the teacher does one thing, not two.
+It takes the place of **Reset PIN**: it clears the PIN, signs the student out and shows the new code, so the teacher does one thing, not two.
 
 ### Printing again
 
-MathMaster does not keep codes in a form that anyone can read later, so an old sheet cannot be shown again. Printing again makes new codes for the students still not set up, and their old slips stop working. The button says so before it does it: "12 students still need a code. Their old slips will stop working."
+MathMaster does not keep codes in a form that anyone can read later, so an old sheet cannot be shown again. Printing again makes new codes for the students still not set up, and their old slips stop working. The page says so above the button, and shows beside each class how many students are not set up.
 
 ### Seeing who is set up
 
-Each row says one of: not set up; code given, with its date; set up, with the date of the PIN or the Google account. The class shows a count, such as "26 of 30 set up."
+Each row shows a PIN or a Google account with its date, or the set-up code given, with its date and last day. Each class shows how many are not set up.
 
 ## Students whose roster comes from Google Classroom
 
 The roster already has each student's school Google address. A student who signs in with that account needs no code and nothing is printed for them. This stays as it is today.
 
-They need a code only to use a PIN as well, or to connect a different Google account. The teacher makes one from the student's row. The print list leaves these students out unless the teacher ticks "Also print for students who use Google".
+They need a code only to use a PIN as well. The teacher makes one from the student's row. A different Google account can't be connected while the roster has the school one, as today. The print list leaves these students out unless the teacher ticks "Also print for students who use Google".
 
 ## A student who is in no class
 
-They get no code and are not on any sheet. Student Access says "Not in a class yet" on their row, with the way to add them to a class. Once they are in a class, their teacher makes their code. If they try to sign in before that, the page tells them to ask their teacher to add them to their class.
+They get no code and are not on any sheet. Student Access says "Not in a class yet" on their row. The class menu on the same row adds them to one. Once they are in a class, their teacher makes their code. If they try a code before that, the page says it did not work and to ask their teacher, as it does for anyone.
 
 ## How long a code lasts
 
@@ -95,6 +95,6 @@ One print and handing out slips, once a year, and about one press for each new s
 - No set-up by a substitute.
 - A student whose Google address is on the roster needs no code.
 
-## To be tried before building the rest
+## To be tried before the owner's students are loaded
 
 One teacher, one real-size sheet with made-up names, printed on a school printer: are the slips easy to cut, and is the code easy to read and type on a phone and on a Chromebook?

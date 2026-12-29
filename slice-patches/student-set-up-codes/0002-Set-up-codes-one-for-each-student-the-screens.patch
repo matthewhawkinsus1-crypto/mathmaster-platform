@@ -1,0 +1,622 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 00:01:43 +0000
+Subject: [PATCH] Set-up codes, one for each student: the screens
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../switch-ledger/src/LoginScreen.jsx.json    |  8 +-
+ .../switch-ledger/src/SignInAccess.jsx.json   | 20 +++--
+ .../src/auth/authService.js.json              |  1 +
+ .../teacher/SetupCodeSheet.jsx.json           |  3 +
+ .../teacher/guides/guideNames.js.json         |  4 +-
+ .../platform/teacher/guides/guides.js.json    |  5 +-
+ src/LoginScreen.jsx                           | 11 ++-
+ src/SignInAccess.jsx                          | 81 ++++++++++++++---
+ src/auth/authService.js                       |  3 +
+ src/components/teacher/SetupCodeSheet.jsx     | 90 +++++++++++++++++++
+ src/platform/teacher/guides/guideNames.js     |  4 +-
+ src/platform/teacher/guides/guides.js         |  2 +
+ .../browser/realRules/studentFirstSignIn.mjs  | 53 ++++++++++-
+ 13 files changed, 255 insertions(+), 30 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
+ create mode 100644 src/components/teacher/SetupCodeSheet.jsx
+
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index ecf6579a0317c718c52de517a1c0d5924184c194..eacb5c13c03aa7ad13daf8f57898916264ecc987 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,10 +1,14 @@
+ [
++{"key":"00ad26ad065a8aca","at":"+145","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
+ {"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
+ {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
++{"key":"3b34fa8fab9b692c","at":"+435","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"417166722a613685","at":"+446","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
++{"key":"4a9a3cfa19c6cca2","at":"+448","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"68c20ae5f34d9b98","at":"+61,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"6d988036cacc574b","at":"+4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+@@ -13,7 +17,6 @@
+ {"key":"8062b07799517524","at":"+55","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
+ {"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
+-{"key":"9cfe0be49e8dbe10","at":"+446","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
+ {"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
+ {"key":"af6c6fc391a8e0ea","at":"+452,20","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+@@ -22,9 +25,10 @@
+ {"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c1dbc504a92b25aa","at":"+514","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
++{"key":"c870d918da66a4e4","at":"+235","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"edef45eed75859af","at":"+145","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"f16edabe4ecccae5","at":"+251","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index 4c83f41ae382b5a5a5bfd0626a8dcddb3925cd6b..4fdb2ff51ccc07fa23e68a936e58f642918b36ea 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -1,34 +1,44 @@
+ [
+ {"key":"0102822b025b2028","at":"+291","box":"a","what":"Administration says what it is for (polish walk row 424); waits for the owner's yes; notes/administration-says-what-it-is-for.md"},
+ {"key":"1029304d1a2886c5","at":"+231,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"10bd67329e89e625","at":"+84,8","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"164e5be934793a54","at":"+354,4","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"192a340aa3f90145","at":"+20","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+ {"key":"1d5d717238b38c83","at":"+620","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"2779dfa281c83089","at":"+322","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
++{"key":"3326e84083a93a54","at":"+592,6","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"3338988424e9a24f","at":"+766,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"3bb8820e583ebe4d","at":"+296","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"42573bf5e308dd05","at":"+317","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"46775b090642cd8c","at":"+596,2","box":"a","what":"Teacher accounts says what a listed teacher sees, in the owner's words (Q421, Q425)"},
+ {"key":"477bb28a2889dd44","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4f7e5de7384c1383","at":"+21","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"4fda9cbd126f9e36","at":"+345","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+-{"key":"5060ab4dc8621d29","at":"+565","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"51fcb76dfba61666","at":"+349","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"6751188fc6c37684","at":"+552","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"67d92618de3c1daa","at":"+489","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"680e2a055978e50b","at":"+157","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"6f828e4a7a90df9c","at":"+419,2","box":"a","what":"An empty roster is not called a failed search, for the owner's yes (notes/no-search-no-match.md)"},
++{"key":"70a279ec466cd6f6","at":"+612","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"74713fdefdd240f4","at":"+368","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"74c2ad988e405203","at":"+548","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"7593fc3dc7e0cadc","at":"+748,12","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
+ {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+ {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"90508425d94d529f","at":"+599","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"a5bb69f4def0a231","at":"+586,4","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"adf7766b4d7a807a","at":"+469","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
++{"key":"b463fdc44162d144","at":"+325","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"b4b8b16056315b3e","at":"+373,35","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+-{"key":"d49972cfd8ed704f","at":"+82,7","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"e6675cc73d24665a","at":"+542,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"dee8efe03f6945fe","at":"+26,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"e7253a25a6f437f4","at":"+406","box":"a","what":"Both views, every teacher: two sentences say grade exports, with no vendor's name. The owner's yes"},
+ {"key":"f21c74c94e190f51","at":"+210","box":"d","what":"After a deletion the root administrator is told how many log entries still have the id in a text."},
+-{"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"}
++{"key":"f6d0b3691c1665c2","at":"+614,5","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"f809566d0acc6d5a","at":"+136,4","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"faa01d75e8275f89","at":"+220","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
+index cd9e87da4ebc1c8f214ac9ee141a0d0d3ab6e470..03e7833b154e94101077358f1ea9bb6722ddaace 100644
+--- a/docs/plans/switch-ledger/src/auth/authService.js.json
++++ b/docs/plans/switch-ledger/src/auth/authService.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0f61f13e6b21859e","at":"+230,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
+ {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
+ {"key":"78594f738a1f3908","at":"+215,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..aecb2de81bc468e11ff99e9ee87aa7857199c982
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"29834bfc349497fa","at":"+1,90 (added)","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json
+index eb107407c667cee1f90ffd31f98bb43d8ea54df7..145fb9f160494767239a76e9d1a274c91271c309 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"2eea26611b2ff88c","at":"+1,152 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++{"key":"21a21d716d2a2f36","at":"+53,2","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"2eea26611b2ff88c","at":"+1,152 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
++{"key":"3a076384dc69f598","at":"+69","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+index 1cde7bcdb59f001d3d739b997dfd19d487abb048..fd745c3f1b0c04bb284277661cefa8d82b4528cb 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guides.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"17b030c03144a9bf","at":"+1,243 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
+-{"key":"6c44b67340b21a79","at":"+62","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"}
++{"key":"310600174a1cf3f3","at":"+41","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"8679f89aaa8646c5","at":"+105","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"},
++{"key":"9e4812db966a9234","at":"+63,2","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
+ ]
+diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
+index 5433efa63e0f5e7f51ad689406129b4f75f35618..72e8343dcb9c9e966ca0989ba870aa3971948947 100644
+--- a/src/LoginScreen.jsx
++++ b/src/LoginScreen.jsx
+@@ -142,7 +142,7 @@ export default function LoginScreen({ launchAssignment }) {
+         auth.clearError();
+         setNotice(
+           error.message
+-            || 'First time here, or was your PIN reset? Enter the class code from your teacher and choose a PIN.',
++            || 'First time here, or was your PIN reset? Enter the code from your teacher and choose a PIN.',
+         );
+       }
+     }
+@@ -232,7 +232,7 @@ export default function LoginScreen({ launchAssignment }) {
+ 
+         {setupMode && (
+           <label className="mm-login__field">
+-            <span className="mm-login__label">Class code</span>
++            <span className="mm-login__label">Code from your teacher</span>
+             <input
+               ref={classCodeRef}
+               className="mm-login__input"
+@@ -248,7 +248,7 @@ export default function LoginScreen({ launchAssignment }) {
+               enterKeyHint="next"
+               required
+             />
+-            <p className="mm-login__help">Your teacher shows this code in class. You only need it once.</p>
++            <p className="mm-login__help">It is on your slip, or your teacher shows it in class. You only need it once.</p>
+           </label>
+         )}
+ 
+@@ -432,7 +432,7 @@ export default function LoginScreen({ launchAssignment }) {
+         </label>
+ 
+         <label className="mm-login__field">
+-          <span className="mm-login__label">Class code</span>
++          <span className="mm-login__label">Code from your teacher</span>
+           <input
+             className="mm-login__input"
+             type="text"
+@@ -444,9 +444,8 @@ export default function LoginScreen({ launchAssignment }) {
+             autoCorrect="off"
+             spellCheck="false"
+             enterKeyHint={linkAsksPin ? 'next' : 'go'}
+-            required
+           />
+-          <p className="mm-login__help">Ask your teacher for the code for your class period.</p>
++          <p className="mm-login__help">It is on your slip, or your teacher shows it in class. If your teacher gave you none, leave this empty.</p>
+         </label>
+ 
+         {linkAsksPin && (
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667de898718 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -23,6 +23,8 @@ import { useToast } from './ui/Toast.jsx';
+ 
+ // Root administrator only, and rarely: loaded when it is opened.
+ const CombineAccountsDialog = lazy(() => import('./components/admin/CombineAccountsDialog.jsx'));
++// Opened after codes are made: while set-up codes are on, by the administrator's switch.
++const SetupCodeSheet = lazy(() => import('./components/teacher/SetupCodeSheet.jsx'));
+ // "Paste a list": declared only while PASTED_LIST_ROSTERING is on, so with the
+ // switch off the build drops it and emits no chunk for it; loaded when opened.
+ const PastedRosterDialog = PASTED_LIST_ROSTERING ? lazy(() => import('./components/admin/PastedRosterDialog.jsx')) : null;
+@@ -83,6 +85,7 @@ const day = (value) => new Date(value).toLocaleDateString(undefined, { month: 's
+ /** When the student's PIN and Google account were set. */
+ const signInSetWords = (student) => [
+   student.pinSetAt && `PIN set ${day(student.pinSetAt)}`,
++  student.setupCode && `Set-up code given ${day(student.setupCode.madeAt)}, good until ${day(student.setupCode.expiresAt)}`,
+   student.googleLinkedAt && `Google account linked ${day(student.googleLinkedAt)}`,
+ ].filter(Boolean).join(' · ');
+ 
+@@ -130,6 +133,10 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   const [districtEditor, setDistrictEditor] = useState(null);
+   // The student whose two accounts are being combined (the account they use).
+   const [combineTarget, setCombineTarget] = useState(null);
++  // The set-up codes just made, open to print; and the classes left out of the next sheet.
++  const [madeCodes, setMadeCodes] = useState(null);
++  const [leftOut, setLeftOut] = useState([]);
++  const [alsoGoogle, setAlsoGoogle] = useState(false);
+   // "Paste a list" is open (PASTED_LIST_ROSTERING).
+   const [pastedRosterOpen, setPastedRosterOpen] = useState(false);
+ 
+@@ -147,6 +154,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         teachers: accessResult.teachers || [],
+         bootstrapTeachers: accessResult.bootstrapTeachers || [],
+         authority: accessResult.authority || {},
++        setupCodesOn: accessResult.setupCodesOn === true,
+       });
+       setCodes(codeResult.codes || []);
+       if (mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
+@@ -209,6 +217,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+   );
+   const isRootAdmin = access.authority?.isRootAdmin === true;
+   const adminMode = mode === 'admin';
++  const setupCodesOn = access.setupCodesOn === true;
+   // Who may create a student here: the single form's condition, and "Paste a
+   // list" uses this same one (it follows whoever the server's gate admits).
+   const canCreateStudents = adminMode && isRootAdmin;
+@@ -313,7 +322,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
+         {adminMode
+           ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
+-          : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the class code below.'}
++          : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the code you give them.'}
+       </p>
+       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
+         Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
+@@ -361,7 +370,41 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
+       </section>}
+ 
+-      {!adminMode && <section style={card}>
++      {!adminMode && setupCodesOn && <section style={card}>
++        <h3 style={{ margin: '0 0 6px' }}>Set-up codes</h3>
++        <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
++          Each student needs their own code the first time they sign in. Print a sheet for each class, cut out the slips and hand them out. The codes last 14 days, and each works once. Printing again gives new codes to the students who are still not set up, and their old slips stop working.
++        </p>
++        <fieldset style={{ border: 0, padding: 0, margin: '0 0 12px', display: 'grid', gap: 6 }}>
++          <legend style={{ fontWeight: 800, padding: 0, marginBottom: 6 }}>Classes</legend>
++          {activeClasses.map((entry) => {
++            const waiting = access.students.filter((student) => student.classId === entry.classId && !student.hasPasscode && !student.linkedEmail).length;
++            return (
++              <label key={entry.classId} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
++                <input type="checkbox" checked={!leftOut.includes(entry.classId)} onChange={(event) => setLeftOut((current) => (event.target.checked ? current.filter((id) => id !== entry.classId) : [...current, entry.classId]))} />
++                <span>{entry.name || entry.classId}{entry.period && !String(entry.name || '').includes(entry.period) ? ` · ${entry.period}` : ''} <span style={{ color: 'var(--mm-text-muted)' }}>({waiting} not set up)</span></span>
++              </label>
++            );
++          })}
++        </fieldset>
++        <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '0 0 12px' }}>
++          <input type="checkbox" checked={alsoGoogle} onChange={(event) => setAlsoGoogle(event.target.checked)} />
++          <span>Also print for students who use Google, so they can choose a PIN too</span>
++        </label>
++        <button
++          type="button"
++          style={{ ...primaryButton, opacity: pendingAction === 'setup-codes' ? 0.6 : 1 }}
++          disabled={pendingAction === 'setup-codes' || activeClasses.every((entry) => leftOut.includes(entry.classId))}
++          onClick={async () => {
++            const made = await runAction('setup-codes', () => teacherAdmin.makeStudentSetupCodes({ classIds: activeClasses.map((entry) => entry.classId).filter((id) => !leftOut.includes(id)), alsoGoogle }), null);
++            if (made) setMadeCodes(made);
++          }}
++        >
++          {pendingAction === 'setup-codes' ? 'Making codes…' : 'Print set-up codes'}
++        </button>
++      </section>}
++
++      {!adminMode && !setupCodesOn && <section style={card}>
+         <h3 style={{ margin: '0 0 6px' }}>Class join codes</h3>
+         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
+           Show the class&apos;s code on the board on day one. A student needs it once — to set their PIN or to connect a
+@@ -506,6 +549,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                 </div>}
+ 
+                 <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
++                  {setupCodesOn && !student.classId && [undefined, null, '', 'Unassigned'].includes(student.classPeriod) && <span style={pill('var(--mm-warning-soft)', 'var(--mm-warning-text)')}>Not in a class yet</span>}
+                   {student.resetRequired ? (
+                     <span style={pill('var(--mm-warning-soft)', 'var(--mm-warning-text)')}>PIN reset pending</span>
+                   ) : student.hasPasscode ? (
+@@ -540,16 +584,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                     type="button"
+                     style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
+                     disabled={resetting}
+-                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : 'Let this student choose a PIN with the class code'}
+-                    onClick={() =>
+-                      runAction(
++                    title={student.hasPasscode ? 'Clear this PIN so the student chooses a new one' : setupCodesOn ? 'Give this student a new code to choose a PIN with' : 'Let this student choose a PIN with the class code'}
++                    onClick={async () => {
++                      const reset = await runAction(
+                         `reset:${student.studentId}`,
+                         () => teacherAdmin.resetStudentPasscode(student.studentId),
+-                        `${studentLabel} can now set a new PIN with the class code, in the next 7 days. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''} If someone else used this account, make a new class code first.`,
+-                      )
+-                    }
++                        setupCodesOn ? (done) => (done.setupCode
++                          ? `${studentLabel} has a new set-up code. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''}`
++                          : `${studentLabel} has no PIN now, and got no code: they need to be active and in a class first.`) : `${studentLabel} can now set a new PIN with the class code, in the next 7 days. They are signed out everywhere within the hour.${student.linkedEmail ? ' Their Google account still works: if your student did not link it, press Unlink Google too.' : ''} If someone else used this account, make a new class code first.`,
++                      );
++                      if (reset?.setupCode) setMadeCodes({ expiresAt: reset.setupCodeExpiresAt, sheets: [{ slips: [{ ...student, code: reset.setupCode }] }] });
++                    }}
+                   >
+-                    {resetting ? 'Resetting…' : 'Reset PIN'}
++                    {resetting ? 'Working…' : setupCodesOn ? 'New set-up code' : 'Reset PIN'}
+                   </button>
+ 
+                   {student.linkedEmail && (
+@@ -562,7 +609,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+                         runAction(
+                           `unlink:${student.studentId}`,
+                           () => teacherAdmin.unlinkStudentAccount(student.studentId),
+-                          `${studentLabel} is no longer linked to a Google account. They are signed out everywhere within the hour.${student.hasPasscode ? ' Their PIN still works: if your student did not choose it, press Reset PIN too.' : ''} If someone else used this account, make a new class code first.`,
++                          `${studentLabel} is no longer linked to a Google account. They are signed out everywhere within the hour.${student.hasPasscode ? ` Their PIN still works: if your student did not choose it, press ${setupCodesOn ? 'New set-up code' : 'Reset PIN'} too.` : ''}${setupCodesOn ? ' To link another Google account, they need a new set-up code or their PIN.' : ' If someone else used this account, make a new class code first.'}`,
+                         )
+                       }
+                     >
+@@ -698,12 +745,26 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+         )}
+       </section>}
+ 
++      {adminMode && isRootAdmin && <section style={card}>
++        <h3 style={{ margin: '0 0 6px' }}>Set-up codes: {setupCodesOn ? 'on' : 'off'}</h3>
++        <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
++          {setupCodesOn
++            ? 'Each student needs their own code from their teacher the first time they sign in. Class codes are not used. Turning this off brings the class codes back; students who are set up are not affected.'
++            : 'Students use their class code the first time they sign in. Turned on, each student needs their own code from a sheet their teacher prints, and class codes are not used. Students who are set up are not affected.'}
++        </p>
++        <button type="button" style={quietButton} disabled={pendingAction === 'setup-codes:turn'} onClick={() => runAction('setup-codes:turn', () => teacherAdmin.turnStudentSetupCodes(!setupCodesOn), (result) => `Set-up codes are ${result.on ? 'on' : 'off'}.`)}>
++          {pendingAction === 'setup-codes:turn' ? 'Working…' : setupCodesOn ? 'Turn set-up codes off' : 'Turn set-up codes on'}
++        </button>
++      </section>}
++
+       {adminMode && isRootAdmin && <section style={card}>
+         <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
+         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
+         {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>No administrative actions recorded yet.</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
+       </section>}
+ 
++      {madeCodes && <Suspense fallback={null}><SetupCodeSheet made={madeCodes} onClose={() => setMadeCodes(null)} /></Suspense>}
++
+       {combineTarget && adminMode && isRootAdmin && (
+         <Suspense fallback={null}>
+           <CombineAccountsDialog
+diff --git a/src/auth/authService.js b/src/auth/authService.js
+index d6c050e3d77c525e3bfe46faf302ea59957bfa2d..d620ddd5c567a9e47a244877fb972c68039ca860 100644
+--- a/src/auth/authService.js
++++ b/src/auth/authService.js
+@@ -227,6 +227,9 @@ export const teacherAdmin = {
+   listClassJoinCodes: () => callable('listClassJoinCodes')().then((result) => result.data || {}),
+   issueClassJoinCode: ({ classId = '', classPeriod = '' } = {}) =>
+     callable('issueClassJoinCode')({ classId, classPeriod }).then((result) => result.data || {}),
++  makeStudentSetupCodes: ({ classIds, alsoGoogle = false }) =>
++    callable('manageStudentSetupCodes')({ action: 'make', classIds, alsoGoogle }).then((result) => result.data || {}),
++  turnStudentSetupCodes: (on) => callable('manageStudentSetupCodes')({ action: 'turn', on }).then((result) => result.data || {}),
+   resetStudentPasscode: (studentId) =>
+     callable('resetStudentPasscode')({ studentId }).then((result) => result.data || {}),
+   unlinkStudentAccount: (studentId) =>
+diff --git a/src/components/teacher/SetupCodeSheet.jsx b/src/components/teacher/SetupCodeSheet.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..7cb7b818728de31ee45ecaac51a5d3e2e4bda88c
+--- /dev/null
++++ b/src/components/teacher/SetupCodeSheet.jsx
+@@ -0,0 +1,90 @@
++/*
++ * SET-UP CODES ON PAPER (docs/plans/2026-12-28-student-set-up-code-design.md).
++ *
++ * One slip for each student, a class to a page. The codes are in this answer
++ * and nowhere else, so the window says they cannot be shown again before it is
++ * closed. What prints is a copy of the slips beside the app, not the window.
++ */
++import { useState } from 'react';
++import { createPortal } from 'react-dom';
++import Dialog from '../../ui/Dialog.jsx';
++import { formatStudentName } from '../../platform/studentName';
++
++const day = (value) => new Date(value).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
++const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
++
++const PRINT = `
++.mm-slips-paper { display: none; }
++.mm-slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0; }
++.mm-slip { border: 1px dashed #777; padding: 10px 12px; color: #000; background: #fff; font: 13px/1.4 system-ui, sans-serif; break-inside: avoid; }
++.mm-slip strong { font-size: 15px; overflow-wrap: anywhere; }
++.mm-slip-code { font: 700 22px/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em; margin: 4px 0; }
++.mm-slip ol { margin: 4px 0 0; padding-left: 18px; }
++@media print {
++  body > *:not(.mm-slips-paper) { display: none !important; }
++  .mm-slips-paper { display: block; color: #000; background: #fff; }
++  .mm-slips-paper h2 { font: 700 16px/1.3 system-ui, sans-serif; margin: 0 0 8px; }
++  .mm-slips-paper section + section { break-before: page; }
++  .mm-slips-paper .mm-slips { grid-template-columns: 1fr 1fr; }
++  .mm-slips-paper .mm-slip { min-height: 4.4cm; box-sizing: border-box; }
++}`;
++
++function Slips({ sheets, expiresAt, headingLevel: Heading }) {
++  return sheets.filter((sheet) => sheet.slips.length).map((sheet) => (
++    <section key={sheet.classId || 'one'} style={{ marginBottom: 18 }}>
++      {sheet.name && <Heading>{[sheet.name, sheet.period && !String(sheet.name).includes(sheet.period) ? sheet.period : ''].filter(Boolean).join(' · ')}</Heading>}
++      <div className="mm-slips">
++        {sheet.slips.map((slip) => (
++          <div key={slip.studentId} className="mm-slip" data-set-up-slip={slip.studentId}>
++            <strong>{formatStudentName(slip)}</strong>
++            <div>Student ID: {slip.studentId}</div>
++            <div className="mm-slip-code">{slip.code}</div>
++            <ol>
++              <li>Go to {window.location.host}. Choose &ldquo;I&apos;m a student&rdquo;, then &ldquo;First time here?&rdquo;.</li>
++              <li>Type your student ID and this code.</li>
++              <li>Choose a PIN that only you know.</li>
++            </ol>
++            <div>Use it by {day(expiresAt)}. It works once.</div>
++          </div>
++        ))}
++      </div>
++    </section>
++  ));
++}
++
++/** `made`: { expiresAt, sheets } as manageStudentSetupCodes answers, or one student's slip from a PIN reset. */
++export default function SetupCodeSheet({ made, onClose }) {
++  const [closing, setClosing] = useState(false);
++  const slips = made.sheets.reduce((total, sheet) => total + sheet.slips.length, 0);
++  const setUp = made.sheets.reduce((total, sheet) => total + (sheet.setUp || 0), 0);
++  const usesGoogle = made.sheets.reduce((total, sheet) => total + (sheet.usesGoogle || 0), 0);
++  const leave = () => (slips && !closing ? setClosing(true) : onClose());
++  return (
++    <>
++      <style>{PRINT}</style>
++      {createPortal(<div className="mm-slips-paper"><Slips sheets={made.sheets} expiresAt={made.expiresAt} headingLevel="h2" /></div>, document.body)}
++      <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.5)', display: 'grid', placeItems: 'center', padding: 16 }}>
++        <Dialog aria-labelledby="mm-setup-codes-title" onClose={leave} style={{ background: 'var(--mm-surface)', color: 'var(--mm-text)', borderRadius: 12, padding: 20, width: 'min(860px, 100%)', maxHeight: '90vh', overflowY: 'auto', boxSizing: 'border-box', textAlign: 'left' }}>
++          <h3 id="mm-setup-codes-title" style={{ margin: '0 0 8px' }}>{slips === 1 ? 'Set-up code' : 'Set-up codes'}</h3>
++          <p style={{ margin: '0 0 12px', lineHeight: 1.55 }}>
++            {slips ? `${count(slips, 'student has', 'students have')} a new code. Codes they had before have stopped working. ` : 'Nobody in these classes needs a code. '}
++            {setUp > 0 && `${count(setUp, 'student is', 'students are')} set up already. `}
++            {usesGoogle > 0 && `${count(usesGoogle, 'student uses', 'students use')} Google and ${usesGoogle === 1 ? 'needs' : 'need'} no code.`}
++          </p>
++          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
++            {slips > 0 && <button type="button" data-autofocus className="tw-btn tw-btn-primary" onClick={() => window.print()}>{slips === 1 ? 'Print this slip' : 'Print the slips'}</button>}
++            <button type="button" className="tw-btn" onClick={leave}>Close</button>
++          </div>
++          {closing && (
++            <div role="alert" style={{ padding: '10px 12px', borderRadius: 8, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', marginBottom: 14 }}>
++              <p style={{ margin: '0 0 8px' }}>These codes can&apos;t be shown again. If you have not printed them or written them down, stay here.</p>
++              <button type="button" className="tw-btn" onClick={onClose}>Close for good</button>{' '}
++              <button type="button" className="tw-btn" onClick={() => setClosing(false)}>Stay here</button>
++            </div>
++          )}
++          <Slips sheets={made.sheets} expiresAt={made.expiresAt} headingLevel="h4" />
++        </Dialog>
++      </div>
++    </>
++  );
++}
+diff --git a/src/platform/teacher/guides/guideNames.js b/src/platform/teacher/guides/guideNames.js
+index af5a8f2c91e677de173e95e28378dc41bb150176..d6cf25dc65423e2181af4ff8d105fcb01560fee2 100644
+--- a/src/platform/teacher/guides/guideNames.js
++++ b/src/platform/teacher/guides/guideNames.js
+@@ -50,6 +50,8 @@ export const GUIDE_NAMES = Object.freeze({
+   'access.codes': name('Class join codes', ACCESS, 'text'),
+   'access.create': name('Create code', ACCESS),
+   'access.newCode': name('Generate new code', ACCESS),
++  'access.printCodes': name('Print set-up codes', ACCESS),
++  'access.newSetupCode': name('New set-up code', ACCESS),
+   'access.students': name('Student sign-in', ACCESS, 'text'),
+   'access.search': name('Search by student ID, name, teacher, email or class', ACCESS, 'field'),
+   'access.reset': name('Reset PIN', ACCESS),
+@@ -64,7 +66,7 @@ export const GUIDE_NAMES = Object.freeze({
+   'login.student': name("I'm a student", LOGIN),
+   'login.first': name('First time here?', LOGIN),
+   'login.id': name('Student ID', LOGIN, 'field'),
+-  'login.code': name('Class code', LOGIN, 'field'),
++  'login.code': name('Code from your teacher', LOGIN, 'field'),
+   'login.pin': name('Choose a PIN', LOGIN, 'field'),
+   'login.again': name('Type your PIN again', LOGIN, 'field'),
+   'login.set': name('Set my PIN and sign in', LOGIN),
+diff --git a/src/platform/teacher/guides/guides.js b/src/platform/teacher/guides/guides.js
+index 9e8be67d4dd4398e0bc2e5c4c2692437cd34986d..1a9bcbe5e9b8ac73bfddccfee05663587575982f 100644
+--- a/src/platform/teacher/guides/guides.js
++++ b/src/platform/teacher/guides/guides.js
+@@ -38,6 +38,7 @@ export const GUIDES = Object.freeze([
+     ],
+     after: 'From now on a student types only their ID and PIN. A student with a school Google account can press {login.google} instead.',
+     wrong: [
++      { see: 'The screen has {access.printCodes} and no class codes.', fix: 'Each student has their own code. Press {access.printCodes}, print the slips and hand them out. The rest is the same.' },
+       { see: 'A student is not on the list.', fix: 'They are not on your roster yet. Ask your MathMaster administrator to add them.' },
+       { see: 'The code is refused.', fix: 'Check that it is the code for that student\'s own class. Someone may have pressed {access.newCode}, which stops the old one.' },
+       { see: 'A student shows as "Name unavailable".', fix: 'Press {access.addName} beside them.' },
+@@ -60,6 +61,7 @@ export const GUIDES = Object.freeze([
+     after: 'Their work and grades do not change.',
+     wrong: [
+       { see: 'The row says {access.noPin}, and the student uses Google.', fix: 'Press {access.reset}. Then they can choose a first PIN with the class code, in the next 7 days.' },
++      { see: 'The button says {access.newSetupCode}.', fix: 'Press it. The student gets a code of their own, on a slip you can print or read out.' },
+       { see: 'The class has no code.', fix: 'Press {access.create} under the class.' },
+       { see: 'The student signs in with the wrong Google account.', fix: 'Press {access.unlink} on their row. Then they can connect the right one.' },
+     ],
+diff --git a/tests/browser/realRules/studentFirstSignIn.mjs b/tests/browser/realRules/studentFirstSignIn.mjs
+index 26e43d9af6b321706ec5f07f2caa1e8bccafe133..2dda2d9f7bc7c594ce1faee02ba24c00acc5de84 100644
+--- a/tests/browser/realRules/studentFirstSignIn.mjs
++++ b/tests/browser/realRules/studentFirstSignIn.mjs
+@@ -8,6 +8,7 @@
+ // Google is given a first PIN by their teacher.
+ //
+ // Exit code 1 on any finding. REAL_RULES_SHOTS=<directory> keeps pictures.
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
+ import { DISTRICT_FIELD } from '../../../functions/shared/districtTenancy.mjs';
+ import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
+ import { PIN, newSchoolPage, openRealRulesSchool, probe, signInStudent } from './realRulesSchool.mjs';
+@@ -48,7 +49,7 @@ try {
+   await school.db.doc(`classJoinCodes/${CODE}`).set({ code: CODE, classId: CLASS, classPeriod: '3', active: true, [DISTRICT_FIELD]: resolveDistrictProfile().id });
+   // Signed in with an address and password, which the sign-in screen has a form for; to the app it is a verified address, as a Google account's is.
+   const mailOf = (id) => `s${id}@student.example.test`;
+-  for (const email of [teacher, mailOf(HAS_PIN), mailOf(usesGoogle)]) await school.adminAuth.createUser({ email, emailVerified: true, password: PASSWORD });
++  for (const email of [teacher, ROOT_ADMIN_EMAIL, mailOf(HAS_PIN), mailOf(usesGoogle)]) await school.adminAuth.createUser({ email, emailVerified: true, password: PASSWORD });
+ 
+   const withAddress = async (page, email) => {
+     await page.goto(`${school.origin}/`, { timeout: 180_000 });
+@@ -62,7 +63,8 @@ try {
+   const connect = async (page, id) => {
+     await withAddress(page, mailOf(id));
+     await page.locator('.mm-login__roles button', { hasText: 'student' }).click({ timeout: 60_000 });
+-    await page.getByPlaceholder('e.g. S1042').fill(id, { timeout: 60_000 });
++    await page.getByRole('heading', { name: 'Connect your account' }).waitFor({ timeout: 60_000 });
++    await page.getByPlaceholder('e.g. S1042').fill(id);
+     await page.getByPlaceholder('e.g. K7M4QP').fill(CODE);
+     await page.locator('.mm-login__submit').click();
+   };
+@@ -144,7 +146,52 @@ try {
+   await wantsPin.page.locator('.mm-login__submit').first().click();
+   await home(wantsPin.page).waitFor({ timeout: 120_000 });
+   check(true, 'the student sets their PIN');
+-  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
++  console.log('\n== 4. set-up codes, one for each student');
++  const office = await newSchoolPage(browser);
++  await withAddress(office.page, ROOT_ADMIN_EMAIL);
++  await office.page.getByRole('button', { name: /^Administration/ }).first().click({ timeout: 120_000 });
++  await office.page.getByRole('tab', { name: /Accounts/ }).first().click().catch(() => {});
++  await office.page.getByRole('button', { name: 'Turn set-up codes on' }).click({ timeout: 120_000 });
++  await says(office.page, 'Set-up codes are on.', 'the administrator turns them on');
++  await openAccounts();
++  await desk.page.getByRole('button', { name: 'Print set-up codes' }).click({ timeout: 60_000 });
++  await desk.page.locator('[data-set-up-slip]').first().waitFor({ timeout: 60_000 });
++  const slips = desk.page.locator('[role="dialog"] [data-set-up-slip]');
++  const total = await slips.count();
++  check(total > 10, 'a slip for each student still to set up', String(total));
++  await shot(desk.page, 'codes-made');
++  await desk.page.emulateMedia({ media: 'print' });
++  const paper = await desk.page.pdf({ format: 'Letter' });
++  if (process.env.REAL_RULES_SHOTS) (await import('node:fs')).writeFileSync(`${process.env.REAL_RULES_SHOTS}/slips.pdf`, paper);
++  check(!await desk.page.locator('#root').isVisible() && await desk.page.locator('.mm-slips-paper [data-set-up-slip]').first().isVisible(), 'only the slips are printed');
++  await desk.page.emulateMedia({ media: null });
++  const first = await slips.first().innerText();
++  const [id, code] = [/Student ID: (\S+)/.exec(first)[1], /[A-Z0-9]{4}-[A-Z0-9]{4}/.exec(first)[0]];
++  await desk.page.keyboard.press('Escape');
++  await says(desk.page, 'These codes can\'t be shown again.', 'closing says the codes cannot be shown again');
++  await desk.page.getByRole('button', { name: 'Close for good' }).click();
++  const withSlip = await newSchoolPage(browser, { viewport: { width: 390, height: 844 } });
++  await withSlip.page.goto(`${school.origin}/`, { timeout: 180_000 });
++  await withSlip.page.getByRole('button', { name: 'First time here?' }).click({ timeout: 120_000 });
++  await withSlip.page.getByPlaceholder('e.g. S1042').first().fill(id);
++  await withSlip.page.getByLabel('Code from your teacher').fill(CODE);
++  await withSlip.page.getByLabel('Choose a PIN', { exact: true }).fill(NEW_PIN);
++  await withSlip.page.locator('input[name="confirmPasscode"]').fill(NEW_PIN);
++  await shot(withSlip.page, 'code-form');
++  await withSlip.page.locator('.mm-login__submit').first().click();
++  await says(withSlip.page, 'That code did not work. Check it, or ask your teacher for a new one.', 'the class code is not used any more');
++  await withSlip.page.getByLabel('Code from your teacher').fill(code);
++  await withSlip.page.locator('.mm-login__submit').first().click();
++  await home(withSlip.page).waitFor({ timeout: 120_000 });
++  check(true, 'the code on the slip: they are in');
++  await openAccounts();
++  theirs = await row(HAS_PIN);
++  await theirs.getByRole('button', { name: 'New set-up code' }).click();
++  await desk.page.getByRole('heading', { name: 'Set-up code', exact: true }).waitFor({ timeout: 60_000 });
++  check(await slips.count() === 1, 'one student, one slip');
++  await shot(desk.page, 'one-code');
++
++  for (const [name, { page }] of Object.entries({ student, pinPage, desk, other, wantsPin, office, withSlip })) { page.realRules.refusals.forEach((line) => console.log(`note ${name}: ${line}`)); check(page.realRules.pageErrors.length === 0, `no error on the page (${name})`, page.realRules.pageErrors.slice(0, 3).join(' | ')); }
+ } catch (error) {
+   for (const context of browser.contexts()) for (const page of context.pages()) await shot(page, 'stopped').catch(() => {});
+   check(false, 'the journey ran to its end', String(error?.stack || error).slice(0, 700));
+-- 
+2.43.0
+
