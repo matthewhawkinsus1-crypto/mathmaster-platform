@@ -2,6 +2,25 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 18:41 UTC: setting up a new district, second cut: TAKE, switched off; the company sign-in design: TAKE for the owner to read
+
+On 9c9f13f819e7. claude/lane-new-district-setup at f01ed4a6ed02; claude/lane-company-sign-in-design at 596f0de9b455.
+
+| What | sha256 | Tree | Word |
+| --- | --- | --- | --- |
+| DISTRICT-ADMIN-SCREENS-2.patch, on the two walk patches (436be588657b) | 024a29f2ff4386269ca05cb0c8a7d78691181cc5cee393e7dcf56cfdbfbe73ad | c570b98cf924 | TAKE, switched off |
+| DISTRICT-SETUP-SCREENS-2.patch, on the last | 292d255af56caaa077196f1320ccbde3190396ee743432f8d88f9c810c06d8f9 | c2584f456f22 | TAKE, switched off |
+| DISTRICT-SETUP-SCREENS.patch, first form, on DISTRICT-ADMIN-SCREENS 9d58940b0fe1 | 7f1a3a746bc7702caab70c499a8361f3914e60e1621729ba1bc3dd58f48d6f6f | 90c75d9954a2 | READ RIGHT, only if the walk patches do not land |
+| docs/plans/2026-12-29-new-district-setup.md | | | TAKE, for the owner to read |
+| docs/plans/2026-12-29-company-sign-in.md | 77040d95cf0a50f8183f9aee215a0f0c821e2718440b2367eaf1d580c9ec54b7 | | TAKE, for the owner to read (its first form 1e5b9967394c was NOT YET) |
+
+- The form to land goes in one pull request, after the two walk patches are on main. All four together fail the ledger.
+- Run by me on it: ledger 0; off, 830 built files, 0 differ; 1,745 of 1,745 nearest tests; 17 of 17 plain checks; districtSetupJourneys, 102 checks, and districtAdminScreens, each exit 0.
+- Both mends are right: a list that could not be loaded is not called empty, and a student is moved to a class, never out of every class.
+- Not run by me: the whole unit suite and CI's browser jobs. The server's part is not written.
+- One more test on main edited than before: newTeacherViewFirstHour, which follows the Home button's new condition. Not weakened.
+- The company sign-in design: its two rule lines were tried in the emulator and did what the design says; the rules suite with them, 590 of 590. Nothing of it is built. Detail with the lead.
+
 ## 2026-12-29 17:58 UTC: setting up a new district: the first patch TAKE (switched off), the second NOT YET, the design NOT YET
 
 claude/lane-new-district-setup at 7cb10a73e, on 9c9f13f819e7.
