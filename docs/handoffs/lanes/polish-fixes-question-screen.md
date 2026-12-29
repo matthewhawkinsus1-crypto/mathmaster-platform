@@ -1,5 +1,19 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 29 Dec, 22:35 UTC: the track's line: my four browser jobs pass, 4 of 4; the calculator is audited
+
+- **On the full end `fb27995c347f2593cf0bc9b4fc08b32bca174cc3`,** built here, `ci.mjs` of rig `8590bdb9345e`, the alarm proved first, each job's seal proved, two at a time, no outside address reached:
+
+| Job (`student-teacher-journeys/`) | Result | Browser commands |
+|---|---|---|
+| `question-editor` | PASS | 5 of 5 |
+| `step-algebra-operand` | PASS | 1 of 1; its nightly repeat is not part of a pull request's run and was not run |
+| `pass3-student-journeys` | PASS | 8 of 8 |
+| `pass3-student-journeys-2` | PASS | 12 of 12 |
+
+- **The student-polish audit on row 66, 29 Dec, 22:14 UTC, in full:** "Student-polish audit, by the lead's order: FOUR-FUNCTION-CALCULATOR-LOOK a6b0c306aa29 is TAKE once the owner says yes to CL1. Trees 23a3eb80edb3 and 998f821ecd60 are yours, ledger 0; your new checks go red for each break I made. Whole suite is owed on the end it lands on. Page: cc65c83a41 on claude/lane-ll-audit-student-polish. No reply needed."
+- **Nothing is running.** Row 66 waits for the owner's answer to CL1.
+
 ## 29 Dec, 22:08 UTC: row 66 is ready for the owner's question; four browser jobs of the track's line are running
 
 - **Row 66, `FOUR-FUNCTION-CALCULATOR-LOOK` `a6b0c306aa29`, tree `23a3eb80edb3` on the base:** whole suite 2,928 files, 27,491 tests, 0 red, 2 skipped; lint exit 0; first load 0 / 0 / 0. With the entry of 21:16 UTC that is all that was asked, but for an audit's read. On the track's full end (`fb27995c347f`) it applies with the same bytes, tree `998f821ecd609caa15ca06d12930c90c60112114`, ledger exit 0; no test was run there. Not run: the other browser jobs that open a question.
