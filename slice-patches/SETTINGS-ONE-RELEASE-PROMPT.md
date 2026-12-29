@@ -18,7 +18,7 @@ It comes after R4 and before the switch of the two-district rules.
 
 | | |
 |---|---|
-| Live before it | website `37c44e455586319b06a3860d5af0a19aafadc1e7`, functions `<FUNCTIONS_COMMIT>` |
+| Live before it | website `37c44e455586319b06a3860d5af0a19aafadc1e7`, functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13` |
 | The commit to release | `<SETTINGS1_COMMIT>` |
 | Its tree | starts `5cfc0c4172da`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull request since R4 | `1028` |
@@ -71,7 +71,7 @@ export NOTES="$HOME/mathmaster-settings1"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='37c44e455586319b06a3860d5af0a19aafadc1e7'
 export NEW='<SETTINGS1_COMMIT>'
-export FUNCS='<FUNCTIONS_COMMIT>'
+export FUNCS='87c8d9fbd69a7d35b280eb47a101fd0fc2474d13'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -94,7 +94,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings1/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5cfc0c4172da`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `37c44e455586319b06a3860d5af0a19aafadc1e7`, Functions `<FUNCTIONS_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `5cfc0c4172da`; the log shows exactly `1028`. **Four** switches of the first list `true` (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`), five `false`. In the second list **`OWN_SETTINGS = 'saveBoth'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting runs `37c44e455586319b06a3860d5af0a19aafadc1e7`, Functions `87c8d9fbd69a7d35b280eb47a101fd0fc2474d13`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. The plan, and my yes (reads only)
 
