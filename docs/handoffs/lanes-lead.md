@@ -125,6 +125,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 23:14 UTC, 29 December 2026: track 1, the line as it now stands (not READY)
+
+- `claude/track-demo` (README has every hash): end `1bfa6728027e`, or `3faf8d2f65ec` without the owner-gated 07 (DM4). The earlier ends `7fca1392eefb`, `13b3aac85276` and `535bf9a1f815` are DEAD.
+- Why it moved: the whole suite on `7fca1392eefb` (25,381 tests: 25,378 pass, 2 skipped, 1 fail) found one red of lane 1a's own, the guide's text sizes; mended in the source, the test not edited. Then lane 1c replaced its patch (04, now `11906abdc779`).
+- Audit: TAKE on 01, 02, 03, 05 and 06; on 07 once DM4 is yes. Its word on the new 04 is awaited.
+- Run: tests/tools 2,165 of 2,165 (on `7fca1392eefb`); CI's four browser jobs that open a changed screen, 57 commands, all green (on `535bf9a1f815`, with 1c's old file); CI's 20 plain checks, all exit 0 (on `1bfa6728027e`); the guide's walk 60 of 60.
+- First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end (measured before the last two cuts; to be measured again on the end).
+- CORRECTION for the owner's question on switches: with BOTH demo switches on the cost is sign-in +113, student Home +2,018, teacher Home +2,062 (the audit's measure, mostly the student's guide), not only the +22 and +64 I gave for lane 1a's part.
+- Next: lane 1a takes lane 1b's 01 to 07 (audit two CONFIRMED) onto the line, with the two owner-gated patches last (1b's 08 for DM3, 1a's 07 for DM4), each droppable alone; then one whole suite and first load on the end.
+
 ## 23:12 UTC, 29 December 2026: track 3's one emulator red is green with the base's cure on top
 
 - Teacher data lane (status file at `94078f92ab`): REAL-RULES-STUDENT-ID-BOX `5b8824ff74ac` on top of track 3's full end gives tree `982004e850225bddaf0578f67d312cef7f1e096e`; `test:new-class-browser:emulator` exit 0, 17 checks, 0 fail, the whole journey ran to its end, sealed rig, no alarm.
