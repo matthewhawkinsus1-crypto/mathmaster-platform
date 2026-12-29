@@ -122,6 +122,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 17:47 UTC, 29 December 2026: piece 1, both parts cut and with audit one (NOT READY); two collisions for the integrator
+
+- **The cut:** `slice-patches/new-district-setup/` on `claude/lane-new-district-setup` at `7cb10a73e73e` (its README has each sha256, the trees, what ran and what did not), base `9c9f13f819e7`, switched off. NOT READY: the whole unit suite is running on the end tree and neither patch is audited.
+- Works when the server does: the forms call today's functions with today's input; until X1 and X2 (entry of 17:15 UTC) are live a person reads the server's refusal and "Nothing was changed." Only the screens are proven; in the browser check the server's three answers are stand-ins.
+- ND5 is built as recommended, owner-gated: "Permanently delete" is not on this administrator's screen; a no puts it back. December's screen for the company's own account is left out, since its access is the owner's open question.
+- **Collision 1:** the walk's STUDENT-ID-KEEPS-WHAT-WAS-TYPED does not apply on this cut (both change `SignInAccess.jsx`). Ruled here: the integrator's lands first; this lane cuts a second form that applies after it.
+- **Collision 2:** the walk's ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS applies on this cut, but as written it would take the classic Home button from a district administrator. The lane's second form sits on it and includes that role, with a test. Whoever joins the two needs that line.
+- Its two new browser checks are in no CI job; they come as one patch file marked WORKFLOW for the integrator to place.
+
 ## 17:41 UTC, 29 December 2026: piece 2, audit two's first read (not a verdict); files named for the integrator; a fact for the owner with FD1
 
 - **Audit two's first read** of `0a11df1f298f` (tree `40699355902c`, ledger 0): as it stands, TAKE WITH CHANGES, and the lane has the list; the verdict waits for the lane's suites. Holds: off is off (two whole builds differ by 3 characters in one later file; first load +0 on all three); the starter lesson writes nothing until a teacher creates it; no server, rule or index file. To change: the last exit question is harder than what the lesson teaches; some standards labels are wrong; with no bell times set, Home leaves no way to attendance before the first lesson.
