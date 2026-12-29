@@ -7,7 +7,7 @@
 ## What it shares with file 0060 (track 3), for whoever joins them
 
 - **`src/components/teacher/GradeTransferCenter.jsx`:** both change it, in different places, and both apply in either order. 0060 adds one import after `useGradeTransferUnits` and changes the "Held back, excused or needing review" line of `ExportRow`. This patch adds one import after `districtScreenOn`, and changes the three constants above `ExportRow`, `syncClasses`, and the "In TEAMS" row of the review.
-- **`docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json`: the only clash.** Whichever lands second does not apply there. Keep every entry of both, sorted by `key`, one to a line, a comma after all but the last; then run the ledger once.
+- **`docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json`: the only clash, and 0060 has it with the new base already,** without this patch, because the district-ID patch wrote in the same place. 0060 has to be cut again on `c7d76ab2144f` for that one file. After it is, this patch meets it in the same record: whichever lands second needs the record joined. Keep every entry of both, sorted by `key`, one to a line, a comma after all but the last; then run the ledger once.
 - Nothing else: 0060's other files (`transferReasonWords.js`, its test, its note, `teacherSurfaceStudentIdentity.test.mjs`) are not touched here.
 
 ## What a district without the sync sees
