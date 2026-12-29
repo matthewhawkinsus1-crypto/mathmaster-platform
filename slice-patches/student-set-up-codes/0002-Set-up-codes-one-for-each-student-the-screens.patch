@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 01:10:20 +0000
+Date: Tue, 29 Dec 2026 02:03:20 +0000
 Subject: [PATCH] Set-up codes, one for each student: the screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
@@ -12,13 +12,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../teacher/guides/guideNames.js.json         |  4 +-
  .../platform/teacher/guides/guides.js.json    |  5 +-
  src/LoginScreen.jsx                           | 11 ++-
- src/SignInAccess.jsx                          | 81 ++++++++++++++---
+ src/SignInAccess.jsx                          | 82 ++++++++++++++---
  src/auth/authService.js                       |  3 +
  src/components/teacher/SetupCodeSheet.jsx     | 90 +++++++++++++++++++
  src/platform/teacher/guides/guideNames.js     |  4 +-
  src/platform/teacher/guides/guides.js         |  2 +
  .../browser/realRules/studentFirstSignIn.mjs  | 50 ++++++++++-
- 13 files changed, 253 insertions(+), 29 deletions(-)
+ 13 files changed, 254 insertions(+), 29 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
  create mode 100644 src/components/teacher/SetupCodeSheet.jsx
 
@@ -62,7 +62,7 @@ index ecf6579a0317c718c52de517a1c0d5924184c194..eacb5c13c03aa7ad13daf8f578989162
  {"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
-index 4c83f41ae382b5a5a5bfd0626a8dcddb3925cd6b..4fdb2ff51ccc07fa23e68a936e58f642918b36ea 100644
+index 4c83f41ae382b5a5a5bfd0626a8dcddb3925cd6b..cfe6bcf5a87e4410d2d21a01424fc128bc71ebd0 100644
 --- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 +++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
 @@ -1,34 +1,44 @@
@@ -91,18 +91,18 @@ index 4c83f41ae382b5a5a5bfd0626a8dcddb3925cd6b..4fdb2ff51ccc07fa23e68a936e58f642
 +{"key":"70a279ec466cd6f6","at":"+612","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"74713fdefdd240f4","at":"+368","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
 -{"key":"74c2ad988e405203","at":"+548","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
-+{"key":"7593fc3dc7e0cadc","at":"+748,12","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"7e0b3e01846f4bc6","at":"+99,13","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"7e56bc5a1753b009","at":"+221","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
++{"key":"8573bce3cd0de53f","at":"+373,36","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"86810f083a417b6b","at":"+287","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
 +{"key":"90508425d94d529f","at":"+599","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"a366a5d0d8bc085e","at":"+749,12","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"a5238f8cfadfaa4d","at":"+338,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
 +{"key":"a5bb69f4def0a231","at":"+586,4","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"adf7766b4d7a807a","at":"+469","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"aec84f5f010cf24f","at":"+326,2","box":"a","what":"a made-up sample name, for the owner's yes (notes/sample-names.md)"},
  {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
 +{"key":"b463fdc44162d144","at":"+325","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
-+{"key":"b4b8b16056315b3e","at":"+373,35","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
  {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
 -{"key":"d49972cfd8ed704f","at":"+82,7","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
@@ -116,23 +116,25 @@ index 4c83f41ae382b5a5a5bfd0626a8dcddb3925cd6b..4fdb2ff51ccc07fa23e68a936e58f642
 +{"key":"faa01d75e8275f89","at":"+220","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
-index cd9e87da4ebc1c8f214ac9ee141a0d0d3ab6e470..03e7833b154e94101077358f1ea9bb6722ddaace 100644
+index cd9e87da4ebc1c8f214ac9ee141a0d0d3ab6e470..6ab8e19939dbbc04669a802421928f23f63e228c 100644
 --- a/docs/plans/switch-ledger/src/auth/authService.js.json
 +++ b/docs/plans/switch-ledger/src/auth/authService.js.json
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,7 @@
  [
-+{"key":"0f61f13e6b21859e","at":"+230,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
  {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
++{"key":"600f02daa8f889ae","at":"+230,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
  {"key":"78594f738a1f3908","at":"+215,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"8bb523f3dc3c8868","at":"+34","box":"d","what":"The caller helper takes options, so one call can wait longer; every other call is as it was."},
+ {"key":"a21f8e30bff256fe","at":"+384","box":"d","what":"Sign-out and an account change clear what Live Challenge rounds kept on the device; clearTeamsProgressRecords does what it did. Test: tests/platform/liveChallengeSharedDevice.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json b/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..aecb2de81bc468e11ff99e9ee87aa7857199c982
+index 0000000000000000000000000000000000000000..468a2f3380abed52c4b13702863750cf4fb02f2a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/SetupCodeSheet.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"29834bfc349497fa","at":"+1,90 (added)","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
++{"key":"c78ae44f9564c799","at":"+1,90 (added)","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideNames.js.json
 index eb107407c667cee1f90ffd31f98bb43d8ea54df7..145fb9f160494767239a76e9d1a274c91271c309 100644
@@ -210,7 +212,7 @@ index 5433efa63e0f5e7f51ad689406129b4f75f35618..72e8343dcb9c9e966ca0989ba870aa39
  
          {linkAsksPin && (
 diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
-index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667de898718 100644
+index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..a7c373ae9437defbd5f775b814fc2162a5290162 100644
 --- a/src/SignInAccess.jsx
 +++ b/src/SignInAccess.jsx
 @@ -23,6 +23,8 @@ import { useToast } from './ui/Toast.jsx';
@@ -266,7 +268,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
        </p>
        <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6, marginTop: 0 }}>
          Each student has a <strong>MathMaster ID</strong> — they sign in with it, and all of their work stays attached to it — and a{' '}
-@@ -361,7 +370,41 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -361,7 +370,42 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
        </section>}
  
@@ -279,11 +281,12 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
 +        <fieldset style={{ border: 0, padding: 0, margin: '0 0 12px', display: 'grid', gap: 6 }}>
 +          <legend style={{ fontWeight: 800, padding: 0, marginBottom: 6 }}>Classes</legend>
 +          {activeClasses.map((entry) => {
-+            const waiting = access.students.filter((student) => student.classId === entry.classId && !student.hasPasscode && !student.linkedEmail).length;
++            const count = (need) => access.students.filter((student) => student.classId === entry.classId && student.setupNeed === need).length;
++            const usesGoogle = count('usesGoogle');
 +            return (
 +              <label key={entry.classId} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
 +                <input type="checkbox" checked={!leftOut.includes(entry.classId)} onChange={(event) => setLeftOut((current) => (event.target.checked ? current.filter((id) => id !== entry.classId) : [...current, entry.classId]))} />
-+                <span>{entry.name || entry.classId}{entry.period && !String(entry.name || '').includes(entry.period) ? ` · ${entry.period}` : ''} <span style={{ color: 'var(--mm-text-muted)' }}>({waiting} not set up)</span></span>
++                <span>{entry.name || entry.classId}{entry.period && !String(entry.name || '').includes(entry.period) ? ` · ${entry.period}` : ''} <span style={{ color: 'var(--mm-text-muted)' }}>({count('code')} to set up{usesGoogle ? `, ${usesGoogle} using Google` : ''})</span></span>
 +              </label>
 +            );
 +          })}
@@ -309,7 +312,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
          <h3 style={{ margin: '0 0 6px' }}>Class join codes</h3>
          <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
            Show the class&apos;s code on the board on day one. A student needs it once — to set their PIN or to connect a
-@@ -506,6 +549,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -506,6 +550,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                  </div>}
  
                  <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
@@ -317,7 +320,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
                    {student.resetRequired ? (
                      <span style={pill('var(--mm-warning-soft)', 'var(--mm-warning-text)')}>PIN reset pending</span>
                    ) : student.hasPasscode ? (
-@@ -540,16 +584,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -540,16 +585,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                      type="button"
                      style={{ ...quietButton, opacity: resetting ? 0.6 : 1 }}
                      disabled={resetting}
@@ -344,7 +347,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
                    </button>
  
                    {student.linkedEmail && (
-@@ -562,7 +609,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -562,7 +610,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                          runAction(
                            `unlink:${student.studentId}`,
                            () => teacherAdmin.unlinkStudentAccount(student.studentId),
@@ -353,7 +356,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
                          )
                        }
                      >
-@@ -698,12 +745,26 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+@@ -698,12 +746,26 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
          )}
        </section>}
  
@@ -361,7 +364,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
 +        <h3 style={{ margin: '0 0 6px' }}>Set-up codes: {setupCodesOn ? 'on' : 'off'}</h3>
 +        <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
 +          {setupCodesOn
-+            ? 'Each student needs their own code from their teacher the first time they sign in. Class codes are not used. Turning this off brings the class codes back; students who are set up are not affected.'
++            ? 'Each student needs their own code from their teacher the first time they sign in. Class codes are not used. Turning this off brings the class codes back; students who are set up are not affected. A code not used yet works again if you turn this on before its last day.'
 +            : 'Students use their class code the first time they sign in. Turned on, each student needs their own code from a sheet their teacher prints, and class codes are not used. Students who are set up are not affected.'}
 +        </p>
 +        <button type="button" style={quietButton} disabled={pendingAction === 'setup-codes:turn'} onClick={() => runAction('setup-codes:turn', () => teacherAdmin.turnStudentSetupCodes(!setupCodesOn), (result) => `Set-up codes are ${result.on ? 'on' : 'off'}.`)}>
@@ -381,7 +384,7 @@ index 0b78dd4a0cfdc6c25fa8f18c408ed0f3cff3af57..db0c253af099b2ea6d679a1a7fb46667
          <Suspense fallback={null}>
            <CombineAccountsDialog
 diff --git a/src/auth/authService.js b/src/auth/authService.js
-index d6c050e3d77c525e3bfe46faf302ea59957bfa2d..d620ddd5c567a9e47a244877fb972c68039ca860 100644
+index d6c050e3d77c525e3bfe46faf302ea59957bfa2d..cb2a106cf4ac5f662ed6209ca34734c55f9ce0ae 100644
 --- a/src/auth/authService.js
 +++ b/src/auth/authService.js
 @@ -227,6 +227,9 @@ export const teacherAdmin = {
@@ -389,14 +392,14 @@ index d6c050e3d77c525e3bfe46faf302ea59957bfa2d..d620ddd5c567a9e47a244877fb972c68
    issueClassJoinCode: ({ classId = '', classPeriod = '' } = {}) =>
      callable('issueClassJoinCode')({ classId, classPeriod }).then((result) => result.data || {}),
 +  makeStudentSetupCodes: ({ classIds, alsoGoogle = false }) =>
-+    callable('manageStudentSetupCodes')({ action: 'make', classIds, alsoGoogle }).then((result) => result.data || {}),
-+  turnStudentSetupCodes: (on) => callable('manageStudentSetupCodes')({ action: 'turn', on }).then((result) => result.data || {}),
++    callable('makeStudentSetupCodes')({ classIds, alsoGoogle }).then((result) => result.data || {}),
++  turnStudentSetupCodes: (on) => callable('setStudentSetupCodesSwitch')({ on }).then((result) => result.data || {}),
    resetStudentPasscode: (studentId) =>
      callable('resetStudentPasscode')({ studentId }).then((result) => result.data || {}),
    unlinkStudentAccount: (studentId) =>
 diff --git a/src/components/teacher/SetupCodeSheet.jsx b/src/components/teacher/SetupCodeSheet.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..7cb7b818728de31ee45ecaac51a5d3e2e4bda88c
+index 0000000000000000000000000000000000000000..a217f4f3491ea73716f825eb0b1c3dea3fa26801
 --- /dev/null
 +++ b/src/components/teacher/SetupCodeSheet.jsx
 @@ -0,0 +1,90 @@
@@ -418,14 +421,14 @@ index 0000000000000000000000000000000000000000..7cb7b818728de31ee45ecaac51a5d3e2
 +const PRINT = `
 +.mm-slips-paper { display: none; }
 +.mm-slips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0; }
-+.mm-slip { border: 1px dashed #777; padding: 10px 12px; color: #000; background: #fff; font: 13px/1.4 system-ui, sans-serif; break-inside: avoid; }
-+.mm-slip strong { font-size: 15px; overflow-wrap: anywhere; }
-+.mm-slip-code { font: 700 22px/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em; margin: 4px 0; }
++.mm-slip { border: 1px dashed #777; padding: 10px 12px; color: #000; background: #fff; font: calc(13 * var(--mm-px))/1.4 system-ui, sans-serif; break-inside: avoid; }
++.mm-slip strong { font-size: calc(15 * var(--mm-px)); overflow-wrap: anywhere; }
++.mm-slip-code { font: 700 calc(22 * var(--mm-px))/1.3 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em; margin: 4px 0; }
 +.mm-slip ol { margin: 4px 0 0; padding-left: 18px; }
 +@media print {
 +  body > *:not(.mm-slips-paper) { display: none !important; }
 +  .mm-slips-paper { display: block; color: #000; background: #fff; }
-+  .mm-slips-paper h2 { font: 700 16px/1.3 system-ui, sans-serif; margin: 0 0 8px; }
++  .mm-slips-paper h2 { font: 700 calc(16 * var(--mm-px))/1.3 system-ui, sans-serif; margin: 0 0 8px; }
 +  .mm-slips-paper section + section { break-before: page; }
 +  .mm-slips-paper .mm-slips { grid-template-columns: 1fr 1fr; }
 +  .mm-slips-paper .mm-slip { min-height: 4.4cm; box-sizing: border-box; }
@@ -454,7 +457,7 @@ index 0000000000000000000000000000000000000000..7cb7b818728de31ee45ecaac51a5d3e2
 +  ));
 +}
 +
-+/** `made`: { expiresAt, sheets } as manageStudentSetupCodes answers, or one student's slip from a PIN reset. */
++/** `made`: { expiresAt, sheets } as makeStudentSetupCodes answers, or one student's slip from a PIN reset. */
 +export default function SetupCodeSheet({ made, onClose }) {
 +  const [closing, setClosing] = useState(false);
 +  const slips = made.sheets.reduce((total, sheet) => total + sheet.slips.length, 0);

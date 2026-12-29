@@ -1,11 +1,11 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Tue, 29 Dec 2026 00:10:54 +0000
+Date: Tue, 29 Dec 2026 01:30:26 +0000
 Subject: [PATCH] A student's first sign-in and who may set it up: the screens
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
- .github/workflows/full-platform-suite.yml     |   6 +
+ .github/workflows/full-platform-suite.yml     |  12 +-
  .../switch-ledger/src/LoginScreen.jsx.json    |  12 +-
  .../switch-ledger/src/SignInAccess.jsx.json   |   7 +
  .../src/auth/AuthProvider.jsx.json            |   7 +-
@@ -19,13 +19,33 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  src/platform/teacher/guides/guides.js         |   2 +-
  tests/browser/emulator/firebaseRealRules.js   |   3 +
  .../browser/realRules/studentFirstSignIn.mjs  | 159 ++++++++++++++++++
- 14 files changed, 288 insertions(+), 19 deletions(-)
+ 14 files changed, 291 insertions(+), 22 deletions(-)
  create mode 100644 tests/browser/realRules/studentFirstSignIn.mjs
 
 diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
-index 70c3f71187eeb4f16188e64bda5de86608f915b7..ac944d3ab2d171f0332048baa47880a1da909757 100644
+index 70c3f71187eeb4f16188e64bda5de86608f915b7..991ce94914a24fc71fa048cb07d5765bb5e596a4 100644
 --- a/.github/workflows/full-platform-suite.yml
 +++ b/.github/workflows/full-platform-suite.yml
+@@ -479,7 +479,7 @@ jobs:
+         run: npm run test:callable-boundaries:emulator
+ 
+   # The real app in a real browser, a real sign-in, the real callables and the
+-  # repository's firestore.rules, together: what no fake school can show. Six
++  # repository's firestore.rules, together: what no fake school can show. Seven
+   # journeys (tests/browser/realRules), each starting its own emulators, one
+   # after another because they share ports. About 10 minutes with setup.
+   # It is in this suite because the rules, the functions and the app can each
+@@ -488,8 +488,8 @@ jobs:
+     if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',real-rules-browser,') }}
+     name: The app in a browser with the real rules and callables
+     runs-on: ubuntu-24.04
+-    # The six steps' own limits add up to 52: the job outlasts them all, so a slow run never loses its last step.
+-    timeout-minutes: 60
++    # The seven steps' own limits add up to 60: the job outlasts them all, so a slow run never loses its last step.
++    timeout-minutes: 70
+     env:
+       PLAYWRIGHT_MODULE: playwright
+     steps:
 @@ -527,6 +527,12 @@ jobs:
          timeout-minutes: 8
          run: npm run test:late-sign-in-answer-browser:emulator

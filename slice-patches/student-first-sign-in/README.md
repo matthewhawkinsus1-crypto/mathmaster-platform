@@ -4,8 +4,8 @@ Two patches, in this order, on main `37c44e455586319b06a3860d5af0a19aafadc1e7`. 
 
 | Patch | What | Tree after it | sha256 |
 |---|---|---|---|
-| `0001-…` | The server | `b1b9e5a80c189ae7a23c1c8289e8255576938547` | `d1f770c84b5ce972a73d8bf415864599d8b38404c334f148a4da51730ed6960f` |
-| `0002-…` | The screens | `ebb92c687f046b125bb0f4a8f0093d4f076550d6` | `9af5360bb7d3d62b234e1b1b9d7e00fa4802df9d7ea3b80a197bdf8a73b740aa` |
+| `0001-…` | The server | `b1b9e5a80c189ae7a23c1c8289e8255576938547` | `52c004d2faa0887a7d0f4c3c6439ef6119e591c828f0ccb3902198e18eef20ee` |
+| `0002-…` | The screens | `6e8bc90bd90ac103cafff2dc817aeaa5259d06b8` | `27ad353276139a2510b183ce0d5c65ae1ad66a0319f1bd027c6f6af4bf807b5f` |
 
 Each was applied with `git apply --index` to a clean checkout and gave the tree above.
 
@@ -23,17 +23,17 @@ The build stamp was held fixed, so the same code always measures the same.
 
 ## Checks
 
-On tree `ebb92c687`:
+The fifth cut, tree `6e8bc90bd`, differs from the fourth, tree `ebb92c687`, by one number and two comments in the workflow file. On the fourth:
 
 - Switch ledger: every hunk has a box, after each patch. Lint: no errors.
 - `test:student-first-sign-in:emulator` (new): green. Before the patches: 3 pass, 16 fail.
 - The new browser journey: green.
-- The full platform suite: still running. So far its only failures are seven that need commit signing, which pass where they can sign.
+- The full platform suite: 24,963 tests, 14 failures. Thirteen need commit signing and pass where they can sign. The fourteenth found that the browser job had no spare minutes for the new journey. The fifth cut gives it ten more, and the test is green.
 - On the third cut, by this lane and again by audit six: the student deletion, roster link, callable boundaries and callable isolation jobs were green, and the isolation table did not change.
 
 ## Cuts
 
-This is the fourth cut; the three before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
+This is the fifth cut; the four before it are replaced. The second mended what the full suite and the callable isolation job found. The third takes in audit six's changes:
 
 - A student who is in no class yet is told to ask their teacher to add them. Before, they could set up; now they cannot until they are in a class.
 - A deactivated student sets nothing up.
@@ -46,6 +46,8 @@ The fourth takes in audit six's second list:
 - The seven days of a Reset PIN hold for connecting a Google account too.
 - One rule moved to the file that already holds its kind, as the single-class guard asks.
 - The browser journey waits for the right form before it types. It could fail on a busy machine.
+
+The fifth gives the browser job in the workflow ten more minutes, for its new step.
 
 **On the day it goes out:** a student whose PIN was reset more than seven days before, and who has not chosen a new one, needs Reset PIN pressed again. The page tells them so.
 
