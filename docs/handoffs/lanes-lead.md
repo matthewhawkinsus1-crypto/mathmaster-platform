@@ -122,6 +122,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:04 UTC, 29 December 2026: hourly sweep; a coordinator's own role (Q689), its design begun
+
+- Read: the integrator's note of 19:20 UTC and the decisions page through `357d52237` (Q689, Q690). Main is still `9c66336b559e`; the chain's end is still `9c9f13f819e7`.
+- **A coordinator's own role (Q689):** DESIGN ONLY, by the lane that wrote the company sign-in design, on the same branch `claude/lane-company-sign-in-design`: `docs/plans/2026-12-29-coordinator-role.md` to come; audit one reads it. It answers each point of the note, says what the coordinator walks and the coordinator reports design on this side already settle, and ends with a table of what it would need in `functions/`, `firestore.rules`, an index or a sign-in label, which is then named here. Nothing is built until the owner has seen it.
+- From the same note, for pieces 2 and 3: piece 2's lane is asked whether its first-day Home already answers "one sentence with links to Demo Experience and the Library" for a person with no class at all; piece 3 already covers the tools offered while off and the TEAMS words in Grade Export and the new view (entries of 19:01 and 19:12 UTC). The calendar for each district and the two lesson wordings are left to the integrator.
+- All 39 lanes read. Working: pieces 1, 2 and 3, each on its browser jobs (23, 13 and 16 jobs; whole unit suites clean on all three). Audit two waits on piece 2's jobs for its verdict. None failed, none on a permission prompt.
+- The standalone rows are all stated on `9c66336b559e`.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; the base for the older READY list; the lines in the district folder that hold row 42's browser jobs; who builds X1 to X4 and the company design's rows; the files piece 2 touches; the collisions with the walk's patches.
+
 ## 19:40 UTC, 29 December 2026: piece 3's main cut, whole unit suite clean; browser jobs running; one thing seen on the base for the integrator
 
 - Piece 3, main cut, end tree `ec8cabcfb650`: `tests/platform` 25,080 tests, 0 fail, 2 skipped; `tests/tools` 2,165, 0 fail; CI's 17 plain checks exit 0. CI's browser jobs that open the changed screens are running one at a time; NOT READY until they end. A second person signing in on the same page saw their own district's tools in three of four cases shown on one page; the fourth showed the right tools after a reload, so it is not counted.
