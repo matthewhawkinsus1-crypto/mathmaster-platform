@@ -4,7 +4,7 @@ Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e
 
 ## 29 December 2026: BUILT, NOT READY YET. The whole platform suite is running on the end tree
 
-Claimed at 20:26 UTC. Six patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
+Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had changed them, which is the wrong order: the claim comes first. Six patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
@@ -77,6 +77,10 @@ Claimed at 20:26 UTC. Six patches in `slice-patches/demo-school-filled/`, in thi
 Over all: eight weeks of lessons; about one in six strong, two in three middling, one in six struggling; 5% to 20% of work missing by class; two students who need attention, with a reason a teacher can see; no class at 100%.
 
 **Not known yet:** whether Analytics, Demand & Complexity and CCMR Readiness fill on this base (they were empty on the school's old base). Checked first after the claim.
+
+## The one check edited for patch 06
+
+`tests/platform/demoExperiencePlainWords.test.mjs`. **Old, line 20:** the opening page, as it first opens, says "1 student". **New, line 28:** the same words are asked of the page opened on a school kept with one student in each class, and "1 students" is refused there too. Why: no class has one student any more. No looser: "1 students" is still refused on the page as it first opens. On patch 06 the base's own copy is red at that one line and nowhere else.
 
 ## Polish notes
 
