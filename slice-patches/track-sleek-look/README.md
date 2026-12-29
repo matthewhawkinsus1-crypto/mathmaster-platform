@@ -20,16 +20,16 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. The emulator suites on the full end, under the district's rules, are the teacher data lane's.
 
-**Browser jobs, on the full end `fb27995c347f`, shared sealed rig at `8590bdb9345e`, each once. 13 of the 88 the planner names; none has reported yet:**
+**Browser jobs, on the full end `fb27995c347f`, shared sealed rig at `8590bdb9345e`, each once. 13 of the 88 the planner names; results as they come in:**
 
-| Run by | Jobs |
-| --- | --- |
-| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` |
-| row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` |
-| row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` |
-| row 60's lane | `polish-screens`, `polish-screens-2` |
+| Run by | Jobs | Result |
+| --- | --- | --- |
+| this lane | `teacher-new-view`, `app-urls`, `teacher-case-review` | waits for the two suites |
+| row 39's lane | `question-editor`, `step-algebra-operand`, `pass3-student-journeys`, `pass3-student-journeys-2` | not in yet |
+| row 30's lane | `pass3-student-screens`, `pass3-student-screens-2`, `student-runtime`, `student-runtime-2` | not in yet |
+| row 60's lane | `polish-screens`, `polish-screens-2`, and its own ride at 844 by 390 | **pass:** 28 of 28 steps, 31 of 31 steps, and the ride 3 of 3 |
 
-**The other 75 are left to CI:** nearly all are named only because `src/App.css` changes, and they are too many for these machines; the 13 are the ones that open the screens these rows change.
+**The other 75 are left to CI:** the planner names most of the 88 because `src/App.css` changes. They are too many for these machines; the 13 are the ones that open the screens these rows change.
 
 **Near tests of rows 59 and 39 together,** on `8405d596fa76` (974 test files: those the rows change and those that name a source file they change): 10,471 tests, 10,470 passed. The one red, `testsAffected`, "over past pull requests", needs the repository's whole history, which this clone did not have; with the history fetched, its file passes there, 5 of 5, and on the bare base.
 
@@ -66,6 +66,7 @@ As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice
 
 ## Row 60
 
+**Its audit's TAKE stands on this line,** 21:55 UTC, 29 December, as its lane reports it.
 As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `8258359a8d`, `slice-patches/track-3-row-60/`), the same bytes, with one left out: **its 0006, the late answers list on a phone (row 583), is OWNER-GATED (N94, not answered) and not on this line.** It is kept apart as `owner-gated/Row-583-late-answers-list.patch`, sha256 `e1975e65bc697e724b999404f7f20245a94d0165120f007504df6134a2c34451`. It applies after 0097, or on the full end (tree `163ce7d5a9ad`, ledger 0). If the yes comes, only its near tests and the browser job that opens that list are run on top. 0096 lands only with 0097. 0095 needs row 59 before it. SERVER-23 is a test only: it holds one check of 0094's that reads Gate Rider's file, which the website end does not have. No switch: each piece shows as soon as it lands.
 
 | File | sha256 | Tree | Owner |
