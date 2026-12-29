@@ -1,7 +1,7 @@
 # Hiding the tools a district has switched off
 
 Piece 3 of 3 of Q684. Branch `claude/lane-hide-switched-off-tools`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`).
-Status: **built, off, with the audit; the full suite and the browser jobs are not finished.** Patches: `slice-patches/hide-switched-off-tools/`, read its README first. Found while building and added: T12, the student page of the new view, "No TEAMS average yet" (`src/components/teacher/next/StudentPageParts.jsx:169`; nothing decided it). From the audit and a second reading, all in the lesson review: A8, the "Repair with AI" tooltip (`LessonPreflightModal.jsx:2581`); C28, "notes and Google Classroom publishing details are ready" (`:1361`); C29, "Posted to Google Classroom" beside a lesson's link (`lessonLinksPreflight.js:54-57`); C30, the repair note and the missing topic (`lessonPublishingIntent.js:134`, `:166`). All line numbers are on the base.
+Status: **built, off, with the audit; the full suite and the browser jobs are not finished.** Patches: `slice-patches/hide-switched-off-tools/`, read its README first. Six places were added after the list was first sent: T12, A8 and C28 to C31, in the tables.
 
 ## Where the answer comes from
 
@@ -18,9 +18,9 @@ Checked on the base: a browser cannot learn what the signed-in person's own dist
 
 ## In short
 
-- **50 places** offer or name one of the four tools: AI lesson build, Google Classroom, the Discipline Tracker, TEAMS.
+- **56 places** offer or name one of the four tools: AI lesson build, Google Classroom, the Discipline Tracker, TEAMS.
 - **26 of them already have a check, and the check asks the wrong thing.** The screens ask a copy of the *current* district's switches that is built into the app, so every district gets the current district's answer. The server asks the person's own district and refuses. That is why a teacher sees a tool and is then told "This is not turned on for your district."
-- **24 have no check at all**; these are mostly sentences.
+- **30 have no check at all**; these are mostly sentences.
 - The fix is one place that answers "what does this person's district have", and each place asking it.
 
 ## How it was found
@@ -46,6 +46,7 @@ With every tool on, each place stays exactly as it is.
 | A5 | Lesson review: "Repair with MathMaster AI" on a question | `LessonPreflightModal.jsx:2165` | built-in copy | code | Nothing |
 | A6 | Question editor: "Repair with MathMaster AI" | `src/AssignmentQuestionEditorBase.jsx:882` | built-in copy | code | Nothing |
 | A7 | Teacher help, guide "Build a new lesson" | `src/platform/teacher/guides/guides.js:101-125` | nothing | code | The guide is not offered. (Help is off for everyone today) |
+| A8 | Lesson review: the tooltip of "Repair with AI" | `LessonPreflightModal.jsx:2581` | nothing | code | Words: "Build a request for an outside AI to repair this question." |
 
 ### Google Classroom (`lmsSync`)
 
@@ -78,6 +79,10 @@ With every tool on, each place stays exactly as it is.
 | C25 | Student, "How this grade is figured": "In Google Classroom, work with nothing done shows as Missing …" | `studentGradeCenterModel.js:419` | nothing | code | Shorter: that sentence gone |
 | C26 | Student, My Math Path progress: "Sent to Google Classroom" explained, and "Not sent to Google Classroom" on a week | `src/components/student/MyMathPathProgress.jsx:202`; `src/platform/mastery/progressPresentation.js:174` | nothing | code | Nothing |
 | C27 | Teacher looking at a student's Path: "Past weekly grades go to Google Classroom when publishing is on." | `src/components/student/MyMathPathApp.jsx:963` | nothing | code | Shorter |
+| C28 | Lesson review: "… notes and Google Classroom publishing details are ready" | `LessonPreflightModal.jsx:1361` | nothing | code | Shorter |
+| C29 | Lesson review, where a link stands: "Posted to Google Classroom", "The words of the Google Classroom post" | `src/platform/preflight/lessonLinksPreflight.js:54-57` | nothing | code | Words: "Links that go with the lesson", "The words that go with the lesson" |
+| C30 | A lesson's repair note: "generated Google Classroom publishing metadata" | `src/platform/authoring/lessonPublishingIntent.js:134` | nothing | code | Nothing |
+| C31 | "Classroom topic name is missing." | `lessonPublishingIntent.js:166` | nothing | code | Shorter |
 
 ### Discipline Tracker (`disciplineTracker`)
 
@@ -104,8 +109,9 @@ With every tool on, each place stays exactly as it is.
 | T9 | Points and passes: "puts 100 on that Practice in TEAMS", "In TEAMS, the Practice counts as 100" | `functions/shared/rewardGrants.mjs:106-109`, drawn by the student record, the lesson review and the student's Rewards | nothing | seen | Shorter. The stored sentence still names it |
 | T10 | Student, Rewards and the pass dialog: "In TEAMS it counts as 100 where your class sends that Practice"; "If your class sends this Practice to TEAMS …" | `src/components/student/rewards/StudentRewardsCenter.jsx:356`; `src/platform/rewards/rewardWallet.js:270` | nothing | code | Shorter |
 | T11 | Support evidence report: "Each item is a separate gradebook entry in TEAMS; its category and weight are set in TEAMS" | `src/platform/supportEvidence/supportEvidenceReport.js:240` | nothing | code | Shorter: "Item scores use MathMaster question weights." |
+| T12 | New view, a student's page: "No TEAMS average yet", and the call behind it | `src/components/teacher/next/StudentPageParts.jsx:169` | nothing | code | Nothing, and not asked |
 
-**T7 is counted and not built.** The other 49 are.
+**T7 is counted and not built.** The other 55 are.
 
 ### On the list, not ours to build
 

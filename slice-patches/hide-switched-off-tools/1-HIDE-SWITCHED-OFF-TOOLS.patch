@@ -1,3 +1,15 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index d3c992e18..71c31433c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -157,6 +157,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
++| `HIDE_SWITCHED_OFF_TOOLS` | `src/platform/districtTools/hideSwitchedOffToolsSwitch.js` (the build defines `globalThis.__HIDE_SWITCHED_OFF_TOOLS__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/hide-switched-off-tools.md`) | off | `true`: a person of any district but the current one is not offered, or told about, a tool their district does not have: the AI lesson build, Google Classroom, the Discipline Tracker, TEAMS. Such a tool's address opens Home. The current district's screens and words are the same with it on. No server function, rule or read added | Off, the built site is the one before it, byte for byte. `tests/platform/hideSwitchedOffTools.test.mjs` holds both sides of every place |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+ | `HONORS_AI_BUILDER_ON` | `src/services/assignmentAiService.js`, with the server's own setting `platformSettings/honorsAiBuilder` (`functions/lib/honorsAiBuilder.js`; the owner's AI-12, 2026-12-22) | off | offer "Build Honors Depth with MathMaster AI" in Pre-Flight and let `authorHonorsAssignmentWithGemini` send a lesson to Google's AI. **Off is the change here:** before this switch the button was offered, so a teacher sees words where it was (`docs/plans/switch-ledger/notes/honors-builder-off.md`) | `honorsAiBuilderOff.test.mjs` ("the Honors builder ships off", "a setting that cannot be read is off", "Pre-Flight offers no Honors build button") |
 diff --git a/docs/plans/switch-ledger/notes/hide-switched-off-tools.md b/docs/plans/switch-ledger/notes/hide-switched-off-tools.md
 new file mode 100644
 index 000000000..0d8424467
@@ -237,14 +249,11 @@ index 8552b04b5..23947782b 100644
  {"key":"a1ff7bb894d869f0","at":"+234","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
  {"key":"a831ceb8e00b4a74","at":"+4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: My Progress is about the student"},
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
-index c80ca92eb..7f8a444a5 100644
+index c80ca92eb..7c2bfa680 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
-@@ -3,14 +3,17 @@
- {"key":"09cbdb297ee1407a","at":"+266","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
- {"key":"145f964b90c5dbc0","at":"+368","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+@@ -5,12 +5,15 @@
  {"key":"2385c3c70db39677","at":"+194,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
-+{"key":"3f17a5c97a9af899","at":"+363","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"441627091b40f967","at":"+125,4","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
  {"key":"4866e5cae32e3300","at":"+264","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 +{"key":"6797457f683c5603","at":"+16","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
@@ -255,6 +264,7 @@ index c80ca92eb..7f8a444a5 100644
  {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
  {"key":"98ff8b73901da9b3","at":"+269,3","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
 +{"key":"9cba9f78a02183c0","at":"+368","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
++{"key":"b2e8c38f1c48293f","at":"+363","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
  {"key":"c8b5e5a1c0b14fb9","at":"+185","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
  ]
@@ -976,7 +986,7 @@ index 5ea21fab8..78a432fbd 100644
                &ldquo;Sent to Google Classroom&rdquo; is the exact grade your teacher&apos;s gradebook received for that week. &ldquo;Not sent&rdquo; is your MathMaster weekly grade for a week that was not sent to Classroom.
              </p>
 diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
-index faa9736cf..aa628e7fc 100644
+index faa9736cf..3d18090e1 100644
 --- a/src/components/student/StudentAssignmentResult.jsx
 +++ b/src/components/student/StudentAssignmentResult.jsx
 @@ -13,6 +13,7 @@ import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
@@ -992,7 +1002,7 @@ index faa9736cf..aa628e7fc 100644
          {entry.frozen && !reviewPanel && (
            <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
 -            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
-+            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}{globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('lmsSync') ? '. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade.' : '. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.'}
++            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}{'. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade' + (globalThis.__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('lmsSync') ? '.' : ' or your Google Classroom score.')}
            </p>
          )}
          {entry.frozen && reviewPanel && (
@@ -2057,12 +2067,736 @@ index 3ed90c96d..5fa97bb40 100644
    assert.match(region(gradebook, '<WeeklyPathGradePanel', '/>', 'the panel'), /hasLms=\{DISTRICT_HAS_LMS\}/);
    const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
    try {
+diff --git a/tests/platform/fixtures/hideSwitchedOffPlaces.json b/tests/platform/fixtures/hideSwitchedOffPlaces.json
+new file mode 100644
+index 000000000..f8cdf6774
+--- /dev/null
++++ b/tests/platform/fixtures/hideSwitchedOffPlaces.json
+@@ -0,0 +1,667 @@
++[
++ {
++  "path": "src/App.jsx",
++  "asks": "HIDE",
++  "does": "setDistrictTools(auth.session?.district);"
++ },
++ {
++  "path": "src/AssignmentQuestionEditorBase.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. Grade Transfer will mark anything already exported whose grades change as Changed since export.'",
++  "here": "'Student answers, attempts, and partial-credit history will stay exactly as recorded. Their assignment grade, and the grade of each section a re-weighted question is in, will be recalculated from those same records using the new weights. MathMaster will queue Google Classroom to reconcile those grades, and Grade Transfer will mark anything already exported whose grades change as Changed since export.'"
++ },
++ {
++  "path": "src/AssignmentQuestionEditorBase.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/TeacherSidebar.jsx",
++  "asks": "HIDE",
++  "elsewhere": "tabGroupsFor(districtTools())",
++  "here": "DISTRICT_TAB_GROUPS"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions.'",
++  "here": "'This Library lesson will stay reusable. After you choose a class, Assignment Review will preserve the exact questions and publish the saved Google Classroom post, notes, resources, and grade-passback settings.'"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'No question, student record or grade changed.'",
++  "here": "'No question, student record, grade or Classroom post changed.'"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE",
++  "elsewhere": "teacherTabOn('classroom', districtTools())",
++  "here": "teacherTabOn('classroom')"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE",
++  "elsewhere": "teacherTabOn('discipline', districtTools())",
++  "here": "teacherTabOn('discipline')"
++ },
++ {
++  "path": "src/app/teacher/TeacherWorkspace.jsx",
++  "asks": "HIDE",
++  "elsewhere": "teacherTabOn('classroom', districtTools())",
++  "here": "teacherTabOn('classroom')"
++ },
++ {
++  "path": "src/app/teacher/assignmentsTabView.jsx",
++  "asks": "HIDE",
++  "does": "followDistrictTools((tools) => { DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom', tools); });"
++ },
++ {
++  "path": "src/app/teacher/gradebookTabView.jsx",
++  "asks": "HIDE",
++  "does": "followDistrictTools((tools) => { DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom', tools); });"
++ },
++ {
++  "path": "src/app/teacher/gradebookTabView.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Grade Transfer waits.'",
++  "here": "'A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait.'"
++ },
++ {
++  "path": "src/app/teacher/gradebookTabView.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/app/teacher/useNewTeacherView.js",
++  "asks": "HIDE && setTeacherTab && !teacherTabOn(teacherTab, districtTools())",
++  "does": "setTeacherTab('home');"
++ },
++ {
++  "path": "src/app/teacher/useTeacherActionCenterData.js",
++  "asks": "user?.role !== 'teacher' || teacherWorkspaceMode !== 'teacher' || teacherTab !== 'actionCenter' || teacherPreviewRuntimeActive || (HIDE && districtLacks('disciplineTracker'))",
++  "does": "{ setActionDisciplineItems([]); return undefined; }"
++ },
++ {
++  "path": "src/app/teacher/useTeacherActionCenterData.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')"
++ },
++ {
++  "path": "src/app/teacher/workspaceAssignmentActions.js",
++  "asks": "HIDE",
++  "does": "followDistrictTools((tools) => { DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom', tools); });"
++ },
++ {
++  "path": "src/app/teacher/workspaceAssignmentActions.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Student responses and attempt history were preserved. MathMaster recalculated the assignment and section grades with the new weights.'",
++  "here": "'Student responses and attempt history were preserved. MathMaster recalculated the assignment and section grades with the new weights and queued Google Classroom to reconcile them.'"
++ },
++ {
++  "path": "src/app/teacher/workspaceAssignmentActions.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/app/teacher/workspaceAssignmentActions.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Existing responses and attempts were not changed. MathMaster recalculated the assignment and section grades using the new question weights.'",
++  "here": "'Existing responses and attempts were not changed. MathMaster recalculated the assignment and section grades using the new question weights and queued Google Classroom to reconcile them.'"
++ },
++ {
++  "path": "src/app/teacher/workspaceAssignmentActions.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/student/MyMathPathApp.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'The student sees their past weekly goals and grades here.'",
++  "here": "'The student sees their past weekly goals and grades here. Past weekly grades go to Google Classroom when publishing is on.'"
++ },
++ {
++  "path": "src/components/student/MyMathPathApp.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/student/MyMathPathProgress.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync')) && weekly.rows.some((row) => row.grade !== null)",
++  "draws": "<p style={{ ...MUTED, marginTop: 10, fontSize: 'calc(12 * var(--mm-px))' }}> &ldquo;Sent to Google Classroom&rdquo; is the exact grade your teacher&apos;s gradebook received for that week. &ldquo;Not sent&rdquo; is your …"
++ },
++ {
++  "path": "src/components/student/MyMathPathProgress.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "weekly.rows.some((row) => row.grade !== null)"
++ },
++ {
++  "path": "src/components/student/MyMathPathProgress.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/student/StudentAssignmentResult.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'.'",
++  "here": "' or your Google Classroom score.'"
++ },
++ {
++  "path": "src/components/student/StudentAssignmentResult.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/student/StudentAssignmentResult.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'. Trying it again changes nothing here — not this grade.'",
++  "here": "'. Trying it again changes nothing here — not this grade or your Google Classroom score.'"
++ },
++ {
++  "path": "src/components/student/StudentAssignmentResult.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/student/rewards/StudentRewardsCenter.jsx",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(PRACTICE_PASS.studentDescription)",
++  "here": "PRACTICE_PASS.studentDescription"
++ },
++ {
++  "path": "src/components/student/rewards/StudentRewardsCenter.jsx",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(PRACTICE_PASS.studentHowToUse)",
++  "here": "PRACTICE_PASS.studentHowToUse"
++ },
++ {
++  "path": "src/components/student/rewards/StudentRewardsCenter.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')",
++  "elsewhere": "'You used a Practice Pass on these. In MathMaster their Practice is marked Excused.'",
++  "here": "'You used a Practice Pass on these. In MathMaster their Practice is marked Excused. In TEAMS it counts as 100 where your class sends that Practice.'"
++ },
++ {
++  "path": "src/components/student/rewards/StudentRewardsCenter.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/components/student/rewards/UsePracticePassDialog.jsx",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(PRACTICE_PASS.studentDescription)",
++  "here": "PRACTICE_PASS.studentDescription"
++ },
++ {
++  "path": "src/components/teacher/AssignmentContentUpgradeModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Student work was'",
++  "here": "'Student work and Classroom links were'"
++ },
++ {
++  "path": "src/components/teacher/AssignmentContentUpgradeModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/AssignmentContentUpgradeModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'MathMaster will keep this assignment’s existing link, classes, due dates, and attempts. More-forgiving grading may raise previously saved credit, but this upgrade cannot lower earned credit.'",
++  "here": "'MathMaster will keep this assignment’s existing link, classes, due dates, attempts, and Classroom posts. More-forgiving grading may raise previously saved credit, but this upgrade cannot lower earned credit.'"
++ },
++ {
++  "path": "src/components/teacher/AssignmentContentUpgradeModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "`${sourceLabel} notes are ready. The assignment questions were not changed.`",
++  "here": "`${sourceLabel} notes and Google Classroom publishing details are ready. The assignment questions were not changed.`"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Student notes.'",
++  "here": "'Google Classroom post and student notes.'"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "' MathMaster saves the notes plan with this lesson. You still choose the classes and dates before anything is published.'",
++  "here": "' MathMaster saves the topic, post, grade settings and notes plan with this lesson. You still choose the classes and dates before anything is published.'"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "publishingIntent.lessonResources?.notesPdf?.enabled",
++  "here": "publishingIntent.classroomPackage || publishingIntent.lessonResources?.notesPdf"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "<div><strong>Classroom topic:</strong> {publishingIntent.classroomPackage?.topic?.name || 'MathMaster will infer this from the folder.'}</div>"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "<div><strong>Assignment post:</strong> {publishingIntent.classroomPackage?.assignmentPost?.title || draft.title || 'Prepared from the lesson title'}</div>"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync')) && publishingIntent.classroomPackage?.resourcesPost?.enabled !== false",
++  "draws": "<div><strong>Resources post:</strong> {publishingIntent.classroomPackage?.resourcesPost?.postingMode === 'attachToAssignment' ? 'attach resources to the graded assignment' : 'separate Notes & Resources material post'}</d…"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "publishingIntent.classroomPackage?.resourcesPost?.enabled !== false"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(REWARD_DEFINITIONS.practicePass.teacherDescription)",
++  "here": "REWARD_DEFINITIONS.practicePass.teacherDescription"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(REWARD_DEFINITIONS.practicePass.gradeEffect)",
++  "here": "REWARD_DEFINITIONS.practicePass.gradeEffect"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "<details style={{ ...fieldsetStyle, padding: 0 }}> <summary style={{ ...legendStyle, padding: 15, cursor: 'pointer', minHeight: 44, boxSizing: 'border-box' }}> Google Classroom preview ({posts.length} {posts.length === 1…"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('aiAssist')",
++  "elsewhere": "'Build a request for an outside AI to repair this question.'",
++  "here": "'Repair this question with MathMaster AI, or build a request for an outside AI.'"
++ },
++ {
++  "path": "src/components/teacher/LessonPreflightModal.jsx",
++  "asks": "HIDE && districtLacks('aiAssist')"
++ },
++ {
++  "path": "src/components/teacher/RecoveryUpgradeModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'grade or due date'",
++  "here": "'grade, due date or Classroom post'"
++ },
++ {
++  "path": "src/components/teacher/RecoveryUpgradeModal.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Correction saved with a new audit event.'",
++  "here": "'Correction saved with a new audit event. Google Classroom sync has not been requested.'"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "<p>Classroom sync: {row.syncStatus || 'not-requested'}. A request is not confirmation of delivery.</p>"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "<button type=\"button\" className=\"tw-btn\" disabled={busy || !row.correctionEventId} onClick={() => run(async () => { await request('requestSync', { assignmentId: row.assignmentId, eventId: row.correctionEventId, requestId…"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "!(HIDE && districtLacks('lmsSync'))",
++  "draws": "<p>Classroom delivery: {history[row.assignmentId].deliveryStatus || 'No delivery status recorded'}</p>"
++ },
++ {
++  "path": "src/components/teacher/RetroactiveAccommodationReview.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/StudentPersistenceRecoveryPanel.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'’s record changes. Only the safety hold on the final grade is released, and only for the discrepancy shown here.'",
++  "here": "'’s record changes. Only the safety hold on the final Google Classroom passback is released, and only for the discrepancy shown here.'"
++ },
++ {
++  "path": "src/components/teacher/StudentPersistenceRecoveryPanel.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/StudentSupportDashboard.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')",
++  "elsewhere": "'A review is not a finding.'",
++  "here": "'While a review is open, TEAMS Sync does not raise a lower grade typed into TEAMS for that assignment. A review is not a finding.'"
++ },
++ {
++  "path": "src/components/teacher/StudentSupportDashboard.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/components/teacher/TestCycleControls.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Review → secure Test → Corrections → secure Retest, as one assignment. '",
++  "here": "'Review → secure Test → Corrections → secure Retest, as one assignment and one Google Classroom grade item. '"
++ },
++ {
++  "path": "src/components/teacher/TestCycleControls.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/TestCycleControls.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "''",
++  "here": "', and Google Classroom is updated on the same grade item'"
++ },
++ {
++  "path": "src/components/teacher/TestCycleControls.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/TestCycleManagement.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'The Test and Retest scores stay exactly as earned and stay on this row. This changes only the grade that is recorded, and says where it came from.'",
++  "here": "'The Test and Retest scores stay exactly as earned and stay on this row. This changes only the grade that is recorded, and says where it came from. Google Classroom follows the recorded grade and is never lowered automatically.'"
++ },
++ {
++  "path": "src/components/teacher/TestCycleManagement.jsx",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/components/teacher/next/StudentPageParts.jsx",
++  "asks": "!(HIDE && districtLacks('gradebookSync'))",
++  "draws": "<GradebookLine key={`${student.id}:${student.classId || ''}`} student={student} plan={teamsGradesPlan({ student, classes, teacherEmail, isRootAdmin })} nowValue={nowValue} onOpenOutlook={onOpenOutlook} />"
++ },
++ {
++  "path": "src/components/teacher/next/StudentPageParts.jsx",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/platform/authoring/lessonPublishingIntent.js",
++  "asks": "!isObject(input.classroom) && !(HIDE && districtLacks('lmsSync'))",
++  "does": "repairs.push('generated Google Classroom publishing metadata from the assignment title/folder');"
++ },
++ {
++  "path": "src/platform/authoring/lessonPublishingIntent.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/authoring/lessonPublishingIntent.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Topic name is missing.'",
++  "here": "'Classroom topic name is missing.'"
++ },
++ {
++  "path": "src/platform/authoring/lessonPublishingIntent.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/caseReview/conductRecords.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')",
++  "elsewhere": "CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER",
++  "here": "CONDUCT_RECORDS_NOTE"
++ },
++ {
++  "path": "src/platform/caseReview/conductRecords.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')"
++ },
++ {
++  "path": "src/platform/caseReview/conductRecords.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')",
++  "elsewhere": "'No conduct records for this window.'",
++  "here": "'No conduct records in the Discipline Tracker for this window.'"
++ },
++ {
++  "path": "src/platform/caseReview/conductRecords.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')"
++ },
++ {
++  "path": "src/platform/caseReview/conductRecords.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')",
++  "elsewhere": "CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER",
++  "here": "CONDUCT_RECORDS_NOTE"
++ },
++ {
++  "path": "src/platform/caseReview/conductRecords.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')"
++ },
++ {
++  "path": "src/platform/caseReview/studentCaseReview.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')",
++  "elsewhere": "'Conduct records'",
++  "here": "'Conduct records (Discipline Tracker)'"
++ },
++ {
++  "path": "src/platform/caseReview/studentCaseReview.js",
++  "asks": "HIDE && districtLacks('disciplineTracker')"
++ },
++ {
++  "path": "src/platform/mastery/progressPresentation.js",
++  "asks": "week.gradeSource === 'mathmaster' && !(HIDE && districtLacks('lmsSync'))",
++  "elsewhere": "'Not sent to Google Classroom'",
++  "here": "null"
++ },
++ {
++  "path": "src/platform/mastery/progressPresentation.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/preflight/lessonLinksPreflight.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Links that go with the lesson'",
++  "here": "'Posted to Google Classroom'"
++ },
++ {
++  "path": "src/platform/preflight/lessonLinksPreflight.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/preflight/lessonLinksPreflight.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Links that go with the lesson'",
++  "here": "'Posted to Google Classroom'"
++ },
++ {
++  "path": "src/platform/preflight/lessonLinksPreflight.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/preflight/lessonLinksPreflight.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'The words that go with the lesson'",
++  "here": "'The words of the Google Classroom post'"
++ },
++ {
++  "path": "src/platform/preflight/lessonLinksPreflight.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Grade Transfer waits'",
++  "here": "'Classroom and Grade Transfer wait'"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Grade Transfer waits'",
++  "here": "'Classroom and Grade Transfer wait'"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Grade Transfer waits'",
++  "here": "'Classroom and Grade Transfer wait'"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Grade Transfer.'",
++  "here": "'To correct it, re-score it without the questions MathMaster could not reproduce. The change is recorded with your name and sent on to Classroom and Grade Transfer.'"
++ },
++ {
++  "path": "src/platform/recovery/teacherRecoveryAudit.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/rewards/rewardWallet.js",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/platform/rewards/teacherRewardsModel.js",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(definition.teacherDescription)",
++  "here": "definition.teacherDescription"
++ },
++ {
++  "path": "src/platform/rewards/teacherRewardsModel.js",
++  "asks": "HIDE",
++  "elsewhere": "rewardWords(definition.gradeEffect)",
++  "here": "definition.gradeEffect"
++ },
++ {
++  "path": "src/platform/student/studentGradeCenterModel.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "`${missing} missing — not counted in this grade`",
++  "here": "`${missing} missing — your Classroom grade may be lower`"
++ },
++ {
++  "path": "src/platform/student/studentGradeCenterModel.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/student/studentGradeCenterModel.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "''",
++  "here": "' In Google Classroom, work with nothing done shows as Missing after the due date, and is recorded as 0 once the final deadline passes.'"
++ },
++ {
++  "path": "src/platform/student/studentGradeCenterModel.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/supportEvidence/supportEvidenceReport.js",
++  "asks": "HIDE && districtLacks('gradebookSync')",
++  "elsewhere": "'Item scores use MathMaster question weights.'",
++  "here": "'Each item is a separate gradebook entry in TEAMS; its category and weight are set in TEAMS, not in MathMaster. Item scores use MathMaster question weights.'"
++ },
++ {
++  "path": "src/platform/supportEvidence/supportEvidenceReport.js",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/platform/teacher/guides/guideShelf.js",
++  "asks": "HIDE && districtLacks('aiAssist') && entry.id === 'build-lesson'",
++  "does": "return false;"
++ },
++ {
++  "path": "src/platform/teacher/guides/guideShelf.js",
++  "asks": "HIDE && districtLacks('aiAssist')"
++ },
++ {
++  "path": "src/platform/teacher/guides/guideShelf.js",
++  "asks": "HIDE && districtLacks('lmsSync') && entry.wrong",
++  "elsewhere": "{ ...entry, wrong: entry.wrong.filter(({ see }) => !/Google Classroom/.test(see)) }",
++  "here": "entry"
++ },
++ {
++  "path": "src/platform/teacher/guides/guideShelf.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/platform/teacher/nextView/classSettingsModel.js",
++  "asks": "HIDE && districtLacks('gradebookSync') && group.id === 'grades'",
++  "elsewhere": "{ title: 'Grades' }",
++  "here": "null"
++ },
++ {
++  "path": "src/platform/teacher/nextView/classSettingsModel.js",
++  "asks": "HIDE && districtLacks('gradebookSync')"
++ },
++ {
++  "path": "src/platform/teacher/nextView/teacherPlaces.js",
++  "asks": "HIDE",
++  "elsewhere": "switchesHere",
++  "here": "CURRENT_DISTRICT_SWITCHES"
++ },
++ {
++  "path": "src/platform/teacher/nextView/teacherPlaces.js",
++  "asks": "HIDE",
++  "elsewhere": "switchesHere",
++  "here": "CURRENT_DISTRICT_SWITCHES"
++ },
++ {
++  "path": "src/platform/teacher/nextView/teacherPlaces.js",
++  "asks": "HIDE",
++  "does": "{ followDistrictTools((tools) => { switchesHere = tools?.features || CURRENT_DISTRICT_SWITCHES; TEACHER_PLACES = teacherPlacesFor(); PLACE_BY_TAB = new Map(TEACHER_PLACES.flatMap((place) => place.tabs.map((entry) => [ent…"
++ },
++ {
++  "path": "src/platform/teacher/testCycleTeacherRows.js",
++  "asks": "HIDE && districtLacks('lmsSync')",
++  "elsewhere": "'Shows this student their retest score and their own answers, and updates their recorded grade under the retest policy. The correct answers and worked solutions follow once no student can still take the retest, or when you release them.'",
++  "here": "'Shows this student their retest score and their own answers, and updates their recorded grade (and Google Classroom) under the retest policy. The correct answers and worked solutions follow once no student can still take the retest, or when you release them.'"
++ },
++ {
++  "path": "src/platform/teacher/testCycleTeacherRows.js",
++  "asks": "HIDE && districtLacks('lmsSync')"
++ },
++ {
++  "path": "src/services/assignmentAiService.js",
++  "asks": "HIDE",
++  "does": "{ followDistrictTools((tools) => { AI_BUILD_OFFERED = laterScreenOn('teacher.authoring.aiBuild', tools); AI_REPAIR_OFFERED = laterScreenOn('teacher.authoring.aiRepair', tools); HONORS_AI_BUILD_OFFERED = AI_BUILD_OFFERED …"
++ }
++]
+diff --git a/tests/platform/helpers/hideSwitchedOffPlaces.mjs b/tests/platform/helpers/hideSwitchedOffPlaces.mjs
+new file mode 100644
+index 000000000..6f4c6e3a1
+--- /dev/null
++++ b/tests/platform/helpers/hideSwitchedOffPlaces.mjs
+@@ -0,0 +1,45 @@
++// Every place in src/ that asks globalThis.__HIDE_SWITCHED_OFF_TOOLS__, read with a real parser: what it asks,
++// what another district gets, and what today's district gets. hideSwitchedOffTools.test.mjs holds the list exactly
++// (fixtures/hideSwitchedOffPlaces.json), so a place turned round, a word altered on either side, a place gone or a
++// new one goes red. When one is MEANT to change, print the list again and read the difference:
++//   node tests/platform/helpers/hideSwitchedOffPlaces.mjs > tests/platform/fixtures/hideSwitchedOffPlaces.json
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { parseAst } from 'rolldown/parseAst';
++
++const ROOT = new URL('../../../', import.meta.url);
++const SWITCH = '__HIDE_SWITCHED_OFF_TOOLS__';
++const LONG = 220;
++export const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
++export const filesUnder = (dir) => readdirSync(new URL(`${dir}/`, ROOT), { withFileTypes: true }).flatMap((entry) => (
++  entry.isDirectory() ? filesUnder(`${dir}/${entry.name}`) : /\.jsx?$/.test(entry.name) ? [`${dir}/${entry.name}`] : [])).sort();
++export const walkSource = (source, visit) => {
++  const go = (node, parent) => {
++    if (!node || typeof node !== 'object') return;
++    if (Array.isArray(node)) { node.forEach((entry) => go(entry, parent)); return; }
++    if (typeof node.type === 'string') visit(node, parent);
++    Object.values(node).forEach((value) => go(value, node));
++  };
++  go(parseAst(source, { lang: 'jsx' }).body, null);
++};
++
++export const placesAsking = () => {
++  const places = [];
++  for (const path of filesUnder('src')) {
++    const source = read(path);
++    if (!source.includes(SWITCH)) continue;
++    const text = (node) => (node ? source.slice(node.start, node.end).replace(/\s+/g, ' ').replaceAll(`globalThis.${SWITCH}`, 'HIDE').trim() : null);
++    const short = (node) => { const words = text(node); return words && words.length > LONG ? `${words.slice(0, LONG)}…` : words; };
++    const asks = (node) => source.slice(node.start, node.end).includes(SWITCH);
++    walkSource(source, (node, parent) => {
++      if (node.type === 'ConditionalExpression' && asks(node.test)) places.push({ path, asks: text(node.test), elsewhere: text(node.consequent), here: text(node.alternate) });
++      else if (node.type === 'IfStatement' && asks(node.test)) places.push({ path, asks: text(node.test), does: short(node.consequent) });
++      // `!(HIDE && …) && <what is drawn>`: the part after it, once, at the outermost.
++      else if (node.type === 'LogicalExpression' && asks(node.left) && /^!\(/.test(text(node.left)) && !asks(node.right) && parent?.type !== 'IfStatement') places.push({ path, asks: text(node.left), draws: short(node.right) });
++      else if (node.type === 'LogicalExpression' && /^HIDE && districtLacks\('\w+'\)$/.test(text(node))) places.push({ path, asks: text(node) });
++    });
++  }
++  return places;
++};
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(placesAsking(), null, 1));
 diff --git a/tests/platform/hideSwitchedOffTools.test.mjs b/tests/platform/hideSwitchedOffTools.test.mjs
 new file mode 100644
-index 000000000..ecffa429c
+index 000000000..328178153
 --- /dev/null
 +++ b/tests/platform/hideSwitchedOffTools.test.mjs
-@@ -0,0 +1,200 @@
+@@ -0,0 +1,167 @@
 +// A tool a district has switched off is not offered, or named, to its people
 +// (docs/handoffs/lanes/hide-switched-off-tools.md; Q684, piece 3). Every place
 +// is asked three times: with the build switch off, with it on for the current
@@ -2070,8 +2804,7 @@ index 000000000..ecffa429c
 +// another district (the tool's name must be gone).
 +import test, { afterEach } from 'node:test';
 +import assert from 'node:assert/strict';
-+import { readFileSync, readdirSync } from 'node:fs';
-+import { parseAst } from 'rolldown/parseAst';
++import { readFileSync } from 'node:fs';
 +import { REWARD_DEFINITIONS } from '../../functions/shared/rewardGrants.mjs';
 +import { DISTRICT_FEATURES } from '../../functions/shared/districtFeatures.mjs';
 +import { PLATFORM_DEFAULT_PROFILE } from '../../functions/shared/districtProfile.mjs';
@@ -2079,6 +2812,7 @@ index 000000000..ecffa429c
 +import { districtLacks, districtTools, followDistrictTools, setDistrictTools, toolsOfDistrict } from '../../src/platform/districtTools/districtTools.js';
 +import { CLASSROOM_PARTS, TEAMS_PARTS, rewardWords } from '../../src/platform/districtTools/rewardWords.js';
 +import { executableSource } from './helpers/sourceContract.mjs';
++import { filesUnder, placesAsking, walkSource } from './helpers/hideSwitchedOffPlaces.mjs';
 +
 +const HERE = 'the-current-one';
 +const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -2145,13 +2879,19 @@ index 000000000..ecffa429c
 +});
 +
 +test('every place asks the build switch before it asks the district', () => {
-+  const files = ['src/App.jsx', 'src/TeacherSidebar.jsx', 'src/platform/teacher/nextView/teacherPlaces.js', 'src/services/assignmentAiService.js',
-+    'src/components/teacher/LessonPreflightModal.jsx', 'src/components/student/StudentAssignmentResult.jsx', 'src/platform/rewards/rewardWallet.js'];
-+  for (const path of files) {
-+    executableSource(read(path)).split('\n').forEach((line, index, lines) => {
-+      if (!/\b(?:districtLacks|districtTools|followDistrictTools|rewardWords|setDistrictTools)\(/.test(line)) return;
-+      assert.match(`${lines[index - 1]}\n${line}`, /__HIDE_SWITCHED_OFF_TOOLS__/, `${path}: ${line.trim().slice(0, 120)}`);
++  const asksFirst = /__HIDE_SWITCHED_OFF_TOOLS__/;
++  for (const path of filesUnder('src')) {
++    if (path.startsWith('src/platform/districtTools/')) continue;
++    const source = read(path);
++    if (!/\b(?:districtLacks|districtTools|followDistrictTools|rewardWords|setDistrictTools)\(/.test(source)) continue;
++    // Each call stands inside a condition that asks the switch.
++    const guarded = [];
++    const calls = [];
++    walkSource(source, (node) => {
++      if (['ConditionalExpression', 'IfStatement', 'LogicalExpression'].includes(node.type) && asksFirst.test(source.slice((node.test || node.left).start, (node.test || node.left).end))) guarded.push([node.start, node.end]);
++      if (node.type === 'CallExpression' && /^(?:districtLacks|districtTools|followDistrictTools|rewardWords|setDistrictTools)$/.test(node.callee.name || '')) calls.push(node.start);
 +    });
++    calls.forEach((at) => assert.ok(guarded.some(([from, to]) => from < at && at < to), `${path}: ${source.slice(at, at + 80)}`));
 +  }
 +});
 +
@@ -2203,64 +2943,25 @@ index 000000000..ecffa429c
 +  assert.match(executableSource(read('src/app/teacher/useNewTeacherView.js')), /if \(globalThis\.__HIDE_SWITCHED_OFF_TOOLS__ && setTeacherTab && !teacherTabOn\(teacherTab, districtTools\(\)\)\) setTeacherTab\('home'\);\s*if \(!on && setTeacherTab && NEW_VIEW_ONLY_TEACHER_TABS\.includes\(teacherTab\)\) setTeacherTab\('home'\);\s*\}, \[on, teacherTab, setTeacherTab\]\);/);
 +});
 +
-+// The sentences that are written in a screen, which node cannot import: each still says today's words, and only behind the question.
-+const SENTENCES = [
-+  ['src/app/teacher/TeacherWorkspace.jsx', 'lmsSync', ['publish the saved Google Classroom post', 'grade or Classroom post changed.']],
-+  ['src/app/teacher/workspaceAssignmentActions.js', 'lmsSync', ['with the new weights and queued Google Classroom', 'using the new question weights and queued Google Classroom']],
-+  ['src/AssignmentQuestionEditorBase.jsx', 'lmsSync', ['MathMaster will queue Google Classroom']],
-+  ['src/app/teacher/gradebookTabView.jsx', 'lmsSync', ['Classroom and Grade Transfer wait.']],
-+  ['src/components/teacher/RecoveryUpgradeModal.jsx', 'lmsSync', ['due date or Classroom post']],
-+  ['src/components/teacher/AssignmentContentUpgradeModal.jsx', 'lmsSync', ['Classroom links were', 'and Classroom posts']],
-+  ['src/components/teacher/RetroactiveAccommodationReview.jsx', 'lmsSync', ['Google Classroom sync has not been requested', 'Classroom sync: ', 'Request Google Classroom sync', 'Classroom delivery: ']],
-+  ['src/components/teacher/TestCycleControls.jsx', 'lmsSync', ['one Google Classroom grade item', 'and Google Classroom is updated on the same grade item']],
-+  ['src/components/teacher/TestCycleManagement.jsx', 'lmsSync', ['Google Classroom follows the recorded grade']],
-+  ['src/platform/teacher/testCycleTeacherRows.js', 'lmsSync', ['(and Google Classroom)']],
-+  ['src/platform/recovery/teacherRecoveryAudit.js', 'lmsSync', ['Classroom and Grade Transfer']],
-+  ['src/components/teacher/StudentPersistenceRecoveryPanel.jsx', 'lmsSync', ['Google Classroom passback']],
-+  ['src/components/teacher/LessonPreflightModal.jsx', 'lmsSync', ['Google Classroom post and student notes.', 'MathMaster saves the topic, post, grade settings', '<strong>Classroom topic:', 'Google Classroom preview (']],
-+  ['src/components/teacher/LessonPreflightModal.jsx', 'lmsSync', ['notes and Google Classroom publishing details are ready']],
-+  ['src/components/teacher/LessonPreflightModal.jsx', 'aiAssist', ['Repair this question with MathMaster AI']],
-+  ['src/platform/authoring/lessonPublishingIntent.js', 'lmsSync', ['generated Google Classroom publishing metadata', 'Classroom topic name is missing.']],
-+  ['src/components/student/StudentAssignmentResult.jsx', 'lmsSync', ['or your Google Classroom score']],
-+  ['src/components/student/MyMathPathProgress.jsx', 'lmsSync', ['&ldquo;Sent to Google Classroom&rdquo;']],
-+  ['src/components/student/MyMathPathApp.jsx', 'lmsSync', ['go to Google Classroom when publishing is on']],
-+  ['src/platform/caseReview/studentCaseReview.js', 'disciplineTracker', ['Conduct records (Discipline Tracker)']],
-+  ['src/components/teacher/StudentSupportDashboard.jsx', 'gradebookSync', ['TEAMS Sync does not raise']],
-+  ['src/components/student/rewards/StudentRewardsCenter.jsx', 'gradebookSync', ['In TEAMS it counts as 100']],
-+  ['src/platform/supportEvidence/supportEvidenceReport.js', 'gradebookSync', ['a separate gradebook entry in TEAMS']],
-+];
-+// A question written inside a quoted attribute is not asked: it is shown (found in the gradebook's held-Recovery title).
-+test('no screen shows the question itself', () => {
-+  const files = (dir) => readdirSync(new URL(`../../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((entry) => (
-+    entry.isDirectory() ? files(`${dir}/${entry.name}`) : /\.jsx?$/.test(entry.name) ? [`${dir}/${entry.name}`] : []));
-+  let asked = 0;
-+  for (const path of files('src')) {
-+    const source = read(path);
-+    if (!source.includes('__HIDE_SWITCHED_OFF_TOOLS__')) continue;
-+    asked += 1;
-+    const visit = (node) => {
-+      if (!node || typeof node !== 'object') return;
-+      if (Array.isArray(node)) { node.forEach(visit); return; }
-+      const words = node.type === 'TemplateElement' ? node.value.raw : ['Literal', 'JSXText'].includes(node.type) ? String(node.value) : '';
-+      assert.ok(!words.includes('__HIDE_SWITCHED_OFF_TOOLS__'), `${path} shows the question: ${words.slice(0, 160)}`);
-+      Object.values(node).forEach(visit);
-+    };
-+    visit(parseAst(source, { lang: 'jsx' }).body);
-+  }
-+  assert.ok(asked > 30, `${asked} files ask`);
++// EVERY PLACE IN src/ THAT ASKS, held exactly: what it asks, what another district gets, and today's side, word for
++// word (helpers/hideSwitchedOffPlaces.mjs says how to print it again when a place is meant to change).
++test('every place that asks: both sides are exactly what was approved, none is turned round, none is new or gone', () => {
++  const held = JSON.parse(read('tests/platform/fixtures/hideSwitchedOffPlaces.json'));
++  assert.ok(held.length > 100, `${held.length} places`);
++  assert.deepEqual(placesAsking(), held);
++  // And whatever the list says, the other district's side never names a tool.
++  held.filter((place) => /^HIDE && districtLacks/.test(place.asks) && place.elsewhere).forEach(({ path, elsewhere }) => {
++    (elsewhere.match(/'[^']*'|`[^`]*`/g) || []).forEach((words) => assert.doesNotMatch(words, /TEAMS|Classroom|Discipline Tracker|MathMaster AI/, `${path}: ${words}`));
++  });
 +});
 +
-+test('every sentence in a screen that names a tool is behind its question, wherever it is written', () => {
-+  for (const [path, feature, words] of SENTENCES) {
-+    const lines = executableSource(read(path)).split('\n');
-+    for (const said of words) {
-+      const at = lines.flatMap((line, index) => (line.includes(said) ? [index] : []));
-+      assert.ok(at.length > 0, `${path} still says "${said}"`);
-+      at.forEach((index) => {
-+        const near = lines.slice(Math.max(0, index - 4), index + 1).join('\n');
-+        assert.ok(near.includes(`__HIDE_SWITCHED_OFF_TOOLS__ && districtLacks('${feature}')`), `${path}:${index + 1} says "${said}" without asking`);
-+      });
-+    }
++// A question written inside a quoted attribute is not asked: it is shown (found in the gradebook's held-Recovery title).
++test('no screen shows the question itself', () => {
++  for (const path of new Set(placesAsking().map((place) => place.path))) {
++    walkSource(read(path), (node) => {
++      const words = node.type === 'TemplateElement' ? node.value.raw : ['Literal', 'JSXText'].includes(node.type) ? String(node.value) : '';
++      assert.ok(!words.includes('__HIDE_SWITCHED_OFF_TOOLS__'), `${path} shows the question: ${words.slice(0, 160)}`);
++    });
 +  }
 +});
 diff --git a/tests/platform/honorsAiBuilderOff.test.mjs b/tests/platform/honorsAiBuilderOff.test.mjs
