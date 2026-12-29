@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:01:34 +0000
+Subject: [PATCH] Test: the full-screen Log Out checks hold that the page is in
+ full screen
+
+In full Chromium run headless the browser refused full screen, so the checks
+of Log Out from full screen passed on a page that was never in it: Tab had
+run off the end of the page. The button is now reached backwards, before
+anything else on the page, and the page must be in full screen before Log
+Out and, with work not sent, while it asks first. Found by audit six.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFiV7kuvmZiDHvj3Kno
+---
+ tests/browser/newStudentViewQuestion.mjs | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index e11dd6cd9b51962082d4be1d920e74de16a4826f..ec333a9435d01c73ee1e0555073980e581d28849 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -158,6 +158,13 @@ const press = async (page, name, key = 'Enter', options = {}) => {
+   await page.keyboard.press(key);
+   await page.waitForTimeout(250);
+ };
++// Before anything else on the page, and backwards: full Chromium refuses full screen once Tab has run off the end of
++// the page. And held, so that a check of the page in full screen never passes on a page that is not.
++const toFullScreen = async (page, label) => {
++  await press(page, /Full screen$/, 'Enter', { key: 'Shift+Tab' });
++  await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 5_000 }).catch(() => {});
++  check(await page.evaluate(() => Boolean(document.fullscreenElement)), label);
++};
+ const typeIn = async (page, name, text) => {
+   if (!await tabTo(page, name)) throw new Error(`Tab never reached ${name}`);
+   await page.keyboard.type(text);
+@@ -478,7 +485,7 @@ const frame = () => [
+     // Where the frame's own bars are not drawn, it is in the strip's More: the frame's button, with its question.
+     await Promise.all([['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, false], ['a laptop in full screen', LAPTOP, true]].map(async ([name, device, full]) => {
+       const { page, errors, close } = await openQuestion('classwork/1', { device });
+-      if (full) await press(page, /Full screen$/);
++      if (full) await toFullScreen(page, `frame: on ${name}, the page is in full screen before Log Out`);
+       await press(page, '.mathmaster-assignment-status-chip');
+       const button = page.locator('[data-question-account] button').filter({ visible: true });
+       const line = await page.locator('[data-question-account]').innerText().catch(() => '');
+@@ -500,10 +507,10 @@ const frame = () => [
+     // Work not sent yet: it asks first, in the window and over everything, and Escape stays.
+     await Promise.all([['a phone', PHONE, false], ['a short window', { viewport: { width: 683, height: 384 } }, false], ['a laptop in full screen', LAPTOP, true]].map(async ([name, device, full]) => {
+       const { page, close } = await openQuestion('classwork/1', { device, lesson: 'questions=real', prepare: installDeviceStorageFault });
++      if (full) await toFullScreen(page, `frame: on ${name}, with work not sent, the page is in full screen before it is typed`);
+       await setDeviceStorageFull(page, true);
+       await typeIn(page, '.mathmaster-question-stage math-field', '8');
+       await page.locator('[data-save-line]').waitFor({ state: 'attached', timeout: 15_000 });
+-      if (full) await press(page, /Full screen$/);
+       await press(page, '.mathmaster-assignment-status-chip');
+       await page.locator('[data-question-account] > button').focus();
+       await page.keyboard.press('Enter');
+@@ -515,10 +522,10 @@ const frame = () => [
+         const seen = [...box.querySelectorAll('button')].filter((button) => { const at = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2)); }).length;
+         const fixed = document.createElement('div'); fixed.style.cssText = 'position:fixed;inset:0;visibility:hidden'; box.parentElement.append(fixed);
+         const window_ = fixed.getBoundingClientRect(); fixed.remove();
+-        return { inside: top >= 0 && left >= 0 && bottom <= innerHeight + 1 && right <= innerWidth + 1, window: Math.round(window_.height) === innerHeight, seen, focus: document.activeElement.innerText };
++        return { inside: top >= 0 && left >= 0 && bottom <= innerHeight + 1 && right <= innerWidth + 1, window: Math.round(window_.height) === innerHeight, seen, focus: document.activeElement.innerText, full: Boolean(document.fullscreenElement) };
+       });
+       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `logout-asks-${device.viewport.width}.png`) });
+-      check(asked?.inside && asked.window && asked.seen === 2 && /Stay/.test(asked.focus), `frame: on ${name}, with work not sent, Log Out asks first, in the window`, JSON.stringify(asked));
++      check(asked?.inside && asked.window && asked.full === full && asked.seen === 2 && /Stay/.test(asked.focus), `frame: on ${name}, with work not sent, Log Out asks first, in the window`, JSON.stringify(asked));
+       await page.keyboard.press('Escape');
+       await page.waitForTimeout(300);
+       check(await page.locator('[data-logout-confirm]').count() === 0 && await page.evaluate(() => /Log Out/.test(document.activeElement.innerText) && Boolean(document.querySelector('.math-tool-workspace'))), `frame: on ${name}, Escape stays, back on Log Out`);
+-- 
+2.43.0
+
