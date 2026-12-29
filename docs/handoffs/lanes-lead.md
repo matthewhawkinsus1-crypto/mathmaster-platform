@@ -122,6 +122,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:48 UTC, 29 December 2026: row 30's trial on the new base; two corrections to 20:28 UTC; a second claim in the student screens; one demo finding for the integrator
+
+- **Row 30, trial pushed** (`slice-patches/student-screens/on-track-c7d76ab2/` on its branch at `d0b1d2d1e`): end tree `3df37aa325fb` on the bare base (one note's text changed since `c4c7aef33cde`); first load at its end sign-in 138,273 (0), student Home 662,960 (-80), teacher Home 789,123 (-82); near tests 4,125 of 4,126, the one red being 20b's own spelling test on three Recovery sentences that row 59's patch 0062 cures. **So row 59 must go before row 30, as the order has it.** The cut for the line comes when the finisher calls.
+- **Corrections to 20:28 UTC:** (1) 20b's file is under `functions/shared/` but the sentence is made only by the student's page, so the website carries it; it does NOT need a functions release. It stays named, as a file under `functions/`. (2) With row 47 landed first, patch 20's expected value becomes `8ea8843ed519` (from `d05b4b69c197`), not `85063411808c`.
+- **FOR THE INTEGRATOR, a bad first look in a demo, in its own file:** polish row 764, "GRADE SO FAR 0%" on a lesson just opened, in `assignmentWorkspaceView.jsx`. Not claimed here; with the observation of 20:41 UTC (a first right answer lowers the grade shown) it is the same matter: what a student is shown before they have answered much.
+- The trial re-base of the integrator's 22 student-view patches (question of 20:30 UTC) is built with product lines unchanged; its tests are running. Still only a trial.
+
+### CLAIMED FILES, added 20:48 UTC, 29 December 2026
+
+| Lane | Track | Files claimed |
+|---|---|---|
+| student screens, second claim | 3 | From polish-walk rows marked NOBODY, seen in both student views, each owner-gated (no switch): (A) `src/components/student/WhatChangedList.jsx`, `StudentGradeCenter.jsx`: on Grades, "What changed" and "Ways to raise your grade" touch with different corners and title weight, and a "New" badge sits beside the word "New:" (row 135); (B) `CCMRHub.jsx`: a skill marked "Not available" also says "Not started · Start assessment practice" (row 513); (C) `MyMathPathApp.jsx`: on a phone, pressing Start on a skill that cannot start seems to do nothing, its reason above the screen (row 268). B and C on track 3's line after row 30. All outside the integrator's 22 patches. |
+
 ## 20:46 UTC, 29 December 2026: track 2's line mended after audit two (NOT READY), 95 bytes now; both role designs corrected, back with audit one
 
 **Track 2's line, cut again:** `slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day` at `bb1058190`; end tree `e5b67bb346d0` on `c7d76ab2144f`; the sha256 of 03, 04, 08 and 09 in the entries of 20:34 and 20:40 UTC are void, the new ones are in `LINE.md`. Audit two's changes are in 03, 04, 08 and 09; piece 3's three are 05 to 07. Ledger 0, near tests pass, each new test red without its fix. Running: the whole suite; then `tests/tools`, plain checks, CI's browser jobs, the drives again. Owed: audit two's word on the mended 03, 04, 08, 09; audit three on 05 to 07.
