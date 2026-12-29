@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
 import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
 import { planClassroomPublication } from '../../src/platform/publishing/publicationPlanner.js';
+import { region } from './helpers/sourceContract.mjs';
 
 const question = (prompt, role) => ({
   type: 'algebra',
@@ -75,7 +77,7 @@ test('Preflight auto-repairs known coordinate-pair nested arrays before Firestor
     { x: 1, y: 3 },
   ]);
   assert.ok(model.warnings.some((warning) => /auto-?repaired.*coordinate/i.test(warning)));
-  assert.equal(model.errors.some((error) => /Firestore.*array directly inside another array/i.test(error)), false);
+  assert.equal(model.errors.some((error) => /cannot store/i.test(error)), false);
 });
 
 test('Preflight accepts raw V5 scatterplot-correlation intent before renderer compilation', () => {
@@ -126,17 +128,46 @@ test('Preflight blocks missing renderer contracts before the teacher presses Sav
   );
 });
 
-test('Preflight blocks unknown nested arrays and reports the path before Save to Library', () => {
+test('Preflight blocks unknown nested arrays and names the question before Save to Library', () => {
   const candidate = structuredClone(assignmentV5);
   candidate.sections[0].questions[0].xIntercepts = [[3, 0, 99]];
 
   const model = buildAssignmentV5PreflightModel(candidate);
 
   assert.equal(model.isValid, false);
-  assert.ok(model.errors.some((error) => (
-    /Firestore cannot save an array directly inside another array/i.test(error)
-    && error.includes('$.sections[0].questions[0].xIntercepts[0]')
-  )));
+  const name = `Question 1 (${model.assignmentV5.sections[0].title})`;
+  const said = `${name} cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question.`;
+  assert.ok(model.errors.includes(said), model.errors.join('\n'));
+  // The question is the one that can be repaired, and the repair is told where to look.
+  const diagnostic = model.diagnostics.find((entry) => entry.message === said);
+  assert.equal(diagnostic.source, 'persistence');
+  assert.equal(diagnostic.severity, 'blocking');
+  assert.equal(diagnostic.questionNumber, 1);
+  assert.match(diagnostic.repairRequirement, /list is directly inside another list at question\.xIntercepts\[0\]\./);
+});
+
+test('a question that cannot be stored is said once, by its number across sections; a fault outside a question names none', () => {
+  const candidate = structuredClone(assignmentV5);
+  const [first] = candidate.sections;
+  candidate.sections.push({ ...structuredClone(first), id: 'more', role: 'practice', title: 'Practice', questions: [structuredClone(first.questions[0]), { ...structuredClone(first.questions[0]), scratch: [[1], [2]] }] });
+  const count = candidate.sections.reduce((total, section) => total + section.questions.length, 0);
+  const cannotStore = (entries) => entries.filter((entry) => /cannot store/.test(entry));
+  const model = buildAssignmentV5PreflightModel(candidate);
+  assert.deepEqual(cannotStore(model.errors), [`Question ${count} (Practice) cannot be saved: part of it is written in a way MathMaster cannot store. Replace that question.`]);
+  const diagnostic = model.diagnostics.find((entry) => /cannot store/.test(entry.message));
+  assert.equal(diagnostic.questionNumber, count);
+  assert.match(diagnostic.repairRequirement, /question\.scratch\[0\], question\.scratch\[1\]/);
+
+  const outside = buildAssignmentV5PreflightModel({ ...structuredClone(assignmentV5), notes: { 1500123: [[1]] } });
+  assert.equal(outside.isValid, false);
+  assert.deepEqual(cannotStore(outside.errors), ['This assignment cannot be saved: part of it is written in a way MathMaster cannot store.']);
+  assert.doesNotMatch(JSON.stringify(outside.diagnostics), /1500123/, 'a key outside a question can be a student\'s ID');
+  for (const entry of [...model.errors, ...outside.errors]) assert.doesNotMatch(entry, /Firestore|array|\$\./);
+});
+
+test('the repair request an AI is given says where the question cannot be stored', () => {
+  const instruction = region(readFileSync('src/components/teacher/LessonPreflightModal.jsx', 'utf8'), 'const repairInstructionText = () => {', 'const copyQuestionRepairRequest', 'the repair request');
+  assert.match(instruction, /preflightModel\.diagnostics\.filter\(\(entry\) => entry\.source === 'persistence' && entry\.severity === 'blocking' && entry\.questionIndex === repairTargetIndex\)\.map\(\(entry\) => `- \$\{entry\.repairRequirement\}`\)/);
 });
 
 test('canonical V5 persistence also repairs known coordinate pairs as a save-path safety net', () => {

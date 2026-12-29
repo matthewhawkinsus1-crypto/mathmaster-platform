@@ -136,7 +136,8 @@ test('a retired question must still be storable: Firestore safety is judged on e
   ));
   const { model } = saveThroughEditor(stored, questions);
   assert.equal(model.isValid, false, 'an unsaveable record is still refused');
-  assert.match(model.errors.join('\n'), /Firestore cannot save an array directly inside another array/);
+  const number = questions.findIndex((question) => question.questionId === LEGACY_ID) + 1;
+  assert.match(model.errors.join('\n'), new RegExp(`^Question ${number} \\([^)]+\\) cannot be saved: part of it is written in a way MathMaster cannot store\\. Replace that question\\.$`, 'm'));
 });
 
 /* ------------------------------ Part 4: swap ------------------------------ */

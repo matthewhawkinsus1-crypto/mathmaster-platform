@@ -96,6 +96,8 @@ export const buildPreflightDiagnostic = ({
   identitySections = null,
   componentId = null,
   issueKind = 'assignmentIssue',
+  // What a repair has to change and where, when the message a teacher reads does not say it: { repairRequirement, places }.
+  detail = null,
 } = {}) => {
   const text = clean(message);
   if (!text) return null;
@@ -115,7 +117,8 @@ export const buildPreflightDiagnostic = ({
     source: normalizedSource,
     code: `${normalizedSource}.${stableHash(normalizeForCode(text))}`,
     message: text,
-    repairRequirement: stripQuestionPrefix(text) || text,
+    repairRequirement: clean(detail?.repairRequirement) || stripQuestionPrefix(text) || text,
+    ...(detail?.places ? { places: detail.places } : {}),
     questionIndex: context?.flatIndex ?? null,
     questionNumber: context ? context.flatIndex + 1 : null,
     questionId: clean(identityQuestion?.questionId || question?.questionId) || null,
@@ -142,6 +145,7 @@ export const buildPreflightDiagnostics = ({
         identitySections,
         componentId: group.componentId,
         issueKind: group.issueKind,
+        detail: group.details?.[message],
       });
       if (diagnostic) diagnostics.push(diagnostic);
     });

@@ -3,7 +3,7 @@ import { referenceCardSkillWarnings, validateLessonSupportsV5 } from '../contrac
 import { stepAlgebraReplayErrors } from '../supports/workedExample/stepAlgebraReplay.js';
 import { radicalReplayErrors } from '../supports/workedExample/radicalReplay.js';
 import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource.js';
-import { validateAssignmentQuestions } from '../../assignmentBlueprint.js';
+import { questionNamesOf, validateAssignmentQuestions } from '../../assignmentBlueprint.js';
 import { validateQuestionsSemantics } from '../contract/semanticValidation.js';
 import { validateAlignments, auditAlignmentSpecificity } from '../contract/alignments.js';
 import { prepareAssignmentForRuntime } from '../contract/storedAssignmentV5.js';
@@ -264,9 +264,22 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   // offers the safe repair that makes the saved assignment match.
   const toolContract = auditAssignmentToolContracts({ ...source, sections: persistenceSections });
 
-  const persistenceErrors = firestoreUnsafePaths.map((path) => (
-    `Firestore cannot save an array directly inside another array (found at ${path}). MathMaster cannot safely auto-repair this structure because it is not a recognized coordinate-pair list.`
-  ));
+  // One sentence for each question that cannot be stored, by the name Create
+  // gives it. Where the fault is goes in the repair request an AI is given, not
+  // on the teacher's screen; for a fault outside a question it goes nowhere.
+  const storedNames = [...questionNamesOf({ sections: persistenceSections }).values()];
+  const persistenceDetails = {};
+  firestoreUnsafePaths.forEach((path) => {
+    const [, section, question, place] = path.match(/^\$\.sections\[(\d+)\]\.questions\[(\d+)\](.+)$/) || [];
+    const before = persistenceSections.slice(0, Number(section)).reduce((total, entry) => total + entry.questions.length, 0);
+    const said = `${place ? storedNames[before + Number(question)] : 'This assignment'} cannot be saved: part of it is written in a way MathMaster cannot store.${place ? ' Replace that question.' : ''}`;
+    const places = [...(persistenceDetails[said]?.places || []), ...(place ? [`question${place}`] : [])];
+    persistenceDetails[said] = places.length ? {
+      places,
+      repairRequirement: `A list is directly inside another list at ${places.join(', ')}. That cannot be stored: write each inner list as an object with named fields, in the shape this question type reads.`,
+    } : null;
+  });
+  const persistenceErrors = Object.keys(persistenceDetails);
   const persistenceWarnings = firestoreRepair.repairCount > 0
     ? [`MathMaster auto-repaired ${firestoreRepair.repairCount} coordinate pair${firestoreRepair.repairCount === 1 ? '' : 's'} into Firestore-safe point objects before save.`]
     : [];
@@ -290,7 +303,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
   const alignmentSpecificityWarnings = asMessages(auditAlignmentSpecificity(deliveredQuestions).warnings);
 
   const diagnosticGroups = [
-    { source: 'persistence', severity: 'blocking', messages: persistenceErrors },
+    { source: 'persistence', severity: 'blocking', messages: persistenceErrors, details: persistenceDetails },
     { source: 'structural', severity: 'blocking', messages: asMessages(structural.errors) },
     { source: 'runtimeContract', severity: 'blocking', messages: runtimeContractErrors },
     { source: 'semantic', severity: 'blocking', messages: asMessages(semantic.errors) },

@@ -137,7 +137,7 @@ test('planes written as a list of lists cannot be stored, and Pre-Flight says so
   listed.sections[0].questions[0].planeSpace.startPlanes = [[0, 0, 1, -3], [0, 0, 1, 0], [0, 0, 1, 3]];
   const refused = reviewLesson(listed);
   assert.equal(refused.isValid, false);
-  assert.ok(refused.errors.some((error) => /Firestore cannot save an array directly inside another array/.test(error)), refused.errors.join(' | '));
+  assert.ok(refused.errors.some((error) => /^Question 1 \([^)]+\) cannot be saved: part of it is written in a way MathMaster cannot store\. Replace that question\.$/.test(error)), refused.errors.join(' | '));
 });
 
 test('a block whose activity is not one the tool has is blocked, not quietly given as a build', () => {
