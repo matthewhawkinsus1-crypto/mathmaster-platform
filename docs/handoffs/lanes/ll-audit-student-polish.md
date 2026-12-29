@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 22:04 UTC: the student guide's button in Demo Experience: 06 TAKE; 07 TAKE once the owner says yes (DM4)
+
+`claude/track-demo` at `dd0858406e`: 06 `6a803f515032`, 07 `7516f0c95b63`, after 1c's two, which stand there as 04 and 05 with the bytes I took. Built here: `91dab990e601`, `13b3aac85276`; ledger from `c7d76ab2144f` in one step 0 at each.
+
+**Read:** both places ask 1c's own switch and the guide is fetched only behind it; the last card of the teacher's guide changes only when there is something to offer. **Off:** the build differs from 1c's end in one file, the demo screen, by 3 bytes; first load 138,273 / 663,040 / 789,300. **On, both switches together:** +113 sign-in, +2,018 student Home, +2,062 teacher Home against that, for the owner's yes.
+
+**Neither had been seen in a browser. I ran, on `13b3aac85276`, sealed rig ("proved"):** 1c's check 115 of 115, 1a's walk 57 of 57, and a drive of mine with both switches on, in the classic view, the new view and on a phone: through the teacher's guide to its last card with the lesson open, into the student's guide, to its question, and back. The teacher is returned to the last card with the focus on the button, nothing of the student's view is left, one button is filled, nothing runs off the side, no page error. The tests of the two guides, the ledger, blinking, the frame and the old demo: 66 of 66.
+
+**One thing seen, 1a's, before its switch is turned on, not before landing:** "Look around on your own" pressed at the foot of the last card leaves the demo's page scrolled part-way down, so the line that everyone is made up and the student's button are above the screen. Proposed, in `DemoWithTour`: `onLeave={() => { window.scrollTo(0, 0); setTouring(false); }}`. Not tried here.
+
+**Owed:** the whole unit suite on the line's end, CI's browser jobs.
+
 ### 29 December 2026, 21:55 UTC: track 1c's re-cut: TAKE, read right, checks owed
 
 `claude/lane-demo-student-five-minutes` at `33bb28393`: 1 `e05962f27af9`, 2 `6a6bfc725956`, on 1a's end `7fca1392eefb`. Built here: `43759d59151e`, `e4b099de3eb3`, ledger 0 for each and from `c7d76ab2144f` in one step. The WORKFLOW file is the same `144e0aca1d24`.
