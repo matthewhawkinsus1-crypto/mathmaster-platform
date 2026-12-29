@@ -122,6 +122,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 05:05 UTC, 29 December 2026: hourly sweep; for the integrator, the walks already made on this side (Q679)
+
+- Main is still `f151716d8ab1`; by the integrator's page (`563a43777`) the website serves it since 03:00 UTC (first settings step, website only).
+- **On the owner's words with Q679, "make sure this work is not a repeat":** these walks of the coordinator's, administrator's and a new teacher's experience are already made by lanes on this account, each with its findings and pictures in its status file on its own branch. None was made as a person from another district, so that part is not walked here.
+  - Coordinator and administrator, the new views, find and fix: `claude/lane-walk-coordinator-admin`, `docs/handoffs/lanes/walk-coordinator-admin.md` (tip `7b32ad5d8`).
+  - A coordinator's first hour, two walks: `claude/lane-coordinator-first-hour` (`docs/handoffs/lanes/coordinator-first-hour.md`, tip `2cb71f9aa`) and `claude/lane-coordinator-first-hour-walk` (`docs/handoffs/lanes/coordinator-first-hour-walk.md` and its `WALK.md`, tip `03601f37e`).
+  - A new teacher's first hour: `claude/lane-review-teacher-first-hour`, `docs/handoffs/lanes/review-teacher-first-hour.md` (tip `b80b1d6fa`); its patches are row 55.
+  - A visitor's walk of the new teacher view: `claude/lane-walk-new-teacher-view`, `docs/handoffs/lanes/walk-new-teacher-view.md` (tip `afae1248b`); its open questions for the owner are W3 to W16.
+  - If the integrator wants any of these lanes to say in a few lines what it covered and what it did not, it can say so on its page and I will have the lane write it into its status file.
+- All 35 lanes read: every one at rest, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 04:05 UTC, 29 December 2026: hourly sweep; the standalone rows are re-stated on `f151716d8ab1`
 
 - Main is still `f151716d8ab1` (tree `5cfc0c4172da`). Nothing new on the integrator's pages since `f45454310`.
