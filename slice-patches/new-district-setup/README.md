@@ -38,7 +38,7 @@ Browsers ran in the shared sealed rig, "proved", in CI's fonts.
 ## What this does NOT prove
 
 - **The server.** It refuses every one of these additions today. In the browser check, three answers are stand-ins written from the design (`fakeDistrictSetup.js`). The emulator suites under the district rules can show it only once X1 and X2 of the design exist.
-- **CI's other browser jobs.** The planner names 76 because `App.jsx` changed. They were not run: with the switches off, no built file differs.
+- **53 of CI's browser jobs.** They are listed below, with the reason.
 - **The two new browser checks are in no CI job** until the WORKFLOW patch below is placed.
 
 ## Tests whose expectation changed
@@ -63,6 +63,25 @@ By the lanes lead's ruling of 29 December, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` lan
 **Whoever joins them needs this line.** Patch 2 gives the classic Home's "Open Administration" to the root administrator only. In `TeacherWorkspace.jsx` it must read `(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)`, or a district administrator loses the button. Patch 3 has it. Taking the line out was tried: `newTeacherViewFirstHour` and `districtAdminScreens` go red, and `districtSetupJourneys` goes red at all three sizes (tried on the cut before the mends).
 
 **Run on this form's end tree:** off, 830 built files, 0 differ from the two walk patches alone; ledger from those two, exit 0, 80 hunks, all (b); lint 0; `districtSetupJourneys` (102 checks), `districtAdminScreens` (44), each exit 0. On the cut before the mends: 83 near tests, `districtIdJourneys`, `homeBeforeFirstClass`, `accountsTabNamed` and `adminAnswerInSight`, right. `districtIdJourneys` failed once while the unit suite ran beside it, on a page still opening; alone it passed, on this form and on the two walk patches alone. Whole unit suite: run on this form, the one that would land; see the status file.
+
+## CI's browser jobs: 23 run here, 53 not
+
+For the form to land, `c2584f456f22`. The planner names all 76.
+
+**The 23**, those that open teacher Home, the class bar, Administration or the accounts screens, and the walk under the real rules. **Running; results to come:**
+- `accessibility-certification`: `browser-accessibility-keyboard-and-names`, `browser-accessibility-new-teacher-view`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`
+- `full-platform-suite`: `real-rules-browser`
+- `student-teacher-journeys`: `app-urls`, `district-id`, `polish-screens`, `polish-screens-2`, `private-controls`, `question-editor`, `teacher`, `teacher-case-review`, `teacher-drafts`, `teacher-new-view`, `teams-family-emails`
+- `theme-certification`: `browser-readability`, `forced-colours/desktop`, `forced-colours/phone`
+
+**The 53 not run**, so CI will be the first to show them. The reason: with the switches off no built file differs, and the planner names them only for files that fold away or for the test harness.
+- `accessibility-certification`: `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-ratchet`, `browser-focus-not-obscured`, `browser-keyboard-sweep/chromebook-1`, `browser-keyboard-sweep/chromebook-2`, `browser-keyboard-sweep/chromebook-3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`
+- `interactive-capability-certification`: `certify/capabilities`
+- `student-pass3-emulator-journeys`: `pass3-graph-feature-rush`, `pass3-graph-the-line`, `pass3-live-challenge-shell`, `pass3-systems-rush-screens`, `pass3-test-cycle-lifecycle`, `pass3-test-cycle-rich-tools`
+- `student-runtime-browser-gates`: `pass3-secure-screens`, `pass3-student-screens`, `pass3-student-screens-2`, `radical-step-algebra/misses`, `radical-step-algebra/solves`, `radical-step-algebra/versions`, `radical-workshop`, `response-formats`, `student-runtime`, `student-runtime-2`, `student-runtime-3`, `student-runtime-4`
+- `student-teacher-journeys`: `accommodation-review`, `every-question-renders`, `honors-ccmr`, `pass3-student-journeys`, `pass3-student-journeys-2`, `radical-server-grading`, `restored-draft-focus`, `step-algebra-operand`, `student`, `student-grade-journeys`, `student-replays`, `student-representations`, `student-teaching`, `submit-and-finish`
+- `theme-certification`: `forced-colours-lab/desktop`, `forced-colours-lab/phone`
+- `work-view-browser-matrix`: `work-view-matrix`, `work-view-opener-cover`
 
 ## WORKFLOW: `WORKFLOW-district-setup.patch`, for the integrator to place
 
