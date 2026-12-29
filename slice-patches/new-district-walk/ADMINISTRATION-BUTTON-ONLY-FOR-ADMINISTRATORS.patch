@@ -1,0 +1,88 @@
+From 54acfe4cd809bfeac7ded1fafd13872ff2ddc1e4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 04:56:40 +0000
+Subject: [PATCH] ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS: the classic
+ Home no longer offers a button that does nothing
+
+A teacher with no class, or with a student on no roster, was offered "Open
+Administration" on the classic Home. Only a root administrator has that
+screen, so for everyone else the press did nothing. The new teacher view
+already asked first; now Home does too.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../notes/administration-button.md            |  3 +++
+ .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
+ src/app/teacher/TeacherWorkspace.jsx          |  2 +-
+ .../platform/newTeacherViewFirstHour.test.mjs | 19 +++++++++++++++++++
+ 4 files changed, 24 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/administration-button.md
+
+diff --git a/docs/plans/switch-ledger/notes/administration-button.md b/docs/plans/switch-ledger/notes/administration-button.md
+new file mode 100644
+index 000000000..cfcd84fa4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/administration-button.md
+@@ -0,0 +1,3 @@
++# "Open Administration" on the classic Home
++
++One box, (d), a fix. There is no switch. The button was offered to every teacher with no class, and to a teacher with a student on no roster; only a root administrator has that screen, so for anyone else the press did nothing. The root administrator's button is unchanged. `newTeacherViewFirstHour.test.mjs` holds both.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 7d6a112f3..2211f25b3 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -71,6 +71,7 @@
+ {"key":"a71d49343542a32d","at":"+914","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
+ {"key":"a9d718a0f0da4433","at":"+1058","box":"a","what":"A Chromebook reads Ctrl K, not the Mac key, for the owner's yes (notes/find-key-for-this-computer.md)"},
+ {"key":"aa435f26f303d55a","at":"+1309","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
++{"key":"acdd00d53ab8b89d","at":"+753","box":"d","what":"a fix: Home offers Open Administration only to someone who has that screen; for anyone else the press did nothing"},
+ {"key":"b0b6dfac4cb03dae","at":"+1149","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
+ {"key":"b247c66c297f9024","at":"+65","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b4f6e459e6652be4","at":"+1031","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 2c9d8aa48..18ff46608 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -750,7 +750,7 @@ export default function TeacherWorkspace({
+       onRecommendPersonalPath={handlePersonalPathRecommendation}
+       pathInterventionBusyStudentId={pathInterventionBusyStudentId}
+       onOpenWeeklyPath={() => setTeacherTab('weeklyPath')}
+-      onOpenAdministration={() => setTeacherWorkspaceMode('administration')}
++      onOpenAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
+       onUnlockDOL={handleUnlockDOLForClass}
+       dolUnlockBusyKey={dolUnlockBusyKey}
+       onGrantDOLAttempt={handleGrantDOLAttemptForClass}
+diff --git a/tests/platform/newTeacherViewFirstHour.test.mjs b/tests/platform/newTeacherViewFirstHour.test.mjs
+index 071174373..73f7fb698 100644
+--- a/tests/platform/newTeacherViewFirstHour.test.mjs
++++ b/tests/platform/newTeacherViewFirstHour.test.mjs
+@@ -5,6 +5,7 @@ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
+ import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
+ 
+ const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node));
+ const all = (node, want, found = []) => {
+@@ -63,3 +64,21 @@ test('a teacher with no class is told so, once, and only a root administrator is
+   // Not "Needs you": the students in the class now on who "need you" are another count, in the boxes above it.
+   assert.equal(text(all(belled, (node) => node.props?.id === 'tn-needs')[0]).trim(), 'Waiting for you');
+ });
++
++test('the classic Home offers "Open Administration" only to someone who has it: for anyone else the button did nothing', async (t) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const NeedsAttentionQueue = (await loader.ssrLoadModule('/src/components/teacher/NeedsAttentionQueue.jsx')).default;
++  const alerts = ['noClasses', 'unplaceableStudents'].map((rule) => ({ id: rule, rule, kind: 'system', urgency: 'today', headline: rule, detail: 'Why.', studentId: null }));
++  const buttons = (onOpenAdministration) => all(mount(NeedsAttentionQueue, { queue: alerts, onOpenAdministration }).output, (node) => node.type === 'button' && /Administration/.test(text(node)));
++  assert.equal(buttons(null).length, 0);
++  const opened = [];
++  const offered = buttons(() => opened.push('admin'));
++  assert.equal(offered.length, 2);
++  offered[0].props.onClick();
++  assert.deepEqual(opened, ['admin']);
++  // Home's own, the classic and the new: Administration opens only for a root administrator (TeacherWorkspace).
++  const workspace = teacherWorkspaceSource();
++  assert.match(workspace, /onOpenWeeklyPath=\{\(\) => setTeacherTab\('weeklyPath'\)\}\s*onOpenAdministration=\{rootAdminUiEligible \? \(\) => setTeacherWorkspaceMode\('administration'\) : null\}/);
++});

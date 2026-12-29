@@ -1,0 +1,408 @@
+From 7595ebd386120191476e734f78c181d230672ff2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 04:56:18 +0000
+Subject: [PATCH] LESSON-SAVES-WITHOUT-EMPTY-FIELDS: a lesson that passed
+ review can be saved, and a failure names the question and stays
+
+Four Algebra I lessons (Module 3, Topic 2, Lessons 1 and 4, and their Honors
+files) said "Ready to create" and then failed with "Unsupported field value:
+undefined". A graph question whose line comes from its question family has no
+line in the file, and the compiler wrote a line with an undefined slope and
+intercept.
+
+- The compiler writes only the parts of the line the author wrote. A graph
+  question with no family and no line is still refused in review.
+- Create & Assign and Review / Edit Setup leave empty fields out of what they
+  save; to every reader an undefined field and a missing one are the same.
+- A question that still cannot be saved is named as review names it, and the
+  failure is shown in the open review until the next press, not in a notice
+  that leaves by itself.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFkxQ93MnPVMJF58Sdb
+---
+ .../lesson-saves-without-empty-fields.md      |   7 ++
+ .../app/teacher/teacherAuthoringKit.js.json   |   3 +-
+ .../workspaceAssignmentActions.js.json        |   6 +
+ .../src/assignmentBlueprint.js.json           |   9 ++
+ .../contract/authoringIntentV5Core.js.json    |   1 +
+ src/app/teacher/teacherAuthoringKit.js        |   2 +-
+ src/app/teacher/workspaceAssignmentActions.js |  14 ++-
+ src/assignmentBlueprint.js                    |  40 ++++++-
+ .../contract/authoringIntentV5Core.js         |   6 +-
+ .../teacherWorkflow/honorsCcmrJourneys.mjs    |   3 +
+ .../lessonThatPassedReviewCanBeSaved.test.mjs | 113 ++++++++++++++++++
+ 11 files changed, 191 insertions(+), 13 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/lesson-saves-without-empty-fields.md
+ create mode 100644 docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+ create mode 100644 tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/lesson-saves-without-empty-fields.md b/docs/plans/switch-ledger/notes/lesson-saves-without-empty-fields.md
+new file mode 100644
+index 000000000..d74e3018d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/lesson-saves-without-empty-fields.md
+@@ -0,0 +1,7 @@
++# A lesson that passed review can be saved
++
++All boxes are (d), a fix. There is no switch.
++
++- Four lesson files (Algebra I, Module 3, Topic 2, Lessons 1 and 4, and their Honors files) passed review and could not be created, for any district. `lessonThatPassedReviewCanBeSaved.test.mjs` gives them to the Firestore client's own check. The same test fails on `f151716d8ab1`, for all four.
++- No other lesson file in the repository compiled to an empty value, so what every other lesson saves is unchanged.
++- "Could not create assignment" is shown in the open review, where "Nothing was saved" already is, until the next press. It was a notice that left by itself. `honorsCcmrJourneys.mjs` waits twelve seconds and reads it again.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json
+index 1c901b90b..d41746170 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/teacherAuthoringKit.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"14ced1ddb4f3380b","at":"+25","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++{"key":"14ced1ddb4f3380b","at":"+25","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"f9e8ea206ee07b02","at":"+21","box":"d","what":"a fix: the authoring code also gives withoutEmptyFields"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index 57bbf0259..6348f2f63 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -1,9 +1,11 @@
+ [
++{"key":"0aea57ad6b991013","at":"+740","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
+ {"key":"0ceb7a712518ac0b","at":"+645,4","box":"a","what":"owner's yes to Q322, 23 December: the notice for a class with no Google Classroom link says the lesson is assigned (notes/classroom-not-linked-notice.md)"},
+ {"key":"11048a257b409336","at":"+858","box":"b","what":"CLASSWORK_NOTES (off as shipped): +      ...(globalThis.__CLASSWORK_NOTES__ && draft.classworkNotes ? { classworkNotes: classworkNotesSetting(draft.classworkNotes) } : {}),"},
+ {"key":"139cd9d9885b7e23","at":"+1212,6","box":"a","what":"The save that takes out a lesson's last exit ticket turns its timing off and says so, for the owner's yes (notes/exit-ticket-timing-ends.md)"},
+ {"key":"17afda8a21976864","at":"+875,2","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs). Beside it, behind TEACHING_SETTINGS, which is off: its closing minutes (notes/teacher-settings-step-1.md)."},
+ {"key":"1c442144c615f7e2","at":"+919,12","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
++{"key":"20b40c1e4a2f4f7c","at":"+732,3","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
+ {"key":"2116a3d02bec98b2","at":"+889,9","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"25e2dcf22886edbc","at":"+1432","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"25e2dcf22886edbc#2","at":"+1469","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -23,6 +25,8 @@
+ {"key":"519834f391b7009c","at":"+659","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"523a6a8190df00ca","at":"+403","box":"b","what":"CLASSWORK_NOTES (off as shipped): +        ...(globalThis.__CLASSWORK_NOTES__ && teacherReview.classworkNotes ? { classworkNotes: classworkNotesSetting(teacherReview.classwor"},
+ {"key":"57c5b57a8c897732","at":"+665","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"59a1b9c7261983da","at":"+991","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
++{"key":"59ba8885335b8061","at":"+283","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
+ {"key":"5c57ab464363787e","at":"+263","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"5c5a2de0be8bb438","at":"+841,3","box":"d","what":"Fix: a Warm-Up set to open 0 minutes before class stays 0 when the lesson is edited (warmupZeroLeadKept.test.mjs)."},
+ {"key":"68ee130bc6f46ccc","at":"+655","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -35,6 +39,8 @@
+ {"key":"880afb10d2150009","at":"+704","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"89539258af9fab4a","at":"+344,2","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"8a6f5665d81a1a74","at":"+952,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"8c35dfb6a98321ef","at":"+906","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
++{"key":"90ccd6bcba88e618","at":"+577","box":"d","what":"a fix: a lesson is saved without empty fields, and a failure to create stays in the open review"},
+ {"key":"9215d7a4cc51627d","at":"+41","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"97be677cf807a2e6","at":"+27,2","box":"d","what":"The browser no longer empties any question record: the import goes (notes/question-repair-on-the-server.md)"},
+diff --git a/docs/plans/switch-ledger/src/assignmentBlueprint.js.json b/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+new file mode 100644
+index 000000000..36fd81ca3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/assignmentBlueprint.js.json
+@@ -0,0 +1,9 @@
++[
++{"key":"0ddd14431a45d22c","at":"+760,15","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"29252393d3dde4be","at":"+725,12","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"29512865d0b41397","at":"+746,4","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"4e9265aeb24b5927","at":"+738,2","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"7a2ee4c144f2ac53","at":"+754","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"87277e7c172fcc7f","at":"+744","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"},
++{"key":"924057a67443bad4","at":"+742","box":"d","what":"a fix: withoutEmptyFields, and a question that cannot be saved is named"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index d66b71dbe..1ad136d3b 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -12,6 +12,7 @@
+ {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"73d3669d548e8691","at":"+1202,35","box":"d","what":"the import keeps four marking fields"},
+ {"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"8d4565d57e150992","at":"+2661,5","box":"d","what":"a fix: a graph line is written with only the parts the author wrote"},
+ {"key":"9c982296a0e3e583","at":"+20,3","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"a7575bcd11e5d53c","at":"+2332","box":"d","what":"the import keeps four marking fields"},
+diff --git a/src/app/teacher/teacherAuthoringKit.js b/src/app/teacher/teacherAuthoringKit.js
+index 2fa5abe77..7fd54945d 100644
+--- a/src/app/teacher/teacherAuthoringKit.js
++++ b/src/app/teacher/teacherAuthoringKit.js
+@@ -18,7 +18,7 @@
+  *
+  * Only re-exports: the logic stays in its own module, where its tests are.
+  */
+-export { parseAssignmentBlueprintText, validateAssignmentQuestions, assertFirestoreSafeAssignmentPayload } from '../../assignmentBlueprint.js';
++export { parseAssignmentBlueprintText, validateAssignmentQuestions, assertFirestoreSafeAssignmentPayload, withoutEmptyFields } from '../../assignmentBlueprint.js';
+ export { markIncompleteAssignmentDraftPublished } from '../../platform/preflight/incompleteAssignmentDraftStore.js';
+ export { validateQuestionsSemantics } from '../../platform/contract/semanticValidation.js';
+ export { buildAssignmentV5PreflightModel } from '../../platform/preflight/assignmentV5PreflightModel.js';
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 06b20a238..24f01a403 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -280,7 +280,7 @@ export function createAssignmentActions(scope) {
+     try {
+       const {
+         assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, certifyHonorsExtensionQuestion, confirmHonorsCandidateForCreate, ensurePreflightAnswerForms,
+-        creationRecoveryContent, markIncompleteAssignmentDraftPublished, normalizeLabDefinition, validateAssignmentQuestions,
++        creationRecoveryContent, markIncompleteAssignmentDraftPublished, normalizeLabDefinition, validateAssignmentQuestions, withoutEmptyFields,
+       } = await authoringKit();
+       if (!teacherReview || typeof teacherReview !== 'object') {
+         throw new Error('Publishing requires the completed Assignment Review settings.');
+@@ -574,7 +574,7 @@ export function createAssignmentActions(scope) {
+         if (recoveryContent) payload.recoveryContent = recoveryContent;
+         else delete payload.recoveryContent;
+         assertFirestoreSafeAssignmentPayload(payload);
+-        return { assignmentRef, payload, privateLabWrites };
++        return { assignmentRef, payload: withoutEmptyFields(payload), privateLabWrites };
+       };
+ 
+       const destinationVariants = destinationGroups.map((destination) => {
+@@ -729,13 +729,15 @@ export function createAssignmentActions(scope) {
+         toastWarning('Created, but MathMaster could not finish refreshing', `The assignment was saved. ${error.message} Refresh the page to see it.`);
+         classroomNotices.forEach((tell) => tell());
+       } else {
+-        toastError('Could not create assignment', `${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`);
++        // Shown in the review, which stays open, until the next press: a notice
++        // left by itself after a few seconds, and "Ready to create" stood alone.
++        throw Object.assign(new Error(`${error.message}\nNothing was created. Your review is still open with every choice kept, so you can fix this and create again.`), { saveTitle: 'Could not create assignment', cause: error });
+       }
+     }
+   };
+ 
+   const updateExistingAssignmentFromReview = async ({ draft, assignmentV5 }) => {
+-    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms } = await authoringKit();
++    const { assertFirestoreSafeAssignmentPayload, buildAssignmentV5PreflightModel, ensurePreflightAnswerForms, withoutEmptyFields } = await authoringKit();
+     const assignmentId = assignmentPreflight?.existingAssignmentId;
+     const existing = assignments.find((item) => item.id === assignmentId);
+     if (!assignmentId || !existing) throw new Error('The assignment being edited could not be found.');
+@@ -901,7 +903,7 @@ export function createAssignmentActions(scope) {
+     assertFirestoreSafeAssignmentPayload({ ...existing, ...patch });
+     // `dol` as the fields this edit changed, not the whole map from this tab's
+     // copy (which would carry students' grants with it).
+-    const { dol: editedDol, ...patchWithoutDol } = patch;
++    const { dol: editedDol, ...patchWithoutDol } = withoutEmptyFields(patch);
+     try {
+       await updateDoc(doc(db, 'assignments', existing.id), {
+         ...patchWithoutDol,
+@@ -986,7 +988,7 @@ export function createAssignmentActions(scope) {
+       // The review stays open with every choice kept, and says why it is still
+       // open: its button does not wait for this, so nothing else would.
+       console.error('Assignment Review could not save:', error);
+-      const saveProblem = { title: error.setupSaved ? 'The setup was saved, but its test settings were not' : 'Nothing was saved', message: error.message };
++      const saveProblem = { title: error.saveTitle || (error.setupSaved ? 'The setup was saved, but its test settings were not' : 'Nothing was saved'), message: error.message };
+       setAssignmentPreflight((current) => (current ? { ...current, saveProblem } : current));
+     } finally {
+       setAssignmentPreflightBusy(false);
+diff --git a/src/assignmentBlueprint.js b/src/assignmentBlueprint.js
+index 9e8782d23..9f20ee195 100644
+--- a/src/assignmentBlueprint.js
++++ b/src/assignmentBlueprint.js
+@@ -722,24 +722,56 @@ export const parseAssignmentBlueprintText = (rawValue) => {
+   }
+ };
+ 
++/** Each question of an assignment, by the name Assignment Review gives it. */
++const questionNamesOf = (assignment) => {
++  const names = new Map();
++  (Array.isArray(assignment?.sections) ? assignment.sections : []).forEach((section) => {
++    (Array.isArray(section?.questions) ? section.questions : []).forEach((question) => {
++      const where = String(section.title || section.role || '').trim();
++      names.set(question, `Question ${names.size + 1}${where ? ` (${where})` : ''}`);
++    });
++  });
++  return names;
++};
++
+ export const assertFirestoreSafeAssignmentPayload = (value) => {
+-  const visit = (current, path = '$') => {
++  const names = questionNamesOf(value);
++  const visit = (current, path = '$', name = '') => {
+     if (Array.isArray(current)) {
+       current.forEach((item, index) => {
++        const refused = `${names.get(item) || name || 'This assignment'} cannot be saved.`;
+         if (Array.isArray(item)) {
+-          throw new Error(`Firestore cannot save an array directly inside another array (found at ${path}[${index}]). Wrap the inner list in an object instead.`);
++          throw new Error(`${refused} Firestore cannot save an array directly inside another array (found at ${path}[${index}]). Wrap the inner list in an object instead.`);
+         }
+-        visit(item, `${path}[${index}]`);
++        if (item === undefined) {
++          throw new Error(`${refused} A list in it has an empty place (found at ${path}[${index}]). Fill that place or take it out.`);
++        }
++        visit(item, `${path}[${index}]`, names.get(item) || name);
+       });
+       return;
+     }
+     if (!current || typeof current !== 'object') return;
+-    Object.entries(current).forEach(([key, item]) => visit(item, `${path}.${key}`));
++    Object.entries(current).forEach(([key, item]) => visit(item, `${path}.${key}`, name));
+   };
+   visit(value);
+   return value;
+ };
+ 
++/**
++ * The same content without its empty fields. Firestore refuses a document with
++ * an undefined value anywhere in it; to every reader a field that is undefined
++ * and one that is not there are the same, and review judged it as not there.
++ * Dates and Firestore's own values are kept as they are. An empty place in a
++ * list is left for assertFirestoreSafeAssignmentPayload to refuse: taking it
++ * out would move the items after it.
++ */
++export const withoutEmptyFields = (value) => {
++  if (Array.isArray(value)) return value.map(withoutEmptyFields);
++  const prototype = value && typeof value === 'object' ? Object.getPrototypeOf(value) : undefined;
++  if (prototype !== Object.prototype && prototype !== null) return value;
++  return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined).map(([key, item]) => [key, withoutEmptyFields(item)]));
++};
++
+ // The single list of what a question may be. The authoring contract shown to an
+ // AI is generated from this, so a newly registered tool becomes authorable
+ // without anyone editing a help document.
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index a48130376..5950b1a9f 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -2658,7 +2658,11 @@ const compileIntent = (q, index, repairs) => {
+       const l = q.lineIntent || q.line || {};
+       let mode = q.mode || l.mode;
+       if (!mode) mode = q.givenPoints || l.givenPoints ? 'throughPoints' : q.point || l.point ? 'pointSlope' : q.standardForm || l.standard ? 'standardForm' : q.orientation || l.orientation ? 'verticalHorizontal' : 'slopeIntercept';
+-      out = copyCommon(q, { type, mode, line: q.line || (mode === 'slopeIntercept' ? { m: q.m ?? l.m, b: q.b ?? l.b } : undefined), factored: q.factored || l.factored, givenPoints: q.givenPoints || l.givenPoints, point: q.point || l.point, slope: q.slope ?? l.slope, standard: q.standardForm || l.standard, orientation: q.orientation || l.orientation, value: q.value ?? l.value, constructionPolicy: q.constructionPolicy || l.constructionPolicy, graphBounds: q.graphBounds || l.graphBounds, snapStep: q.snapStep ?? l.snapStep, tolerance: q.tolerance ?? l.tolerance, referenceLine: q.referenceLine || l.referenceLine, lineReadout: q.lineReadout ?? l.lineReadout });
++      // Only what was written. A question whose family draws the line names
++      // neither m nor b, and `{ m: undefined, b: undefined }` passed review and
++      // then could not be saved (Firestore refuses an undefined value).
++      const writtenLine = Object.fromEntries(Object.entries({ m: q.m ?? l.m, b: q.b ?? l.b }).filter(([, value]) => value != null));
++      out = copyCommon(q, { type, mode, line: q.line || (mode === 'slopeIntercept' && Object.keys(writtenLine).length ? writtenLine : undefined), factored: q.factored || l.factored, givenPoints: q.givenPoints || l.givenPoints, point: q.point || l.point, slope: q.slope ?? l.slope, standard: q.standardForm || l.standard, orientation: q.orientation || l.orientation, value: q.value ?? l.value, constructionPolicy: q.constructionPolicy || l.constructionPolicy, graphBounds: q.graphBounds || l.graphBounds, snapStep: q.snapStep ?? l.snapStep, tolerance: q.tolerance ?? l.tolerance, referenceLine: q.referenceLine || l.referenceLine, lineReadout: q.lineReadout ?? l.lineReadout });
+       break;
+     }
+     case 'stepAlgebra2':
+diff --git a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+index 73c085b7d..b6c0b8bdf 100644
+--- a/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
++++ b/tests/browser/teacherWorkflow/honorsCcmrJourneys.mjs
+@@ -318,6 +318,9 @@ const SCENARIOS = {
+     const toast = await textOf(page.getByText(/Nothing was created/).first());
+     expect(label, /Your review is still open with every choice kept/.test(toast), `the failure says nothing was created (${toast.slice(0, 200)})`);
+     expect(label, (await newAssignments(page, before)).length === 0, 'a failed save leaves no assignment behind');
++    // The answer stays in the review until the next press: a notice left after ten seconds.
++    await page.waitForTimeout(12000);
++    expect(label, /The connection dropped while saving/.test(await textOf(reviewDialog(page).locator('[data-preflight-save-problem]'))), 'the failure is still in the review twelve seconds later');
+     expect(label, await reviewDialog(page).isVisible(), 'the review stays open');
+     if (device.name === 'phone') await goToStep(page, 'Classes');
+     expect(label, (await honorsState(page)) === 'ready' && JSON.stringify(await sourcedIds(page)) === JSON.stringify(swapped), 'the prepared Honors version is kept');
+diff --git a/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs b/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
+new file mode 100644
+index 000000000..b962884bf
+--- /dev/null
++++ b/tests/platform/lessonThatPassedReviewCanBeSaved.test.mjs
+@@ -0,0 +1,113 @@
++// A LESSON THAT PASSED REVIEW CAN BE SAVED.
++//
++// Four Algebra I lessons (Module 3, Topic 2, Lessons 1 and 4, and their Honors
++// files) said "Ready to create" and then failed on Create & Assign: "Unsupported
++// field value: undefined". Each has a graph question whose line comes from its
++// question family, so no line is written in the file, and the compiler wrote
++// `line: { m: undefined, b: undefined }` for it. Firestore refuses that.
++//
++// The save here is the real Firestore client's own check of the document,
++// which runs before anything is sent: no database and no network is used.
++
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { deleteApp, initializeApp } from 'firebase/app';
++import { deleteField, doc, getFirestore, terminate, writeBatch } from 'firebase/firestore';
++import {
++  assertFirestoreSafeAssignmentPayload, parseAssignmentBlueprintText, validateAssignmentQuestions, withoutEmptyFields,
++} from '../../src/assignmentBlueprint.js';
++import { buildAssignmentV5PreflightModel } from '../../src/platform/preflight/assignmentV5PreflightModel.js';
++import { canonicalV5PersistencePatch } from '../../src/platform/contract/storedAssignmentV5.js';
++import { flattenV5Sections } from '../../src/platform/contract/assignmentSchemaV5.js';
++import { resolveFamilyQuestionInstance } from '../../functions/shared/questionFamilyInstance.mjs';
++import { region } from './helpers/sourceContract.mjs';
++import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
++
++const LESSONS = [
++  'T2_L1_Solving_Systems_by_Graphing',
++  'T2_L1_Solving_Systems_by_Graphing_Honors',
++  'T2_L4_Graphing_Inequalities_in_Two_Variables',
++  'T2_L4_Graphing_Inequalities_in_Two_Variables_Honors',
++];
++const lessonText = (name) => readFileSync(`teacher-import-jsons/algebra1-module3/${name}.json`, 'utf8');
++const review = (text) => buildAssignmentV5PreflightModel(parseAssignmentBlueprintText(text).assignmentV5);
++
++const app = initializeApp({ projectId: 'demo-save-check', apiKey: 'none' }, 'save-check');
++const db = getFirestore(app);
++after(async () => { await terminate(db); await deleteApp(app); });
++/** Throws what Create & Assign would show if Firestore refuses the document. */
++const savedByFirestore = (data) => writeBatch(db).set(doc(db, 'assignments', 'new-lesson'), data);
++
++for (const name of LESSONS) {
++  test(`${name}: passes review, and Firestore accepts it`, () => {
++    const model = review(lessonText(name));
++    assert.equal(model.isValid, true, model.errors.join('\n'));
++    assert.doesNotThrow(() => savedByFirestore(canonicalV5PersistencePatch(model.assignmentV5)));
++    // Create saves the questions once more validated, in the same sections.
++    assert.doesNotThrow(() => savedByFirestore({ questions: validateAssignmentQuestions(flattenV5Sections(model.assignmentV5)) }));
++  });
++}
++
++const LESSON = LESSONS[0];
++const withQuestionTwo = (change) => {
++  const lesson = JSON.parse(lessonText(LESSON));
++  Object.assign(lesson.sections[0].questions[1], change);
++  return JSON.stringify(lesson);
++};
++
++test('the family still draws the line, and a line that was written is kept', () => {
++  const question = review(lessonText(LESSON)).assignmentV5.sections[0].questions[1];
++  assert.equal(question.questionFamily.id, 'linear.graphFromSlopeIntercept');
++  assert.equal('line' in question && question.line !== undefined, false, 'no line is written for the family');
++  const { question: version, error } = resolveFamilyQuestionInstance({ question, assignmentId: 'lesson', storageIndex: 1, allocation: { seat: 0, variant: 0, index: 0 } });
++  assert.ok(!error);
++  assert.ok(Number.isFinite(version.line.m) && Number.isFinite(version.line.b), 'a student is asked for a real line');
++
++  assert.deepEqual(review(withQuestionTwo({ m: 3, b: -2 })).assignmentV5.sections[0].questions[1].line, { m: 3, b: -2 });
++  assert.deepEqual(review(withQuestionTwo({ m: 0, b: 0 })).assignmentV5.sections[0].questions[1].line, { m: 0, b: 0 });
++});
++
++test('a graph question with no family and no line is still refused in review', () => {
++  for (const written of [{}, { m: 3 }, { b: 2 }]) {
++    const model = review(withQuestionTwo({ questionFamily: undefined, prompt: 'Graph y = 3x − 2.', ...written }));
++    assert.equal(model.isValid, false);
++    assert.match(model.errors.join('\n'), /Question 2 \(graphing2\) is invalid: slopeIntercept mode requires finite line m and b values/);
++  }
++});
++
++test('an empty field is left out of what is saved; dates and Firestore values are not touched', () => {
++  const createdAt = new Date(0);
++  const remove = deleteField();
++  const payload = { title: 'Lesson', folder: undefined, createdAt, remove, sections: [{ questions: [{ a: undefined, b: null, c: 0, d: '', e: { f: undefined } }] }] };
++  const saved = withoutEmptyFields(payload);
++  assert.deepEqual(saved, { title: 'Lesson', createdAt, remove, sections: [{ questions: [{ b: null, c: 0, d: '', e: {} }] }] });
++  assert.equal(saved.createdAt, createdAt);
++  assert.equal(saved.remove, remove);
++  assert.throws(() => savedByFirestore({ sections: payload.sections }), /Unsupported field value: undefined/);
++  assert.doesNotThrow(() => savedByFirestore({ sections: saved.sections, createdAt }));
++});
++
++test('a question that cannot be saved is named as review names it', () => {
++  const lesson = (bad) => ({ sections: [
++    { title: 'Warm-Up', questions: [{ prompt: 'One' }, { prompt: 'Two' }] },
++    { role: 'practice', questions: [{ prompt: 'Three', ...bad }] },
++  ] });
++  assert.throws(() => assertFirestoreSafeAssignmentPayload(lesson({ table: { rows: [[1, 2]] } })), /^Error: Question 3 \(practice\) cannot be saved\. .*sections\[1\]\.questions\[0\]\.table\.rows\[0\]/);
++  assert.throws(() => assertFirestoreSafeAssignmentPayload(lesson({ choices: ['a', undefined] })), /^Error: Question 3 \(practice\) cannot be saved\. A list in it has an empty place/);
++  assert.throws(() => assertFirestoreSafeAssignmentPayload({ notes: [[1]] }), /^Error: This assignment cannot be saved\./);
++  assert.doesNotThrow(() => assertFirestoreSafeAssignmentPayload(lesson({ empty: undefined })));
++});
++
++test('Create and Edit Setup save without empty fields, and a failure stays in the open review', () => {
++  const source = teacherWorkspaceSource();
++  const create = region(source, 'const handleCreateAssignment = async', 'const updateExistingAssignmentFromReview', 'create');
++  assert.match(create, /assertFirestoreSafeAssignmentPayload\(payload\);\s*return \{ assignmentRef, payload: withoutEmptyFields\(payload\), privateLabWrites \};/);
++  const failure = create.slice(create.lastIndexOf('} else {'));
++  assert.match(failure, /throw Object\.assign\(new Error\([\s\S]*Nothing was created[\s\S]*saveTitle: 'Could not create assignment'/);
++  assert.doesNotMatch(failure, /toastError/, 'not a notice that leaves by itself');
++  const edit = region(source, 'const updateExistingAssignmentFromReview = async', 'const confirmAssignmentPreflight', 'edit setup');
++  assert.match(edit, /\.\.\.patchWithoutDol \} = withoutEmptyFields\(patch\);/);
++  const confirm = region(source, 'const confirmAssignmentPreflight = async', 'const saveQuestionEditor', 'confirm');
++  assert.match(confirm, /const saveProblem = \{ title: error\.saveTitle \|\|/);
++});
