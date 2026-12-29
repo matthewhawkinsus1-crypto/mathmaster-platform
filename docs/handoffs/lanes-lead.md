@@ -124,6 +124,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:36 UTC, 29 December 2026: track 3, whole suite green on the website-only end
+
+- Track 3's finisher (README at `1f3032cf7c` on `claude/lane-polish-fixes-assignments-library`), on the website-only end `6b3a99816a7a`: whole suite 25,553 tests, 25,551 pass, 0 fail, 2 skipped (22:36 UTC); tests/tools 2,165 of 2,165; lint 0; ledger 0.
+- First load on that end: sign-in 138,273, student Home 662,952, teacher Home 787,246. Against track 2's tree under the line: 0 / 88 smaller / 2,008 smaller.
+- Still owed on the full end `fb27995c347f`: the whole suite (running, about 55 minutes), the finisher's three browser jobs, row 30's four, the 52 emulator suites.
+
 ## 22:35 UTC, 29 December 2026: track 3, row 39's four browser jobs green on the full end
 
 - Row 39's lane, on track 3's full end `fb27995c347f`, rig `8590bdb9345e`, seal proved in each job: question-editor 5 of 5 commands; step-algebra-operand 1 of 1 (its nightly-only repeat not run); pass3-student-journeys 8 of 8; pass3-student-journeys-2 12 of 12. No red, no rerun.
