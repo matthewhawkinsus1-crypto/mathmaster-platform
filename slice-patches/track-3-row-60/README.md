@@ -24,3 +24,11 @@ Base: the line's website end, tree `dae5fd6a8098bafd6c58a82b80e08a4736a0c745` (c
 **Why a test line moves:** `0002` steps aside beside Gate Rider, and its unit test reads the tool's own file to hold the name it looks for. That file comes with the SERVER patches, so on the website end the line would be red for want of it.
 
 Nothing here is under `functions/` or `.github/`. **No switch: each file changes what people see as soon as it is released.** Beside Gate Rider, on a phone, the verdict still goes off the top, as today.
+
+## Placed on the line, and what ran, 29 December
+
+The finisher placed `0001` to `0005` as `0093` to `0097` and `AFTER-SERVER-22` as `SERVER-23`; `0006` stays out until the owner answers N94. Full end `fb27995c347f`, built here from the finisher's files and the same. The audit: TAKE stands (21:55 UTC).
+
+- **First load,** `measure.mjs`, sign-in / student Home / teacher Home: before `138,273 / 662,953 / 787,247`, after `138,273 / 662,952 / 787,246`.
+- **On `fb27995c347f`, sealed rig, proved, no alarm:** the ride at 844 by 390, 3 of 3, 30 checks each; `polish-screens` 28 of 28 steps, 11 minutes; `polish-screens-2` 31 of 31, 12 minutes.
+- The whole suite is the finisher's.

@@ -2,6 +2,10 @@
 
 **The owner said yes to four rows here on 24 December, 00:37 UTC (Q347):** 167, 446 for the Bell Schedule, 475, and 476 as option A. I read it in `docs/commercial/owner-decisions.md` at `24cc8422e` and on the page answered, `docs/commercial/owner-polish-eight-groups.md` at `dd806fbbd`, with the long list it links to. **It is a yes to merge once checks are clean. It is not a release.** The integrator merges.
 
+## Row 60 is on track 3's line, 29 December, 22:00 UTC
+
+Files, trees, hashes and results: [`slice-patches/track-3-row-60/README.md`](../../../slice-patches/track-3-row-60/README.md). The line's full end is `fb27995c347f`; the finisher (row 59's lane) runs the whole suite. Row 583 waits for the owner's answer to N94.
+
 ## Track 3, "a sleek, consistent look": the new base, 29 December, 20:30 UTC
 
 Base by the lanes lead: `c7d76ab2144f` (tree `eb25ffd68496`) on `claude/lane-after-release-set`. The track's one line is `claude/track-sleek-look`; its finisher is row 59's lane; these patches are cut last, on that line's end, when the finisher calls. **On the bare base, first look:** it holds none of the six. B, Bar and Late answers apply unchanged. A and L stop only at ledger records. The Bell Schedule stops in code, in its test edit and in its record, because the heading row it joins comes with the fourth set, which is not in the base.
