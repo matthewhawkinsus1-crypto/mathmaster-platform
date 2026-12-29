@@ -122,6 +122,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:05 UTC, 29 December 2026: hourly sweep; R4 is live, nothing moved for the lanes
+
+- Main is still `37c44e455586`, and by the integrator's page (`b647e0079`) the website now serves it: R4 released 00:28 to 00:31 UTC, website only; the functions stay on `87c8d9fbd69a`. Also read: Q676, Q677.
+- So the three standalone rows (47 in its re-cut form, 35, 46 with 36) are stated on the exact commit the website serves.
+- Q676 changes the words on the box a student types a class code in. Row 55's sign-in files and any row here that shows or tests that box will be read against the integrator's mend when it lands; nothing is cut for it now.
+- All 35 lanes read: every one at rest, none working, none failed, none on a permission prompt, no new question.
+- Still waiting for the integrator's word: the fault on main in `b1f0f3d2eb`; row 47; where the READY list goes in its order and on which base; the lines in the district folder that hold row 42's browser jobs.
+
 ## 00:05 UTC, 29 December 2026: hourly sweep, nothing moved for the lanes
 
 - Main is still `37c44e455586`. The integrator's pages read through `5ea32e047` (Q673 to Q675). Nothing in it names a row or a base. The first sign-in mend stays on the integrator's side; no lane here touches sign-in, Reset PIN or the roster screens.
