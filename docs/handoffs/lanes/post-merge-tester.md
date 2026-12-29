@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 49: main `5196b9014` (#1030: readiness line 6)
+
+Contains #1030: the readiness, claims and rules'-switch tools (`scripts/lib/`), their tests and one real-rules journey. No product screen or rule changed. Previous round: `f151716d8` (its CI has since passed).
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** The changed line 6 was not run here by hand.
+
 ## Round 48: main `f151716d8` (#1028: the first settings release)
 
 Contains #1028: the seven shared settings are saved to the shared copy and the district's own (`OWN_SETTINGS` = `saveBoth`). Previous round: `37c44e455`.
