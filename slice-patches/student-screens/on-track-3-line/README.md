@@ -1,5 +1,7 @@
 # Row 30, student screens 11 to 20b, on track 3's line (29 December 2026, 21:40 UTC)
 
+**Taken into the line: the finisher put it in as 0083 to 0092, and 20b as SERVER-22; the audit's TAKE stands (21:55 UTC).** The trees below are from before the line put website files first.
+
 **Cut on the line's end `e54ed1843f92283a869cf81776b18f682741205d`** (base `c7d76ab2144f`, track 2's 01 to 07, then 0001 to 0103 of `slice-patches/track-sleek-look/` at `460e77148c`), rebuilt here to that exact tree.
 
 - **End tree: `ed68036daa38e5fad96a5cb02033253163e9e8a3`.** Without 20b: `c7be41123529`. Plain `git am`, in this order.
@@ -30,16 +32,18 @@ First load by `measure.mjs`, gzip bytes, from the line's end 138,273 / 663,029 /
 
 ## Three new ones, after row 30: each WAITS FOR THE OWNER
 
-In `waits-for-the-owner/`, on the end tree above, in this order. No switch. Not yet read by the audit.
+In `waits-for-the-owner/`, on the end tree above, in this order. No switch. **Student-polish audit, 29 December, 21:55 UTC: TAKE for all three once the owner says yes** (SP1, SP2, SP3 on the lanes lead's board).
+
+**On the line as it is now, after row 60** (`6b3a99816a7a`): trees `5300f75d1a87`, `9588a2ee32e0`, `e5ad73595234`, ledger 0; the server and workflow files still go on after them, `583466f13eff`. The audit read 33 as `c7c1678d80f8`; since then one sentence was taken out of its note, at its word, and nothing else.
 
 | Patch | sha256 | Tree after | Question (recommended: yes) | First load, from row 30's end |
 | --- | --- | --- | --- | --- |
 | `31-GRADES-BOXES-ALIKE.patch` | `ccb33737428b0fd4e33f0964987b87d22ca505e6178cbbe67e0651ce3ef84bbe` | `a425d0e472ca` | On a student's Grades, the boxes "What changed" and "Ways to raise your grade" touch and their titles differ. May they look alike, with a space between them; may "Past Marking Periods" start at the left in bold like the other titles; and may a new lesson read "New" and its name, not "New" and then "New: Lesson 4"? | 0 / -12 / -12 |
 | `32-CLOSED-SKILL-OFFERS-NOTHING.patch` | `79b2443437d3b9534b7198e37a55a52a7f23a0f711b3b9163da7e2ef0ae13330` | `f632c5f29a14` | In College and Career, a skill marked "Not available" also says "Not started · Start assessment practice". May it say only "Not started"? | 0 / -12 / -12 |
-| `33-PATH-ANSWER-IN-SIGHT.patch` | `c7c1678d80f8e67b53c95b978755a638f2385bdb4d947597730b5acdc5901ec7` | `8164d0c1268c` | On My Math Path, when a session cannot start, the reason is shown at the top of the page, out of sight on a phone. May it stay at the top of the screen, under the student's name, until it is dismissed? | 0 / -13 / -15 |
+| `33-PATH-ANSWER-IN-SIGHT.patch` | `831173e6aa70f1d2d4456acd17b7c49eb4bece4e00799dd427661660ba982ade` | `(note only since)` | On My Math Path, when a session cannot start, the reason is shown at the top of the page, out of sight on a phone. May it stay at the top of the screen, under the student's name, until it is dismissed? | 0 / -13 / -15 |
 
 - **Pictures, today and proposed:** `../pictures-grades-path/`, made-up students.
 - **Notes cured:** the polish walk's rows 135, 513 and 268, and its Grades row. 31 takes the place of this lane's older GRADES-BOXES-APART.
 - **Ledger** 0 from `c7d76ab2144f` after each. **Platform tests that read these files:** 89 files, 1,104 of 1,104, on the last tree.
-- **Browser, sealed rig, "proved":** `studentHomeToday`, `studentWhatChanged`, `studentGradesRaise`, `ccmrPlanHub`, `myMathPathLandmarks`, all exit 0. With the source of row 30's end and these patches' checks, `studentGradesRaise` (31), `ccmrPlanHub` (32) and `myMathPathLandmarks` (33) are red. On teachers' screens, 33 was not looked at.
+- **Browser, sealed rig, "proved":** `studentHomeToday`, `studentWhatChanged`, `studentGradesRaise`, `ccmrPlanHub`, `myMathPathLandmarks`, all exit 0. With the source of row 30's end and these patches' checks, `studentGradesRaise` (31), `ccmrPlanHub` (32) and `myMathPathLandmarks` (33) are red. The audit looked at a teacher's read-only Path: no button there brings the notice.
 - **One check of main's edited, 31:** `tests/platform/studentWhatChanged.test.mjs`, the line that asks for `{item.text}` in a row; it now asks for that text, or the same without "New: " when the "New" mark is there.

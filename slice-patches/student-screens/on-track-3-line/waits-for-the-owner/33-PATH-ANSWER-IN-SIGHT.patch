@@ -1,4 +1,4 @@
-From 9e115aaccc127e6ba5eb72c4dfc4c777329d5087 Mon Sep 17 00:00:00 2001
+From 9b5b87e7eaba7773069d1883f6496f80a62c72bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 21:21:44 +0000
 Subject: [PATCH] My Math Path: a Start that cannot start says why where the
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 
 diff --git a/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md b/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
 new file mode 100644
-index 000000000..d55982c34
+index 000000000..b5349ea0a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/student-screens-path-answer-in-sight.md
 @@ -0,0 +1,13 @@
@@ -23,7 +23,7 @@ index 000000000..d55982c34
 +
 +Box **a**, a visible change with no switch. **Waits for the owner's yes.**
 +
-+**Where:** My Math Path, a Start that cannot start: the skill has too little practice published, or what is ready is still being checked. Also the teacher's read-only view of a student's Path.
++**Where:** My Math Path, a Start that cannot start: the skill has too little practice published, or what is ready is still being checked.
 +
 +**Today:** the reason is drawn above the list. Pressed far down, on a phone above all, the button seems to do nothing. **Proposed:** the same words stay at the top of the screen, under the student's name bar, while the page is scrolled, until "Dismiss" or the next press that starts.
 +
