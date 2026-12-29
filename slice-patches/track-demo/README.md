@@ -8,13 +8,13 @@ Switch: `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as shipped. T
 
 | # | Patch | Needs | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
-| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | the base alone is enough | `12aba4e36cc9a1e850797b195b206a735113eac514c9fe0fa218dc5c5fdacc1f` | `c945f31a97322fe17940123a362b6cfd79d16067` (alone on the base: `261eee55f918e9f07c36e92b47a4485e05fa4d02`) |
-| 2 | `02-VITE-SWITCH-LINE.patch`, for the integrator to place | track 2's end | `4263c75fc79cb765d7235be0b52ae7cc3fb26ed1f6c47d26d0bf78fb5aefdb28` | `d4c759ac3f151b78ba70dd7b2f2b118f9df0f6f9` |
-| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | **track 2's end**: it changes a line piece 3 added | `39c1f30ce280784ea60c3a58855daa2430649aa117bc1519830f0e028d722db2` | `99e7899b89f00514a5ab2b97776c4c712380e43f` |
+| 1 | `01-DEMO-TEACHER-FIVE-MINUTES.patch` | the base alone is enough | `834558a8d91702bc74add35a2c0afb68d725a4a864dd386b774cd563e019aae6` | `c9ea27e291f6d8356ba17f864d65858573296df1` (alone on the base: `8763389ad0fc852d7ef55438c8a70792e77cbde6`) |
+| 2 | `02-VITE-SWITCH-LINE.patch`, for the integrator to place | track 2's end | `4263c75fc79cb765d7235be0b52ae7cc3fb26ed1f6c47d26d0bf78fb5aefdb28` | `3986a6dedc341879503407a3aedcf4fe1a441078` |
+| 3 | `03-DEMO-IN-FRONT-MENUS.patch` | track 2's end | `d4b7b765fba0ecde8cbd5c9749af7ec5b0422f485ae52084b4c5f7fd46f0a5f7` | `7fca1392eefb165c5f274db303f978a43521c322` |
 
-**End tree: `99e7899b89f00514a5ab2b97776c4c712380e43f`.** The same three files give `f27b2034fa4c` on track 2's earlier end `52129c8e3dc3`.
+**End tree: `7fca1392eefb165c5f274db303f978a43521c322`.** Patch 1 without patch 2 is safe: the constant is undefined, which is off. If the owner says no to track 2's 04, 08 or 09, the trees are stated again.
 
-Patch 1 without patch 2 is safe: the constant is undefined, which is off.
+**Second cut, 21:20 UTC, 29 December.** The first (`99e7899b89f0`) turned two existing tests red, `districtGradebookSeam` and `switchLedger`; neither test is edited. Changed since it: the order in the classic menu is made as each group is drawn; `DEMO_FRONT` has its row in the switches' table; the class is lane 1b's; the browser walk reads five more places a guide could leave something (the audit's change), and its top-bar check, which could not fail, now can.
 
 ## What changes with the switch on
 
@@ -33,30 +33,33 @@ Nothing a person sees. Two unused rules stay in the new view's own stylesheet, 5
 | | |
 | --- | --- |
 | base | 138,273 / 663,040 / 789,205 |
-| track 2's earlier end, `52129c8e3dc3` | 138,273 / 663,040 / 789,258 (the 53 are track 2's) |
-| these three on it | 138,273 / 663,040 / 789,258, so 0 added here |
+| track 2's end | 138,273 / 663,040 / 789,300 (the 95 are track 2's) |
+| this line's end, off | 138,273 / 663,040 / 789,298: nothing added |
+| this line's end, **switch on** | 138,273 / 663,062 / 789,364: **22 more at student Home, 64 more at teacher Home** |
 
-Measured before one comment and one note were reworded; no code line of these patches differs. Not yet measured on the new end.
+**The 22 and 64 bytes need the owner's yes before the switch is turned on**, not before landing.
+
+Off, two built files differ from track 2's: the Demo Experience screen (15 bytes, uncompressed) and `teacherNext.css`.
 
 ## What ran
 
-- `demoTeacherTour.test.mjs` and `demoInFrontMenus.test.mjs`: 9 of 9. Eighteen breaks were made by hand, one at a time, and each turned a test red. One of them was first made wrongly and passed; made again, it went red. Seventeen were made before the guide was put behind a lazy import and the tests were split into two files, and were not repeated on the last cut.
-- Switch ledger from the base in one step: exit 0 for patch 1 alone and, on track 2's earlier end, for the whole line.
-- Lint, `validate:authoring-v5`, the two assignment-source audits, `audit:theme-colors`, `release:path:verify`: exit 0, on the first cut of these patches.
-- `demoTeacherTourJourneys.mjs`, sealed rig ("proved"), CI's fonts: all green in the classic view, the new view at 1366x768 and a phone, on the base with this work's earlier cut, not yet on the end tree.
+- Own tests: 10 of 10. Every platform test that names a changed file, and the switch ledger's: 438 of 438, on a cut whose only later changes are the browser walk and one table cell.
+- `demoTeacherTourJourneys.mjs` on the end tree, sealed rig ("proved"), CI's fonts: 57 of 57, classic view, new view at 1366x768, and a phone. Eight breaks, each red: something kept under a key that holds the teacher's id, under an ordinary key, in sessionStorage, in IndexedDB, in a cookie; a web request; a record written; the question drawn over the top bar. The ordinary key was tried on the walk before its last change.
+- Switch ledger from the base in one step: exit 0 for patch 1 alone and for the whole line.
+- Lint, `validate:authoring-v5`, the two assignment-source audits, `audit:theme-colors`, `release:path:verify`: exit 0, on the first cut.
 - No existing check was edited.
 
 ## Owed
 
 - The whole platform suite and `tests/tools` on the end tree: running.
-- The browser walk on the end tree, and CI's browser jobs that open a changed screen.
-- First load and the ledger on the new end tree.
-- `audit:answer-acceptance` and the seeds' `--check` scripts on the end tree.
-- The audit's word.
-- A row for `DEMO_FRONT` in the table of switches (`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`): with the names, in one cut.
-- The class's names, to be the made-up school's own (lane 1b).
+- CI's browser jobs that open Demo Experience or the new teacher view, and the plain checks again, on the end tree.
+- The audit's word on this cut. On the first cut: TAKE WITH CHANGE; its three points are in.
 
-**A check that will need a change when the switch is turned on, not now:** `newTeacherViewParityJourneys.mjs:242` looks for a tab named "Demo" under Setup.
+## Before the switch is turned on
+
+- The owner's yes to the 22 and 64 bytes.
+- The question in the guide is a system of equations, and the player heads it "Literal Equations" (`src/LiteralGrader.jsx:46`, the question screen's lane).
+- `newTeacherViewParityJourneys.mjs:242` looks for a tab named "Demo" under Setup.
 
 ## WORKFLOW, for the integrator to place, on any tree that holds patch 3
 

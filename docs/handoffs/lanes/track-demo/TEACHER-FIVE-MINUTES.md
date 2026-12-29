@@ -1,6 +1,6 @@
 # The teacher's first five minutes: every word, in order
 
-DM1 and DM2: the owner said yes on 29 December 2026 (lanes lead's board). These are all the new words a teacher reads. The students' names will change to the made-up school's own. Numbers are counted from what the made-up students typed.
+DM1 and DM2: the owner said yes on 29 December 2026 (lanes lead's board). These are all the new words a teacher reads. The students are the made-up school's own Algebra I, Period 2 (lane 1b); since the owner's yes only their names have changed. Numbers are counted from what the made-up students typed.
 
 ## The menu (DM1)
 
@@ -34,7 +34,7 @@ On every step after this:
 >
 > Right, of the 19 who finished: Question 1, 15 right · Question 2, 16 right · Question 3, *Most missed*, 9 right · Question 4, 17 right · Question 5, 14 right
 >
-> Still working: Val Adler, on question 4 · Uri Hale, on question 3 · Zion Garza, on question 5
+> Still working: Adriana Jasperfield, on question 4 · Alejandro Quaverley, on question 3 · Amina Yonderly, on question 5
 
 Each question is a button.
 
@@ -48,7 +48,7 @@ Each question is a button.
 >
 > What it asked: **Solve the system for x.** (x + y = 12, y = x − 2) Answer: x = 7
 >
-> What they typed: ten names, each with an answer, such as "Avery Adler, x = 5"
+> What they typed: ten names, each with an answer, such as "Mei Fallowmint, x = 5"
 >
 > Button: **Answer it as a student**
 
@@ -86,7 +86,7 @@ Between them is the real question screen, with its own words, which do not chang
 
 > **22 students have the lesson**
 >
-> This is what Avery Adler sees next.
+> This is what Mei Fallowmint sees next.
 >
 > Due tomorrow
 >
@@ -94,7 +94,7 @@ Between them is the real question screen, with its own words, which do not chang
 >
 > 3 questions · Not started
 >
-> Buttons: **Open it as Avery** · **Look around on your own** · **Start again**
+> Buttons: **Open it as Mei** · **Look around on your own** · **Start again**
 
 ![](new-6-given.jpg)
 

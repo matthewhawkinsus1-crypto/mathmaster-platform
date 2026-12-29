@@ -1,17 +1,15 @@
 diff --git a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
-index d6903eb1e..cda62a092 100644
+index d6903eb1e..e5a96a0f2 100644
 --- a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
 +++ b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,7 @@
  [
-+{"key":"3ec9ca8d66957920","at":"+107,7","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
  {"key":"466c792961ac642d","at":"+3","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
  {"key":"47c0e0f47c51140e","at":"+166","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
 -{"key":"561be1f47c76d31b","at":"+113,4","box":"b","what":"HIDE_SWITCHED_OFF_TOOLS (off as shipped): a tool the signed-in person's own district does not have is not offered or named; the current district is unchanged with it on or off (notes/hide-switched-off-tools.md)"},
--{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"}
-+{"key":"788b31618284d0e4","at":"+117","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
-+{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"},
-+{"key":"ae1f121d7da47d16","at":"+120,4","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
++{"key":"4f1d9d81dd3ddb1e","at":"+192","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
++{"key":"86880d4397b1a136","at":"+113,8","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json b/docs/plans/switch-ledger/src/components/teacher/next/teacherNext.css.json
 index 3c63b96be..26e6ef7a7 100644
@@ -52,33 +50,29 @@ index 3428a730d..2a6a95109 100644
 +{"key":"fd3193af2152f15b","at":"+122,8","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
  ]
 diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
-index 681cb0996..bdae0e859 100644
+index 681cb0996..091a94cc2 100644
 --- a/src/TeacherSidebar.jsx
 +++ b/src/TeacherSidebar.jsx
-@@ -104,14 +104,21 @@ const TAB_GROUPS = [
-   { id: 'admin', label: 'Setup', tabs: ['classes', 'classroom', 'access'] },
- ];
- 
-+// Demo Experience right after Home (platform/demo/demoFrontSwitch.js, off as shipped: folded away).
-+const withDemoInFront = (groups) => groups.map((group) => {
-+  const rest = group.tabs.filter((tab) => tab !== 'demo');
-+  return { ...group, tabs: group.id === 'teach' ? [rest[0], 'demo', ...rest.slice(1)] : rest };
-+});
-+const ORDERED_TAB_GROUPS = globalThis.__DEMO_FRONT__ ? withDemoInFront(TAB_GROUPS) : TAB_GROUPS;
-+
- // The rail as this district sees it. A tab for an optional feature exists only
- // for a district that has the feature (platform/district/districtProfile.js
- // the screen `teacher.<tab>`); a group left with no tab is not drawn.
--const DISTRICT_TAB_GROUPS = TAB_GROUPS
-+const DISTRICT_TAB_GROUPS = ORDERED_TAB_GROUPS
-   .map((group) => ({ ...group, tabs: group.tabs.filter((tab) => teacherTabOn(tab)) }))
-   .filter((group) => group.tabs.length > 0);
- // The same, for the signed-in person's own district (platform/districtTools/districtTools.js).
--const tabGroupsFor = (tools) => TAB_GROUPS
-+const tabGroupsFor = (tools) => ORDERED_TAB_GROUPS
+@@ -115,6 +115,10 @@ const tabGroupsFor = (tools) => TAB_GROUPS
    .map((group) => ({ ...group, tabs: group.tabs.filter((tab) => teacherTabOn(tab, tools)) }))
    .filter((group) => group.tabs.length > 0);
  
++// Demo Experience right after Home, in place of its own group (platform/demo/demoFrontSwitch.js, off as shipped: folded
++// away). Asked as each group is drawn, so it holds for either list above. Every district has this tab.
++const tabsWithDemoInFront = ({ id, tabs }) => (id === 'teach' ? tabs.flatMap((tab) => (tab === 'home' ? ['home', 'demo'] : [tab])) : tabs.filter((tab) => tab !== 'demo'));
++
+ // Purely presentational, controlled navigation rail. Owns no data of its
+ // own — `App.jsx` still owns `teacherTab`/`sidebarCollapsed` state and is
+ // responsible for any side effects (like resetting the gradebook filter)
+@@ -185,7 +189,7 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
+             </div>
+           )}
+ 
+-          {group.tabs.map((tab) => {
++          {(globalThis.__DEMO_FRONT__ ? tabsWithDemoInFront(group) : group.tabs).map((tab) => {
+             const label = labelFor(tab);
+             const active = activeTab === tab;
+             return (
 diff --git a/src/components/teacher/next/teacherNext.css b/src/components/teacher/next/teacherNext.css
 index 3564c221c..e0471ebc7 100644
 --- a/src/components/teacher/next/teacherNext.css
@@ -130,10 +124,10 @@ index 6e9d35f4c..a69553253 100644
   * `features`); left out, the current district's. Only `true` is on.
 diff --git a/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs b/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
 new file mode 100644
-index 000000000..b8b146959
+index 000000000..307ec14d0
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,170 @@
 +// A TEACHER'S FIRST FIVE MINUTES IN DEMO EXPERIENCE (the owner's Q691).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
@@ -180,6 +174,8 @@ index 000000000..b8b146959
 +  }, newView);
 +  const page = await context.newPage();
 +  page.setDefaultTimeout(15000);
++  const sent = [];
++  page.on('request', (request) => { if (request.method() !== 'GET' || request.resourceType() === 'fetch') sent.push(`${request.method()} ${request.url()}`); });
 +  page.on('pageerror', (error) => failures.push(`${name}: page error ${error.message}`));
 +  const shot = (step) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${name}-${step}.png`) }) : null);
 +  const press = async (button) => { await button.click(); presses += 1; };
@@ -213,11 +209,16 @@ index 000000000..b8b146959
 +  // Everything the guide could leave behind, from here to its end.
 +  // Records written, server functions called, records asked for, and what this device keeps (the pretend database, which
 +  // the harness itself keeps there, is counted by its writes).
-+  const traces = () => page.evaluate(() => {
++  const traces = () => page.evaluate(async () => {
 +    const { clientWrites, callables, reads, queries, subscriptions } = window.__mmHarnessStore.stats();
-+    const kept = Object.entries(localStorage).filter(([key]) => !/harness/i.test(key)).sort();
++    const kept = [
++      Object.entries(localStorage).filter(([key]) => key !== 'mm-teacher-workflow-harness-db-v1').sort(),
++      Object.entries(sessionStorage).sort(),
++      (await indexedDB.databases()).map(({ name }) => name).sort(),
++      document.cookie,
++    ];
 +    return { clientWrites, callables, reads, queries, subscriptions, kept };
-+  });
++  }).then((all) => ({ ...all, sent: [...sent] }));
 +  await press((phone ? menu.locator('.tn-rail__sheet') : menu).getByRole('button', { name: 'Demo Experience' }).first());
 +  await page.getByRole('heading', { name: 'See a class at work in five minutes' }).waitFor({ timeout: 30000 });
 +  await page.waitForTimeout(500);
@@ -249,10 +250,15 @@ index 000000000..b8b146959
 +  const wrong = await answer('5');
 +  say(/not (quite|correct|yet)|incorrect|try again|tries left|attempts? left/i.test(wrong), 'a wrong answer is told so', wrong.slice(0, 600));
 +  if (newView) {
-+    await page.mouse.wheel(0, 260);
-+    await page.waitForTimeout(300);
-+    const over = await page.evaluate(() => { const bar = document.querySelector('.tn-top').getBoundingClientRect(); return [0.1, 0.5, 0.9].map((at) => document.elementFromPoint(bar.left + bar.width * at, bar.bottom - 4)).filter((node) => !node?.closest('.tn-top')).length; });
-+    say(over === 0, 'the question scrolls under the top bar, not over it');
++    // Down until the question's own heading would stand where the top bar is, then ask what is drawn along the bar.
++    await player.evaluate((node) => window.scrollBy(0, node.getBoundingClientRect().top));
++    await page.waitForTimeout(400);
++    const over = await page.evaluate(() => {
++      const bar = document.querySelector('.tn-top').getBoundingClientRect();
++      const spots = [0.1, 0.3, 0.5, 0.7, 0.9].flatMap((x) => [0.3, 0.6, 0.9].map((y) => [bar.left + bar.width * x, bar.top + bar.height * y]));
++      return spots.filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('.tn-top')).length;
++    });
++    say(over === 0, 'the question scrolls under the top bar, not over it', `${over} of 15 spots`);
 +  }
 +  await fits('4-answer-wrong');
 +  const correct = await answer('7');
