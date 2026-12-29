@@ -1,5 +1,7 @@
 [
+{"key":"6410dac052e59713","at":"+6,2","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
 {"key":"8d62a85704a523aa","at":"+16,4","box":"d","what":"Words for two sign-in failures that showed the SDK's own code."},
 {"key":"a6237c2c1d20a0e8","at":"+32,4","box":"d","what":"Knows the SDK's message that is only its code."},
+{"key":"db6aa95ae94a1ffe","at":"+22,3","box":"d","what":"Continue with Google never sends the page away, and says why when it cannot sign a person in (notes/google-sign-in-window.md). Test: tests/platform/googleSignIn.test.mjs."},
 {"key":"dd33db5a8067ccab","at":"+52,4","box":"d","what":"A message that is only the SDK's code goes to the log; the person reads what to try."}
 ]

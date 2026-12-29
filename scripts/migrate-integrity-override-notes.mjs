@@ -38,6 +38,7 @@ import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { currentTeacherList } from '../functions/shared/authorizationContext.mjs';
 import { DISTRICT_FIELD, storedDistrictOf } from '../functions/shared/districtTenancy.mjs';
+import { DISTRICT_USAGE, isOfRun, leftAs, runEntryDistrict, runReadFields, settleRunDistrict, typedRunDistrict } from './lib/operatorRunDistrict.mjs';
 import {
   INTEGRITY_INCIDENT_COLLECTION,
   INTEGRITY_OVERRIDE_TEACHER_ONLY_FIELDS,
@@ -60,12 +61,13 @@ With no mode flag this is a DRY RUN: it reads and reports, and writes nothing.
   --project <id>    Firebase project (required; there is no default)
   --execute         write the plan (asks you to type the project id)
   --actor <email>   who is running it; recorded in adminAuditLog (required with --execute)
+${DISTRICT_USAGE}
   --yes             skip the typed project-id confirmation
   --report <path>   write a JSON report (counts; ids only with --list-ids; never notes)
   --list-ids        add studentId/assignmentId pairs to the report
   --help            this text`;
 
-const VALUE_FLAGS = new Set(['project', 'actor', 'report']);
+const VALUE_FLAGS = new Set(['project', 'actor', 'report', 'district']);
 const BOOLEAN_FLAGS = new Set(['execute', 'yes', 'list-ids', 'help']);
 
 export const parseMigrationArgs = (argv) => {
@@ -94,6 +96,7 @@ export const parseMigrationArgs = (argv) => {
     project: options.project,
     mode: options.execute ? 'execute' : 'dry-run',
     actor: options.actor || null,
+    district: options.district === undefined ? null : typedRunDistrict(options.district),
     yes: Boolean(options.yes),
     reportPath: options.report || null,
     listIds: Boolean(options['list-ids']),
@@ -198,16 +201,25 @@ export const runIntegrityOverrideNoteMigration = async ({
   confirm = null,
   listIds = false,
   now = () => new Date().toISOString(),
+  run = null,
 } = {}) => {
   if (!['dry-run', 'execute'].includes(mode)) throw new Error(`Unknown mode "${mode}".`);
   const nowIso = now();
   const counts = emptyCounts();
   const planned = [];
   const unresolved = [];
-  const snapshot = await db.collection(GRADES_COLLECTION).select(...READ_FIELDS).get();
+  // `run`: the district the run is for (scripts/lib/operatorRunDistrict.mjs), or none for a run as before. For a
+  // district, a roster row of another is not planned, and is counted; so is one naming no district once a second
+  // district is known, apart.
+  if (run?.district) Object.assign(counts, { gradeDocsOfAnotherDistrict: 0, gradeDocsNamingNoDistrict: 0 });
+  const snapshot = await db.collection(GRADES_COLLECTION).select(...READ_FIELDS, ...runReadFields(run)).get();
   counts.gradeDocsScanned = snapshot.size;
   for (const doc of snapshot.docs) {
     const gradeData = doc.data() || {};
+    if (!isOfRun(run, gradeData)) {
+      counts[leftAs(gradeData) === 'none' ? 'gradeDocsNamingNoDistrict' : 'gradeDocsOfAnotherDistrict'] += 1;
+      continue;
+    }
     // One malformed document is reported and left untouched; it never stops
     // the run for every other student.
     let plan;
@@ -228,7 +240,7 @@ export const runIntegrityOverrideNoteMigration = async ({
     plan.unresolved.forEach((entry) => unresolved.push({ studentId: doc.id, ...entry }));
   }
 
-  const report = { mode, plannedAt: nowIso, counts, execution: null };
+  const report = { mode, ...(run?.district ? { district: run.district } : {}), plannedAt: nowIso, counts, execution: null };
   if (listIds) report.ids = { planned, unresolved };
   if (mode !== 'execute' || !planned.length) return report;
   if (confirm && !(await confirm({ counts }))) {
@@ -244,6 +256,8 @@ export const runIntegrityOverrideNoteMigration = async ({
       const [fresh] = await transaction.getAll(gradeRef, { fieldMask: [...READ_FIELDS, DISTRICT_FIELD] });
       if (!fresh.exists) return 'missing';
       const gradeData = fresh.data() || {};
+      // Its district changed since the plan: no longer the run's, and left as it is.
+      if (!isOfRun(run, gradeData)) return 'unchanged';
       const rowDistrict = storedDistrictOf(gradeData);
       const plan = await planStudent({
         db, read: (refs) => transaction.getAll(...refs), studentId, gradeData, nowIso,
@@ -271,6 +285,7 @@ export const runIntegrityOverrideNoteMigration = async ({
   }
   report.execution = execution;
   await db.collection('adminAuditLog').add({
+    ...runEntryDistrict(run),
     action: MIGRATION_AUDIT_ACTION,
     actorEmail: actor,
     at: now(),
@@ -283,6 +298,10 @@ const printCounts = (report) => {
   const lines = [`mode: ${report.mode}`];
   const add = (label, value) => lines.push(`  ${label.padEnd(44)} ${value}`);
   add('grade docs scanned', report.counts.gradeDocsScanned);
+  if (report.district) {
+    add(`  of another district than ${report.district} (left)`, report.counts.gradeDocsOfAnotherDistrict);
+    add('  naming no district (left)', report.counts.gradeDocsNamingNoDistrict);
+  }
   add('grade docs to change', report.counts.gradeDocsToChange);
   add('assignments to change', report.counts.assignmentsChanged);
   add('override entries to strip', report.counts.strippedEntries);
@@ -344,8 +363,18 @@ const main = async () => {
     const typed = await askLine(`Type the project id (${options.project}) to write: `);
     return typed.trim() === options.project;
   };
+  let run;
+  try {
+    run = await settleRunDistrict({ named: options.district, db });
+  } catch (error) {
+    console.error(`migrate-integrity-override-notes: ${error.message}`);
+    process.exitCode = 2;
+    await app.delete().catch(() => {});
+    return;
+  }
+  if (run.district) console.log(`  district: ${run.district} (its students only)`);
   const report = await runIntegrityOverrideNoteMigration({
-    db, FieldPath, mode: options.mode, actor: options.actor, confirm, listIds: options.listIds,
+    db, FieldPath, mode: options.mode, actor: options.actor, confirm, listIds: options.listIds, run,
   });
   printCounts(report);
   if (options.reportPath) writeFileSync(options.reportPath, `${JSON.stringify({ project: options.project, ...report }, null, 2)}\n`);

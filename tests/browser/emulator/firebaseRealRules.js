@@ -32,7 +32,7 @@ for (const name of ['firestore', 'auth']) {
 }
 if (!LOCAL.test(window.location.host)) throw new Error('The real-rules harness is served from this machine only.');
 
-const app = getApps().length ? getApp() : initializeApp({ projectId: place.project, apiKey: 'emulator-only' });
+const app = getApps().length ? getApp() : initializeApp({ projectId: place.project, apiKey: 'emulator-only', authDomain: place.auth });
 
 export const auth = getAuth(app);
 connectAuthEmulator(auth, `http://${place.auth}`, { disableWarnings: true });

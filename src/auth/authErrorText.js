@@ -3,6 +3,8 @@
  * tests can run it; authService re-exports it). Read by the sign-in screen,
  * so students see these words (student pass 3, NAV-11).
  */
+const CANNOT_OPEN_GOOGLE = 'Google sign-in does not work in this browser. Students can use their student ID and PIN. Or open MathMaster in Chrome.';
+
 export const FRIENDLY_ERRORS = {
   'auth/invalid-email': 'That does not look like a valid email address.',
   'auth/invalid-credential': 'That email and password do not match an account.',
@@ -17,6 +19,9 @@ export const FRIENDLY_ERRORS = {
   // "Firebase: Error (auth/...)" for these.
   'auth/internal-error': 'Google sign-in did not open. Check the Wi-Fi and try again. If it keeps happening, tell your teacher.',
   'auth/popup-blocked': 'The browser blocked the Google sign-in window. Allow pop-ups for this site, then try again.',
+  // PROPOSED WORDS, for the owner to approve. The browser cannot use Google's window at all.
+  'auth/web-storage-unsupported': CANNOT_OPEN_GOOGLE,
+  'auth/operation-not-supported-in-this-environment': CANNOT_OPEN_GOOGLE,
   'functions/unauthenticated': 'Sign in again to continue.',
   'functions/permission-denied': 'Those sign-in details are not correct.',
   'functions/resource-exhausted': 'Too many attempts. Wait a few minutes and try again.',

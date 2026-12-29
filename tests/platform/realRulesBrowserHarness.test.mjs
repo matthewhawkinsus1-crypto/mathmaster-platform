@@ -34,7 +34,7 @@ test('the stand-in loads only under a demo- project, on emulators and a page of 
   assert.match(standIn, /connectAuthEmulator\(auth, `http:\/\/\$\{place\.auth\}`/);
   assert.match(standIn, /connectFirestoreEmulator\(db, firestoreHost, Number\(firestorePort\)\)/);
   assert.match(standIn, /connectFunctionsEmulator\(functions, window\.location\.hostname, Number\(window\.location\.port\)\)/);
-  assert.match(standIn, /initializeApp\(\{ projectId: place\.project, apiKey: 'emulator-only' \}\)/);
+  assert.match(standIn, /initializeApp\(\{ projectId: place\.project, apiKey: 'emulator-only', authDomain: place\.auth \}\)/);
   const production = read('src/firebaseApp.js');
   for (const value of [...production.matchAll(/(?:apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId): '([^']+)'/g)].map((match) => match[1])) {
     for (const file of ['tests/browser/emulator/firebaseRealRules.js', 'tests/browser/realRules/realRulesSchool.mjs', 'tests/browser/realRules/vite.config.mjs', 'tests/browser/realRules/studentLessonJourney.mjs']) {
