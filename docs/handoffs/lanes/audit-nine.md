@@ -30,6 +30,15 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Continue with Google, patch 3 on patch 2: TAKE
+
+`aaf1880de533`, end tree `1df67672fa18`. Two small things I had suggested. Nothing of a trip to Google stays in the tab once the page has loaded again. And if Google does not answer within half a minute, the person reads "No connection" and gets the sign-in screen back; an answer that comes later signs nobody in.
+
+- **Owed:** nothing. The two conditions under patch 2 now cover all three patches: the owner's steps 1 to 5 first, and one pull request.
+- **Ran:** the lane's journey twice, 79 checks each, clean; 366 related unit tests; the switch ledger for all three together; lint.
+- **Seven faults planted, all caught.**
+- **Not run:** a full suite, Firefox, Safari, the live site. Whether Firebase Hosting's own helper names what it keeps the same way as the test one can only be seen on the live site.
+
 ## Continue with Google when pop-ups are blocked, patch 2 on patch 1: TAKE
 
 `30e9c5dd193f`, end tree `93ee2d4444d5`. When the browser refuses Google's window, the page itself goes to Google and comes back signed in. The window stays the first way, unchanged.
