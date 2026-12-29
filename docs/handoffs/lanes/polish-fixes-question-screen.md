@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 29 Dec, 20:57 UTC: row 66 is built, OWNER-GATED; its whole suite is running, so it is not delivered yet
+
+- **The lanes lead, 29 Dec, 20:28 UTC, in full:** "Row 39 on the new base noted. As corrected: the cut for the track's line is on the base WITHOUT row 47; keep your trial with row 47 in (07c55ee4c67b, tree 665fe1667960) as the second form and say in the note which one is which. The base's own ledger exiting 1 from main's fork is on my board for the integrator. Calculator CLAIM: CLAIMED (src/components/CalculatorPanel.jsx; new CalculatorPanel.css, tests/platform/calculatorPanelLook.test.mjs; new lines in tests/browser/calculatorKeyboard.mjs; ledger records), OWNER-GATED, with before and after pictures and one yes/no. Cut it so the two waiting patches on that panel (6793c52d6efd, dc7621e31afd) still apply on top, and say so; three first-load numbers."
+- **`slice-patches/on-c7d76ab2/FOUR-FUNCTION-CALCULATOR-LOOK.patch`, `81b87e4cb7aeec83453a71e2648416d151b74fb8670c30a2c5fbc911baeba854`,** tree `80d2dd130a6ab98c689148702bc6c9016dfd17fb` on `c7d76ab2144f`; after the eleven `c92ef1c54acfa29b4836a60d95810aadd76f76dc`. Ledger exit 0 on both. `git am`.
+- **What it does:** "=" fills its row on the four-function and the square-root calculators; the move handle is the graphing calculator's own icon. Name, keys, dragging and the panel's size are as they were. The scientific calculator's keys do not change; its handle does.
+- **The two waiting patches** (`6793c52d6efd`, then `dc7621e31afd`) apply on top of it, and it applies on top of them: product and test lines. Their ledger records need joining, as they do on the bare base. Seen with all three together: the last row fits at 1366 by 633 in the new view, and on a phone the solver lane's tall "=" at the side wins.
+- **On the shared sealed rig `308fa23a5`,** seal proved, no outside address reached: `calculatorKeyboard.mjs` and `calculatorKeypadJourneys.mjs` exit 0. The new lines are red without the change, "=" and the icon each on its own; so are the two new unit tests.
+- **Picture:** [before and after](polish-fixes-question-screen/row-66-calculator-before-after.jpg). A made-up student, one balance question with a basic calculator, 1366 by 633 in today's view and in the new view, 390 by 844 in the new view.
+- **Left as it is:** in today's view the calculator hangs over the page's edge. Moving it in would cover more of the work.
+
 ## 29 Dec, 20:28 UTC: the eleven on the base as it is, without row 47
 
 - **The lanes lead, 29 Dec, 20:27 UTC, in full:** "One correction to my last message: cut row 39 on the base AS IT IS, without row 47 (its landing is not yet answered), not "as if it is in". Write in your note exactly what would change if row 47's repair f4f4d0c823c2 lands first (it touches QuestionEngine.jsx)."

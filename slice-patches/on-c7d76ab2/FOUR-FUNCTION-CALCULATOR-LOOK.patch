@@ -1,0 +1,178 @@
+From 69a0771902e57a89a4b9c68f2ef65f7689449796 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 20:31:01 +0000
+Subject: [PATCH 1/2] The four-function calculator: "=" fills its row, and Move
+ is an icon
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/four-function-calculator-look.md    |  7 ++++
+ src/components/CalculatorPanel.css            |  9 +++++
+ src/components/CalculatorPanel.jsx            |  6 ++--
+ tests/browser/calculatorKeyboard.mjs          | 12 +++++++
+ tests/platform/calculatorPanelLook.test.mjs   | 33 +++++++++++++++++++
+ 5 files changed, 65 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/four-function-calculator-look.md
+ create mode 100644 src/components/CalculatorPanel.css
+ create mode 100644 tests/platform/calculatorPanelLook.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/four-function-calculator-look.md b/docs/plans/switch-ledger/notes/four-function-calculator-look.md
+new file mode 100644
+index 0000000000..44ad997e1f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/four-function-calculator-look.md
+@@ -0,0 +1,7 @@
++# The four-function calculator: "=" fills its row, and Move is an icon
++
++**NEEDS THE OWNER'S YES.** There is no switch: it shows wherever the keypad calculator opens, in both student views, in a secure Test and in a teacher's preview.
++
++- "=" fills the last row of the four-function and the square-root calculators, where it stood alone at the left. The scientific one has full rows and does not change.
++- The handle that moves the calculator is the move icon of the graphing calculator, in place of a small arrow. Its name, its keys and dragging are as they were.
++- No size of the panel changes. No key moves.
+diff --git a/src/components/CalculatorPanel.css b/src/components/CalculatorPanel.css
+new file mode 100644
+index 0000000000..6a4d3dacc0
+--- /dev/null
++++ b/src/components/CalculatorPanel.css
+@@ -0,0 +1,9 @@
++/*
++ * "=" FILLS THE ROW IT IS ALONE IN. The four-function and square-root
++ * calculators have 21 keys, four to a row, so the blue "=" stood by itself at
++ * the left of a sixth row. The 28 keys of the scientific one fill their rows,
++ * and nothing changes there.
++ */
++.mathmaster-calculator-panel button[aria-label='Equals']:nth-child(4n + 1) {
++  grid-column: 1 / -1;
++}
+diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
+index 3b49ae0811..2a18ef0eb8 100644
+--- a/src/components/CalculatorPanel.jsx
++++ b/src/components/CalculatorPanel.jsx
+@@ -1,4 +1,6 @@
+ import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
++import { MoveIcon } from './calculator/graphing/calcIcons.jsx';
++import './CalculatorPanel.css';
+ import { bindMathFieldFocusHandoff } from '../platform/interaction/mathFieldFocusHandoff.js';
+ import '../platform/math/mathliveRuntime.js';
+ import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';
+@@ -469,7 +471,7 @@ export const CalculatorPanel = ({
+   }, [announceResult, display, insertCalculatorCommand, insertStackedDivision, policy.mode, repairPlaceholder, setCalculatorValue]);
+ 
+   const startDrag = (event) => {
+-    // The ↕ Move button is still the grip it always was for a pointer: the
++    // The Move button is still the grip it always was for a pointer: the
+     // capture below sends the press's click to the header, so only a keyboard
+     // (or assistive-tech) activation reaches the button's onClick.
+     if (event.target?.closest?.('button:not([data-calculator-move])')) return;
+@@ -617,7 +619,7 @@ export const CalculatorPanel = ({
+                 onClick={moveToNextCorner}
+                 onKeyDown={handleMoveKeyDown}
+                 style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 'bold', minWidth: 44, minHeight: 44, color: 'inherit', fontSize: 'inherit' }}
+-              >↕</button>
++              ><MoveIcon /></button>
+               {getCalculatorDrawerLabel(policy.mode)} CALCULATOR
+             </span>
+             <span id={moveHelpId} hidden>Arrow keys move the calculator. Enter moves it to the next corner.</span>
+diff --git a/tests/browser/calculatorKeyboard.mjs b/tests/browser/calculatorKeyboard.mjs
+index 7e1e22088b..aa3c2d489c 100644
+--- a/tests/browser/calculatorKeyboard.mjs
++++ b/tests/browser/calculatorKeyboard.mjs
+@@ -61,6 +61,18 @@ for (const [width, height] of [[1366, 768], [390, 844]]) {
+   for (const name of ['Clear', 'Equals', 'Insert exponent', 'Insert stacked fraction', 'Minus']) {
+     assert.ok(keyNames.includes(name), `${at}: a key is named "${name}"`);
+   }
++  // How it looks (polish row 66): 21 keys, four to a row, and "=" fills the row it would be alone in; Move is an icon.
++  const look = await page.evaluate((panel) => {
++    const box = (node) => { const { left, right, top, width, height } = node.getBoundingClientRect(); return { left, right, top, width, height }; };
++    const equals = document.querySelector(`${panel} button[aria-label="Equals"]`);
++    const keys = [...equals.parentElement.children];
++    const icon = document.querySelector(`${panel} [data-calculator-move] svg`);
++    return { count: keys.length, equals: box(equals), grid: box(equals.parentElement), above: box(keys[keys.length - 2]), icon: icon && box(icon), moveText: document.querySelector(`${panel} [data-calculator-move]`).textContent };
++  }, PANEL);
++  assert.equal(look.count, 21, `${at}: this is a four-function calculator`);
++  assert.ok(look.equals.top > look.above.top + 20, `${at}: "=" has a row of its own`);
++  assert.ok(Math.abs(look.equals.left - look.grid.left) < 1 && Math.abs(look.equals.right - look.grid.right) < 1, `${at}: "=" fills its row ${JSON.stringify(look)}`);
++  assert.ok(look.icon && look.icon.width >= 16 && look.icon.height >= 16 && look.moveText === '', `${at}: Move is a drawn icon of a size to see ${JSON.stringify(look)}`);
+   const announcement = () => page.locator(`${PANEL} [data-calculator-result-announcement]`).textContent().then((text) => text.replace(/ /g, ' ').trim());
+   await page.keyboard.press('Control+a');
+   await page.keyboard.press('Backspace');
+diff --git a/tests/platform/calculatorPanelLook.test.mjs b/tests/platform/calculatorPanelLook.test.mjs
+new file mode 100644
+index 0000000000..c5c9d28800
+--- /dev/null
++++ b/tests/platform/calculatorPanelLook.test.mjs
+@@ -0,0 +1,33 @@
++// HOW THE KEYPAD CALCULATOR LOOKS (polish row 66): "=" is never alone at the left of a last row, and its move
++// handle is the graphing calculator's move icon, not a small arrow. Drawn proof: tests/browser/calculatorKeyboard.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { CALCULATOR_MODES, getCalculatorButtonsForMode } from '../../src/platform/policies/calculatorPolicy.js';
++import { calculatorButtonsFor } from '../../src/components/calculatorKeys.js';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const source = executableSource(read('src/components/CalculatorPanel.jsx'));
++
++test('"=" fills the row it is alone in, on every calculator that leaves it alone', () => {
++  assert.match(source, /import '\.\/CalculatorPanel\.css';/);
++  assert.match(source, /gridTemplateColumns: 'repeat\(4, 1fr\)'/, 'four keys to a row');
++  assert.match(read('src/components/CalculatorPanel.css'), /\.mathmaster-calculator-panel button\[aria-label='Equals'\]:nth-child\(4n \+ 1\) \{\s*grid-column: 1 \/ -1;\s*\}/);
++  const places = Object.values(CALCULATOR_MODES).map((mode) => {
++    const keys = calculatorButtonsFor(getCalculatorButtonsForMode(mode));
++    assert.equal(keys.at(-1).ariaLabel, 'Equals', `${mode}: "=" is the last key`);
++    return keys.length % 4;
++  });
++  assert.ok(places.every((left) => left === 0 || left === 1), 'a last row is full, or holds "=" alone: the one case the rule fills');
++  assert.ok(places.includes(1) && places.includes(0), 'both kinds are here');
++});
++
++test('Move is the icon the graphing calculator has, and keeps its name', () => {
++  const button = source.slice(source.indexOf('data-calculator-move=""'), source.indexOf('{getCalculatorDrawerLabel(policy.mode)} CALCULATOR'));
++  assert.match(button, /aria-label="Move calculator"/);
++  assert.match(button, /><MoveIcon \/><\/button>/);
++  assert.doesNotMatch(button, /↕/);
++  assert.match(source, /import \{ MoveIcon \} from '\.\/calculator\/graphing\/calcIcons\.jsx';/);
++  assert.match(read('src/components/assessment/GraphingCalculatorPanel.jsx'), /<MoveIcon \/>/);
++});
+-- 
+2.43.0
+
+
+From 0e2e301ed6fc772f5babb01d310e8e04f06260ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 20:31:07 +0000
+Subject: [PATCH 2/2] Ledger: the four-function calculator's look, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/CalculatorPanel.css.json      | 3 +++
+ .../switch-ledger/src/components/CalculatorPanel.jsx.json      | 3 +++
+ 2 files changed, 6 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/components/CalculatorPanel.css.json
+
+diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.css.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.css.json
+new file mode 100644
+index 0000000000..73dd1854ef
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d1a2d99be56d7ec7","at":"+1,9 (added)","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+index c8fc3e96b4..3200b732c7 100644
+--- a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"3a773ffa4be09018","at":"+474","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
++{"key":"549091b248b1ae6c","at":"+622","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
+ {"key":"966069165b1a635a","at":"+264,2","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"de71bcb22cd36cc6","at":"+2,2","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
+ {"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
+ ]
+-- 
+2.43.0
+
