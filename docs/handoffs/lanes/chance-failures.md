@@ -4,7 +4,30 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (29 December, 06:05): main `5196b9014aee2c44ae5d5e078370b7119adb4045`** (tree `36fa9d9b04d9`, #1030). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `32e2a125dc67c47f2fbf765d8f1596914bafd9a5`.**
+**THE BASE NOW (29 December, 19:04): main `9c66336b559e99ab2a5b130501ab909295211c06`** (tree `1ed10363a8a9`, R6). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `c1538dfc55babc186e189df10cdfdea35a88a00b`.**
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `8f33cdfba098` |
+| D4 | `bc55ca198373…` | `32700baad0ea` |
+| D5 | `573448a2eeda…` | `2b9dc0e9009f` |
+| D6 | `d20ac2f2205d…` | `77afd688140d` |
+| D7 | `58072d77b664…` | `a14fca0f4ea3` |
+| D8 | `e2aec1a8308f…` | `463f26f04fcf` |
+
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in: 3,746 pass, 0 fail.
+
+**R6 touches both:** `graphFeatureRushGame.mjs`, which D7 also changes, in other lines (R6 labels the test's classes with their district); and the made-up school's `fakeTeachingSettings.js`. So the three browser tests were run, 19:10 to 19:22, shared sealed rig `308fa23a5`, seal and page block proved in both runs, once each and no more:
+
+| Test | Bare main `9c66336b559e` | The six, `c1538dfc55ba` |
+|---|---|---|
+| `teamsRemovalJourneys.mjs` | exit 0, both sizes passed, 51 s | exit 0, both sizes passed, 52 s |
+| `noticesAboveFooterJourneys.mjs` | exit 0, 12 ok, 62 s | exit 0, 12 ok, 62 s |
+| `newStudentViewSecureTest.mjs` | exit 0, 193 of 193, 198 s | exit 0, 193 of 193, 195 s |
+
+No page asked for an outside address; the same 16 background calls of the browser program were refused and logged in each run. **Not run on this main:** `graphFeatureRushGame.mjs` with D7 beside R6's change, and the whole suite.
+
+**The base before (29 December, 06:05): main `5196b9014aee2c44ae5d5e078370b7119adb4045`** (tree `36fa9d9b04d9`, #1030). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `32e2a125dc67c47f2fbf765d8f1596914bafd9a5`.**
 
 | Patch | sha256 | Tree on main, alone |
 |---|---|---|
