@@ -122,6 +122,40 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:35 UTC, 29 December 2026: track 3's line re-ordered so the website can be taken without the server; the 17 files under `functions/` NAMED
+
+Track 3's line, `slice-patches/track-sleek-look/` on `claude/lane-polish-fixes-assignments-library` at `ddce8f0af8`, base `c7d76ab2144f` (row 59, the fourth set; every patch number after 0027 has moved from the old list):
+
+| Part | Patches | Tree after | Ledger |
+|---|---|---|---|
+| website and tests only, nothing under `functions/` | 0001 to 0059 | `1169b9e65157` | 0 |
+| the pieces with server files | 0060 to 0080 | `2549d733783c` | 0 |
+| WORKFLOW, for the integrator to place | 0081, 0082 | `9c36f89b1439` | 0 |
+
+So far on the bare base: first load 138,273 / 663,029 / 787,274 (0 / -11 / -1,931); lint 0; `tests/tools` 2,201 of 2,201; the platform suite running on both ends. Not run on this base: emulator suites, browser jobs. NOT READY. The old file 0060 (`6174b6e12220`) does not apply on the base; its new cut is 0054 and does.
+
+**NAMED FOR THE INTEGRATOR: the 17 files under `functions/` that patches 0060 to 0080 change** (all audited when the set was taken on `e621c17f0d0d`; some are grading code, so its go-ahead by file is asked). None is `functions/accountsFunctions.js`, `functions/shared/districtTenancy.mjs` or `functions/lib/districtRequest.js`; nothing touches `firestore.rules` or `src/platform/district/`.
+
+| File | Patch | What |
+|---|---|---|
+| `functions/authoringFunctions.js` | 0060 | an upgrade that takes out the last exit ticket turns its timing off |
+| `functions/lib/assignmentContentVersion.js` | 0060 | the same |
+| `functions/shared/caseReviewEvidence.mjs` | 0062 | case review does not say Missing while late answers wait |
+| `functions/shared/testCyclePreflight.mjs` | 0064 | plain words for the Test checks |
+| `functions/shared/gateRiderSwitch.mjs` | 0065 | new: the switch, off |
+| `functions/shared/toolMath/gateRider/gateRiderMath.mjs`, `gateRiderSolve.mjs`, `gateRiderView.mjs` | 0065 | new |
+| `functions/shared/serverGrading/blankRules.mjs` | 0066 | Gate Rider's blank rule |
+| `functions/shared/serverGrading/declarations/gateRider.mjs` | 0066 | new |
+| `functions/shared/serverGrading/gradingManifest.mjs` | 0066 | lists Gate Rider |
+| `functions/shared/serverGrading/toolGraders.mjs` | 0066 | lists its grader |
+| `functions/shared/serverGrading/tools/gateRider.mjs` | 0066, 0069 | new, then changed |
+| `functions/shared/submissionIngestion.mjs` | 0066 | held for the teacher while the switch is off |
+| `functions/shared/questionValue.mjs` | 0067 | Gate Rider's value |
+| `functions/shared/responseInspectorView.mjs` | 0067 | how its answer is shown |
+| `functions/shared/toolMath/gateRider/gateRiderMethod.mjs` | 0070, 0074 | new, then changed |
+
+**Order inside track 3:** the finisher cuts on track 2's end once piece 3 is placed there (a trial on `2abd87f6fd8b` stops only at 0026, one sentence piece 3 now writes too, easy to join); rows 39, 30 and 60 are cut once, on that.
+
 ## 20:33 UTC, 29 December 2026: track 2's line holds four patches (NOT READY); FD4 as built; a new question FD5, which adds 53 bytes
 
 Track 2's line, `slice-patches/track-first-day/LINE.md` on `claude/lane-new-teacher-first-day` at `79eae1557`, on `c7d76ab2144f`. Lane: https://claude.ai/code/session_01L3q7PPbzXPm6bDeU5ATinM
