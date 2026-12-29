@@ -295,6 +295,16 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The two patches below, recut (`claude/lane-demo-school-administrator` at `143d84dfc`): TAKE both when the lane's full platform run is reported with 0 fail; the calendar only after the "after release" set
+
+`A-COLLEAGUES-LESSON-IS-ASSIGNED` `6f35be97af4a` (after the new district walk: `06cf45a244ba`) and `PACING-CALENDAR-BY-DISTRICT` `64304cb3ade2`. On `9c9f13f819e7`: `8a3b45a781b1`, `1f86c73ee4bf`, both `62b02622863b`, all six `a9e8d55260db`; the first alone on main `9c66336b55`: `2348f30e92f6`. All match. Ledger 0, lint 0. I checked only the difference.
+
+- **The refused save** keeps the original error for an administrator and for a lesson with no class. A colleague still reads who can change it.
+- **The server's week:** the fault that passed is now red.
+- **Switched off, one built file still differs, by 33 bytes:** the teacher's Curriculum Pacing puts an empty wrapper (a React fragment) round the same words. The screen is the same, and the new sentence is no longer in the file. Every other file is the same.
+
+**Ran:** 1,247 platform tests in 123 files on both together, 0 fail; two planted faults, both red; the builds. **Not run:** the browser journeys again, the whole platform suite (the lane's is going), the emulator suites.
+
 ### A colleague's lesson is shown as assigned: TAKE WITH ONE CHANGE. A calendar for each district, switched off: TAKE, but only after the "after release" set (`claude/lane-demo-school-administrator` at `2a34de263`)
 
 `A-COLLEAGUES-LESSON-IS-ASSIGNED` (`d79f19a7629a`; `da3e5c8add91` is the same code for after the new district walk) and `PACING-CALENDAR-BY-DISTRICT` (`dcb1f84f3825`). Trees on the lane's base `9c9f13f819e7`: `8179bfcb6150` with the first, `80ec81d16ebe` with both, `1a5a675e64cc` with all six. On `5196b9014a`: `379c72d2c8df` the first alone, `9e2a64deca9d` the second alone. All match. Main has moved to `9c66336b55`: they apply unchanged, `e5abe1d3d45c`, `1c5c025b6bc0` for both, `cbef84ea9d9b` for all six. Ledger 0 on main, lint 0, every hunk read. Both also wait for the lane's full platform run, which was still going.
