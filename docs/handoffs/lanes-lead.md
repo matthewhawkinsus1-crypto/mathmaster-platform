@@ -125,6 +125,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:53 UTC, 29 December 2026: track 1, an audit TAKE WITHDRAWN on lane 1c, and lane 1a's third cut
+
+- CORRECTION from the student-polish audit (its page: `d29001d050`): its TAKE on track 1c's first patch `e05962f27af9` is WITHDRAWN and is now TAKE WITH CHANGE. The patch turns one existing unit test red (`singleClassGuard.test.mjs`; two files name a class field that test forbids there). The audit missed it, as it missed another such test on lane 1a's second cut. The exact cure is tried and sent to the lane; nothing a visitor sees moves. The audit now runs every test that reads the source folders before a TAKE.
+- So my entries of 22:03 and 22:06 UTC overstated track 1: the hashes and trees given there for the line are replaced.
+- Lane 1a's THIRD cut, `claude/track-demo` at `2ba67eb15`: 01 `a5145971263d`, 02 `4263c75fc79c`, 03 `5bfe5f9542a2`, 06 `7451648cb0b8`: TAKE. 07 `056bbebad7b4`: TAKE once the owner says yes to DM4. Its walk 60 of 60 at the audit. Tests on the end `535bf9a1f815`: 3,192 of 3,193, the one red being lane 1c's.
+- Track 1's line is NOT READY and is not to be counted so until lane 1c's new cut is in with the audit's word. The audit is running the same wide scan on the student screens patches SP1 to SP3 and writes only if red.
+
 ## 22:48 UTC, 29 December 2026: track 1b, audit two CONFIRMS the files as they stand
 
 - Audit two (its page at `b9fb242e9a`), on `claude/lane-demo-school-filled` at `9bc9502b7`: 01 to 07 TAKE (06 `5c56aed05452`, tree `689f7b71f5e6`; 07-ACTION-CENTER-WAITS `c86e4c1a191b`, the one line only, tree `a3f55fdd6a25`). 08-OWNER-GATED-DEMO-EXPERIENCE `d605d4231f3f`, end tree `cd27235803d7`: TAKE once the owner says yes to DM3. The joined 06 `8f4230319cf2` is dead.
