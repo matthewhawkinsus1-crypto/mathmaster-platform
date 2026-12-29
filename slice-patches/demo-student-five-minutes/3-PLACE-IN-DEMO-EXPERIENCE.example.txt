@@ -4,7 +4,7 @@ after patches 1 and 2 are in. This is the form everything here was run with, on 
 1. In the React import: add Suspense and lazy.
 2. After the imports:
 const DemoFirstFiveEntry = globalThis.__DEMO_STUDENT_FIRST_FIVE__ ? lazy(() => import('./firstFive/DemoFirstFiveEntry.jsx')) : null;
-3. In the teacher's return, after the dark "DEMO TEACHER ACCOUNT" section:
+3. In the teacher's return, after the dark "DEMO TEACHER ACCOUNT" section, and once more on the last card of the teacher's guide if wanted (two places at most):
       {globalThis.__DEMO_STUDENT_FIRST_FIVE__ && <Suspense fallback={null}><DemoFirstFiveEntry /></Suspense>}
 
 Any static import of the switch file or of a file under firstFive/ adds about 2 KB to a student's first load with the switch off.

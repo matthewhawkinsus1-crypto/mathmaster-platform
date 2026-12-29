@@ -92,12 +92,12 @@ index 000000000..ba2098583
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
 new file mode 100644
-index 000000000..e612ac7ce
+index 000000000..21a7a40d6
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d55da977babb09e3","at":"+1,135 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
++{"key":"3a2e02c64501b420","at":"+1,135 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
 +]
 diff --git a/src/components/demo/firstFive/DemoFirstFiveEntry.jsx b/src/components/demo/firstFive/DemoFirstFiveEntry.jsx
 new file mode 100644
@@ -765,7 +765,7 @@ index 000000000..c568cbf69
 +};
 diff --git a/src/demo/firstFive/firstFiveStudent.js b/src/demo/firstFive/firstFiveStudent.js
 new file mode 100644
-index 000000000..018fe6c9e
+index 000000000..5b69ac715
 --- /dev/null
 +++ b/src/demo/firstFive/firstFiveStudent.js
 @@ -0,0 +1,135 @@
@@ -796,7 +796,7 @@ index 000000000..018fe6c9e
 +  demoKey: 'demo-first-five',
 +  madeUp: true,
 +  firstName: 'Alex',
-+  lastName: 'Rivera',
++  lastName: 'Quillmere',
 +  className: 'Algebra I – Standard',
 +  classPeriod: '2',
 +  course: 'algebra1',
@@ -906,10 +906,10 @@ index 000000000..018fe6c9e
 +};
 diff --git a/tests/browser/demoStudentFirstFive.mjs b/tests/browser/demoStudentFirstFive.mjs
 new file mode 100644
-index 000000000..2378fe0c4
+index 000000000..7d1758818
 --- /dev/null
 +++ b/tests/browser/demoStudentFirstFive.mjs
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,212 @@
 +/*
 + * A STUDENT'S GUIDED FIRST FIVE MINUTES, FROM DEMO EXPERIENCE TO ITS END
 + * (src/components/demo/firstFive/), with its switch on
@@ -974,8 +974,14 @@ index 000000000..2378fe0c4
 +
 +const seen = (page, selector) => page.locator(selector).locator('visible=true').first();
 +const press = (page, name) => page.locator('.dff-page').getByRole('button', { name }).locator('visible=true').first();
-+// Everything a visit could leave behind on this device, the made-up school's records among it.
-+const kept = (page) => page.evaluate(() => JSON.stringify([localStorage, sessionStorage].map((store) => Object.fromEntries(Object.keys(store).sort().map((key) => [key, store.getItem(key)])))));
++// Everything a visit could leave behind on this device, the made-up school's records among it. The harness keeps its
++// own made-up students "still here" every 15 seconds, whatever the page does (fakeFirestore.js beatSimulatedPresence):
++// the two times it moves are left out, on the records it marks as its own, and nothing else is.
++const kept = (page) => page.evaluate(() => {
++  const settle = (key, value) => (value?.__simulated === true ? { ...value, lastInteractionAt: 0, updatedAt: 0 } : value);
++  const read = (text) => { try { return JSON.parse(text, settle); } catch { return text; } };
++  return JSON.stringify([localStorage, sessionStorage].map((store) => Object.fromEntries(Object.keys(store).sort().map((key) => [key, read(store.getItem(key))]))));
++});
 +const openDemo = async (page) => {
 +  await page.goto(`${PAGE}?reset=1`, { waitUntil: 'domcontentloaded', timeout: 180000 });
 +  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
@@ -1142,10 +1148,10 @@ index 000000000..c1ad7d8b4
 +};
 diff --git a/tests/platform/demoStudentFirstFive.test.mjs b/tests/platform/demoStudentFirstFive.test.mjs
 new file mode 100644
-index 000000000..49e89cbfa
+index 000000000..5e74430a3
 --- /dev/null
 +++ b/tests/platform/demoStudentFirstFive.test.mjs
-@@ -0,0 +1,212 @@
+@@ -0,0 +1,214 @@
 +// A STUDENT'S GUIDED FIRST FIVE MINUTES, IN DEMO EXPERIENCE
 +// (src/demo/firstFive/, src/components/demo/firstFive/; switched by
 +// DEMO_STUDENT_FIRST_FIVE).
@@ -1202,8 +1208,10 @@ index 000000000..49e89cbfa
 +  // Fetched and drawn inside the fold, or the build carries it with the switch off and a student's first load grows.
 +  if (naming.length) {
 +    const count = (pattern) => (demo.match(pattern) || []).length;
-+    assert.equal(count(/<DemoFirstFiveEntry\b/g), 1, 'one way in');
-+    assert.equal(count(/\{globalThis\.__DEMO_STUDENT_FIRST_FIVE__ && [^\n]*<DemoFirstFiveEntry \/>/g), 1, 'and it is asked for by the switch');
++    // Two at most: the demo's own page and the last card of the teacher's guide, which are never on screen together.
++    const drawn = count(/<DemoFirstFiveEntry\b/g);
++    assert.ok(drawn >= 1 && drawn <= 2, `the way in is drawn in ${drawn} places`);
++    assert.equal(count(/globalThis\.__DEMO_STUDENT_FIRST_FIVE__ && <Suspense fallback=\{null\}><DemoFirstFiveEntry \/>/g), drawn, 'and each is asked for by the switch');
 +    assert.equal(count(/firstFive\//g), 1, 'one import');
 +    assert.equal(count(/= globalThis\.__DEMO_STUDENT_FIRST_FIVE__ \? lazy\(\(\) => import\('\.\/firstFive\/DemoFirstFiveEntry\.jsx'\)\) : null;/g), 1, 'and that one is folded');
 +  }
@@ -1218,7 +1226,7 @@ index 000000000..49e89cbfa
 +test('it draws the made-up student and nobody else', async () => {
 +  const { default: Page } = await server.ssrLoadModule('/src/components/demo/firstFive/DemoStudentFirstFive.jsx');
 +  assert.ok(Page({ student: FIRST_FIVE_STUDENT, onClose() {} }), 'the made-up student has the path');
-+  const signedIn = { id: '910002', firstName: 'Alex', lastName: 'Rivera', role: 'student', classId: 'class-1' };
++  const signedIn = { id: '910002', firstName: 'Alex', lastName: 'Quillmere', role: 'student', classId: 'class-1' };
 +  for (const student of [null, {}, signedIn, { ...signedIn, madeUp: true }, { ...FIRST_FIVE_STUDENT, id: '910002' }, { ...FIRST_FIVE_STUDENT, madeUp: false }]) {
 +    assert.equal(isFirstFiveStudent(student), false, JSON.stringify(student));
 +    assert.equal(Page({ student, onClose() {} }), null, `nothing is drawn for ${JSON.stringify(student)}`);
