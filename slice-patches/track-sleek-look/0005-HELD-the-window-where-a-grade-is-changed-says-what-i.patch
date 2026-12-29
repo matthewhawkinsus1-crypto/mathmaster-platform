@@ -1,4 +1,4 @@
-From add50ed7994963a314de5a3f824f3fd38512b825 Mon Sep 17 00:00:00 2001
+From dc1526767fc530b01aff1f2c596bd5298e5e9516 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:12 +0000
 Subject: [PATCH 05/82] HELD: the window where a grade is changed says what it

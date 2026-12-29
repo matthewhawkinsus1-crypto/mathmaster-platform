@@ -1,4 +1,4 @@
-From e4a448e6ecbcd369295ba748c3dfa2921f9fe6ae Mon Sep 17 00:00:00 2001
+From b919c2ebae6ceeef61342d7ef06e4aa8523c9a2b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 04:03:12 +0000
 Subject: [PATCH 25/82] Switch ledger: Putting an exit ticket back says its

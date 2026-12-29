@@ -1,4 +1,4 @@
-From 94f768e427b962c7a3dfa21083e54bdf749ef871 Mon Sep 17 00:00:00 2001
+From c5cfd47562bbd85d616b4c300fdb6f567d6c436e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:51:24 +0000
 Subject: [PATCH 04/82] Switch ledger: The question editor counts its questions

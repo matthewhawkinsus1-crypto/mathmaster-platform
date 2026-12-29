@@ -1,4 +1,4 @@
-From bff311a82a5b1a0d69f3d6a9be3de1d419ab1b97 Mon Sep 17 00:00:00 2001
+From ee12af59139f71051d7c54955194b6387244f640 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:15 +0000
 Subject: [PATCH 06/82] Switch ledger: HELD: the window where a grade is

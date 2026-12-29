@@ -1,4 +1,4 @@
-From 8a4c7e3cfb9dc72b70df5818927e36e8df9c0814 Mon Sep 17 00:00:00 2001
+From b78a23d7fe365c9152434f15fa163d562ebd12f7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:56:41 +0000
 Subject: [PATCH 77/82] Gate Rider 9G: the scroll check no longer depends on a
