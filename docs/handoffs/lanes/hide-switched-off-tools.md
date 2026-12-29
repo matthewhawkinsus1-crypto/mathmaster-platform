@@ -1,7 +1,7 @@
 # Hiding the tools a district has switched off
 
 Piece 3 of 3 of Q684. Branch `claude/lane-hide-switched-off-tools`. Base `9c9f13f819e7` (tree `3e6118ccb1e2`).
-Status: **built, off, with the audit; the full suite and the browser jobs are not finished.** Patches: `slice-patches/hide-switched-off-tools/`, read its README first. Found while building and added: T12, the student page of the new view, "No TEAMS average yet" (`src/components/teacher/next/StudentPageParts.jsx:169`; nothing decided it). All line numbers are on the base.
+Status: **built, off, with the audit; the full suite and the browser jobs are not finished.** Patches: `slice-patches/hide-switched-off-tools/`, read its README first. Found while building and added: T12, the student page of the new view, "No TEAMS average yet" (`src/components/teacher/next/StudentPageParts.jsx:169`; nothing decided it). From the audit and a second reading, all in the lesson review: A8, the "Repair with AI" tooltip (`LessonPreflightModal.jsx:2581`); C28, "notes and Google Classroom publishing details are ready" (`:1361`); C29, "Posted to Google Classroom" beside a lesson's link (`lessonLinksPreflight.js:54-57`); C30, the repair note and the missing topic (`lessonPublishingIntent.js:134`, `:166`). All line numbers are on the base.
 
 ## Where the answer comes from
 
@@ -28,7 +28,7 @@ Checked on the base: a browser cannot learn what the signed-in person's own dist
 1. **Code:** every string and screen text under `src/` that names a tool (parsed, comments left out), each one read where it stands; and every use of the two checks (`districtScreenOn` / `teacherTabOn`, `laterScreenOn`).
 2. **Walk:** the shared sealed rig ("proved" first), the real app, functions and rules on emulators, the rules' district switch on, and a made-up second district with every optional tool off. One teacher in both views (22 and 23 screens, folded parts opened), a student record, a lesson's menu, a lesson review, and one student (12 screens).
 
-"Seen" below means seen in that walk; "code" means read only. **Not walked:** the administrator's screens (code only), the coordinator's (the integrator's own walk), a phone, saving a lesson.
+"Seen" below means seen in that walk; "code" means read only. Walked since, on the built patch: an administrator (6 screens, current district), a coordinator of the second district (7), a phone's width (teacher's usual view, student). **Not walked:** saving a lesson, the new view on a phone.
 
 ## What the person should see
 
