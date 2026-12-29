@@ -122,6 +122,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 20:08 UTC, 29 December 2026: the coordinator's role design is pushed (audit one's word owed; NOT yet for the owner)
+
+- `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design` at `ef9c0bb86c47`, sha256 `bb5b8a5e0fd322f38219ad8afa8165239ffbacee6a09a439d4645c9d0382134f`, read from `9c9f13f819e7`. Nothing built or run. Audit one is reading it; the integrator should wait for its word and the sha256 it names.
+- **Its main choice:** like the company's visit, a coordinator's sign-in never reaches the database; the server answers a short list. Results come from counts the server makes once a week and stores with no student in them. Nothing is shown on fewer than 10 students.
+- **NAMED FOR THE INTEGRATOR, nobody writes these; the table with each reason is section 10 of the design:** K1 to K12 (`functions/`, scripts), R4 and R5 (`firestore.rules`; R4 is one line with R1 and R3 of the company design), I2 (one index). It depends on X1 (an administrator appoints), the company design's C6 (address checks), the pilot report's counting code, which is NOT on main, and the school administrators' patches for a class's school.
+- **For the integrator to confirm with the owner:** on 13 December the owner kept the pilot's class-by-class report, with teachers' names, to the root administrator. The lane reads Q689 as newer: classes are shown to a coordinator, without the teacher's name (its question 1). The pilot report's own ruling is left alone.
+- **The same limit as noted for X1:** making an existing teacher a coordinator signs them out at the server, but a teacher's sign-in already issued still satisfies the database rules until it runs out, up to an hour.
+- **Eight yes/no questions for the owner (section 13 of the design, each recommended yes):** the teacher's name left off; a class under 10 shows no numbers; the server may count each class weekly and keep the counts; how long they are kept; a district's administrator appoints and removes a coordinator; whole district at launch; administrators and the company's visit do not get these results for now; on screen only. They go to the owner with the design, by the integrator.
+
 ## 20:04 UTC, 29 December 2026: piece 2 and the coordinator walk's empty Home; one more question for the owner (FD4)
 
 - Piece 2's lane read the walk at `2a34de263`: its first-day Home does not fully answer it. For a person with no class, switched on, Home shows one card and no alarms, and says "If you should have a class, reload this page. If it is still not here, ask your administrator to give you one." (in place of the flat "Ask your administrator to give you your class", which the walk found harmful when followed); but the card gives them nowhere to go.
