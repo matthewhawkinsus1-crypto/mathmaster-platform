@@ -122,6 +122,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 19:12 UTC, 29 December 2026: piece 3's Grade Export patch: audit three TAKE once the owner says yes to HT2 (suites still owed)
+
+- `GRADE-EXPORT-WITHOUT-THE-SYNC`, sha256 `c6c933b3ef38b7366e32038a57b90cc0869f4f035c270806b143f527082b2041`, `claude/lane-hide-switched-off-tools` at `98a5be615`. On `9c9f13f819e7` + piece 3's fourth cut + the integrator's district-ID patch `469040f67cf8` + row 59's file 0060 `6174b6e12220`: trees `507af9e261c9` to `2c80ee6690e2`, ledger 0 (the audit made the one record join itself). Switch off: build unchanged in 829 files. Switch on, driven through the review and a real download in both views: the current district the same; another district sees no TEAMS and still gets its files. Near tests 287, 0 fail; six breaks red. NOT READY: whole unit suite and CI's browser jobs owed.
+- **HT2, for the owner (another district only):** "In a district without TEAMS, may Grade Export say 'your gradebook' or 'Gradebook' where it says TEAMS, and leave out the automatic sync?"
+- **Seen on the way by the audit, on the tree before this patch too, for the integrator's calendar-for-each-district piece:** a district that has not set its marking periods has nothing under the export's first choice, "current marking period". It may meet a new teacher's first day. Not cut here.
+
 ## 19:06 UTC, 29 December 2026: piece 3's Grade Export patch is cut (NOT READY); a ledger meeting for the integrator; one thing left unbuilt
 
 - `slice-patches/hide-switched-off-tools/grade-export/` on `claude/lane-hide-switched-off-tools` at `98a5be615`, sha256 `c6c933b3ef38b7366e32038a57b90cc0869f4f035c270806b143f527082b2041`; with audit three; near tests only so far. It sits on piece 3's main cut, then the integrator's district-ID patch (`469040f67cf8`), then row 59's file 0060 (`6174b6e12220`). Switched off, the build is the same byte for byte. One expectation changed and named: `gradeExportDistrict.test.mjs:95`, `const` to `let EXPORT_WORDS`. New words under HT1, in another district only: "export again so your gradebook gets their grades".
