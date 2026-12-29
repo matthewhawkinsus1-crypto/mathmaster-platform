@@ -1,7 +1,11 @@
 # Status: the Chromebook-day review lane
 
-As of 2026-12-29 03:17 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
+As of 2026-12-29 06:14 UTC. Findings: `../review-student-chromebook-day.md` (29). Patches are files under `slice-patches/`,
 applied nowhere. Audit three: own numbers `8e74bf19423f` **TAKE**; the late-answer slices **CONFIRMED** as cut on `480698680928` (`on-0d0883f2/` differs by ledger rows and one note paragraph).
+
+## On main `5196b9014aee` (tree `36fa9d9b04d9`), 29 December 2026
+
+Row 47, `slice-patches/on-37c44e45/`, sha256 `f4f4d0c823c2`: applies unchanged, end tree **`c72039e2550e`**. Ledger exit 0 in one step from `main`. Near tests 2,710 of 2,710 (251 files). Its browser script was not run again: it loads none of the files that moved.
 
 ## On main `f151716d8ab1` (tree `5cfc0c4172da`), 29 December 2026
 
