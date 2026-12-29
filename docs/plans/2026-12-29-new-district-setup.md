@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | **The company** | the district's record; the district's **first** administrator, a person the district names in writing | the company's own account, in its "setup" power (Q686). Until that account exists: the owner's terminal | the record: a tool exists. The administrator: **no tool** |
 | **District administrator** | teachers, classes and students **of their own district** | Administration, on screen | cannot: the role is off, and the audited patches refuse all three |
-| **District administrator** | another administrator | not on screen (question 2) | cannot |
+| **District administrator** | another administrator | not on screen (asked with the company sign-in design) | cannot |
 | **Teacher** | nothing here. They hand out their class's code, as today | Student Access | as today |
 | **Student** | their own PIN, with the class code | the sign-in page | as today |
 | **Today's root administrator** | people and classes of **their own** district only | Administration | as today. Refused for another district |
@@ -138,10 +138,10 @@ No change to `firestore.rules` beyond the block already in A2a: the rules on the
 
 ## 8. Questions for the owner
 
-Each is yes or no. The build goes on as recommended.
+Three are asked here, 3 to 5. Each is yes or no. The build goes on as recommended.
 
-1. **Until the company's account exists, may a new district's first administrator be entered at your terminal, once the district has named that person in writing?** Recommended: yes. It lets a district start before that account is built. You have already decided who appoints (Q686); this is only about the time before.
-2. **At launch, if a district wants a second administrator, is that person entered at your terminal on the district's written request, until administrators can appoint one another on screen?** Recommended: yes. The company account's "setup" ends when the first administrator signs in, so nothing lets that account appoint a second one.
+1. *Asked with the company sign-in design* (`claude/lane-company-sign-in-design`, its questions 7 and 10), so that you are asked once: how a first administrator is entered before the company's account exists.
+2. *Asked with the company sign-in design*, the same: a second administrator. Nothing lets the company account appoint one.
 3. **May a district's administrator add teachers, classes and students of their own district without anyone at MathMaster approving each one?** Recommended: yes. Every addition is in their district's log.
 4. **Should the first administrator be entered only after you have confirmed the district's agreement is signed?** Recommended: yes. The tool would ask the operator to type that you have.
 5. **At launch, should permanent deletion of a student be left off the district administrator's screen?** Recommended: yes. They can turn an account off, which keeps its records. In December you approved a page that shows it; this would hold it back until you decide whether a second person must agree. **The build follows this recommendation, on the screen only: OWNER-GATED.** The server side is part of X2.
