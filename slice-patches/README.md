@@ -1724,7 +1724,7 @@ Not run: the full platform suite and the 38 emulator suites on this base (only t
 
 ## An operator's run names one district (one patch on the end of the sets, `2e15628c9e26`)
 
-Base: `2e15628c9e26` (tree `e78a1941175c`), the end of the fifteen patches above on `e0cec7684b19`. Rebuild: `git am --committer-date-is-author-date slice-patches/operator-runs-name-one-district/1-ONE-DISTRICT.patch`. It is for the time before a second district's record is made, not for now. No switch is turned on by it and no rules file is touched.
+Base: `2e15628c9e26` (tree `e78a1941175c`), the end of the fifteen patches above on `e0cec7684b19`. Rebuild: `git am --committer-date-is-author-date slice-patches/operator-runs-name-one-district/1-ONE-DISTRICT.patch`. It is for the time before a second district's record is made, not for now. No switch is turned on by it and no rules file is touched. Audit four: TAKE.
 
 | Patch | Commit on that base | Tree | sha256 of the patch |
 |---|---|---|---|
@@ -1757,7 +1757,7 @@ Nothing. No file under `src/` or `functions/` changes. The one difference in tod
 On commit `fced87a0ae84`:
 
 - Lint exit 0. Switch ledger from `e0cec7684b19`: exit 0.
-- The platform test files that name these tools or their shared file: 10 files, 105 tests, 0 fail.
+- `test:platform`: 25,055 tests, 25,052 pass, 0 fail, 3 skipped.
 - `tests/platform/operatorRunDistrict.test.mjs` 9 of 9 and `tests/platform/upwardRegrade.test.mjs` 11 of 11.
 - `npm run test:identity-repair:emulator`: 6 of 6. It now holds `tests/integration/studentIdentity/operatorToolsAsProcesses.test.mjs`, which runs each of the three tools as a process on the emulator: no district named with the other district's record at `setup`, `suspended` and `ended` (exit 2, no row and no entry written), a named run of each tool, and the way back after a second district becomes active.
 - `tests/integration/integrityNoteMigration.test.mjs` on the emulator: 3 of 3. No package script or workflow runs this file; it is run by hand with the command in its header.
@@ -1798,7 +1798,7 @@ Mutations, each turning a test red (31 of 31; five of them are also held by a se
 30. The way back does not say what it left.
 31. The identity repair's summary does not print the students left out.
 
-NOT RUN on `fced87a0ae84`: the whole of `test:platform` (25,053 tests, 0 fail on the earlier cut; on this commit it is running and its numbers will be added here); both builds, the first-load check, the functions manifest, `test:rules` and the 45 emulator suites other than the identity repair's (run on the earlier cut, above; no file they read differs). NOT RUN at all: the browser steps of the journeys workflow on this patch; the nightly-only steps; anything against a real project; any of the three tools outside the emulator; the regrade tool's `--apply` as a process (its dry run is; its apply is held with a stand-in database).
+NOT RUN on `fced87a0ae84`: both builds, the first-load check, the functions manifest, `test:rules` and the 45 emulator suites other than the identity repair's (run on the earlier cut, above; no file they read differs). NOT RUN at all: the browser steps of the journeys workflow on this patch; the nightly-only steps; anything against a real project; any of the three tools outside the emulator; the regrade tool's `--apply` as a process (its dry run is; its apply is held with a stand-in database).
 
 ### The operator's steps. Nobody has run these.
 
