@@ -107,3 +107,9 @@ The plain checks above ran on the full join. The middle form differs only in the
 
 - **Cut 2, the open assignment's screen loaded on demand: dropped by the lanes lead, 29 December 2026.** The integrator's unlanded patch 91 already does it for the new student view and belongs to its landing set; a second patch would serve today's view only, which is being replaced. The estimate was up to 17 KB on both Homes; it was never built or measured.
 - **Cut 3, the Weekly Path plan and the teacher dialogs out of the teacher's first load: blocked.** It needs `src/app/teacher/useTeacherLearningPaths.js`, which the integrator holds until EV-2 is READY. The estimate was up to 11 KB on teacher Home.
+
+## Audit three: TAKE, 29 December 2026
+
+On both forms, the chosen one at tree `d311dd4e0283`: the trees and all the numbers are its own too, the guard stops the bad build, and 62 screens walked on built files have every word and the look of every part the same as today's.
+
+Its suggestion, not a condition and not done: `tests/browser/harnessProduction.config.mjs` and `tests/browser/teacherWorkflow/vite.production.config.mjs` say they build as `vite.config.js` does, and now do not. Two lines in each would let CI's browser jobs open joined files.

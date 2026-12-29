@@ -4,7 +4,7 @@ Branch `claude/track-lightweight`. Base `c7d76ab2144fbb693adca84636d7f500e1953a8
 
 | # | Patch | Before | After | State |
 |---|---|---|---|---|
-| 01 | The first load is joined (`01-NOTE.md`) | 138,273 / 663,040 / 789,205 | **133,888 / 629,887 / 759,119** (the middle form, `01c` + `01b`, tree `d311dd4e0283`) | OWNER CHOSE THE MIDDLE FORM (LW1, 29 December). `01a`, the full join: NOT CHOSEN, do not apply. Owed: audit three's word, the whole suite again on the new tree, and CI's nearest browser jobs |
+| 01 | The first load is joined (`01-NOTE.md`) | 138,273 / 663,040 / 789,205 | **133,888 / 629,887 / 759,119** (the middle form, `01c` + `01b`, tree `d311dd4e0283`) | OWNER CHOSE THE MIDDLE FORM (LW1, 29 December). `01a`, the full join: NOT CHOSEN, do not apply. AUDIT THREE: TAKE (29 December, on `d311dd4e0283`; 62 screens walked on built files, the same as today's). Owed: the whole suite again on the new tree, and CI's nearest browser jobs |
 
 Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-bytes/measure.mjs`.
 
