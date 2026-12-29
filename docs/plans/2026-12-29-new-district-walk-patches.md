@@ -93,4 +93,4 @@ No patch changes code that a student or the sign-in page loads: those few bytes 
 - The full platform run on all three found one failure, on the first cut of C: `studentAccountGradebookWiring` held the line that dropped the letters. It now checks that an ID that is not digits is never sent. Only that test file differs in the second cut.
 - The full platform run on the second cut (tree `2b65225e700d`): 25069 tests, 25067 pass, 0 fail, 2 skipped.
 - Audit eight: TAKE on the second cut of C (sha256 `e833ece274fd`), with two small points. The third cut takes both: in Create student account the sentence stands directly under the ID box, not below the button, where a phone's keyboard would hide it; and a test now fails if Grade Export's sentence is taken away (tried: it does). Seen at 1366, 820 and 390 wide. The byte table is the third cut's; the second was −1, −15, −15.
-- The full platform run on the third cut (all three, tree `f39c8617b2e1`): running.
+- The full platform run on the third cut (all three, tree `f39c8617b2e1`): 25069 tests, 25067 pass, 0 fail, 2 skipped.
