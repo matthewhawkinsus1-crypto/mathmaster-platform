@@ -2,6 +2,48 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 29 December 2026, 23:53 UTC: track 4, patch 01, the first load joined: TAKE, either form, once the owner chooses
+
+**Covers:** `claude/track-lightweight` at `cfa1e3e7cde8`, folder `slice-patches/track-lightweight/`, on base `c7d76ab2144f` (tree `eb25ffd68496`). Both trees are the lane's.
+
+| Form | Files | sha256 | My tree |
+|---|---|---|---|
+| **Middle** | `01c`, then `01b` | `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2` | `d311dd4e0283` |
+| **Full join** | `01a`, then `01b` | `7c8295effb6c2ff130371cb997b18ba229ea71b949c64f94f619805bebbcb821` | `f636ee6343ee` |
+| `01b`, `vite.config.js` alone, the same for both | | `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804` | |
+
+Never `01a` and `01c` together, and neither without `01b`. Ledger 0. Nothing under `src/` or `functions/` changes; there is no switch, and no screen changes.
+
+**The three numbers, measured by me with `measure.mjs`, gzip bytes**
+
+| | Sign-in | Student Home | Teacher Home |
+|---|---|---|---|
+| Base | 138,273 | 663,040 | 789,205 |
+| Middle | 133,888 (-4,385) | 629,887 (-33,153) | 759,119 (-30,086) |
+| Full join | 132,181 (-6,092) | 604,793 (-58,247) | 733,825 (-55,380) |
+
+The budget's marks move down on all three, in either form, and none up; the allowance is as it was. Sign-in is under its old mark of 134,803 again.
+
+**One fault, found by me and cured.** The first cut said that naming a module in `NAMED_BUT_NOT_USED` is always safe. It is not. With `src/firebase.js` named, the build passed, its tests and the budget passed, sign-in opened, and then the app failed to load in the browser: two built files imported each other. The four names in the patch are safe today. The re-cut stops such a build and says why, with two new tests; I tried it with that name and the build now stops. Both forms still build byte for byte what I had tested.
+
+**What I checked, from my own builds and not from the lane's note**
+
+- **The same code arrives.** The same modules load at sign-in, student Home, the teacher's workspace and the teacher's Home: none more, none fewer.
+- **Nobody downloads for somebody else.** No screen a student can reach pulls a teacher's file. Of 196 pieces loaded later, none is more than 100 bytes heavier once its own Home is there. Sign-in can ask for only two things: the app and the crash reporter.
+- **Order.** No built files import each other, and no module runs before one it imports. Of the modules that act as they load, two change places, and both touch only themselves.
+- **Style sheets** are linked in the same order for all 196 later screens, for a student and for a teacher.
+- **What a person sees.** I built the made-up school three times, today's way and both forms, and walked 62 screens at 1366 by 768: both teacher views, a lesson's review, a student. Every word, title and label, and the place, size, colour, font and spacing of every visible part, are the same. A second walk of today's build gave the same marks, so the compare is steady. No page error.
+- **Arriving on a slow line** (1.6 Mbit/s, 150 ms, processor slowed four times): the same steps in the same order in all three builds, and no jump recorded in any.
+- **Tests:** 467 of 467 in the first-load, build and CI files, none skipped, on the first cut; 254 of 254 first-load tests on the re-cut. Eleven breaks of mine in the plan's rules, each red.
+
+**For the owner to choose (LW1).** Both make a first visit lighter; they differ for a student who comes back after a release. I rebuilt three releases both ways, and the middle form's figures are the lane's: less than today after two, 143 KB more after one. **The cause of that one is proved:** the release used one more item of a package elsewhere, so the packages' file was written anew with the same code in it, and the second packages' file followed because it names the first. It can happen again. **I would take the middle form too.** In plain words: "May the site come in fewer, joined files? A student's first visit downloads 33 KB less, a teacher's 30 KB. After most releases a returning student also downloads less than now; after a few, up to about 145 KB more, once. The first release with it is close to a full download for everybody, once."
+
+**To know, not a condition.** `tests/browser/harnessProduction.config.mjs` and `teacherWorkflow/vite.production.config.mjs` say they build as `vite.config.js` does. With this they no longer do, so no CI browser job opens files joined this way. Two lines in each would put that right.
+
+**The lane's, before READY:** the whole unit suite, `tests/tools`, lint and the Firebase build on the two new trees; they passed on the cut before, which builds the same files.
+
+**Not run by me:** those; the real app signed in on the emulators, the secure Test, and the timed loads over HTTP/2, which are the lane's; Google sign-in; the full join's cost after a release.
+
 ## 29 December 2026, 21:15 UTC: hiding the tools a district has switched off, and Grade Export, on the first-day track's line: CONFIRMED, TAKE
 
 **Covers:** files 05, 06 and 07 of `slice-patches/track-first-day/`, `claude/lane-new-teacher-first-day` at `bb1058190` (the same files are on `claude/lane-hide-switched-off-tools`), on base `c7d76ab2144f` (tree `eb25ffd68496`) with the line's 01 to 04 under them, tree `66d50f0251ca`. I built it all from the base; every tree is the line's.
