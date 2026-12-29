@@ -16,9 +16,9 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | **With server files:** row 59's (the content upgrade, the late-work words, ten lines of the Test checks, Gate Rider whole), then row 30's 20b (one word), then one check of row 60's that needs Gate Rider's file | SERVER-01 to SERVER-23 | `ec566e4ecc71485a0707b1f43eba05091b0c6e8c` |
 | **For the integrator to place** | WORKFLOW-01, WORKFLOW-02 | **`fb27995c347f2593cf0bc9b4fc08b32bca174cc3`** |
 
-**The order changed at 21:40 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
+**The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 29 December 2026, 21:50 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. Emulator suites and browser jobs on the full end: not run yet.
+**State, 29 December 2026, 21:38 UTC: all four rows are on. NOT FINAL.** The whole suite is running on the website end `6b3a99816a7a`, then on the full end `fb27995c347f`. Emulator suites and browser jobs on the full end: not run yet.
 
 **Near tests of rows 59 and 39 together,** on `8405d596fa76` (974 test files: those the rows change and those that name a source file they change): 10,471 tests, 10,470 passed. The one red, `testsAffected`, "over past pull requests", needs the repository's whole history, which this clone did not have; with the history fetched, its file passes there, 5 of 5, and on the bare base.
 
@@ -28,9 +28,9 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | --- | --- | --- |
 | base `c7d76ab2144f` | 138,273 / 663,040 / 789,205 | |
 | track 2 after 07, under this line | 138,273 / 663,040 / 789,254 | |
-| row 59, website only | 138,273 / 663,029 / 787,323 | 0 / 11 smaller / 1,931 smaller |
-| rows 59 and 39, whole (`8405d596fa76`) | 138,273 / 663,029 / 787,323 | 0 / 11 smaller / 1,931 smaller |
-| with row 30, whole (its lane measured it) | 138,273 / 662,948 / 787,242 | 0 / 92 smaller / 2,012 smaller |
+| after row 59, website only | 138,273 / 663,029 / 787,323 | 0 / 11 smaller / 1,931 smaller |
+| **website end `6b3a99816a7a`** | 138,273 / 662,952 / 787,246 | 0 / 88 smaller / 2,008 smaller |
+| **full end `fb27995c347f`** | 138,273 / 662,949 / 787,243 | 0 / 91 smaller / 2,011 smaller |
 
 Lint on `8405d596fa76`: 0.
 
@@ -55,7 +55,7 @@ As its lane sent it (`claude/lane-polish-student-screens` at `b1ab81741`, `slice
 
 ## Row 60
 
-As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `8258359a8d`, `slice-patches/track-3-row-60/`), the same bytes, with one left out: **its 0006, the late answers list (row 583), is OWNER-GATED and not on this line.** It applies after 0097 at any time. 0096 lands only with 0097. 0095 needs row 59 before it. SERVER-23 is a test only: it holds one check of 0094's that reads Gate Rider's file, which the website end does not have. No switch: each piece shows as soon as it lands.
+As its lane sent it (`claude/lane-polish-row-167-action-center-phone` at `8258359a8d`, `slice-patches/track-3-row-60/`), the same bytes, with one left out: **its 0006, the late answers list on a phone (row 583), is OWNER-GATED (N94, not answered) and not on this line.** It is kept apart as `owner-gated/Row-583-late-answers-list.patch`, sha256 `e1975e65bc697e724b999404f7f20245a94d0165120f007504df6134a2c34451`. It applies after 0097, or on the full end (tree `163ce7d5a9ad`, ledger 0). If the yes comes, only its near tests and the browser job that opens that list are run on top. 0096 lands only with 0097. 0095 needs row 59 before it. SERVER-23 is a test only: it holds one check of 0094's that reads Gate Rider's file, which the website end does not have. No switch: each piece shows as soon as it lands.
 
 | File | sha256 | Tree | Owner |
 | --- | --- | --- | --- |

@@ -2,25 +2,26 @@
 
 Newest first.
 
-## 2026-12-29, 20:42 UTC: FINISHER OF TRACK 3, "a sleek, consistent look" (Q691): row 59 is cut on track 2's end
+## 2026-12-29, 20:41 UTC: FINISHER OF TRACK 3, "a sleek, consistent look" (Q691): row 59 is cut on track 2's end
 
 - **The line is `slice-patches/track-sleek-look/` on this branch.** Its README has the base, the three end trees, every hash and the owner's number for each patch. There is no branch `claude/track-sleek-look`: this session may push only to its own branch, and the lead agreed.
 - **Now:** row 59 on tree `52129c8e3dc3` (`c7d76ab2144f`, then track 2 with piece 3). Website only `e9e8cede68c1`, with the server pieces `ba48e1b1d147`, with the two WORKFLOW patches `457b4852f7d4`. Ledger 0 at each.
 - **On the bare base first** (end `9c36f89b1439`): all 82 applied, none dropped, no code clash; first load sign-in 0, student Home 11 bytes smaller, teacher Home 1,931 smaller; lint 0; `tests/tools` 2,201 of 2,201. The platform suite on it is still running.
 - **The next rows, 39, 30 and 60, are cut once each, in that order, on this line's end.**
 
-- **20:50 UTC, track 2 moved under the line** (`52129c8e3dc3` to `963fba04c65b`), in no file of ours. The 82 patch files and their hashes are the same; the three ends are now `20c4d83509cd`, `eb64db1c6333` and `1430d38a3b0a`.
+- **20:47 UTC, track 2 moved under the line** (`52129c8e3dc3` to `963fba04c65b`), in no file of ours. The 82 patch files and their hashes are the same; the three ends are now `20c4d83509cd`, `eb64db1c6333` and `1430d38a3b0a`.
 
-- **21:15 UTC, row 39 is on the line** as 0081 to 0103, its files unchanged. End `e54ed1843f92`; with the two WORKFLOW patches, now last of all, `8405d596fa76`. Ledger 0. Row 30's lane is called next.
+- **21:09 UTC, row 39 is on the line** as 0081 to 0103, its files unchanged. End `e54ed1843f92`; with the two WORKFLOW patches, now last of all, `8405d596fa76`. Ledger 0. Row 30's lane is called next.
 
-- **21:40 UTC, row 30 is on the line**, its files unchanged, and the order is now website, SERVER, WORKFLOW. Website end `dae5fd6a8098`, full end `e6c084714423`, ledger 0 at both. Row 60's lane is called next.
+- **21:33 UTC, row 30 is on the line**, its files unchanged, and the order is now website, SERVER, WORKFLOW. Website end `dae5fd6a8098`, full end `e6c084714423`, ledger 0 at both. Row 60's lane is called next.
 
-- **21:50 UTC, row 60 is on: the re-base is whole.** Its five approved files; its owner-gated one (row 583) is left out. Website end `6b3a99816a7a`, full end `fb27995c347f`, ledger 0 at both. The two whole-suite runs have started.
+- **21:38 UTC, row 60 is on: the re-base is whole.** Its five approved files; its owner-gated one (row 583) is left out. Website end `6b3a99816a7a`, full end `fb27995c347f`, ledger 0 at both. The two whole-suite runs have started.
 
 **Audit one, 29 December 2026, 21:13 UTC, in full:** "AUDIT ONE: row 59, slice-patches/track-sleek-look/ at 4ee2e8f4f2, 82 files: TAKE AS A WHOLE, on the owner's yeses the README names. All hashes and the six end trees rebuilt (1430d38a3b0a on track 2 after 07, 20283d015529 with 08 and 09), ledger 0 on both. 0026 and the seven ledger files are right; nothing else changed. Run on these 82 over track 2's end of 20:46 (ed53cf905b14): 9,760 of 9,760 near tests, 17 of 17 plain checks. First load after 0082: 138,273 / 663,029 / 787,360, against 138,273 / 663,040 / 789,291 under it. The whole suite, emulator suites and browser jobs stay yours; send their counts to the lead."
 
 **The lead's messages, 29 December 2026, in full:**
 
+- **21:38 UTC:** "Row 60 is handed to you on dae5fd6a8098 (end 6b3a99816a7a). Row 583 (the late-answers list on a phone, owner's question N94, not answered): do NOT wait for it. Keep it OUT of the line for the two whole-suite runs, as a last separate file marked OWNER-GATED, placed after the website-only part; the suites, emulator suites and browser jobs run without it. If the owner says yes later, its near tests and the one browser job that opens that panel are run on top; no second whole suite. Start the runs as soon as row 60's near tests and its ride at 844 by 390 are in."
 - **21:15 UTC, about the rig:** on `c7d76ab2144f` the rig `308fa23a5` stops at "Sign in first"; the hand-driven rig is now commit `8590bdb9345e` on `claude/lane-safari-firefox-new-views`, with `RIG_TREE` given and `npm ci` in the checkout and in `functions/`. A lane that only runs `ci.mjs` needs nothing. Not tried with it: PREVIEW=1, Firefox, WebKit.
 - **21:09 UTC:** "Row 39 on the line noted (end e54ed1843f92; with WORKFLOW last, 8405d596fa76). To stop the suites queueing behind each other: STOP the bare-base run now (that tree will never land). Do not run the whole suite after each row. Run it TWICE in all: once on the line's website-only end after rows 30 and 60 are on, and once on the full end with the server pieces and WORKFLOW; near tests and ledger per row as the lanes already do. The emulator suites (under the district's rules) and the browser jobs run on that final full end too. If a red appears, find its row by the near tests. Say the trees they ran on."
 - **20:48 UTC:** "Agreed: when track 2 moves under you and touches no file of yours, re-state the trees only; cut again only if a file meets. One condition for READY: the whole suite and the browser jobs must have run on a tree whose difference from the final one is only track 2's own files with no test of yours reading them; say which tree they ran on and list the files that differ. Run the queued suites on 1430d38a3b0a."
