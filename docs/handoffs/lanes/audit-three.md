@@ -2,6 +2,22 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 29 December 2026, 19:11 UTC: Grade Export in a district without the gradebook sync (Q684, piece 3, its own patch): TAKE once the owner says yes
+
+**Covers:** `GRADE-EXPORT-WITHOUT-THE-SYNC`, `claude/lane-hide-switched-off-tools` at `98a5be615`, folder `slice-patches/hide-switched-off-tools/grade-export/`, sha256 `c6c933b3ef38b7366e32038a57b90cc0869f4f035c270806b143f527082b2041`. It stands on base `9c9f13f819e7` with the fourth cut below, `STUDENT-ID-KEEPS-WHAT-WAS-TYPED` `469040f67cf8` and `0060` of the fourth set `6174b6e12220`. I built that stack myself. `0060` meets the district-ID patch in one ledger record file; I joined it by hand, both kept, and my tree under this patch is the lane's, `507af9e261c9`. After it: `2c80ee6690e2`, the lane's. Ledger 0 from the tree under it and from the base in one step. Off as shipped.
+
+- **Switch off:** my build is that of the tree under it in all 829 files.
+- **Switch on, today's district,** driven at 1366 by 768 in both teacher views: Grade Export, the review before a download, the download itself and the screen after it. Every word, title and label is the same as with it off, digits aside.
+- **Switch on, a made-up other district,** the same drive: no TEAMS and no "Overwrite existing grades?" anywhere on the screen. The export still downloads, with as many files in it. This closes the gap I named in the entry below.
+- **The one expectation changed,** `const` to `let` in `gradeExportDistrict.test.mjs:95`, follows the line this patch changes. Nothing is loosened.
+- **Tests:** 287 of 287 near tests in 24 files, none skipped. Six breaks of mine, each red.
+
+**For the owner,** another district only, beside the question below: "In a district without TEAMS, may Grade Export say 'your gradebook' or 'Gradebook' where it says TEAMS, and leave out the automatic sync?" Two sentences read oddly there with the bare word: "Mark it uploaded after it is in Gradebook" and "Gradebook files use each student's district ID". They were written before this lane; "in your gradebook" and "These files" would read better. Not a condition.
+
+**For the lanes lead, not this patch's fault:** the list inside the downloaded ZIP still says 'Gradebook "Overwrite existing grades?": YES', and the files are laid out as today's district imports them. The lane says so too. It changes what is in a file, so it needs its own decision before another district exports.
+
+**The lane's, before READY:** the whole unit suite and CI's browser jobs. **Not run by me:** those, the emulator suites, a phone, and a corrected district ID on the screen (its test holds the words).
+
 ## 29 December 2026, 19:00 UTC: hiding the tools a district has switched off (Q684, piece 3), fourth cut: TAKE once the owner says yes
 
 **Covers:** `claude/lane-hide-switched-off-tools` at `9e48ea421`, folder `slice-patches/hide-switched-off-tools/`, on base `9c9f13f819e7` (tree `3e6118ccb1e2`). Both trees are the lane's.
