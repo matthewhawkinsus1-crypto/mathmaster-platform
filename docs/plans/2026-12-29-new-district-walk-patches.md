@@ -101,3 +101,4 @@ Nothing is added: every file the patches change loads later than the first load.
 - Audit eight: TAKE on the third cut of C (sha256 `469040f67cf8`), in place of the second.
 - The second cut of A has the owner's words, and its test now holds every lesson file in the repository (55): each passes review and is accepted by the Firestore client's own check. The Honors review journey is green again on three devices. The new sentence itself is held by a test, not seen in a browser: review catches the ordinary cases first.
 - The full platform run on all three with it (tree `72ad6874d83a`): 25070 tests, 25068 pass, 0 fail, 2 skipped.
+- Audit eight: TAKE on the second cut of A (sha256 `9ca9a46e6771`), in place of the first, and the place in the console may stay. It is key names and list positions; some key names inside a question are the lesson's own words, so it can show a few of them to the teacher who is saving. Nothing about a student.
