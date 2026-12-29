@@ -25,7 +25,10 @@ Ledger 0 in one step from main, measured on a commit. Near tests with the six in
 | `noticesAboveFooterJourneys.mjs` | exit 0, 12 ok, 62 s | exit 0, 12 ok, 62 s |
 | `newStudentViewSecureTest.mjs` | exit 0, 193 of 193, 198 s | exit 0, 193 of 193, 195 s |
 
-No page asked for an outside address; the same 16 background calls of the browser program were refused and logged in each run. **Not run on this main:** `graphFeatureRushGame.mjs` with D7 beside R6's change, and the whole suite.
+No page asked for an outside address; the same 16 background calls of the browser program were refused and logged in each run. 
+**D7 beside R6's change, run at the lanes lead's order,** 19:22 to 19:36: the whole `pass3-graph-feature-rush` job on the same rig, seal and page block proved, once each and no more. Bare main: exit 0, no findings, 410 s. The six: exit 0, no findings, 401 s. No page asked for an outside address; 11 calls by the programs themselves (browser and server tools) were refused and logged, the same on both sides. No press of "Finish" was lost, so D7's words were not called on.
+
+**Not run on this main:** the whole suite.
 
 **The base before (29 December, 06:05): main `5196b9014aee2c44ae5d5e078370b7119adb4045`** (tree `36fa9d9b04d9`, #1030). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `32e2a125dc67c47f2fbf765d8f1596914bafd9a5`.**
 
