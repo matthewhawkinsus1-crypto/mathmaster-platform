@@ -2,11 +2,15 @@
 
 Lane of the lanes lead. Branch `claude/lane-demo-student-five-minutes`. Audit: the student polish audit. Finisher: lane 1a, line `claude/track-demo`.
 
-## Now (29 December 2026, 21:52 UTC): the audit's four changes are in, not ready yet
+## Now (29 December 2026, 23:00 UTC): cut once more, not ready yet
 
-**Owed:** the whole platform suite, `tests/tools` and the plain checks on this cut, the audit's word on what moved, and the owner's yes to the words (DS1, all of them in `demo-student-five-minutes/STUDENT-FIVE-MINUTES.md`).
+**Owed:** the audit's word on what moved, the whole suite once on the line's end (lane 1a runs it after lane 1b's patches), and the owner's yes to the words (DS1, all of them in `demo-student-five-minutes/STUDENT-FIVE-MINUTES.md`).
 
-**The student polish audit on the cut before this one (`22ae4d6c1cdc`): TAKE WITH CHANGE.** All four are done:
+**Why once more:** `singleClassGuard.test.mjs` was red with patch 1 (`e05962f27af9`, dead). My made-up student named `classPeriod`, which new code may not. My whole suite and the audit found it at about the same time, and the audit took back its TAKE. Its exact change is in: the student's field is `period`, and the screens are asked by class alone. What Home, Assignments and Grades are given is the same (compared field by field, times aside). No test edited.
+
+**The whole suite on the cut before this one** (tree `1d294c51f3a2`), read before its end: 24,511 passed, two red. That one, and `pxFontSizeRatchet`, which was lane 1a's guide and is mended on its line. Both are green on this cut.
+
+**The student polish audit on an earlier cut (`22ae4d6c1cdc`): TAKE WITH CHANGE.** All four are done:
 
 1. The guide's ring pulses three times, not without end. `marksStopBlinking.test.mjs` was red.
 2. **One existing check is edited:** `tests/platform/studentQuestionFrame.test.mjs`, "no file of today's imports the frame but the workspace". Old: the workspace alone. New: the workspace and `src/components/demo/firstFive/FirstFiveQuestion.jsx`, those two and no other. It holds the build still while the new student view is off, and with this switch off that file is in no build. The audit wrote the edit.
@@ -15,16 +19,16 @@ Lane of the lanes lead. Branch `claude/lane-demo-student-five-minutes`. Audit: t
 
 Also mine, because lane 1a's Demo Experience now draws itself: my test asks who else draws or loads it. A student page that draws it, or a second file that loads it, is red.
 
-**Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, then track 2's nine patches, then lane 1a's three: tree `7fca1392eefb165c5f274db303f978a43521c322`. **These patches no longer apply on the bare base.** Folder: `slice-patches/demo-student-five-minutes/`.
+**Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, then track 2's nine patches, then lane 1a's three: tree `3e74f0161214be3d202ff541087a7efd50d0f34a`. **These patches no longer apply on the bare base.** Folder: `slice-patches/demo-student-five-minutes/`.
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `1-DEMO-STUDENT-FIRST-FIVE.patch`: new files, one row in the switch table, one existing check edited (named above) | `e05962f27af9cd94e3a3a998cf56ae484a6ff66ee1d1ef821b2616a1b42f0d0d` | `43759d59151e7dff938bb30dc1fb9e18699fb125` |
-| `2-VITE-SWITCH-LINE.patch`: `vite.config.js`, two lines and a comment, for the integrator to place | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `e4b099de3eb3c8122ff54e8d5ac88c349b0dd675` |
+| `1-DEMO-STUDENT-FIRST-FIVE.patch`: new files, one row in the switch table, one existing check edited (named above) | `11906abdc779f641d1f99e7da1cf7b5674b0095735682bcd8ba006ae00a5e922` | `f069e23b7554cc4c8a552c7c609b6b9029ca793f` |
+| `2-VITE-SWITCH-LINE.patch`: `vite.config.js`, two lines and a comment, for the integrator to place | `6a6bfc7259567259e933196cf944f395cd4d40d64f0778b15befc4552c69b597` | `1298f889101920a0c75deb40a24bb97908164318` |
 | `WORKFLOW-DEMO-STUDENT-FIRST-FIVE.patch`: the CI step and its area, for the integrator to place | `144e0aca1d247e56750e39c138b48aa9dcb49c60802cd56ae99ba12099417a94` | not measured |
 
 - **1 and 2 land together:** with 1 alone its own test is red, because it holds the line of 2.
-- **Then lane 1a** places the button in `DemoExperience.jsx` (the text is in the folder). Until then the switch opens nothing. With my form of it the tree is `1d294c51f3a2ab7e8f25ede0c9b04b2472a04b96`.
+- **Then lane 1a's own two,** its line's 6 (the button in Demo Experience) and 7 (the button on the teacher's guide's last card, OWNER-GATED, DM4). As lane 1a has them they apply unchanged after these: trees `3faf8d2f65ec` and `1bfa6728027e`.
 - **The WORKFLOW patch comes last,** after the button: its browser check starts from it.
 
 ## What it is
@@ -66,7 +70,7 @@ At every step the guide can be left, by its button or by Escape.
 ## What ran
 
 - **Own tests:** `demoStudentFirstFive.test.mjs`, 12 of 12, and `switchLedger.test.mjs`, 14 of 14. The change broken in 19 ways, each red; among them the demo condition removed, a student's id let through, and a student screen that names the path.
-- **The path in a browser** (`tests/browser/demoStudentFirstFive.mjs`; sealed rig, "proved" first, CI's fonts), at 1366x768 and 390x844: 115 checks, all passed on this cut. It compares the school's records and the device's storage before and after: the same. A made-up student who signs in with the switch on meets none of it. Broken in six ways (a cookie, a server call, work kept on the device, the page left covered, the card always in the corner, a student page that carries it), each red.
+- **The path in a browser** (`tests/browser/demoStudentFirstFive.mjs`; sealed rig, "proved" first, CI's fonts), at 1366x768 and 390x844: 115 checks, all passed on this cut with lane 1a's 6 and 7 in. It compares the school's records and the device's storage before and after: the same. A made-up student who signs in with the switch on meets none of it. Broken in six ways (a cookie, a server call, work kept on the device, the page left covered, the card always in the corner, a student page that carries it), each red.
 - `demoPathNamedJourneys.mjs`, the check of main that opens Demo Experience: exit 0 with the button placed.
 - Switch ledger from the base in one step: exit 0. CI's own wiring tests (`ci*.test.mjs`) with the WORKFLOW patch: 87 of 87.
 - **The secure Test and a student's screens:** with 1 and 2 the build is the base's byte for byte, so no browser job loads a file that differs.

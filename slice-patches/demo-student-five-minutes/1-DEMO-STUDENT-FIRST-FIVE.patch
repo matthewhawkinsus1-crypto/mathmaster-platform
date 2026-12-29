@@ -40,12 +40,12 @@ index 000000000..016b85d2b
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
 new file mode 100644
-index 000000000..68086b678
+index 000000000..e60b535f0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4b821957181ca5ad","at":"+1,182 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the page of the guided first five minutes: the new student view's own screens, for the made-up student only"}
++{"key":"64d007c816e91031","at":"+1,182 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the page of the guided first five minutes: the new student view's own screens, for the made-up student only"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
 new file mode 100644
@@ -94,12 +94,12 @@ index 000000000..ba2098583
 +]
 diff --git a/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
 new file mode 100644
-index 000000000..21a7a40d6
+index 000000000..6b821e4fe
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3a2e02c64501b420","at":"+1,135 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
++{"key":"d349e8a6418ed4e3","at":"+1,135 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
 +]
 diff --git a/src/components/demo/firstFive/DemoFirstFiveEntry.jsx b/src/components/demo/firstFive/DemoFirstFiveEntry.jsx
 new file mode 100644
@@ -136,7 +136,7 @@ index 000000000..101eeea52
 +}
 diff --git a/src/components/demo/firstFive/DemoStudentFirstFive.jsx b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
 new file mode 100644
-index 000000000..c11371834
+index 000000000..a76d21905
 --- /dev/null
 +++ b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
 @@ -0,0 +1,182 @@
@@ -266,7 +266,7 @@ index 000000000..c11371834
 +    lateOrMissing: screens.dashboard.lateOrMissingCount || 0,
 +    skipLink: null,
 +    observeThenPublish,
-+    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: student.classPeriod, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
++    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: student.period, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
 +    live: null,
 +  };
 +  const next = { student: null, latePass: null, rewardWallet: null, weeklyPath: screens.weeklyPath, gradeCenter: screens.gradeCenter, gradingPeriodSettings: null, recoveryByAssignment: {}, ways: NO_WAYS };
@@ -767,7 +767,7 @@ index 000000000..c568cbf69
 +};
 diff --git a/src/demo/firstFive/firstFiveStudent.js b/src/demo/firstFive/firstFiveStudent.js
 new file mode 100644
-index 000000000..5b69ac715
+index 000000000..a2f49b367
 --- /dev/null
 +++ b/src/demo/firstFive/firstFiveStudent.js
 @@ -0,0 +1,135 @@
@@ -800,7 +800,7 @@ index 000000000..5b69ac715
 +  firstName: 'Alex',
 +  lastName: 'Quillmere',
 +  className: 'Algebra I – Standard',
-+  classPeriod: '2',
++  period: '2',
 +  course: 'algebra1',
 +  teacherName: 'Avery Daniels',
 +});
@@ -893,7 +893,7 @@ index 000000000..5b69ac715
 +
 +/** What Home, Assignments and Grades are handed, from the models a real student's are. */
 +export const firstFiveScreens = (work, nowValue = Date.now()) => {
-+  const who = { classId: CLASS_ID, classPeriod: FIRST_FIVE_STUDENT.classPeriod };
++  const who = { classId: CLASS_ID };
 +  const { assignments, tracker } = work;
 +  const dashboard = buildStudentDashboardModel({ assignments, ...who, nowValue, tracker, providers: PROVIDERS });
 +  const gradeCenter = buildStudentGradeCenter({ assignments, ...who, nowValue, tracker, courseLabel: FIRST_FIVE_STUDENT.className });
