@@ -4,6 +4,30 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 29 December 2026, 21:11 UTC: track 1a, Demo Experience in front and a teacher's five minutes: TAKE WITH CHANGE
+
+Read: `claude/track-demo` at `232d07fb3714`: 01 `12aba4e36cc9`, 02 `4263c75fc79c`, 03 `39c1f30ce280`. All three trees are the lane's, rebuilt here (`c09fb081e811`, `382650e5732e`, `f27b2034fa4c`; 01 alone on the base `261eee55f918`).
+
+**The end they were cut on is no longer track 2's end.** Track 2's line now ends at `e5b67bb346d0` (03, 04 cut again, 08 and 09 added). The three apply there unchanged: `c945f31a9732`, `d4c759ac3f15`, end `99e7899b89f0`; ledger 0 from the base in one step (03 as a step of its own exits 1, 0 with its neighbours). Everything below was run on that end.
+
+**Three changes, exact, in `ll-audit-student-polish/track-1a-proposed.diff` (it applies on `99e7899b89f0`):**
+
+1. **`districtGradebookSeam.test.mjs` is red with 03** (green on track 2's end without it). It reads the line `const DISTRICT_TAB_GROUPS = TAB_GROUPS`, which 03 renames. Keep that line and piece 3's as they are, and reorder the list in place: `if (globalThis.__DEMO_FRONT__) TAB_GROUPS.splice(0, TAB_GROUPS.length, ...withDemoInFront(TAB_GROUPS));`. No test is edited.
+2. **`switchLedger.test.mjs` is red with 01**, on the bare base too: `DEMO_FRONT` has no row in the switches' table. Add the row, in 01.
+3. **The walk's "nothing written, called or kept" misses five of nine leaks I planted in the guide:** a key on the device that holds the teacher's id (the check skips every key with "harness" in it, and the made-up teacher's id has that word), `sessionStorage`, IndexedDB, a cookie, and a plain web request. It does catch a record written, a record read, a server call and an ordinary key. The proposed check skips only the pretend database's own key and reads the other four: all five are then red, and the clean guide is green, 57 of 57. The guide itself leaks nothing by either check, and the question player keeps nothing where `draftKey` is null, as here.
+
+With 1 and 2 in: every platform and tools test that names a changed file, 1,080 of 1,080 (1,078 without them). Its ledger records are the lane's to cut again.
+
+**Holds as said.** Off: with names held still, the built files differ from track 2's in the demo screen (one unused parameter, 15 bytes) and the two unused rules of `teacherNext.css`; the guide is not in the build. First load off: 138,273 / 663,040 / 789,298 against 789,300 without the patches. The lane's walk on the sealed rig ("proved"), CI's fonts, both views and a phone: 57 of 57. Its own tests 9 of 9; six breaks of mine (guide always on, each menu always on, the order lost where tools are hidden, a draft kept, the switch on) each red. The rail with nine places fits at 1366 by 768, 657, 625 and 600.
+
+**Before the switch is turned on, not before landing:**
+
+- **On, student Home grows by 21 bytes and teacher Home by 75** (663,061 and 789,373). An addition needs the owner's yes; the README gives only the numbers for off.
+- **The question the guide shows is headed "Literal Equations", and it is a system of equations.** The heading is fixed in `src/LiteralGrader.jsx:46` for every question of that player, in today's app too. A mathematics teacher sees it in the third minute of the demo. A request to the question screen's lane.
+- The guide's words and the new place in the menu are the owner's to say yes to.
+
+**Not run by me:** the whole unit suite, CI's browser jobs, Safari and Firefox. The lane's whole-suite run on `f27b2034fa4c` will show the two reds above. The suite and the jobs are owed on the end that lands, and the class's names will move 01 once more: I read that cut for what moved only.
+
 ### 29 December 2026, 20:25 UTC: the five tracks (Q691): what I read, and the measure on the new base
 
 By the lanes lead's order I read tracks 1a and 1c, rows 30 and 60 cut again on track 3's line, and the new student-view polish. New base `c7d76ab2144f` (tree `eb25ffd68496`). No cut has come yet, so there is no verdict here.
