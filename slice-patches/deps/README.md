@@ -55,3 +55,29 @@ release. On main it turns the nightly check green at once, deploy or not.
 made-up keys read the same on 1.4.4 and 1.5.0 as by Node's own reader. The
 nightly went red on 29 December, 17:32 UTC. 1.5.0 is itself two days old;
 1.6.0 adds stricter reading of malformed keys, and no advisory asks for it.
+
+## The joined set on R6's main (29 December, owner's yes Q687 and Q690)
+
+On main `9c66336b559e99ab2a5b130501ab909295211c06` (tree `1ed10363a8a9`), in
+this order, both unchanged byte for byte:
+
+1. `slice-patches/deps/node-forge-1.5.0-lockfiles.patch`
+   `a56de4a44ed2236b8185bae1439f341c0733fcb5bb7d98d4debb80606dd25765`, tree
+   after `f19970a3d48ae04799f7641ef7c35f0e1d574a8a`.
+2. `slice-patches/ci-set/18-platform-tests-time-limit-40.patch`
+   `df4b194948d7a383806a2dd0fadcace8bdbca12187a642a16d43c52609a409bd`, END TREE
+   `8d3d2cf1237dbfc9d2de1b4abf0e81feb9f11b29`.
+
+Four files: the two functions lockfiles, the platform-tests job's limit in
+`.github/workflows/full-platform-suite.yml`, and the new
+`tests/platform/platformSuiteTimeLimit.test.mjs`. On that tree here: `npm ci`
+in both functions folders exit 0; the nightly advisory check green; the
+limit's test with the workflow, advisory and deploy tests beside it 69 of 69;
+lint 0. Not run: the whole suite, emulator suites, any workflow.
+
+Why the limit, on this base: since R6, shard 2 was cancelled at 25 minutes
+twice. Not a hang: R6 added five test files, which dealt the two slowest
+compute-only files (`workedExampleMathsAudit.test.mjs`, 131 s alone, and
+`worksheetPagesAsRead.test.mjs`, 121 s) to the end of shard 2. Note: this
+set adds one test file, so the deal moves once more; both slow files then
+fall in shard 3.
