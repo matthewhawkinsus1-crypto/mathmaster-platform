@@ -124,6 +124,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:26 UTC, 29 December 2026: track 1b, audit two's verdicts (the made-up school filled)
+
+- Audit two (page `docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`), on `claude/lane-demo-school-filled` at `2e5a96501`, base `c7d76ab2144f`; every tree rebuilt and equal, ledger 0.
+- 01 to 05 (`b2677f2ea042`, `caf74996ecf5`, `9429fb652d24`, `08349fa5c48a`, `46c2c475884c`), tree `2b19d5ee93fc`: TAKE WITH CHANGES. No owner's yes needed; nobody in the app sees them. Changes: (1) the administrator and seven of the eight teachers have ordinary surnames, to be replaced by plainly invented ones with a test that holds it; (2) three comments point to a plan page that is not on this base, to be dropped.
+- 06 (`6e25c280ea43`), tree `01c2523f1ca2`: TAKE WITH CHANGES (one test's name claims more than it checks), then the owner's yes to DM3; no switch.
+- DM3 as the audit words it: "May Demo Experience show whole classes of 9 to 15 made-up students, in place of 5, 2, 1 and 1, with invented surnames for all, the eight there now included?" Audit and I recommend yes.
+- MY RULING, for now: the teacher whose page the demo opens, and the four students the demo script calls by name, keep their ordinary names, because changing them changes the script. Put to the owner with DM3 as DM3b: "Should those five names be invented too?"
+- Audit's own checks: first load 138,273 / 663,040 / 789,205, no change; all 30 new Test questions worked by hand, right; every labelled record carries the demo district's label; kept apart under the district rules on the emulator, 4 of 4; administrator, teacher and student walks pass on the final tree in the sealed rig.
+- Owed: the lane's re-cut with the three changes and the audit's word on it; CI's browser jobs (running on the lane's side). The lane was told at 22:28 UTC.
+
 ## 22:15 UTC, 29 December 2026: track 2, early word on the line's end (not READY)
 
 - On track 2's line end `e5b67bb346d0`, from the finisher: whole unit suite 25,370 of 25,372, 0 fail, 2 skipped; tests/tools 2,165 of 2,165; plain checks 20 of 20; piece 3's browser jobs 7 of 7; the finisher's own 13 browser jobs: 8 pass, 4 not finished, 1 red.
