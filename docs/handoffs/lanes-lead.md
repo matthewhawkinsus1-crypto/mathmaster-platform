@@ -125,6 +125,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 22:47 UTC, 29 December 2026: track 1b, new hashes after the audit's one line (not READY)
+
+- `claude/lane-demo-school-filled` at `c19a79109`. The walk's check now waits for the Action Center to draw. The lane put the line inside 06 rather than in a patch of its own, so 06 has new bytes: sha256 `8f4230319cf24bee2c1fb1458802cd6a8de4c9a2ea68f28c623cd160a17ecfaf`, tree `a3f55fdd6a25` (replaces `5c56aed05452`, tree `689f7b71f5e6`). 01 to 05 unchanged.
+- 07 (owner-gated, DM3): same bytes `d605d4231f3f`; the END IS NOW `cd27235803d7` (replaces `46e3c5b09b72`).
+- In, on the trees before that line: first load 138,273 / 663,040 / 789,205 (+0); the whole rules suite; 18 plain checks on both ends; the demo's own tests on the end without 07.
+- Owed: audit two's confirmation of the new 06; on `cd27235803d7` the whole suite (running) and the 27 browser jobs.
+
 ## 22:47 UTC, 29 December 2026: track 2 is on the READY table as row 68, with one named red
 
 - Row 68 above: track 2's line of nine patches on `c7d76ab2144f`, end tree `e5b67bb346d0`, from the finisher's `LINE.md` at `34e3247a1`. Every patch has an audit word; whole unit suite, tests/tools and plain checks green; 19 of 20 browser jobs green.
