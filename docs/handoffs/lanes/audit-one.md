@@ -2,6 +2,15 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-29 20:44 UTC: the coordinator's role design (Q689): NOT YET; and one change to the company sign-in design before it is built
+
+docs/plans/2026-12-29-coordinator-role.md, sha256 bb5b8a5e0fd322f38219ad8afa8165239ffbacee6a09a439d4645c9d0382134f, claude/lane-company-sign-in-design at ef9c0bb86c47. Read against 9c9f13f819e7. Its base is right and it answers what Q689 asks.
+
+- Its rule line does what it says: tried in the emulator, 14,320 tries with the district rules on and again off, none let in.
+- Together with the company design's two lines it is too heavy: rules suite 589 of 590, two of the fullest saves past the 850 of 1,000 the tests allow. With the company design's two lines alone, a demo sign-in's own fullest saves pass 850 too. One label in place of the three conditions was tried and keeps every answer and the margin; the full rules suite was not run on that wording.
+- So the company sign-in design's TAKE (3023c61e0f14) stands for the owner's reading, and its rows R1 and R3 must change before anyone builds.
+- To correct in the coordinator's design: names typed by teachers into class names and lesson titles; when the figures by standard and by lesson are counted; one word for every figure not shown; what the finished-work figure counts; a coordinator's lesson once a teacher has changed it. The rest is with the lead.
+
 ## 2026-12-29 18:42 UTC: the company sign-in design, later text: the TAKE stands
 
 docs/plans/2026-12-29-company-sign-in.md, sha256 3023c61e0f14abeec6526548d1ec059e9a56e6a85cea96e836114e42e8e2fcf5, claude/lane-company-sign-in-design at 12212b1c3032, in place of 77040d95cf0a. Two lines differ: the status, and the result of my emulator run with what is still to run. Both are true as written.
