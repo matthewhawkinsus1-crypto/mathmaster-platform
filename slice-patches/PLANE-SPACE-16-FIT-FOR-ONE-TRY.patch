@@ -1,6 +1,6 @@
-From c527d0b75db9781c2f6de0d1792b63a8a67faae4 Mon Sep 17 00:00:00 2001
+From d799f43dcdfa42f2445eb860cfc8c77fb577e746 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 16:18:06 +0000
+Date: Wed, 30 Dec 2026 17:25:06 +0000
 Subject: [PATCH] Plane Space: fit for an Exit Ticket or a Quiz (the flip; the
  owner, Q766)
 
@@ -20,10 +20,11 @@ https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
  .../src/tools/toolCapabilities.js.json        |   1 +
  .../toolMath/planeSpace/planeSpaceMath.mjs    |  13 +-
  src/platform/preflight/planeSpacePreflight.js |  13 +-
- src/tools/toolCapabilities.js                 |   2 +-
+ src/tools/toolCapabilities.js                 |   4 +-
+ tests/browser/planeSpaceScreen.mjs            |   4 +-
  .../platform/planeSpaceRegistration.test.mjs  |   2 +-
- tests/platform/planeSpaceTeacherSide.test.mjs | 130 +++++++++---------
- 10 files changed, 96 insertions(+), 78 deletions(-)
+ tests/platform/planeSpaceTeacherSide.test.mjs | 154 ++++++++++--------
+ 11 files changed, 123 insertions(+), 81 deletions(-)
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 index 658148f298..e9a0f183a8 100644
@@ -75,13 +76,13 @@ index f7d4232964..ce2d3f96cd 100644
  {"key":"ec76fdc95cba56dc","at":"+1,133 (added)","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the Pre-Flight check; imported only for the switched line in assignmentV5PreflightModel.js, so an off build drops it. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
-index 10ce415124..655df043b8 100644
+index 10ce415124..437416f1d7 100644
 --- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
 +++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"2497ce0e3938a925","at":"+56","box":"b","what":"PLANE-SPACE-16-FIT-FOR-ONE-TRY: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The flip of PLANE_SPACE_FIT_FOR_GRADED_CHECKS and the declared supportsAssessmentMode together: Pre-Flight passes the tool in an Exit Ticket or a Quiz and still refuses a Test. Read only when PLANE_SPACE is on. This hunk: -if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ae443303896c6d7d","at":"+55,2","box":"b","what":"PLANE-SPACE-16-FIT-FOR-ONE-TRY: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The flip of PLANE_SPACE_FIT_FOR_GRADED_CHECKS and the declared supportsAssessmentMode together, with the comment above it: Pre-Flight passes the tool in an Exit Ticket or a Quiz and still refuses a Test. Read only when PLANE_SPACE is on. This hunk: -if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
@@ -150,17 +151,41 @@ index fd837e57d0..598ccae843 100644
      errors.push(`${label} is a Plane Space item that can come back in Section Recovery, where a student has one try. A ${ACTIVITY_POLICIES[role]?.name || role} question built from a question family is dealt again in a Recovery. Give the question fixed numbers (no questionFamily), or move it to Classwork or Practice.`);
    }
 diff --git a/src/tools/toolCapabilities.js b/src/tools/toolCapabilities.js
-index dc7be2b6f4..4d92eb651f 100644
+index dc7be2b6f4..dcfdde606d 100644
 --- a/src/tools/toolCapabilities.js
 +++ b/src/tools/toolCapabilities.js
-@@ -53,6 +53,6 @@ TOOL_CAPABILITIES.constraintFunctionBuilder = { supportsAttempts: true, supports
+@@ -52,7 +52,7 @@ TOOL_CAPABILITIES.constraintFunctionBuilder = { supportsAttempts: true, supports
+ // No solution review and no assessment mode: Learn and Show are practice and classwork only (decision D7).
  if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_CAPABILITIES.calculatorTechnique = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: true, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
  // Plane Space: only in a build with its switch on. No solution review (many builds are right, so there is no one worked
- // answer to show) and no assessment mode (it is not certified for a secure Test, and its meeting point is never drawn in one).
+-// answer to show) and no assessment mode (it is not certified for a secure Test, and its meeting point is never drawn in one).
 -if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
++// answer to show). Assessment mode means an Exit Ticket or a Quiz only: Pre-Flight keeps it off a Test and a Test Cycle.
 +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true };
  
  export const getToolCapabilities = (toolId) => TOOL_CAPABILITIES[toolId] || {};
+diff --git a/tests/browser/planeSpaceScreen.mjs b/tests/browser/planeSpaceScreen.mjs
+index 3b61847579..d2b7f563d2 100644
+--- a/tests/browser/planeSpaceScreen.mjs
++++ b/tests/browser/planeSpaceScreen.mjs
+@@ -207,7 +207,7 @@ const toolWords = (page) => page.locator(ROOT).evaluate((root) => {
+   return copy.textContent;
+ });
+ const TELLS = /meet|parallel|same plane|in a line|one point|no point|never/i;
+-for (const role of ['practice', 'dol']) {
++for (const role of ['practice', 'dol', 'quiz']) {
+   const { page, errors } = await open(`item=onePoint&role=${role}&next=1`);
+   const step = async (letter, stepper) => {
+     await tabTo(page, `[data-plane-space-choose="${letter}"]`);
+@@ -313,7 +313,7 @@ for (const role of ['practice', 'dol']) {
+ }
+ 
+ /* -------- Turn the planes where verdicts are withheld: nothing says how far along the student is */
+-for (const role of ['practice', 'dol', 'test']) {
++for (const role of ['practice', 'dol', 'quiz', 'test']) {
+   const { page, errors } = await open(`item=turn&role=${role}&next=1`);
+   const withheld = role !== 'practice';
+   const region = page.locator('[data-plane-space-description]');
 diff --git a/tests/platform/planeSpaceRegistration.test.mjs b/tests/platform/planeSpaceRegistration.test.mjs
 index 571be99bfe..f516ffee76 100644
 --- a/tests/platform/planeSpaceRegistration.test.mjs
@@ -175,10 +200,10 @@ index 571be99bfe..f516ffee76 100644
    assert.ok(REGISTRY_TOOL_IDS.includes('planeSpace'));
    assert.equal(GRADING_MANIFEST.planeSpace.kind, 'tool');
 diff --git a/tests/platform/planeSpaceTeacherSide.test.mjs b/tests/platform/planeSpaceTeacherSide.test.mjs
-index c749e28d0d..46c40661cc 100644
+index c749e28d0d..16f36fed90 100644
 --- a/tests/platform/planeSpaceTeacherSide.test.mjs
 +++ b/tests/platform/planeSpaceTeacherSide.test.mjs
-@@ -148,37 +148,38 @@ test('a block whose activity is not one the tool has is blocked, not quietly giv
+@@ -148,37 +148,62 @@ test('a block whose activity is not one the tool has is blocked, not quietly giv
    assert.ok(refused.errors.some((error) => /^Question 1: planeSpace mode must be one of: build, turn\.$/.test(error)), refused.errors.join(' | '));
  });
  
@@ -236,10 +261,34 @@ index c749e28d0d..46c40661cc 100644
 -  assert.equal(refused.errors.filter((error) => /is a Plane Space item in an Exit Ticket section/.test(error)).length, 2, refused.errors.join(' | '));
 +  const reviewed = reviewLesson(lesson);
 +  assert.deepEqual(reviewed.errors.filter((error) => /is a Plane Space item/.test(error)), [], reviewed.errors.join(' | '));
++});
++
++test('a Test Cycle refuses a Plane Space item in every section, an Exit Ticket and a Quiz among them (found by the screen audit of the flip)', async () => {
++  const { TEST_CYCLE_MODE, isTestCycleAssignment } = await import('../../functions/shared/testCyclePolicy.mjs');
++  // Both ways an assignment declares a Test Cycle: its assessment policy, and the earlier template's three marks.
++  const byPolicy = { schemaVersion: 5, assessmentPolicy: { mode: TEST_CYCLE_MODE }, sections: [{ role: 'review' }, { role: 'test' }] };
++  const byTemplate = { schemaVersion: 5, assignment: { gradingPurpose: 'test' }, deliveryPolicy: { sectionGating: 'rolePolicy' }, sections: [{ role: 'review' }, { role: 'test' }] };
++  for (const assignment of [byPolicy, byTemplate]) {
++    assert.equal(isTestCycleAssignment(assignment), true);
++    // Since the flip this rule alone keeps the tool out of a Test Cycle's Exit Ticket, Quiz and Review sections.
++    for (const role of Object.keys(ACTIVITY_POLICIES)) {
++      for (const item of [BUILD, TURN]) {
++        assert.deepEqual(planeSpaceQuestionErrors({ ...item, activityRole: role }, { assignment, questionNumber: 2 }), ['Question 2 is a Plane Space item on a Test Cycle. Plane Space is never on a secure test.'], `${role} ${item.mode}`);
++      }
++    }
++    assert.deepEqual(planeSpaceQuestionErrors(BUILD, { assignment }), ['Question 1 is a Plane Space item on a Test Cycle. Plane Space is never on a secure test.'], 'no role named');
++    // A variant that becomes the tool is read too.
++    const found = auditAssignmentPlaneSpace(assignment, [{ type: 'numeric', prompt: 'What is 2 + 2?', correctAnswer: '4', activityRole: 'dol', variants: [{ ...TURN }] }]);
++    assert.deepEqual(found.errors, ['Question 1, variant 1 is a Plane Space item on a Test Cycle. Plane Space is never on a secure test.']);
++  }
++  // The same sections on an assignment that is no Test Cycle: the Exit Ticket, Quiz and Review pass.
++  const plain = { schemaVersion: 5, sections: [{ role: 'review' }, { role: 'dol' }] };
++  assert.equal(isTestCycleAssignment(plain), false);
++  for (const role of ['dol', 'quiz', 'review']) assert.deepEqual(planeSpaceQuestionErrors({ ...BUILD, activityRole: role }, { assignment: plain }), [], role);
  });
  
  /*
-@@ -189,21 +190,22 @@ const OTHER = { type: 'numeric', prompt: 'What is 2 + 2?', correctAnswer: '4' };
+@@ -189,21 +214,22 @@ const OTHER = { type: 'numeric', prompt: 'What is 2 + 2?', correctAnswer: '4' };
  test('a question of another type whose variant is a Plane Space item is read as the question it becomes', () => {
    // The student's app lays one variant over the question when it opens (selectVariant), so some students get the tool.
    const hidden = { ...OTHER, variants: [{ prompt: 'What is 3 + 3?', correctAnswer: '6' }, { ...TURN }] };
@@ -272,7 +321,7 @@ index c749e28d0d..46c40661cc 100644
  });
  
  test('the role is read as the student\'s app reads it: the assignment\'s when the question names none, and an unknown word is refused', async () => {
-@@ -211,72 +213,70 @@ test('the role is read as the student\'s app reads it: the assignment\'s when th
+@@ -211,72 +237,70 @@ test('the role is read as the student\'s app reads it: the assignment\'s when th
    // No role on the question: the app gives it the assignment's. A Quiz or Test assignment is one try.
    // The app works the assignment's type out from its sections' roles (getStoredAssignmentTypeProjection).
    const ofType = (role) => (role ? { schemaVersion: 5, sections: [{ role }] } : {});
