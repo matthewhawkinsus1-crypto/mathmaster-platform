@@ -2,6 +2,21 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## THE OWNER'S OPEN QUESTIONS, AND WHAT FITS THE AFTER-RELEASE LINE (30 December 2026, 07:15 UTC)
+
+Nothing is cut. Tried by fit only on `origin/claude/lane-after-release-set` `7e54fc738c6c`. **The fourth set is neither on `main` `7ee7fe4b1ead` nor in that line,** so neither are the four of this lane's that the owner has approved: Q347, O64, O50 and O51.
+
+Fourteen questions are open: a) to n). None is answered on `docs/commercial/owner-decisions.md` (read on `claude/district-platform-phase2`). EV-1 and EV-2 overtake none. The lead has the full list by message.
+
+| Patch | On the after-release line |
+| --- | --- |
+| `TEKS-FILES-TEXT-COLUMNS` `28c4a6f51ebe` | The code applies; one ledger record file must be joined |
+| `CASE-REVIEW-FOUND-AND-SAID-ONCE` `1c0809ab45f4` (n) | The code applies; ledger records must be joined |
+| `SET-2-OWNER-GATED-AFTER-ROW-18` `68efcdc676da` | Not as one file. Code of nine of its eleven parts applies alone: c, d, e, f, g, h, i, k, l. Part a applies once row 18 is under it. Part b meets one line of `gradebookTabView.jsx` and needs a new cut there |
+| Row 18's three files and `CASE-REVIEW-SUPPORT-LINE`, approved | The code applies, in order; some ledger records must be joined |
+
+**Fit only:** no test was run on that line. Part c's best order names `EV-1C`; the integrator's `EV-2` has replaced that.
+
 ## BASE: the fourth set rejoined on `main` `e621c17f0d0d`, end tree `f80367512598` (28 December 2026, 01:30 UTC)
 
 `main` is `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`. The set there is `slice-patches/fourth-set-on-main-e621c17f/`, end tree `f8036751259852319ee5890adbb3f68c416dd892`. One file applies unchanged; two are cut again **for ledger records only**: no product, test or note line differs.
