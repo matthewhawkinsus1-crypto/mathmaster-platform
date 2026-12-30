@@ -160,6 +160,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:47 UTC: track 6 audit, now on the lane's newest cut `babdf4f1d76a`
+
+- B `eec435bd15ad`: TAKE WITH CHANGES, the same two small ones (the cut was made before they arrived).
+- D1 `a28bc6ac5bef` (over the trial `310aae63966e`): nothing owed; waits for B and the whole suite.
+- D2 `3920ba8cce09`: nothing owed; waits for the integrator's yes to `functions/accountsFunctions.js`.
+- A `3c295d7604f4`: unchanged; the auditor's whole suite green in 3 of 8 parts so far.
+- The rules-only file `9ed8b7987d81`, NOT APPLIED: the auditor finds it does what it says and nothing more. Of 4,353 tries with every kind of sign-in it opens 18, each a district's own student, teacher or administrator reading their own district's calendar; nobody can save or list; no other document or district opens. Whether to apply it is the integrator's and the owner's (a rules deploy, by number).
+
+NOTHING READY. Page `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06`.
+
 ## 30 December 2026, 16:46 UTC: track 14: three pieces, all cut again (the two switches had no row); these replace the 16:3x sums
 
 `claude/lane-t14-same-numbers` at `4fe1653925cf`, `slice-patches/lane-t14-same-numbers/`. On `ad2e1ba374aa` with trial 02 to 60, in this order. NONE READY.
