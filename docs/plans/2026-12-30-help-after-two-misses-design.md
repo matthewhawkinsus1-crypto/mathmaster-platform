@@ -1,6 +1,6 @@
 # Help after two misses: a moving example, then a fresh question
 
-**Date:** 30 December 2026. **For:** the owner. **Status:** a design. Nothing here is built. **Counted on:** the launch line's copy with moving examples switched on.
+**Date:** 30 December 2026. **For:** the owner. **Status:** the owner said yes to all seven questions as recommended (Q813 to Q819, 30 December). Step 1, Practice, is built and **off**. No student sees it. **Counted on:** the launch line's copy with moving examples switched on.
 
 You asked for stronger help inside practice when a student misses twice.
 
@@ -42,13 +42,15 @@ After the second miss on the same question, one card appears:
 
 | | Moving | Words only | None |
 |---|---|---|---|
-| **Practice questions** in our Algebra I lesson files (401) | **31** | 218 | 152 |
+| **Practice questions** in our Algebra I lesson files (401) | **35** (8 of them only for some students) | 218 | 148 |
 | **My Math Path** Algebra I families (245) | **6** | 37 | 202 |
 | **Question families a teacher can add** to a lesson, Algebra I (35) | **3** | 17 | 15 |
 
 **New numbers:** all 245 My Math Path families can do it. In Practice, 205 of 401 can.
 
 **The 8 standards with a moving example:** A.2F, A.2G, A.3C, A.3D, A.3F, A.3G, A.3H, A.5A. Even there, most questions do not have one: 1 of 45 for A.5A. **All of quadratics, exponents and polynomials (A.6 to A.11) has none.** The full count is at the end.
+
+**A correction, 30 December:** this page first said 31, from one sample of each question. Checked with 24 students' numbers each, 27 always move and 8 more move for some students, because their numbers differ. The 8 standards are the same.
 
 ## What the state's rubric says
 
@@ -64,12 +66,12 @@ Read from the state's [rubric for supplemental math](https://sboe.texas.gov/stat
 
 | Step | What | Reaches |
 |---|---|---|
-| **1** | The card, the example and the new question, in Practice, with the examples we have. A teacher note. | 249 of 401 Practice questions have an example: 31 moving, 218 in words |
+| **1** | The card, the example and the new question, in Practice, with the examples we have. A teacher note. | 253 of 401 Practice questions have an example for at least some students: 35 moving, 218 in words |
 | **2** | Moving examples for equations with parentheses and fractions (A.5A), inequalities (A.5B) and systems by algebra (A.5C) | These three standards hold 119 of the 401 Practice questions |
 | **3** | My Math Path: the server sends the example after the second miss, then the new question. It needs a server release. | The standards that have an example by then |
 | **4** | Quadratics, exponents and polynomials | The largest group with nothing that moves |
 
-## Questions for the owner
+## Questions for the owner (all answered yes, as recommended)
 
 1. **When should the card appear?** I recommend right after the second miss, while one try is left. It is an offer: nothing opens by itself.
 2. **How should the new question count in Practice?** I recommend today's rule for "Request New Question": it takes the old one's place, the best score is kept, and a right answer can earn full credit. The only change is that it comes one try sooner, after the example.
@@ -84,13 +86,13 @@ Read from the state's [rubric for supplemental math](https://sboe.texas.gov/stat
 - **How often students miss twice.** That is in live records, which I did not open.
 - **Lessons edited in the live app.** I counted the lesson files in the repository: 28 Algebra I files. On-level and Honors copies are counted separately, so many questions appear twice.
 - **Whether it helps students.** Nothing here shows that it does.
-- **Page size.** The first step must stay inside the first-load limit. I have not measured it.
+- **Page size.** The first step must stay inside the first-load limit. I have not measured it here. The build's own page has the numbers.
 
 ---
 
 ## The count for each standard
 
-"My Math Path families" counts a family if any of 12 sample questions from it has an example. "Practice" means the Practice sections only. One Practice question of the 401 is on a grade 7 standard, so it is not in the table. A dot means none. Bold standards have a moving example here.
+"My Math Path families" counts a family if any of 12 sample questions from it has an example. "Practice" means the Practice sections only. One Practice question of the 401 is on a grade 7 standard, so it is not in the table. The table is from one sample of each lesson question. A dot means none. Bold standards have a moving example here.
 
 | Standard | My Math Path families | with a moving example | with a words-only example | Practice questions | with a moving example | with a words-only example |
 |---|---|---|---|---|---|---|
