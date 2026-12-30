@@ -12,6 +12,7 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 | 6 IPHONE-ANSWER-BOXES, second cut | `7b7b5f0b786c` | **TAKE, after the owner's yes.** The first cut, `707ae965c83a`, wanted one change in its test |
 | 7 GRAB-THE-GRAPH-GRID-STAYS-STILL, second cut | `c7138a3eb966` | **TAKE.** Behind `GRAB_THE_GRAPH`, off |
 | 7 after 3, the same patch for a tree that has 3 | `4cdaa39f7396` | **TAKE.** Only the ledger's record differs |
+| 8 THE-PIN-CHECK-ASKS-NOBODY-OUTSIDE, a test only | `0dd73239d7f5` | **TAKE** |
 
 **None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on them; the lane says so too.
 
@@ -44,6 +45,14 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 - **Larger text, by my own script, 7 widths and 4 text sizes (28 cases):** the grid moved in 19 before and in 2 with the patch. The two are 1024 and 320 wide with text at 225% of the usual, where the equation needs a third line. Not a reason to wait.
 - **Not run by me:** Firefox (the Firefox half reports this cut's `mouse` 13 of 13 and `stillGrid` 33 of 33 in Firefox 155), or a real Safari.
 - **After 3** the second file is used: the code and tests are the same line for line. Trees `f94b2fd6e3b8` on 3 and `d2905c6ec976` with all seven, equal to the lane's; ledger 0 on all seven; near tests 33 of 33 on 3 and 7. No browser was opened on the seven together by me.
+
+## Patch 8: a browser test that asks nobody outside
+
+- **Tree** `e711c8bc2732` on main `23f5bdcca7c9`, equal to the lane's. The second base, `ae1bfe9d3e2f`, is not on the remote where I could find it, so its tree `9101dae7abba` is the lane's word. One test file is changed, 26 lines added, none taken out. Every line read.
+- **On the sealed rig, "proved" first, Chromium, on main:** before, the test tried to reach outside in its Recovery parts and the rig stopped it, 77 checks pass; after, the rig stopped nothing, 78 checks pass; the same slowed six times, 78.
+- **Breaks by my own hand:** 3, all red: the made-up answer taken out; one request to another address put in; the app letting a pin that does not match go through (5 findings).
+- **Lint** no error; the unit test beside it 28 of 28. No check was loosened.
+- **Not needed today:** its answer to the end of a transaction. In my run the app asked only for the read, three times. Harmless, because anything that writes is still a finding.
 
 ## Seen by others, not by me
 
