@@ -27,5 +27,6 @@ Apply with `git apply --index`. Nothing under `functions/`, `src/` or `public/` 
 - Breaks by hand: 6 of 6 red for this cut's lines; 6 of 6 and 12 of 12 on the cuts before.
 - Switch ledger from the base: exit 0.
 - The operator-tool tests: 27 of 27.
-- **Not run yet:** the whole unit suite, `tests/tools` and lint, on `57c2cb29a0aa`. They start when track 17's suite ends.
-- **Not run:** CI's other emulator suites, its browser job, audits and builds.
+- **The whole unit suite on `57c2cb29a0aa`:** `tests/platform` in four parts: 25,571 tests, 25,569 pass, 0 failed, 2 skipped (the patch skips none). `tests/tools`: 2,165 of 2,165. Lint: exit 0.
+- **Audits:** TAKE from the auditor whose word counts (`audit-t18c.md` on `claude/lane-audit-t15c`), and TAKE from audit one.
+- **Not run**, of the 13 jobs CI's planner names, all in `full-platform-suite.yml`: the browser job `real-rules-browser`, "The app in a browser with the real rules and callables"; the two Live Challenge jobs; the emulator suites other than district-readiness; and the release checks, audits and builds. No file under `functions/`, `src/` or `public/` changes.
