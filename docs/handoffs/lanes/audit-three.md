@@ -2,6 +2,31 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 11:12 UTC: step 2 and the text columns on track 3's moved trees: CONFIRMED; and two patches counted for what loads late
+
+**Covers:** `slice-patches/track-sleek-look-on-launch-line/`, `claude/lane-polish-fixes-assignments-library` at `db3265f19c`, on `b094128cc` with its trial list and `base/` 26 to 28.
+
+- Of the patch files only `0052-0-VITE-THREE-SETTINGS` moved (`f0988dd44d8b`). Step 2's four are the same files byte for byte. TEKS-FILES-TEXT-COLUMNS is `e2fe5cea9163`, unchanged.
+- Trees rebuilt, each the one published: step 2's end `fcd18f39c50e`; with the text columns `985b839d4ee1`; the full end `04834baf7cde`; with the text columns `33d55f8b49c5`. Ledger 0 on both ends with the text columns, in one step from `9c9f13f819e7`.
+- Old end against new, the only file that differs is `tests/platform/firstLoadChunks.test.mjs`. It is not looser: it now names the one extra group the app's build may have, and refuses any priority.
+- No test run again: no product line moved. I did not read the other files of the set.
+
+**Does it load anything late?** (Asked by the lanes lead. Not an audit of either patch.)
+
+**Row 70, `fee2977d5754`: no.** It adds and removes no import of any kind, so there was nothing to count.
+
+**Contacts, `b0ef3841748b`, on `c501c212b1` with the folder to 33 (`9335f250c7d3` to `bdc5e5ce8520`, rebuilt): yes.** `measure.mjs` says 0 / 0 / -4, the lane's figure. Counted in the browser on the built teacher harness, gzip bytes, teachers only:
+
+| | Usual view | New view |
+|---|---|---|
+| About a second and a half after Home shows | +1,087, one file more | +1,172, one file more |
+| 25 seconds later | +3,984 | +4,069 |
+
+1. `ParentFollowUpRows.jsx`, 955 bytes, is meant to be late. It comes with the panels every teacher's page fetches when it is idle. Where a family follow-up is waiting, the usual view's Home needs it at once to draw the list.
+2. **`parentContactCenter.js`, 2,895 bytes, looks unintended.** `src/app/teacher/storedCopy.js` now imports `holdsUnsavedContacts` from it, and every teacher's page loads `storedCopy` about five seconds in. Before, the module came only when a screen needed it. Moving that one question to a small file of its own would undo it; I have not tried that.
+
+Nothing here reaches a student or the sign-in screen, and it does not hold up Home.
+
 ## 30 December 2026, 10:59 UTC: row 55 over the trial, the later cut: TAKE WITH ONE CHANGE, ledger records only
 
 **This replaces my 10:48 verdict on row 55.** The lane had found the same two code faults by itself and cut again before my words reached it.
