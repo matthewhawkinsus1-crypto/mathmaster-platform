@@ -1,6 +1,6 @@
 # Track 3, a sleek, consistent look: the launch list's fifth step
 
-**THE CUT, 30 December 2026, 19:42 UTC, on the end the integrator posted at 19:25 UTC.** Its own step, after the fourth, without contacts and without rows 34 to 36, with row 76 in it. The owner's yes to landing it in the launch releases: Q706; to X6, the Move to Folder sentence, the bytes and row 76: Q710. Each merge, release and switch is its own yes. Applied nowhere by this lane. It takes the place of the provisional cut that was in this folder until 19:45 UTC (end `af1c704c6df7`) and of `../track-sleek-look-on-launch-line/`.
+**THE CUT, 30 December 2026, 19:42 UTC, on the end the integrator posted at 19:25 UTC.** Its own step, after the fourth, without contacts and without rows 34 to 36, with row 76 in it. The owner's yes to landing it in the launch releases: Q706; to X6, the Move to Folder sentence, the bytes and row 76: Q710. Each merge, release and switch is its own yes. Applied nowhere by this lane. It takes the place of the provisional cut that was in this folder until 19:43 UTC (end `af1c704c6df7`) and of `../track-sleek-look-on-launch-line/`.
 
 ## How to build it
 
@@ -45,7 +45,13 @@ Built again from these files in a fresh checkout: the same end. Hashes: `SHA256S
 
 ## Ran on the end, `88ea35479521`
 
-**RUNNING since 19:45 UTC, in this order:** first load and the switched-off build; lint; `tests/tools`; the whole unit suite; the build and the budget script; the seven teacher-side browser jobs; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
+| What | Result |
+| --- | --- |
+| first load, sign-in / student Home / teacher Home, gzip bytes | base 133,820 / 629,041 / 758,593; website end 0 / -121 / -2,027; the end **0 / -120 / -2,026** |
+| Gate Rider off: the site built without and with `SERVER-06` to `21` | all 748 files byte for byte the same |
+| lint | 0 |
+
+**RUNNING since 19:43 UTC, in this order:** `tests/tools`; the whole unit suite; the build and the budget script; the seven teacher-side browser jobs; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
 
 ## Evidence from the provisional cut, `af1c704c6df7`
 
