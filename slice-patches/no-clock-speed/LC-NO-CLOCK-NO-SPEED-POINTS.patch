@@ -1,0 +1,389 @@
+From d2225f49be02294c1bd0b2b3e8f838d7ef0f9f42 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:39:39 +0000
+Subject: [PATCH 1/2] A No clock Live Challenge pays nothing for speed
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../notes/live-challenge-no-clock-speed.md    | 13 +++++
+ functions/entry.js                            |  7 ++-
+ functions/liveChallengeFunctions.js           |  5 +-
+ functions/shared/liveChallengePace.mjs        |  8 +++
+ .../liveChallenge/LiveChallengeTeacher.jsx    | 13 ++---
+ .../liveChallenge/classicScoringModel.js      |  3 ++
+ tests/integration/liveChallengePace.test.mjs  | 54 ++++++++++++++++++-
+ tests/platform/classicScoringChoice.test.mjs  | 14 ++++-
+ .../liveChallengeSwitchedOffScreens.test.mjs  |  2 +-
+ 9 files changed, 107 insertions(+), 12 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/live-challenge-no-clock-speed.md
+
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-no-clock-speed.md b/docs/plans/switch-ledger/notes/live-challenge-no-clock-speed.md
+new file mode 100644
+index 0000000000..dbb381ef1d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-no-clock-speed.md
+@@ -0,0 +1,13 @@
++# A No clock game pays nothing for speed (Live Challenge lane)
++
++Box **a**: visible, and a rule. It goes after the pace words, and waits for the owner's own yes (Q763).
++
++| Where | What |
++| --- | --- |
++| Server, a new game | With no clock, the room's speed setting is stored as 0, whatever the page sends. |
++| Server, the lobby's settings | An older page's own number does not raise it again. A No clock game made before the rule keeps its number. |
++| Setup, Speed influence | Not shown with No clock. |
++| Setup and practice run, the points card | "Speed: no points, there is no clock" |
++| Setup, Accuracy First | "A correct answer earns up to 1,000 points, with a little extra for streaks and comebacks. ..." |
++
++Right answers, streaks and comebacks pay as before. Grand Prix still places equally right answers by who was first, and says so. With the pace setting off nothing changes.
+diff --git a/functions/entry.js b/functions/entry.js
+index 7bb4cb69ad..4b7b9c50e8 100644
+--- a/functions/entry.js
++++ b/functions/entry.js
+@@ -88,7 +88,12 @@ exports.configureLiveChallengeExperience = onCall(withCallerDistrict('configureL
+     throw new HttpsError('failed-precondition', 'That Live Challenge has ended; its settings can no longer change.');
+   }
+   const rules = await experienceRules();
+-  const speedInfluencePercent = rules.normalizeSpeedInfluencePercent(request.data?.speedInfluencePercent);
++  const [{ paysForSpeed }, { paceSettingOn }] = await Promise.all([import('./shared/liveChallengePace.mjs'), import('./shared/liveChallengeSwitches.mjs')]);
++  // A game made with no clock pays nothing for speed, and an older page's own
++  // number does not change that. One made before the rule holds its number.
++  const speedInfluencePercent = paceSettingOn() && !paysForSpeed(room) && room.speedInfluencePercent === 0
++    ? 0
++    : rules.normalizeSpeedInfluencePercent(request.data?.speedInfluencePercent);
+   const playerDisplayMode = rules.normalizePlayerDisplayMode(request.data?.playerDisplayMode);
+   const stamp = await districtStampFor(request.auth);
+ 
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 5c4cf63697..775ae984dd 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -997,7 +997,10 @@ exports.createLiveChallenge = onCall({ memory: "1GiB" }, withCallerDistrict("cre
+   }
+   // Speed influence is part of scoring, so it is stored on the room the scorer
+   // reads. configureLiveChallengeExperience may still change it in the lobby.
+-  const speedInfluencePercent = engine.experience.normalizeSpeedInfluencePercent(request.data?.speedInfluencePercent);
++  // A game with no clock pays nothing for speed, whatever the page sends.
++  const speedInfluencePercent = engine.switches.paceSettingOn() && !engine.pace.paysForSpeed({ timingMode })
++    ? 0
++    : engine.experience.normalizeSpeedInfluencePercent(request.data?.speedInfluencePercent);
+   // The names the class's seats carry (code names unless the teacher chose
+   // names), applied as each seat is written below — never afterwards. A
+   // student whose screen follows the invite joins at once, before any later
+diff --git a/functions/shared/liveChallengePace.mjs b/functions/shared/liveChallengePace.mjs
+index 639dc46591..f550dd08b7 100644
+--- a/functions/shared/liveChallengePace.mjs
++++ b/functions/shared/liveChallengePace.mjs
+@@ -41,3 +41,11 @@ export const paceOfSetting = (seconds) => (Number(seconds) >= 60 ? 'more' : Numb
+ 
+ /** "Regular", or "No clock" for a game whose rounds have no deadline. */
+ export const paceLabelOf = (game = {}) => (game.timingMode === 'pace' ? NO_CLOCK_LABEL : PACE_LABEL[paceOf(game)]);
++
++/**
++ * Whether a game made now pays points for speed. A round with no clock shows
++ * nobody a time to beat, so it pays for right answers, streaks and comebacks
++ * only. The room stores it as a speed setting of 0, so a game keeps what it was
++ * made with. (Grand Prix still places equally right answers by who was first.)
++ */
++export const paysForSpeed = ({ timingMode } = {}) => timingMode !== 'pace';
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 0957135c0d..8b4b17a3a0 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -42,6 +42,7 @@ import { defaultSystemsSetup, systemsCreateRequest, systemsSetupProblem } from '
+ import {
+   CLASSIC_SECOND_CHANCE_NOTE,
+   classicAllowsSecondChance,
++  ACCURACY_FIRST_NO_CLOCK,
+   classicScoringHelp,
+   classicScoringOptions,
+   classicScoringRequest,
+@@ -296,7 +297,7 @@ export function ChallengeProjector(props) {
+   return <LiveChallengeArenaProjector {...props} />;
+ }
+ 
+-function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyId = 'accuracyFirst' }) {
++function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyId = 'accuracyFirst', noClock = false }) {
+   const preview = useMemo(() => buildChallengeScoringPreview({ roundSeconds, speedInfluencePercent }), [roundSeconds, speedInfluencePercent]);
+   // Grand Prix and Correct Count do not pay by the Accuracy First table below:
+   // their card says what a round pays instead (LC16).
+@@ -313,7 +314,7 @@ function ScoringCompetitionCard({ roundSeconds, speedInfluencePercent, strategyI
+   return (
+     <section style={{ marginTop: 16, padding: 15, borderRadius: 12, background: 'var(--mm-primary-soft)', border: '1px solid var(--mm-primary-border)', color: 'var(--mm-primary-text)' }}>
+       <h3 style={{ margin: '0 0 8px' }}>Scoring &amp; Competition</h3>
+-      <div style={{ fontWeight: 800 }}>Correctness: up to 1,000 · Speed: up to {preview.maxSpeedBonus} ({preview.speedInfluencePercent}%) · Streak: up to 100 · Comeback after a miss: +150</div>
++      <div style={{ fontWeight: 800 }}>Correctness: up to 1,000 · {globalThis.__LIVE_CHALLENGE_PACE__ && noClock ? 'Speed: no points, there is no clock' : <>Speed: up to {preview.maxSpeedBonus} ({preview.speedInfluencePercent}%)</>} · Streak: up to 100 · Comeback after a miss: +150</div>
+       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
+         {!globalThis.__LIVE_CHALLENGE_PACE__ && preview.examples.map((example) => <span key={example.secondsUsed} style={{ padding: '6px 9px', borderRadius: 999, background: 'var(--mm-surface)' }}>Correct at {example.secondsUsed}s → {example.pointsBeforeStreakComeback.toLocaleString()}</span>)}
+       </div>
+@@ -1200,7 +1201,7 @@ export default function LiveChallengeTeacher({
+           </div>
+           {/* The dry run checks the questions; its points are Accuracy First's. */}
+           {classicStrategyId !== 'accuracyFirst' && <p data-mm-dry-run-scoring-note="1" style={{ margin: 0, color: 'var(--mm-text-muted)', maxWidth: 820, lineHeight: 1.55 }}>Your game will be scored by {classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.label}. This dry run is for checking the questions, so the points it shows are Accuracy First&apos;s.</p>}
+-          <ScoringCompetitionCard roundSeconds={roundSeconds} speedInfluencePercent={speedInfluencePercent} />
++          <ScoringCompetitionCard roundSeconds={roundSeconds} speedInfluencePercent={speedInfluencePercent} noClock={timingMode === 'pace'} />
+           <ChallengeDryRun
+             courseId={courseId}
+             standardCode={standardCode}
+@@ -1420,9 +1421,9 @@ export default function LiveChallengeTeacher({
+                 <select data-mm-classic-scoring="1" value={classicStrategyId} onChange={(event) => setClassicScoringId(event.target.value)} style={field}>
+                   {classicScoringOptions(challengeMode).map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
+                 </select>
+-                <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.description}</span>
++                <span style={{ display: 'block', marginTop: 6, fontWeight: 500, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{globalThis.__LIVE_CHALLENGE_PACE__ && timingMode === 'pace' && classicStrategyId === 'accuracyFirst' ? ACCURACY_FIRST_NO_CLOCK : classicScoringOptions(challengeMode).find((option) => option.id === classicStrategyId)?.description}</span>
+               </label>}
+-              {!ownSettingsGame && classicShowsSpeedInfluence(classicStrategyId) && <label style={{ fontWeight: 800 }}>Speed influence
++              {!ownSettingsGame && !(globalThis.__LIVE_CHALLENGE_PACE__ && timingMode === 'pace') && classicShowsSpeedInfluence(classicStrategyId) && <label style={{ fontWeight: 800 }}>Speed influence
+                 <select value={speedPreset(speedInfluencePercent)} onChange={(event) => {
+                   const value = event.target.value;
+                   if (value !== 'custom') setSpeedInfluencePercent(Number(value));
+@@ -1439,7 +1440,7 @@ export default function LiveChallengeTeacher({
+               <label style={{ fontWeight: 800, gridColumn: '1 / -1' }}>Challenge title<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={`${selectedClass?.name || classPeriod || 'Class'} ${rushMode ? 'Graph Feature Rush' : inequalityMode ? 'Inequality Graphing Rush' : systemsMode ? 'Systems of Equations Rush' : lineMode ? 'Graph the Line' : 'Live Challenge'}`} style={field} /></label>
+             </div>
+           )}
+-          {!ownSettingsGame && <ScoringCompetitionCard roundSeconds={roundSeconds} speedInfluencePercent={speedInfluencePercent} strategyId={classicStrategyId} />}
++          {!ownSettingsGame && <ScoringCompetitionCard roundSeconds={roundSeconds} speedInfluencePercent={speedInfluencePercent} strategyId={classicStrategyId} noClock={timingMode === 'pace'} />}
+           <ChallengeRewardSettings choice={rewardChoice} onChange={setRewardChoice} />
+           {!ownSettingsGame && <ChallengeQuestionLibrary assignments={assignments} onImported={() => fetchPathCoverage(courseId).then(setCoverage)} />}
+           {ownSettingsGame ? (
+diff --git a/src/platform/liveChallenge/classicScoringModel.js b/src/platform/liveChallenge/classicScoringModel.js
+index a8b13bb640..7fafc042aa 100644
+--- a/src/platform/liveChallenge/classicScoringModel.js
++++ b/src/platform/liveChallenge/classicScoringModel.js
+@@ -59,6 +59,9 @@ const WORDS = Object.freeze({
+   }),
+ });
+ 
++/** Accuracy First's words for a game with no clock, which pays nothing for speed. */
++export const ACCURACY_FIRST_NO_CLOCK = 'A correct answer earns up to 1,000 points, with a little extra for streaks and comebacks. Points add up over the rounds.';
++
+ /** The mode's id, or the standard game for anything else (what the server does). */
+ const modeOf = (modeId) => getChallengeMode(modeId);
+ 
+diff --git a/tests/integration/liveChallengePace.test.mjs b/tests/integration/liveChallengePace.test.mjs
+index 6c7dc65f34..7bbd81f490 100644
+--- a/tests/integration/liveChallengePace.test.mjs
++++ b/tests/integration/liveChallengePace.test.mjs
+@@ -19,7 +19,8 @@ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ const require = createRequire(import.meta.url);
+ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
+ 
+-const functionsIndex = require(path.join(repo, 'functions/index.js'));
++// The entry the server is deployed from: it adds the call that saves a lobby's settings.
++const functionsIndex = require(path.join(repo, 'functions/platformEntry.js'));
+ const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
+ const { complexityAdjustedRoundSeconds } = await import('../../functions/shared/liveChallenge.mjs');
+ const { timedRoundSecondsFor } = await import('../../functions/shared/liveChallengeDifficulty.mjs');
+@@ -199,6 +200,57 @@ test('a No clock game measures speed against the question\'s own time', async ()
+   await cancel(roomId);
+ });
+ 
++// A right answer to the open round, given at once, and what the server wrote for it.
++const answerRight = async (roomId, id) => {
++  const { randomUUID } = await import('node:crypto');
++  const room = await roomOf(roomId);
++  const held = await heldQuestion(room);
++  await new Promise((resolve) => setTimeout(resolve, Math.max(0, room.startsAt.toMillis() - Date.now() + 100)));
++  return call('submitLiveChallengeResponse', student(id, {
++    roomId, roundIndex: room.currentRound, roundVersion: room.roundVersion, roundToken: room.roundToken, submissionId: randomUUID(),
++    responsePayload: { raw: { finalRelation: held.expectedFinalRelation } }, humanElapsedMs: 100, connectionQuality: 'synchronized',
++  }));
++};
++const saveLobby = (roomId, speedInfluencePercent) => call('configureLiveChallengeExperience', teacher({ roomId, speedInfluencePercent, playerDisplayMode: 'codeName' }));
++
++test('a No clock game pays nothing for speed, whatever the teacher\'s page asks for, before or after it is made', async () => {
++  turn(true);
++  const roomId = await create({ timingMode: 'pace', speedInfluencePercent: 35 });
++  assert.equal((await roomOf(roomId)).speedInfluencePercent, 0);
++  await saveLobby(roomId, 20);
++  assert.equal((await roomOf(roomId)).speedInfluencePercent, 0, 'an older page saves its own number after the game is made');
++  assert.equal((await call('getLiveChallengeExperience', teacher({ roomId }))).speedInfluencePercent, 0, 'both records say the same');
++  await start(roomId, STUDENTS.slice(0, 2));
++  const answered = await answerRight(roomId, STUDENTS[0]);
++  assert.equal(answered.isCorrect, true);
++  assert.equal(answered.speedBonus, 0);
++  assert.equal(answered.pointsAwarded, 1000);
++  await cancel(roomId);
++});
++
++test('a game with a pace still pays for speed, at the teacher\'s setting', async () => {
++  turn(true);
++  const roomId = await create({ clockPace: 'regular' });
++  await saveLobby(roomId, 35);
++  assert.equal((await roomOf(roomId)).speedInfluencePercent, 35);
++  await start(roomId, STUDENTS.slice(0, 2));
++  const answered = await answerRight(roomId, STUDENTS[0]);
++  assert.ok(answered.speedBonus > 200, `${answered.speedBonus}`);
++  await cancel(roomId);
++});
++
++test('a No clock game made before the rule keeps paying for speed to its end', async () => {
++  turn(false);
++  const roomId = await create({ timingMode: 'pace', speedInfluencePercent: 20 });
++  turn(true);
++  await saveLobby(roomId, 20);
++  assert.equal((await roomOf(roomId)).speedInfluencePercent, 20);
++  await start(roomId, STUDENTS.slice(0, 2));
++  const answered = await answerRight(roomId, STUDENTS[0]);
++  assert.ok(answered.speedBonus > 100, `${answered.speedBonus}`);
++  await cancel(roomId);
++});
++
+ test('a dry run rehearses the pace, also in a round swapped for another', async () => {
+   const dry = (data) => call('createChallengeDryRun', teacher({ ...RACE, ...data }));
+   const stored = async (dryRunId) => (await db.collection('liveChallengeDryRuns').doc(dryRunId).get()).data();
+diff --git a/tests/platform/classicScoringChoice.test.mjs b/tests/platform/classicScoringChoice.test.mjs
+index b123037202..ab9b2d4635 100644
+--- a/tests/platform/classicScoringChoice.test.mjs
++++ b/tests/platform/classicScoringChoice.test.mjs
+@@ -21,6 +21,7 @@ import { readFileSync } from 'node:fs';
+ 
+ import { executableSource, region } from './helpers/sourceContract.mjs';
+ import {
++  ACCURACY_FIRST_NO_CLOCK,
+   CLASSIC_SECOND_CHANCE_NOTE,
+   classicAllowsSecondChance,
+   classicPlacementLadder,
+@@ -34,6 +35,7 @@ import {
+ } from '../../src/platform/liveChallenge/classicScoringModel.js';
+ import { getChallengeMode, resolveModeScoringStrategy } from '../../functions/shared/liveChallengeModes.mjs';
+ import { correctCountStrategy, getScoringStrategy, grandPrixStrategy, leaderboardOptionsFor } from '../../functions/shared/liveChallengeScoring.mjs';
++import { paysForSpeed } from '../../functions/shared/liveChallengePace.mjs';
+ import { publicLeaderboard } from '../../functions/shared/liveChallenge.mjs';
+ import { replayExperienceFromRoom, replayRequestFromRoom } from '../../src/platform/liveChallenge/challengeReplayModel.js';
+ 
+@@ -155,6 +157,14 @@ test('Play Again keeps the choice: a Grand Prix classic game replays as Grand Pr
+   assert.equal(replayRequestFromRoom({ ...room, challengeMode: 'solverRace', scoringStrategyId: 'grandPrix' }).scoringStrategyId, 'grandPrix');
+ });
+ 
++test('with no clock Accuracy First is said without speed, and is otherwise the same words', () => {
++  const usual = classicScoringOptions('standard').find((option) => option.id === 'accuracyFirst').description;
++  assert.match(usual, /speed, streaks and comebacks/);
++  assert.equal(ACCURACY_FIRST_NO_CLOCK, usual.replace('speed, streaks', 'streaks'));
++  assert.equal(paysForSpeed({ timingMode: 'pace' }), false);
++  for (const game of [{ timingMode: 'timed' }, {}, undefined]) assert.equal(paysForSpeed(game), true);
++});
++
+ /* ----------------------------- the console is wired to it ----------------------------- */
+ 
+ const teacher = readFileSync(new URL('../../src/components/liveChallenge/LiveChallengeTeacher.jsx', import.meta.url), 'utf8');
+@@ -192,10 +202,10 @@ test('the setup panel offers the choice to the classic games only, hides speed i
+   assert.match(choice, /value=\{classicStrategyId\} onChange=\{\(event\) => setClassicScoringId\(event\.target\.value\)\}/);
+   assert.match(choice, /classicScoringOptions\(challengeMode\)\.map\(/);
+   const speed = region(panelSource, '<label style={{ fontWeight: 800 }}>Speed influence', '</label>}', 'the Speed influence control');
+-  assert.match(panelSource, /\{!ownSettingsGame && classicShowsSpeedInfluence\(classicStrategyId\) && <label style=\{\{ fontWeight: 800 \}\}>Speed influence/);
++  assert.match(panelSource, /\{!ownSettingsGame && !\(globalThis\.__LIVE_CHALLENGE_PACE__ && timingMode === 'pace'\) && classicShowsSpeedInfluence\(classicStrategyId\) && <label style=\{\{ fontWeight: 800 \}\}>Speed influence/);
+   assert.match(speed, /setSpeedInfluencePercent/);
+   // The card under the panel is told the strategy and whether Second Chance is on.
+-  assert.match(teacher, /\{!ownSettingsGame && <ScoringCompetitionCard roundSeconds=\{roundSeconds\} speedInfluencePercent=\{speedInfluencePercent\} strategyId=\{classicStrategyId\} \/>\}/);
++  assert.match(teacher, /\{!ownSettingsGame && <ScoringCompetitionCard roundSeconds=\{roundSeconds\} speedInfluencePercent=\{speedInfluencePercent\} strategyId=\{classicStrategyId\} noClock=\{timingMode === 'pace'\} \/>\}/);
+   const card = region(teacher, 'function ScoringCompetitionCard(', '\nfunction AudioMixer(', 'the scoring card');
+   assert.match(card, /const help = classicScoringHelp\(\{ strategyId \}\);\s*if \(help\.length\) \{/);
+   // Changing a setting closes a dry run that no longer matches it.
+diff --git a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+index 723d74bef6..a6c0741947 100644
+--- a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
++++ b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+@@ -75,7 +75,7 @@ const SWITCHES = {
+     'src/platform/liveChallenge/challengeShellModel.js': [[/hint: "No clock: this round/, /Get it right/], []],
+     'src/components/liveChallenge/LiveChallengeTeacher.jsx': [
+       // The second is what the setup sends with a new game.
+-      [/data-mm-clock-pace/, /clockPace: paceOfSetting\(roundSeconds\)[ })]*, timingMode, roundClosingThreshold/, /NO_CLOCK_LABEL/, /data-mm-game-length/, /challengeLengthLine\(/, /Each question gets the time it needs/, /a little less than at Regular/, /StillWorkingLine, \{/],
++      [/data-mm-clock-pace/, /clockPace: paceOfSetting\(roundSeconds\)[ })]*, timingMode, roundClosingThreshold/, /NO_CLOCK_LABEL/, /data-mm-game-length/, /challengeLengthLine\(/, /Each question gets the time it needs/, /a little less than at Regular/, /StillWorkingLine, \{/, /Speed: no points, there is no clock/, /ACCURACY_FIRST_NO_CLOCK :/],
+       [/Time per round/, /Race clock/, /Pace Race/, /Timed Race/, /Correct at /, /useState\(70\)/],
+     ],
+     'src/platform/liveChallenge/challengeReplayModel.js': [[/clockPace/, /paceLabelOf\(/], []],
+-- 
+2.43.0
+
+
+From 750db7f5ebb12ecfbc85ee4a8651674d4d8b474c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 14:40:02 +0000
+Subject: [PATCH 2/2] Switch ledger: a No clock game pays nothing for speed
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ docs/plans/switch-ledger/functions/entry.js.json           | 1 +
+ .../switch-ledger/functions/liveChallengeFunctions.js.json | 1 +
+ .../functions/shared/liveChallengePace.mjs.json            | 1 +
+ .../components/liveChallenge/LiveChallengeTeacher.jsx.json | 7 +++++++
+ .../src/platform/liveChallenge/classicScoringModel.js.json | 3 +++
+ 5 files changed, 13 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/liveChallenge/classicScoringModel.js.json
+
+diff --git a/docs/plans/switch-ledger/functions/entry.js.json b/docs/plans/switch-ledger/functions/entry.js.json
+index 55845f9047..3e18b28708 100644
+--- a/docs/plans/switch-ledger/functions/entry.js.json
++++ b/docs/plans/switch-ledger/functions/entry.js.json
+@@ -6,6 +6,7 @@
+ {"key":"35454ecc07129fa5","at":"+353","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"4662648f52acac13","at":"+186,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"4a4047e2e7cac2d6","at":"+282","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"4c09eb27e4bc688f","at":"+89,6","box":"a","what":"The lobby's settings call keeps a No clock game at no speed points; one made before the rule keeps its number"},
+ {"key":"556e5c98a5427c60","at":"+299","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"624a71cd1446b2c6","at":"+177","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"84cf98ca24b47a33","at":"+268,2","box":"a","what":"the Honors builder is off, obeys the pause and the budget (AI-12; notes/honors-builder-off.md); its Anthropic branch is behind two locks that are off (AI-13; notes/provider-move.md)"},
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index 23bb5d583c..c73c22e91a 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -32,6 +32,7 @@
+ {"key":"7d14d22d33ac94ff","at":"+5010","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"7fb5d43d8136374f","at":"+5091","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"8794bdd16f8850b9","at":"+1650,3","box":"d","what":"WAITS FOR THE OWNER'S YES BY NUMBER. A fix; the integrator asked for the cut, 2026-12-22: opening a round, its progress, its grading and the dry run all draw through drawLiveChallengeQuestion, so they always hold the same answerable version. A Second Chance round draws the version of the round it replays, with numbers of its own."},
++{"key":"8a15470c14a98b47","at":"+996,4","box":"a","what":"A new game with no clock stores a speed setting of 0"},
+ {"key":"8d704f216ac69c5d","at":"+668,2","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"8f559ed3e248e997","at":"+211","box":"d","what":"Secure Test questions stay out of practice and live games"},
+ {"key":"954247d2dbd3e2e0","at":"+4725,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengePace.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengePace.mjs.json
+index 247a86f6f5..871dc436bb 100644
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengePace.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengePace.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"0d1e57582b8218f2","at":"+44,8","box":"a","what":"Says whether a new game pays for speed: not with no clock"},
+ {"key":"fc59ae395d7c7a99","at":"+1,43 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 5c1beb07c4..3b833e29b6 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -15,18 +15,25 @@
+ {"key":"63de057f0b58ef56","at":"+676","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"6c42aa82357d2c4b","at":"+1199","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"73d2db98742b0ead","at":"+10","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): a No clock round tells the host and a student who has answered what ends it, and names who is still working. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
++{"key":"7e3b8ab1360c3638","at":"+300","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"80e713e9fa315597","at":"+1556","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
++{"key":"8494ea65de019093","at":"+1443","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"8ad4a5593ae23d1e","at":"+1363","box":"a","what":"Live Challenge pace words, put right after a whole game was read; they go with the switch-on (notes/live-challenge-pace-words.md)"},
++{"key":"8f855131ee9d6040","at":"+45","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"93b82d155d6be867","at":"+1381","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"94f76116941af0a0","at":"+272","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"a8bbd0ecab4cddcc","at":"+608","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
++{"key":"ae3e5efff62473d0","at":"+1424","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"b2e54a82048e3147","at":"+8","box":"d","what":"Report: a standard is shown without its catalog name"},
+ {"key":"bf99de141d9f1ae2","at":"+330","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
++{"key":"cc9e82210d7cd78e","at":"+1204","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"d54c1420dd851a94","at":"+334","box":"d","what":"a fix: the teacher's screens play music and the end-of-round and end-of-game announcer, no effects; one host tab plays; owner's ruling of 22 December 2026 (Q157); tests/platform/liveChallengeSoundScreens.test.mjs"},
+ {"key":"d7488c04bd00aa78","at":"+370","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"dd7c41b3e6ddd7f6","at":"+1345,20","box":"b","what":"LIVE_CHALLENGE_PACE (LC-23), off as shipped: the setup's line on how long the game is, with its table. Test: tests/platform/liveChallengeLength.test.mjs"},
+ {"key":"e120954ed4446378","at":"+344","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
+ {"key":"e19dfe999fc179c0","at":"+1592,6","box":"b","what":"LIVE_CHALLENGE_PACE off (needs LIVE_CHALLENGE_CAREFUL_CLOCK): an open No clock round names who is still working beside End Round Now; a round with a clock does not. Off, the build is main's. Tests: tests/platform/liveChallengePace.test.mjs, liveChallengeSwitchedOffScreens.test.mjs."},
++{"key":"e2299ec42b8b6ea0","at":"+317","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
++{"key":"efe45249ddba769b","at":"+1426","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"f4b1d08498d45bc0","at":"+13","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fcec839702161994","at":"+1395","box":"d","what":"Setup: says what the standings show a class of three"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/classicScoringModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/classicScoringModel.js.json
+new file mode 100644
+index 0000000000..ef76340c4d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/classicScoringModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e0c0ee4e28e76d8c","at":"+62,3","box":"a","what":"Accuracy First's words for a game with no clock, without speed"}
++]
+-- 
+2.43.0
+

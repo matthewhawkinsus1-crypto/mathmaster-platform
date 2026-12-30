@@ -19,7 +19,7 @@
 - The teacher's own screen keeps the running time, to judge when to end a round.
 - The podium's names on the projector keep the tails of their letters. No words change there.
 - With the pace setting off, only "Restart round" and the podium change.
-- **Not in it:** a No clock game still pays points for speed. That is the owner's choice; see point 2 of the report.
+- **Not in it:** a No clock game still pays points for speed. That is the owner's choice, and [its own patch](../no-clock-speed/README.md).
 
 **Checks.** The full made-up game passes with all three patches on, with no findings and nothing outside this machine asked for. Whole Live Challenge games, the teaching screens and the projector's privacy check pass. Server tests of the pace and the clock: 12 of 12. The whole platform suite: 25,565 of 25,567 pass, 2 are skipped, none fails.
 

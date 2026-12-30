@@ -29,7 +29,7 @@
 The first time the game was played, six things read wrong. Five are put right in the [words patch](../pace-words/README.md), and the pictures show them so.
 
 1. **"10 at most" was not always true.** It is the average, not the most. In this game the ten clocks added up to 11 minutes 10 seconds. It now says "About 10 if every clock runs out."
-2. **No clock still pays for speed. This is the owner's choice.** Setup and the practice run say "Speed: up to 200". The points are measured against a time nobody is shown (45 seconds in this game). My advice: no speed points in a No clock game. That is a rule to build, not words, and it is not built. The game can be played without it.
+2. **No clock still pays for speed. This is the owner's choice.** Setup and the practice run say "Speed: up to 200". The points are measured against a time nobody is shown (45 seconds in this game). My advice: no speed points in a No clock game. That is a rule, not words. It is built as [its own patch](../no-clock-speed/README.md) and waits for the owner's yes. The game can be played without it.
 3. **No clock said "Answer fast"** in the student's lobby and showed a large running time. It now says "Get it right" and "No clock".
 4. **Quick, Regular and More time all said the same thing.** Quick and More time now say how they differ from Regular.
 5. **The practice run's button said "Restart clock" with no clock,** and "Restart timer" with one. It now says "Restart round" in both.
@@ -54,7 +54,7 @@ Seen and left alone: the end of a game can say "Hardest for this class: 100% cor
 | Whole Live Challenge games, teaching screens, projector privacy | all three patches | pass |
 | Graph the Line, Systems Rush | the switch-on | pass |
 | Graph Feature Rush | the switch-on | one scene fails, and fails the same way without the patch: a prompt that takes two lines in the usual fonts takes one in this machine's |
-| Tools; Warm-Up reopening; access rules | the first cut of the switch-on, not run again | 2,165 of 2,165; 1 of 1; 616 of 616 |
+| Tools; Warm-Up reopening; access rules | display, switch-on and words patches | 2,165 of 2,165; 1 of 1; 616 of 616 |
 
 One browser run of the whole Live Challenge games failed on the switch-on. The check waited 40 seconds for a round to close, and the question it drew had a longer clock. The clocks of its questions run from 35 to 90 seconds. The check now waits for the question's own clock, and the game passed three times running after that.
 
