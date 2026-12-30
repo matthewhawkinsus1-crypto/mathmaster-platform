@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. On its full suite being clean. The lane reports the owner's yes to Q758. |
 | Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
 | Unfinished answer, 12 and 13 (`a3a7f05f7aea`, `4e5c5e72b299`), end tree `d2caee385929` | **TAKE, switch off** | Done as asked. Nothing owed before the switch but the joins with ROW-555 and ROW-556. |
 | The two joined, fourth cut (`ae532430e5c7`, `a2c5162cffdf`), end tree `bf1405700a61` | **TAKE, switches off** | Nothing owed. |
@@ -1407,6 +1408,16 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Excluded values with no switch, third cut, and the brackets hint (30 December): TAKE
+
+At `766b9ccd5`. The lane reports the owner's yes to both (Q758, and Q750 for the hint's words).
+
+- **Excluded values** (`54015cd57167`, tree `c4bff630b826`, ledger 0, no test name removed, three added). Only the words changed. The eight phrases I named now mean none, "no lo sé" and "no entiendo" no longer do, and "zero", "0", "20 values" and "0 values, 2" are not read as none. 2,179 tool and list tests pass; lint 0.
+- **The brackets hint** (`e87e82feb6d8`, tree `8fe34b842d23`) is the very file I read before: TAKE, nothing owed.
+- **Both reach students when they ship.** The server marks the excluded values with the same file, so Functions go with or before Hosting.
+
+**Not run:** the whole suite on either tree (the lane's).
 
 ## Excluded values, both patches, second cut (30 December): TAKE
 
