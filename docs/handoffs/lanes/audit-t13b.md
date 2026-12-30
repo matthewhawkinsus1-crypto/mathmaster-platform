@@ -2,7 +2,28 @@
 
 Auditor: track 6's. **This page holds verdicts and counts only.** Which examples and how: with the lane and the lanes lead, by message.
 
-## First cut: TAKE WITH CHANGES on all three
+## Second cut: TAKE on all three
+
+**Read:** 30 December 2026, `claude/lane-t13b-moving-examples-algebra-1` at `c79f29d79`. Same base; each patch goes on track 13's 01 (tree `6dfb800e415c`) alone.
+
+| Patch | sha256 | Tree after | Examples | Questions | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 01, `module2-t2-l3` | `58151fe73379` | `e2b41339c6dc` | 22 | 44 | **TAKE** |
+| 02, `module4-t1-l1-2` | `aa43ae280e43` | `ab9f081a9023` | 14 | 35 | **TAKE** |
+| 03, `module4-t1-l4` | `decde4bd8a1e` | `0aa623a24d69` | 14 | 28 | **TAKE** |
+
+- All 13 changes are made, in English and Spanish. I read every changed line. I solved each new problem by hand before opening its steps: all answers agree, every step is true.
+- **150 made-up students in each of the six lessons:** no problem this lane wrote says too much about a question of its lesson.
+- **Switch off:** the base's built site, byte for byte, 746 files, for each patch. **Ledger 0** in one step from 01 and from `9c9f13f819e7`. Lint: no error.
+- **Near tests:** all 1,103 of 92 files on 03's tree, and 77 of 77 on 01's and 02's. None failed, none skipped.
+- **On the sealed rig** ("proved"), under track 13's 02 and 03: all 50 examples, laptop and phone, **100 of 100 watches to the end.**
+- **My breaks:** 11 of 12 red, as on the first cut; the twelfth is the one told of below.
+
+**Suggested, not a condition:** in one example, fifteen equal letters stand in a row with no space, in a step that asks for them to be counted.
+
+**Not run by me:** the whole unit suite (**owed by the lane on these trees**), Safari, Firefox, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish. A student sees these only with track 13's 02, which has its own audit.
+
+## First cut (withdrawn): TAKE WITH CHANGES on all three
 
 **Read:** 30 December 2026, `claude/lane-t13b-moving-examples-algebra-1` at `9540a77b8`. **Base:** `225bf1b91d` with its trial, 02 to 60, tree `0dfd339e0660`, then track 13's 01, tree `6dfb800e415c`. Files, sums and trees match what the lane says.
 
