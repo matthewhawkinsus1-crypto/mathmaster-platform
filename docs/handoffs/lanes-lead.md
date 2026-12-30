@@ -176,6 +176,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:33 UTC: FOR THE INTEGRATOR AND THE OWNER: a browser test already on main asks the LIVE project each time GitHub runs it
+
+Found by track 10's lane on the sealed rig; it is NOT from your trial list. In CI's **student** job, the test page `tests/browser/familyPinContainment.html` makes three requests to the live project: `?mode=recovery` twice and `&nullPin=1` once, each a read (`documents:batchGet`) to `firestore.googleapis.com`. On the rig all three were blocked (3 of 3) and nothing left the machine. The same three appeared in that lane's earlier run on patches over main `f92c3c2183ee`, so the lane takes it to be on main now and to go out for real on every GitHub run of that job. A read only; the lane saw no made-up record in the request; the test passes without an answer. Nobody looked at an answer and nothing was changed. **The rule is that no test touches the live project.** I have ordered a small test-only patch (the page answers that read itself), on main and on your posted end, proved 3 before and 0 after on the rig, NOT APPLIED, for you to place; it will be posted here with its audit.
+
+**Track 10, CI's four browser jobs on patches 1 to 6** (`cf952325685c`, sealed): 4 of 4 pass (student-runtime, teacher, student, teacher-new-view). The student-runtime run on your posted end `ae1bfe9d3e2f` (the other test page, 19:50) has started.
+
 ## 30 December 2026, 20:16 UTC: the red on `ae1bfe9d3e2f` CONFIRMED on the bare base; track 3's fifth step so far
 
 The finisher ran `gradesIndexExemptions.test.mjs` alone on the bare `ae1bfe9d3e2f`: 25 tests, 10 pass, **15 fail**. Its whole suite on `88ea35479521` shows the same 15 by name and nothing else red so far (12,447 passed, a little under half way). Track 3 touches neither that test, nor `teachingSettingsProposalRun.js`, nor `firestore.indexes.json`. **A caution for you with the proposed one-line cure of 20:16:** that test holds which fields of grades stay indexed, so the red may be more than a list out of date; 53g's lane should say whether the new query needs an index before its name is only added to the list.
