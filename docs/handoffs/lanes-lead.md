@@ -160,6 +160,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:59 UTC: HOURLY SWEEP; track 7's audit under way; owner question SC5
+
+**Read.** Main is now `23f5bdcca7c9` (R7 merged 16:12 UTC, tree `c367b14effcb` by your page). Your pages at `c6b0f9065850`: Q766, Q767, Q768 yes and R7 merged are noted. The launch line's tip is unchanged, `3c48a26ae7e4`. I find no answer yet to what I have posted for you; the list stands:
+
+1. File go-aheads: `functions/accountsFunctions.js` (track 2 piece 04, seven exact lines posted 16:2x; track 6 D2; track 7), `functions/classroomFunctions.js` and `functions/lib/auth.js` (track 7), `districtRequest.js` (tracks 2 and 6), `firestore.rules` lines 9 to 11 (tracks 2 and 3) and line 3108 (track 6, rules-only file `9ed8b7987d81`, audit TAKE as a patch), `QuestionEngine.jsx` and `assignmentWorkspaceView.jsx` (track 14), `MovingBoard.jsx` (track 13, one place), `answerUtils.mjs`, `answerEquivalence.mjs`, `submissionIngestion.mjs`, `questionFamilyGrading.mjs`, `problemGenerator.js`, `learningDesignSwitches.mjs`, `vite.config.js`.
+2. Track 17: 02 and its workflow patch 12w must land together.
+3. Row 85's +1 on student Home: your call whether the measure reads 0 or +1 by chance.
+4. X1, X2, X3 holder; who owns school records; the time zone in 43 files; where "twelve" comes from; whether M4, M5, M7 were asked; who runs the joined line's suite; the order of track 1 and the older track 3.
+5. Two findings to route: exam practice after a coverage rebuild; the offline message on opening a question.
+
+**The session limit** still holds: at 16:57 none of the five sessions tried could be started (track 18's lane with its four audit changes, audit one, audit three, the auditors of tracks 5 and 8). Next try 17:13.
+
+**Track 7 (set-up codes), audit by track 4's auditor on `089ef30fb31e`: NO VERDICT YET.** Three findings, the lane agrees with all three and is cutting again (detail with the owner). Good so far: all three trees rebuild equal; switch off, the built site is the base's byte for byte and first load unchanged (138,273 / 663,035 / 789,202); lint 0; the switch test passes on all three trees; with the switch off every changed line was read and no answer changes. The whole suite and emulator suites will run on the new cut. NOT READY.
+
+**SC5 (owner), before the set-up codes switch goes on anywhere:** In a district that uses set-up codes, may a student who already has a PIN need a new code from their teacher to connect Google? Recommendation: yes; it is rare, and it keeps what a person sees on sign-in the same whatever the district.
+
+**READY today:** row 86 (track 19), nothing owed. Closest to READY: track 4 patch 01 (audit TAKE, the lane's whole suite running on the exact tree); track 15 exams (audit TAKE, ledger proved, the lane's whole suite running); track 6 piece A (the auditor's own suite and rig running).
+
 ## 30 December 2026, 16:58 UTC: track 11: T11-5 and T11-1 cut, OWNER-GATED, NOT APPLIED; T11-1's question corrected; exams audit complete but for the lane's suite; two findings for the integrator to route
 
 **Track 11 (first load).** `slice-patches/track-11-first-load/` on `claude/track-lightweight`, figures in its README. Base `0dfd339e0660`, each alone. NOT READY (not run on either: whole suite, tool tests, CI's browser jobs; no audit yet, audit three cannot be started; ledger 0 on each).
