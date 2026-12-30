@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/pathContentCompiler.js.json b/docs/plans/switch-ledger/functions/lib/pathContentCompiler.js.json
 new file mode 100644
-index 000000000..a287d74af
+index 0000000000..a287d74af9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/pathContentCompiler.js.json
 @@ -0,0 +1,5 @@
@@ -10,7 +10,7 @@ index 000000000..a287d74af
 +{"key":"fc217ecb0ebef136","at":"+583,9","box":"b","what":"PATH-VERSION-OFF: a version marked active: false is not given to a student. No committed version carries the mark."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
-index 9933b262e..83cd939df 100644
+index 9933b262e5..83cd939df4 100644
 --- a/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/pathQuestionGeneration.mjs.json
 @@ -1,4 +1,12 @@
@@ -29,7 +29,7 @@ index 9933b262e..83cd939df 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/path-version-off-mark.md b/docs/plans/switch-ledger/notes/path-version-off-mark.md
 new file mode 100644
-index 000000000..3fd66f3ca
+index 0000000000..3fd66f3ca8
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/path-version-off-mark.md
 @@ -0,0 +1,5 @@
@@ -39,7 +39,7 @@ index 000000000..3fd66f3ca
 +- **`functions/lib/pathContentCompiler.js`.** Box (b): an import refuses a mark that is not true or false, and a family with every version off. No committed content has either.
 +- **To turn a version on:** take the mark off in the bank, raise the familyVersion, rebuild the release identity, and publish. It is one switch for every district.
 diff --git a/functions/lib/pathContentCompiler.js b/functions/lib/pathContentCompiler.js
-index ae054fdfc..29e0437d7 100644
+index ae054fdfc2..29e0437d7b 100644
 --- a/functions/lib/pathContentCompiler.js
 +++ b/functions/lib/pathContentCompiler.js
 @@ -47,6 +47,7 @@ const COMPILER_ERROR = Object.freeze({
@@ -76,7 +76,7 @@ index ae054fdfc..29e0437d7 100644
    if (bytes > DOCUMENT_SIZE_LIMIT_BYTES) {
      errors.push(compilerError({
 diff --git a/functions/shared/pathQuestionGeneration.mjs b/functions/shared/pathQuestionGeneration.mjs
-index b419382b3..2f693ecef 100644
+index b419382b38..2f693ecefa 100644
 --- a/functions/shared/pathQuestionGeneration.mjs
 +++ b/functions/shared/pathQuestionGeneration.mjs
 @@ -592,7 +592,7 @@ export const hasPathVariants = (question) => (
@@ -168,7 +168,7 @@ index b419382b3..2f693ecef 100644
    }
 diff --git a/tests/platform/pathVersionOffMark.test.mjs b/tests/platform/pathVersionOffMark.test.mjs
 new file mode 100644
-index 000000000..8e19fb044
+index 0000000000..8e19fb0448
 --- /dev/null
 +++ b/tests/platform/pathVersionOffMark.test.mjs
 @@ -0,0 +1,105 @@
