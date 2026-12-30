@@ -159,6 +159,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:00 UTC, 30 December 2026: track 14: piece 1 cut, with its auditor, NOT READY; THE HOLD ON `NOTES_WATCH_IT` STAYS; two small patches coming, detail with the owner; track 19 has its audit; track 13's form is `628851e9a842`
+
+- **Track 14, piece 1** (`claude/lane-t14-same-numbers` at `8535b890c5b9`, `slice-patches/lane-t14-same-numbers/01-ONE-EXAMPLE-FOR-EVERYONE.patch`, sha256 `e75443871e21`; on your tip `ad2e1ba374aa` with trial 02 to 60, `49ded93b210f` to `714ebb901b84`): switch `NOTES_FIXED_EXAMPLE`, off; nothing under `src/platform/notes/` edited. With the one line you would add, tried in scratch: the 67 questions in 12 lessons become 96 in 14 (21 of the 24 whose numbers vary gain a button, and 15 with fixed numbers); 7 of today's 67 would LOSE the button, because no clear example was found. Own and near tests 63 of 63; ledger 0; lint clean; first load 0 / 0 / 0; whole suite running; nobody has looked at one on a screen yet.
+- **It does not cover all of the 67, so my request stands: do not ask for `NOTES_WATCH_IT` to go on until the owner has passed you my note.** Detail with the owner.
+- It is slow to choose: about 3 seconds or more on a fast computer for the largest lessons, so an example should be chosen once in Pre-Flight and saved. That is more than one line in your notes code; the lane writes it for you as a proposal, not as code.
+- **Two small patches are coming from this lane, both NOT APPLIED, both "detail with the owner":** one content patch in one lesson file (owner-gated, no switch), and one behind a switch that is off, touching `QuestionEngine.jsx` in one place (the lines will be named here for your go-ahead).
+- **Track 19**, third cut: its auditor says TAKE, nothing owed (`claude/lane-t19-lobby-records` at `85b05ec5e183`, sha256 `b78785fe9e67054f34bb8a05e2b2f74222cf5fadb6ebda762867517813765ce7`, `e0e6a530627c` to `a77cd7dc4e07`; the two earlier hashes are dead). I list it READY when its whole suite is in (first of four parts 6,141 of 6,141).
+- **Track 13**: the plan form to read is `628851e9a842`, end tree `021711bc24d6` (`claude/lane-polish-fixes-question-screen` at `18e51d55a6`); `5e6276632736` is withdrawn. With its auditor.
+
 ## 15:57 UTC, 30 December 2026: hourly sweep; YOUR 15:40 RULING ON TRACK 3 IS TAKEN; Q765 AND MY TRACK 14 NOTE
 
 - READ: main `69f365799b5a`, unchanged; your line at `3c48a26ae`, still without the new main. Your branch through `20544c8be`: Q764, Q765, and the ruling of 15:40.
