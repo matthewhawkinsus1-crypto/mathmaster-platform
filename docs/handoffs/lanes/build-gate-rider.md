@@ -2,6 +2,27 @@
 
 Branch `claude/lane-build-gate-rider`, cut from main `3c11bfcefb1f3108f362378d71496c258b475c64` (tree `ea6e56bc51e647ce90790fb5f3c47aa49bab9f8b`). Newest first. Nothing here is merged or deployed, and nothing is written to production data.
 
+## 30 December 2026: the open questions, and the fit on the after-release set
+
+The lanes lead, 07:00 UTC, asked for every question still open with the owner in one message (label, one plain yes-or-no sentence, recommendation, patch and audit, picture, whether already answered) and for the fit of each patch on `claude/lane-after-release-set`, cutting nothing. Its standing word: new work is cut from that branch's tip; no new claim, browser job or whole suite until it names the row. Answered the same day.
+
+**Open with the owner, eight, all recommended yes, none found on the decisions page:** classes not read (N105); grades not read (708); questions during class (N92); top bar on two lines (N88); gradebook rows on a tablet (N95); a shared lesson's Grades (CT2), dates (CT4, N50) and refusal sentence (CT5; server text, needs a functions deploy).
+
+**CT3 is dropped:** answered by Q702 (yes, 30 December) and built in `580d661a22`, in the after-release set.
+
+**Fit on `7e54fc738c6c` (tree `6ccfa2fb7f2f`), `git apply --check` only, each patch alone, no tests run there:**
+
+| Patch | Fits? |
+|---|---|
+| `QUESTIONS-KEPT-CLOSED-IN-CLASS` | yes, tree `ff9085f03c78` |
+| `NOT-READ-IS-NOT-NONE-HOME-AND-STUDENTS` | code and tests yes; the ledger record of `StudentsRoster.jsx` no |
+| `TOP-BAR-FOLLOWS-ITS-OWN-WIDTH` | code and tests yes; the ledger record of `teacherNext.css` no |
+| `GRADEBOOK-ROWS-ON-A-TABLET` | no: its record, and one place in `teacherNext.css` next to a line of the fourth set |
+| `A-LESSON-TWO-TEACHERS-SHARE` | no: records, `TeacherWorkspace.jsx`, `AssignmentHub.jsx` (CT3's build); needs a cut without CT3 |
+| Set D (Gate Rider, switched off) | no; travels in the fourth set |
+
+A new cut needs its own tests and audit one's word again. Nothing was cut. Waiting for: the owner's answers, and the lead's word on what to cut.
+
 ## State (25 December 2026)
 
 **Audit one, 26 December, 16:04 UTC, in full:**
