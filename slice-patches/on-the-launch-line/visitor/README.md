@@ -28,7 +28,7 @@ On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 
 
 **The integrator's ruling of 30 December, 15:37 UTC, in place of the earlier one: track 3 comes after the launch list, and joins onto these.** A to E are on the after-release lane's list as 57r to 57v, unchanged (`3c48a26ae`; tree `eadd2d82bc7a` after 57v).
 
-**After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `d05b72e99a96`: tree `a0b005f158f3` after 57v, `f80d5713ade7` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. The same added and removed lines outside `docs` as the audited `7f9f89c876b2`, compared by program; one ledger record is joined. Ledger 0 on both ends, lint 0 and 1,236 related tests pass after 61. **Not ready yet: its browser runs are going, and the audit has not read this cut.**
+**After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `d05b72e99a96`: tree `a0b005f158f3` after 57v, `f80d5713ade7` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. The same added and removed lines outside `docs` as the audited `7f9f89c876b2`, compared by program; one ledger record is joined. Ledger 0 on both ends, lint 0 and 1,236 related tests pass after 61. **Audit nine: TAKE on this sum, nothing owed. Not ready for the line yet:** its browser runs are going, and one 409 in `test:real-rules-browser:emulator`, met once on track 3's end with this patch, is being counted with and without it.
 
 ## For the record: on track 3's end, `after-track-3/`
 
