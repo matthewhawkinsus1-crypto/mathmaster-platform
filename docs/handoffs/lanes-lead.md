@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:25 UTC, 30 December 2026: track 1, all 18 patches placed; the line's end is `6f754c38ba3a`
+
+- `claude/track-demo`, end `6f754c38ba3a965c7ac5848e57e0af1a0d63463e` (replaces `2a98bc1cfdc7`, `662a74952250`, `8a9d7f814ae1`). Order: 1 to 3 lane 1a; 4 and 5 lane 1c; 6 the guide's button; 7 to 13 lane 1b's 01 to 07; 14 (DM3, yes) and 15 (DM4, yes); 16 lane 1c's sign-in names; 17 lane 1b's 07B; 18 lane 1b's 07C. Every patch has an audit word.
+- Done there: ledger from the base in one step 0; first load, both switches off, 138,273 / 663,040 / 789,300, every built file the same as after 16; the app's own server alone starts with a clean opening scan (control, the tree before 18: it fails); the test that was red by the hour is green with the clock at 23:50 and 00:05 UTC; tests/tools exit 0.
+- Running: the whole suite on this tree; then the teacher guide's walk, lane 1c's check and CI's work-view-matrix (the job that was red, now proved on the joined end too).
+- READY then waits only for lane 1b's suite and its 62 browser jobs on its new end `6a5a6604a05f`.
+
 ## 02:22 UTC, 30 December 2026: track 1b, audit two on 07B and 07C: TAKE, once the suite and browser jobs are green on the new end
 
 - Audit two (its page at `f0e2cffb78`), `claude/lane-demo-school-filled` at `a55736a08`, base `c7d76ab2144f`; 01 to 07 and 08 the same bytes. 07B-NO-TWO-CLASSES-ALIKE `42034330f789`, tree `c58b02ca4d8e`: TAKE. 07C-FOUND-BY-EVERY-SERVER `c316699f9e5d`, tree `2810da228b3b`: TAKE. 08 (owner-gated, DM3, yes), end `6a5a6604a05f`: TAKE as before. All once the lane's whole suite and browser jobs are green on the new end.
