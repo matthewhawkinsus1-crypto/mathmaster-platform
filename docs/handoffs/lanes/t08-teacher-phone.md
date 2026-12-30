@@ -1,5 +1,7 @@
 # Track 8: a phone's own layout for the teacher's pages
 
+**Lane A is READY, switched off, 30 December, 21:01 UTC: five pieces in `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `da09958ff70c`. Turning it on waits for the owner (PH1 to PH6). Older sections below say what stood when they were written.**
+
 Branch `claude/lane-t08-teacher-phone`. **Base: `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when this lane started, 30 December 2026.** Patches: `slice-patches/t08-teacher-phone/`.
 
 ## Step 1: the walk
@@ -130,7 +132,7 @@ B and C start once A's switch and shared parts are pushed.
 ## 01 to 04: the audit's TAKE, and the cut on the launch line
 
 - **TAKE, nothing owed,** 30 December, 19:19 UTC, switched off, all four together, never 02 without 04 (`docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`, `ff88d0cd6`). Its run, with track 9 below: `tests/platform` 25,577, 0 fail; `tests/tools` 2,165 of 2,165; `teacher-new-view` 3 of 3.
-- **Cut again on the tip `afc3f8d442e6`:** `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `847c12d5511c`. No app code differs but the join in `vite.config.js`. **Both suites are green on the end tree with 05, `da09958ff70c`:** `tests/platform` 25,712 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The auditor has read, rebuilt and driven this cut and owes nothing on the code; its word on it waits for its own suite.
+- **Cut again on the tip `afc3f8d442e6`:** `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `847c12d5511c`. No app code differs but the join in `vite.config.js`. **Both suites are green on the end tree with 05, `da09958ff70c`:** `tests/platform` 25,712 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. **The audit, 21:01 UTC: TAKE for 01 to 04 and TAKE for 05 on this cut, nothing owed** (`docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`, `02bd237dd`). With track 9 on top it ran `tests/platform` 25,721, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; `teacher-new-view` 3 of 3. **READY, switched off.**
 
 ## 05 again, on the launch line: the proctor table seen in every state
 

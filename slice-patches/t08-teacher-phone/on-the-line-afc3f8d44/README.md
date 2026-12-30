@@ -1,5 +1,7 @@
 # Track 8, pieces 1 to 5, on the launch line
 
+**READY, switched off: the audit's TAKE on all five, nothing owed, 21:01 UTC, 30 December 2026.**
+
 Base: `afc3f8d442e6` (tree `55914f0884f7`), the tip of `claude/lane-after-release-set` at 19:19 UTC, 30 December 2026. `git am` in number order; 01 to 04 all together, never 02 without 04; 05 after them.
 
 | # | sha256 | Tree after | Against the audited file |
