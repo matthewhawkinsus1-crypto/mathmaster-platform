@@ -1,0 +1,346 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f29..dcaf2b6b9 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -156,6 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
++| `PATH_TOOL_HINTS` | `src/platform/student/pathToolHintSwitch.js` (the build defines `globalThis.__PATH_TOOL_HINTS__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/path-tool-hint.md`) | off | offer the hint the server sends after the second miss on a My Math Path question answered in a tool (a graph, a table lab, a system workspace), under the tool, until the question closes: "Show me something to think about", as a question with answer boxes always has. Known gap: the tool's Read aloud and Translate do not reach this hint (they are `QuestionEngine.jsx`'s, which is not told of it). No server change: the server sends the hint and marks the next try as supported whichever way this is set | `pathToolHint.test.mjs` ("the switch is off as shipped, and the build reads it", "off: a tool question is drawn exactly as if no hint had been sent"); off, the build is byte for byte the base's |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `TEACHING_SETTINGS` | `functions/shared/teachingSettingsSwitch.mjs` (the build defines `globalThis.__TEACHING_SETTINGS__` from it, `vite.config.js`; `docs/handoffs/lanes/teacher-settings-step-1.md`) | off | `true`: a teacher chooses, for all their classes or for one, what a new lesson starts with (dates, sections, questions, versions, Tips, and Warm-Up and exit ticket minutes), and can see and undo each change. Create and Assign and Assignment Review fill in boxes nobody has touched. No lesson already made changes, and no grading rule. New: the callable `teachingSettings`, and the server-only records `classTeachingSettings` and `teacherTeachingSettings` | `teachingSettings.test.mjs` (it ships off, and every value starts at today's), `teachingSettingsStore.test.mjs` (off, the callable refuses before it reads a setting or a class); off, the build is byte for byte its base |
+ | `LESSON_RULES` | `functions/shared/teachingSettingsSwitch.mjs` (`docs/handoffs/lanes/teacher-settings-step-2.md`) | off | `true`: when a lesson is given to a class, the server writes that class's rules onto it, once (`assignments.lessonRules`, the trigger `writeLessonRules`). No rule can be chosen yet and nothing acts on one, so no grade, date or screen changes. A lesson without the field has today's rules, for good. Turn it on only after its `firestore.rules` part is live | `lessonRules.test.mjs` ("OFF as shipped": the trigger ends before it asks for the database; every grade equal with the field and without) |
+diff --git a/docs/plans/switch-ledger/notes/path-tool-hint.md b/docs/plans/switch-ledger/notes/path-tool-hint.md
+new file mode 100644
+index 000000000..0cf4ac098
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/path-tool-hint.md
+@@ -0,0 +1,28 @@
++# My Math Path: the hint on a question answered in a tool (H8): why each box
++
++Every box is b: behind `PATH_TOOL_HINTS`, off as shipped. Turning it on is the owner's yes.
++
++After the second miss the server sends one hint. `PathSessionPlayer.jsx` drew it for a question with answer boxes and never
++for one answered in a tool. On the Path banks at this base that is 130 of the 1,178 grade 6 to Algebra II questions: 35 of
++240 in Algebra II, 66 of 245 in Algebra I, 7 of 241 in grade 6, 13 of 218 in grade 7, 9 of 234 in grade 8.
++
++On, the same button and panel stand under the tool until the question closes.
++
++- `src/platform/student/pathToolHintSwitch.js`: the switch.
++- `src/components/student/PathSessionPlayer.jsx`: `PathToolHint`, drawn only behind the switch. The branch with answer boxes
++  is untouched.
++- `vite.config.js` turns the switch into a build constant; off, the code folds out.
++
++Some tools (the system workspace and the data lab among them) have a button of their own, "Stuck? Show a hint". It gives the
++tool's general help, from the first try, and never the hint the server sent for this question. It stays where it is, so on
++those tools a student sees both after the second miss.
++
++On a Chromebook the new button is below the edge of the screen after the second miss, under the tool's own buttons: a
++student scrolls a little to reach it.
++
++Two things it does not do:
++
++- **Read aloud and Translate do not reach this hint.** On a tool question they are `QuestionEngine.jsx`'s, which is not told
++  of the hint. A question with answer boxes does read its opened hint.
++- **It does not change what is recorded.** The server marks the next try as supported because it sent the hint, whether or
++  not the student opened it, and reads nothing about it from the browser.
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 808138e7a..0f7126c82 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -19,9 +19,11 @@
+ {"key":"9dfa48f706e86ce4","at":"+644","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): setResponsesByQuestion((current) => ({"},
+ {"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"},
++{"key":"b86327b2ddc41730","at":"+674,12","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"},
+ {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d39c7e88c0ed47f8","at":"+372","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): a kept choice checked untouched is marked as the server marked it"},
++{"key":"f0d15581705b76ef","at":"+321,29","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"},
+ {"key":"f34a40d6f3d2a37f","at":"+356","box":"a","what":"THE OWNER'S YES IS Q476. F3: the button, to be measured"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/pathToolHintSwitch.js.json b/docs/plans/switch-ledger/src/platform/student/pathToolHintSwitch.js.json
+new file mode 100644
+index 000000000..990961151
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/pathToolHintSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5dc21f8cb7e7afc6","at":"+1,25 (added)","box":"b","what":"The hint on a My Math Path tool question, behind PATH_TOOL_HINTS, which is off: folded away, the built files are byte for byte the same (notes/path-tool-hint.md)"}
++]
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index eaebad763..cb1b62521 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -318,6 +318,35 @@ function DecisionBanner({ notice }) {
+   );
+ }
+ 
++/*
++ * The hint on a question answered in a tool (PATH_TOOL_HINTS, pathToolHintSwitch.js):
++ * the words and look of the hint a question with answer boxes offers below. The
++ * button goes once pressed, so the hint takes the focus it had; without that the
++ * keyboard starts again at the top of the page.
++ */
++export const PathToolHint = ({ hint, open, onOpen }) => {
++  const panelRef = useRef(null);
++  useEffect(() => { if (open) panelRef.current?.focus(); }, [open]);
++  return (
++    <div style={{ marginTop: 14, textAlign: 'left' }}>
++      {open ? (
++        <div ref={panelRef} tabIndex={-1} style={{ padding: '11px 13px', borderRadius: 9, background: 'var(--mm-surface-tint)', border: '1px solid var(--mm-tint-border)', color: 'var(--mm-primary-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
++          <strong style={{ display: 'block', marginBottom: 3 }}>Something to think about</strong>
++          <MathText>{hint}</MathText>
++        </div>
++      ) : (
++        <button
++          type="button"
++          onClick={onOpen}
++          style={{ minHeight: 44, padding: '0 14px', border: '1px solid var(--mm-tint-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' }}
++        >
++          Show me something to think about
++        </button>
++      )}
++    </div>
++  );
++};
++
+ export const PathSessionPlayer = ({
+   session,
+   questionInstance,
+@@ -642,7 +671,18 @@ export const PathSessionPlayer = ({
+           }}
+         />
+ 
+-        <PathSolutionReview review={solutionReview} wasCorrect={Boolean(lastGradingResult?.isCorrect)} />
++        {/* One or the other, and not a condition beside the review: off, the build then keeps nothing of this, not even
++            a false in the list. */}
++        {globalThis.__PATH_TOOL_HINTS__ ? (
++          <>
++            {lastSupport?.hint && !reviewing && (
++              <PathToolHint key={instanceId} hint={lastSupport.hint} open={hintOpen} onOpen={() => setHintOpen(true)} />
++            )}
++            <PathSolutionReview review={solutionReview} wasCorrect={Boolean(lastGradingResult?.isCorrect)} />
++          </>
++        ) : (
++          <PathSolutionReview review={solutionReview} wasCorrect={Boolean(lastGradingResult?.isCorrect)} />
++        )}
+         {onContinue && (
+           <ContinueAction onContinue={onContinue} pending={isAdvancing} label={continueLabel} />
+         )}
+diff --git a/src/platform/student/pathToolHintSwitch.js b/src/platform/student/pathToolHintSwitch.js
+new file mode 100644
+index 000000000..9c29447e5
+--- /dev/null
++++ b/src/platform/student/pathToolHintSwitch.js
+@@ -0,0 +1,25 @@
++/*
++ * MY MATH PATH: THE HINT ON A QUESTION ANSWERED IN A TOOL. ITS ONE SWITCH
++ * (docs/handoffs/lanes/lane-t15-hints-algebra-2.md, H8).
++ *
++ * After the second miss the server sends one hint. A question with answer boxes
++ * has always offered it: "Show me something to think about". A question answered
++ * in a tool (a graph, a table lab, a system workspace) was sent the same hint
++ * and drew nothing.
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__PATH_TOOL_HINTS__ (vite.config.js); PathSessionPlayer.jsx asks
++ * that constant, so set to false the built files are byte for byte what they
++ * were before it. In node, where nothing defines it, it reads undefined: off.
++ *
++ * On, the hint is offered under the tool until the question closes. The tool's
++ * own Read aloud and Translate do not reach it: they are QuestionEngine's, which
++ * is not told of this hint.
++ *
++ * A browser switch only: the server sends the hint, and marks the next try as
++ * supported, whichever way this is set.
++ *
++ * Turning it on is the owner's decision. tests/platform/pathToolHint.test.mjs
++ * holds both states.
++ */
++export const PATH_TOOL_HINTS = false;
+diff --git a/tests/platform/pathToolHint.test.mjs b/tests/platform/pathToolHint.test.mjs
+new file mode 100644
+index 000000000..188648deb
+--- /dev/null
++++ b/tests/platform/pathToolHint.test.mjs
+@@ -0,0 +1,157 @@
++/*
++ * MY MATH PATH: THE HINT ON A QUESTION ANSWERED IN A TOOL (H8).
++ *
++ * The server sends one hint after the second miss. The session drew it for a
++ * question with answer boxes and never for one answered in a tool, so a student
++ * at a graph was sent a hint and shown nothing. PATH_TOOL_HINTS draws it; off,
++ * as shipped, the session is what it was.
++ *
++ * Rendered for real (Vite's SSR), so this is the first render of each state.
++ * Pressing the button is the browser check's, on the sealed rig.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { within } from './helpers/boundedWait.mjs';
++import { decode } from './helpers/actionBarRender.mjs';
++import { PATH_TOOL_HINTS } from '../../src/platform/student/pathToolHintSwitch.js';
++import { buildPublicToolPayload } from '../../functions/shared/pathToolContracts.mjs';
++import { PATH_TOOL_QUESTIONS } from './fixtures/pathToolQuestions.mjs';
++
++const OFF = PATH_TOOL_HINTS;
++const ON = true;
++const HINT = 'Ask what a point on both lines makes true.';
++const OFFER = 'Show me something to think about';
++const HEADING = 'Something to think about';
++
++// The switch is a constant of the build, so the repository's own config would
++// write it into the module as shipped. One server that leaves it to the test
++// (a second one would start Firestore twice in one process).
++let server = null;
++let player = null;
++let switched = false;
++before(async () => {
++  const { createServer } = await import('vite');
++  server = await within(createServer({
++    server: { middlewareMode: true, ws: false, hmr: false, watch: null },
++    appType: 'custom',
++    logLevel: 'silent',
++    optimizeDeps: { disabled: true },
++    define: { 'globalThis.__PATH_TOOL_HINTS__': 'globalThis.__PATH_TOOL_HINTS_UNDER_TEST__' },
++  }), 'starting the Vite dev server');
++  player = await within(server.ssrLoadModule('/src/components/student/PathSessionPlayer.jsx'), 'loading the session');
++});
++after(async () => { await server?.close(); });
++
++const memoryStorage = () => {
++  const values = new Map();
++  return {
++    get length() { return values.size; },
++    key: (index) => [...values.keys()][index] ?? null,
++    getItem: (key) => (values.has(key) ? values.get(key) : null),
++    setItem: (key, value) => { values.set(key, String(value)); },
++    removeItem: (key) => { values.delete(key); },
++  };
++};
++// A graph's clip path has a random name each time it is drawn.
++const steady = (html) => html.replace(/mm-plot-clip-[a-z0-9]+/g, 'mm-plot-clip');
++const render = (element) => {
++  const previous = globalThis.window;
++  globalThis.__PATH_TOOL_HINTS_UNDER_TEST__ = switched;
++  globalThis.window = { localStorage: memoryStorage(), sessionStorage: memoryStorage(), addEventListener() {}, removeEventListener() {} };
++  try {
++    return steady(decode(renderToStaticMarkup(element)));
++  } finally {
++    delete globalThis.__PATH_TOOL_HINTS_UNDER_TEST__;
++    if (previous === undefined) delete globalThis.window;
++    else globalThis.window = previous;
++  }
++};
++
++// A question as the server issues it: the public payload, its key left on the server.
++const issued = (key) => {
++  const question = PATH_TOOL_QUESTIONS[key];
++  const payload = buildPublicToolPayload(question);
++  return { questionInstanceId: `hint-${key}`, prompt: question.prompt, activityRole: 'practice', attemptsAllowed: 3, attemptsUsed: 2,
++    pathToolId: payload.pathToolId, responseShape: payload.responseShape, tool: payload.tool };
++};
++const SESSION = { sessionKind: 'practice', requiredQuestions: 5, summary: { completedQuestions: 1 }, target: { alignmentKey: 'texas:A2.2A' } };
++const TWO_MISSES = { isCorrect: false, questionFinalized: false, attemptNumber: 2, attemptsRemaining: 1 };
++const session = (state, questionInstance, { support = { kind: 'conceptualHint', hint: HINT }, grading = TWO_MISSES, onContinue = null, solutionReview = null } = {}) => {
++  switched = state;
++  return render(React.createElement(player.default, {
++    session: SESSION, questionInstance, lastGradingResult: grading, lastSupport: support, solutionReview,
++    isSubmitting: false, studentProfile: {}, onSubmitAnswer: async () => null, onContinue,
++  }));
++};
++const times = (html, text) => html.split(text).length - 1;
++const KEYS = Object.keys(PATH_TOOL_QUESTIONS);
++
++test('the switch is off as shipped, and the build reads it', () => {
++  assert.equal(PATH_TOOL_HINTS, false, 'turning it on is the owner\'s decision');
++  const config = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
++  assert.match(config, /^import \{ PATH_TOOL_HINTS \} from '\.\/src\/platform\/student\/pathToolHintSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__PATH_TOOL_HINTS__': JSON\.stringify\(PATH_TOOL_HINTS\),$/m);
++});
++
++test('off: a tool question is drawn exactly as if no hint had been sent', () => {
++  assert.ok(KEYS.length > 5, 'the tool questions are here to draw');
++  for (const key of KEYS) {
++    const sent = session(OFF, issued(key));
++    assert.equal(times(sent, OFFER), 0, key);
++    assert.equal(sent, session(OFF, issued(key), { support: null }), key);
++  }
++});
++
++test('on: every tool offers the hint after the second miss, once, and keeps its words back until asked', () => {
++  for (const key of KEYS) {
++    const html = session(ON, issued(key));
++    assert.equal(times(html, OFFER), 1, key);
++    assert.equal(times(html, HINT), 0, `${key}: the student opens it on purpose`);
++    // Under the tool, never above it: the question keeps its place on the page.
++    assert.ok(html.indexOf(OFFER) > html.indexOf(PATH_TOOL_QUESTIONS[key].prompt.slice(0, 12)), key);
++  }
++});
++
++test('on: no hint sent, nothing drawn', () => {
++  for (const support of [null, {}, { kind: 'conceptualHint', hint: '' }]) {
++    assert.equal(times(session(ON, issued(KEYS[0]), { support }), OFFER), 0);
++  }
++});
++
++test('on: a closed question offers no hint, by its grading or by the session\'s hold', () => {
++  const closed = { isCorrect: false, questionFinalized: true, attemptNumber: 3, attemptsRemaining: 0 };
++  assert.equal(times(session(ON, issued(KEYS[0]), { grading: closed }), OFFER), 0);
++  // An older server closes it only by the hold (needsNextQuestion).
++  assert.equal(times(session(ON, issued(KEYS[0]), { grading: {}, onContinue: () => {} }), OFFER), 0);
++});
++
++test('on and off: a closed tool question shows its review, once', () => {
++  const closed = { isCorrect: false, questionFinalized: true, attemptNumber: 3, attemptsRemaining: 0 };
++  const solutionReview = { headline: 'Set the two rules equal.', reasoning: ['Both give the same $y$.'], answerSummary: 'One point.' };
++  const review = (state) => session(state, issued(KEYS[0]), { grading: closed, solutionReview, onContinue: () => {} });
++  assert.equal(times(review(OFF), 'Set the two rules equal.'), 1);
++  assert.equal(review(ON), review(OFF));
++});
++
++test('a question with answer boxes is the same on and off', () => {
++  const typed = { questionInstanceId: 'hint-typed', prompt: 'What is 3 + 4?', activityRole: 'practice', attemptsAllowed: 3, attemptsUsed: 2,
++    responseFields: [{ id: 'answer', label: 'Answer', inputProfile: 'text' }] };
++  const off = session(OFF, typed);
++  assert.equal(times(off, OFFER), 1, 'it has always offered the hint');
++  assert.equal(session(ON, typed), off);
++});
++
++test('the panel: a button first, then the hint under its heading, able to take the focus the button had', () => {
++  const panel = (open) => render(React.createElement(player.PathToolHint, { hint: 'Find $x$ first.', open, onOpen() {} }));
++  assert.match(panel(false), /^<div[^>]*><button type="button"[^>]*>Show me something to think about<\/button><\/div>$/);
++  assert.doesNotMatch(panel(false), /first\./);
++  const open = panel(true);
++  assert.equal(times(open, '<button'), 0);
++  assert.equal(times(open, HEADING), 1);
++  assert.match(open, /tabindex="-1"/i, 'the button is gone once pressed: the focus goes to the hint');
++  assert.match(open, /first\./);
++  assert.doesNotMatch(open, /\$x\$/, 'mathematics is drawn, not shown as its code');
++});
+diff --git a/vite.config.js b/vite.config.js
+index 8d7f165cf..a63826ff4 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
++import { PATH_TOOL_HINTS } from './src/platform/student/pathToolHintSwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+@@ -84,6 +85,8 @@ export default defineConfig(() => {
+       'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
++      // My Math Path's hint on a question answered in a tool (src/platform/student/pathToolHintSwitch.js), OFF as shipped.
++      'globalThis.__PATH_TOOL_HINTS__': JSON.stringify(PATH_TOOL_HINTS),
+       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as

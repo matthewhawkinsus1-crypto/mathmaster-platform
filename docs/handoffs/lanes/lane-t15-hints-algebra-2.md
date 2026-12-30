@@ -85,7 +85,7 @@ No hint was offered after the first miss, and there was no page error in any of 
 1. May the new Algebra II hints go in, once their audit has passed? Recommendation: yes. They reach students only when the question bank is published.
 2. A graph or other tool question in My Math Path never shows its hint. May a lane mend that screen? Recommendation: yes. It is a fault, and the hints are already written.
 
-## The tool-screen mend (H8): its scope, nothing cut yet
+## The tool-screen mend (H8): its scope
 
 By reading, 30 December 2026.
 
@@ -98,3 +98,11 @@ By reading, 30 December 2026.
 - The same fault is on main. By reading, not in ordinary assignments, test corrections or the teacher's path simulator.
 - Limit: Read aloud and Translate on a tool question sit inside `QuestionEngine.jsx` and would not reach this hint.
 - Order: the two READY rows first, then this.
+
+**Cut:** `slice-patches/lane-t15-tool-hint/`, owner-gated, not applied, `225bf1b91d64` -> tree `ad32044236ca`. What was
+checked, what is still running and what was not run: its README. Not yet audited.
+
+**The four hint patches: the auditor says TAKE.** Ten more emulator suites passed on their end tree with none failed: path
+choice report 5, challenge finish 897, Live Challenge launch 11, line graph launch 4, test-cycle certification 41, secure exam
+auto-finalize 11, secure exam navigation 26, demo people writer 27, canonical persistence 35, grade authority 14. The
+Firestore rules suite was stopped by a time limit and is running again.
