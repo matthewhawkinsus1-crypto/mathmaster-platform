@@ -8,6 +8,8 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 
 **The owner has said yes to PH3 and PH7 to PH12,** as a direction, for a phone's width only. PH1 is open; the switch stays off.
 
+**On the integrator's end `d2941fbe7e47`** (rebuilt from the trial list, 34 to 61) all nine apply as they are after lane A's five: end `6e739cbd10af` after 12b, `145dfc6dd76c` after 13. Lane A's 02 and 04 need `git am -3` there, for one ledger record; nothing was joined by hand. There: switched off, the build is that end's byte for byte, first load change 0 / 0 / 0, ledger 0 in one step from it, the phone unit tests and `switchLedger` 22 of 22. No whole suite and no browser check was run there.
+
 | # | Tree after | What | Waits for |
 | --- | --- | --- | --- |
 | `06-ASSIGN-TO-CLASS` | `ae92c79b367d` | "Assign to class" and "Dates & Classes" as a page of their own | the audit; turning on waits for the owner (PH1, PH3) |
@@ -17,8 +19,8 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 | `10-QUESTION-EDITOR` | `f03abba4f14c` | the question editor, the whole screen | the same (PH1, PH10) |
 | `11-WEEKLY-PATH` | `8ab2392ce800` | Weekly Path, one block a student | the same (PH1, PH11) |
 | `12-PACING` | `121f107639d8` | Pacing, a skill's actions as an even block | the same (PH1, PH12) |
-| `12b-AFTER-AUDIT` | `57aec3faa31f` | the audit's findings on 06 and 07, cured, and the same cure in 09 and 10. **06, 07, 09 and 10 must not land without it. It goes after 12 and before 13** | the whole suite, the audit |
-| `13-REVIEW-OVER-ANY-TAB` | `ffd65b628ed5` | **NOT BEFORE THE INTEGRATOR'S WORD.** One line in `LessonPreflightModal.jsx`, a file the priority list names | that word; then as 09 |
+| `12b-AFTER-AUDIT` | `059aea60e459` | the audit's findings on 06 and 07, cured, and the same cure in 09 and 10. **06, 07, 09 and 10 must not land without it. It goes after 12 and before 13** | the whole suite, the audit |
+| `13-REVIEW-OVER-ANY-TAB` | `240c590841cd` | **NOT BEFORE THE INTEGRATOR'S WORD.** One line in `LessonPreflightModal.jsx`, a file the priority list names | that word; then as 09 |
 
 **Without 13:** the review has its phone layout from the Assignments tab, where "Assign to class" lands. Opened from a lesson's details over another tab (Home, say), it is as it is today.
 

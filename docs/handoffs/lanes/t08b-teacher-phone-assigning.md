@@ -67,15 +67,20 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 
-## 12b: the audit's findings on pieces 1 and 2, cured: CUT, NOT READY (whole suite running; audit owed)
+## The audit's verdict, and 12b, its findings cured: CUT, NOT READY (whole suite running; the audit of 12b owed)
 
-`12b-AFTER-AUDIT.patch`, sha256 `8548e401806f`, tree `57aec3faa31f` from `121f107639d8`; 13, the same file, now ends at `ffd65b628ed5`. The audit's early word on 08, the Library: nothing to change. All three findings were right, and each was seen here before it was cured.
+`docs/handoffs/lanes/audit-t10.md` on `claude/lane-audit-t10` at `13e86e047`: **TAKE: 08, 11, 12. TAKE WITH CHANGES: 06, 07, 09, 10.** 13 waits for the integrator.
 
-- **Assign to class,** 360 by 640 at 200% text: the notice ran off the top and could not be closed. It scrolls inside itself now. The review and the editor place notices the same way and lost a long one too (a longer text stood in), so they have the same cure.
-- **Assignments:** with a lesson ticked, Tab put the keyboard on boxes and names under the bar. They stop above it now.
-- **Assignments:** its filter rules also reached TEAMS, Routes & make-ups, once a teacher had visited Assignments. They reach this page only now.
-- **Checks added** for each: 50, 40, 45 and 23 pass. **Broken on purpose:** 5, 5 red. **Off:** the build is the base's, byte for byte. **Ledger** 0, **lint** exit 0. **Wider, and the usual view:** 15 of 16 pictures the same; the Assign form at 601 is again off by 1 shade, in 16 pixels.
-- **Not cured:** on a very short screen (568 by 320) at 200% text, the bar and the navigation take 213 of 320px. The auditor does not hold the piece for it.
+`12b-AFTER-AUDIT.patch`, sha256 `a66ebf37b43f`, tree `059aea60e459` from `121f107639d8`; 13, the same file, now ends at `240c590841cd`. (`8548e401806f`, the first 12b, is withdrawn.) The cures are one file on top, so the seven files the audit has read stay as they are. **06, 07, 09 and 10 must not land without it.**
+
+- **The notice,** in 06, 09 and 10: on a short phone at large text it ran off the top and could not be closed. It scrolls inside itself now. Held at 320 by 568, 200%.
+- **The keyboard under the notice,** in the same three: up at the foot, the notice hid some of what Tab came to. The page stops it above the notice now, and leaves room there.
+- **The keyboard under the bar,** in 07, with a lesson ticked: it stops above it now.
+- **The filter rules,** in 07, also reached TEAMS, Routes & make-ups after a visit to Assignments. They reach this page only now.
+- **Each red first, then green:** the checks have 51, 40, 46 and 24 parts. **Broken on purpose:** 8, 8 red. **Off:** the base's byte for byte. **Ledger** 0, **lint** exit 0. **Wider, and the usual view** (on the first 12b): 15 of 16 pictures the same; the Assign form at 601 is again off by 1 shade, in 16 pixels.
+- **Not cured:** at 568 by 320 and 200% text, 07's bar and the navigation take 213 of 320px. The auditor does not hold the piece for it.
+
+**On the integrator's end `d2941fbe7e47`:** all nine apply as they are; see the README.
 
 ## Owner questions
 
