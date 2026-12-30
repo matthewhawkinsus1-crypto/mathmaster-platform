@@ -99,7 +99,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Teacher settings, `04` the proof and O'Neil (`a8b6eb68af0e`), and `05` a joined record (`26747fc00e75`), end trees `dfcaf1ec6af9` and `077f1bc5c4d0` | **TAKE the app's part, switch off. The proof: TAKE WITH CHANGES, before a key is used** | Two marks of the proof are not fair, and no branch yet has the 40 sentences its steps ask for. |
 | Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
 | The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed, since done** | `57k` made the every-call isolation check red. The next row mends it. |
-| 12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING (`0cf08f979519`), on the third step's end `1e519f6047f2` | **TAKE** | Nothing owed in the patch. The end tree on its page is wrong. |
+| 13-BROWSER-CHECKS-FIND-THE-TEXT-BOXES (`d16bb6826210`), on the third step's end | **TAKE** | Tests only. Nothing owed. |
+| 12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING (`0cf08f979519`), on the third step's end `1e519f6047f2` | **TAKE** | Nothing owed. The end tree is corrected on its page, and the lane's 37 other emulator suites ran with none failed. |
 | PLANE-SPACE-17-SCREEN-CHECK-IN-CI (`a6770c36e243`), after 16, end tree `0928548c53f4` | **TAKE** | Pays what 16 owed. No app file. On the lane's full suite, and the owner's yes to Q775, which the lane says is being asked. |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (`5478c9b90b99`), after 9 to 15, end tree `591b7b138136` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
 | Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
@@ -1497,6 +1498,19 @@ At `2646b5c1f022` and `d74c76630825`. Made-up key, stand-in for the AI, network 
 - 618 of 618 related tests, ledger 0, lint 0, test names removed 0, added 3.
 
 **Not run:** on a GitHub runner, by the lane or by me. Look at that job's first run. The whole suite is the lane's, going now.
+
+## Browser checks that looked for the old number boxes (30 December): TAKE
+
+`13-BROWSER-CHECKS-FIND-THE-TEXT-BOXES`, `d16bb6826210`. I built the third step's end from the launch list at `0de022c305`, 34 to 57z3. My tree is not the one the lane names, which is counted from another start; the seven files are byte for byte the ones it was cut from.
+
+- **Every hunk:** 47 lines, 46 of them "spinbutton" to "textbox" and one selector. No check is taken out or loosened; test names removed 0.
+- **The two silent checks** in `systems-linear`: with the boxes shown before a choice, both are red. With the boxes left after Undo, the Undo one is red. With the old lookup neither saw the first fault.
+- **Missed by it: nothing.** I read every other lookup of a number box in the browser checks. Those left are teacher screens and Data Modeling, which still have number boxes, or take either kind.
+- **Run whole, exit 0:** `unansweredChoiceGates`, `assessmentLeakGates`, `graphKeyboardRoute` (124), `blankSubmit`, `figureDescriptions`, `readAloudTranslate`. Ledger from `23f5bdcca` 0, lint 0.
+
+**One thing to know:** the change that made the boxes text boxes (57h on the launch list) needs this patch in the same release. Without it `unansweredChoiceGates` fails in the workflows; I saw it fail.
+
+**Not run:** `captureToolResponses`; the lane says it fails on the same four tools without this set, and the workflows run it for two others only.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
