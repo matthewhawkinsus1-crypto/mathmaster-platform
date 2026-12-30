@@ -13,7 +13,9 @@ When the server answers a lesson draft's save "already exists", Firestore's libr
 
 Lint 0. Six platform tests, three of them new, and each fails when its rule is taken out.
 
-**Audit nine: TAKE**, on condition of the two results below, which came out as asked.
+**Audit nine: TAKE** (its page, 30 December).
+
+**Where it goes, by the integrator's word:** the CI test set, opened after R7 is out (Q288), with patches 12 and 14 of the CI repair lane's `slice-patches/ci-set/`. On main `23f5bdcca7c9` with those two (`994f09487115`), unchanged: tree `e5e4f47dbb7a`, lint 0, its platform tests pass. It is not on the launch list.
 
 | In the browser, after 61 | Result |
 |---|---|
