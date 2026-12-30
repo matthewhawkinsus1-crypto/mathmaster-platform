@@ -23,9 +23,9 @@ Audit of track 13, 30 December, 19:17 UTC: TAKE WITH CHANGES on the cuts before 
 2. **All:** one plain change each.
 3. **02:** the ledger is 0 in one step from `9c9f13f819e7`, and from the trial base. No joined record was needed: my line stood beside an older change, and now stands elsewhere.
 4. **02:** the "file that comes late" check waits until the question has stopped waiting, and is red if nothing is offered.
-5. to 9. **03:** the words the audit named are gone or changed, in English and Spanish; `find-the-first-error` has other numbers; `find-the-missing-number` shows both sides at x = 1.
+5. to 9. **03:** six rewordings, in English and Spanish. Which examples and how stays in messages.
 
-Its "not conditions": decimals are checked in decimals (01); `h:m3l1h-pr-3` and `h:m3l1h-pr-6` get an example with a fraction in front of a group; the minus sign in `fraction-in-front`; "the equation you started with". The CI line is with the lanes lead.
+Its "not conditions" are made too, but for the CI line, which is with the lanes lead.
 
 ## Ran on these cuts
 
