@@ -23,9 +23,11 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 30 December 2026, 01:14 UTC: every piece is on. NOT FINAL.** Queued on the full end `dfe325c7aaab`, once: first load, lint, `tests/tools`, the whole platform suite, then `teacher-new-view`, `app-urls` and `teacher-case-review`. **What is proved below was proved on the ends before them, `6b3a99816a7a` (after 0097) and `fb27995c347f` (that, with the SERVER files and WORKFLOW-01 and 02).**
+**State, 30 December 2026, 02:28 UTC: every piece is on, and the whole suite is green on the full end.** On `dfe325c7aaab`, once: **25,627 tests, 25,625 pass, 0 fail, 2 skipped**; `tests/tools` 2,201 of 2,201; lint 0; ledger 0. **NOT FINAL:** the browser jobs on it are running (`teacher-new-view`, `app-urls`, `teacher-case-review`, and `browser-accessibility-keyboard-and-names`, whose calculator check 0103 changes), and row 30's lane has not reported.
 
-**The whole suite is green on both ends:** website end `6b3a99816a7a`, 25,553 tests, 25,551 pass, 0 fail, 2 skipped; full end `fb27995c347f`, 25,623 tests, 25,621 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165 and 2,201 of 2,201. Lint 0 on both.
+**Proved before it, on the ends after 0097:**
+
+The whole suite was green on both ends: website end `6b3a99816a7a`, 25,553 tests, 25,551 pass, 0 fail, 2 skipped; full end `fb27995c347f`, 25,623 tests, 25,621 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165 and 2,201 of 2,201. Lint 0 on both.
 
 **Emulator suites on the full end, under the district's rules,** run by the teacher data lane, 29 December, reported 23:05 UTC: **51 of 52 pass.** The 44 ordinary suites: 2,334 tests, 0 fail. Of the eight that open a browser, seven pass. **The one red is the base's:** `test:new-class-browser:emulator` waits for an ID box with the pattern `[0-9]{1,20}` (`tests/browser/realRules/newClassJourney.mjs:118`), and the base's commit `4f978af2da` took that pattern off the box. This line changes neither file. **Confirmed by that lane, 23:12 UTC:** it fails the same way on the bare base and on the base with track 2. With the one-line, tests-only cure `REAL-RULES-STUDENT-ID-BOX` (sha256 begins `5b8824ff74ac`, `claude/lane-new-district-setup`) on this full end it passes to its end, 17 checks. So every emulator suite is green here once that cure is in; it is not on this line.
 
@@ -55,8 +57,10 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 | base `c7d76ab2144f` | 138,273 / 663,040 / 789,205 | |
 | track 2 after 07, under this line | 138,273 / 663,040 / 789,254 | |
 | after row 59, website only | 138,273 / 663,029 / 787,323 | 0 / 11 smaller / 1,931 smaller |
-| **website end `6b3a99816a7a`** | 138,273 / 662,952 / 787,246 | 0 / 88 smaller / 2,008 smaller |
-| **full end `fb27995c347f`** | 138,273 / 662,949 / 787,243 | 0 / 91 smaller / 2,011 smaller |
+| after 0097, `6b3a99816a7a` | 138,273 / 662,952 / 787,246 | 0 / 88 smaller / 2,008 smaller |
+| its full end, `fb27995c347f` | 138,273 / 662,949 / 787,243 | 0 / 91 smaller / 2,011 smaller |
+| **website end after 0103, `2d06479e6cf5`** | 138,273 / 662,938 / 787,230 | 0 / 102 smaller / 2,024 smaller |
+| **full end after 0103, `dfe325c7aaab`** | 138,273 / 662,936 / 787,230 | 0 / 104 smaller / 2,024 smaller |
 
 Lint on `8405d596fa76`: 0.
 
