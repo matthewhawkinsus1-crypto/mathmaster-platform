@@ -2,6 +2,33 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 03:08 UTC: track 4, a CI job that opens joined files: TAKE WITH CHANGES; no module waits as it loads: TAKE
+
+**Covers:** `claude/track-lightweight` at `d7c87a43bc`, each on patch 02 (tree `0506440c165d`), base `c7d76ab2144f`. Every tree is the lane's. Ledger 0 for each.
+
+| File | sha256 | My tree | Word |
+|---|---|---|---|
+| `02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR` | `992bb75e969d03eea05659cb596d756f4ba6df45879fda3367880478cdfc09cb` | `35d6fc8fa017` | **TAKE WITH CHANGES** |
+| `03-no-top-level-await-TESTS-ONLY` | `eb2c59e98655aebe1bcb2ff2633b79a50ffdf4e4f6f2da702d305f3ffe160eeb` | `1e8ef2215cbe` | **TAKE** |
+
+`02w` also applies after `03`; that tree is `1cc61b37e7ea`.
+
+**02w. The steps do what they say.** I ran the three as they are written, on a local build behind the network block: the build holds nine joined files, and both drivers pass, teacher and student. With one joined file taken away the student's driver goes red. Port 5303 is used by nothing else in the workflows.
+
+**The change: CI does not start this workflow when the join itself changes.** On a pull request the plan in `scripts/lib/ciAreas.mjs` picks workflows by the files changed. I asked it: for `scripts/lib/firstLoadChunks.mjs` alone, `student-teacher-journeys` is not picked, so the new steps would not run for the very change they guard. They would run only after the merge, on `main`. The same holds for `scripts/serve-static-spa.mjs`, which serves the build. In `scripts/lib/ciAreas.mjs:464`, in the list `'student-teacher-journeys'`, add:
+
+```js
+    'scripts/lib/firstLoadChunks.mjs',
+    'scripts/lib/modulePreload.mjs',
+    'scripts/serve-static-spa.mjs',
+```
+
+I tried it: the plan then picks the workflow for each of the three and still not for a page of notes, and 414 of 414 CI plan and workflow tests pass. It belongs in `02w`, for the integrator to place. A change to `vite.config.js` alone still does not start it, and need not: this harness has its own build settings, and a platform test holds the two alike.
+
+**03.** Three breaks of mine, in `src/` twice and in `functions/shared/`, each red, one of them inside a longer expression; an `await` inside a function stays green. 670 of 670 with the first-load, CI and workflow tests beside it, none skipped. It does not read packages, and says so.
+
+**Not run by me:** the workflow on GitHub itself, and the whole unit suite. The lane's suites on `0506440c165d` and `1e8ef2215cbe` are still to come; it reports `student-runtime-4` passing on the first.
+
 ## 30 December 2026, 02:39 UTC: track 4, patch 02, the browser harnesses built as production join files too: TAKE (tests only)
 
 **Covers:** `02-harness-builds-join-TESTS-ONLY.patch`, `claude/track-lightweight` at `05f2841ec`, sha256 `2368440f565006feaa95474f35b1d01e36bff19e5d66f2e01ee0d8c3810df528`, on base `c7d76ab2144f` with `01c` and `01b` (tree `d311dd4e0283`). My tree is the lane's, `0506440c165d`. Ledger 0. No app file and no `vite.config.js`, so the first load does not move.
