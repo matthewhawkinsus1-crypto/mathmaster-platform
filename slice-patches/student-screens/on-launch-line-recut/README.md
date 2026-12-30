@@ -28,7 +28,7 @@
 ## Ran
 
 - **Whole unit suite,** on `038a07ede80c` (the same patches on step 2's end before it moved; the only difference is `firstLoadChunks.test.mjs`): 28,148 run, 2 skipped, **1 failed**: that same test, a fault of the line's which the finisher has mended. On the end tree here that file passes, 13 of 13. The suite was not run a second time.
-- **Tests with the code of step 2's end:** 14 fail in the 13 test files, at least one for each patch with a code change.
+- **Tests with the code of step 2's end:** 14 fail in the 13 test files, at least one for each patch with a code change but 21, which has a browser check only (`innerScreenBackJourneys.mjs`, job `app-urls`).
 - **First load** (sign-in / student Home / teacher Home): 0 / 0 / 0 bytes. Lint: exit 0.
 - **Browser jobs on the end tree:** running.
 - **Not run:** the emulator suites.
