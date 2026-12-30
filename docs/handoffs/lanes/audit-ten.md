@@ -92,6 +92,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| The after-release set, patches 1 to 9 on `4be36a3b6`, end tree `547d670380e0` | **TAKE**, all nine, on the lane's full run | One line to follow for the inverse lab. The owner's yes for every one but row 324. Functions with or before Hosting. |
+| The two read-only counts, end tree `009c33c0a853` | **TAKE** | Same code as the cuts already read. The app loads neither. |
 | The maintenance hold, second reading, `335b76324f7f` on `main` `87c8d9fbd69a` | **TAKE** | All three points fixed. Nothing owed. The lane reports its long runs clean: platform suite 24,997 passed, 2 skipped as before; `tests/integration` 871; `build:firebase`. I did not run those. CI is still to run. |
 | The maintenance hold, `0e616ccf6` on `main` `87c8d9fbd69a` | **TAKE WITH CHANGES** | Safe to land switched off. Two faults in the closed screen before `SHOW_MAINTENANCE` goes on, one gap for Tests before `holdWhileClosed` goes on. |
 | Design: closing MathMaster for maintenance, `40540bbb887f` (no code) | **TAKE** as the basis to build the hold | Eight points for the design before code; two owner questions to reword, one to add. |
@@ -1380,6 +1382,29 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## The after-release set (30 December): TAKE
+
+Folder `after-release-set` at `7d70cfa83`, on `4be36a3b6` (tree `876ccf5dc8ba`).
+
+- **Rebuilt:** every sum and tree is as stated, in both orders. Patches 1 to 9 and the second count, and the pair first with 7b, both end in `620afb99557c`. The ledger is 0 after each patch. No test name removed.
+- **Against the cuts I had read:** 549, 554, 412, 324, the row 343 test and both counts have the same code lines. 555 changes only in an import that main has widened. 556 and the tool sample change where the page says, and nowhere else.
+- **On newer lines:** the set merges with `main` `7ee7fe4b1` and with the line's tip `7e54fc738` without a conflict. I did not run the tests there.
+
+**9, a rounded candidate: right.** I made up equations with two known roots and judged them with exact fractions of my own.
+
+| Candidates typed to 3 decimals, 36,422 cases | Before | After |
+|---|---|---|
+| A right check refused | 12,816 | 576 |
+| A wrong decision accepted | 10,300 | 0 |
+
+With exact candidates nothing changed: 39,156 cases, none wrong either way. The 576 left are students who type the exact sides beside a rounded candidate, where a steep line takes the two more than 0.01 apart. The old code refused those too. When a student works both sides out from their own rounded number, 189 are refused instead of 12,623. The changed expectation in `signSolutionAnalyzerSmallValues.test.mjs` is a correction: at x = 1 both sides are equal, so it is a solution.
+
+**4, the inverse lab: right for a typed fraction, one line to follow.** `1/2` and `0.5` now get the same words, and an empty box is called empty. But a chosen x that is half typed (`2/`) is no number, and then `returnsX` is false. The line says "f⁻¹ only returns inputs from the side of the vertex that f keeps", for a straight line as well, and an empty inverse box is called "not right yet". Say that x is not a number yet, and count the view as not finished. The mark is no worse than today's, where such a box is read as 0. A later patch will do.
+
+**7, the tool sample: right.** The hold comes before the unmarked answers' path, so nothing without its numbers gets through on the browser's word. A replacement question still passes. With the switch on, a blank is held and not returned: I agree, for the question is at fault and no try is spent. With it off, the three old kinds of answer get main's own reasons.
+
+**What I ran on `620afb99557c`:** 6,459 related tests, 0 fail; lint 0; six faults planted, all red. First load against the base: sign-in the same, a student's Home +0.2 KB, a teacher's +0.3 KB, within the budget. **Not run:** the whole suite (the lane's is going), the emulator suites, a browser.
 
 ## The maintenance hold, second reading (28 December): TAKE
 
