@@ -1,5 +1,25 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 02:00 UTC: N1's strip height is cured; the whole suite is running, so no hash is sent yet
+
+- **The lanes lead, 30 Dec, 01:17 UTC, in full:** "CLAIMED: src/tools/shared/ToolShell.jsx with this patch's own test, note and ledger record, for N1's strip height; it is on my board now. Cure it first; I will not show the owner a picture with a known fault. Keep the strip as tall as today wherever "Open Work View" shows; no taller on a phone; add a check that fails when the button hangs below the strip (mutation-checked). New commit, new file, no amend. Then the whole unit suite on its end before you send a hash, first load, new pictures at 1366 and 390, audit two's second read, and one message to me with the picture path and the owner's question as you worded it. It stays OWNER-GATED and off track 3's line until he answers."
+- **New file:** `slice-patches/QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT.patch`, sha256 `266c0c451d96c21e6c82d01a95a84c3ad6f1ea69ed7ee7db5e3aff1424bc728f`, in place of `021fbf306acb`, which stays as it was. Tree `8e9ff5e8ed421125fb315bf94a49f5861386423a` on track 3's full end plus the calculator (`998f821ecd60`); `e8167510f7812c3f76826758dbae3b226772c5c4` on `c7d76ab2144f`. Ledger exit 0 on both.
+- **How:** a tag that goes leaves its own empty box in the strip, so the strip is as tall as with one. A fixed height would have made it taller on a phone held sideways.
+- **Measured in the real app, made-up school, sealed rig, three tools, today's view and the new view, before and after:**
+
+| Window | Strip before | Strip after | The button |
+|---|---|---|---|
+| 1366 by 768 and by 633 | 55 | 55 | 4 inside |
+| 1366 by 768, text at 200% | 75 to 148 | 75 | inside |
+| 820 by 1180 | 52 to 80 | 52 | 1 inside |
+| 390 by 844 | not drawn | not drawn | not drawn |
+| 844 by 390 | 46 | 46 | hangs 5 below, today as well |
+| 667 by 375 | 13 | 13 | hangs 38 below, today as well |
+
+  Where the strip is shorter than before, a long tool name had taken a second line.
+- **The new checks:** in `plainHeading`, six (three tools, two heights): all green with the cure, all six red on the old patch (the button 15 pixels below). In `questionHeadingNotToolName.test.mjs`, one case: red with the box taken out, red with the box always there.
+- **Pictures:** [at 1366](polish-fixes-question-screen/n1-question-headings-before-after.jpg), taken again; [at 390](polish-fixes-question-screen/n1-question-headings-phone-before-after.jpg), new. They were taken before a comment and the note were reworded; no code that runs changed after them.
+
 ## 30 Dec, 01:20 UTC: N1's pictures are taken; they show one small fault of my own patch, claimed
 
 - **Pictures:** [before and after, four kinds of question](polish-fixes-question-screen/n1-question-headings-before-after.jpg). The real app with the made-up school, a student opening a class assignment in the new student view, 1366 by 768, sealed rig, no outside address reached. Before is tree `998f821ecd60`; after is `d52c99833159`, the same with `QUESTION-HEADING-NOT-TOOL-NAME` `021fbf306acb` on it.
@@ -1468,6 +1488,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- **30 Dec: on a phone held sideways the "Open Work View" button hangs below a tool's heading strip,** by 5 pixels at 844 by 390 and 38 at 667 by 375, where the strip has no words in it. Today's app does it too; N1's patch does not change it.
 
 - **29 Dec, a secure Test, the calculator as it opens** (made-up student, both views): at 1366 by 768 it lies over the right half of Next; at 390 by 844 it lies over most of the question, and on the TSIA2 practice test over the answer box too. It can be moved and closed. [Picture](polish-fixes-question-screen/row-66-calculator-secure-test.jpg). Raised only.
 
