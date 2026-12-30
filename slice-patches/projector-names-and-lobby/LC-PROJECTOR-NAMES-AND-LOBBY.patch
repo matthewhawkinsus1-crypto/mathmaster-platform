@@ -1,0 +1,413 @@
+From 408656acb6192366112f115d81f4501276c87ea6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:09:19 +0000
+Subject: [PATCH 1/5] Live Challenge projector: whole names in a round's
+ results, and a whole lobby
+
+A rush's row says points, graphs and a percentage. Beside those a name
+was cut to its first letters on a laptop: they go under it now when both
+do not fit. In a game with rewards the lobby's last words were half
+behind Start Challenge. Held by projectorLobbyStartJourneys.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../liveChallenge/ChallengeShellParts.jsx     | 16 +++++---
+ .../LiveChallengeArenaProjector.jsx           | 13 +++---
+ .../teacherWorkflow/projectorLobbyMain.jsx    | 18 ++++++++-
+ .../projectorLobbyStartJourneys.mjs           | 40 ++++++++++++++++++-
+ 4 files changed, 73 insertions(+), 14 deletions(-)
+
+diff --git a/src/components/liveChallenge/ChallengeShellParts.jsx b/src/components/liveChallenge/ChallengeShellParts.jsx
+index bdc06365f2..a8954a6839 100644
+--- a/src/components/liveChallenge/ChallengeShellParts.jsx
++++ b/src/components/liveChallenge/ChallengeShellParts.jsx
+@@ -319,7 +319,7 @@ export function RoundResultsTable({ view, presentation, look = 'console', limit
+   const unseen = board ? board.hiddenCount : rows.length - shown.length - (self ? 1 : 0);
+   const renderRow = (row) => (
+     <li key={row.playerKey || row.alias} data-mm-round-result={row.playerKey || ''} style={{
+-      display: 'grid', gridTemplateColumns: `${look === 'projector' ? '3.4em' : '52px'} minmax(0,1fr) auto auto`, gap: 10, alignItems: 'center',
++      display: 'grid', gridTemplateColumns: `${look === 'projector' ? '3.4em' : '52px'} minmax(0,1fr)${presentation?.placementPoints ? ' auto' : ''}`, gap: 10, alignItems: 'center',
+       minHeight: rowHeight, padding: compact ? '3px 12px' : '6px 12px', boxSizing: 'border-box', borderRadius: 10,
+       background: row.isSelf ? style.self : style.row, border: `${row.isSelf ? 2 : 1}px solid ${row.isSelf ? style.selfBorder : style.rowBorder}`,
+       color: style.text, fontSize: rowSize,
+@@ -328,11 +328,15 @@ export function RoundResultsTable({ view, presentation, look = 'console', limit
+         <span aria-hidden="true">{row.place.ordinal}</span>
+         <span style={SR_ONLY_STYLE}>{row.place.spoken}</span>
+       </strong>
+-      <span style={{ fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
+-      <span style={{ color: style.muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{roundPerformanceText(row, presentation)}</span>
+-      <strong style={{ color: style.good, fontVariantNumeric: 'tabular-nums', minWidth: 40, textAlign: 'right', whiteSpace: 'nowrap' }}>
+-        {presentation?.placementPoints ? `+${row.matchPointsAwarded}` : ''}
+-      </strong>
++      {/* What they did goes under the name when both do not fit on one line: a rush's row says points, graphs and a
++          percentage, and beside those a name was cut to its first letters. */}
++      <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10, minWidth: 0, textAlign: look === 'projector' ? 'left' : undefined, lineHeight: 1.2 }}>
++        <span style={{ flex: '1 1 auto', maxWidth: '100%', fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
++        <span style={{ fontSize: look === 'projector' && row.completed != null ? '.8em' : undefined, color: style.muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{roundPerformanceText(row, presentation)}</span>
++      </span>
++      {presentation?.placementPoints && (
++        <strong style={{ color: style.good, fontVariantNumeric: 'tabular-nums', minWidth: 40, textAlign: 'right', whiteSpace: 'nowrap' }}>{`+${row.matchPointsAwarded}`}</strong>
++      )}
+     </li>
+   );
+   return (
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 759547793c..97f28efc30 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -505,7 +505,9 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
+   const lines = rewardSummaryLines(room?.rewardSummary);
+   return (
+     <div className="mm-arena-lobby-grid" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(min(100%, 320px),1.15fr)', gap: 'clamp(12px, 1.6vw, 22px)' }}>
+-      <section style={{ ...glassPanel, padding: 'clamp(18px, 3vw, 44px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
++      {/* The room above and below comes from the screen's height, and the count gives some up to the rewards' lines: on a
++          laptop those pushed "Waiting for teacher to start" half behind Start Challenge. */}
++      <section style={{ ...glassPanel, padding: 'clamp(12px, 2vh, 44px) clamp(18px, 3vw, 44px)', display: 'flex', flexDirection: 'column', justifyContent: 'center', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+         <div className="mm-arena-orb mm-arena-orb-a" />
+         <div className="mm-arena-orb mm-arena-orb-b" />
+         {/* Taller than the card at large text: these words scroll and Start Challenge stays under them. All in one, both
+@@ -514,7 +516,7 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
+             know. */}
+         <div role="region" aria-label="Arena Lobby" tabIndex={0} style={{ position: 'relative', zIndex: 1, minHeight: 0, overflowY: 'auto' }}>
+           <div style={labelStyle}>Arena Lobby</div>
+-          <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: 'clamp(calc(76 * var(--mm-px)), calc(17vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))', lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
++          <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: `clamp(calc(76 * var(--mm-px)), calc(${lines.length ? 12 : 17}vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))`, lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
+           <div style={{ marginTop: 10, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))', fontWeight: 900 }}>{joinedCount === 1 ? 'student ready' : 'students ready'}</div>
+           {eligible > 0 && <div style={{ marginTop: 4, color: 'rgba(236,241,255,.65)', fontWeight: 700 }}>{joinedCount} of {eligible} invited</div>}
+           <div style={{ marginTop: 18, color: '#dbe6ff', fontWeight: 800, fontSize: 'clamp(calc(15 * var(--mm-px)), calc(1.5vw * var(--mm-text-scale, 1)), calc(20 * var(--mm-px)))', lineHeight: 1.4 }}>
+@@ -878,8 +880,9 @@ function ResultsView({ room, clock, roundView, presentation, leaderboard, rows,
+   const labelLook = solutionFills ? { ...labelStyle, lineHeight: 1.2 } : labelStyle;
+   const heading = {
+     margin: solutionFills ? '1px 0 6px' : '4px 0 12px',
+-    lineHeight: solutionFills ? 1.2 : undefined,
+-    fontSize: solutionFills
++    lineHeight: 1.2,
++    // A championship's title is long: at the larger size it took a second line, and the rows went off the panel.
++    fontSize: solutionFills || presentation.placementPoints
+       ? 'clamp(calc(20 * var(--mm-px)), calc(3.2vh * var(--mm-text-scale, 1)), calc(32 * var(--mm-px)))'
+       : 'clamp(calc(26 * var(--mm-px)), calc(4.6vh * var(--mm-text-scale, 1)), calc(42 * var(--mm-px)))',
+     fontWeight: 1000,
+@@ -1193,7 +1196,7 @@ export default function LiveChallengeArenaProjector({
+                 <ArenaBadge accent={accent}>{gameLabel}</ArenaBadge>
+               </div>
+               {/* Its own colour: the global h1 rule (index.css) would paint it dark on the arena. */}
+-              <h1 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(22 * var(--mm-px)), calc(3vw * var(--mm-text-scale, 1)), calc(40 * var(--mm-px)))', lineHeight: 1.05, letterSpacing: '-.02em', color: '#f7f9ff', fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
++              <h1 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(22 * var(--mm-px)), calc(3vw * var(--mm-text-scale, 1)), calc(40 * var(--mm-px)))', lineHeight: 1.25, letterSpacing: '-.02em', color: '#f7f9ff', fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
+             </div>
+           </div>
+           <div className="mm-arena-header-actions" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+diff --git a/tests/browser/teacherWorkflow/projectorLobbyMain.jsx b/tests/browser/teacherWorkflow/projectorLobbyMain.jsx
+index d01ebfc30e..340eccbb4c 100644
+--- a/tests/browser/teacherWorkflow/projectorLobbyMain.jsx
++++ b/tests/browser/teacherWorkflow/projectorLobbyMain.jsx
+@@ -2,9 +2,13 @@
+  * THE LIVE CHALLENGE PROJECTOR, IN ITS LOBBY, for its Start button.
+  *
+  * The real LiveChallengeArenaProjector and one student ready. No server: a press writes "started" on the page.
++ * ?rewards=1 is a game with rewards, which the lobby says in one more line.
++ * ?stage=results is the end of a round of twelve, their game names the longest there are: beside its worked solution,
++ * alone (&solution=0), in a championship (&grandPrix=1), or a rush's (&rush=1), whose rows say the most.
+  */
+ import { createRoot } from 'react-dom/client';
+ import LiveChallengeArenaProjector from '../../../src/components/liveChallenge/LiveChallengeArenaProjector.jsx';
++import { roundResultsView } from '../../../src/platform/liveChallenge/challengeStandingsModel.js';
+ import { installTextScale } from '../../../src/platform/layout/textScale.js';
+ import '../../../src/index.css';
+ import '../../../src/App.css';
+@@ -12,7 +16,17 @@ import '../../../src/App.css';
+ // The browser's text-size setting as a number, as main.jsx installs it.
+ installTextScale(window);
+ 
+-const title = new URLSearchParams(window.location.search).get('title') || 'Period 3 Warm-Up Challenge';
++const asked = new URLSearchParams(window.location.search);
++const title = asked.get('title') || 'Period 3 Warm-Up Challenge';
+ const room = { roomId: 'r1', title, status: 'lobby', eligibleCount: 24, currentRound: 0, roundCount: 5, roundSeconds: 60 };
++if (asked.get('rewards')) room.rewardSummary = { placement: [{ maxRank: 1, label: '+5 Class Points' }, { maxRank: 3, label: '+2 Class Points' }], classPoints: true };
++const shown = {};
++if (asked.get('stage') === 'results') {
++  const scoringStrategyId = asked.get('grandPrix') ? 'grandPrix' : 'classic';
++  Object.assign(room, { status: 'running', roundState: 'closed', challengeMode: asked.get('rush') ? 'graphFeatureRush' : 'standard', scoringStrategyId, startsAt: Date.now() - 60000, endsAt: Date.now() - 5000, currentQuestion: { prompt: 'Which is $2x + 3x$?' } });
++  const standings = Array.from({ length: 12 }, (_, at) => ({ playerKey: `p${at}`, alias: `Algebra Panther ${at + 88}`, participated: true, rank: at + 1, roundPoints: 1144 - at * 12, score: 11440 - at * 12, matchPointsAwarded: 15 - at, ...(asked.get('rush') ? { completed: 24 - at, accuracyPercent: 100 - at } : {}) }));
++  shown.roundView = roundResultsView({ summary: { roundIndex: 0, scoringStrategyId, standings, standingsAfterRound: standings } });
++  if (asked.get('solution') !== '0') Object.assign(shown, { solutionState: 'ready', solution: { available: true, answer: '$5x$', solutionReview: { summary: 'Add the like terms.', reasoning: ['Both terms have $x$.', 'Add 2 and 3.'] } } });
++}
+ const nothing = () => {};
+-createRoot(document.getElementById('root')).render(<LiveChallengeArenaProjector room={room} joinedCount={1} onExit={nothing} onStart={() => { document.body.dataset.started = "yes"; }} onToggleMute={nothing} onEnableAudio={nothing} />);
++createRoot(document.getElementById('root')).render(<LiveChallengeArenaProjector room={room} joinedCount={1} onExit={nothing} onStart={() => { document.body.dataset.started = "yes"; }} onToggleMute={nothing} onEnableAudio={nothing} {...shown} />);
+diff --git a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
+index e996f82134..0d459431b5 100644
+--- a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
++++ b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
+@@ -7,6 +7,9 @@
+ // At each screen, with the browser's own text size at 100%, 150% and 200%: the
+ // count shows whole, and Start Challenge comes whole into view and is pressed,
+ // by mouse and by keyboard alone.
++// Then what a class reads there: "Waiting for teacher to start" is whole in a
++// game with rewards, and at the end of a round every player's name is whole,
++// with the table inside its panel.
+ // Exits non-zero on any failure. Pictures: SHOTS.
+ import { mkdirSync } from 'node:fs';
+ import path from 'node:path';
+@@ -70,9 +73,44 @@ for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['larg
+   }
+ }
+ 
++const RESULTS = [['beside the solution', ''], ['alone', '&solution=0'], ['a championship', '&solution=0&grandPrix=1'], ['a rush', '&solution=0&rush=1'], ['a championship rush', '&solution=0&rush=1&grandPrix=1']];
++for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['small laptop', { width: 1280, height: 720 }], ['large screen', { width: 1920, height: 1080 }]]) {
++  const context = await browser.newContext({ viewport });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${name}: page error`, error.message));
++  await page.goto(`${PAGE}?rewards=1`, { waitUntil: 'domcontentloaded' });
++  await page.getByRole('button', { name: 'Start Challenge' }).waitFor({ timeout: 60000 });
++  await page.evaluate(() => document.fonts.ready);
++  const hidden = await page.locator('[data-mm-status-dot]').evaluate((dot) => {
++    const words = dot.closest('[role="region"]').getBoundingClientRect();
++    return Math.round(dot.parentElement.getBoundingClientRect().bottom - words.bottom);
++  });
++  check(hidden <= 0, `${name}: with rewards, "Waiting for teacher to start" is whole`, `${hidden} px of it are hidden`);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `projector-lobby-rewards-${name.replace(' ', '-')}.png`) });
++  for (const [round, query] of RESULTS) {
++    await page.goto(`${PAGE}?stage=results${query}`, { waitUntil: 'domcontentloaded' });
++    await page.locator('[data-mm-round-result]').first().waitFor({ timeout: 60000 });
++    await page.evaluate(() => document.fonts.ready);
++    await page.waitForTimeout(300); // the tables have settled on the rows that fit
++    const seen = await page.evaluate(() => {
++      const names = [...document.querySelectorAll('[data-mm-round-result] span')].filter((element) => element.childElementCount === 0 && /^Algebra Panther/.test(element.textContent));
++      const past = [...document.querySelectorAll('[data-mm-board-more]')].map((element) => {
++        let panel = element;
++        while (getComputedStyle(panel).overflow !== 'hidden') panel = panel.parentElement;
++        return Math.round(element.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom);
++      });
++      return { names: names.length, cut: names.filter((element) => element.scrollWidth > element.clientWidth).length, past };
++    });
++    check(seen.names > 0 && seen.cut === 0, `${name}, ${round}: every name in the round's results is whole`, JSON.stringify(seen));
++    check(seen.past.length === 2 && seen.past.every((px) => px <= 0), `${name}, ${round}: both tables end inside their panels`, JSON.stringify(seen));
++    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `projector-results-${name.replace(' ', '-')}-${round.replaceAll(' ', '-')}.png`) });
++  }
++  await context.close();
++}
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`\n${failures.length} failure(s):\n- ${failures.join('\n- ')}`);
+   process.exit(1);
+ }
+-console.log('\nStart Challenge can be reached.');
++console.log('\nStart Challenge can be reached, and the names and the lobby are whole.');
+-- 
+2.43.0
+
+
+From afb626daf3860468d41f44f4475aa088321acea7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:10:18 +0000
+Subject: [PATCH 2/5] Lobby count: each size as its own words, the form the
+ text-size test reads
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/LiveChallengeArenaProjector.jsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index 97f28efc30..d5600dfd96 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -516,7 +516,7 @@ function LobbyView({ room, leaderboard, joinedCount, busy, onStart }) {
+             know. */}
+         <div role="region" aria-label="Arena Lobby" tabIndex={0} style={{ position: 'relative', zIndex: 1, minHeight: 0, overflowY: 'auto' }}>
+           <div style={labelStyle}>Arena Lobby</div>
+-          <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: `clamp(calc(76 * var(--mm-px)), calc(${lines.length ? 12 : 17}vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))`, lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
++          <div data-mm-lobby-count={joinedCount} style={{ marginTop: 8, fontSize: lines.length ? 'clamp(calc(76 * var(--mm-px)), calc(12vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))' : 'clamp(calc(76 * var(--mm-px)), calc(17vh * var(--mm-text-scale, 1)), calc(150 * var(--mm-px)))', lineHeight: 0.85, fontWeight: 1000, letterSpacing: '-.06em' }}>{joinedCount}</div>
+           <div style={{ marginTop: 10, fontSize: 'clamp(calc(20 * var(--mm-px)), calc(2.2vw * var(--mm-text-scale, 1)), calc(28 * var(--mm-px)))', fontWeight: 900 }}>{joinedCount === 1 ? 'student ready' : 'students ready'}</div>
+           {eligible > 0 && <div style={{ marginTop: 4, color: 'rgba(236,241,255,.65)', fontWeight: 700 }}>{joinedCount} of {eligible} invited</div>}
+           <div style={{ marginTop: 18, color: '#dbe6ff', fontWeight: 800, fontSize: 'clamp(calc(15 * var(--mm-px)), calc(1.5vw * var(--mm-text-scale, 1)), calc(20 * var(--mm-px)))', lineHeight: 1.4 }}>
+-- 
+2.43.0
+
+
+From 0a988982d690b36596f7f3cae00e0a1f59bf1aba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:10:22 +0000
+Subject: [PATCH 3/5] Switch ledger: the projector's names and lobby
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../notes/projector-names-and-lobby.md          | 17 +++++++++++++++++
+ .../liveChallenge/ChallengeShellParts.jsx.json  |  2 ++
+ .../LiveChallengeArenaProjector.jsx.json        |  6 +++++-
+ 3 files changed, 24 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/projector-names-and-lobby.md
+
+diff --git a/docs/plans/switch-ledger/notes/projector-names-and-lobby.md b/docs/plans/switch-ledger/notes/projector-names-and-lobby.md
+new file mode 100644
+index 0000000000..2688c0323f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/projector-names-and-lobby.md
+@@ -0,0 +1,17 @@
++# Live Challenge projector: whole names and a whole lobby (Live Challenge lane)
++
++Box **a**, a visible change with no switch. It waits for the owner's own yes to merge.
++
++**What changes, for a teacher who projects a Live Challenge from a laptop:**
++
++- At the end of a round, every player's name is whole. When a name and what the player did do not fit on one line, what they did goes under the name.
++- In a game with rewards, "Waiting for teacher to start" is whole above Start Challenge. The number of students is a little smaller there.
++- "Round results · championship points" stays on one line.
++- The game's title keeps the tails of its letters.
++- On the projector the names in a round's results line up on the left, as they do in the standings.
++
++A student's own device and the teacher's console use the same row, so a long line goes under the name there too.
++
++**What does not:** the words, the points, the places, and who is shown.
++
++Held by `tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs`, at 1280x720, 1366x768 and 1920x1080.
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+index 7a010283cf..74996ad598 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"0472c2d97199c04d","at":"+243,2","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"13ce850231aa9e1a","at":"+161","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"1a58866e6876fa40","at":"+331,9","box":"a","what":"Live Challenge projector: a round's results show each player's whole name; what they did goes under it when both do not fit on a line. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
++{"key":"1d94ec1c12c5abae","at":"+322","box":"a","what":"Live Challenge projector: a round's results show each player's whole name; what they did goes under it when both do not fit on a line. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"43d15c540cf628e6","at":"+268,0","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"62582a86d77ef6aa","at":"+230","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"9394a2c94ebeb00a","at":"+255,13","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index cbbba8c73c..2f5dd412b1 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -3,6 +3,8 @@
+ {"key":"057d1a210235c1a3","at":"+1081","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+ {"key":"12653972071fa70e","at":"+1054","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the boards count a stamped line room in points. Test: tests/platform/liveChallengeFairGuessingScreens.test.mjs."},
+ {"key":"200d21d68cf01e57","at":"+471","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"41627367a169776e","at":"+519","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
++{"key":"4b3503a98ead666f","at":"+508,3","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"52b80fb64d403efb","at":"+734","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"5ef32cfa12b3ac30","at":"+601,2","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"67dc6bdac5ede3b5","at":"+1094","box":"a","what":"NEEDS THE OWNER'S YES. RG2: a mark that pulses on its own stops within five seconds and stays drawn (WCAG 2.2.2)"},
+@@ -10,6 +12,7 @@
+ {"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"7cd201f4bf499720","at":"+467","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"8aede90da41772d1","at":"+883,3","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"8d508fde8e3f5f33","at":"+452","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+ {"key":"a3c14a4015760a34","at":"+456","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+@@ -23,5 +26,6 @@
+ {"key":"d8ba4c7fbcc63e16","at":"+703,10","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"df708b733701511e","at":"+584,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+-{"key":"e3518190b1f36ca8","at":"+1099,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
++{"key":"e3518190b1f36ca8","at":"+1099,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"},
++{"key":"fdfaa587a3eff0e4","at":"+1199","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"}
+ ]
+-- 
+2.43.0
+
+
+From 9db9df91a59db88a214e71ec7c5304110d6bc04e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:17:22 +0000
+Subject: [PATCH 4/5] A rush beside its guide keeps three places, each name
+ whole
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ src/components/liveChallenge/ChallengeShellParts.jsx          | 2 +-
+ src/components/liveChallenge/LiveChallengeArenaProjector.jsx  | 2 +-
+ tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/components/liveChallenge/ChallengeShellParts.jsx b/src/components/liveChallenge/ChallengeShellParts.jsx
+index a8954a6839..404fcd22a8 100644
+--- a/src/components/liveChallenge/ChallengeShellParts.jsx
++++ b/src/components/liveChallenge/ChallengeShellParts.jsx
+@@ -330,7 +330,7 @@ export function RoundResultsTable({ view, presentation, look = 'console', limit
+       </strong>
+       {/* What they did goes under the name when both do not fit on one line: a rush's row says points, graphs and a
+           percentage, and beside those a name was cut to its first letters. */}
+-      <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10, minWidth: 0, textAlign: look === 'projector' ? 'left' : undefined, lineHeight: 1.2 }}>
++      <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 10, minWidth: 0, textAlign: look === 'projector' ? 'left' : undefined, lineHeight: compact ? 1.1 : 1.2 }}>
+         <span style={{ flex: '1 1 auto', maxWidth: '100%', fontWeight: 900, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.alias}</span>
+         <span style={{ fontSize: look === 'projector' && row.completed != null ? '.8em' : undefined, color: style.muted, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{roundPerformanceText(row, presentation)}</span>
+       </span>
+diff --git a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+index d5600dfd96..7f57e03e2f 100644
+--- a/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
++++ b/src/components/liveChallenge/LiveChallengeArenaProjector.jsx
+@@ -1196,7 +1196,7 @@ export default function LiveChallengeArenaProjector({
+                 <ArenaBadge accent={accent}>{gameLabel}</ArenaBadge>
+               </div>
+               {/* Its own colour: the global h1 rule (index.css) would paint it dark on the arena. */}
+-              <h1 style={{ margin: '4px 0 0', fontSize: 'clamp(calc(22 * var(--mm-px)), calc(3vw * var(--mm-text-scale, 1)), calc(40 * var(--mm-px)))', lineHeight: 1.25, letterSpacing: '-.02em', color: '#f7f9ff', fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
++              <h1 style={{ margin: '4px 0 -.2em', paddingBottom: '.2em', fontSize: 'clamp(calc(22 * var(--mm-px)), calc(3vw * var(--mm-text-scale, 1)), calc(40 * var(--mm-px)))', lineHeight: 1.05, letterSpacing: '-.02em', color: '#f7f9ff', fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</h1>
+             </div>
+           </div>
+           <div className="mm-arena-header-actions" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+diff --git a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
+index 0d459431b5..a4e01b4954 100644
+--- a/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
++++ b/tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs
+@@ -73,7 +73,7 @@ for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['larg
+   }
+ }
+ 
+-const RESULTS = [['beside the solution', ''], ['alone', '&solution=0'], ['a championship', '&solution=0&grandPrix=1'], ['a rush', '&solution=0&rush=1'], ['a championship rush', '&solution=0&rush=1&grandPrix=1']];
++const RESULTS = [['beside the solution', ''], ['alone', '&solution=0'], ['a championship', '&solution=0&grandPrix=1'], ['a rush', '&solution=0&rush=1'], ['a championship rush', '&solution=0&rush=1&grandPrix=1'], ['a rush beside its guide', '&rush=1'], ['a championship rush beside its guide', '&rush=1&grandPrix=1']];
+ for (const [name, viewport] of [['laptop', { width: 1366, height: 768 }], ['small laptop', { width: 1280, height: 720 }], ['large screen', { width: 1920, height: 1080 }]]) {
+   const context = await browser.newContext({ viewport });
+   const page = await context.newPage();
+-- 
+2.43.0
+
+
+From 45513080f6c693206c6dcaf83a8b190de7c4b579 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:17:27 +0000
+Subject: [PATCH 5/5] Switch ledger: the same rows after the last change
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjJnBWFvoRMFt3vmKG
+---
+ .../src/components/liveChallenge/ChallengeShellParts.jsx.json | 2 +-
+ .../liveChallenge/LiveChallengeArenaProjector.jsx.json        | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+index 74996ad598..29c08c2969 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeShellParts.jsx.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"0472c2d97199c04d","at":"+243,2","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
++{"key":"0f0318436be7450f","at":"+331,9","box":"a","what":"Live Challenge projector: a round's results show each player's whole name; what they did goes under it when both do not fit on a line. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"13ce850231aa9e1a","at":"+161","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+-{"key":"1a58866e6876fa40","at":"+331,9","box":"a","what":"Live Challenge projector: a round's results show each player's whole name; what they did goes under it when both do not fit on a line. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"1d94ec1c12c5abae","at":"+322","box":"a","what":"Live Challenge projector: a round's results show each player's whole name; what they did goes under it when both do not fit on a line. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"43d15c540cf628e6","at":"+268,0","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+ {"key":"62582a86d77ef6aa","at":"+230","box":"d","what":"Live Challenge: a teacher's phone shows every name in the standings (polish walk, row 600)"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+index 2f5dd412b1..20b148fe2a 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeArenaProjector.jsx.json
+@@ -12,6 +12,7 @@
+ {"key":"78984d433d5ef50c","at":"+439,5","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"79d1a11f0a856889","at":"+312,0","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"7cd201f4bf499720","at":"+467","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
++{"key":"8354a23cf2dc1aae","at":"+1199","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"8aede90da41772d1","at":"+883,3","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"},
+ {"key":"8d508fde8e3f5f33","at":"+452","box":"a","what":"NEEDS THE OWNER'S YES: a Live Challenge with fewer than six players, or a tie, ends on a screen that says what it shows. Who may be named is unchanged"},
+ {"key":"9c7b26a4d2397698","at":"+504,5","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+@@ -26,6 +27,5 @@
+ {"key":"d8ba4c7fbcc63e16","at":"+703,10","box":"d","what":"Graph the Line projector: says what the round asks"},
+ {"key":"df708b733701511e","at":"+584,4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"dfa35df0b731e54d","at":"+519,0","box":"a","what":"Start Challenge can be reached at large text, for the owner's yes (notes/projector-lobby-start.md)"},
+-{"key":"e3518190b1f36ca8","at":"+1099,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"},
+-{"key":"fdfaa587a3eff0e4","at":"+1199","box":"a","what":"Live Challenge projector on a laptop: 'Waiting for teacher to start' is whole in a game with rewards; the championship's results title is one line; the game title's letters are whole. Held by tests/browser/teacherWorkflow/projectorLobbyStartJourneys.mjs"}
++{"key":"e3518190b1f36ca8","at":"+1099,3","box":"d","what":"Projector: the End Game and End Round question opens over the whole screen"}
+ ]
+-- 
+2.43.0
+
