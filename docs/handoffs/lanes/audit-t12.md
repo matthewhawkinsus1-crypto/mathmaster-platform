@@ -1,6 +1,6 @@
 # Audit, track 12: a low-memory Chromebook, the heaviest five screens
 
-**State:** ready, no piece received yet. No verdict given.
+**State:** ready, no patch received yet. No verdict given.
 
 ## What was set up (30 December 2026)
 
@@ -30,6 +30,19 @@ How to read it:
 - Memory repeats to about 1 MB, so a small saving can be seen. Time varies by about 20 percent between runs, so a small gain in time cannot.
 - The made-up school's build holds its stand-ins and lessons too, so its totals are higher than the live app's. Only before against after is meant.
 - The processor is slowed; memory is NOT limited. Nothing here shows a tab being discarded on a real 4 GB machine.
+
+## Matched to the lane's method (15:34 UTC, 30 December)
+
+The lane works on `claude/lane-review-student-chromebook-day`, on base `225bf1b91d64` (tree `73912a073639`, checked here; it differs from
+`ad2e1ba374aa` only under `slice-patches/`). It slows the processor 6 times, so this measure now does too, and it also reads the page process's
+private memory. Rig proved again on that base. Three runs each, for the record:
+
+| Screen, 6 times slower | Ready, ms | Live JavaScript, MB | Private memory, MB | Nodes |
+| --- | --- | --- | --- | --- |
+| Student opens a lesson | 1638, 1692, 1769 | 18.8, 19.1, 19.0 | 114, 115, 115 | 1154, 1170, 1154 |
+| Teacher Home, from nothing | 6615, 5336, 5595 | 17.3, 17.3, 17.2 | 118, 120, 119 | 4643 |
+
+The first table above was made at 4 times slower and is not to be compared with this one.
 
 ## What each piece will be held to
 
