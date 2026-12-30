@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 16:30 UTC: the review page's records are cut again on the fifth step's end
+
+`slice-patches/track-3-fifth-step/after-the-end-OWNER-GATED/`, `a11344f48028`, tree `0f016be2513e`, on `af1c704c6df7`. The same lines as `a07ede58eb2d`; records only. Ledger 0; its five test files green. It waits for PF1.
+
+**The lead, 16:28 UTC:** the fifth step is posted, NOT READY until the whole suite, browser jobs and emulators end on `af1c704c6df7` and audit one has read 0052, SERVER-01 and SERVER-08. Row 30's lane is asked for its student-side jobs there. Row 39's lane is to be asked by this lane; if it cannot start, this lane runs those five after its own seven: `pass3-student-journeys`, `-2`, `pass3-student-screens-2`, `question-editor`, `step-algebra-operand`. **Asked.**
+
 ## 2026-12-30, 16:27 UTC: track 3 is cut as the launch list's FIFTH STEP; the runs on its exact end are under way
 
 **The lead, 15:57 UTC, from the integrator's ruling of 15:40, what binds:** track 3 is its own step after the fourth. Cut once on the fourth step's end (`20f132861af7`), without contacts and without rows 34 to 36; the program files and the visitor set are joined by this lane and read by the audits; row 76 lands with it; WORKFLOW-01 to 04 are each the owner's yes by number, one line each with its minutes. READY means the end tree, the whole suite and the browser jobs, this lane's seven and the student-side ones, run on THAT EXACT TREE, then the emulator suites for what moved. Tell rows 30 and 39's lanes and the evidence lane the new step 2 end. PF1's patch follows the new end, owner-gated.
