@@ -1,0 +1,268 @@
+diff --git a/docs/plans/2026-12-28-maintenance-mode.md b/docs/plans/2026-12-28-maintenance-mode.md
+index 359a196f6..01f2d92be 100644
+--- a/docs/plans/2026-12-28-maintenance-mode.md
++++ b/docs/plans/2026-12-28-maintenance-mode.md
+@@ -233,7 +233,7 @@ So about 20 minutes, not a moment. The log cannot shorten it, because it shows w
+ 
+ **Turned off:** by the tool, by the button, or by itself at the return time.
+ 
+-**Proved off:** the same call answers; the every-minute jobs have run again without errors; any skipped job is listed by name; answers that were waiting have arrived.
++**Proved off:** the same call answers; the every-minute jobs have run again without errors; any skipped job is listed by name (the tool lists them: before a closing is set, in `--status`, and as MathMaster is opened); answers that were waiting have arrived.
+ 
+ **If something goes wrong:**
+ 
+diff --git a/scripts/lib/maintenanceJobs.mjs b/scripts/lib/maintenanceJobs.mjs
+new file mode 100644
+index 000000000..83247a233
+--- /dev/null
++++ b/scripts/lib/maintenanceJobs.mjs
+@@ -0,0 +1,79 @@
++// WHICH SCHEDULED JOBS A CLOSING SKIPS, BY NAME, for scripts/maintenance-mode.mjs
++// (docs/plans/2026-12-28-maintenance-mode.md, section 6). Pure: it reads nothing.
++//
++// While MathMaster is closed every job waits (functions/lib/maintenance.js jobIsHeld): its run ends at once. One that
++// runs every few minutes does the work at its next run. One with a set time of day has no next run until tomorrow, or
++// next week: those are what a person must be told.
++//
++// tests/platform/maintenanceJobs.test.mjs holds this list to the deployed functions, so a new job must be added here.
++import { isConfirmed, databaseTimeMs, maintenanceFlagProblems, MAINTENANCE_KINDS, LONGEST_CLOSING_MS } from '../../functions/shared/maintenance.mjs';
++import { schoolTimeMs, schoolTimeText } from './maintenanceMode.mjs';
++
++const often = (schedule) => Object.freeze({ schedule, after: null });
++const NEXT_NIGHT = 'It does this night\'s work with the next night\'s.';
++const nightly = (schedule) => Object.freeze({ schedule, after: NEXT_NIGHT });
++
++/** Every scheduled job: its deployed schedule, and what follows when its set time was missed (null: it runs all the time). */
++export const JOB_SCHEDULES = Object.freeze({
++  finalizeStudentResponseCheckpoints: often('every 1 minutes'),
++  closeOverdueLiveChallengeRounds: often('every 1 minutes'),
++  drainClassroomPushQueue: often('every 1 minutes'),
++  finishAccessMoves: often('every 5 minutes'),
++  queueClassroomGradeCheckpoints: often('every 5 minutes'),
++  queueClassroomSectionGradeCheckpoints: often('every 5 minutes'),
++  expireStaleStudentPresence: often('every 5 minutes'),
++  deleteExpiredStudentSpotlightFrames: often('every 5 minutes'),
++  finalizeAbandonedSecureExams: often('every 5 minutes'),
++  submitDisciplineFormsOnSchedule: often('every 10 minutes from 07:00 to 18:00'),
++  retryLiveChallengeAchievementJobs: often('every 15 minutes'),
++  publishTeamsSyncTargetsOnSchedule: often('every 30 minutes from 06:00 to 22:00'),
++  expireAskTeacherQuestions: nightly('17 3 * * *'),
++  prunePlatformHealth: nightly('41 3 * * *'),
++  purgeExpiredLessonImports: nightly('17 3 * * *'),
++  reduceStudentAnswerHistory: nightly('23 4 * * *'),
++  publishWeeklyPathGrades: Object.freeze({ schedule: '0 7 * * 1', after: 'IT DOES NOT RUN AGAIN THIS WEEK. Weekly Path grades must be sent by hand, class by class, before this week ends.' }),
++});
++
++const DAY_MS = 24 * 60 * 60 * 1000;
++/** A schedule with a set time: "minute hour * * day-of-week or *". */
++const setTime = (schedule) => {
++  const found = /^(\d{1,2}) (\d{1,2}) \* \* (\*|[0-6])$/.exec(schedule);
++  return found && { time: `${found[2].padStart(2, '0')}:${found[1].padStart(2, '0')}`, weekday: found[3] === '*' ? null : Number(found[3]) };
++};
++
++/** The jobs whose set time is in [fromMs, toMs), by time and then name: { name, atMs, after }. */
++export const jobsSkipped = ({ fromMs, toMs }) => {
++  const skipped = [];
++  // From the day before, so that no zone or change of clock leaves a day out.
++  for (let day = fromMs - DAY_MS; day < toMs + DAY_MS; day += DAY_MS) {
++    const dateKey = schoolTimeText(day).slice(0, 10);
++    const weekday = new Date(`${dateKey}T12:00:00Z`).getUTCDay();
++    for (const [name, job] of Object.entries(JOB_SCHEDULES)) {
++      const set = setTime(job.schedule);
++      if (!set || (set.weekday !== null && set.weekday !== weekday)) continue;
++      const atMs = schoolTimeMs(`${dateKey} ${set.time}`);
++      if (atMs !== null && atMs >= fromMs && atMs < toMs && !skipped.some((entry) => entry.name === name && entry.atMs === atMs)) skipped.push({ name, atMs, after: job.after });
++    }
++  }
++  return skipped.sort((a, b) => a.name.localeCompare(b.name)).sort((a, b) => a.atMs - b.atMs);
++};
++
++/** From when to when the record's closing has really been closed by `nowMs`; null when it never was. */
++export const closedSpan = (data, nowMs) => {
++  if (maintenanceFlagProblems(data).length || !isConfirmed(data)) return null;
++  const fromMs = databaseTimeMs(data.closesAt);
++  if (nowMs <= fromMs) return null;
++  const lastMs = data.kind === MAINTENANCE_KINDS.DATA ? fromMs + LONGEST_CLOSING_MS.data : databaseTimeMs(data.reopensAt);
++  return { fromMs, toMs: Math.min(nowMs, lastMs) };
++};
++
++/** What the tool says about the jobs of a closing from `fromMs` to `toMs`. */
++export const jobLines = (span) => {
++  const all = Object.keys(JOB_SCHEDULES).length;
++  const skipped = jobsSkipped(span);
++  if (!skipped.length) return [`No daily or weekly job falls inside. All ${all} jobs go on by themselves at their next time after opening.`];
++  return [
++    ...skipped.map(({ name, atMs, after }) => `SKIPPED: ${name}, at ${schoolTimeText(atMs)}. ${after}`),
++    `The other ${all - new Set(skipped.map(({ name }) => name)).size} jobs go on by themselves at their next time after opening.`,
++  ];
++};
+diff --git a/scripts/maintenance-mode.mjs b/scripts/maintenance-mode.mjs
+index cbabf3285..313dfbb36 100644
+--- a/scripts/maintenance-mode.mjs
++++ b/scripts/maintenance-mode.mjs
+@@ -35,6 +35,8 @@
+  *       # With --execute --confirm-project <project-id> --i-understand-this-writes it stays running,
+  *       # looks every 5 seconds, and puts today's closing back if the restore replaces it.
+  *
++ * It names every daily or weekly job a closing skips: before it is set, in --status, and as MathMaster is opened.
++ *
+  * It works only when the released server has the hold and its switch is on.
+  * Run only by the owner, or the one person the owner names, on the owner's yes each time.
+  */
+@@ -46,6 +48,7 @@ import {
+   MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MaintenanceRefused, MaintenanceWriteUncertain, applyPlan, guardOnce, guardReceiptProblems,
+   planClosing, planConfirm, planExtend, planLetIn, planReopen, readFacts, readRecord, schoolTimeMs, schoolTimeText,
+ } from './lib/maintenanceMode.mjs';
++import { closedSpan, jobLines } from './lib/maintenanceJobs.mjs';
+ import { maintenanceFlagProblems, maintenanceStateOf } from '../functions/shared/maintenance.mjs';
+ 
+ const ACTION_FLAGS = ['--status', '--close', '--confirm', '--extend', '--reopen', '--let-in-nobody', '--guard'];
+@@ -108,11 +111,18 @@ const say = (state, found) => {
+   if (state.phase === 'closed') return `CLOSED (${state.kind}): ${times}.${state.overdue ? ' PAST ITS TIME.' : ''} It opens by itself at ${schoolTimeText(state.opensByItselfAtMs)}.`;
+   return `OPEN, a closing is ${state.phase === 'last-call' ? 'minutes away' : 'announced'} (${state.kind}): ${times}.${found.data.confirmedAt ? '' : ' It closes only after --confirm in the last 15 minutes.'}`;
+ };
++/** The jobs a closing that is set skips, from its time to its return time, or to now when it is late. */
++const jobsOf = (state, nowMs) => (state.closesAtMs === null ? [] : jobLines({ fromMs: state.closesAtMs, toMs: Math.max(state.reopensAtMs, Math.min(nowMs, state.opensByItselfAtMs)) }));
++/** The jobs it has skipped, as MathMaster is opened: every server program knows within 30 seconds. */
++const jobsMissed = (data, nowMs) => {
++  const span = closedSpan(data, nowMs + 30_000);
++  return span ? jobLines(span) : [];
++};
+ const AFTER = {
+   close: (state) => `The notice is up. In the last 15 minutes before ${schoolTimeText(state.closesAtMs)} run --confirm: without it nothing closes.`,
+   confirm: (state) => `It closes at ${schoolTimeText(state.closesAtMs)}. Work may start 18 minutes and 30 seconds later, at ${schoolTimeText(state.closesAtMs + 19 * 60_000)}: 30 seconds for every server program to notice, 9 minutes for a request already running, 9 more for what it set off. Then check that an ordinary person is refused and that the every-minute jobs log "held".`,
+   extend: (state) => `It is back at ${schoolTimeText(state.reopensAtMs)}.`,
+-  reopen: () => 'MathMaster is open within 30 seconds. Check that an ordinary call answers, that the every-minute jobs ran without errors, and that waiting answers arrived. List by name any daily or weekly job whose time fell inside.',
++  reopen: () => 'MathMaster is open within 30 seconds. Check that an ordinary call answers, that the every-minute jobs ran without errors, and that waiting answers arrived.',
+   'let-in': () => 'The list is written.',
+ };
+ 
+@@ -121,7 +131,9 @@ try {
+   const values = firestoreValues();
+   if (action === '--status') {
+     const found = await readRecord(db, MAINTENANCE_FLAG_PATH);
+-    console.log(say(maintenanceStateOf(found.data, Date.now()), found));
++    const state = maintenanceStateOf(found.data, Date.now());
++    console.log(say(state, found));
++    (state.phase === 'open' ? jobsMissed(found.data, Date.now()) : jobsOf(state, Date.now())).forEach((line) => console.log(`  - ${line}`));
+     process.exit(0);
+   }
+   if (action === '--guard') {
+@@ -160,6 +172,8 @@ try {
+     '--let-in': () => planLetIn({ project, uids: letIn, found }),
+     '--let-in-nobody': () => planLetIn({ project, uids: [], found }),
+   }[action]();
++  // What the scheduled jobs do: said, never written, and no part of the plan's fingerprint.
++  const jobs = plan.reasons.length ? [] : action === '--reopen' ? jobsMissed(found.data, nowMs) : plan.after.exists && place === MAINTENANCE_FLAG_PATH ? jobsOf(maintenanceStateOf(plan.after.data, nowMs), nowMs) : [];
+ 
+   if (!execute) {
+     console.log(`DRY RUN. Nothing was written. ${place} in project "${project}".`);
+@@ -168,6 +182,7 @@ try {
+     if (plan.reasons.length) throw new MaintenanceRefused(plan.reasons);
+     plan.findings?.inside.forEach((entry) => console.log(`  PASSED OVER, for the emergency: ${entry}`));
+     console.log(plan.after.exists ? `  would write: ${JSON.stringify(Object.fromEntries(Object.entries(plan.after.data).map(([key, entry]) => [key, typeof entry?.toMillis === 'function' ? schoolTimeText(entry.toMillis()) : entry])))}` : '  would delete the record');
++    jobs.forEach((line) => console.log(`  - ${line}`));
+     console.log(`PLAN FINGERPRINT: ${plan.fingerprint}`);
+     console.log('To write it: the same command with --execute and the rest (see the top of this file).');
+     process.exit(0);
+@@ -177,6 +192,7 @@ try {
+     outDir: value('--out'), confirmWrites: args.flags.has('--i-understand-this-writes'), tool: toolVersion('scripts/maintenance-mode.mjs'),
+   });
+   console.log(`WRITTEN: ${plan.action}. ${AFTER[plan.action](maintenanceStateOf(plan.after.data, nowMs))}`);
++  jobs.forEach((line) => console.log(`  - ${line}`));
+   console.log(`Receipt: ${value('--out')}`);
+   process.exit(0);
+ } catch (error) {
+diff --git a/tests/platform/maintenanceJobs.test.mjs b/tests/platform/maintenanceJobs.test.mjs
+new file mode 100644
+index 000000000..a111c8ac5
+--- /dev/null
++++ b/tests/platform/maintenanceJobs.test.mjs
+@@ -0,0 +1,58 @@
++// WHICH SCHEDULED JOBS A CLOSING SKIPS, BY NAME (scripts/lib/maintenanceJobs.mjs;
++// docs/plans/2026-12-28-maintenance-mode.md, section 6: "any skipped job is listed by name").
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
++import { JOB_SCHEDULES, closedSpan, jobLines, jobsSkipped } from '../../scripts/lib/maintenanceJobs.mjs';
++import { schoolTimeMs } from '../../scripts/lib/maintenanceMode.mjs';
++
++const t = (text) => { const ms = schoolTimeMs(text); assert.ok(ms, text); return ms; };
++const names = (from, to) => jobsSkipped({ fromMs: t(from), toMs: t(to) }).map(({ name }) => name);
++const at = (ms) => ({ toMillis: () => ms });
++
++test('the list is the deployed one: every job, with its own schedule', () => {
++  const deployed = Object.fromEntries(listDeployableFunctions().functions.filter((entry) => entry.trigger === 'schedule').map((entry) => [entry.name, entry.schedule]));
++  assert.deepEqual(Object.fromEntries(Object.entries(JOB_SCHEDULES).map(([name, job]) => [name, job.schedule])), deployed);
++});
++
++test('a job with a set time inside the closing is skipped; one that runs all the time only waits', () => {
++  assert.deepEqual(names('2027-01-13 22:30', '2027-01-14 00:30'), []);
++  assert.deepEqual(names('2027-01-14 03:00', '2027-01-14 03:30'), ['expireAskTeacherQuestions', 'purgeExpiredLessonImports']);
++  assert.deepEqual(names('2027-01-13 22:30', '2027-01-14 05:00'), ['expireAskTeacherQuestions', 'purgeExpiredLessonImports', 'prunePlatformHealth', 'reduceStudentAnswerHistory'], 'in the order of the night');
++  assert.deepEqual(names('2027-01-14 03:17', '2027-01-14 03:18'), ['expireAskTeacherQuestions', 'purgeExpiredLessonImports'], 'the closing minute itself is closed');
++  assert.deepEqual(names('2027-01-14 03:00', '2027-01-14 03:17'), [], 'at the return time it is open');
++});
++
++test('the weekly grades: only a Monday at 07:00, summer and winter', () => {
++  assert.deepEqual(names('2027-01-18 06:30', '2027-01-18 07:30'), ['publishWeeklyPathGrades']);
++  assert.deepEqual(names('2027-01-19 06:30', '2027-01-19 07:30'), [], 'a Tuesday');
++  assert.deepEqual(names('2027-06-14 06:30', '2027-06-14 07:30'), ['publishWeeklyPathGrades']);
++});
++
++test('the two nights the clocks change: each nightly job once, at its own time', () => {
++  const night = ['expireAskTeacherQuestions', 'purgeExpiredLessonImports', 'prunePlatformHealth', 'reduceStudentAnswerHistory'];
++  assert.deepEqual(names('2027-03-13 22:30', '2027-03-14 05:00'), night, 'an hour shorter');
++  assert.deepEqual(names('2027-11-06 22:30', '2027-11-07 05:00'), night, 'an hour longer');
++});
++
++test('how long it was really closed: from its time to its opening; never, if nobody looked again', () => {
++  const closes = t('2027-01-14 03:00');
++  const MIN = 60_000;
++  const record = (changes = {}) => ({ closed: true, kind: 'release', setAt: at(closes - 1500 * MIN), noticeFrom: at(closes - 1500 * MIN), closesAt: at(closes), reopensAt: at(closes + 60 * MIN), confirmedAt: at(closes - 5 * MIN), ...changes });
++  assert.deepEqual(closedSpan(record(), closes + 20 * MIN), { fromMs: closes, toMs: closes + 20 * MIN }, 'opened by hand now');
++  assert.deepEqual(closedSpan(record(), closes + 600 * MIN), { fromMs: closes, toMs: closes + 60 * MIN }, 'it opened by itself');
++  assert.deepEqual(closedSpan(record({ kind: 'data' }), closes + 6000 * MIN), { fromMs: closes, toMs: closes + 720 * MIN }, 'work on records: 12 hours');
++  assert.equal(closedSpan(record({ confirmedAt: undefined }), closes + 20 * MIN), null, 'it never closed');
++  assert.equal(closedSpan(record(), closes - MIN), null, 'not yet');
++  assert.equal(closedSpan(null, closes), null);
++});
++
++test('what is said: each skipped job with its time and what follows; and when none was', () => {
++  const said = jobLines({ fromMs: t('2027-01-18 03:30'), toMs: t('2027-01-18 07:30') });
++  assert.equal(said.length, 4);
++  assert.match(said[0], /prunePlatformHealth, at 2027-01-18 3:41 AM\. .*next night/);
++  assert.match(said[2], /publishWeeklyPathGrades, at 2027-01-18 7:00 AM\. .*by hand/);
++  assert.match(said[3], /^The other 14 jobs/);
++  assert.deepEqual(jobLines({ fromMs: t('2027-01-13 22:30'), toMs: t('2027-01-14 00:30') }), ['No daily or weekly job falls inside. All 17 jobs go on by themselves at their next time after opening.']);
++});
+diff --git a/tests/rules/maintenanceTool.test.mjs b/tests/rules/maintenanceTool.test.mjs
+index 57678f908..59e1b9cf3 100644
+--- a/tests/rules/maintenanceTool.test.mjs
++++ b/tests/rules/maintenanceTool.test.mjs
+@@ -187,3 +187,24 @@ test('the private list is written and removed; a browser reads the notice and ne
+   write('--let-in-nobody');
+   assert.equal((await db.doc(LIST).get()).exists, false);
+ });
++
++test('it names the jobs a closing skips: before it is set, while it runs, and as MathMaster is opened', async () => {
++  // A closing that began before last night's 3:17 AM and has been late since: work on records, still closed.
++  const day = minute(Date.now());
++  const at = (ms) => Timestamp.fromMillis(ms);
++  const closes = day - 11 * 60 * MIN;
++  await db.doc(FLAG).set({ closed: true, kind: 'data', setAt: at(closes - 1500 * MIN), noticeFrom: at(closes - 1500 * MIN), confirmedAt: at(closes - 5 * MIN), closesAt: at(closes), reopensAt: at(closes + 60 * MIN) });
++  const { jobLines, closedSpan } = await import('../../scripts/lib/maintenanceJobs.mjs');
++  const expected = jobLines(closedSpan(await flag(), Date.now()));
++  assert.ok(expected.length >= 1);
++  for (const said of [tool('--status').stdout, tool('--reopen').stdout]) for (const line of expected) assert.ok(said.includes(line), `${line}\n---\n${said}`);
++  const out = newOut();
++  const args = yes(planOf(tool('--reopen')), out).filter((_, index, all) => all[index] !== '--owner-yes' && all[index - 1] !== '--owner-yes');
++  const written = tool('--reopen', ...args);
++  assert.equal(written.status, 0, written.all);
++  for (const line of expected) assert.ok(written.stdout.includes(line), `${line}\n---\n${written.stdout}`);
++  assert.doesNotMatch(tool('--status').stdout, /jobs/, 'open, with no closing: nothing about jobs');
++
++  const dry = tool(...closing(40));
++  assert.match(dry.stdout, /jobs go on by themselves at their next time after opening\./, 'said before it is set');
++});

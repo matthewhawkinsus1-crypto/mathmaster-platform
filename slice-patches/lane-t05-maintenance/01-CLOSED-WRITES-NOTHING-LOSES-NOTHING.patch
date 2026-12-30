@@ -1,0 +1,268 @@
+diff --git a/tests/integration/callableIsolation/maintenanceClosed.test.mjs b/tests/integration/callableIsolation/maintenanceClosed.test.mjs
+new file mode 100644
+index 000000000..4f84b7a80
+--- /dev/null
++++ b/tests/integration/callableIsolation/maintenanceClosed.test.mjs
+@@ -0,0 +1,149 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
++
++// WHILE MATHMASTER IS CLOSED, NOTHING ANYBODY ASKS THE SERVER FOR WRITES ANYTHING, AND AFTERWARDS THE SAME
++// WORK GOES IN (docs/plans/2026-12-28-maintenance-mode.md; functions/lib/maintenance.js, the hold stood in as on).
++//
++// Every driven callable of the isolation baseline, over the real callable protocol with real sign-ins, on its own
++// freshly seeded world and with a request its owner may really make (callableIsolationCases.mjs). The closing is the
++// real record, platformFlags/maintenance, in the emulator:
++//
++//   closed    district A's teacher and student, and a browser not signed in, send it: each is refused as
++//             "unavailable" and the WHOLE project is the same before and after;
++//   reopened  its owner sends the same request again, on the same world: it is answered as the checked-in table says
++//             it is with no closing at all (callableIsolation.expected.json).
++//
++// It measures the server's functions, and nothing else (the design, section 5; Q669).
++//
++//   npm run test:callable-isolation:emulator     Synthetic people only; nothing outside this machine is reached.
++
++const { CALLABLES } = await import('./callableIsolationCases.mjs');
++await import('./networkGuard.mjs');
++const { harness, SWITCHES_MEASURED } = await import('./callableIsolationRunner.mjs');
++const { A, B } = await import('./callableIsolationWorld.mjs');
++const { ROOT_ADMIN_EMAIL } = await import('../../support/standInAdministrator.mjs');
++const { host, seedWorld } = harness;
++
++const requireFromFunctions = createRequire(path.join(host.repo, 'functions/package.json'));
++const { Timestamp } = requireFromFunctions('firebase-admin/firestore');
++const { standInMaintenanceForTest } = requireFromFunctions('./lib/maintenance.js');
++
++const FLAG = 'platformFlags/maintenance';
++const MINUTE = 60_000;
++const here = path.dirname(fileURLToPath(import.meta.url));
++let people;
++let expected;
++let restoreSwitches = () => {};
++let restoreHold = () => {};
++
++/** The hold on, reading the real record, with nothing remembered from before. */
++const forgetTheFlag = () => { restoreHold(); restoreHold = standInMaintenanceForTest({ on: true }); };
++const close = async () => {
++  const at = (minutes) => Timestamp.fromMillis(Date.now() + minutes * MINUTE);
++  await host.writeDocuments([[FLAG, { closed: true, kind: 'release', setAt: at(-1500), noticeFrom: at(-1500), confirmedAt: at(-6), closesAt: at(-1), reopensAt: at(60) }]]);
++  forgetTheFlag();
++};
++const reopen = async () => { await host.db.doc(FLAG).delete(); forgetTheFlag(); };
++const outcomeOf = (promise) => promise.then(() => ({ outcome: 'accepted' }), (error) => ({ outcome: `refused: ${String(error?.code).replace(/^functions\//, '')}`, message: String(error?.message), details: error?.details }));
++
++before(async () => {
++  restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
++  expected = JSON.parse(await readFile(path.join(here, 'callableIsolation.expected.json'), 'utf8'));
++  people = {
++    ownerTeacher: await host.signedIn({ label: 'closed-teacher', email: A.teacherEmail, claims: { role: 'teacher' } }),
++    ownerStudent: await host.signedIn({ label: 'closed-student', email: 'student.alpha@district-a.test', claims: { role: 'student', studentId: A.student } }),
++    administrator: await host.signedIn({ label: 'closed-administrator', email: ROOT_ADMIN_EMAIL, claims: { role: 'teacher', admin: true, rootAdmin: true } }),
++    signedOut: host.browser('closed-signed-out'),
++  };
++});
++after(async () => {
++  restoreHold();
++  restoreSwitches();
++  await host.shutdown();
++});
++
++const driven = Object.entries(CALLABLES).filter(([, entry]) => entry.kind === 'drive').sort(([a], [b]) => a.localeCompare(b));
++
++/** One callable: closed for everybody with nothing written, then open again for its owner. What went wrong, in words. */
++const drive = async (name, entry) => {
++  const wrong = [];
++  await reopen();
++  await seedWorld({ teacherUid: people.ownerTeacher.uid });
++  const nowMs = Date.now();
++  const extras = entry.prepare ? await entry.prepare({
++    A,
++    call: (callable, data) => people.ownerTeacher.call(callable, data),
++    callAsStudent: (callable, data) => people.ownerStudent.call(callable, data),
++    callAsAdministrator: (callable, data) => people.administrator.call(callable, data),
++  }).catch(() => null) : null;
++  const data = entry.data(A, extras, { nowMs });
++
++  await close();
++  const beforeCalls = await host.projectSnapshot();
++  for (const who of ['ownerTeacher', 'ownerStudent', 'signedOut']) {
++    const answer = await outcomeOf(people[who].call(name, data)); // eslint-disable-line no-await-in-loop
++    if (answer.outcome !== 'refused: unavailable' || answer.details?.reason !== 'maintenance') wrong.push(`${name}, closed, ${who}: ${answer.outcome} ${answer.message ?? ''}`);
++  }
++  const wrote = host.changesBetween(beforeCalls, await host.projectSnapshot());
++  for (const [how, paths] of Object.entries(wrote)) if (paths.length) wrong.push(`${name}, closed, ${how}: ${paths.join(', ')}`);
++
++  await reopen();
++  // Its owner: the control the table says is answered; where no control is, there is no work to lose.
++  const row = expected.callables[name];
++  const owner = ['ownerTeacher', 'ownerStudent', 'administrator'].find((who) => row[who].outcome === 'accepted');
++  if (!owner) return { wrong, answered: false };
++  const again = await outcomeOf(people[owner].call(name, data));
++  if (again.outcome !== 'accepted') wrong.push(`${name}, open again, ${owner}: ${again.outcome} ${again.message}`);
++  return { wrong, answered: true };
++};
++
++test('closed: every driven callable refuses its own teacher, its own student and a browser not signed in, and nothing in the whole project changes; open again, its owner\'s same request is answered', async () => {
++  const wrong = [];
++  let answered = 0;
++  for (const [name, entry] of driven) {
++    const result = await drive(name, entry); // eslint-disable-line no-await-in-loop
++    wrong.push(...result.wrong);
++    if (result.answered) answered += 1;
++  }
++  console.log(`Closed: ${driven.length} callables, three callers each. Open again: ${answered} answered to their owner.`);
++  assert.deepEqual(wrong, []);
++  assert.ok(driven.length > 150, `${driven.length} driven`);
++  assert.ok(answered > driven.length * 0.9, `${answered} of ${driven.length} have an owner whose work could be lost`);
++});
++
++test('an answer handed in while closed goes in once after reopening, however often the page tries', async () => {
++  await reopen();
++  await seedWorld({ teacherUid: people.ownerTeacher.uid });
++  const entry = CALLABLES.ingestStudentSubmissions;
++  const data = entry.data(A, null, { nowMs: Date.now() });
++  const answersOf = async () => [...(await host.projectSnapshot()).keys()].filter((where) => where.includes(A.student)).sort();
++  const start = await answersOf();
++  await close();
++  for (let attempt = 0; attempt < 3; attempt += 1) {
++    assert.equal((await outcomeOf(people.ownerStudent.call('ingestStudentSubmissions', data))).outcome, 'refused: unavailable'); // eslint-disable-line no-await-in-loop
++  }
++  assert.deepEqual(await answersOf(), start, 'closed: nothing of the student\'s was made');
++
++  await reopen();
++  assert.equal((await outcomeOf(people.ownerStudent.call('ingestStudentSubmissions', data))).outcome, 'accepted');
++  const once = await host.projectSnapshot();
++  assert.notDeepEqual(await answersOf(), start, 'open again: the answer is in');
++  assert.equal((await outcomeOf(people.ownerStudent.call('ingestStudentSubmissions', data))).outcome, 'accepted');
++  const twice = host.changesBetween(once, await host.projectSnapshot());
++  assert.deepEqual([twice.added, twice.removed], [[], []], 'sent again, it is the same answer and not a second one');
++});
++
++test('closed: the administrator works on, and the closing covers a stranger to the class too', async () => {
++  await reopen();
++  await seedWorld({ teacherUid: people.ownerTeacher.uid });
++  await close();
++  assert.equal((await outcomeOf(people.administrator.call('listClasses', {}))).outcome, 'accepted');
++  assert.equal((await outcomeOf(people.ownerTeacher.call('listClasses', {}))).outcome, 'refused: unavailable');
++  assert.equal((await outcomeOf(people.signedOut.call('studentSignIn', { studentId: B.student, pin: '000000' }))).outcome, 'refused: unavailable');
++  assert.equal((await outcomeOf(people.signedOut.call('platformBuildInfo', {}))).outcome, 'accepted', 'a release can still be proved');
++});
+diff --git a/tests/integration/districtJobs/districtJobs.test.mjs b/tests/integration/districtJobs/districtJobs.test.mjs
+index 8bb0c1e21..565324e12 100644
+--- a/tests/integration/districtJobs/districtJobs.test.mjs
++++ b/tests/integration/districtJobs/districtJobs.test.mjs
+@@ -56,6 +56,7 @@ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/distri
+ import { isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
+ import { OFF_PATH } from './offPathShapes.mjs';
+ import { CLOCK_DATE_FIELDS, datesAsDistances } from './clockDates.mjs';
++import { listDeployableFunctions } from '../../../scripts/lib/functionsInventory.mjs';
+ 
+ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+ const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
+@@ -228,18 +229,17 @@ const JOBS = Object.freeze({
+ 
+ /* --- The database: every document, and what a pass changed -------------------------------------- */
+ 
++// Each document's own collections, 50 documents at a time (as callableBoundaries/callableHost.mjs projectSnapshot): one at a time, a walk took seconds.
+ const documentsUnder = async (collections, into) => {
+-  for (const collection of collections) {
+-    // eslint-disable-next-line no-await-in-loop
++  await Promise.all(collections.map(async (collection) => {
+     const refs = await collection.listDocuments();
+-    // eslint-disable-next-line no-await-in-loop
+     const snapshots = refs.length ? await db.getAll(...refs) : [];
+-    for (const snapshot of snapshots) {
+-      if (snapshot.exists) into.set(snapshot.ref.path, snapshot.data());
++    for (const snapshot of snapshots) if (snapshot.exists) into.set(snapshot.ref.path, snapshot.data());
++    for (let start = 0; start < snapshots.length; start += 50) {
+       // eslint-disable-next-line no-await-in-loop
+-      await documentsUnder(await snapshot.ref.listCollections(), into);
++      await Promise.all(snapshots.slice(start, start + 50).map(async (snapshot) => documentsUnder(await snapshot.ref.listCollections(), into)));
+     }
+-  }
++  }));
+   return into;
+ };
+ const everyDocument = async () => documentsUnder(await db.listCollections(), new Map());
+@@ -1171,3 +1171,75 @@ test('as shipped (the second settings release), one active district, every recor
+     assert.deepEqual(shipped.network, fromTheShared.network, `${name}: the same calls outside the database`);
+   }
+ });
++
++/*
++ * CLOSED FOR MAINTENANCE (docs/plans/2026-12-28-maintenance-mode.md; functions/lib/maintenance.js, the hold stood in as
++ * on). The closing is the real record in the emulator. Every job, with its work waiting: closed, its run makes no pass,
++ * changes nothing in the whole database and calls nobody; open again, its next run, on the same world, changes exactly
++ * what it changes with no closing at all. So what waited is late, never lost.
++ */
++const { standInMaintenanceForTest } = functionsRequire('./lib/maintenance.js');
++const FLAG = 'platformFlags/maintenance';
++const heldWorld = async () => { await copySettings(); await stampEveryRecord(); };
++const writeClosing = () => {
++  const at = (minutes) => new Date(Date.now() + minutes * MINUTE);
++  return db.doc(FLAG).set({ closed: true, kind: 'release', setAt: at(-1500), noticeFrom: at(-1500), confirmedAt: at(-6), closesAt: at(-1), reopensAt: at(60) });
++};
++/** Run a job's deployed handler on the world as it stands: what it answered, its passes, its calls outside. */
++const runAsItStands = async (job) => {
++  passes.length = 0;
++  network.length = 0;
++  districtRecords.clearDistrictRecordCache();
++  await job.run({ scheduleTime: new Date().toISOString() });
++  return { passes: passes.map((entry) => ({ ...entry })), network: [...network] };
++};
++// The three jobs this file does not measure: each has its own suite, and here only that it waits.
++const OTHER_JOBS = Object.freeze({
++  finishAccessMoves: fns.finishAccessMoves,
++  purgeExpiredLessonImports: fns.purgeExpiredLessonImports,
++  reduceStudentAnswerHistory: fns.reduceStudentAnswerHistory,
++});
++
++test('closed for maintenance: every scheduled job waits and changes nothing; open again, its next run does the work that waited', async () => {
++  assert.deepEqual([...Object.keys(JOBS), ...Object.keys(OTHER_JOBS)].sort(), listDeployableFunctions().functions.filter((entry) => entry.trigger === 'schedule').map((entry) => entry.name).sort(), 'every deployed job is here');
++  const logger = functionsRequire('firebase-functions/logger');
++  const info = logger.info;
++  const waited = [];
++  logger.info = (message, fields, ...rest) => { if (fields?.held === true) waited.push(fields.name); else info(message, fields, ...rest); };
++  let restore = () => {};
++  const hold = () => { restore(); restore = standInMaintenanceForTest({ on: true }); };
++  try {
++    for (const [name, job] of Object.entries({ ...JOBS, ...OTHER_JOBS })) {
++      restore();
++      restore = () => {};
++      const measured = Object.hasOwn(JOBS, name);
++      // With no closing: what the job does on this world.
++      const usual = measured ? await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare: heldWorld }) : null; // eslint-disable-line no-await-in-loop
++      if (usual) assert.ok(usual.passes[0].changed.length > 0 || usual.network.length > 0, `${name}: it has work waiting`);
++
++      await clearEmulator(); // eslint-disable-line no-await-in-loop
++      const nowMs = Date.now();
++      await seedEmulator(db, await worldFor(nowMs, { oneDistrict: true }), { project: PROJECT }); // eslint-disable-line no-await-in-loop
++      await heldWorld(); // eslint-disable-line no-await-in-loop
++      await writeClosing(); // eslint-disable-line no-await-in-loop
++      hold();
++      const before = await everyDocument(); // eslint-disable-line no-await-in-loop
++      const held = await runAsItStands(job); // eslint-disable-line no-await-in-loop
++      assert.deepEqual(held, { passes: [], network: [] }, `${name}: closed, no pass and no call outside`);
++      assert.deepEqual(changedBetween(before, await everyDocument()), [], `${name}: closed, nothing changed`); // eslint-disable-line no-await-in-loop
++      assert.equal(waited.at(-1), name, `${name}: it says it was held`);
++      if (!measured) continue;
++
++      await db.doc(FLAG).delete(); // eslint-disable-line no-await-in-loop
++      hold();
++      const caughtUp = await runAsItStands(job); // eslint-disable-line no-await-in-loop
++      assert.deepEqual(caughtUp.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: open again, one pass with no error`);
++      assert.deepEqual(onlyA({ ...caughtUp, nowMs }).writes, onlyA(usual).writes, `${name}: open again, exactly the work it does with no closing`);
++      assert.deepEqual(caughtUp.network, usual.network, `${name}: open again, the same calls outside`);
++    }
++  } finally {
++    logger.info = info;
++    restore();
++  }
++  assert.equal(waited.length, 17);
++});

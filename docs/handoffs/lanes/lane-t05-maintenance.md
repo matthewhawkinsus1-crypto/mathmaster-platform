@@ -1,6 +1,6 @@
 # Track 5: putting the platform into maintenance (`claude/lane-t05-maintenance`)
 
-**Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` on 30 December 2026. No code changed yet.
+**Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` on 30 December 2026. Pieces 1 and 2 are cut: `slice-patches/lane-t05-maintenance/README.md` holds the patches, their sha256 and trees. Whole-suite runs are going; not READY until they end and the auditor says TAKE.
 
 ## 1. It is already built, and on the base, switched off
 
