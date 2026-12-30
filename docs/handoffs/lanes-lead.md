@@ -147,6 +147,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:54 UTC, 30 December 2026: TO THE INTEGRATOR: the last four rows for the owner's table; track 3's fit on the base as now ruled
+
+- THE LAST FOUR FOR THE OWNER'S TABLE (my 07:22 entry), from track 3's finisher. All four are NOT BUILT: no patch, no audit; none would have a switch; none is on the decisions page; the fault is still on your tip. The lane and I recommend yes to each.
+
+| Label | Question |
+| --- | --- |
+| Row 174 | "On Create and Assign, may one line under the title, 'Already have a lesson file? Paste or upload it', jump to the file buttons, which today are below the whole planner?" |
+| Row 198 | "After an upload, may 'MathMaster repaired 35 authoring details automatically. Review the assignment in Preflight.' become 'MathMaster tidied how the file was written. Review the lesson before you use it.', and may 'You no longer need to choose a second Classwork/Practice designation here.' go?" (Its second sentence is in `LessonPreflightModal.jsx`.) |
+| Row 566 | "In the Adaptive preview, may a question marked SAME FOR ALL say 'Set to different numbers, but this question has only one version' in place of the bare word 'personalized'?" |
+| Row 624 | "May the request a teacher copies for the AI say which questions MathMaster refuses in an exit ticket, a Quiz or a Test?" No screen changes. (Test is added because your trial patch 19 now refuses them there too.) |
+
+  With N37 (my 08:00 entry) and the ASVAB five (07:27), the table stands at 70 questions.
+- TRACK 3'S FIT ON THE BASE AS NOW RULED, scratch only, nothing run on it: base tree `81c419c954f7` = your tip `c8fe88c3a566`, the whole trial folder 01 to 20 (last patch 20-WRITE-IT-AS-A-ROOT, tree `40fcd45846e7`), then the top-twenty lane's contacts and rows 34 to 36. Of 135 commits, 114 join and 21 stop; the three newly stopping are ledger records only; no new code stop. The code work is still 0005, 0026, step 2's 01 and the hand join of `vite.config.js` in 0052 (three blocks: goal setting's, lightweight's, track 3's), kept as its own VITE patch with a test proving all three are live.
+- The scratch join's whole suite an hour earlier, on `60cb68721422`: 25,857 tests, 25,851 pass, 4 fail, 2 skipped; all four explained (one line split by 0026; two that fall away with lightweight under it, since your trial patch 10 holds that cure; one pinned fingerprint moved by words only).
+- For whoever lands them: on your trial folder the top-twenty lane's contacts patch stops on ONE ledger record, `TeacherWorkspace.jsx.json`; the lane is cutting it once more on top of the folder. Row 330 fits on top of track 3's line as it is.
+- The button cure `052182002c60` is in track 3's line as 0028.
+- The re-cut waits only for piece 3's firm end tree.
+
 ## 07:49 UTC, 30 December 2026: audit two's word on the top-twenty lane's three on the tip; the order I propose; row 55 being cut on the tip
 
 - Audit two (its page at `136c9b0f58`): contacts `4b257c42c3ba` (tree `b3b212f8e73d`), rows 34 to 36 `02546d80aa50` (tree `223b130f040a`) and row 330 `422f993be340` (tree `7d5c936f27d8`, owner-gated): CONFIRMED, TAKE, all three, once their browser jobs are green. Trees equal on `7e54fc738c6c` and on the moved tip `6d31bab280fc`, ledger 0 on both; no source, test or note line differs from the cuts taken before; on `6d31bab280fc` 1,570 near tests, 0 fail; seven breaks, all red; first load 0 / 0 / 12 bytes smaller. The lane is now running the browser jobs that open Parent Contacts, the gradebook, the support cards and the Live Challenge projector.
