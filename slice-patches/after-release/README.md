@@ -8,9 +8,9 @@
 | 1 | Full Assignment Audit refuses to put a question MathMaster cannot mark into a DOL or a Quiz, and names it | a | Q295 | TAKE |
 | 2 | Nothing on any screen. The server gives a new version of a finished question only where the screen offers one | d | Q721 | TAKE |
 | 3 | A live content upgrade refuses the same thing and names the question. Repair from Library already did on its screen; now the server does too | a | Q721 | TAKE |
-| 4 | Nothing new on the screen: Teacher Review's question repair already runs Pre-Flight. The server now asks again | a | The integrator's word | Asked |
-| 5 | The server refuses a question called "secure" in a Test section, as Pre-Flight does there | a | Q262, with Q295 and Q721: the integrator's ruling | Asked |
-| 6 | Nothing. One joined ledger record, for the whole set | - | - | Asked |
+| 4 | Nothing new on the screen: Teacher Review's question repair already runs Pre-Flight. The server now asks again | a | The integrator's word | TAKE |
+| 5 | The server refuses a question called "secure" in a Test section, as Pre-Flight does there | a | Q262, with Q295 and Q721: the integrator's ruling | TAKE |
+| 6 | Nothing. One joined ledger record, for the whole set | - | - | TAKE |
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
@@ -21,9 +21,17 @@
 | 5-TEST-SECTIONS-AS-PRE-FLIGHT | `06b215a26da6d7fc566d1513f4a722c2dee67aabd4d91b4be2cc4794b9d7e0e4` | `8f03671d31afc86d2e2af631a26c28f982ba888c` |
 | 6-LEDGER-JOINED-RECORD | `6479e0befe3545d1808b2112b1f35791837c675814e8abb5febfca9cb7dcb8ab` | `1030053a3fef0dfa6014670ca5bf9d3fe60c1147` |
 
-Audit seven took 1 to 3 at `1d6212476`. Here 2 and 3 are the same files, and 1 differs only in one ledger record.
+Audit seven took all six at `81fbe0a9a`.
 All need a Functions release. No rules, no indexes, nothing stored is changed. 3, 4 and 5 need 1; 4 needs 3. 6 goes only with
 all of 1 to 5.
+
+**On the longer list** (folder at `e72edf136`) the same six files apply with a clean ledger, right after its first step or at its end.
+The nearby tests pass in both places; the full suites ran only on the base above.
+
+| Applied after | Tree after 6 |
+| --- | --- |
+| 33b | `847d6c47b777c7e92840c4610e1607e038e53619` |
+| 49 | `9097a46ebe04899ca15d876b32602528c48f4c22` |
 
 ## Test sections
 
@@ -47,7 +55,11 @@ The first two are the real server's answers, from the emulator, on the real scre
   repaired elsewhere. If the change is to that question and MathMaster still cannot mark it, it is refused.
 - **The upgrade's preview** refuses only when nothing the teacher chooses could help. Otherwise the save refuses
   "Retire + add corrected replacement", and accepts "Retire flawed question only".
-- **Teacher Review's repair** is refused at its preview, and again before it writes.
+- **Teacher Review's repair** is refused at its preview, and again before it writes. The screen passes two kinds that the
+  server refuses: a question that could not be marked before and still cannot, and one the teacher had left out of a lesson
+  with student work, because its correction is stored as a new question students would get.
+- **One consequence:** in a DOL, Quiz or Test a teacher cannot fix only the wording of a question MathMaster cannot mark.
+  The correction has to be one it can mark.
 - **The number in the message** is the number of the question being replaced, the one the screen shows.
 - The questions Repair from Library is normally used for are still restored, in a DOL too: MathMaster marks them.
 - Nothing is written on a refusal: not the assignment, a student's record or a log entry.
@@ -56,11 +68,11 @@ The first two are the real server's answers, from the emulator, on the real scre
 
 | Check | Result |
 | --- | --- |
-| Signed-in callables, emulator | running (CALLABLES) |
-| Callable isolation, emulator | running (ISOLATION) |
-| The other emulator suites (`test:challenge-finish`) | running (FINISH) |
-| Whole platform suite | running (SUITE) |
-| The screen checks (CI job `polish-screens`) | running (SCREENS) |
+| Signed-in callables, emulator | 193 of 193 |
+| Callable isolation, emulator | 5 of 5 |
+| The other emulator suites (`test:challenge-finish`) | 903 of 903 |
+| Whole platform suite | 25,703 tests: 25,701 pass, 2 skipped, 0 fail |
+| The screen checks (CI job `polish-screens`) | 28 of 28 |
 | Switch ledger | 0 for each of 1 to 5 from the one before it, 0 for all six in one step, and from `9c9f13f81` with the whole list |
 | Planted faults | Each of the five checks in 3 and 4, and the change in 5, removed in turn: its own test fails each time |
 | First load, `first-load-bytes/measure.mjs`, on the cut before this one | 0 bytes for 1 to 3 on sign-in, student Home, teacher Home, and on the file Pre-Flight loads. 4 changes one server file only. 5 is in the part the build leaves out |

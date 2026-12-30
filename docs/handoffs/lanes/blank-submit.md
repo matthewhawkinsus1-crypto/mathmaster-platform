@@ -1,7 +1,6 @@
 # Lane: blank submit
 
-**Now: [six patches on the launch line's list](../../../slice-patches/after-release/README.md)** (Q262, Q295, Q721). Audit seven took
-the first three; the rest are with it.
+**Now: [six patches on the launch line's list](../../../slice-patches/after-release/README.md)** (Q262, Q295, Q721). Audited, and ready to join.
 
 **The owner said yes to the two empty-answer patches a student sees (Q522).** They are the first two patches of the series below.
 
