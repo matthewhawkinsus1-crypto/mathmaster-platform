@@ -60,6 +60,8 @@ Put on in this order; ledger 0 after each. 1, 4, 6, 7, 8, 10 and 11 also go on i
 | 10 | as above | `8707254427b2` | `abc3da5b03cf` |
 | 11 | as above | `0d50def91933` | `1e40dec09b85` |
 
+Without 4, while it has no yes: tree `eb744f5cef9d`, ledger 0. **The audit: TAKE on the two joined files and on the ten together, rebuilt by it** (docs/handoffs/lanes/audit-t10.md, claude/lane-audit-t03). It no longer asks for the emulator suites: nothing under `functions/` and no rule changes.
+
 **The owner's yes, 30 December:** B3 (5), B4 (6), B5 (10), B6 (11), as the integrator records it (docs/handoffs/priority-list.md at `061a242a2`, "Yes Q870-876"). **4 (B2) has no yes yet.** Where a file or a line above still says the owner has not been asked for 5, 6, 10 or 11, this line stands.
 
 **The long runs.** On 1 to 7, trial list, `d2905c6ec976`: the whole unit suite 26,142 pass, 0 fail, 2 skipped (they need the emulator, the base's own); `tests/tools` 2,174 of 2,174. On the ten together on the end, `1e40dec09b85`: CI's 88 browser jobs, the unit suite and `tests/tools` are running; the emulator suites after.
