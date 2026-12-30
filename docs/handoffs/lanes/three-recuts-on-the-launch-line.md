@@ -63,3 +63,7 @@ All three together, tree `12de42ae1e7d`.
 | The trial, tree `f8b8b1179028` | `ff502390e010` | `e3f63bc2f138` | `1ec68c9c1512`, from the file below | `84413db6bc67` |
 
 **On the trial only 1c clashes**, on one import line in `vite.config.js`, where patch 11 adds two of its own. Use `on-the-trial/1c-GRAB-THE-GRAPH.patch` there (sha256 `cfa930dbaf9b9be4cbda844cba0eeae09d55c3d1feda459921ac9b1274899645`). It is the same change, placed beside those lines. On that tree: 83 of 83 tests in the files for these patches, the ledger tests included; ledger and lint exit 0; with the switch off, the build is the same with and without 1c. No full suite on the trial.
+
+## Fractions in Grab the Graph's boxes: another lane's patch, read here
+
+`11-GRAB-THE-GRAPH-FRACTIONS.patch` of the tool-sample lane (sha256 `8fbb24a81d06`, at `b6f66d2bb`): nothing to change. Run on `6d31bab28` with the trial's 01 to 25 and that lane's 1 to 8, whose row 556 patch needs one import line joined with 1c. Unit tests 31 of 31. Grab the Graph's browser check 106 of 106, with typed fractions. Two planted faults, both caught. With the switch off, the build is the same with and without it. The full suite was not run.
