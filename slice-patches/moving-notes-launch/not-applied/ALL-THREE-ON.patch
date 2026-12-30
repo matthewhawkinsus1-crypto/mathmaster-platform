@@ -62,7 +62,7 @@ index 4b82039c9..aa4c5706a 100644
 +Two test files pinned it off. In `movingExplanationsOff.test.mjs` the first test now pins on; its other two stand the switch off by name and check the same things as before, so off still means off.
 +- `tests/platform/stepAlgebraReplayOnce.test.mjs`: its byte comparison now stands the switch off by name, and the same comparison is made with it on, without `stage`. The fixture is not changed.
 diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
-index e76275b04..d4cdb49fb 100644
+index bf52c622c..796db285e 100644
 --- a/docs/plans/switch-ledger/notes/notes-watch-it.md
 +++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
 @@ -12,3 +12,9 @@ Every hunk is box **b**. Off, the built files are the same, file for file and by
@@ -182,10 +182,10 @@ index b1405aab7..8bb7a1e36 100644
      const { default: Player } = await server.ssrLoadModule('/src/platform/supports/workedExample/WorkedExamplePlayer.jsx');
      const step = { ...replay.steps[0], board: { ...replay.steps[0].board, stage: { kind: 'lines' } } };
 diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
-index 4ab0f20e5..443e05520 100644
+index 4c525858d..821684369 100644
 --- a/tests/platform/notesWatchIt.test.mjs
 +++ b/tests/platform/notesWatchIt.test.mjs
-@@ -23,11 +23,11 @@ const switchedOn = (run) => {
+@@ -24,11 +24,11 @@ const switchedOn = (run) => {
    try { return run(); } finally { names.forEach((name, index) => { globalThis[name] = before[index]; }); }
  };
  

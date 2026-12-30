@@ -24,7 +24,7 @@ index 318059ffd..43d04a0bb 100644
  ]
 diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
 new file mode 100644
-index 000000000..e76275b04
+index 000000000..bf52c622c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
 @@ -0,0 +1,14 @@
@@ -36,7 +36,7 @@ index 000000000..e76275b04
 +
 +- `src/platform/notes/noteExamples.js` (new): the example a card plays. It is the worked example of a question of the lesson, by `workedExampleFor`, with its guard: never an item on the assignment, never a DOL, quiz or test question's. Pre-Flight and the student's card both ask here.
 +- `src/platform/notes/NotesWatch.jsx` (new): the player in the card's place. Loaded by the press.
-+- `src/components/teacher/NotesWatchSetup.jsx` (new) and the hunks in `ClassworkNotesSetup.jsx` and `LessonPreflightModal.jsx`: the teacher picks which cards have it, from the questions whose example moves. None has it until picked. A pick whose question was since edited, moved or removed is dropped there, and the teacher is told which card.
++- `src/components/teacher/NotesWatchSetup.jsx` (new) and the hunks in `ClassworkNotesSetup.jsx` and `LessonPreflightModal.jsx`: the teacher picks which cards have it, from the questions whose example moves and whose numbers are the same for every student. None has it until picked. A pick whose question was since edited, moved or removed is dropped there, and the teacher is told which card.
 +- `ClassworkNotes.jsx`, `ClassworkNotesOpening.jsx`, `QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`: the button, and the lesson's questions handed to it, nowhere hints are withheld.
 +- `classworkNotes.js`: `classworkNotes` on the assignment gains `watch`, one question id or '' for each card, only where one was picked. It is the teacher's setting, not student data.
 +- `WorkedExamplePlayer.jsx`: on a note card its last button says "Back to the note".
@@ -105,12 +105,12 @@ index dfb3e317c..4dcf52c7e 100644
  {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
 new file mode 100644
-index 000000000..b9a1fe483
+index 000000000..002101b35
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"df78b3219da43bb6","at":"+1,73 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"d0ea043e3ee9883d","at":"+1,74 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 index ef2fe029c..bc81b0d07 100644
@@ -159,12 +159,12 @@ index 449803bfc..6bf9bb4f5 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json b/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json
 new file mode 100644
-index 000000000..4a85b7a7c
+index 000000000..dbc1fee2a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5daaa7066e6956b1","at":"+1,70 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"6b9f6513d00e2d88","at":"+1,72 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
 index 5c348417b..79021640c 100644
@@ -312,10 +312,10 @@ index 577334585..f57bd58b5 100644
            inputStyle={inputStyle}
 diff --git a/src/components/teacher/NotesWatchSetup.jsx b/src/components/teacher/NotesWatchSetup.jsx
 new file mode 100644
-index 000000000..140df4a12
+index 000000000..a75b44462
 --- /dev/null
 +++ b/src/components/teacher/NotesWatchSetup.jsx
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,74 @@
 +import { useEffect, useMemo, useState } from 'react';
 +import MathText from '../common/MathText.jsx';
 +import { toPlainMath } from '../common/mathSegments.js';
@@ -325,7 +325,8 @@ index 000000000..140df4a12
 +/*
 + * PRE-FLIGHT: "WATCH IT" ON A NOTE CARD (NOTES_WATCH_IT). For each card, the
 + * lesson question whose example it plays, or none. Only questions whose example
-+ * moves are listed, so the button is never on a card with nothing to watch.
++ * moves are listed, and of those only the ones with the same numbers for every
++ * student (noteExamples.js), so the button is never on a card with nothing to watch.
 + * No card gets one by itself: the teacher picks, or presses one button for the
 + * cards made from the tips of a question with a moving example on that standard.
 + *
@@ -364,7 +365,7 @@ index 000000000..140df4a12
 +  }, [staleKey, disabled]);
 +  const lost = lines.flatMap((line, index) => ((stale.includes(line) || dropped.includes(line)) && !kept[index] ? [index + 1] : []));
 +  const lostNote = lost.length ? <p role="status" data-notes-watch-lost="" style={{ margin: 0, color: 'var(--mm-warning-text)', lineHeight: 1.5 }}>{lost.length === 1 ? `Card ${lost[0]} has` : `Cards ${lost.join(', ')} have`} no Watch it button now: the question picked before has changed. Pick another, or leave it.</p> : null;
-+  if (!choices.length) return <>{lostNote}<p data-notes-watch-setup="none" style={{ ...small, margin: 0 }}>No question in this lesson has a moving example yet, so its cards have no Watch it button.</p></>;
++  if (!choices.length) return <>{lostNote}<p data-notes-watch-setup="none" style={{ ...small, margin: 0 }}>No question in this lesson can be used here yet, so its cards have no Watch it button. It needs a moving example, and the same numbers for every student.</p></>;
 +  const waiting = lines.filter((line, index) => !watch[index] && matches[line]).length;
 +  return (
 +    <fieldset data-notes-watch-setup="" style={{ margin: 0, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--mm-border)', display: 'grid', gap: 10, minWidth: 0 }}>
@@ -585,10 +586,11 @@ index 81605a0ed..4ddec8d65 100644
    const cards = lines.map(noteCard).filter((card, index, all) => all.findIndex((other) => other.id === card.id) === index);
 diff --git a/src/platform/notes/noteExamples.js b/src/platform/notes/noteExamples.js
 new file mode 100644
-index 000000000..53a2ba053
+index 000000000..579388562
 --- /dev/null
 +++ b/src/platform/notes/noteExamples.js
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,72 @@
++import { canGenerateDistinctVariants } from '../../../functions/shared/questionVariability.mjs';
 +import { generateQuestion } from '../../problemGenerator.js';
 +import { prepareQuestionForRuntimeRouting } from '../algebra/algebraWorkspaceRoute.js';
 +import { normalizeContextualQuestion } from '../context/wordProblemLayer.js';
@@ -614,7 +616,8 @@ index 000000000..53a2ba053
 +
 +/** The example for a stored question, marked as played on a note, or null. */
 +export const noteExampleFor = (stored, { questions = [], lessonSupports = null } = {}) => {
-+  if (!isQuestion(stored) || NO_EXAMPLE_SECTION_ROLES.includes(stored.activityRole)) return null;
++  // Each student meets such a question with numbers of their own. A card's example cannot be checked against them all, so it has none.
++  if (!isQuestion(stored) || NO_EXAMPLE_SECTION_ROLES.includes(stored.activityRole) || canGenerateDistinctVariants(stored)) return null;
 +  try {
 +    const question = normalizeContextualQuestion(generateQuestion(prepareQuestionForRuntimeRouting(stored, {}), 0, null, null, null));
 +    const example = workedExampleFor(question, { seed: NOTE_SEED, lessonSupports, sectionRole: stored.activityRole, assignmentProblems: assignmentProblemKeys(questions) });
@@ -939,10 +942,10 @@ index 13555c6b0..e5d862d2e 100644
    // Notes that cannot load never stand between a student and the question.
 diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
 new file mode 100644
-index 000000000..4ab0f20e5
+index 000000000..4c525858d
 --- /dev/null
 +++ b/tests/platform/notesWatchIt.test.mjs
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,188 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
@@ -953,6 +956,7 @@ index 000000000..4ab0f20e5
 +import { exampleMoves, keptPicks, noteExampleFor, watchChoices, watchForTip } from '../../src/platform/notes/noteExamples.js';
 +import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 +import { assignmentProblemKeys, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
++import { generateQuestion } from '../../src/problemGenerator.js';
 +import { NOTES_WATCH_IT } from '../../functions/shared/learningDesignSwitches.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +
@@ -1039,6 +1043,31 @@ index 000000000..4ab0f20e5
 +  const lesson = { ...equations, sections: [{ role: 'warmup', questions: [question] }, { role: 'classwork', questions: [{ questionId: 'plain', type: 'numeric', prompt: 'What is 2 + 2?' }] }] };
 +  assert.ok(exampleMoves(noteExampleFor({ ...question, activityRole: 'warmup' }, { questions: [question] })), 'control: it does move');
 +  assert.deepEqual(watchChoices(lesson), []);
++}));
++
++test('a question whose numbers vary by student is not offered, and plays nothing', () => switchedOn(() => {
++  const [moving] = watchChoices(equations);
++  const fixed = { ...equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id), activityRole: 'classwork' };
++  // The same question, with two versions for students to be given.
++  const varied = { ...fixed, variants: [{ prompt: fixed.prompt }, { prompt: `${fixed.prompt} ` }] };
++  assert.ok(noteExampleFor(fixed, { questions: [fixed] }), 'control: with one version it plays');
++  assert.equal(noteExampleFor(varied, { questions: [varied] }), null);
++  assert.deepEqual(watchChoices({ sections: [{ role: 'classwork', questions: [varied] }] }), []);
++
++  // And in the lesson files that have both kinds: what is offered reads the same for every student.
++  let offered = 0;
++  let varies = 0;
++  for (const file of ['T1_L1_Solving_Linear_Equations', 'T2_L1_Solving_Systems_by_Graphing']) {
++    const lesson = lessonOf(`algebra1-module3/${file}.json`);
++    const ids = new Set(watchChoices(lesson).map((choice) => choice.id));
++    for (const question of lesson.sections.filter((section) => ['classwork', 'practice'].includes(section.role)).flatMap((section) => section.questions)) {
++      const versions = new Set(Array.from({ length: 30 }, (_, index) => JSON.stringify(generateQuestion(question, `lesson|student-${index}|${question.questionId}`))));
++      if (versions.size > 1) { varies += 1; assert.ok(!ids.has(question.questionId), `${file}: ${question.questionId}`); }
++      offered += ids.has(question.questionId) ? 1 : 0;
++    }
++  }
++  assert.ok(offered >= 1, 'control: some are offered');
++  assert.ok(varies >= 1, 'control: some vary');
 +}));
 +
 +test('an item on the assignment is never the example, even where it would have been', () => switchedOn(() => {

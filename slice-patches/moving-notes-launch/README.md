@@ -70,7 +70,7 @@ I first reported three. Audit four found the other two, in the part of the suite
 
 ## Part 2. "Watch it" on a note card: `01-WATCH-IT.patch`
 
-**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take with changes. This third cut makes them; it has not been read again yet. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
+**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take with changes. This fourth cut makes them; it has not been read again yet. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
 
 - **Teacher:** under the cards in Pre-Flight, each card has a list: "No Watch it button", or one of the lesson's questions, by name and by the problem it plays. Only questions whose example moves are listed. No card has one until the teacher picks. "Match n cards for me" fills in cards made from tips where the standard matches. A lesson with none says so. If a picked question is later edited, moved to the DOL or
   removed, Pre-Flight drops the pick and names the card that lost it, and the student gets no button once it is out of Classwork and Practice.
@@ -78,13 +78,13 @@ I first reported three. Audit four found the other two, in the part of the suite
 - **Never** an item on the assignment. Never on a DOL, quiz or test, nor anywhere hints are withheld.
 - **Nothing** is graded, recorded or kept, and nothing is fetched before the press (checked). The press then loads about 11.5 KB.
 - **Its numbers usually differ** from the question's own example. Not where the lesson wrote that example itself: then there is only the one. Audit four counted
-  9 of the 86 questions on offer that play the very same problem.
-- **Questions whose numbers vary by student:** 19 of the 86. Audit four made 5,700 students' versions. None was the same problem as the card's example, 37 (0.6%)
-  had the same final answer, and 494 (9%) would have been refused by the check that runs on the question itself, mostly because a step states a number that is
-  also in that student's answer. The simple cure is to offer only the other 67 questions.
-- **Its limit:** of the 56 cards the tips make, only 9 match a moving example by question or standard. For most cards the teacher picks by hand, and 40 of 55 lessons have nothing to pick.
+  9 such questions among the 86 then on offer.
+- **Only questions with the same numbers for every student are offered:** 67 of the 86 whose example moves, in 12 lessons. This is the integrator's ruling, the safe
+  side. For the other 19, audit four made 5,700 students' versions: none was the card's own problem, but 9% would have been refused by the check that runs on the
+  question itself. Offering them later is new work.
+- **Its limit:** of the 56 cards the tips make, only 9 match a moving example by question or standard. For most cards the teacher picks by hand, and 43 of 55 lessons have nothing to pick.
 
-Checks: `tests/platform/notesWatchIt.test.mjs` 13 of 13; `tests/browser/notesWatchIt.mjs`, all passed (keyboard only, reduced motion, 360 px phone, 200% text, dark).
+Checks: `tests/platform/notesWatchIt.test.mjs` 14 of 14; `tests/browser/notesWatchIt.mjs`, all passed (keyboard only, reduced motion, 360 px phone, 200% text, dark).
 
 **Second cut.** Recording the clips showed two faults, now fixed: "This card is done." stayed under the player, and on a short screen the
 step's sentence was below the fold. The first cut (`f8dd5dff…`) is withdrawn.
@@ -92,6 +92,8 @@ step's sentence was below the fold. The first cut (`f8dd5dff…`) is withdrawn.
 **Third cut, from audit four.** A pick that had gone stale is dropped and said. Three claims that no test held now have one: an assignment item is never the example,
 the numbers differ from the question's own generated example, and only Classwork and Practice are offered. I broke the code four ways and each turned a test red.
 One test that pinned the player's old source line follows the new one. The second cut (`622f3752…`) is withdrawn.
+
+**Fourth cut.** Only questions with the same numbers for every student can be picked, with a test. The third cut (`f8e54872…`) is withdrawn.
 
 ### Two clips for the owner (made-up school, 1920x1080, no sound)
 
@@ -105,7 +107,7 @@ One test that pinned the player's old source line follows the new one. The secon
 unless `CLASSWORK_NOTES` is on too.
 
 - **The teacher** presses "See who finished the notes" on an assignment's details page: "1 of 12 finished. 1 started. 10 not started yet.", then each name.
-- **The student** reads on each card: "Your teacher can see when you finish."
+- **The student** reads on each card: "Your teacher can see when you finish and how often you use Show me."
 - **The server answers with counts only.** One new call, `getClassNotesProgress`, reads the student's own work backup. Teachers still cannot read that backup.
 - **Who may ask:** the class's own teacher, and that district's administrator. Refused, each with a test: a teacher of another class, a teacher of another
   district (even if the class names them), a student, a signed-out caller, and an assignment not given to the class.
@@ -116,8 +118,6 @@ unless `CLASSWORK_NOTES` is on too.
 **Two changes from the design note.** "Not opened" became "Not started yet", because reading the cards without filling a blank is not saved. And "used Show me" is
 counted by blank.
 
-**Say this to the owner with Q730:** the line on the cards says the teacher can see when a student finishes. It does not say the teacher sees Show me.
-
 **Checked:** new tests 8 of 8; browser check 18 of 18 on laptop and phone sizes; the made-up school from a student's phone to the teacher's page, finished and
 half done; the two-district emulator suite 5 of 5. **Not tried:** a real server, a real class, a real phone. Whole suites: not run yet on this patch.
 
@@ -127,12 +127,12 @@ Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| `01-WATCH-IT.patch` | the base | `f8e54872c575f2bb8afba137d75796ab4ea19c8483cc85de1f0e40d67b4d3e06` | `b4e24662da538da5354adb3f3a2af65c3ca276a3` |
-| `02-WHO-FINISHED` | `01-WATCH-IT` | `50b29faa9df9adba67e9ebb3be83c68181c7cc250eb834320eccaa1b6f90df69` | `15abff699f14baf65c35b89d66987f2434531d22` |
+| `01-WATCH-IT.patch` | the base | `6820c7e32caf8799d6900d5ee1d3f72e7128312a55e44860592899b80e8c3ad4` | `0d61ab786ef859baf7c0afc66c9133cf76f736bc` |
+| `02-WHO-FINISHED` | `01-WATCH-IT` | `8b7e078f0e9fc8f5e15dc74a806809c873f056da0d0c15332a5ad5319447db69` | `437e45f41b15d732ef827547798a97f2eaf4f0bf` |
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
-| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `32c5022110555f1eb83208bd474819a0b9fcfb1862308fb884940a84700f1476` | `08df1a45680df6254c968e423075afad66c8b471` |
+| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `e0e61a086285a31a3f25c3a3ae00a8f169c7ca47f3c0b8a9abcfea5a594b34f0` | `6e245597d82f1588072de2e1e461b38b628ec8e3` |
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 
@@ -143,8 +143,7 @@ Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`
 1. **Turn moving examples on for launch?** Recommended: yes. They cost nothing at first load and are off wherever help is off.
 2. **Turn notes on for launch?** Recommended: yes, offered as optional and ungraded. No lesson gets notes until its teacher ticks them. The honest cost: the teacher cannot yet see who did them.
 3. **Should watching from the Notes button on a question count as help?** Today, opening an example on a question marks that try as helped. As built, watching from Notes marks nothing, because notes never touch grades. Recommended: leave it unmarked at the start of Classwork, but mark it like any example when opened from Notes on a question. Otherwise it is a way round the mark. That is a small further change, not built.
-4. **Who picks the cards that get "Watch it"?** Recommended: the teacher, as built, with "Match for me". A smaller choice with it: offer only questions whose numbers
-   are the same for every student (67 of 86)? Recommended: yes, it closes the 9% above.
+4. **Who picks the cards that get "Watch it"?** Recommended: the teacher, as built, with "Match for me".
 5. **After the notes, should the example still open by itself before question 1?** Recommended: yes for now, as it uses other numbers.
 6. **Simpler words** for items 5, 6 and 7 above. Recommended: "Not yet. Try another word."; "Move the plain numbers to the other side."; "Put your answer back into the equation. Both sides must match."; "Your question has different numbers. Use the same steps."
 7. **What next?** Recommended, in this order: a "who finished the notes" view for the teacher, then finish-the-example cards, then a grading choice. Moving examples for Algebra II are a separate, larger piece.
