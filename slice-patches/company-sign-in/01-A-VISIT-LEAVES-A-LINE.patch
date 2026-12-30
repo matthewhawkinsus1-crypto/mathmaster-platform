@@ -34,12 +34,12 @@ index 658148f29..8f474101a 100644
  | `BROWSER_CARRIES_DISTRICT` | `src/platform/district/browserCarriesDistrict.js` (the build defines `globalThis.__BROWSER_CARRIES_DISTRICT__` from it, `vite.config.js`) | on (R3: cut on the lead's order "Cut R2, R3 and R4", 2026-12-19; cutting is not a yes to merge or release; stacked on R2) | add `district`, from the signed-in person's own token claim, to the browser's 22 creates and whole saves of the 17 collections (design section 3), and make the async ones wait for the token first | `browserCarriesDistrict.test.mjs` ("the switch is on as shipped (R3)", "off, each site writes exactly today's record"); `browserCarriesDistrictRules.test.mjs`; off, the first load is the same files at the same raw sizes as without the switch (slice N, measured with `npm run budget:exact`) |
 diff --git a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
 new file mode 100644
-index 000000000..3e81bc395
+index 000000000..418f54d67
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"f36b1d9746e5a6d7","at":"+1,232 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
++{"key":"6693f580204064c6","at":"+1,247 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
 index 2da30cba5..488bdd086 100644
@@ -55,12 +55,12 @@ index 2da30cba5..488bdd086 100644
  {"key":"e59f6a26f8b6bb3d","at":"+44","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."}
 diff --git a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
 new file mode 100644
-index 000000000..6ddbd4f95
+index 000000000..caac10e5e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3c31efb961b3b388","at":"+1,127 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
++{"key":"bd512bc94faca9bd","at":"+1,141 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/company-visits.md b/docs/plans/switch-ledger/notes/company-visits.md
 new file mode 100644
@@ -76,10 +76,10 @@ index 000000000..9bb7e8707
 +- **`functions/lib/studentKeptRecords.js`:** a line of the administrative log marked `company: true` is not emptied when a student is deleted with their kept records; it loses the student, as every line does by default. No line carries that mark while the switch is off, so every line there is today is treated exactly as before (`studentDeletion` and `studentPurge` emulator suites, unchanged). Box (b).
 diff --git a/functions/lib/companyVisits.js b/functions/lib/companyVisits.js
 new file mode 100644
-index 000000000..7c6a01898
+index 000000000..051d73631
 --- /dev/null
 +++ b/functions/lib/companyVisits.js
-@@ -0,0 +1,232 @@
+@@ -0,0 +1,247 @@
 +"use strict";
 +
 +/**
@@ -112,7 +112,7 @@ index 000000000..7c6a01898
 + * who is permanently deleted is taken out of it, and who came, when and why
 + * stay (studentKeptRecords.js).
 + *
-+ * ONE VISIT AT A TIME. adminControl/companyAccount-{uid} says whether the
++ * ONE VISIT AT A TIME. adminControl/companyAccount-{fingerprint} says whether the
 + * account is on, and holds the one open visit. Starting another ends the first
 + * and says so in the first district's log. It is read fresh each time and
 + * never kept, so an account turned off is refused at its next question.
@@ -170,7 +170,8 @@ index 000000000..7c6a01898
 +  }
 +};
 +
-+const accountRef = (db, uid) => db.collection("adminControl").doc(`companyAccount-${uid}`);
++/** By the address's fingerprint, never the sign-in's id: one address has one record, so one visit, however it signs in. */
++const accountRef = (db, who) => db.collection("adminControl").doc(`companyAccount-${who.fingerprint}`);
 +const lineRef = (db, id) => db.collection(LOG).doc(id);
 +const startedLineId = (number) => `company-visit-${number}`;
 +const endedLineId = (number) => `company-visit-${number}-ended`;
@@ -190,7 +191,7 @@ index 000000000..7c6a01898
 +  };
 +  // Named, never the request's district or the current one: it is the district visited that keeps the line.
 +  const stamped = tenancy.stampDistrict(LOG, record, district);
-+  if (stamped.district !== district) throw new HttpsError("failed-precondition", "The visit was not started, because it could not be recorded.");
++  if (stamped.district !== district) throw new HttpsError("failed-precondition", "This was not done, because it could not be recorded.");
 +  return stamped;
 +};
 +
@@ -222,11 +223,11 @@ index 000000000..7c6a01898
 +  await load();
 +  const { who, why } = deciding(() => ({ who: company.requireCompanyAccount(auth, { nowMs }), why: company.visitReason(reason) }));
 +  if (typeof district !== "string" || !DISTRICT_ID.test(district)) throw new HttpsError("not-found", WORDS.noDistrict);
-+  const visit = { number: crypto.randomBytes(10).toString("hex"), district, startedMs: nowMs, untilMs: nowMs + company.VISIT_MS, student: null, opened: 0 };
++  const visit = { uid: who.uid, number: crypto.randomBytes(10).toString("hex"), district, startedMs: nowMs, untilMs: nowMs + company.VISIT_MS, student: null, opened: 0 };
 +  await db.runTransaction(async (transaction) => {
-+    const ref = accountRef(db, who.uid);
++    const ref = accountRef(db, who);
 +    const account = accountThatIsOn(await transaction.get(ref), who);
-+    const [record, settings] = await transaction.getAll(db.doc(`${DISTRICTS}/${district}`), db.doc(`${DISTRICTS}/${district}/settings/policy`));
++    const [record, settings] = await transaction.getAll(...districtRefs(db, district));
 +    refuseClosedDistrict(district, record, settings);
 +    if (isOpen(account.visit, nowMs)) endIn(transaction, db, who, account.visit, ENDED_BY.anotherVisit);
 +    transaction.create(lineRef(db, startedLineId(visit.number)), line(district, who, ACTIONS.started, `company-visit:${visit.number}`, {
@@ -242,14 +243,26 @@ index 000000000..7c6a01898
 +  transaction.create(lineRef(db, endedLineId(visit.number)), line(visit.district, who, ACTIONS.ended, `company-visit:${visit.number}`, { visit: visit.number, endedBy: by }));
 +}
 +
-+/** The visit this sign-in is in, read now, with the lines it stands on; else a refusal. `get(...refs)` reads. */
-+const visitNow = async (db, auth, nowMs, get) => {
++/** A district's two documents. */
++const districtRefs = (db, district) => [db.doc(`${DISTRICTS}/${district}`), db.doc(`${DISTRICTS}/${district}/settings/policy`)];
++
++/**
++ * The visit this sign-in is in, read now, with its line; else a refusal. `get(...refs)` reads. What let the visit start
++ * is asked of the district again each time: one that has closed since, or now approves each visit, is read no more.
++ * `ending`: a visit may be ended, and its line written, whatever has become of its district.
++ */
++const visitNow = async (db, auth, nowMs, get, { ending = false } = {}) => {
 +  const who = deciding(() => company.visitSignIn(auth));
-+  const [snapshot, started] = await get(accountRef(db, who.uid), lineRef(db, startedLineId(who.number)));
++  const [snapshot, started] = await get(accountRef(db, who), lineRef(db, startedLineId(who.number)));
 +  const { visit } = accountThatIsOn(snapshot, who);
-+  if (!isOpen(visit, nowMs) || visit.number !== who.number || visit.district !== who.district) throw new HttpsError("permission-denied", WORDS.ended);
++  if (!isOpen(visit, nowMs) || visit.uid !== who.uid || visit.number !== who.number || visit.district !== who.district) throw new HttpsError("permission-denied", WORDS.ended);
 +  refuseWithoutLine(started, visit, ACTIONS.started);
++  if (!ending) refuseClosedDistrict(visit.district, ...await get(...districtRefs(db, visit.district)));
 +  return { who, visit };
++};
++/** Whether this student is in the district visited. Only the student's district is looked at. */
++const refuseAnotherDistrictsStudent = (student, visit) => {
++  if (!student.exists || student.data()?.district !== visit.district) throw new HttpsError("not-found", WORDS.notHere);
 +};
 +const refuseWithoutLine = (snapshot, visit, action) => {
 +  const stored = snapshot.exists ? snapshot.data() : null;
@@ -277,12 +290,12 @@ index 000000000..7c6a01898
 +    const { who, visit } = await visitNow(db, auth, nowMs, (...refs) => transaction.getAll(...refs));
 +    if (!id || id.includes("/") || id === "." || id === ".." || /^__.*__$/.test(id)) throw new HttpsError("not-found", WORDS.notHere);
 +    const [student] = await transaction.getAll(db.collection(ROSTER).doc(id), { fieldMask: ["district"] });
-+    if (!student.exists || student.data()?.district !== visit.district) throw new HttpsError("not-found", WORDS.notHere);
++    refuseAnotherDistrictsStudent(student, visit);
 +    const opened = visit.opened + 1;
 +    untilMs = Math.min(nowMs + company.STUDENT_RECORD_MS, visit.untilMs);
 +    // `target` is the student's own id, as in every line of this log about one student, so a deletion finds it.
 +    transaction.create(lineRef(db, studentLineId(visit.number, opened)), line(visit.district, who, ACTIONS.studentOpened, id, { visit: visit.number, reason: why, until: isoOf(untilMs) }));
-+    transaction.update(accountRef(db, who.uid), { "visit.opened": opened, "visit.student": { opened, untilMs } });
++    transaction.update(accountRef(db, who), { "visit.opened": opened, "visit.student": { opened, untilMs } });
 +  });
 +  return { studentId: id, untilMs };
 +}
@@ -297,6 +310,8 @@ index 000000000..7c6a01898
 +  refuseWithoutLine(opened, visit, ACTIONS.studentOpened);
 +  // Which student is the line's to say. The account's record holds no student's id, so a deletion leaves none there.
 +  if (opened.data().target !== studentId) throw new HttpsError("permission-denied", WORDS.notOpen);
++  const [onRoster] = await db.getAll(db.collection(ROSTER).doc(studentId), { fieldMask: ["district"] });
++  refuseAnotherDistrictsStudent(onRoster, visit);
 +  return read({ district: visit.district, visit: visit.number, studentId });
 +}
 +
@@ -304,9 +319,9 @@ index 000000000..7c6a01898
 +async function endVisit(db, { auth, nowMs = Date.now() } = {}) {
 +  await load();
 +  await db.runTransaction(async (transaction) => {
-+    const { who, visit } = await visitNow(db, auth, nowMs, (...refs) => transaction.getAll(...refs));
++    const { who, visit } = await visitNow(db, auth, nowMs, (...refs) => transaction.getAll(...refs), { ending: true });
 +    endIn(transaction, db, who, visit, ENDED_BY.visitor);
-+    transaction.update(accountRef(db, who.uid), { visit: null });
++    transaction.update(accountRef(db, who), { visit: null });
 +  });
 +  return { ended: true };
 +}
@@ -333,10 +348,10 @@ index 892d05c51..746baaba8 100644
  const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 diff --git a/functions/shared/companyAccount.mjs b/functions/shared/companyAccount.mjs
 new file mode 100644
-index 000000000..007e1a5cb
+index 000000000..37f7c14a6
 --- /dev/null
 +++ b/functions/shared/companyAccount.mjs
-@@ -0,0 +1,127 @@
+@@ -0,0 +1,141 @@
 +// THE COMPANY'S OWN SIGN-IN: what it is, as pure functions of a verified
 +// sign-in (docs/plans/2026-12-29-company-sign-in.md on
 +// claude/lane-company-sign-in-design; the owner's Q685 and Q686).
@@ -401,6 +416,14 @@ index 000000000..007e1a5cb
 +
 +/** The labels of a visit's sign-in. It carries no role. */
 +export const VISIT_LABEL = 'companyVisit';
++/**
++ * EVERY LABEL THAT MAKES A SIGN-IN SOMEBODY'S, OR GIVES IT A POWER, on the server or in the database's rules. The
++ * company account has none of them, before a visit or in one: a sign-in with any is refused, whatever its value. A test
++ * holds it to the labels firestore.rules reads, so a new one there must be put here.
++ */
++export const ROLE_AND_POWER_LABELS = Object.freeze([
++  'role', 'studentId', 'admin', 'rootAdmin', 'platformAdmin', 'districtAdmin', 'districtEntryUntil', 'assignmentRepairer',
++]);
 +export const VISIT_UNTIL_LABEL = 'visitUntil';
 +/** A visit's number, as companyVisits.js makes it. */
 +const VISIT_NUMBER = /^[0-9a-f]{20}$/;
@@ -434,7 +457,7 @@ index 000000000..007e1a5cb
 +export const requireCompanyAccount = (auth, { nowMs }) => {
 +  const fingerprint = companyVisitsOn() ? listedFingerprint(auth) : null;
 +  const token = auth?.token || {};
-+  if (!fingerprint || ['role', 'district', 'admin', 'rootAdmin', VISIT_LABEL].some((label) => has(token, label))) {
++  if (!fingerprint || [...ROLE_AND_POWER_LABELS, 'district', VISIT_LABEL].some((label) => has(token, label))) {
 +    throw new CompanyVisitError('permission-denied', NOT_THE_COMPANY_ACCOUNT);
 +  }
 +  const signedInMs = Number.isFinite(token.auth_time) ? token.auth_time * 1000 : null;
@@ -449,23 +472,29 @@ index 000000000..007e1a5cb
 +export const visitSignIn = (auth) => {
 +  const fingerprint = companyVisitsOn() ? listedFingerprint(auth) : null;
 +  const token = auth?.token || {};
-+  if (!fingerprint || has(token, 'role') || typeof token[VISIT_LABEL] !== 'string' || !VISIT_NUMBER.test(token[VISIT_LABEL])
++  if (!fingerprint || ROLE_AND_POWER_LABELS.some((label) => has(token, label)) || typeof token[VISIT_LABEL] !== 'string' || !VISIT_NUMBER.test(token[VISIT_LABEL])
 +    || typeof token.district !== 'string' || !token.district) {
 +    throw new CompanyVisitError('permission-denied', NOT_THE_COMPANY_ACCOUNT);
 +  }
 +  return { uid: auth.uid, fingerprint, email: token.email.trim().toLowerCase(), number: token[VISIT_LABEL], district: token.district };
 +};
 +
-+/** A reason the district will read: one plain line, long enough to say something. */
++/** A reason holds at least this many letters. */
++const REASON_LETTERS = 6;
++/** What the eye cannot see, or that turns the way a line reads: taken out before anything is counted. */
++const UNSEEN = /[\p{Default_Ignorable_Code_Point}\p{Cf}\p{Co}\p{Cn}\p{Cs}]/gu;
++
++/** A reason the district will read: one plain line, that can be seen, long enough to say something, in letters. */
 +export const visitReason = (value) => {
-+  // eslint-disable-next-line no-control-regex -- the control characters are what is taken out
-+  const reason = typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
-+  if (reason.length < REASON_MIN) throw new CompanyVisitError('invalid-argument', `Say why, in at least ${REASON_MIN} characters. The district will read this.`);
++  const reason = typeof value === 'string' ? value.replace(/[\p{Cc}\p{Z}]+/gu, ' ').replace(UNSEEN, '').replace(/ +/g, ' ').trim() : '';
++  if (reason.length < REASON_MIN || (reason.match(/\p{L}/gu) ?? []).length < REASON_LETTERS) {
++    throw new CompanyVisitError('invalid-argument', `Say why, in at least ${REASON_MIN} characters. The district will read this.`);
++  }
 +  if (reason.length > REASON_MAX) throw new CompanyVisitError('invalid-argument', `Keep the reason to ${REASON_MAX} characters.`);
 +  return reason;
 +};
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index 30fe1a07f..ba2379378 100644
+index 30fe1a07f..03fd0dc7b 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -65,7 +65,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
@@ -484,7 +513,7 @@ index 30fe1a07f..ba2379378 100644
 -    holds: "The platform administrator's control document for the whole deployment: whether the pre-production reset is locked, and when and by whom it was locked.",
 -    keyedBy: 'fixed name (preproductionReset)',
 +    holds: "The platform administrator's control document for the whole deployment: whether the pre-production reset is locked, and when and by whom it was locked. And, once the company's own sign-in is used (off, and nobody holds it), one document for that account: whether it is on, and its one open visit to a district (which, and until when; no student is named here).",
-+    keyedBy: 'fixed name (preproductionReset; companyAccount-{uid})',
++    keyedBy: 'fixed name (preproductionReset; companyAccount-{fingerprint of the address})',
      studentData: [],
 -    other: 'the uid and email of the administrator who locked it',
 -    readFrom: 'functions/lib/admin.js, functions/accountsFunctions.js',
@@ -495,10 +524,10 @@ index 30fe1a07f..ba2379378 100644
    classroomPushQueueState: {
 diff --git a/tests/integration/callableBoundaries/companyVisits.test.mjs b/tests/integration/callableBoundaries/companyVisits.test.mjs
 new file mode 100644
-index 000000000..ca740e007
+index 000000000..82eb32203
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/companyVisits.test.mjs
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,314 @@
 +/*
 + * A COMPANY VISIT LEAVES A LINE THE DISTRICT CAN READ, OR IT DOES NOT HAPPEN (functions/lib/companyVisits.js; the
 + * owner's Q685 and Q686), against the real database software.
@@ -522,8 +551,8 @@ index 000000000..ca740e007
 +const { auditMentions, deleteKeptRecords } = requireHere('../../../functions/lib/studentKeptRecords.js');
 +const { endVisit, openStudentRecord, readInVisit, readStudentInVisit, startVisit } = requireHere('../../../functions/lib/companyVisits.js');
 +
-+const COMPANY = 'visits.helper@company.example';
-+const undo = [standInCompanySignInForTest({ visits: true }), standInCompanyAddressesForTest([COMPANY])];
++const addressOf = (n) => `visits.helper.${n}@company.example`;
++const undo = [standInCompanySignInForTest({ visits: true }), standInCompanyAddressesForTest(Array.from({ length: 60 }, (_, n) => addressOf(n)))];
 +/** Everything this file made: its districts above all. The suite's files share one database, and a second active district changes what the server decides for a caller with no label. */
 +const removeWhatWasMade = async () => {
 +  for (let n = 1; n <= made; n += 1) {
@@ -533,7 +562,7 @@ index 000000000..ca740e007
 +      const left = await db.collection('adminAuditLog').where('district', '==', id).get(); // eslint-disable-line no-await-in-loop
 +      await Promise.all(left.docs.map((entry) => entry.ref.delete())); // eslint-disable-line no-await-in-loop
 +    }
-+    await Promise.all([`adminControl/companyAccount-visits-company-${n}`, `grades/visits-student-${n}`, `grades/visits-other-${n}`, `grades/visits-unlabelled-${n}`].map((path) => db.doc(path).delete())); // eslint-disable-line no-await-in-loop
++    await Promise.all([accountRef(addressOf(n)).path, `grades/visits-student-${n}`, `grades/visits-other-${n}`, `grades/visits-unlabelled-${n}`].map((path) => db.doc(path).delete())); // eslint-disable-line no-await-in-loop
 +  }
 +};
 +let made = 0;
@@ -541,16 +570,21 @@ index 000000000..ca740e007
 +before(async () => { asFound = await projectSnapshot(); });
 +after(async () => {
 +  undo.forEach((back) => back());
-+  await removeWhatWasMade();
-+  assert.deepEqual(changesBetween(asFound, await projectSnapshot()), NOTHING_CHANGED, 'the next file finds the database as this one did');
-+  await shutdown();
++  // Shut down whatever happens: left open, a file that fails here would hang the suite in place of failing.
++  try {
++    await removeWhatWasMade();
++    assert.deepEqual(changesBetween(asFound, await projectSnapshot()), NOTHING_CHANGED, 'the next file finds the database as this one did');
++  } finally {
++    await shutdown();
++  }
 +});
 +
 +const NOW = Date.UTC(2027, 0, 12, 15, 0, 0);
 +const MINUTE = 60 * 1000;
 +const WHY = 'Classroom sync has stopped';
 +const lines = async (district) => (await db.collection('adminAuditLog').where('district', '==', district).get()).docs.map((entry) => ({ id: entry.id, ...entry.data() })).filter((entry) => entry.company === true);
-+const accountOf = async (uid) => (await db.doc(`adminControl/companyAccount-${uid}`).get()).data();
++const accountRef = (email) => db.doc(`adminControl/companyAccount-${companyFingerprintOf(email)}`);
++const accountOf = async (email) => (await accountRef(email).get()).data();
 +
 +/** Two districts and an account that is on, of this case's own. */
 +const place = async ({ status = 'active', mode = 'audited', on = true, endedAt = null } = {}) => {
@@ -563,13 +597,14 @@ index 000000000..ca740e007
 +    await db.doc(`districts/${id}`).set(record); // eslint-disable-line no-await-in-loop
 +    await db.doc(`districts/${id}/settings/policy`).set(settings); // eslint-disable-line no-await-in-loop
 +  }
-+  await db.doc(`adminControl/companyAccount-${uid}`).set({ on, fingerprint: companyFingerprintOf(COMPANY), visit: null });
++  const email = addressOf(made);
++  await accountRef(email).set({ on, fingerprint: companyFingerprintOf(email), visit: null });
 +  await db.doc(`grades/visits-student-${made}`).set({ district: here, name: 'Made Up' });
 +  await db.doc(`grades/visits-other-${made}`).set({ district: elsewhere, name: 'Made Up' });
 +  await db.doc(`grades/visits-unlabelled-${made}`).set({ name: 'Made Up' });
-+  const token = { email: COMPANY, email_verified: true, auth_time: NOW / 1000 - 60, firebase: { sign_in_provider: 'google.com' } };
++  const token = { email, email_verified: true, auth_time: NOW / 1000 - 60, firebase: { sign_in_provider: 'google.com' } };
 +  const inVisit = (visit, labels = {}) => ({ uid, token: { ...token, firebase: { sign_in_provider: 'custom' }, companyVisit: visit.number, district: visit.district, ...labels } });
-+  return { here, elsewhere, uid, auth: { uid, token }, inVisit, student: `visits-student-${made}`, other: `visits-other-${made}`, unlabelled: `visits-unlabelled-${made}` };
++  return { here, elsewhere, uid, email, auth: { uid, token }, inVisit, student: `visits-student-${made}`, other: `visits-other-${made}`, unlabelled: `visits-unlabelled-${made}` };
 +};
 +const start = (at, given = {}) => startVisit(db, { auth: at.auth, district: at.here, reason: WHY, nowMs: NOW, ...given });
 +const refuses = (promise, code, message) => assert.rejects(promise, (error) => error.code === code && (!message || message.test(error.message)));
@@ -580,7 +615,7 @@ index 000000000..ca740e007
 +  const before = await projectSnapshot();
 +  const visit = await start(at);
 +  const changed = changesBetween(before, await projectSnapshot());
-+  assert.deepEqual(JSON.stringify(changed).match(/(adminAuditLog|adminControl|grades|districts|teacherDirectory)\/[\w-]+/g)?.filter((entry, index, all) => all.indexOf(entry) === index).sort(), [`adminAuditLog/company-visit-${visit.number}`, `adminControl/companyAccount-${at.uid}`]);
++  assert.deepEqual(JSON.stringify(changed).match(/(adminAuditLog|adminControl|grades|districts|teacherDirectory)\/[\w-]+/g)?.filter((entry, index, all) => all.indexOf(entry) === index).sort(), [`adminAuditLog/company-visit-${visit.number}`, `adminControl/companyAccount-${companyFingerprintOf(at.email)}`]);
 +  assert.match(visit.number, /^[0-9a-f]{20}$/);
 +  assert.deepEqual(visit, { number: visit.number, district: at.here, untilMs: NOW + VISIT_MS });
 +  const [line, ...more] = await lines(at.here);
@@ -588,7 +623,7 @@ index 000000000..ca740e007
 +  const { createdAt, ...said } = line;
 +  assert.ok(createdAt.toMillis() > 0, "the server's own time");
 +  assert.deepEqual(said, {
-+    id: `company-visit-${visit.number}`, district: at.here, company: true, actorUid: at.uid, actorEmail: COMPANY, action: 'company_visit_started', target: `company-visit:${visit.number}`,
++    id: `company-visit-${visit.number}`, district: at.here, company: true, actorUid: at.uid, actorEmail: at.email, action: 'company_visit_started', target: `company-visit:${visit.number}`,
 +    details: { visit: visit.number, reason: WHY, until: new Date(NOW + VISIT_MS).toISOString() },
 +  });
 +  assert.deepEqual(await lines(at.elsewhere), [], 'no other district has it');
@@ -603,7 +638,7 @@ index 000000000..ca740e007
 +  const taken = db.doc(`adminAuditLog/company-visit-${bytes.toString('hex')}`);
 +  await taken.set({ district: at.here, kept: true });
 +  await assert.rejects(start(at));
-+  assert.equal((await accountOf(at.uid)).visit, null, 'no visit was left behind');
++  assert.equal((await accountOf(at.email)).visit, null, 'no visit was left behind');
 +  assert.deepEqual((await taken.get()).data(), { district: at.here, kept: true }, 'and the line there was not written over');
 +  await refuses(readInVisit(db, { auth: at.inVisit({ number: bytes.toString('hex'), district: at.here }), nowMs: NOW }, mustNotRead), 'permission-denied');
 +});
@@ -612,7 +647,7 @@ index 000000000..ca740e007
 +  const at = await place();
 +  t.after(standInDistrictTenancyForTest({ stampNewWrites: false }));
 +  await refuses(start(at), 'failed-precondition', /could not be recorded/);
-+  assert.equal((await accountOf(at.uid)).visit, null);
++  assert.equal((await accountOf(at.email)).visit, null);
 +});
 +
 +test('a visit whose line is not there reads nothing, whatever the account\'s record says', async () => {
@@ -633,8 +668,8 @@ index 000000000..ca740e007
 +  const on = await place();
 +  for (const district of ['no-such-district', '', '../x', 'A B', undefined, 7]) await refuses(start(on, { district }), 'not-found', /no such district/); // eslint-disable-line no-await-in-loop
 +  await refuses(start(on, { reason: 'help' }), 'invalid-argument');
-+  await refuses(start(on, { auth: { ...on.auth, uid: 'visits-not-given-the-role' } }), 'permission-denied', /cannot use the company page/);
-+  await db.doc(`adminControl/companyAccount-${on.uid}`).update({ fingerprint: companyFingerprintOf('another@company.example') });
++  await refuses(start(on, { auth: { uid: on.uid, token: { ...on.auth.token, email: addressOf(59) } } }), 'permission-denied', /cannot use the company page/);
++  await accountRef(on.email).update({ fingerprint: companyFingerprintOf('another@company.example') });
 +  await refuses(start(on), 'permission-denied');
 +  const off = await place({ on: false });
 +  await refuses(start(off), 'permission-denied');
@@ -660,10 +695,21 @@ index 000000000..ca740e007
 +  assert.equal((await readInVisit(db, { auth: at.inVisit(second), nowMs: NOW + MINUTE }, (given) => given)).district, at.elsewhere);
 +});
 +
++test('one person with two sign-ins of the same address has one visit, and it is read only by the sign-in that started it', async () => {
++  const at = await place();
++  const first = await start(at);
++  const asAnother = (visit) => ({ ...at.inVisit(visit), uid: `${at.uid}-again` });
++  await refuses(readInVisit(db, { auth: asAnother(first), nowMs: NOW }, mustNotRead), 'permission-denied', /has ended/);
++  const second = await start(at, { auth: { ...at.auth, uid: `${at.uid}-again` }, district: at.elsewhere });
++  await refuses(readInVisit(db, { auth: at.inVisit(first), nowMs: NOW }, mustNotRead), 'permission-denied', /has ended/);
++  assert.equal(await readInVisit(db, { auth: asAnother(second), nowMs: NOW }, () => 'read'), 'read');
++  assert.equal((await lines(at.here)).filter(({ action }) => action === 'company_visit_ended').length, 1);
++});
++
 +test('two started at the same moment: one is left open, and every start has its line', async () => {
 +  const at = await place();
 +  const both = await Promise.all([start(at), start(at, { district: at.elsewhere })]);
-+  const open = (await accountOf(at.uid)).visit;
++  const open = (await accountOf(at.email)).visit;
 +  const reads = await Promise.allSettled(both.map((visit) => readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW }, () => visit.number)));
 +  assert.deepEqual(reads.filter(({ status }) => status === 'fulfilled').map(({ value }) => value), [open.number]);
 +  const all = [...await lines(at.here), ...await lines(at.elsewhere)];
@@ -695,10 +741,41 @@ index 000000000..ca740e007
 +  await refuses(endVisit(db, { auth: at.inVisit(visit), nowMs: NOW + MINUTE }), 'permission-denied');
 +});
 +
++test('the district closes, asks for its approval, or its record breaks during a visit: nothing more is read, and the visit can still be ended', async () => {
++  for (const [change, code] of [[{ status: 'ended', endedAt: '2027-01-01' }, 'failed-precondition'], [{ staffAccess: { mode: 'approvalRequired' } }, 'failed-precondition'], [{ features: 'none' }, 'not-found'], [{ id: 'another' }, 'not-found']]) {
++    /* eslint-disable no-await-in-loop */
++    const at = await place();
++    const visit = await start(at);
++    const auth = at.inVisit(visit);
++    await openStudentRecord(db, { auth, studentId: at.student, reason: WHY, nowMs: NOW });
++    const written = (await lines(at.here)).length;
++    await db.doc(`districts/${at.here}`).update(change);
++    await refuses(readInVisit(db, { auth, nowMs: NOW }, mustNotRead), code);
++    await refuses(readStudentInVisit(db, { auth, studentId: at.student, nowMs: NOW }, mustNotRead), code);
++    await refuses(openStudentRecord(db, { auth, studentId: at.student, reason: WHY, nowMs: NOW }), code);
++    assert.equal((await lines(at.here)).length, written);
++    await endVisit(db, { auth, nowMs: NOW });
++    assert.equal((await lines(at.here)).filter(({ action }) => action === 'company_visit_ended').length, 1);
++    /* eslint-enable no-await-in-loop */
++  }
++});
++
++test('a student who leaves the district after their record was opened is not read', async () => {
++  for (const change of [(ref) => ref.update({ district: 'visits-moved-away' }), (ref) => ref.set({ name: 'Made Up' }), (ref) => ref.delete()]) {
++    /* eslint-disable no-await-in-loop */
++    const at = await place();
++    const auth = at.inVisit(await start(at));
++    await openStudentRecord(db, { auth, studentId: at.student, reason: WHY, nowMs: NOW });
++    await change(db.doc(`grades/${at.student}`));
++    await refuses(readStudentInVisit(db, { auth, studentId: at.student, nowMs: NOW }, mustNotRead), 'not-found', /no such student in this district/);
++    /* eslint-enable no-await-in-loop */
++  }
++});
++
 +test('an account turned off reads nothing at its next question', async () => {
 +  const at = await place();
 +  const visit = await start(at);
-+  await db.doc(`adminControl/companyAccount-${at.uid}`).update({ on: false });
++  await accountRef(at.email).update({ on: false });
 +  await refuses(readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW }, mustNotRead), 'permission-denied', /cannot use the company page/);
 +  await refuses(endVisit(db, { auth: at.inVisit(visit), nowMs: NOW }), 'permission-denied');
 +});
@@ -717,7 +794,7 @@ index 000000000..ca740e007
 +
 +  const opened = await openStudentRecord(db, { auth, studentId: at.student, reason: 'A grade looks wrong', nowMs: NOW });
 +  assert.deepEqual(opened, { studentId: at.student, untilMs: NOW + STUDENT_RECORD_MS });
-+  assert.equal(JSON.stringify(await accountOf(at.uid)).includes(at.student), false, 'the account\'s own record names no student');
++  assert.equal(JSON.stringify(await accountOf(at.email)).includes(at.student), false, 'the account\'s own record names no student');
 +  const line = (await lines(at.here)).find(({ action }) => action === 'company_student_record_opened');
 +  assert.equal(line.target, at.student);
 +  assert.deepEqual(line.details, { visit: visit.number, reason: 'A grade looks wrong', until: new Date(NOW + STUDENT_RECORD_MS).toISOString() });
@@ -759,7 +836,7 @@ index 000000000..ca740e007
 +    assert.deepEqual(details, { ...was.details, reason: `A grade of deleted-student:${receipt} looks wrong` });
 +    assert.deepEqual({ ...rest, target: was.target, details: was.details }, was, 'who, when, the visit and the district are as they were');
 +    assert.deepEqual(now.filter((entry) => !opened(entry)), before.filter((entry) => !opened(entry)), 'the visit\'s first line is untouched');
-+    assert.equal(JSON.stringify([now, await accountOf(at.uid)]).includes(at.student), false, 'and the student is nowhere in what the visit left');
++    assert.equal(JSON.stringify([now, await accountOf(at.email)]).includes(at.student), false, 'and the student is nowhere in what the visit left');
 +    // Every other line of the log is treated as it was before this change.
 +    assert.deepEqual((await ordinary.get()).data().details, deleteKept ? { redactedForDeletion: receipt } : { note: 'x' });
 +    await refuses(readStudentInVisit(db, { auth, studentId: at.student, nowMs: NOW }, mustNotRead), 'permission-denied');
@@ -767,10 +844,10 @@ index 000000000..ca740e007
 +}
 diff --git a/tests/platform/companyVisits.test.mjs b/tests/platform/companyVisits.test.mjs
 new file mode 100644
-index 000000000..acc04ca7e
+index 000000000..888240e12
 --- /dev/null
 +++ b/tests/platform/companyVisits.test.mjs
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,147 @@
 +// THE COMPANY'S OWN SIGN-IN, OFF (functions/shared/companyAccount.mjs, functions/lib/companyVisits.js; the owner's
 +// Q685 and Q686). The visits and their lines are held against the real database software in
 +// tests/integration/callableBoundaries/companyVisits.test.mjs; here: that it is off, that nothing reaches it, and who
@@ -783,7 +860,7 @@ index 000000000..acc04ca7e
 +import { fileURLToPath } from 'node:url';
 +
 +import {
-+  COMPANY_ACCOUNT_FINGERPRINTS, COMPANY_SIGN_IN_SWITCHES, FRESH_SIGN_IN_MS, NOT_THE_COMPANY_ACCOUNT, REASON_MAX, REASON_MIN, SIGN_IN_AGAIN, STUDENT_RECORD_MS, VISIT_MS,
++  COMPANY_ACCOUNT_FINGERPRINTS, COMPANY_SIGN_IN_SWITCHES, FRESH_SIGN_IN_MS, NOT_THE_COMPANY_ACCOUNT, ROLE_AND_POWER_LABELS, REASON_MAX, REASON_MIN, SIGN_IN_AGAIN, STUDENT_RECORD_MS, VISIT_MS,
 +  companyFingerprintOf, companyVisitsOn, requireCompanyAccount, standInCompanyAddressesForTest, standInCompanySignInForTest, visitReason, visitSignIn,
 +} from '../../functions/shared/companyAccount.mjs';
 +import { executableSource } from './helpers/sourceContract.mjs';
@@ -870,7 +947,31 @@ index 000000000..acc04ca7e
 +  assert.equal(visitReason('x'.repeat(REASON_MIN)).length, REASON_MIN);
 +  assert.equal(visitReason('x'.repeat(REASON_MAX)).length, REASON_MAX);
 +  for (const value of [undefined, null, 7, {}, '', '   ', 'x'.repeat(REASON_MIN - 1), ` ${'x '.repeat(4)}\n\n\n`, 'x'.repeat(REASON_MAX + 1)]) assert.throws(() => visitReason(value), { name: 'CompanyVisitError', code: 'invalid-argument' });
++  // What the eye cannot see is taken out before it is counted, and a line of marks says nothing.
++  assert.equal(visitReason('Class\u200broom \u202esync\u2066 has\u00ad stopped\ufeff'), 'Classroom sync has stopped');
++  for (const mark of ['\u200b', '\u200d', '\u2060', '\ufeff', '\u202e', '\u2067', '\u00ad', '\u3164', '\u115f', '\u2800', '\ufe0f', '\u{e0041}', '\ue000', '\u00a0', '.', '7', '?!']) {
++    assert.throws(() => visitReason(mark.repeat(40)), { name: 'CompanyVisitError', code: 'invalid-argument' }, `U+${mark.codePointAt(0).toString(16)}`);
++  }
++  assert.equal(visitReason('No se guardó la calificación'), 'No se guardó la calificación');
++  assert.equal(visitReason('Урок не открывается'), 'Урок не открывается');
 +  assert.ok(STUDENT_RECORD_MS < VISIT_MS);
++});
++
++test('a sign-in with any role or power is never the company\'s, to start a visit or in one', (t) => {
++  standIn(t);
++  for (const label of ROLE_AND_POWER_LABELS) {
++    for (const value of [true, false, 'x', 0]) {
++      refused(() => requireCompanyAccount(signIn({ [label]: value }), { nowMs: NOW }), NOT_THE_COMPANY_ACCOUNT);
++      refused(() => visitSignIn(signIn({ companyVisit: NUMBER, district: 'north-district', [label]: value })), NOT_THE_COMPANY_ACCOUNT);
++    }
++  }
++  // Every label the database's rules or the roles' own modules read is on the list, or is one that gives nothing by itself.
++  const rules = fs.readFileSync(path.join(repoRoot, 'firestore.rules'), 'utf8');
++  const read = new Set([...rules.matchAll(/auth\.token\.(?:get\('([A-Za-z_]+)'|(?!get\b)([A-Za-z_]+))/g)].map(([, got, dotted]) => got ?? dotted));
++  assert.ok(read.has('role') && read.has('rootAdmin') && read.has('studentId'));
++  const givesNothing = ['email', 'email_verified', 'unverifiedEmailIsNobodys', 'district', 'rulesUntil'];
++  assert.deepEqual([...read].filter((label) => !ROLE_AND_POWER_LABELS.includes(label) && !givesNothing.includes(label)), []);
++  for (const label of ['platformAdmin', 'districtAdmin', 'assignmentRepairer']) assert.ok(ROLE_AND_POWER_LABELS.includes(label), label);
 +});
 +
 +const codeFiles = (directory) => fs.readdirSync(path.join(repoRoot, directory), { withFileTypes: true }).flatMap((entry) => {
@@ -892,7 +993,7 @@ index 000000000..acc04ca7e
 +  const calls = [...source.matchAll(/\.(create|update)\(([^\n]*)/g)].map(([, call, given]) => [call, given.split('(')[0].split(',')[0]]);
 +  assert.deepEqual(calls.filter(([call]) => call === 'create').map(([, first]) => first), ['lineRef', 'lineRef', 'lineRef'], 'every create is a line');
 +  assert.deepEqual([...new Set(calls.filter(([call]) => call === 'update').map(([, first]) => first))].sort(), ['accountRef', 'ref'], 'every update is the account\'s record');
-+  assert.match(source, /const ref = accountRef\(db, who\.uid\);/);
++  assert.match(source, /const ref = accountRef\(db, who\);/);
 +});
 diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
 index 5e107b38d..53019e0fb 100644

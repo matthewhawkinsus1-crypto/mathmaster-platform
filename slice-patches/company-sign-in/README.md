@@ -1,49 +1,60 @@
 # The company's own sign-in (track 3): patches
 
-Applies before or after track 2's `coordinator-role` 01 to 03, to the same tree. Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was cut. Apply with `git apply --index`, in number order. Design: `docs/plans/2026-12-29-company-sign-in.md` on this branch (frozen).
+Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was cut. Apply with `git apply --index`. Design: `docs/plans/2026-12-29-company-sign-in.md` on this branch (frozen).
 
 | # | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `01-A-VISIT-LEAVES-A-LINE` | `9651e11a5018e5214b6c484ecfe23f8fac38541440e9807ae960fac90c7b4482` | `e0e6a530627c` | `6888e83f7572` | **Cut. NOT READY:** the whole platform suite is being run again on this cut; not yet audited |
-| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `0f772ecdb4c70fa89d954073cc7cfaf0a0e75387dae0a648f7ad63c8ab60e7ac` | `de8ce29f72de` (01 with track 2's 01 and 02) | `c410a1d4f003` | **Cut. NOT READY:** whole platform suite not run on it yet, not audited |
+| `01-A-VISIT-LEAVES-A-LINE` | `2526d8f0af282dc51f8aad31d15e3219fce4116e52991bde21aa048af147d412` | `e0e6a530627c` (the base) | `24431d54103b` | **NOT READY:** the auditor's four changes are in, for its second reading; whole suites running on this cut |
+| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `785cc0ed45ca1c2fc23796eba677c2028bc6870ee27f19a281e0ebf0c74ef84a` | `c4cceab32b30` (01, with track 2's 01 and 02) | `f74b80f53412` | **NOT READY:** not audited; whole suites not run on it |
+
+**Withdrawn:** 01 as `d5d7dbdbdb19`, `12cf5f77b992`, `9651e11a5018`; 02 as `0f772ecdb4c7`.
+
+01 applies before or after track 2's `coordinator-role` 01 to 03, to the same tree.
 
 ## 01: a visit leaves a line, or it does not happen
 
 Off: `COMPANY_SIGN_IN_SWITCHES.visits` is false, nobody is on the list, nothing turns an account on, and nothing loads the new file. No new callable, no rules change, no index, no rule-10 file, nothing under `src/`.
 
-- The line goes in the visited district's own administrative log, with the visit, in one step, before anything is read. Every later read asks for the line again.
+- The line goes in the visited district's own administrative log, with the visit, in one step, before anything is read. Every later question asks again: is the account on, is the visit open, is its line there, is the district open to visits.
 - A line is only ever created. Its end is a second line. No browser reads, changes or removes either.
-- One visit at a time, two hours. One student's record at a time, with its own reason and its own line, 30 minutes.
-- `functions/lib/studentKeptRecords.js`: when a student is permanently deleted, a visit's line loses the student and keeps who, when and why. No line carries the mark today, so every other line is treated as before.
+- One address has one record, so one visit at a time, however it signs in. Two hours.
+- One student's record at a time, with its own reason and its own line, 30 minutes. The student is asked to be in the district at each read, not only when opened.
+- A reason is words that can be seen.
+- A sign-in with any role or power is never the company's.
+- `functions/lib/studentKeptRecords.js`: when a student is permanently deleted, a visit's line loses the student and keeps who, when and why. No line carries the mark today, so every other line is treated as before. The account's own record names no student.
 
 **Differs from the design:** the account's record is a document in `adminControl`, which exists and is closed to browsers, so C7's new collection and rules row R2 are not needed. The district's lines can be asked for by equality alone, so I1 may not be needed either.
 
-**Waits for the owner (C1 to C10):** the callables, the sign-in for a visit, the district's list, and ending a visit from the district's side. The two hours and 30 minutes are two constants.
-
-**Run, on this cut unless it says otherwise:**
-
-| What | Result |
-| --- | --- |
-| Own tests: unit 7, database emulator 13, rules 2 | all pass; 34 breaks, all caught (on the first cut; only a switch's name and a test's clean-up changed since) |
-| Whole callable suite (`test:callable-boundaries:emulator`) | 181 of 181, with the clean-up |
-| `test:student-deletion`, `test:student-purge`, `test:roster-link-deleted-student` | 78 of 78, 53 of 53, 20 of 20 (first cut) |
-| Whole rules suite | 618 of 618 (first cut) |
-| `tests/tools` | 2,165 of 2,165 (first cut) |
-| Whole platform suite | first cut: 25,569 pass, 1 fail, mended here (a switch's name must end in `_SWITCHES`). **Running again** |
-| Built website, base against patch, same commit and time stamped | 830 files, all the same, so first load is +0 / +0 / +0 |
-| Lint; switch ledger from the base in one step | 0; 0 |
-
-**What the first cut got wrong:** the switch's name, and an emulator test that left made-up districts behind for the suite's next files. Neither was in the product's code.
-
-**Not run:** CI's browser jobs. The planner names four workflows for these files because it goes by folder; the built website is the same byte for byte and no function loads the new files. No emulator suite but those above.
+**A visit to a district that has since closed** can still be ended, so that its end is written. Nothing else can be done in it.
 
 ## 02: a visit's sign-in is held to its list
 
 Needs 01, and track 2's `coordinator-role` 01 and 02 (`claude/lane-coordinator-reports-design`). It takes effect with their 03, the hook, which waits for the integrator's go-ahead.
 
 - A sign-in with a visit's label is refused every function that is not on a visit's list. **The list is empty:** no function has been built for a visit. One added next year is refused too. No switch is asked.
-- A function on the list would run in the district visited and no other, and only while the visit is open and its line is in that district's log.
+- A function on the list would run in the district visited and no other, and only while every question of 01 is answered yes.
 - `visitClaims` says what a visit's sign-in is to carry, `rulesUntil: 0` among it. Nothing gives one.
 - One made-up label in track 2's `narrowSignIn.test.mjs` is renamed, because it had the visit's own name.
 
-**Run:** unit 16 of 16 in the three files; emulator 16 of 16 in the two visit files; 9 breaks, all caught; lint 0; ledger from the base in one step 0. **Not run yet:** the whole platform suite and the whole callable suite on this tree.
+## What the later pieces must keep to
+
+- **The operator's tool that turns the account on and off:** turning it off ends the open visit, with its line, and clears it. Turning it on starts with no visit. It writes one record for one address.
+- **Waits for the owner (C1 to C10):** the functions, the sign-in for a visit, the district's list, and ending a visit from the district's side. The two hours and 30 minutes are two constants.
+- **Waits for the integrator:** one condition in `firestore.rules`, `signedIn()`, for the label `rulesUntil`.
+
+## What was run
+
+| What | 01, this cut | 02, this cut |
+| --- | --- | --- |
+| Own unit tests | 8 of 8 | 17 of 17, with track 2's |
+| Own database emulator tests | 16 of 16 | 20 of 20, with 01's |
+| Own rules tests | 2 of 2, first cut; the file is the same | the same |
+| Breaks made on purpose | running | running |
+| `switchLedger`, stamping, data map and inventory tests | in the whole suite | 49 of 49 |
+| Whole platform suite | running | not run |
+| Whole callable, student deletion, purge, roster link and rules suites | first cut: 181, 78, 53, 20 and 618, all pass. To be run again | not run |
+| `tests/tools` | first cut: 2,165 of 2,165 | not run |
+| Built website against the base's, same commit and time stamped | the same, 830 files (first cut; nothing it is built from has changed), so first load is +0 / +0 / +0 | nothing under `src/` changes |
+| Lint; switch ledger from the base in one step | 0; 0 | 0; 0 |
+
+**Not run:** CI's browser jobs. The planner names four workflows for these files because it goes by folder; the built website is the same byte for byte and no function in use loads the new files.

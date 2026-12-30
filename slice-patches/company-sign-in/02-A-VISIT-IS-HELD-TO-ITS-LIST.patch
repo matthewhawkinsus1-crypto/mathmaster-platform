@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
-index 3e81bc395..877a26239 100644
+index 418f54d67..8e3ebdeaf 100644
 --- a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"f36b1d9746e5a6d7","at":"+1,232 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
-+{"key":"3c1b0c8fb7ee2cd0","at":"+1,239 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded only for a sign-in with a visit's label, which nobody carries, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
+-{"key":"6693f580204064c6","at":"+1,247 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
++{"key":"772ffa8b3a376517","at":"+1,254 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded only for a sign-in with a visit's label, which nobody carries, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json b/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json
 index 6ffd8aef0..c859432b3 100644
@@ -17,13 +17,13 @@ index 6ffd8aef0..c859432b3 100644
 +{"key":"c9f8eb90f2d7c115","at":"+1,148 (added)","box":"b","what":"New file: a sign-in held to a short list, a coordinator's and a company visit's; nobody carries either label as shipped, and for every other nothing is read or awaited"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
-index 6ddbd4f95..afc77050e 100644
+index caac10e5e..8f5596d2b 100644
 --- a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
 @@ -1,3 +1,3 @@
  [
--{"key":"3c31efb961b3b388","at":"+1,127 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
-+{"key":"e2d5f461007d3e5c","at":"+1,137 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list), what a visit may ask (nothing) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
+-{"key":"bd512bc94faca9bd","at":"+1,141 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
++{"key":"436f6a2a05b763b8","at":"+1,151 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list), what a visit may ask (nothing) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/company-visits.md b/docs/plans/switch-ledger/notes/company-visits.md
 index 9bb7e8707..5924d531a 100644
@@ -38,7 +38,7 @@ index 9bb7e8707..5924d531a 100644
 +
 +Box (b), on the coordinator's role's `narrowSignIn.js`. A sign-in with the label `companyVisit` is refused every function not on `VISIT_FUNCTIONS`, which is empty. Nobody carries the label, and nothing gives it. For every other sign-in the guard looks at one more label and reads nothing.
 diff --git a/functions/lib/companyVisits.js b/functions/lib/companyVisits.js
-index 7c6a01898..ceeb10a53 100644
+index 051d73631..d22df1482 100644
 --- a/functions/lib/companyVisits.js
 +++ b/functions/lib/companyVisits.js
 @@ -39,7 +39,8 @@
@@ -51,7 +51,7 @@ index 7c6a01898..ceeb10a53 100644
   * COMPANY_SIGN_IN_SWITCHES.visits off, or nobody on the list, every function here
   * refuses before it reads or writes. Nothing here turns an account on.
   */
-@@ -174,6 +175,12 @@ const refuseWithoutLine = (snapshot, visit, action) => {
+@@ -187,6 +188,12 @@ const refuseWithoutLine = (snapshot, visit, action) => {
    if (stored?.action !== action || stored.district !== visit.district || stored.details?.visit !== visit.number) throw new HttpsError("permission-denied", WORDS.ended);
  };
  
@@ -64,7 +64,7 @@ index 7c6a01898..ceeb10a53 100644
  /** Run `read({ district, visit })` inside a visit that is open now and has its line. Answers what it answers. */
  async function readInVisit(db, { auth, nowMs = Date.now() } = {}, read) {
    await load();
-@@ -229,4 +236,4 @@ async function endVisit(db, { auth, nowMs = Date.now() } = {}) {
+@@ -244,4 +251,4 @@ async function endVisit(db, { auth, nowMs = Date.now() } = {}) {
    return { ended: true };
  }
  
@@ -133,7 +133,7 @@ index 50eda013c..b7d33627b 100644
 +  standInStaffRecordReaderForTest, standInVisitFunctionsForTest,
  };
 diff --git a/functions/shared/companyAccount.mjs b/functions/shared/companyAccount.mjs
-index 007e1a5cb..9169aa40d 100644
+index 37f7c14a6..66606749f 100644
 --- a/functions/shared/companyAccount.mjs
 +++ b/functions/shared/companyAccount.mjs
 @@ -9,8 +9,8 @@
@@ -147,7 +147,7 @@ index 007e1a5cb..9169aa40d 100644
  
  import { createHash } from 'node:crypto';
  
-@@ -65,6 +65,16 @@ export const VISIT_LABEL = 'companyVisit';
+@@ -73,6 +73,16 @@ export const ROLE_AND_POWER_LABELS = Object.freeze([
  export const VISIT_UNTIL_LABEL = 'visitUntil';
  /** A visit's number, as companyVisits.js makes it. */
  const VISIT_NUMBER = /^[0-9a-f]{20}$/;
@@ -166,10 +166,10 @@ index 007e1a5cb..9169aa40d 100644
    constructor(code, message) {
 diff --git a/tests/integration/callableBoundaries/companyVisitSignIn.test.mjs b/tests/integration/callableBoundaries/companyVisitSignIn.test.mjs
 new file mode 100644
-index 000000000..802cf10b8
+index 000000000..89adaff9b
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/companyVisitSignIn.test.mjs
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,91 @@
 +/*
 + * WHAT A COMPANY VISIT'S SIGN-IN IS TOLD WHEN IT ASKS THE SERVER FOR ANYTHING (functions/lib/narrowSignIn.js; the
 + * owner's Q685), against the real database software: one function is stood in as a visit's, since none is built.
@@ -193,6 +193,7 @@ index 000000000..802cf10b8
 +const COMPANY = 'visit.signin@company.example';
 +const UID = 'visit-signin-company';
 +const HERE = 'visit-signin-here';
++const ACCOUNT = `adminControl/companyAccount-${companyFingerprintOf(COMPANY)}`;
 +const undo = [standInCompanySignInForTest({ visits: true }), standInCompanyAddressesForTest([COMPANY]), standInVisitFunctionsForTest(['listClasses'])];
 +const base = { email: COMPANY, email_verified: true };
 +let asFound;
@@ -202,15 +203,18 @@ index 000000000..802cf10b8
 +  const { record, settings } = districtRecordFromProfile(buildDistrictProfile(HERE, { name: 'Visit sign-in', shortName: HERE, state: 'TX' }), { status: 'setup' });
 +  await db.doc(`districts/${HERE}`).set(record);
 +  await db.doc(`districts/${HERE}/settings/policy`).set(settings);
-+  await db.doc(`adminControl/companyAccount-${UID}`).set({ on: true, fingerprint: companyFingerprintOf(COMPANY), visit: null });
++  await db.doc(ACCOUNT).set({ on: true, fingerprint: companyFingerprintOf(COMPANY), visit: null });
 +});
 +after(async () => {
 +  undo.forEach((back) => back());
-+  await db.recursiveDelete(db.doc(`districts/${HERE}`));
-+  await db.doc(`adminControl/companyAccount-${UID}`).delete();
-+  await Promise.all((await db.collection('adminAuditLog').where('district', '==', HERE).get()).docs.map((entry) => entry.ref.delete()));
-+  assert.deepEqual(changesBetween(asFound, await projectSnapshot()), NOTHING_CHANGED);
-+  await shutdown();
++  try {
++    await db.recursiveDelete(db.doc(`districts/${HERE}`));
++    await db.doc(ACCOUNT).delete();
++    await Promise.all((await db.collection('adminAuditLog').where('district', '==', HERE).get()).docs.map((entry) => entry.ref.delete()));
++    assert.deepEqual(changesBetween(asFound, await projectSnapshot()), NOTHING_CHANGED);
++  } finally {
++    await shutdown();
++  }
 +});
 +const start = () => startVisit(db, { auth: { uid: UID, token: { ...base, auth_time: Date.now() / 1000 - 5, firebase: { sign_in_provider: 'google.com' } } }, district: HERE, reason: 'Helping with the first classes' });
 +const ask = (visit, name = 'listClasses', labels = {}) => refuseWhatANarrowSignInMayNotAsk(name, { auth: { uid: UID, token: { ...base, ...visitClaims(visit), ...labels } }, data: {} });
@@ -239,9 +243,17 @@ index 000000000..802cf10b8
 +  await endVisit(db, { auth: { uid: UID, token: { ...base, ...visitClaims(second) } } });
 +  await assert.rejects(ask(second), ended);
 +  const third = await start();
-+  await db.doc(`adminControl/companyAccount-${UID}`).update({ on: false });
++  await db.doc(ACCOUNT).update({ on: false });
 +  await assert.rejects(ask(third), { code: 'permission-denied', message: 'This account cannot use the company page.' });
-+  await db.doc(`adminControl/companyAccount-${UID}`).update({ on: true });
++  await db.doc(ACCOUNT).update({ on: true });
++});
++
++test('a district that closes during the visit is asked nothing more', async () => {
++  const visit = await start();
++  await db.doc(`districts/${HERE}`).update({ status: 'ended', endedAt: '2027-01-01' });
++  await assert.rejects(ask(visit), { code: 'failed-precondition', message: 'This district is closed.' });
++  await db.doc(`districts/${HERE}`).update({ status: 'setup', endedAt: null });
++  assert.deepEqual(await ask(visit), { district: HERE });
 +});
 +
 +test('a database that cannot be read is "try again", never yes', async (t) => {
@@ -250,7 +262,7 @@ index 000000000..802cf10b8
 +  await assert.rejects(ask(visit), { code: 'unavailable', message: RECORD_UNAVAILABLE });
 +});
 diff --git a/tests/platform/companyVisits.test.mjs b/tests/platform/companyVisits.test.mjs
-index acc04ca7e..87050734a 100644
+index 888240e12..57439e3ad 100644
 --- a/tests/platform/companyVisits.test.mjs
 +++ b/tests/platform/companyVisits.test.mjs
 @@ -44,6 +44,7 @@ test('off, or with nobody on the list, every function refuses before it touches
@@ -261,7 +273,7 @@ index acc04ca7e..87050734a 100644
      endVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), nowMs: NOW },
    };
    assert.deepEqual(Object.keys(calls).sort(), Object.keys(visits).filter((name) => typeof visits[name] === 'function').sort(), 'every function it offers');
-@@ -107,10 +108,14 @@ const codeFiles = (directory) => fs.readdirSync(path.join(repoRoot, directory),
+@@ -131,10 +132,14 @@ const codeFiles = (directory) => fs.readdirSync(path.join(repoRoot, directory),
    return /\.(c?js|mjs|jsx)$/.test(entry.name) ? [file] : [];
  });
  
