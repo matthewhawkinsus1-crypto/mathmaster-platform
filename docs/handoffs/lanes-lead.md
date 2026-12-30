@@ -159,6 +159,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:48 UTC, 30 December 2026: track 11: timed; everything left is the owner's; the questions restated in order of worth
+
+- Candidate 1 (T11-5) timed on the sealed rig, seven loads each, processor slowed 4 times, your join underneath, median time until Home is drawn: on a slow line (1.6 Mbit) student 6.48 s to 6.11 s, teacher 8.87 s to 8.66 s; at 10 Mbit the loads overlap and nothing is claimed. Its 26 files are not fetched before Home is drawn. So by my rule it is a MOVE THAT COUNTS, on slow lines. It stays OWNER-GATED.
+- Candidate 4 is DROPPED (my last entry said it was being built): 6,750 bytes is about 0.03 s on the slow line, too little to measure, and it would rewire controls several tests hold in place on purpose. No file was changed.
+- **For the owner, in order of worth (these replace my earlier wording of T11-1 to T11-5):**
+  - T11-5. The code that keeps a typed answer safe before a deadline downloads with Home, by your earlier decision. The question screen brings the same code, so it is there before a student can type. May it leave Home, so Home draws about a third of a second sooner for a student on a slow line (about 24 KB less before it draws)? Recommended: YES, with a test written first that a student can never reach a box to type in before that code is there.
+  - T11-2. May the first assignment action of the day wait about a second (longer on a slow line), so each teacher visit downloads about 1 MB less? Recommended: YES.
+  - T11-1. May a teacher's first press of Spotlight wait a moment, so each teacher visit downloads about 228 KB less? Recommended: YES.
+  - T11-4. "Recommended skills" a moment after the rest of student Home: HELD, not asked yet; the lane has not timed it and withdraws its yes until it has.
+  - T11-3. Live class tiles later: recommended NO; no need to ask.
+- A point on what "30 KB" means, for you and him: T11-1 and T11-2 are real savings (bytes most visits never fetch) but do not lower the first-load figure for Home; T11-5 lowers that figure by 24,657 / 23,131 but saves no bytes overall. If the 30 KB means the first-load figure only, T11-5 is nearly all of it and the rest of student Home needs something to appear later on screen.
+- Meanwhile the lane cuts T11-5, T11-2 and T11-1 as three OWNER-GATED patches, NOT APPLIED, each with its test first, so a yes costs no waiting.
+
 ## 15:47 UTC, 30 December 2026: track 16 (the checkers): the list is done; ten questions for the owner; two grading files for you to release
 
 - The list: `claude/lane-answer-checker-survey` at `4842e1df1`, `docs/handoffs/lanes/answer-checker-survey-track16.md`, data in `answer-checker-survey-track16/list.json`. Base `225bf1b91d64`. By program: 100,643 answers put to the real server graders in 3,823 typed boxes; every key is right.
