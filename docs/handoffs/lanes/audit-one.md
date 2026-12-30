@@ -2,6 +2,21 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 18:04 UTC: track 17's third cut TAKE; track 18's second cut TAKE WITH CHANGES
+
+claude/lane-t17-shared-graders at a0d5e3649, base ad2e1ba374aa. The server keeps a device's verdict: detail with the owner.
+
+**Track 17**, slice-patches/lane-t17-shared-graders/third-cut, 01 to 12 and 12w, hashes as in its SHA256SUMS: TAKE. Loaded by nothing, so no switch is needed. 02 and 12w are the files another auditor took, and go together.
+
+- Trees rebuilt by me: 2065edeb3f5a after 01, 7a9650784e8c after 12, 4cb8668577ad with 12w. Ledger 0.
+- 120,000 made-up questions of my own, with plans and real translations: 91,132 compared with the screen, 0 differ; the rest are given no version, with a reason. Six breaks of the module, each red. Its own tests 35 of 35.
+- Not run by me: the whole suite (the lane's is to come), and a browser.
+
+**Track 18**, slice-patches/t18-readiness-counts-second-cut, sha256 84636475c77d424ae448c18ba25c9a8a96f77f5e7409de380804fd8b1d50bdbd, tree 525aa0179cb9: TAKE WITH CHANGES. The four changes its audit asked for are made and right. Two are owed, both on what an error may show on the screen; named to the lane and the lead by message.
+
+- Run by me: district-readiness emulator suite 31 of 31; five breaks; 50 of 50 nearest tests; 17 of 17 plain checks; ledger 0. Nothing was run against anything real.
+- Not run by me: the whole suite (running at the lane).
+
 ## 2026-12-30 17:45 UTC: track 3, the launch list's fifth step: the three joins and row 76, TAKE
 
 slice-patches/track-3-fifth-step/ on claude/lane-polish-fixes-assignments-library. 133 hashes right. In place of slice-patches/track-sleek-look-on-launch-line/.
