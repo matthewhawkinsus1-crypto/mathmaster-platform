@@ -1,10 +1,10 @@
 # R8, an answer that a grader never finishes: the prompt for the owner's terminal
 
-**It is not ready to paste.** Only the commit to release is still missing. The integrator fills it in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 30 December**, after the merge. **It waits for the integrator's word:** the integrator reads `main`'s own checks on this commit, and gives the page to the owner only when they are green.
 
 **This page is not a yes.** It releases R8, a mend of the program, on its own typed yes. It turns no switch on or off and writes no record. Not run by anybody yet.
 
-The order: R7, then the second publishing of the Path questions, then R8. **The page of the Path questions must be closed before this one starts**, its step 6 too.
+The order: R7, then the second publishing of the Path questions, then R8. The Path questions were published on 30 December (`course-path-v2-e92b856a1bb2b5d6`), and their log line has its label. **That page must be closed before this one starts.**
 
 ## For the owner: what changes
 
@@ -18,7 +18,7 @@ The order: R7, then the second publishing of the Path questions, then R8. **The 
 | | |
 |---|---|
 | Live before it | `23f5bdcca7c9688419a0d0801bdf166149317472`: R7 |
-| The commit to release | `<R8_COMMIT>` |
+| The commit to release | `666581f983f99f29c7fbdcb9f8bbc100b1544eec` |
 | Its tree | starts `0d5191cb13bc`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `1038` (tests only) and `1039` (R8) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/algebra/simplifyFirstMatch.mjs`, and one new, `functions/shared/algebra/simplifyDidNotSettle.mjs` |
@@ -27,7 +27,7 @@ The order: R7, then the second publishing of the Path questions, then R8. **The 
 | What is sent | `functions,path-admin,hosting`. **`path-admin` too:** it carries its own copy of `functions/shared/`. No `indexes` and no `rules`, because nothing in them changes. All 287 functions go, so allow about two and a half hours |
 | The owner's yes | `Q843` for this release. The owner's yes to the merge was `Q841` |
 
-Tried on 30 December on the files as they will be merged, 1038 and 1039 on R7:
+Tried on 30 December on the files as they are merged, 1038 and 1039 on R7 (the same tree, `0d5191cb13bc`):
 
 - 287 definitions identical; the changed files are those of the table; no package, rule or index changes.
 - Rows 3 to 6 of step 5, except `Submit`, on the site's own Step Algebra board in a test browser with a made-up question. Row 5 on a phone's screen too. The words of step 5 are the board's own.
@@ -58,10 +58,12 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ```
 cd ~/mathmaster-platform && git fetch origin && git rev-parse origin/main
-cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'<R8_COMMIT>'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
+cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'666581f983f99f29c7fbdcb9f8bbc100b1544eec'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
 ```
 
-Expect: `<R8_COMMIT>`, then `MAIN GATE: passed`. Go on only then.
+The checkout still stands on R7's commit, `23f5bdcca7c9688419a0d0801bdf166149317472`. That is right: step 1 moves it. The integrator has read these checks already; this asks once more, on this computer.
+
+Expect: `666581f983f99f29c7fbdcb9f8bbc100b1544eec`, then `MAIN GATE: passed`. Go on only then.
 
 - `running` or `missing`: the checks of `main` are not finished. They take about 45 minutes. Do not start step 1; ask again later with the same command.
 - `failed`: STOP and tell the integrator, who puts it right. Never an override.
@@ -86,7 +88,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r8"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='23f5bdcca7c9688419a0d0801bdf166149317472'
-export NEW='<R8_COMMIT>'
+export NEW='666581f983f99f29c7fbdcb9f8bbc100b1544eec'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -221,7 +223,7 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
 
-**Still owed since R6's page, if it was not done yet: the check of the first class day.** It belongs to the evening of the first day on which a class has used MathMaster. Neither this release nor the next one waits for it. It is run with this page's folder, and it takes the place of the command on R7's page:
+**Still owed, from R6's page and R7's: the check of the first class day.** It belongs to the evening of the first day on which a class has used MathMaster. Neither this release nor the next one waits for it. It is run with this page's folder, and it takes the place of the command on R7's page:
 
 ```
 . ~/mathmaster-r8/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true > "$NOTES/ready-class-day.txt" ; grep -E '^[A-Z ]+ +11[.]|^(NOT READY|NOTED) +3[.]' "$NOTES/ready-class-day.txt" ; grep -cE '^READY +3[.]' "$NOTES/ready-class-day.txt"
