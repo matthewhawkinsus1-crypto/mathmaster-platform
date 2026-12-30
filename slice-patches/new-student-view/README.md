@@ -96,5 +96,22 @@ Answered: late answers on Home, patch 6, **yes, Q723**.
 
 ## Checks
 
-Running. Group by group: ledger 0, lint 0, theme colors with nothing of this set. Results follow here.
+All on the final set, tree after 10, unless said.
+
+- **Off means off:** the built files are the same as the line's, all of them, and the same on the trial line. (One build record outside the shipped files, `.vite/manifest.json`, holds the folder a build was made in.) Patches 1 to 7 were each checked this way too.
+- **Ledger** 0 for each patch from the one before, and for 1 to 10 from the line. **Lint** 0 errors. **Theme colors:** nothing of this set.
+- **Student and CI tests** after each of 1 to 7: 3,392 up to 3,459, none failed.
+- **Browser checks, in CI's fonts, in a network with no way out:** Frame 130, Grades 139, Places, Screens, Question 302, bar text, secure Test 209, and the calculator's for N20. All pass.
+- **First-load bytes** (`slice-patches/first-load-bytes/measure.mjs`, gzip):
+
+| | Sign-in | Student Home | Teacher Home |
+| --- | --- | --- | --- |
+| Switch off | 0 | 0 | 0 |
+| Switch on | +306 | +330 | -29,831 |
+| Of that, patch 6 | 0 | +53 | +1 |
+| Trial line, off | 0 | 0 | 0 |
+| Trial line, on | +122 | -566 | -30,368 |
+
+  With the switch on the first-load budget check passes, student Home 34.3 KB under its limit. **Measure with the script as it stands after patch 4:** before it, the count leaves out the new view's own Home and reads 30 KB too low. **Q723 was put as about 40 bytes; here it is 53.**
+- **Whole platform and tools suites, both builds,** on this tree, on the three patches apart and on the trial line: running; results are added here.
 
