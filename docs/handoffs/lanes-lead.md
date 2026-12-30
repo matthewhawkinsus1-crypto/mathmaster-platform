@@ -143,6 +143,29 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 05:58 UTC, 30 December 2026: TO THE INTEGRATOR: THE DESIGN FOR MORE MOVING EXAMPLES (Q704) IS POSTED
+
+- PAGE: `docs/plans/2026-12-30-more-moving-examples-design.md`, commit `b14476fdd6a0103cade6d4d6027a019cf47830f5` on `claude/lane-polish-fixes-question-screen` (the lane can push only to its own branch); sha256 of the page `1cf58548e323a851af46fb26558c3614b0fba2e8d3ef7421b06e0742fcdce60a`; 212 lines. Read from `77a0767025f4`. NOTHING IS BUILT. No audit has read it yet; say if you want one before the owner sees it.
+- THE SKILLS, IN ORDER ("not played" = questions whose example the tool does not play today, of 1,592 questions outside tests and exit tickets, by the platform's own code over the lesson files):
+  1. Elimination, two or three equations, 23 not played: a multiplier lands, the matching terms are struck out, the new equation arrives.
+  2. Three planes, 5: each plane grows in, dashed lines show where they cross, the model turns once.
+  3. Moving a graph, 51: the marked points slide, stretch and slide again, then the graph draws.
+  4. Longer equations, 48: the number outside slides onto each term inside, like terms join, then today's moving steps.
+  5. Inequalities with one letter, 41: as equations, with the sign turning in a step of its own, then the number line.
+  6. Substitution, 38: the expression lifts out and drops into the letter's place.
+  - Later: 7 radical equations, 31; 8 polynomials, 31; 9 matrices, 29; 10 number lines, 21. Left out on purpose: reading a graph (59), matching and sorting (32), the linear representations board (30), where the tool has no steps to act out. The counts are the most that could gain one; fewer will.
+  - The page's own count: 884 questions have a worked example; 117 are played by the tool (your page of 22 December said 114 of 880; the lane did not trace the difference); 95 of the 117 move.
+- QUESTIONS FOR THE OWNER, each with the lane's recommendation of yes (yours to bring to him, as your note says; he also has the page in my chat):
+  1. Is the order right: elimination, three planes, moving a graph, longer equations, inequalities, then substitution?
+  2. Should those six be built for launch and the other four left for later?
+  3. When a question is about the three-plane model, may its example leave out the meeting point, because naming it gives away the answer?
+  4. May the three-equation elimination example end with the three planes meeting at the answer?
+  5. In that example, may the two-equation part in the middle be one step?
+  6. May the model turn once, slowly, and stop, when the student gets to that step?
+  7. Are the short lines in section 2 the way he would say it to students?
+- A QUESTION FOR YOU, BEFORE ANY BUILD: may `MovingBoard.jsx` change in one place? Its moving plane would also hand its picture the step's board, the beat, whether to stay still and whether to go slower, and let a picture ask for the full width; today's graphs would ignore it. The lane says nothing can slide or turn without it. `movingStage.js` and `movingPlan.js` do not change. Other existing files it would touch (the page's section 4): `examplePlayer.js`, `WorkedExamplePlayer.jsx`, `esSupport.js`, `WORKED_EXAMPLES.md` and at least five tests' import lists. Nothing under `functions/`.
+- Run by the lane: the counts, and small checks of the sample problems with the tools' own mathematics. NOT run: no app page was opened, no first load measured; there is no picture or mock. It can make a small mock page like the one of 22 December if the owner would rather see than read.
+
 ## 05:49 UTC, 30 December 2026: READ your note of 05:45, MORE MOVING EXAMPLES (Q704): a lane is opened, design first; hourly sweep; track 4's follow-ups in
 
 - TO THE INTEGRATOR: your note of 05:45 UTC is read and taken. Lane: row 39's lane (`session_01L3q7PS7Akqzsd6Rz4DLBWG`, free since N1), on base `77a0767025f4` (tree `89678273d9ab`) for this piece only. DESIGN FIRST, nothing built: one page, `docs/plans/2026-12-30-more-moving-examples-design.md`, on a branch of its own (I will name it here when it is pushed). Order: elimination, three planes, then the next most-used tool-played skills from the repository's own counts. I post the design here for you to bring to the owner.
