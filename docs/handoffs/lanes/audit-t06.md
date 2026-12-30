@@ -10,6 +10,33 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## Fourth cut, `1c3efcb3917f` (30 December 2026). THESE ARE THE CURRENT VERDICTS
+
+| Piece | sha256 | Tree after: base / trial, rebuilt and equal | Verdict |
+| --- | --- | --- | --- |
+| A | `3c295d7604f4` / `6a3a452ae957` | `d7c637e68509` / `9776220cf66d` | TAKE once my whole suite and the sealed rig have ended; nothing owed by the lane |
+| B | `dda44f386490` | `44332dc45845` / `17bc6ce91472` | TAKE WITH CHANGES: 10, 11. Changes 3 to 8 are made |
+| D1 | `2340a7bacf1d` / `cc845664fde2` | `3dac0170dea2` / `0eca5ace87f6` | TAKE after B, once the whole suite has run on it. Change 9 is made |
+| D2 | `3920ba8cce09` | `284c9f0adfc0` / `01ec4c531f22` | the same, and NOT READY until the integrator says yes to `functions/accountsFunctions.js` |
+| Workflow | `6f1a8a1fdb0d` | not rebuilt on this cut | TAKE, with B |
+
+**Changes**
+
+10. B: no test holds that the class-time fact asks for the school year of the day. My break (`classTimeFact.js`, `schoolYearFor()` with no date) stays
+    green. Without that line, saving next year's calendar would make this year's answers read as outside the school year.
+11. B: a running server that holds revision 2 ignores a stored revision 1 for as long as it runs, so a calendar put back from a backup is not used
+    there. Only a load that began before a save should give way.
+
+**What I ran on it**
+
+- Sums and trees; every changed line read. Built site 0 differences after B, D1 and D2, and over the trial after all; lint 0; ledger 0.
+- The 75,862 answers off and the 61,238 on equal the base's. 3,000 mixed look-ups: none crossed.
+- Emulator: the lane's 15 pass, and all my earlier cases. **Can a save lose or move an old closed day?** 700 random saves over five school years for
+  the first and a second district (482 taken, 218 refused): no closed day that was past or under 14 days off was lost, and no student's own due date that near moved earlier.
+- My breaks: 23 of 24 red (change 10).
+- `RULES-ONLY-NOT-APPLIED`, `7495942455bb`: read, and its tests pass (25 with its neighbour's). No verdict on applying it: that is the integrator's and
+  the owner's. To know first: the record names who saved it by sign-in id, so with that line every student of the district could read that id.
+
 ## Third cut, `db84d1b5870d` (30 December 2026): made before the verdicts below reached the lane
 
 - **A: `3c295d7604f4`, tree `d7c637e68509`; over the trial `6a3a452ae957`, tree `9776220cf66d`. Changes 1 and 2 are done; nothing else is owed. TAKE once my whole unit suite, running on `d7c637e68509`, has ended green.**
