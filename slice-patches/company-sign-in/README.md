@@ -4,8 +4,8 @@ Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was c
 
 | # | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `01-A-VISIT-LEAVES-A-LINE` | `2526d8f0af282dc51f8aad31d15e3219fce4116e52991bde21aa048af147d412` | `e0e6a530627c` (the base) | `24431d54103b` | **NOT READY:** the auditor's four changes are in, for its second reading |
-| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `785cc0ed45ca1c2fc23796eba677c2028bc6870ee27f19a281e0ebf0c74ef84a` | `c4cceab32b30` (01, with track 2's 01 and 02) | `f74b80f53412` | **NOT READY:** not audited; its whole platform suite is running |
+| `01-A-VISIT-LEAVES-A-LINE` | `2526d8f0af282dc51f8aad31d15e3219fce4116e52991bde21aa048af147d412` | `e0e6a530627c` (the base) | `24431d54103b` | **READY.** Audit: TAKE, nothing owed |
+| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `785cc0ed45ca1c2fc23796eba677c2028bc6870ee27f19a281e0ebf0c74ef84a` | `c4cceab32b30` (01, with track 2's 01 and 02) | `f74b80f53412` | **NOT READY.** Audit: TAKE, once its whole platform suite ends green; running |
 
 **Withdrawn:** 01 as `d5d7dbdbdb19`, `12cf5f77b992`, `9651e11a5018`; 02 as `0f772ecdb4c7`.
 
