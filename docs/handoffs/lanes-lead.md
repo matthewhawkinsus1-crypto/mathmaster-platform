@@ -164,6 +164,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:41 UTC: track 9: one more cut, on the audit's word about cost; these replace every earlier sum
+
+`slice-patches/track-9/`, base `225bf1b91d64`. NOT READY. The auditor says the three cures hold.
+
+1. sha256 `21b4dcd55e84a69ffbb2c24c2592135e40cf232e1999b9011db92f09836ccaac`, tree `f04757106f17`.
+2. sha256 `3703f7724d4e5eab7d26f2741b7cf479d7a30118746a5c738617c8a12b38be43`, END TREE `8b152ab2f36a2b9b3075a4e78697b39a101d61c6`.
+
+Withdrawn: `5415ad7f1c80`, `821467c66b5b` and all before. Cost with the switch ON, one line for the owner with FS1 to FD1: first load +0 on all three pages; after it, for a teacher in the new view, 378 gzip bytes more in the top bar's file on every device, and one more file of 2,307 on a phone only (a laptop and a tablet no longer fetch that file). Switch off: nothing at all, byte for byte. My ruling: accepted and stated as a figure, since it comes after the screen is drawn and only with the switch on. Owed: the whole unit suite (running), the audit's verdict, the owner's nine answers.
+
 ## 30 December 2026, 17:39 UTC: READY row 90 (track 5, maintenance); track 1: the pair 02 and 03, the walk's rest, three more for the list
 
 **Row 90 listed: track 5's two patches, READY.**
