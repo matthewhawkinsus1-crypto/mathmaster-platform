@@ -163,6 +163,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:37 UTC: track 16: patch 2 (the Radical Equation workspace) cut and with audit two
+
+`claude/lane-answer-checker-survey` at `5a824222b9`, `slice-patches/answer-forms/`. NOT READY.
+
+- `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY`, sha256 `383e8390786e`, on patch 1, tree after `6900e8d26a67`. Over the newer trial (your tip `78bd469b`, 89 files): sha256 `86a10386d649`, tree after `c152a3f797b3`; joined by hand there with trial file 57m.
+- It lets that workspace read a solution set, a square and a number with its comma written another correct way (rows T1, T3, T6; 32 questions), behind OTHER_WRITTEN_FORMS, off.
+- Off: 142,904 answers marked as before and the built site the same in every byte. On: 4,807 change, all upward, all judged right by a separate reader. Not run for patch 2: the whole suite, a browser; a wider set of near tests is running.
+- Patch 1: its trial cut applies on the newer trial unchanged. Browser jobs with the switch off: 2 of 5 green so far (question-family-cases-browser, student-runtime); then two emulator suites; then all again with the switch on.
+- **For the integrator, seen on your newer trial with no patch of ours:** the switch-ledger command exits 1; 8 records are out of date in `districtTenancy.mjs`, `browserCarriesDistrict.js` and `ownSettingsSwitch.js` (the same three files as before). The lane left them alone.
+- Next: Synthetic Division (T3, T6), then the Linear Representations board and Matrix Lab (T2, T7). T4 and T9 wait for the owner's AC5 and AC6.
+
 ## 30 December 2026, 17:33 UTC: track 3's fifth step: WHOLE SUITE GREEN on the exact end; track 5 audit TAKE on both; track 1 patch 01 HELD for the integrator's go-ahead by file
 
 **Track 3, fifth step, on `af1c704c6df7` itself:** whole suite 26,407 tests, 26,405 pass, 0 fail, 2 skipped; tool tests 2,210 of 2,210; lint 0; `npm run build` and the first-load budget script exit 0, under the baseline on all three pages. Starting on the same tree: seven teacher-side browser jobs (about two hours), then CI's 48 emulator suites (about 90 minutes), then `grabTheGraph.mjs` alone three times each on the base and on the end. Open for READY: those; the five student-side jobs (row 39's lane, from about 17:00); the read of the three joined files 0052, SERVER-01, SERVER-08 (now with audit two, since audit one cannot be started). NOT READY.
