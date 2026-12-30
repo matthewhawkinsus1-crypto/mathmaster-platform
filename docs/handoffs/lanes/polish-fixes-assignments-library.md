@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 22:51 UTC: the second red is the launch line's own, shown by row 39's lane
+
+**From row 39's lane, run there, not here:** `resizeLoopJourneys.mjs` fails the same way on the base alone, `d2941fbe7e47`, as on `88ea35479521`, one run each. **It is a real fault on a phone, not a stale check:** the question's frame (`MobileViewportContainer.jsx`) takes the "use MathMaster's keypad" mark off boxes that brought it themselves, and since trial 57h made the tools' number boxes text boxes they are not found by type again, so the keypad does not open on them. With the mark kept, the file passes, 3 of 3 rounds in one run. That lane cuts the fix for the lead; track 3's files need nothing. **Its five jobs: 4 green, 1 red from the base.**
+
+**The calculator on `88ea35479521`,** same lane, 1366 wide by 768, 681, 633, 600 and 560: `newViewsSchoolHeights` and `calculatorKeyboard` PASS; the pictures it looked at (768 in both views, 560 in the new view) show the whole SCIENTIFIC calculator, no key cut. **Not looked at by anyone yet: the four-function calculator (0103) with trial 57z;** no check opens it. I do that here when the emulator suites and the corrected check are done.
+
 ## 2026-12-30, 22:44 UTC: a second red, cause NOT known: `resizeLoopJourneys.mjs`
 
 **From row 39's lane, run there on `88ea35479521`:** `pass3-student-journeys-2`, 1 of its 15 commands: "FAIL the cycles ran — locator.tap: Timeout 30000ms exceeded", then 0 of 3 for the number keypad and for Work View. Its other four jobs are green. Its own runs were beside it. That lane runs the file alone on this end and on the base without track 3; until then nobody says whose it is. No track 3 patch changes that file, which proves nothing about the cause.
