@@ -21,6 +21,36 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The new student view, groups 5 to 9, for the launch line (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/`, commits `03b78643e` and `b935b1308`, on `c24eba13a39c`. Switch off. **1 to 11: TAKE.** The three apart are sound for what they say, and each still waits for the owner's own yes.
+
+- sha256 and every tree match, on the base, on 11 and on the trial line's 01 to 17. The page's base, `c24eba13a3fd`, does not exist; it is `c24eba13a39c`. To correct on the page.
+- On the trial line as it is now (01 to 25, and 02 to 33) patch 1 does not go on with `git apply --index`: Grab the Graph put a line beside it in `scripts/lib/ciAreas.mjs`. `--3way` joins it with no conflict, and 2 to 11 follow. On 01 to 25 with it: 1,281 of 1,281 tests that reach it.
+- **Off is off:** two builds with one stamp, 830 files, no difference, with 1 to 10 and again with 11. Switched on, the first-load check passes: a student's Home is 34.3 KB under its limit.
+- Read in full: every file students have today, the joins, the new styles, the four changed test sets and the default. Every change in today's files is folded away. The five test names that went were each replaced by one for the new behavior, none loosened.
+- The two test sets kept apart hold what they say: switched on, 3,716 of 3,716; for every student, 3,717 of 3,717; the calculator's, 4,135 of 4,135. On the set itself 3,716 pass; the other 88 need an emulator, which was not running.
+- Browser checks, in CI's fonts: Frame 130, Grades 139, Places, Screens, bar text, secure Test 209, Question 302, and 306 with patch 11. The calculator on a short screen passes, and is red 22 times without its patch.
+- Fifteen faults of mine. Fourteen go red; the page that scrolled and Submit out of sight are red in the browser checks only. One does not: taking a browser check out of the CI file is noticed by nothing. That was so before this set. `newStudentViewScreens.mjs` is in no CI file for that reason, and passes by hand.
+- `recordsWithoutDistrict.test.mjs` is red on the set and on its base alike; it is mended on the line.
+- Not run by me: the whole suites (the lane: 25,653 of 25,656 on 1 to 10, that one red and two skipped; tools 2,165 of 2,165; 11's are still running), the emulator jobs, the walk with the made-up school.
+
+## A finished make-up after a Recovery only (support-records lane, 30 December)
+
+`slice-patches/teams-card-part-never-done/0002`, commit `54632d3d68ad`, sha256 `72a6f7e6fbb3`, tree `19ec32dccd67` on `ef6131163` with 0001. The mend for Q725. **TAKE.**
+
+- Only the two reasons that mean "never done" are raised. Held work, work under review and a missing ID stay as they were; a blank with no finished make-up stays blank, and no zero is sent.
+- The state 0001 added goes, rightly: the card now promises what Sync sends. A raise lost between 28 December and this patch comes back at the next publish.
+- 139 test files that reach it: 2,023 pass; one file needs an emulator. Three faults of mine, each red: the mend undone, every reason raised, the publish's words changed. Ledger clean. It also goes on the trial line at 02 to 33.
+- Not run: the whole suite, the emulator jobs, the page's browser journeys.
+
+## Three mends found while filming, 03 cut again (demo school administrator lane, 30 December)
+
+`slice-patches/found-while-filming/03-after-33.patch`, commit `9b5899f09`, sha256 `f3a88a63214a`, tree `d7f7d834e4a6` on `d84b42b9a` with 02 to 33. **TAKE.** Also the same change for `7e54fc738`, sha256 `3bdfcf905546`, tree `cc5f61b05d66`: **TAKE.** One or the other, not both.
+
+- All three points below are mended. In the cut for the trial line, number 33 does two of them, and both are there.
+- 1,630 and 1,473 tests that reach them pass; three faults of mine, each red. Ledger, lint and writing checks clean. Not run: the whole suite, the build sizes.
+
 ## Three mends found while filming (demo school administrator lane, 30 December)
 
 `slice-patches/found-while-filming/`, commit `0d01ef444`, on `7e54fc738`. Trees after 01, 02, 03: `f1df8339e5ce`, `db79e879d1e8`, `ea25b0dd345e`. The files are separate, so 01 and 02 can go without 03.
