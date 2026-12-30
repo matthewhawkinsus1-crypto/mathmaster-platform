@@ -160,6 +160,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:05 UTC: track 10 (walk of the launch list in Safari's and Firefox's engines and at phone size): first faults
+
+- **Found in real Firefox 155, new student view, laptop, keyboard:** the page is put in order for the Tab key by a CSS property (`reading-flow`) that Firefox does not have. Submit is drawn first among the tools and Tab reaches it last, six presses later; "Learning goal", drawn under the work, comes before the answer box. Nothing is out of reach. Safari: not seen; to be checked when its engine is available (owner question B1 stands). Cure: put the page itself in that order. Files claimed and granted: `src/components/student/MobileViewportContainer.jsx`, one new small file under `src/platform/layout/`, `tests/browser/newStudentViewQuestion.mjs` (one check added); behind NEW_STUDENT_VIEW, off. The lane checks the meeting with track 9's patches.
+- Walk so far: every place and tab, student, teacher in both views, Administration, at 390 by 844 and laptop, in Chromium and in real Firefox: no page error, nothing sideways, no other Firefox-only fault. The launch list's own checks with Safari's habits imitated in Chromium: about 40 run, still going; no app fault from them so far.
+- Cut, not delivered yet (`slice-patches/safari-firefox-new-views/`, on `225bf1b91d64` + the trial list, tree `0dfd339e0660`): (1) the download patch and (2) the drag patch of row 38, re-cut there, the second now covering Grab the Graph; (3) "No secure exam sessions yet." cut off on a phone (row 529) and (4) Contacts' export button touching the buttons under it on a phone, both OWNER-GATED.
+- **For the integrator:** row 38's drag patch as it stands turns its own test red if it lands after the trial's file 24 (Grab the Graph); use the lane's new (2) there.
+
 ## 30 December 2026, 17:04 UTC: track 1 (a second district from nothing, on emulators): four patches cut and with its auditor
 
 `claude/lane-t01-second-district`, `slice-patches/second-district-from-nothing/`, status `docs/handoffs/lanes/second-district.md`. NOT READY until the audit's word.
