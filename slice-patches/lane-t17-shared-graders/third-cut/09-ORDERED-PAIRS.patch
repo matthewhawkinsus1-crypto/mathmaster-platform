@@ -1,0 +1,58 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+index df8708d42d91e4a00760dbd5d91f4cbc6654b4c3..e415fe9fa8110db3d003fc1b3a8c149179279fe6 100644
+--- a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fed5d05cdf7273c5","at":"+1,734 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
++{"key":"1b9ba961aa2c5a15","at":"+1,735 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
+ ]
+diff --git a/functions/shared/shownQuestionVersion.mjs b/functions/shared/shownQuestionVersion.mjs
+index e2b95c97749875604899087f6d937d948b028ddd..34bfe3b1eb07227b00baf2a23cff4aceade8784c 100644
+--- a/functions/shared/shownQuestionVersion.mjs
++++ b/functions/shared/shownQuestionVersion.mjs
+@@ -638,6 +638,7 @@ export const SHOWN_VERSION_KINDS = Object.freeze([
+   'linearSystem',
+   'lineFeatures',
+   'lineGraph',
++  'orderedPair',
+ ]);
+ 
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
+index f27c8eacfffe7544e3992fab4fb37d140b2300c2..84c6e8f08787ddfd3ed9ab7b1639c1402d4dcc40 100644
+--- a/tests/platform/shownQuestionVersion.test.mjs
++++ b/tests/platform/shownQuestionVersion.test.mjs
+@@ -164,7 +164,7 @@ test('a kind not on the list gives no version, on its own or in a pool', () => {
+       assert.equal(shownVersionFor({ question: asked, assignmentId: 'a', studentId: 's' }).reason, 'kind-not-listed');
+     }
+   }
+-  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable', 'linearSystem', 'lineFeatures', 'lineGraph']);
++  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable', 'linearSystem', 'lineFeatures', 'lineGraph', 'orderedPair']);
+ });
+ 
+ test('every other kind draws the screen\'s numbers from the same key', () => {
+diff --git a/tests/platform/shownVersionTypedVerdicts.test.mjs b/tests/platform/shownVersionTypedVerdicts.test.mjs
+index 6612e732f386fdbe3a0848047ab36c92b5ee1909..e3f63ce9edbc54fcf696e1d839f310f714522572 100644
+--- a/tests/platform/shownVersionTypedVerdicts.test.mjs
++++ b/tests/platform/shownVersionTypedVerdicts.test.mjs
+@@ -13,6 +13,7 @@ import { generateQuestion } from '../../src/problemGenerator.js';
+ import { SHOWN_VERSION_KINDS, shownVersionFor } from '../../functions/shared/shownQuestionVersion.mjs';
+ import {
+   gradeMultiAnswerResponse,
++  gradeOrderedPairResponse,
+   gradeSystemResponse,
+   gradeTableResponse,
+ } from '../../functions/shared/ordinaryResponseGrading.mjs';
+@@ -82,6 +83,11 @@ const ROWS = {
+       [{ slope: String(m + 1), intercept: String(b) }, false], [{ slope: String(m), intercept: String(b + 1) }, false], [{ slope: '', intercept: String(b) }, false], [{ slope: 'x', intercept: String(b) }, false],
+     ],
+   },
++  orderedPair: {
++    question: { type: 'orderedPair', generator: { kind: 'orderedPair' } },
++    screen: typedInOneBox(gradeOrderedPairResponse),
++    answers: ({ answer }) => [...pairForms(answer), ...wrongPairs(answer)],
++  },
+ };
+ 
+ for (const [kind, row] of Object.entries(ROWS)) {

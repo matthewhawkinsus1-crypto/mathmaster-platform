@@ -4,44 +4,45 @@ The server keeps a device's verdict: detail with the owner.
 
 Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set`. This branch holds patches and this page only.
 
-## Patches (`slice-patches/lane-t17-shared-graders/second-cut/`)
+## Patches (`slice-patches/lane-t17-shared-graders/third-cut/`)
 
 The tree before each is the tree after the one above it; before 01, the base's.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `01-SHOWN-VERSION-MODULE` | `947417569738f9c85a69d88937825ea7554f2ff0a7165b746fe6cdbb91641b0f` | `4d9170c5dee1` |
-| `02-COUNT-OF-STORED-ATTEMPTS-BY-KIND` | `58cb5288b3c31ca90e64500057a4b3060a26db453a2a0b491affef1ff9f775ae` | `87f31a6f0499` |
-| `03-FUNCTION-GRAPHS` | `ac4818843df2dbb5435f4f28ef13200d15409a00bcd4a43755a3ead316594709` | `b5d6dc51208c` |
-| `04-STEP-EQUATIONS` | `b5b8bdc9a2b725ccb4227c7b2e466364a73fc3adcff93dd738c26df76b6d68e5` | `a27f25be2bbd` |
-| `05-FUNCTION-TABLES` | `0bba977b81c4ea000fba449856f42533b400dc4c3d0deaba89bfd8ac28df4b03` | `5b4175946451` |
-| `06-LINEAR-SYSTEMS` | `e5bbe8d2f91d3e8d8da30016f7b601b658e49a146b05b370ea43228d7b1d3582` | `743b9f7acbde` |
-| `07-LINE-FEATURES` | `0e3a9e41d2bbb969f77ac1e2267cb852922981ab0da6ad5ba91ea56dd05360b5` | `3b738924b8f3` |
-| `08-LINE-GRAPHS` | `7b4cb4b76cf1cd3c5b85b172eec834b6bfebcb8cd14c7d510a2fb7b7d70ea384` | `5f4e2410905d` |
-| `09-ORDERED-PAIRS` | `06eb0061b70e74584a83583422c93fde390baa2211a20f122ec9a6fa1cee9db1` | `81441fb6798e` |
-| `10-LITERAL-EQUATIONS` | `3dfde3d7f799fa907151a051cc134d7b60e647dd0c31add855bb6cfdafc849ff` | `16714b9136f4` |
-| `11-GRAPH-FEATURES` | `84e768fae52717bd4510aa6275f1b647abcade6bfa5aeac73a072a0256bd3ff2` | `5883dcfe4ea6` |
-| `12-OWN-NUMBER-TEMPLATES` | `7835d5eff49f6d714a57225e9e985b905fbc10ff42ffb94b89bcda84f2215fe5` | `e79a23505720` |
-| `12w-WORKFLOW-RUNS-THE-COUNT-SUITE` | `295f1e819361651acd4d24f5e77b545fbc5d4eacc02c8ea02ac396466441b9e3` | `87bb2af13c11` |
+| `01-SHOWN-VERSION-MODULE` | `f487d43f48c649cc5ee948aebb372803daac0d998c926216350e15e1c787173a` | `2065edeb3f5a` |
+| `02-COUNT-OF-STORED-ATTEMPTS-BY-KIND` | `58cb5288b3c31ca90e64500057a4b3060a26db453a2a0b491affef1ff9f775ae` | `fdb54d9624c0` |
+| `03-FUNCTION-GRAPHS` | `8d56230b495dc3b1892a2871f4882230c93613c5a98eafd109243860a2fdfbc1` | `341c800310a8` |
+| `04-STEP-EQUATIONS` | `17a34dd01645adeab1ff6b7a59eef6e0b549090059107d6b5347e74fb81618b2` | `9967f9040a45` |
+| `05-FUNCTION-TABLES` | `2e648e9ca59fea2c81d156ca10e9182c65b560fee507d53d6b9a3bf8ddc38517` | `3ba5feb1c317` |
+| `06-LINEAR-SYSTEMS` | `1660b088cdfb358464ebd62234b9c9e83d307a498567ee6a873542c0bc782dea` | `fee03ea6d79f` |
+| `07-LINE-FEATURES` | `2abc20e7bb671e3e024d7eff51d7fb80484e837049deb776ab58f056b0e1e5e7` | `640af275e138` |
+| `08-LINE-GRAPHS` | `6de94885432b78add240221e6e6ffee0e441f1d830718a68c236fcaa1bd96882` | `3bae9719ac39` |
+| `09-ORDERED-PAIRS` | `dea60bbf53bafb13d689eeed01f8fd37e07be606f6655ff146683defe9f48d09` | `96093226e321` |
+| `10-LITERAL-EQUATIONS` | `bafeb923db6c760929cd0a8c1e93fc0dba833b979ea69fd3160e01a8e8bf608f` | `4f0b0a197f67` |
+| `11-GRAPH-FEATURES` | `cf2e2ae1586729bc6257cb431560325912187148049bc9651c804684666aaf99` | `221d0433870f` |
+| `12-OWN-NUMBER-TEMPLATES` | `2a6cbbd583e090129b1663ba832569adc9766dc7cfc7d8b7bc420c700b11c8a5` | `7a9650784e8c` |
+| `12w-WORKFLOW-RUNS-THE-COUNT-SUITE` | `295f1e819361651acd4d24f5e77b545fbc5d4eacc02c8ea02ac396466441b9e3` | `4cb8668577ad` |
 
-**Audit:** the first cut's 01 and 02 had TAKE WITH CHANGES. Those changes are made here, each fault with a failing test first. The second cut waits for its audit.
+**Audit of the second cut** (`audit-t17-second-cut.md` on `claude/lane-audit-t03`): 02 with 12w TAKE; 01 TAKE WITH CHANGES; 03 to 12 TAKE once cut again on the new 01. The change is made here, with a second one found while making it, each with a failing test first. The third cut waits for its audit.
 
-**Run:**
+**Run on the third cut:**
 
-- The new unit tests: green at each patch's own cut.
-- 02's emulator suite, on the end tree `e79a23505720`: 4 of 4.
-- The built site is the base's, byte for byte (the build's stamp held still). First load 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
+- The module's unit tests: green at each patch's own cut.
+- The built site is the base's, byte for byte (the build's stamp held still). First load change 0 / 0 / 0.
 - Switch ledger from the base in one step: exit 0 after each patch.
-- Breaks by hand: 4 of 4 red for the second cut's new lines. On the first cut: 14 of 16, 2 of 2, 3 of 3 and 8 of 8; the two that lived led to a rewritten check. 03: 5 of 6 on its own file, and the sixth is red in 01's. 05 to 12: 8 of 8 red, one break for each kind.
+- Breaks by hand of 01's new lines: 4 of 4 red.
+- With 12w on: the emulator-suite coverage, CI split and ledger files green.
 
-**The whole unit suite, on `e79a23505720` (01 to 12, without 12w):** `tests/platform` in four parts: 25,597 tests, 25,594 pass, 2 skipped, **1 red**. `tests/tools`: 2,165 of 2,165. Lint: exit 0.
+**Not run yet on the third cut:** the whole unit suite, `tests/tools` and lint, on `4cb8668577ad`. They start when track 18's suite ends. On the second cut without 12w: 25,597 tests, 1 red (the missing 12w), and `tests/tools` 2,165 of 2,165. The second cut's run with 12w was stopped when the cut was replaced.
 
-- The red is `integrationSuiteCoverage.test.mjs`: CI must run 02's emulator suite, and only 12w adds that step. With 12w on (tree `87bb2af13c11`) that file and the three CI files are green, 56 of 56. The whole suite was not run again with 12w. **02 and 12w go together.**
-- The 2 skipped are the ones that ask for a real callable transaction.
+**Not run:** any browser job, the other emulator suites, CI's release and audit scripts.
 
-**Not run:** any browser job (CI's planner named none for the first cut), the other emulator suites, CI's release and audit scripts.
+## Also on this branch
+
+Track 18's second cut, `slice-patches/t18-readiness-counts-second-cut/`, by the lanes lead's order.
 
 ## Waiting
 
 - The integrator's word, by file, before any existing file of the server's marking is edited.
-- The owner: SV1 and SV2, on the lanes lead's board.
+- The owner: SV1, SV2 and the line for 12w, on the lanes lead's board.

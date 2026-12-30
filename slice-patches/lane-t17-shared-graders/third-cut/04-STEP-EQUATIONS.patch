@@ -1,0 +1,122 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+index abcddd3c2c1117ec5c37a5343dce650e3f90b165..ce67388c764be549ace0b1e3a55576769c2381bf 100644
+--- a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"59f583608a2dd466","at":"+1,729 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
++{"key":"6acc4e765a0697a9","at":"+1,730 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
+ ]
+diff --git a/functions/shared/shownQuestionVersion.mjs b/functions/shared/shownQuestionVersion.mjs
+index 4086f453d31848c972ff0013b53d3004bd1b03fc..fbbb3b5398d4c214138896abb32bf065016567b0 100644
+--- a/functions/shared/shownQuestionVersion.mjs
++++ b/functions/shared/shownQuestionVersion.mjs
+@@ -633,6 +633,7 @@ export const shownVersionFromKey = (supportedQuestion, generationKey) => {
+ export const SHOWN_VERSION_KINDS = Object.freeze([
+   'variants',
+   'parentFunctionGraph',
++  'stepLinearEquation',
+ ]);
+ 
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
+index b5b9f7651b3335af166d125ae061c93330c37ec7..a68ad4644f306b99514fe79a7d48d79eedb8b454 100644
+--- a/tests/platform/shownQuestionVersion.test.mjs
++++ b/tests/platform/shownQuestionVersion.test.mjs
+@@ -164,7 +164,7 @@ test('a kind not on the list gives no version, on its own or in a pool', () => {
+       assert.equal(shownVersionFor({ question: asked, assignmentId: 'a', studentId: 's' }).reason, 'kind-not-listed');
+     }
+   }
+-  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph']);
++  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation']);
+ });
+ 
+ test('every other kind draws the screen\'s numbers from the same key', () => {
+diff --git a/tests/platform/shownVersionStepVerdicts.test.mjs b/tests/platform/shownVersionStepVerdicts.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..279acbc396a0432a3a03c326eea245148e2720a6
+--- /dev/null
++++ b/tests/platform/shownVersionStepVerdicts.test.mjs
+@@ -0,0 +1,82 @@
++/*
++ * A STEP EQUATION WITH DRAWN NUMBERS: THE SCREEN AND THE SERVER GIVE ONE VERDICT.
++ *
++ * Made-up students each get their own equation, as the screen draws it, with
++ * and without a plan for smaller numbers. Each finishes the balance with the
++ * right answer in several forms, or with a wrong one. Both sides use
++ * functions/shared: one module for the version (shownQuestionVersion.mjs) and
++ * one grader (Step Algebra's).
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { shownVersionFor } from '../../functions/shared/shownQuestionVersion.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { serverResponseGradingSupport } from '../../functions/shared/serverGrading/gradingSupport.mjs';
++import { buildToolResponse } from '../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { stepCreditContext } from '../../functions/shared/serverGrading/stepAlgebraStepVerification.mjs';
++
++const LESSON = 'step-lesson';
++const QUESTION = {
++  id: 'steps',
++  type: 'stepAlgebra',
++  activityRole: 'practice',
++  prompt: 'Solve for x.',
++  objective: { kind: 'isolate', variable: 'x', simplifyRequired: true },
++  generator: { kind: 'stepLinearEquation', solutionRange: [-9, 9], coefficientRange: [2, 9], constantRange: [-15, 15] },
++};
++const PLAN = { accommodations: [], modifications: ['reduce-complexity'] };
++const both = (question, student, { variantIndex = 0, reduced = false } = {}) => ({
++  shown: generateQuestion(question, `${LESSON}|${student}|3|variant:${variantIndex}`, reduced ? PLAN : null),
++  worked: shownVersionFor({ question, assignmentId: LESSON, studentId: student, questionIndex: 3, variantIndex, reducedComplexity: reduced }).question,
++});
++const mark = (question, left, right) => gradeServerResponse({
++  question,
++  response: JSON.parse(JSON.stringify(buildToolResponse({ toolId: 'stepAlgebra', mode: 'equation', work: { equation: { left, right }, promptAnswers: [] } }))),
++});
++// The screen marks with the same grader, on the version it shows, which it holds with its generator taken as done.
++const onScreen = ({ generator: _done, ...shown }) => shown;
++const verdict = ({ graded, reason, isCorrect, score, parts }) => ({ graded, reason, isCorrect, score, parts });
++
++test('the version is the screen\'s, with and without smaller numbers: 1,200 students', () => {
++  const plain = ({ supportPresentation: _a, supportEntitlements: _b, adaptiveMeta: _c, generator: _d, ...question }) => question;
++  let different = 0;
++  for (let index = 0; index < 600; index += 1) {
++    for (const reduced of [false, true]) {
++      const { shown, worked } = both(QUESTION, `student-${index}`, { variantIndex: index % 4, reduced });
++      assert.deepEqual(plain(worked), plain(shown), `student ${index}, smaller numbers ${reduced}`);
++      if (reduced && worked.equation !== both(QUESTION, `student-${index}`, { variantIndex: index % 4 }).worked.equation) different += 1;
++    }
++  }
++  assert.ok(different > 500, 'a plan for smaller numbers changes the equation');
++});
++
++test('final answers: 2,000 on 200 students\' own equations, right forms and wrong ones, one verdict each', () => {
++  const count = { right: 0, wrong: 0 };
++  for (let index = 0; index < 200; index += 1) {
++    const reduced = index % 2 === 1;
++    const { shown, worked } = both(QUESTION, `student-${index}`, { variantIndex: index % 3, reduced });
++    assert.equal(serverResponseGradingSupport(worked).supported, true);
++    const x = shown.generatedAnswer;
++    const answers = [
++      ['x', String(x), true], [String(x), 'x', true], ['x', `${x}.0`, true], ['x', `\\frac{${x * 2}}{2}`, null], ['x', `${x * 3}/3`, null],
++      ['x', String(x + 1), false], ['x', String(x === 0 ? 7 : -x), false], ['y', String(x), false], ['x', '', false], [shown.leftExpression, shown.rightExpression, false],
++    ];
++    for (const [left, right, expected] of answers) {
++      const server = mark(worked, left, right);
++      assert.deepEqual(verdict(server), verdict(mark(onScreen(shown), left, right)), `${shown.equation}: ${left} = ${right}`);
++      // null: whether an unfinished fraction is right is the grader's own rule; only that both sides agree is asked here.
++      if (expected !== null) assert.equal(server.isCorrect, expected, `${shown.equation}: ${left} = ${right} (${server.reason})`);
++      count[server.isCorrect ? 'right' : 'wrong'] += 1;
++    }
++  }
++  assert.equal(count.right + count.wrong, 2000);
++  assert.ok(count.right >= 600 && count.wrong >= 1000, JSON.stringify(count));
++});
++
++test('a step on the version can be checked, against the student\'s own equation', () => {
++  const { shown, worked } = both(QUESTION, 'student-5');
++  assert.equal(stepCreditContext(worked).supported, true);
++  assert.equal(stepCreditContext(shown).supported, false, 'before its numbers are written in, it cannot');
++});

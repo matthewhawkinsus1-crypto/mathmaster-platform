@@ -1,0 +1,74 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+index c2ef5bc8901b22558900bba6dbb0ebbfb6ffcd7e..df8708d42d91e4a00760dbd5d91f4cbc6654b4c3 100644
+--- a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fb5dab57e0390caf","at":"+1,733 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
++{"key":"fed5d05cdf7273c5","at":"+1,734 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
+ ]
+diff --git a/functions/shared/shownQuestionVersion.mjs b/functions/shared/shownQuestionVersion.mjs
+index 08a526f12194545cde48833300dc6ffcf468ec6f..e2b95c97749875604899087f6d937d948b028ddd 100644
+--- a/functions/shared/shownQuestionVersion.mjs
++++ b/functions/shared/shownQuestionVersion.mjs
+@@ -637,6 +637,7 @@ export const SHOWN_VERSION_KINDS = Object.freeze([
+   'functionTable',
+   'linearSystem',
+   'lineFeatures',
++  'lineGraph',
+ ]);
+ 
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
+index 86abe3371ef525b07ec85e3e13da016ea8f37d82..f27c8eacfffe7544e3992fab4fb37d140b2300c2 100644
+--- a/tests/platform/shownQuestionVersion.test.mjs
++++ b/tests/platform/shownQuestionVersion.test.mjs
+@@ -164,7 +164,7 @@ test('a kind not on the list gives no version, on its own or in a pool', () => {
+       assert.equal(shownVersionFor({ question: asked, assignmentId: 'a', studentId: 's' }).reason, 'kind-not-listed');
+     }
+   }
+-  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable', 'linearSystem', 'lineFeatures']);
++  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable', 'linearSystem', 'lineFeatures', 'lineGraph']);
+ });
+ 
+ test('every other kind draws the screen\'s numbers from the same key', () => {
+diff --git a/tests/platform/shownVersionTypedVerdicts.test.mjs b/tests/platform/shownVersionTypedVerdicts.test.mjs
+index 7819941d57634e5a0d3eb2179409fa6d60acd596..6612e732f386fdbe3a0848047ab36c92b5ee1909 100644
+--- a/tests/platform/shownVersionTypedVerdicts.test.mjs
++++ b/tests/platform/shownVersionTypedVerdicts.test.mjs
+@@ -17,7 +17,9 @@ import {
+   gradeTableResponse,
+ } from '../../functions/shared/ordinaryResponseGrading.mjs';
+ import { normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponse.mjs';
++import graphingGrader from '../../functions/shared/serverGrading/tools/graphing.mjs';
+ import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
+ 
+ const LESSON = 'typed-lesson';
+ const STUDENTS = 250;
+@@ -32,6 +34,10 @@ const typedInOneBox = (grade) => (question, value) => ({
+   graded: grade(question, value),
+   response: normalizeOrdinaryResponse({ question, answerState: { responseKey: value } }),
+ });
++const doneInATool = (grader) => (question, work) => {
++  const graded = gradeToolCheck(grader, question, work);
++  return { graded, response: graded.toolResponse };
++};
+ const pairForms = ([x, y]) => [[`(${x}, ${y})`, true], [`(${x},${y})`, true], [`(${x}.0, ${y})`, true], [`( ${x} , ${y} )`, true]];
+ const wrongPairs = ([x, y]) => [[`(${x + 1}, ${y})`, false], [`(${x}, ${y - 1})`, false], [`(${x + 100}, ${y + 100})`, false], ['(1000, 1000)', false]];
+ 
+@@ -68,6 +74,14 @@ const ROWS = {
+       ];
+     },
+   },
++  lineGraph: {
++    question: { type: 'graphing', generator: { kind: 'lineGraph' } },
++    screen: doneInATool(graphingGrader),
++    answers: ({ m, b }) => [
++      [{ slope: String(m), intercept: String(b) }, true], [{ slope: `${m}`, intercept: `${b}.0` }, true], [{ slope: `${m}e0`, intercept: String(b) }, null], [{ slope: ` ${m} `, intercept: String(b) }, null],
++      [{ slope: String(m + 1), intercept: String(b) }, false], [{ slope: String(m), intercept: String(b + 1) }, false], [{ slope: '', intercept: String(b) }, false], [{ slope: 'x', intercept: String(b) }, false],
++    ],
++  },
+ };
+ 
+ for (const [kind, row] of Object.entries(ROWS)) {
