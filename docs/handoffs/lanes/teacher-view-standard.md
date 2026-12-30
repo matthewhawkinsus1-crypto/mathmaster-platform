@@ -247,3 +247,13 @@ Other lanes already hold much of it, so this lane takes only the last column. Th
 **Row N3, the same titles:** four pages still open under another name than their tab: "Gradebook and Evidence", "Texas Math TEKS & Mastery", "Parent Contact Center", "Class & Bell Schedule Settings". No patch on either polish fixes branch changes one of them (searched 24 December). This lane takes all four.
 
 **When:** on main once #926 and #958 are there, because both change these files. Seen in the new view only, wherever the page is shared with Classic. Each patch is box (a) and needs the owner's yes.
+
+## 30 December 2026: what a visitor meets first
+
+Four patches in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-patches/on-the-launch-line/visitor/README.md), new view only, with audit nine. They touch `administrationView.jsx`, the TEAMS panel and card, four files in `components/teacher/next/`, and six screens' words.
+
+**For the owner, Q739 (not answered yet):** may these words and looks ship? Recommended: yes.
+
+Not done, and why: "Pre-production reset" is not moved, because the live school does not offer it. "Google Classroom Manager" keeps its name, because other messages send teachers to it.
+
+**The held patch that makes the new view the standard** (`7f9f89c876b2`): audit nine's word is TAKE. It still waits for the owner's own yes; Q213 said "not yet".

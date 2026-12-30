@@ -11,6 +11,15 @@ Cut on the launch line with the other side's list: commit `6d31bab28`, then `lau
 | 3 | `C-one-teams-card.patch` | `e0604c411b09` |
 | 4 | `D-administration-look.patch` | `2832e176e06f` |
 
+The list has grown since. They apply unchanged on its two newer ends too:
+
+| Applied after | A | B | C | D |
+|---|---|---|---|---|
+| 33b, tree `b679f27f6333` | `2164e37d7b64` | `a284edc5add2` | `055e2d1e1508` | `53587a6fc234` |
+| 45, tree `d1714262a568` | `4cc227956338` | `8a3b7a595bce` | `e3a06146d1c0` | `139a376b07cd` |
+
+On both, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The browser jobs below ran on `95df371a2c59`: the end tree `2832e176e06f` but for four lines of one test file.
+
 If track 3 of the polish lane lands first, take A, B and C from `after-track-3/` instead. Trees there, on track 3 whole (`df1de8b5c630`): `eca73c816442`, `88883521f937`, `caf0effe595c`. D meets nothing in track 3, so there is one cut of it. Their ledger records were measured on track 3's own base, so measure again on the line.
 
 ## What each does
@@ -41,7 +50,6 @@ If track 3 of the polish lane lands first, take A, B and C from `after-track-3/`
 | First load, student Home | 1,998,172 / 622,200 before and after |
 | First load, teacher Home | 2,374,618 / 747,937 before and after |
 | On track 3: A to C, 964 platform tests, 5 browser journeys at two sizes in light and dark | passed |
-| CI jobs `teacher-new-view` (3 steps) on the end tree | passed |
-| CI jobs `polish-screens`, `polish-screens-2`, `teacher` on the end tree | still running, so this set is not ready yet |
+| CI jobs on the end tree: `teacher-new-view` 3 steps, `polish-screens` 28, `polish-screens-2` 31, `teacher` 11 | 0 failed |
 
 Not run: the full test suite, and any emulator run. Nothing here changes `functions` or the rules.
