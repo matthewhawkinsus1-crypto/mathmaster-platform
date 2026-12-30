@@ -164,6 +164,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:41 UTC: track 3's fifth step: the three joined files, TAKE (audit one, which has started again)
+
+`slice-patches/track-3-fifth-step/` on `claude/lane-polish-fixes-assignments-library`. Audit one's word on row 59, and CONFIRMED on the rest, carry to these trees.
+
+- Trees rebuilt by the auditor: base `c6e8e9b791d1`, website end `856c258a5353`, step 2 `0d255d0ea0c8`, after SERVER `69a725c721c2`, THE END `af1c704c6df7`. All 133 hashes right. Ledger from `9c9f13f819e7`: 0. By its own comparison only 0052, SERVER-01 and SERVER-08 differ outside the ledger.
+- 0052: the sentence is true without the contacts patch (contacts are listed by teacher and grouped by student, so a teacher keeps theirs when the student changes class; a new teacher does not get the old one's, and the contacts patch does not change that either).
+- SERVER-01: the order does not matter: the trial's refusal comes first and stops everything; track 3's line only reads; both are before the first write.
+- SERVER-08: stricter than before: it expects that one sentence exactly, and the sentence is true with the switch off.
+- Run by the auditor: 189 of 189 in the 23 test files that name these lines; one break of SERVER-01, red. Row 76's file T-ROW-76-20c is not one it has read (asked). The four WORKFLOW files are the integrator's and the owner's.
+
+So for the fifth step the open items are now: the seven teacher-side browser jobs and the 48 emulator suites (running at the finisher), the five student-side jobs (row 39's lane), `grabTheGraph.mjs` alone on both trees, and row 76's file. Stand-ins, changed: audit one takes track 17's re-cut and track 18's replacement cut; audit two no longer needs the joined files.
+
 ## 30 December 2026, 17:41 UTC: track 9: one more cut, on the audit's word about cost; these replace every earlier sum
 
 `slice-patches/track-9/`, base `225bf1b91d64`. NOT READY. The auditor says the three cures hold.
