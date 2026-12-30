@@ -2,6 +2,21 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 09:23 UTC: track 3 cut again on the launch line: row 59 TAKE, Gate Rider and the other rows CONFIRMED
+
+slice-patches/track-sleek-look-on-launch-line/ on claude/lane-polish-fixes-assignments-library at e0056f813d. All 132 hashes of its SHA256SUMS are right.
+
+| Base | Website end | Step 2's end | Full end |
+| --- | --- | --- | --- |
+| 3dcca99e9a0a | 081eeb8a17ad | 5dfd33d9f276 | 03906f8da25b |
+| 96a469fee9ce (tip b094128cc) | ca2c2dca8910 | 3626f2f704b2 | 828eee887aad |
+
+- Rebuilt by me, ledger 0 on both full ends. Every line outside docs, base to full end, is the same on both.
+- Row 59's part: TAKE, on the owner's yeses its README names. Read as new and right: 0026, 0052-0-VITE-THREE-SETTINGS, 0052, 0053, 0056, WORKFLOW-02. With 0053's old words put back, its fingerprint is the launch line's own.
+- Gate Rider, SERVER-06 to 21, switch off: CONFIRMED, only ledger records differ. Rows 39, 30, 60, 583 and step 2: unchanged from the files their audits took.
+- Run on 03906f8da25b: 13,740 of 13,740 nearest tests in 1,324 files, 17 of 17 plain checks, responseInspectorJourneys and learningProfileFitsPhone exit 0. First load, base to full end: 133,888 / 629,883 / 759,236 to 133,888 / 629,772 / 757,219.
+- Not run by me: the whole suite, the emulator suites, CI's other browser jobs, and any test on 828eee887aad.
+
 ## 2026-12-30 01:01 UTC: track 3, a cure to one of row 59's own checks: TAKE
 
 The-Learning-Profile-phone-check-carries-the-district-label.patch, sha256 9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8, claude/lane-polish-fixes-assignments-library at 4b0d1e3015, base c7d76ab2144f. Tests only: learningProfileFitsPhone, one line and a comment. The line's website end 6b3a99816a7a becomes d15c80a92dc0, ledger 0. The check's own lesson had no district label, and the new base's lists ask by district; the app was right. Run by me: without it red, with it 188 checks, exit 0. Nothing is loosened. No test on main is edited, and row 59's TAKE stands with it.
