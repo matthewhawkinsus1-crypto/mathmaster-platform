@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 02:39 UTC: track 4, patch 02, the browser harnesses built as production join files too: TAKE (tests only)
+
+**Covers:** `02-harness-builds-join-TESTS-ONLY.patch`, `claude/track-lightweight` at `05f2841ec`, sha256 `2368440f565006feaa95474f35b1d01e36bff19e5d66f2e01ee0d8c3810df528`, on base `c7d76ab2144f` with `01c` and `01b` (tree `d311dd4e0283`). My tree is the lane's, `0506440c165d`. Ledger 0. No app file and no `vite.config.js`, so the first load does not move.
+
+This is my own suggestion, and the lane is right to do it a little differently.
+
+- **`start` is left split in the teacher harness, rightly.** I built it all joined and opened it: a page that asks for a lesson (`?questions=runtime`, `?questions=staar`) stays blank, with no error. With the patch as sent, five pages open, teacher and student, with the same words as before.
+- **The app cannot meet that wait today.** It takes a module that waits while it loads. I read every file by parser: none in `src/` (1,817) or `functions/shared/` (628), and none in the built app, packages included, in today's form, the middle form or the full join. **Patch 01's TAKE stands.**
+- **The math fonts page,** the one CI job that uses the other harness, builds byte for byte the same in 61 files.
+- **The test** now asks all three build settings. Four breaks of mine, each red. 17 of 17 with the preload test, none skipped.
+
+**What the lane says and I confirm:** no CI job opens joined files even with this patch. The settings are now true, and drivers run by hand see what is shipped. A job that does it is a workflow change, the integrator's.
+
+**One thing I would add, not a condition:** a short test that no file in `src/` or `functions/shared/` waits as it loads (a top-level `await`). Should one ever be added, joined files could leave a page blank without an error, and neither the build nor its guard would say so.
+
+**The lane's, still running:** `student-runtime-4` and the whole unit suite on this tree. **Not run by me:** those, and the lane's drivers by hand.
+
 ## 30 December 2026, 01:37 UTC: track 4, patch 01, the middle form: CONFIRMED, TAKE
 
 **Covers:** `01c` `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2`, then `01b` `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804`, `claude/track-lightweight` at `065988de0`, base `c7d76ab2144f`, tree `d311dd4e0283`. The files are the bytes I took in the entry below.
