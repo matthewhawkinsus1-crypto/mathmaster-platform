@@ -499,7 +499,7 @@ index 3e6ee4b2ab..9a977ebd7f 100644
      // Same rule as production: feedback, hints and the review are held beside
      // the grading definition and released by attempt, never issued with the
 diff --git a/tests/platform/assignmentKeySplitCoverageGate.test.mjs b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
-index 8ebc7e7a6d..db24db1787 100644
+index 40655a1881..d748a9cd88 100644
 --- a/tests/platform/assignmentKeySplitCoverageGate.test.mjs
 +++ b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
 @@ -285,6 +285,8 @@ const PUBLIC_GRADER_READS = Object.freeze({
@@ -617,3 +617,15 @@ index 0000000000..cca1365094
 +  assert.match(source, /if \(refusesGiven\(actual, field\)\) return false;/);
 +  assert.match(source, /withGivensGrading\(issuedQuestion, withImproperFractionGrading\(/);
 +});
+diff --git a/tests/platform/gradersIgnoreStudentSupports.test.mjs b/tests/platform/gradersIgnoreStudentSupports.test.mjs
+index e02da6a2f5..a70e65f271 100644
+--- a/tests/platform/gradersIgnoreStudentSupports.test.mjs
++++ b/tests/platform/gradersIgnoreStudentSupports.test.mjs
+@@ -183,6 +183,7 @@ const BOXES = [
+   // [what the words decide, prompt, translated prompt, scenario, translated scenario, key, entries]
+   ['a line form named by the prompt', 'Write the line in slope-intercept form.', 'Escribe la recta en la forma pendiente-intersección.', null, null, 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
+   ['an improper fraction asked for by the prompt', 'Write $1\\frac{1}{4}$ as an improper fraction.', 'Escribe $1\\frac{1}{4}$ como fracción impropia.', null, null, '5/4', ['1\\frac{1}{4}', '5/4']],
++  ['the question typed back', 'Simplify $3x+4x-5$.', 'Simplifica $3x+4x-5$.', null, null, '7x-5', ['3x+4x-5', '7x-5']],
+   ['a line form named by the scenario', 'Write the line.', 'Escribe la recta.', 'Use slope-intercept form.', 'Usa la forma pendiente-intersección.', 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
+ ];
+ test('a translation leaves every answer box marked as the server marks it', () => {

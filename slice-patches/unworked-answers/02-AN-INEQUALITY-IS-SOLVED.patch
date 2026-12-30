@@ -390,7 +390,7 @@ index 9a977ebd7f..92607913db 100644
      // Same rule as production: feedback, hints and the review are held beside
      // the grading definition and released by attempt, never issued with the
 diff --git a/tests/platform/assignmentKeySplitCoverageGate.test.mjs b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
-index db24db1787..139bda6389 100644
+index d748a9cd88..7cf3c7cad5 100644
 --- a/tests/platform/assignmentKeySplitCoverageGate.test.mjs
 +++ b/tests/platform/assignmentKeySplitCoverageGate.test.mjs
 @@ -287,6 +287,8 @@ const PUBLIC_GRADER_READS = Object.freeze({

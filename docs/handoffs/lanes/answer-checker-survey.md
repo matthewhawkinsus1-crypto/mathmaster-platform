@@ -101,6 +101,8 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 20:51 UTC. Track 16, unworked answers: 01 and 02 cut again on a new 00.** Track 17 found that a student with a translated prompt was told one mark by the screen and given another by the server. Two older rules do it on `main` today. 00 cures all of them where they read the question's words. The counts of 01 and 02 did not move. The first cuts are withdrawn.
+  - **Not run yet:** the whole suite (next, on 02's tree), emulator suites, browser jobs, first load, an audit of the new cuts.
 - **2026-12-30 20:40 UTC. Track 16, new order from the integrator: unworked answers first.** Two rules are cut, one patch each, no switch: `slice-patches/unworked-answers/`. 01 refuses the question typed back as its own answer; 02 refuses an inequality with the solving left to do. On the integrator's posted end, tree `ae1bfe9d3e2f`.
   - **Proof:** of 100,643 answers, 6 change under 01 and 0 under 02, and each is the refused form. 9 and 45 questions are touched. Counts only on the page.
   - **Not run yet:** the whole suite, emulator suites, browser jobs, first load, an audit. The near tests are running.
