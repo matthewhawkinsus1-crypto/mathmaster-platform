@@ -34,9 +34,9 @@ File names are not held still here, so a figure moves by up to about 250 bytes w
 
 **Tried: that file only for a teacher who has a follow-up waiting. Not taken.** Asked for as soon as the support history on the page lists a student, it costs +27 student Home and +351 teacher Home in the first load, and two existing tests go red (one wants the fetch-ahead lines as they are, one the workspace's list of inputs). Asked for only when the list is drawn, it costs a wait the teacher sees when To Review opens, and offline a sentence in place of the list. So `1c` stands, with +1,021 (usual view) and +1,103 (new view) fetched after opening.
 
-**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; `switchLedger.test.mjs` 14 of 14; near tests 2,154 of 2,154. Whole suite on the tree after 3: 25,770 platform tests, 25,768 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. `count/count.mjs` run as it stands here gives the table's figures again. The browser jobs that open contacts are running.
+**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; `switchLedger.test.mjs` 14 of 14; near tests 2,154 of 2,154. Whole suite on the tree after 3: 25,770 platform tests, 25,768 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. `count/count.mjs` run as it stands here gives the table's figures again. Browser jobs on the tree after 2, `3062b61d13a8`, CI's fonts, sealed rig "proved", nothing outside reached: 7 asked, 7 ran, 7 passed, 13:38 UTC (`real-rules-browser`, `teacher`, `teacher-case-review`, `polish-screens`, `polish-screens-2`, `teacher-new-view`, `pass3-student-journeys`). Not run in a browser: the tree after 3.
 
-**Audit two, 11:40 UTC: `1c` TAKE, once the suite and those jobs are green; `3c` CONFIRMED, still for the owner's yes.**
+**Audit two, 11:40 UTC: `1c` TAKE, once the suite and those jobs are green (both now are); `3c` CONFIRMED, still for the owner's yes.**
 
 ---
 
@@ -66,7 +66,7 @@ Under it: `claude/lane-after-release-set` at `c501c212b1`, the folder's 02 to 25
 
 **A first try, `b478eb715a13`, is withdrawn:** audit two found one of the platform's own tests red on it. No existing test is changed here.
 
-**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; own tests and those that name the file, 617 of 617. Whole suite on the tree after 3: 25,763 platform tests, 25,761 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The browser jobs that open contacts are running.
+**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; own tests and those that name the file, 617 of 617. Whole suite on the tree after 3: 25,763 platform tests, 25,761 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The browser jobs were stopped by this lane when `1c` took this cut's place: 2 of 7 done, both passed, not counted.
 
 **Audit two, 09:54 UTC: TAKE, once the whole suite and these browser jobs are green.**
 
