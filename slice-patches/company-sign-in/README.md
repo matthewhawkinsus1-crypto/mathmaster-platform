@@ -5,6 +5,7 @@ Applies before or after track 2's `coordinator-role` 01 to 03, to the same tree.
 | # | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
 | `01-A-VISIT-LEAVES-A-LINE` | `9651e11a5018e5214b6c484ecfe23f8fac38541440e9807ae960fac90c7b4482` | `e0e6a530627c` | `6888e83f7572` | **Cut. NOT READY:** the whole platform suite is being run again on this cut; not yet audited |
+| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `0f772ecdb4c70fa89d954073cc7cfaf0a0e75387dae0a648f7ad63c8ab60e7ac` | `de8ce29f72de` (01 with track 2's 01 and 02) | `c410a1d4f003` | **Cut. NOT READY:** whole platform suite not run on it yet, not audited |
 
 ## 01: a visit leaves a line, or it does not happen
 
@@ -35,3 +36,14 @@ Off: `COMPANY_SIGN_IN_SWITCHES.visits` is false, nobody is on the list, nothing 
 **What the first cut got wrong:** the switch's name, and an emulator test that left made-up districts behind for the suite's next files. Neither was in the product's code.
 
 **Not run:** CI's browser jobs. The planner names four workflows for these files because it goes by folder; the built website is the same byte for byte and no function loads the new files. No emulator suite but those above.
+
+## 02: a visit's sign-in is held to its list
+
+Needs 01, and track 2's `coordinator-role` 01 and 02 (`claude/lane-coordinator-reports-design`). It takes effect with their 03, the hook, which waits for the integrator's go-ahead.
+
+- A sign-in with a visit's label is refused every function that is not on a visit's list. **The list is empty:** no function has been built for a visit. One added next year is refused too. No switch is asked.
+- A function on the list would run in the district visited and no other, and only while the visit is open and its line is in that district's log.
+- `visitClaims` says what a visit's sign-in is to carry, `rulesUntil: 0` among it. Nothing gives one.
+- One made-up label in track 2's `narrowSignIn.test.mjs` is renamed, because it had the visit's own name.
+
+**Run:** unit 16 of 16 in the three files; emulator 16 of 16 in the two visit files; 9 breaks, all caught; lint 0; ledger from the base in one step 0. **Not run yet:** the whole platform suite and the whole callable suite on this tree.

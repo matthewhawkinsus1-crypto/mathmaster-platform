@@ -14,6 +14,8 @@
 
 - **Base:** `ad2e1ba374aa`, tip of `claude/lane-after-release-set`. Auditor: the track's own.
 - **Questions:** C1 to C10, posted by the lanes lead for the owner. None answered yet.
+- **Patch 02, A-VISIT-IS-HELD-TO-ITS-LIST:** cut on track 2's 01 and 02, not READY. The same page.
+- **Waits for the integrator:** one line in `firestore.rules`, `signedIn()` (lines 9 to 11), the label `rulesUntil`. Not touched.
 - **Patch 01, A-VISIT-LEAVES-A-LINE:** cut, not READY. Its hash, trees, what was run and what waits: `slice-patches/company-sign-in/README.md`.
 
 ## How the facts were read

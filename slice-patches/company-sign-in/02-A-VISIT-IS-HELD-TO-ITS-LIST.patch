@@ -1,0 +1,355 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
+index 3e81bc395..877a26239 100644
+--- a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
++++ b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f36b1d9746e5a6d7","at":"+1,232 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
++{"key":"3c1b0c8fb7ee2cd0","at":"+1,239 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded only for a sign-in with a visit's label, which nobody carries, and COMPANY_SIGN_IN_SWITCHES.visits off refuses before the database is touched"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json b/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json
+index 6ffd8aef0..c859432b3 100644
+--- a/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json
++++ b/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"70b908851259ded9","at":"+1,118 (added)","box":"b","what":"Nothing loads this file until the hook lands, and no sign-in carries the role."}
++{"key":"c9f8eb90f2d7c115","at":"+1,148 (added)","box":"b","what":"New file: a sign-in held to a short list, a coordinator's and a company visit's; nobody carries either label as shipped, and for every other nothing is read or awaited"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
+index 6ddbd4f95..afc77050e 100644
+--- a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"3c31efb961b3b388","at":"+1,127 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
++{"key":"e2d5f461007d3e5c","at":"+1,137 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list), what a visit may ask (nothing) and the switch COMPANY_SIGN_IN_SWITCHES.visits, off"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/company-visits.md b/docs/plans/switch-ledger/notes/company-visits.md
+index 9bb7e8707..5924d531a 100644
+--- a/docs/plans/switch-ledger/notes/company-visits.md
++++ b/docs/plans/switch-ledger/notes/company-visits.md
+@@ -4,3 +4,7 @@ Lane `claude/lane-company-sign-in-design` (the owner's Q685 and Q686). Off: `COM
+ 
+ - **`functions/shared/companyAccount.mjs`, `functions/lib/companyVisits.js`:** new files, box (b).
+ - **`functions/lib/studentKeptRecords.js`:** a line of the administrative log marked `company: true` is not emptied when a student is deleted with their kept records; it loses the student, as every line does by default. No line carries that mark while the switch is off, so every line there is today is treated exactly as before (`studentDeletion` and `studentPurge` emulator suites, unchanged). Box (b).
++
++## Piece 2: a visit's sign-in is held to its list
++
++Box (b), on the coordinator's role's `narrowSignIn.js`. A sign-in with the label `companyVisit` is refused every function not on `VISIT_FUNCTIONS`, which is empty. Nobody carries the label, and nothing gives it. For every other sign-in the guard looks at one more label and reads nothing.
+diff --git a/functions/lib/companyVisits.js b/functions/lib/companyVisits.js
+index 7c6a01898..ceeb10a53 100644
+--- a/functions/lib/companyVisits.js
++++ b/functions/lib/companyVisits.js
+@@ -39,7 +39,8 @@
+  * else. It cannot see what `read` does: the callables that will use it are a
+  * later piece, each with its own fields and its own test.
+  *
+- * LOADED BY NOTHING (a test holds it), and off: with
++ * LOADED ONLY FOR A SIGN-IN THAT SAYS IT IS A VISIT'S (narrowSignIn.js; a test
++ * holds it), which nobody carries, and off: with
+  * COMPANY_SIGN_IN_SWITCHES.visits off, or nobody on the list, every function here
+  * refuses before it reads or writes. Nothing here turns an account on.
+  */
+@@ -174,6 +175,12 @@ const refuseWithoutLine = (snapshot, visit, action) => {
+   if (stored?.action !== action || stored.district !== visit.district || stored.details?.visit !== visit.number) throw new HttpsError("permission-denied", WORDS.ended);
+ };
+ 
++/** Which district a visit's sign-in is in, for the request wrapper (narrowSignIn.js): its visit is open now and has its line. */
++async function districtOfVisit(db, { auth, nowMs = Date.now() } = {}) {
++  await load();
++  return (await visitNow(db, auth, nowMs, (...refs) => db.getAll(...refs))).visit.district;
++}
++
+ /** Run `read({ district, visit })` inside a visit that is open now and has its line. Answers what it answers. */
+ async function readInVisit(db, { auth, nowMs = Date.now() } = {}, read) {
+   await load();
+@@ -229,4 +236,4 @@ async function endVisit(db, { auth, nowMs = Date.now() } = {}) {
+   return { ended: true };
+ }
+ 
+-module.exports = { ACTIONS, endVisit, openStudentRecord, readInVisit, readStudentInVisit, startVisit };
++module.exports = { ACTIONS, districtOfVisit, endVisit, openStudentRecord, readInVisit, readStudentInVisit, startVisit };
+diff --git a/functions/lib/narrowSignIn.js b/functions/lib/narrowSignIn.js
+index 50eda013c..b7d33627b 100644
+--- a/functions/lib/narrowSignIn.js
++++ b/functions/lib/narrowSignIn.js
+@@ -17,7 +17,8 @@
+  *   check(name, request, asks)  throws, or returns null or { district }
+  *   - a coordinator who does not teach (functions/shared/coordinatorRole.mjs; the owner's Q689). Its district is the
+  *     one on its sign-in, worked out as everyone's is, so it names none.
+- *   The company's own visit (Q685) is to be the second, and names the district it is a visit to.
++ *   - the company's own visit (functions/shared/companyAccount.mjs, functions/lib/companyVisits.js; the owner's Q685).
++ *     It names the district it is a visit to, once its visit is open and its line is in that district's log.
+  * A sign-in that is two kinds at once is nobody's, and is refused everything.
+  *
+  * NO SWITCH IS ASKED HERE. A role's switch lets the role be given; a sign-in that carries the role is held to its list
+@@ -84,8 +85,37 @@ async function checkCoordinator(name, { auth }, questions) {
+   return null;
+ }
+ 
++const NOT_IN_A_VISIT = "This cannot be done during a visit.";
++let companyAccountModule = null;
++const companyAccount = async () => {
++  if (!companyAccountModule) companyAccountModule = await import("../shared/companyAccount.mjs");
++  return companyAccountModule;
++};
++let visitFunctionsForTest = null;
++/** TESTS ONLY: run as if a visit might ask these, until the returned function is called. */
++function standInVisitFunctionsForTest(names) {
++  visitFunctionsForTest = names;
++  return () => { visitFunctionsForTest = null; };
++}
++
++async function visitLists() {
++  return { always: [], asks: visitFunctionsForTest ?? (await companyAccount()).VISIT_FUNCTIONS };
++}
++
++async function checkVisit(name, { auth }) {
++  const { getFirestore } = require("firebase-admin/firestore");
++  try {
++    return { district: await require("./companyVisits").districtOfVisit(getFirestore(), { auth }) };
++  } catch (error) {
++    if (error instanceof HttpsError) throw error;
++    throw new HttpsError("unavailable", RECORD_UNAVAILABLE);
++  }
++}
++
+ const KINDS = [
+   { is: (token) => token.role === "coordinator", lists: coordinatorLists, notOnTheList: NOT_ON_THE_LIST, check: checkCoordinator },
++  // Any label at all, a badly made one too: it is refused as a visit's, never let through as anyone's.
++  { is: (token) => token.companyVisit !== undefined && token.companyVisit !== null, lists: visitLists, notOnTheList: NOT_IN_A_VISIT, check: checkVisit },
+ ];
+ 
+ /** TESTS ONLY: run with one more kind of narrow sign-in, until the returned function is called. */
+@@ -112,7 +142,7 @@ async function refuseWhatANarrowSignInMayNotAsk(name, request) {
+ }
+ 
+ module.exports = {
+-  ACCESS_ENDED, ACCESS_NOT_STARTED, NOT_ON_THE_LIST, RECORD_UNAVAILABLE, TWO_KINDS,
++  ACCESS_ENDED, ACCESS_NOT_STARTED, NOT_IN_A_VISIT, NOT_ON_THE_LIST, RECORD_UNAVAILABLE, TWO_KINDS,
+   isNarrowSignIn, refuseWhatANarrowSignInMayNotAsk, standInCoordinatorQuestionsForTest, standInNarrowKindForTest,
+-  standInStaffRecordReaderForTest,
++  standInStaffRecordReaderForTest, standInVisitFunctionsForTest,
+ };
+diff --git a/functions/shared/companyAccount.mjs b/functions/shared/companyAccount.mjs
+index 007e1a5cb..9169aa40d 100644
+--- a/functions/shared/companyAccount.mjs
++++ b/functions/shared/companyAccount.mjs
+@@ -9,8 +9,8 @@
+ // the account, how long things last and what a reason is. The visits
+ // themselves, and the lines, are functions/lib/companyVisits.js.
+ //
+-// OFF AS SHIPPED, TWICE: the switch is off, and nobody is on the list. Nothing
+-// under functions/ loads the visits yet, and no callable reaches them.
++// OFF AS SHIPPED, TWICE: the switch is off, and nobody is on the list. No
++// callable starts a visit or answers one, and nothing gives a visit a sign-in.
+ 
+ import { createHash } from 'node:crypto';
+ 
+@@ -65,6 +65,16 @@ export const VISIT_LABEL = 'companyVisit';
+ export const VISIT_UNTIL_LABEL = 'visitUntil';
+ /** A visit's number, as companyVisits.js makes it. */
+ const VISIT_NUMBER = /^[0-9a-f]{20}$/;
++/**
++ * WHAT A VISIT MAY ASK THE SERVER, by function name. EMPTY: no function has been built for a visit yet, so a visit's
++ * sign-in is refused every one. Each that is built adds its own name here, in the change that builds it, with a test
++ * that it changes nothing and of every field it answers.
++ */
++export const VISIT_FUNCTIONS = Object.freeze([]);
++/** The labels a visit's sign-in is to carry, from what startVisit answers. `rulesUntil: 0`: the database's rules let it use nothing. No role. */
++export const visitClaims = ({ number, district, untilMs }) => ({
++  [VISIT_LABEL]: number, [VISIT_UNTIL_LABEL]: untilMs, district, rulesUntil: 0,
++});
+ 
+ export class CompanyVisitError extends Error {
+   constructor(code, message) {
+diff --git a/tests/integration/callableBoundaries/companyVisitSignIn.test.mjs b/tests/integration/callableBoundaries/companyVisitSignIn.test.mjs
+new file mode 100644
+index 000000000..802cf10b8
+--- /dev/null
++++ b/tests/integration/callableBoundaries/companyVisitSignIn.test.mjs
+@@ -0,0 +1,79 @@
++/*
++ * WHAT A COMPANY VISIT'S SIGN-IN IS TOLD WHEN IT ASKS THE SERVER FOR ANYTHING (functions/lib/narrowSignIn.js; the
++ * owner's Q685), against the real database software: one function is stood in as a visit's, since none is built.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * The visits themselves are companyVisits.test.mjs. Synthetic identities only.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const { NOTHING_CHANGED, changesBetween, db, projectSnapshot, shutdown } = await import('./callableHost.mjs');
++const { companyFingerprintOf, standInCompanyAddressesForTest, standInCompanySignInForTest, visitClaims } = await import('../../../functions/shared/companyAccount.mjs');
++const { districtRecordFromProfile } = await import('../../../functions/shared/districtRecord.mjs');
++const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
++const requireHere = createRequire(import.meta.url);
++const { endVisit, startVisit } = requireHere('../../../functions/lib/companyVisits.js');
++const { NOT_IN_A_VISIT, RECORD_UNAVAILABLE, refuseWhatANarrowSignInMayNotAsk, standInVisitFunctionsForTest } = requireHere('../../../functions/lib/narrowSignIn.js');
++
++const COMPANY = 'visit.signin@company.example';
++const UID = 'visit-signin-company';
++const HERE = 'visit-signin-here';
++const undo = [standInCompanySignInForTest({ visits: true }), standInCompanyAddressesForTest([COMPANY]), standInVisitFunctionsForTest(['listClasses'])];
++const base = { email: COMPANY, email_verified: true };
++let asFound;
++before(async () => {
++  asFound = await projectSnapshot();
++  // Being set up: a district the server does not know yet, which a visit may still be to.
++  const { record, settings } = districtRecordFromProfile(buildDistrictProfile(HERE, { name: 'Visit sign-in', shortName: HERE, state: 'TX' }), { status: 'setup' });
++  await db.doc(`districts/${HERE}`).set(record);
++  await db.doc(`districts/${HERE}/settings/policy`).set(settings);
++  await db.doc(`adminControl/companyAccount-${UID}`).set({ on: true, fingerprint: companyFingerprintOf(COMPANY), visit: null });
++});
++after(async () => {
++  undo.forEach((back) => back());
++  await db.recursiveDelete(db.doc(`districts/${HERE}`));
++  await db.doc(`adminControl/companyAccount-${UID}`).delete();
++  await Promise.all((await db.collection('adminAuditLog').where('district', '==', HERE).get()).docs.map((entry) => entry.ref.delete()));
++  assert.deepEqual(changesBetween(asFound, await projectSnapshot()), NOTHING_CHANGED);
++  await shutdown();
++});
++const start = () => startVisit(db, { auth: { uid: UID, token: { ...base, auth_time: Date.now() / 1000 - 5, firebase: { sign_in_provider: 'google.com' } } }, district: HERE, reason: 'Helping with the first classes' });
++const ask = (visit, name = 'listClasses', labels = {}) => refuseWhatANarrowSignInMayNotAsk(name, { auth: { uid: UID, token: { ...base, ...visitClaims(visit), ...labels } }, data: {} });
++const ended = { code: 'permission-denied', message: /This visit has ended/ };
++
++test('a function on its list runs in the district visited, one still being set up too, and in no other; asking writes nothing', async () => {
++  const visit = await start();
++  const before_ = await projectSnapshot();
++  assert.deepEqual(await ask(visit), { district: HERE });
++  await assert.rejects(ask(visit, 'listClasses', { district: 'another-district' }), ended);
++  await assert.rejects(ask(visit, 'saveClass'), { code: 'permission-denied', message: NOT_IN_A_VISIT });
++  assert.deepEqual(changesBetween(before_, await projectSnapshot()), NOTHING_CHANGED);
++});
++
++test('refused at the next question: its line gone, another visit started, the visit ended, the account turned off', async () => {
++  const first = await start();
++  const line = db.doc(`adminAuditLog/company-visit-${first.number}`);
++  const stored = (await line.get()).data();
++  await line.delete();
++  await assert.rejects(ask(first), ended);
++  await line.set(stored);
++  assert.deepEqual(await ask(first), { district: HERE });
++  const second = await start();
++  await assert.rejects(ask(first), ended);
++  assert.deepEqual(await ask(second), { district: HERE });
++  await endVisit(db, { auth: { uid: UID, token: { ...base, ...visitClaims(second) } } });
++  await assert.rejects(ask(second), ended);
++  const third = await start();
++  await db.doc(`adminControl/companyAccount-${UID}`).update({ on: false });
++  await assert.rejects(ask(third), { code: 'permission-denied', message: 'This account cannot use the company page.' });
++  await db.doc(`adminControl/companyAccount-${UID}`).update({ on: true });
++});
++
++test('a database that cannot be read is "try again", never yes', async (t) => {
++  const visit = await start();
++  t.mock.method(Object.getPrototypeOf(db), 'getAll', async () => { throw new Error('the database is away'); });
++  await assert.rejects(ask(visit), { code: 'unavailable', message: RECORD_UNAVAILABLE });
++});
+diff --git a/tests/platform/companyVisits.test.mjs b/tests/platform/companyVisits.test.mjs
+index acc04ca7e..87050734a 100644
+--- a/tests/platform/companyVisits.test.mjs
++++ b/tests/platform/companyVisits.test.mjs
+@@ -44,6 +44,7 @@ test('off, or with nobody on the list, every function refuses before it touches
+     readInVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), nowMs: NOW },
+     openStudentRecord: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), studentId: 'u-ada', reason: 'A grade looks wrong', nowMs: NOW },
+     readStudentInVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), studentId: 'u-ada', nowMs: NOW },
++    districtOfVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), nowMs: NOW },
+     endVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), nowMs: NOW },
+   };
+   assert.deepEqual(Object.keys(calls).sort(), Object.keys(visits).filter((name) => typeof visits[name] === 'function').sort(), 'every function it offers');
+@@ -107,10 +108,14 @@ const codeFiles = (directory) => fs.readdirSync(path.join(repoRoot, directory),
+   return /\.(c?js|mjs|jsx)$/.test(entry.name) ? [file] : [];
+ });
+ 
+-test('nothing loads the visits, and nothing in the browser names the company account', () => {
++test('only a sign-in that says it is a visit\'s loads the visits, and nothing in the browser names the company account', () => {
+   const naming = ['functions', 'functions-path-admin', 'src'].flatMap(codeFiles)
+     .filter((file) => /\/companyVisits\b|companyAccount\b/.test(executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8')))).sort();
+-  assert.deepEqual(naming, ['functions/lib/companyVisits.js'], 'a callable that uses it is a later piece, and names itself here');
++  assert.deepEqual(naming, ['functions/lib/companyVisits.js', 'functions/lib/narrowSignIn.js'], 'a callable that uses it is a later piece, and names itself here');
++  const guard = executableSource(fs.readFileSync(path.join(repoRoot, 'functions/lib/narrowSignIn.js'), 'utf8'));
++  assert.equal(guard.match(/companyVisits\b/g).length, 1);
++  const inCheck = guard.slice(guard.indexOf('async function checkVisit'), guard.indexOf('const KINDS'));
++  assert.ok(inCheck.length > 100 && inCheck.includes('require("./companyVisits")'), 'loaded inside the check, not when the server starts');
+ });
+ 
+ test('the visits write lines and the account\'s own record, create a line and never change or remove one', () => {
+diff --git a/tests/platform/narrowSignIn.test.mjs b/tests/platform/narrowSignIn.test.mjs
+index 40dd7724e..982c12db8 100644
+--- a/tests/platform/narrowSignIn.test.mjs
++++ b/tests/platform/narrowSignIn.test.mjs
+@@ -110,12 +110,12 @@ test('a record that cannot be read is "try again"', async () => {
+ test('another kind: its list before its check, the district it names, and never two kinds at once', async () => {
+   const checked = [];
+   const visit = {
+-    is: (token) => token.companyVisit !== undefined, lists: async () => ({ always: ['platformBuildInfo'], asks: ['visitQuestion'] }),
+-    notOnTheList: 'not in a visit', check: async (name, request) => { checked.push([name, request.data.page]); return { district: request.auth.token.companyVisit }; },
++    is: (token) => token.madeUpVisit !== undefined, lists: async () => ({ always: ['platformBuildInfo'], asks: ['visitQuestion'] }),
++    notOnTheList: 'not in a visit', check: async (name, request) => { checked.push([name, request.data.page]); return { district: request.auth.token.madeUpVisit }; },
+   };
+   const undo = standInNarrowKindForTest(visit);
+   const ask = (name, token) => refuseWhatANarrowSignInMayNotAsk(name, { auth: signedIn(token), data: { page: 2 } });
+-  const visiting = { companyVisit: 'district-two' };
++  const visiting = { madeUpVisit: 'district-two' };
+   try {
+     assert.equal(isNarrowSignIn(signedIn(visiting)), true);
+     await assert.rejects(ask('listClasses', visiting), refusal('permission-denied', 'not in a visit'));
+diff --git a/tests/platform/narrowSignInVisit.test.mjs b/tests/platform/narrowSignInVisit.test.mjs
+new file mode 100644
+index 000000000..f0a1e1ebc
+--- /dev/null
++++ b/tests/platform/narrowSignInVisit.test.mjs
+@@ -0,0 +1,49 @@
++// A COMPANY VISIT'S SIGN-IN IS HELD TO ITS OWN SHORT LIST (functions/lib/narrowSignIn.js, functions/shared/companyAccount.mjs;
++// the owner's Q685: view only). As shipped the list is empty: every function a page can call refuses it, before anything
++// is read, whatever the switch says. The check itself, against the real database: tests/integration/callableBoundaries/
++// companyVisitSignIn.test.mjs. Made-up addresses only.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
++import { COMPANY_SIGN_IN_SWITCHES, VISIT_FUNCTIONS, VISIT_LABEL, standInCompanyAddressesForTest, standInCompanySignInForTest, visitClaims, visitSignIn } from '../../functions/shared/companyAccount.mjs';
++import { coordinatorClaims } from '../../functions/shared/coordinatorRole.mjs';
++
++const { NOT_IN_A_VISIT, TWO_KINDS, isNarrowSignIn, refuseWhatANarrowSignInMayNotAsk } = createRequire(import.meta.url)('../../functions/lib/narrowSignIn.js');
++const COMPANY = 'helper@company.example';
++const VISIT = { number: '0123456789abcdef0123', district: 'north-district', untilMs: 5 };
++const visiting = (labels = {}) => ({ uid: 'company-1', token: { email: COMPANY, email_verified: true, ...visitClaims(VISIT), ...labels } });
++const ask = (name, auth) => refuseWhatANarrowSignInMayNotAsk(name, { auth, data: {} });
++const callables = listDeployableFunctions().functions.filter(({ trigger }) => trigger === 'callable').map(({ name }) => name);
++
++test('a visit\'s sign-in carries its visit, its end and its district, may use nothing of the database, and has no role', (t) => {
++  assert.deepEqual(visitClaims(VISIT), { companyVisit: VISIT.number, visitUntil: 5, district: 'north-district', rulesUntil: 0 });
++  t.after(standInCompanySignInForTest({ visits: true }));
++  t.after(standInCompanyAddressesForTest([COMPANY]));
++  const { number, district } = visitSignIn(visiting());
++  assert.deepEqual({ number, district }, { number: VISIT.number, district: VISIT.district }, 'and is read back as the same visit');
++});
++
++test('as shipped every function a page can call refuses a visit, in the same words, whatever the switch says', async (t) => {
++  assert.deepEqual(VISIT_FUNCTIONS, []);
++  assert.ok(Object.isFrozen(VISIT_FUNCTIONS));
++  assert.equal(COMPANY_SIGN_IN_SWITCHES.visits, false);
++  assert.ok(callables.length > 200);
++  const all = async (what) => {
++    for (const name of [...callables, 'aFunctionAddedNextYear']) await assert.rejects(ask(name, visiting()), (error) => error.code === 'permission-denied' && error.message === NOT_IN_A_VISIT, `${name}, ${what}`); // eslint-disable-line no-await-in-loop
++  };
++  await all('off');
++  t.after(standInCompanySignInForTest({ visits: true }));
++  t.after(standInCompanyAddressesForTest([COMPANY]));
++  await all('on');
++});
++
++test('any visit label makes it a visit\'s sign-in, a badly made one too; none leaves it anyone\'s', async () => {
++  for (const label of [VISIT.number, '', 0, false, true, 'x', {}]) {
++    assert.equal(isNarrowSignIn(visiting({ [VISIT_LABEL]: label })), true, String(label));
++    await assert.rejects(ask('listClasses', visiting({ [VISIT_LABEL]: label, role: 'teacher' })), { code: 'permission-denied' }); // eslint-disable-line no-await-in-loop
++  }
++  for (const label of [undefined, null]) assert.equal(isNarrowSignIn(visiting({ [VISIT_LABEL]: label })), false);
++  await assert.rejects(ask('platformBuildInfo', visiting(coordinatorClaims())), { code: 'permission-denied', message: TWO_KINDS });
++});
