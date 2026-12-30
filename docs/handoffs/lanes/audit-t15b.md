@@ -184,3 +184,31 @@ The 11 it stopped: a prompt of a version, `supportHints` in a version's answer b
 I tried the first cure, `--no-renames`, the list of text and the whole number on a copy. Five of these faults were planted again and each stopped with no box; the lane's test still passes, 11 of 11. The other cures are not tried.
 
 The second version, `49576919947b`, stopped 20 of the 22. The third, `051bc117306a`, stopped all 22, but boxed a key written twice.
+
+## Two later pieces, 19:30 UTC: a second look beside audit two's
+
+The lanes lead asked me for both. Audit two had already judged both on their current cuts (its page, 19:06 and 19:07 UTC), so I did not build or drive them again. I read every changed line and tried what follows.
+
+### Fewer answer choices keep the right one: TAKE, agreeing with audit two
+
+Patch 1, `a8e07025a43a`, on `564ac79e69c6`; tree `202ab3e94079`, rebuilt here. The cut I was asked for first (`3b3a8e386027`) is withdrawn. Patch 2, the join with track 17, I did not judge.
+
+- **On, the right choice is never lost:** 400,000 made-up questions of my own, in seven ways of writing choices and seven of writing the key, with the right place held apart from the question. 347,329 were cut, always to two; none lost it.
+- **The lesson files:** seven questions hold a choice list of more than two as written, six of them Lesson 3's choose-the-line. Once imported by the app's own code, all seven keep it inside the workflow, where nothing is cut. So the lane is right that no lesson question here meets the fault.
+- **My breaks:** nine, all red. The new test 12 of 12, `switchLedger.test.mjs` 14 of 14.
+- **Ledger:** 0 from `564ac79e69c6`. In one step from `9c9f13f819e7` two hunks have no box and four records are gone, all in `pathReleaseManifest.generated.js`. This patch does not touch that file: they are the launch line's own.
+- **A tidy-up, not owed.** On, a question with no choices gets an empty `choices` field (`next.choices = … ?? next.choices`). By reading, nothing saves or asks for it. Setting it only when something is cut would avoid it.
+
+### The hint on a tool question: TAKE WITH CHANGES, agreeing with audit two
+
+`5216d3ec26e2`, on `225bf1b91d64`; tree `1f860ff1ff55`, rebuilt here. The code is sound as I read it. The two changes are audit two's:
+
+1. **The ledger.** The lane asked whether the hunks without a box are the base's. **No: there is one, and it is this patch's own.** The base alone is at 0. The record says `+321,101`; the block is now 103 lines, key `128c829e298cdaa3`.
+2. **A cut for today's launch line,** where it does not go on.
+
+Its test and the switch test: 26 of 26. That off is the base byte for byte, and what the page does in a browser, rest on audit two's builds and walk.
+
+### Come in since, on the hint cuts
+
+- **Algebra I,** by the lane: builds, audits, lint, certification, first load 0 / 0 / 0, six browser jobs and six emulator suites, all green. Nothing is owed on my side.
+- **Algebra II,** by the lane: eleven emulator suites, 0 failed. The browser jobs stay not run, by the lanes lead's ruling, as no screen code changes.
