@@ -15,6 +15,10 @@ Lane commit `cd0ac4ff7992`; patch `01-READINESS-COUNTS.patch`, sha256 `673eaaaca
 3. **One count says something untrue.** `made-before-any-other-district` reads "no teacher is named", but an old assignment naming a teacher with no staff record is counted there too (seen on the emulator). Say that no teacher it names is known.
 4. **Two tests are missing, both for the undo.** Each of these was taken out by hand and every test stayed green: the undo leaving a student whose own move is under way, and the queued job keeping the teachers an earlier job already listed.
 
+**The lanes lead's ruling on 1 (16:49 UTC):** no student numbers on the screen in any dry run or the undo; counts and code only. The list goes only to a private folder outside the repository, when asked for with a flag of its own, readable by the owner only, with a warning on the owner's page for the list and for the undo.
+
+**Asked by the lanes lead: can the server's follow-up job start from a dry run? No.** The job is a record in `accessMoves`, and the server works only on records it finds there. The tools write one in two places only, inside the transactions that change or put back a student's record (`applyOne`, `undoOne`), and those are reached only past `--execute` and its checks. The tools never call the job's own code. On the emulator, after every dry run and every refusal, no such record had been made and the traced calls were reads only.
+
 ### Notes, not owed
 
 - While a run is writing, each record and its class are read again, but not the staff records or the other classes of the same period. A long run could miss a class opened meanwhile. The page already says to run it outside class hours.
