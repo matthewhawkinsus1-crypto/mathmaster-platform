@@ -402,6 +402,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:22 UTC: TRACK 16: AC23's box is now its own last file, 08; the sums of 03 to 07 change AGAIN (use these)
+
+Lane's branch at `2f0246ace27b`. 00 to 02c are as in my last entry. Replacing the 03 to 07 sums there:
+
+| File | sha256 | Tree after |
+| --- | --- | --- |
+| 03 | `5ed8cfc17eef` | `7d18ae3489aa` |
+| 04 | `128ddc0342bf` | `f34566b4519c` |
+| 05 decimal | `dbd4a074a7b8` | `49993c6b7137` |
+| 06 simplest form | `2c1b64ad425a` | `d003bef62c45` |
+| 07 pasted signs | `61731b0816fe` | `bd05c2eba907` |
+| 08, the eleventh box (AC23) | `f21fe070195e` | `0db2d72b518f` |
+
+The end with 08 is still `0db2d72b518f`, the tree the whole suite is running on. On a no to AC23 the end is `bd05c2eba907`, where only near tests have run (55, 0 fail), so it would need its own suite run. Counts taken again on the new trees, none moved: 100,643 answers, 0 change under 01 or 02; 01 touches 8 questions (14 boxes), 02 touches 28 (43 boxes; 32 and 47 with the four labels). Still NOT READY.
+
 ## 30 December 2026, 23:22 UTC: LANE 13b, SECOND CUT: AUDIT TAKE ON ALL THREE (not READY: the whole suite is owed). Track 12's browser jobs: 26 of 60, 0 red
 
 **Lane 13b** (its branch at `c79f29d79`), NOT APPLIED, switch off; each goes on track 13's 01 (tree `6dfb800e415c`) alone. Audit page: `docs/handoffs/lanes/audit-t13b.md`.
