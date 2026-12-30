@@ -24,6 +24,8 @@ import { studentLabelForTeks } from '../path/skillLabels.js';
 export const GOAL_TIME_ZONE = 'America/Chicago';
 
 export const OWN_WORDS_MAX_LENGTH = GOAL_RULES.ownWordsMaxLength;
+/** Beside any box a student types about a goal in, word for word the owner's (Q232). No such box is drawn without it. */
+export const OWN_WORDS_ARE_READ = 'Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.';
 
 /** Said before a student sets any goal (the owner's Q140, item 6). */
 export const TEACHER_SEES_GOALS = 'Your teacher can see your goals and may use them to show how our class is learning.';

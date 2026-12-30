@@ -7,15 +7,19 @@
 // off, and never drawn for a teacher: studentGoalPanelFold.test.mjs.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
 import { GOAL_STATUS, GOAL_TARGET, PLAN_WHEN, PLAN_WILL, buildGoalRecord, publicGoal, suggestGoals, validateGoalInput } from '../../functions/shared/studentGoals.mjs';
 import { MASTERY_STATUS, masteryStatusRank } from '../../functions/shared/masteryRule.mjs';
 import { WEEK_TIME_ZONE } from '../../functions/shared/weeklyPathGrade.mjs';
 import {
-  GOAL_IS_KEPT, GOAL_TIME_ZONE, LEVELS, aimedLevel, NO_SKILLS_YET, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
+  GOAL_IS_KEPT, GOAL_TIME_ZONE, LEVELS, aimedLevel, NO_SKILLS_YET, OWN_WORDS_ARE_READ, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
   endOfGoalSetAt, goalRequest, lastDayLine, newGoalDayLine, saidNotNow, sayNotNow, skillChoices, targetChoices, weekLine,
 } from '../../src/platform/student/studentGoalModel.js';
 
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const at = (iso) => Date.parse(iso);
 const NOW = at('2027-01-13T18:00:00Z');
 
@@ -327,9 +331,23 @@ test('typed words: a box only where the district turned them on, and never sent 
   await toLastStep(screen);
   const [box] = all(screen.tree, (node) => node.type === 'textarea');
   assert.equal(box.props.maxLength, 140);
+  // The owner's sentence (Q232), word for word, on the screen and tied to the box for a screen reader.
+  assert.equal(OWN_WORDS_ARE_READ, 'Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.');
+  const [note, ...others] = all(screen.tree, (node) => node.props?.id === box.props['aria-describedby']);
+  assert.deepEqual([note && textOf(note), others.length], [OWN_WORDS_ARE_READ, 0]);
+  const without = await open(service());
+  await toLastStep(without);
+  assert.deepEqual([all(without.tree, (node) => node.type === 'textarea').length, without.text.includes(OWN_WORDS_ARE_READ)], [0, false], 'no box, no sentence');
   const chosen = { skill: { standard: 'A.3C', kind: 'skill' }, target: 'oneLevel', when: 'feelStuck', will: 'askMyTeacher', ownWords: ' mine ' };
   assert.equal(goalRequest(chosen, { ownWordsAllowed: true }).ownWords, 'mine');
   assert.equal('ownWords' in goalRequest(chosen), false);
+});
+
+test('every box a student can type in, in the goals screens, has the owner\'s sentence beside it', () => {
+  const folder = path.join(repoRoot, 'src/components/student/goals');
+  const boxes = readdirSync(folder).flatMap((file) => [...readFileSync(path.join(folder, file), 'utf8').matchAll(/<textarea\b[^>]*|<input\b(?![^>]*type="(?:radio|checkbox)")[^>]*|contentEditable/g)].map(([tag]) => [file, tag]));
+  assert.equal(boxes.length, 1, 'a new box is a reviewed edit here');
+  for (const [file, tag] of boxes) assert.match(tag, /aria-describedby="my-goal-own-words-note"/, file);
 });
 
 test('"Not now" puts the offer away and leaves a way back, which says the teacher sentence again', async () => {

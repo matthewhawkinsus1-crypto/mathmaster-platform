@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  GOAL_IS_KEPT, NO_SKILLS_YET, OWN_WORDS_MAX_LENGTH, TEACHER_SEES_GOALS, WHEN_CHOICES, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
+  GOAL_IS_KEPT, NO_SKILLS_YET, OWN_WORDS_ARE_READ, OWN_WORDS_MAX_LENGTH, TEACHER_SEES_GOALS, WHEN_CHOICES, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
   describeGoal, describePastGoal, endOfGoalSetAt, goalRequest, newGoalDayLine, planSentence, saidNotNow, sayNotNow, skillChoices, targetChoices,
 } from '../../../platform/student/studentGoalModel.js';
 import { describeStudentErrorWords } from '../../../platform/student/studentErrorWords.js';
@@ -246,10 +246,11 @@ export default function MyGoalPanel({ studentId, onPractice = null, goals = live
                 {WILL_CHOICES.map((will) => <Choice key={will} name="goal-will" checked={choice.will === will} onChoose={() => choose({ will })}>{WILL_WORDS[will]}</Choice>)}
               </fieldset>
               {mine.ownWordsAllowed === true && (
-                <label style={{ ...TEXT, display: 'block' }}>
+                <><label style={{ ...TEXT, display: 'block' }}>
                   Why this matters to me (you can leave this empty)
-                  <textarea value={choice.ownWords} maxLength={OWN_WORDS_MAX_LENGTH} disabled={setting} onChange={(event) => choose({ ownWords: event.target.value })} rows={2} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 60, marginTop: 6, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' }} />
+                  <textarea aria-describedby="my-goal-own-words-note" value={choice.ownWords} maxLength={OWN_WORDS_MAX_LENGTH} disabled={setting} onChange={(event) => choose({ ownWords: event.target.value })} rows={2} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 60, marginTop: 6, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' }} />
                 </label>
+                <p id="my-goal-own-words-note" style={NOTE}>{OWN_WORDS_ARE_READ}</p></>
               )}
               {choice.when && choice.will && <p style={TEXT}>My plan: {planSentence(choice)}</p>}
               <p style={NOTE}>{GOAL_IS_KEPT} {newGoalDayLine(endOfGoalSetAt(clock()))}</p>

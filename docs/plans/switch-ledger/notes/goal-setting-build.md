@@ -548,3 +548,16 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
 | Said with initials or names too | while "No" is chosen, the screen says beside the choice that the copy  |
 | Said for every class | while "No" is chosen, the screen says beside the choice that the copy  |
 | The old sentence | nor when every student of a class of 10 or more is on the same line, w |
+
+## E2-OWN-WORDS-ARE-READ: the owner's sentence beside the box for a student's own words (Q232)
+
+E2 draws that box with nothing beside it. No student can meet it: it needs goals on, and the setting `studentGoalOwnWords`, off until the data
+agreement. The owner decided the sentence on 22 December and asked for it before goals are switched on. It is beside the box, word for word, and
+is read with it by a screen reader (`aria-describedby`). `studentGoalPanel.test.mjs` pins the words and the tie, and fails for any box in the goals
+screens without it. The student's words are kept and sent as before. `tests/browser/studentGoalPanel.mjs` has a new scene for it: the box and
+its sentence, phone and desk, light and dark, found by what a screen reader is told.
+
+| Mutant | Test it turned red |
+| --- | --- |
+| The sentence left out; a word of it changed; not tied to the box | typed words: a box only where the district turned them on |
+| A second box without it | every box a student can type in |

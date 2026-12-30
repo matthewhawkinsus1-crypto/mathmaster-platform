@@ -12,7 +12,7 @@ const tries = (code, count, right) => Array.from({ length: count }, (_, index) =
 const FACTS = [...tries('A.3C', 8, 5), ...tries('A.5A', 4, 2), ...tries('A.2B', 6, 1)];
 const DAY = 86400000;
 
-const state = { calls: [], goals: {}, past: {}, failNext: null, slow: 60 };
+const state = { calls: [], goals: {}, past: {}, failNext: null, slow: 60, ownWordsAllowed: false };
 window.__mmGoals = state;
 const answered = async (name, studentId, run) => {
   state.calls.push(name);
@@ -35,6 +35,6 @@ state.pastGoals = () => {
   }));
 };
 
-export const fetchMyGoals = (studentId) => answered('getMyGoal', studentId, () => ({ active: state.goals[student()] || null, past: state.past[student()] || [], ownWordsAllowed: false }));
+export const fetchMyGoals = (studentId) => answered('getMyGoal', studentId, () => ({ active: state.goals[student()] || null, past: state.past[student()] || [], ownWordsAllowed: state.ownWordsAllowed }));
 export const fetchGoalSuggestions = () => answered('suggestMyGoals', null, () => ({ ...suggestGoals({ profiles: PROFILES, facts: FACTS }), hasActiveGoal: false }));
 export const setMyGoal = (request) => answered('setMyGoal', null, () => { state.goals[student()] = make(request, Date.now()); return state.goals[student()]; });

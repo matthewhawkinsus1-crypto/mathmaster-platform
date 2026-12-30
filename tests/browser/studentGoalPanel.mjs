@@ -11,13 +11,16 @@
 //   3. "Not now" for one student does not put the panel away for the next on the same device, and lasts a reload.
 //   4. A dropped connection shows one message, and nothing is asked for again until Try again.
 //   5. No sideways scroll and no control under 44 px, at each size and theme; text on every surface at 4.5 to 1.
-//   6. No page error, and no error or warning in the console.
+//   6. Where the district turned typed words on: the box has the owner's sentence beside it, read with it by a screen reader.
+//   7. No page error, and no error or warning in the console.
 // NO PRODUCTION CONTACT: the service is a stand-in and every request that is not local is aborted.
 import path from 'node:path';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
 const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
 const pictures = process.argv[2] || null;
+// Word for word the owner's (Q232), typed here so a change to the screen's copy is caught.
+const OWN_WORDS_ARE_READ = 'Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.';
 const problems = [];
 // Said on purpose: the network is shut (so Firestore and the other cards cannot load), and one scene makes the goal fail to load.
 const EXPECTED = /^Failed to load resource|@firebase\/firestore|^My (?:goal|Progress) could not load:/;
@@ -112,6 +115,19 @@ try {
     await view('student', 's2');
     await page.getByRole('button', { name: 'Set a goal' }).waitFor();
     check(await page.locator('[data-goal-offer]').count() === 0, `${name}: Not now lasts a reload`);
+
+    await page.evaluate(() => { window.__mmGoals.ownWordsAllowed = true; });
+    await view('student', 's5');
+    await page.getByRole('button', { name: 'Set a goal' }).click();
+    for (const step of [2, 3]) {
+      await panel.locator('input[type=radio]').first().check();
+      await panel.getByRole('button', { name: 'Next' }).click();
+      await page.getByRole('heading', { name: `Step ${step} of 3` }).waitFor();
+    }
+    check(await panel.getByRole('textbox', { name: 'Why this matters to me (you can leave this empty)', description: OWN_WORDS_ARE_READ }).count() === 1
+      && await panel.getByText(OWN_WORDS_ARE_READ).isVisible(), `${name}: the box for typed words has the owner's sentence, on the screen and for a screen reader`);
+    await looks('step 3 with typed words');
+    await page.evaluate(() => { window.__mmGoals.ownWordsAllowed = false; });
 
     await page.evaluate(() => { window.__mmGoals.calls.length = 0; window.__mmGoals.failNext = { code: 'internal', message: 'internal' }; });
     await view('student', 's4');
