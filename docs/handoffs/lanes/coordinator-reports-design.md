@@ -2,7 +2,7 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 30 December 2026: track 2, the coordinator's role; pieces 1 to 3 are cut, checks still running
+## 30 December 2026: track 2, the coordinator's role; pieces 1 to 3 are cut, with the auditor
 
 **The lanes lead, 15:20 UTC (work order):** this lane holds track 2 of twenty, "THE COORDINATOR'S ROLE: the design as TEN QUESTIONS for the owner, then the build, OFF", on the tip of `claude/lane-after-release-set`, `ad2e1ba37`. "What you were waiting on stays as it is." Build first what depends on no unanswered question: the role's model and its guards, with emulator tests that every other role, and a coordinator of another school or district, is refused; then screens no one can reach while it is off. District files and `firestore.rules`: ask first. Auditor: the session on `claude/lane-audit-t02`.
 
@@ -18,9 +18,10 @@ Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Rep
 
 - 01: its own tests 13 of 13; 42 of 43 breaks red, and the 43rd showed a check that was not needed, now removed; near tests 566 of 566; ledger 0; lint 0.
 - 02: its own tests 6 of 6; 11 of 11 breaks red; near tests 1051 of 1051; ledger 0.
-- 03: its own tests 4 of 4; 5 of 5 breaks red; ledger 0.
+- 03: its own tests 4 of 4; 5 of 5 breaks red; near tests 1055 of 1055; ledger 0; lint 0 on the whole tree with 01 to 03.
+- The callable emulator suite on 03 as cut: 172 of 172, with this piece's 4. With the hook taken out, 2 of the 4 go red: a coordinator is then answered by the functions' own checks, not by the list.
 
-**Not finished when this was written:** lint for 02 and 03, near tests for 03, and the callable emulator suite on 03 as cut (its new file passed 4 of 4 on an earlier form of the hook). **Not run:** the whole unit suite, any browser job, the first-load measure.
+**Not run:** the whole unit suite, the other emulator suites, any browser job, the first-load measure (no file under `src/` changes).
 
 **Questions for the owner, CO1 to CO10, with the lanes lead, none answered; yes is recommended to each:**
 
