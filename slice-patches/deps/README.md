@@ -81,3 +81,24 @@ compute-only files (`workedExampleMathsAudit.test.mjs`, 131 s alone, and
 `worksheetPagesAsRead.test.mjs`, 121 s) to the end of shard 2. Note: this
 set adds one test file, so the deal moves once more; both slow files then
 fall in shard 3.
+
+## The ledger box for the node-forge hunk (30 December)
+
+Pull request 1033 (head `d0691f3778bcb06f3d1b16a5065e04cc44ba72d1`) was red on
+the switch ledger alone: "NO BOX: functions/package-lock.json +2364,3". My
+lockfile patch came without its box; that was my miss.
+
+`node-forge-ledger-box.patch`, sha256
+`ec9594385d6be2ba91c3b946f39c40bd704de36fbbc38f7a7488fb5eb7d915b4`, cut on
+`d0691f3778bc`, tree after `7df50e3edc6e26f9ba827d48d80f204cbeebd450`. Only
+`docs/plans/switch-ledger/`: one line in `functions/package-lock.json.json`
+(box d, a fix) and a new `notes/node-forge-1.5.0.md` saying why.
+
+With it, `npm run ledger:switches` against origin/main at `9c66336b559e`
+exits 0: (d) a fix 1, total 1, nothing unexplained. The ledger's own tests 109
+of 109; lint 0.
+
+The 11,728 "ON THE BASE" lines only inform: the check exits 0 with them
+there. Nothing is moved to `on-main/` here. R5's branch (`d6fdd3328e85`)
+changes six ledger files, none under `on-main/` and not this record, so this
+patch does not clash with it.

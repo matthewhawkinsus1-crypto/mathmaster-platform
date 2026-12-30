@@ -1,0 +1,29 @@
+diff --git a/docs/plans/switch-ledger/functions/package-lock.json.json b/docs/plans/switch-ledger/functions/package-lock.json.json
+index ae85ce9a7..32715e262 100644
+--- a/docs/plans/switch-ledger/functions/package-lock.json.json
++++ b/docs/plans/switch-ledger/functions/package-lock.json.json
+@@ -3,6 +3,7 @@
+ {"key":"651c40dab97c69ab","at":"+20,22","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
+ {"key":"70bbc3cb8ece5979","at":"+3008,6","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
+ {"key":"8db25ddb5cf47345","at":"+2806,10","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
++{"key":"a886abc1f72002fd","at":"+2364,3","box":"d","what":"node-forge 1.4.4 to 1.5.0 in the lockfile: seven advisories mended; firebase-admin only reads a private key with it, and the deployed functions hand it none (Q687; notes/node-forge-1.5.0.md)"},
+ {"key":"bf30136cdd1b3533","at":"+2046,13","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
+ {"key":"dc9365de0582ede8","at":"+549,0","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
+ {"key":"ded21e813801f294","at":"+611,6","box":"b","what":"the Anthropic library is installed with the functions and loaded only when Anthropic is asked (AI-13; notes/provider-move.md)"},
+diff --git a/docs/plans/switch-ledger/notes/node-forge-1.5.0.md b/docs/plans/switch-ledger/notes/node-forge-1.5.0.md
+new file mode 100644
+index 000000000..09349053d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/node-forge-1.5.0.md
+@@ -0,0 +1,11 @@
++# node-forge 1.5.0 in the functions lockfile
++
++Box **d**, a fix: one hunk, `functions/package-lock.json` +2364,3, the three lines that name node-forge's version, address and checksum (1.4.4 to 1.5.0). The owner's yes: Q687, 29 December 2026.
++
++**Why a fix:** `npm audit` reported one HIGH notice for node-forge up to 1.4.6 (seven advisories, all about checking certificates), and the nightly advisory check went red against its record of 0. 1.5.0 is the first version with all seven mended.
++
++**What changes for a user: nothing.** Only `firebase-admin` brings node-forge in, and uses it in one place, to read a private key handed to it. The deployed functions start with no key, so they never reach it. Operator scripts that are given a key reach the key reader, which no advisory concerns.
++
++**Why no switch:** a package version in a lockfile cannot sit behind one. `functions-path-admin/package-lock.json` has the same three lines; the ledger does not read that folder.
++
++Held by `scripts/check-dependency-advisories.mjs` (the nightly check) and its record, `scripts/dependency-advisories-baseline.json`, which stays at 0.
