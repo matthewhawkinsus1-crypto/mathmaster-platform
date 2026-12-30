@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 51: main `7ee7fe4b1` (#1033, #1034: R5)
+
+Contains #1033 (CI set after R6) and #1034 (R5): `claimRequired` on. While one district is known, a caller or record with no label still counts as that district's. `node-forge` 1.4.4 to 1.5.0 in Functions. Previous round: `9c66336b5` (its CI has since passed).
+
+Walk: screens 60 of 60 PASS. Teachers on emulators with this commit's Functions: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Not walked this round: a student's first sign-in by class code (last walked on the chain's end with R5 on, see the second loading tree), and an account that has no district label.
+
 ## Round 50: main `9c66336b5` (#1031: R6)
 
 Contains #1031 (R6): `scopeJobWalks` on (each scheduled job walks its own district's records only) and, with it, the district of an assignment in no class. Previous round: `5196b9014`.
