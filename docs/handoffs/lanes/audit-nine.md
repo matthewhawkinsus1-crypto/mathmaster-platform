@@ -33,6 +33,26 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Teacher view, "Classic view" is saved as a choice, then the switch on top; and the journeys that wait: TAKE all three
+
+At `51813243f43d`, on the list at `3c48a26ae`.
+
+| Patch | Sum | Tree after 57v | Tree after 61 | Verdict |
+|---|---|---|---|---|
+| 1, `CLASSIC-CHOICE-IS-SAVED` | `3c05e50c219d` | `f9c56be1122c` | `17803196a948` | TAKE; it can go on now |
+| 2, `HELD-new-view-is-the-standard`, on top of 1 | `4d8191449905` | `173ab1466bab` | `97494664016d` | TAKE; its release still needs the owner's own yes |
+| `REAL-RULES-WAIT-FOR-THE-SECOND-SAVE`, tests only | `5638f669c4c1` | | `a19fa4014b03` | TAKE once the lane's forced run is in |
+
+- **1 changes nothing a teacher sees.** Going back to the classic view is now remembered as a choice, not as nothing. I tried five cases in a browser before and after it: never chose, new view on, new view on with a full storage, classic saved, and `?classic=1`. The same view came up each time.
+- **It does its job.** With 2 on top, a teacher who had gone back to the classic view stays there, and one who never chose gets the new view. One who went back before 1 is released left no mark and will start on the new view once; the lane's notes say so.
+- **Only a teacher can write it:** the "Classic view" button, the button on the "something went wrong" screen, and `?classic=1` in the address.
+- **First load with 1, compressed:** sign-in the same, student Home 15 bytes less, teacher Home 6 less.
+- **2 ends as the cut I took,** `c9a5531b3c55`, but for a two-line comment. It takes that cut's place wherever 1 is underneath.
+- **The wait is right.** It waits 10 seconds at most, and only for a repeated draft with no good answer; a draft never saved still fails. The two journeys that fail on a refusal are the two that now wait. Both pass here, but no repeat happened in my runs, so I have not seen the wait work in a browser. The lane is running that.
+- **Ran:** the ledger from `9c9f13f81` at all four ends of 1 and 2; lint with both; two faults of mine in 1 each turn a test red. No test name removed.
+- **Not run by me:** the related tests again, and the CI browser jobs. Those should be green on 1 before it goes on the line.
+- **Owed:** nothing. One record to put right when next touched: 1's ledger record says the owner's yes is "to be asked with Q770", and the lane reports the yes under Q769.
+
 ## Teacher view, the new view as the standard, for the list without track 3: TAKE `c9a5531b3c55`; its release still needs the owner's own yes
 
 At `1df1c8de2de4`. Tree `0969360d22a0` after 57v, `fe20bba3803d` after 61. It replaces `d05b72e99a96`, just below.
