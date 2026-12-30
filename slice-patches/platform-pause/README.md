@@ -1,7 +1,7 @@
 # When the platform pauses a Test
 
 **Q789 (yes, 30 December 2026): when the platform itself pauses a Test, the Test's clock stops, and the platform never turns
-it in while it is paused.** Patch 01 is that yes, which he kept in Q844. 02
+it in while it is paused.** Patch 01 is that yes, kept in Q844. 02
 and 03 go out with it as patches of their own (Q845). No stored work is graded again. Audit seven: TAKE on all three.
 
 | Patch | What it does |
@@ -13,7 +13,7 @@ and 03 go out with it as patches of their own (Q845). No stored work is graded a
 Apply in number order with `git apply --index`. 02 needs 01. 03 stands alone. The two folders hold the same change. Only the
 switch ledger's records differ, and one test that is not on main (see Runs).
 
-`on-main/` goes on main `23f5bdcca7c9`. `launch-list/` goes on the end of the
+`on-main/` goes on main `23f5bdcca7c9`. It also applies cleanly to main `666581f983f9` (tree after all three `df4af65c29de`; tests not run there). `launch-list/` goes on the end of the
 launch list's fourth step (61, tree `d2941fbe7e47`), in a step of its own.
 
 | Patch | sha256 | Tree after |
@@ -56,7 +56,22 @@ after its time was already up waits for the teacher, who can add time or submit 
 ## Runs
 
 The switch ledger is clean after every patch on both bases. Each patch passes the tests of its own step without the next.
-Twenty planted faults, all caught. The full run on the launch-list end tree is under way.
+Twenty planted faults, all caught.
+
+The whole run, on the launch-list end tree `85fa0594f570`:
+
+| Run | Result |
+| --- | --- |
+| Platform tests | 26,187 pass, 0 fail, 2 skipped by their own rule |
+| Callable boundaries / isolation (emulator) | 206 / 5, 0 fail |
+| Challenge finish | 920, 0 fail |
+| Test Cycle certification | 41, 0 fail |
+| Secure Test navigation | 26, 0 fail |
+| Secure Test auto-finalize | 17, 0 fail |
+| Browser: secure Test navigation | 718 pass, 0 fail |
+| Browser: a secure Test in the new student view | 209 pass, 0 fail |
+| Polish screens | 28 of 28 |
+| First load: sign-in / student Home / teacher Home | 133,820 / 629,041 / 758,593 gzip bytes, no change |
 
 `launch-list/01` also changes one test that is not on main, `maintenanceTestStart`: the maintenance rule does not let a stopped clock
 start again in the 15 minutes before a closing, and a Test the platform paused now has a stopped clock.
