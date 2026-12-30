@@ -1,0 +1,22 @@
+From a94959bde4c654889ff1cc442f284217e132fe88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:54 +0000
+Subject: [PATCH] Ledger: Mapping diagram: the circles sit in the middle of the
+ oval, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/tools/relationMapping/RelationMapping.jsx.json         | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+index 7ae8ef96efc7d487e9a57274fbf741436ef99efb..7a744e180dba95db6eb5c424509f56c1a9d52457 100644
+--- a/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/relationMapping/RelationMapping.jsx.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"3939038acf9f9029","at":"+641","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+-{"key":"69546d45d59af299","at":"+25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"}
++{"key":"69546d45d59af299","at":"+25","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
++{"key":"7446fea5c390a885","at":"+299,2","box":"a","what":"Mapping diagram: the circles sit in the middle of the oval (the owner's yes, Q4) (notes/mapping-circles-in-the-oval.md)"}
+ ]

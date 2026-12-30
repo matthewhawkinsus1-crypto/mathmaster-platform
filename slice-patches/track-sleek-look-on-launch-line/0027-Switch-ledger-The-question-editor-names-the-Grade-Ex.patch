@@ -1,0 +1,25 @@
+From baa57553d555bc12e0f1fe676e5feaf64a54ba03 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 07:22:51 +0000
+Subject: [PATCH] Switch ledger: The question editor names the Grade Export
+ screen as the menu does
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../switch-ledger/src/AssignmentQuestionEditorBase.jsx.json     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+index 89b7ceca93d68acad967b42d3de90c8b3d53c5ea..0a710a06867eff4fae4e1a0790e35a423227e57b 100644
+--- a/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentQuestionEditorBase.jsx.json
+@@ -30,8 +30,8 @@
+ {"key":"be34d4eeafa02785","at":"+906","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"c1d5e878c5f1397c","at":"+38","box":"a","what":"The browser's own error is replaced by a plain sentence, for the owner's yes (notes/clipboard-refused-in-words.md)"},
+ {"key":"c338c8254500a58c","at":"+500","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},
++{"key":"caacdfd14be3ead3","at":"+671","box":"a","what":"One message says Grade Export, as the menu does, for the owner's yes (notes/editor-names-grade-export.md) And: Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"cbe9d0ac10593ad0","at":"+695","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"},
+-{"key":"eaf45d4405d90d86","at":"+646","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f5eb98d29776918b","at":"+101,6","box":"a","what":"Batch twelve, for the owner's yes (notes/question-arrows-in-section.md)"},
+ {"key":"faa13ce0e9cdc055","at":"+55","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"fd0648f71145abac","at":"+376","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"},

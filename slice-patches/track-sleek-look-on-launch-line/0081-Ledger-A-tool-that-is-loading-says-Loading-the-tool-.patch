@@ -1,0 +1,26 @@
+From 2785bf39da098b64703565cf287cb37c544a3084 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 16:31:37 +0000
+Subject: [PATCH] =?UTF-8?q?Ledger:=20A=20tool=20that=20is=20loading=20says?=
+ =?UTF-8?q?=20"Loading=20the=20tool=E2=80=A6",=20box=20a?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/QuestionEngine.jsx.json | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index f997007cc46ba2de5a7cc95d5052767be9831b15..7e943d6eb84c06c3a533cdb3844f2016e3194498 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -57,6 +57,7 @@
+ {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
+ {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
++{"key":"f1b86232884ce8e8","at":"+2895","box":"a","what":"A tool that is loading says \"Loading the tool…\" (the owner's yes, Q7) (notes/loading-the-tool.md)"},
+ {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+ {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}

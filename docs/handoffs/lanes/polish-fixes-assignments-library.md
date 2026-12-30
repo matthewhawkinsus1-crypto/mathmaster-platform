@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 08:55 UTC: track 3 and step 2 are cut again on the launch line; the end trees are firm
+
+**`slice-patches/track-sleek-look-on-launch-line/`** (README, `SHA256SUMS`, `base/`, `step-2/`). Base tree `3dcca99e9a0a`: tip `ef6131163379`, trial 01 to 25, piece 3's `13cdbc315c31`, contacts `4b257c42c3ba` (two ledger records joined), rows 34 to 36. Website end `081eeb8a17ad`, step 2's end `5dfd33d9f276`, **full end `03906f8da25b`.** Ledger 0. First load 0 / -111 / -2,016. Own tests 1,017 of 1,017. Lines an auditor must read: 0026, 0052-0-VITE, 0052, 0053, 0056, WORKFLOW-02. **Running:** lint, `tests/tools`, the whole suite; then browser jobs.
+
+**The lead, 08:03 UTC, what binds:** start; piece 3's end is firm unless a browser job finds something; leave out 0092 and SERVER-22; whole suite once on the end, first load, ledger in one step, lint, `tests/tools`, then browser jobs, then audits one (row 59's part), two (row 39's) and the student-polish audit (rows 30, 60, 583, SP1 to SP3, the calculator), naming any code line they must read; step 2's four after it in its own folder; one message when the end is firm, before the long runs.
+
 ## 2026-12-30, 07:55 UTC: the order under the re-cut is ruled; the fit on that base; rows 174, 198, 566 and 624 restated
 
 **The lead, 07:45 to 07:52 UTC, what binds.** Under this line, in this order: the launch line's tip; the WHOLE trial folder `slice-patches/launch-trial-other-side` as it stands at the start (name its last patch and tree), lightweight in it; piece 3's one patch; the contacts patch `4b257c42c3ba` and rows 34 to 36 `02546d80aa50`. Row 330 is tried on top and is not ours to carry. `vite.config.js` gets a three-way join by hand in 0052, kept as a VITE patch file of its own, and the test that was red there proves all three parts live. The goal-panel hunk is not carried. The fingerprint is pinned with its reason. The whole suite runs once on the end. The first-hour lane's button cure `052182002c60` must be in, by number. **Still needed to start: piece 3's firm end tree.**

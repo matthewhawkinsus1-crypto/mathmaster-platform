@@ -1,0 +1,82 @@
+From 0ed29d27700dc111f554e8370b52cb397def17af Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:36 +0000
+Subject: [PATCH] In dark mode the sample in a math box is paler than an answer
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../notes/math-sample-pale-in-dark.md         | 13 ++++++++++++
+ src/components/common/WorkViewShell.css       |  8 ++++++++
+ .../assignmentChromeJourneys.mjs              | 20 +++++++++++++++++++
+ 3 files changed, 41 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md
+
+diff --git a/docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md b/docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..725abc15ad783f19ce0e15331e33d13c76840e9f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/math-sample-pale-in-dark.md
+@@ -0,0 +1,13 @@
++# In dark mode the sample in a math box is paler than an answer (lane: polish fixes, question screen; polish walk row 229)
++
++Box **a**, a visible change with no switch. The owner's yes: Q347, 24 December 2026.
++
++**What was wrong:** in dark mode the sample in an empty math box, such as "(x, y)", was as white as a typed answer.
++
++**Why:** in dark mode a rule every page loads paints all text in a box white, and the sample inherited that paint over its own colour.
++
++**What changes:** the sample is painted in the hint's colour, as in a plain text box. The rule is in the question's own sheet, so nothing is added to the first load.
++
++**What does not:** light mode, what is typed, plain text boxes.
++
++Held by `sampleIsPaleInDark` in `tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs`.
+diff --git a/src/components/common/WorkViewShell.css b/src/components/common/WorkViewShell.css
+index 7fd2e43b632c4aaf2caaa414b40fea83032bfcd3..92d7c83d3d7842491a7cc3adf49fd2c822a7e488 100644
+--- a/src/components/common/WorkViewShell.css
++++ b/src/components/common/WorkViewShell.css
+@@ -894,6 +894,14 @@ html[data-work-view-open="true"] .mathmaster-question-container .mathmaster-desk
+   }
+ }
+ 
++/* A MATH BOX'S SAMPLE IS PAINTED IN ITS OWN COLOUR IN DARK MODE. The sheet every page loads first gives the sample its
++   colour (index.css) and, in dark mode, paints everything typed in a box white with -webkit-text-fill-color. The sample
++   inherited that paint, so "(x, y)" was as white as an answer. It is here because this sheet comes with the question
++   and adds nothing to the first load. */
++math-field::part(placeholder) {
++  -webkit-text-fill-color: var(--mm-input-placeholder);
++}
++
+ /*
+  * ONE ROW OF WORK VIEW CONTROLS ON A PHONE.
+  *
+diff --git a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+index ea23a256b4c6370a1cfae7ee08ac04b2c707101d..7375e4242d1ce8906125dc586bc618fd664f248f 100644
+--- a/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
++++ b/tests/browser/teacherWorkflow/assignmentChromeJourneys.mjs
+@@ -588,6 +588,26 @@ if (wanted('warmupBand')) {
+   await staarContext.close();
+ }
+ 
++/* ------------------------------------------------- sampleIsPaleInDark */
++// sampleIsPaleInDark: in light and in dark, the sample in an empty math box is painted in the hint's colour, and what is
++// typed in the box's own.
++if (wanted('sampleIsPaleInDark')) {
++  for (const theme of ['light', 'dark']) {
++    const { context, page } = await openOnly({ type: 'orderedPair', prompt: 'Name the vertex.', answer: '(2, -3)' });
++    await page.evaluate((name) => { document.documentElement.dataset.theme = name; }, theme);
++    await page.waitForTimeout(400);
++    const paint = await page.evaluate(() => {
++      const box = document.querySelector('.mathmaster-question-stage math-field');
++      const colour = (value) => { const probe = document.createElement('i'); probe.style.color = value; document.body.append(probe); const read = getComputedStyle(probe).color; probe.remove(); return read; };
++      const sample = box.shadowRoot.querySelector('[part~="placeholder"]');
++      return { sample: getComputedStyle(sample).webkitTextFillColor, typed: getComputedStyle(box).webkitTextFillColor, hint: colour('var(--mm-input-placeholder)'), text: colour('var(--mm-input-text)') };
++    });
++    check(paint.sample === paint.hint && paint.sample !== paint.text, `${theme}: the sample is painted in the hint's colour`, JSON.stringify(paint));
++    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/229-${theme}.png` });
++    await context.close();
++  }
++}
++
+ /* ---------------------------------------------------------- cleanEdges */
+ if (wanted('cleanEdges')) {
+   const { context, page } = await openLesson(CHROMEBOOK, { params: { questions: 'systems' }, prepare: clearLesson });

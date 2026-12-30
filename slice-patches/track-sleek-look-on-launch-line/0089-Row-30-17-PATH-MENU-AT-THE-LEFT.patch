@@ -1,0 +1,97 @@
+From 3a96015784310cd3d5e10409f214851823843e3e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:20:59 +0000
+Subject: [PATCH] My Math Path on a phone: the menu starts at the left
+
+Cut again on 1d0c8fcc1c88; its ledger records joined with main's.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-path-menu-left.md           | 11 +++++++++++
+ .../src/components/student/MyMathPathApp.jsx.json     |  2 ++
+ src/components/student/MyMathPathApp.jsx              |  4 ++--
+ tests/browser/myMathPathLandmarks.mjs                 | 11 +++++++++++
+ 4 files changed, 26 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3b64446cd89de4c9ff80508b4582bc417299cd1d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-path-menu-left.md
+@@ -0,0 +1,11 @@
++# My Math Path on a phone: the menu starts at the left (lane: polish student screens, second walk)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, on a phone.
++
++**Today:** the title is tight under the name bar, and Home, Assignments and the rest are pushed to the right, where every other screen has them at the left. **Proposed:** 8px above the title, and the menu starts at the left.
++
++**What does not change:** laptops look the same; every button and its order.
++
++Held by `tests/browser/myMathPathLandmarks.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+index b0c78d434238e7d0e4ba15f5f5dcfe7666e53c77..46b369507983e8984e460bb37edbf5f50cf864b6 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathApp.jsx.json
+@@ -5,6 +5,7 @@
+ {"key":"0c98a45530cf3100","at":"+987,0","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"0ffb0fa4132e2bdc","at":"+519,11","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"1721886c3c3d2925","at":"+59","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"1a6e32639bb84e30","at":"+859","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
+ {"key":"203c950507ac8d00","at":"+996,3","box":"d","what":"My Math Path keeps its sentence about a refused mastery read on the page until a read is answered, instead of taking it away for as long as each re-read lasts and putting it back; nothing else about the page changes (notes/ci-repair.md)"},
+ {"key":"20bc8625e63c32a0","at":"+774,3","box":"a","what":"NEEDS THE OWNER'S YES. The Path tab tells the week's box that a teacher is reading, and its free-choice line speaks about the student. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"24f184c81e679bf9","at":"+1064,15","box":"a","what":"A student app reads the class's sessions per week and the day the week starts, so the week is set as the teacher asked, for the owner's yes (notes/weekly-count-as-set.md)"},
+@@ -36,6 +37,7 @@
+ {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+ {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
+ {"key":"a7b86aef38bb6275","at":"+936","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"aae4d1f687d50560","at":"+837","box":"a","what":"NEEDS THE OWNER'S YES: phone: room above the title, menu at the left (notes/student-screens-path-menu-left.md)"},
+ {"key":"aee9f1ea7fe51c73","at":"+554","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"b345ea4ff036f25b","at":"+12,0","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path's one import of studentErrorWords.js, joined with the sentence"},
+ {"key":"b437b35cca57fa52","at":"+965,5","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
+diff --git a/src/components/student/MyMathPathApp.jsx b/src/components/student/MyMathPathApp.jsx
+index 34b0c3e4c08d552fbfe870c945fc8b9a93ce92bd..d9b247aaf75fba8469f3056930aed06c2c8cb8c1 100644
+--- a/src/components/student/MyMathPathApp.jsx
++++ b/src/components/student/MyMathPathApp.jsx
+@@ -834,7 +834,7 @@ export const MyMathPathExperience = ({
+     <div style={{ minHeight: '100%', background: 'var(--mm-surface-sunken)' }}>
+       {activeTab !== 'session' && (
+         <header style={{ minHeight: '60px', padding: '0 20px', borderBottom: '1px solid var(--mm-border)', background: 'var(--mm-surface)', display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
+-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
++          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', padding: '8px 0' }}><span aria-hidden="true">📐</span>{pathHeaderIsH1({ activeTab, embedded: embeddedInTeacherPage })
+             ? <h1 style={PATH_HEADER_H1_STYLE}><strong>My Math Path</strong></h1>
+             : <strong>{readOnly ? `${studentName || 'Student'} · My Math Path` : 'My Math Path'}</strong>}{readOnly && <span style={{ padding: '3px 7px', borderRadius: 999, background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>TEACHER · READ ONLY</span>}</div>
+           {/*
+@@ -856,7 +856,7 @@ export const MyMathPathExperience = ({
+                 // The same name as on every other student screen ("Student
+                 // navigation", the component's default): the skip link finds
+                 // the nav by that name, and lands on the first heading after it.
+-                style={{ justifyContent: 'flex-end', padding: '8px 0 0' }}
++                style={{ padding: '8px 0 0' }}
+               />
+             )}
+             <nav aria-label="My Math Path navigation" style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+diff --git a/tests/browser/myMathPathLandmarks.mjs b/tests/browser/myMathPathLandmarks.mjs
+index 2328778a6a6969f880736730109ffc3022163239..e579d87b65149b21fb6d2bc3a2e47ddf28a6d4e7 100644
+--- a/tests/browser/myMathPathLandmarks.mjs
++++ b/tests/browser/myMathPathLandmarks.mjs
+@@ -65,6 +65,17 @@ try {
+       check(viewport.id, navNames.filter((name) => name === 'Student navigation').length === 1, `one "Student navigation" (navs: ${JSON.stringify(navNames)})`);
+       check(viewport.id, !navNames.includes('MathMaster navigation'), 'no "MathMaster navigation"');
+ 
++      // The title has room above it, and on a phone the menu starts under it,
++      // at the left, as on every other student screen.
++      const head = await page.locator('header').filter({ hasText: 'My Math Path' }).first().evaluate((header) => {
++        const box = (node) => node.getBoundingClientRect();
++        const title = [...header.querySelectorAll('h1, strong')].find((node) => node.textContent.trim() === 'My Math Path');
++        const first = header.querySelector('nav[aria-label="Student navigation"] a, nav[aria-label="Student navigation"] button');
++        return { above: Math.round(box(title).top - box(header).top), left: Math.round(box(first).left - box(header).left), wide: box(header).width > 700 };
++      });
++      check(viewport.id, head.above >= 8, `the title has room above it (${head.above}px)`);
++      if (!head.wide) check(viewport.id, head.left <= 24, `the menu starts at the left (${head.left}px in)`);
++
+       // 3. The skip link, from the keyboard.
+       await page.locator('a.mm-skip-link').focus();
+       await page.keyboard.press('Enter');

@@ -1,0 +1,459 @@
+diff --git a/docs/plans/switch-ledger/notes/screens-follow-district.md b/docs/plans/switch-ledger/notes/screens-follow-district.md
+index 2acb193511994ed6b6836fe1a16f0fa439e4541c..d1f9be7afd1276194dbfe2865195c2f86bf11de8 100644
+--- a/docs/plans/switch-ledger/notes/screens-follow-district.md
++++ b/docs/plans/switch-ledger/notes/screens-follow-district.md
+@@ -14,6 +14,8 @@ Boxes **b** (the browser, behind `SCREENS_FOLLOW_DISTRICT`, off) and **c** (the
+ 
+ **A teacher's last sentences** (patch 8, gap 17): what the screens say of a Test's grade, Recovery, a question's weight, a student's district ID, an integrity review, the lesson check, an evidence report and one guide leaves out TEAMS where the district has no gradebook sync, and Google Classroom where it has none. The preview of a Classroom post and the button that asks for a sync are not drawn there. Each sentence is asked for as it is drawn; the current district's stay word for word.
+ 
++**The last places** (the owner's HT1 and HT2). Without Google Classroom: a student's closed lesson, "3 missing — not counted in this grade", and the lesson check's "Topic name is missing." Without the Discipline Tracker: the case review's label, note and empty line. Without the AI lesson build: its guide is not offered, and the tooltip of "Repair with AI" names only an outside AI. Without the gradebook sync: Grade Export's review has no row about overwriting. `lacksTracker` and `lacksAiBuild` stand beside `lacksGradebook` and `lacksClassroom` (`src/platform/rewards/practicePassWords.js`).
++
+ It hides screens and guards nothing: the server refuses a tool that is off whatever the screen shows.
+ 
+-Held by `tests/platform/screensFollowDistrict.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
++Held by `tests/platform/screensFollowDistrict.test.mjs` and `screensFollowDistrictLastPlaces.test.mjs`, and walked in a browser by `tests/browser/realRules/demoDistrictJourney.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+index 7cea05b8456c99dd36eba62d50744af8a06a59d1..0cb71cf3caf996c4185bea3a9539a19f7bbbab8c 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+@@ -8,6 +8,8 @@
+ {"key":"4866e5cae32e3300","at":"+264","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"6a5ff3ae8c574eee","at":"+158","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
++{"key":"851bdb697e54448f","at":"+14","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"8db3a3e1a6d32fff","at":"+366","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"8f7843f382c73185","at":"+14,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+@@ -15,5 +17,6 @@
+ {"key":"a3c85dc2715d144c","at":"+1","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"c8b5e5a1c0b14fb9","at":"+185","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+-{"key":"dad95876288eafd2","at":"+338","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"dad95876288eafd2","at":"+338","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"edac03269a9f77d9","at":"+371","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index a76c9d8550186eaef728e058570262c38e044b8d..060d4fc081c10645c7bddb810fc8fcfd398f0fbf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -6,8 +6,10 @@
+ {"key":"1d714957bab6d977","at":"+492","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"2576142b26791add","at":"+54,2","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"2683b14de5dda9b4","at":"+817","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
++{"key":"270185d49ba81b49","at":"+1050","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"3276f4a7d7ae13f4","at":"+811","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+ {"key":"36b7f77803b23d36","at":"+118","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"4bfc87719369523e","at":"+1046","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"550f36ea8ae465c3","at":"+819","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+ {"key":"620f34572a271af2","at":"+882,2","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"66a86466f3e48ec5","at":"+24","box":"d","what":"a fix: the district ID box keeps what was typed and says why it cannot be saved"},
+@@ -15,6 +17,7 @@
+ {"key":"6f2fb670335a3637","at":"+470,17","box":"a","what":"The new view's Files tab only: the rule for In TEAMS by the sync is asked of filesModel.js; nothing changes on screen"},
+ {"key":"71d8ad0f5597c977","at":"+998","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"75b316e6c64a2e7d","at":"+913","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
++{"key":"7a685cb1bc483d63","at":"+30","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 760c996cefed0ec8c60b9b489d6dc02e9174720f..111ec2dfd52a39394d1a8089924bdae5dc56df7d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -4,6 +4,7 @@
+ {"key":"066aa6cf1b178c03","at":"+78,2","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
+ {"key":"067ad54b4ba590cd","at":"+2783,2","box":"a","what":"On a phone the review shows its whole table, and a live tile its whole lesson name (polish walk row 485); waits for the owner's yes; notes/review-on-a-phone.md"},
+ {"key":"0abb86c3d0447a05","at":"+2455","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"0c7a241305453145","at":"+2593","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"0f02bdf778945bc9","at":"+2871","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
+ {"key":"15fab2431936e807","at":"+1368","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"1b066663b8a0645f","at":"+2038","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+@@ -83,5 +84,5 @@
+ {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
+ {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+-{"key":"ff20ee2bb3c6c4bd","at":"+97","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"ff69333c3c6078dc","at":"+97","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json b/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json
+index 6b3a420ef589d5dc5ec1928050c8f82761ac6a90..1494733f01869d7a56d66a0060c1ced5f0dec71e 100644
+--- a/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/authoring/lessonPublishingIntent.js.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"3c63aec65d19ff29","at":"+136","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"8577efe4cb5508da","at":"+168","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"a4b5f92fa47098a6","at":"+1,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/conductRecords.js.json b/docs/plans/switch-ledger/src/platform/caseReview/conductRecords.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0146289327c14099635e89d65d45f976f7f5a93
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/caseReview/conductRecords.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"24d9b61a54412b8d","at":"+24","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"9ef8bc9ff16d8ee3","at":"+59,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"b6e4c2a0f5d5d82c","at":"+187","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"e9b630686eb745e3","at":"+70","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"fc5a30c19a69b7eb","at":"+175","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+index e5fd15611590e4179a01b6f800a85e0bd6d05212..3ed8492be00f4624cb106cbc241285d2c2835649 100644
+--- a/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
++++ b/docs/plans/switch-ledger/src/platform/caseReview/studentCaseReview.js.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"34c5562782af4643","at":"+261,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"4a8b06c3a52edb39","at":"+477","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"53bd8327816cb735","at":"+488","box":"a","what":"The case timeline leaves a lesson out until it opens; the owner's ask, Q462 (notes/case-timeline-waits-for-the-day.md)"},
+ {"key":"5f18ce6051c5e7b4","at":"+195,4","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+ {"key":"62ec3b9b14ac4bb1","at":"+284","box":"d","what":"A report names a reason for a later last day only when one is on record."},
+-{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"}
++{"key":"65f804e9000f6498","at":"+69","box":"a","what":"The case review says the official gradebook; owner Q481 (notes/case-review-names-no-gradebook.md)"},
++{"key":"c0f7faf6fef797b5","at":"+31","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
+index 1ebc048c5cec8e7f69d54864eedf77a561ebfffe..c8df521b281b1b58c047d7b8e95e6a5fd4b755e1 100644
+--- a/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
++++ b/docs/plans/switch-ledger/src/platform/rewards/practicePassWords.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"85f51bff8c9a1711","at":"+1,27 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"1e1eead6c31859d4","at":"+1,30 (added)","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+index 0e312cf2420041e01c7f596dd4eb07a471fe9e06..aaff0c50819c5c1e2c87b212284da066ddb0103a 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"54f481237665b22f","at":"+28","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"778fb2bc240684be","at":"+420","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+-{"key":"7c798383c47e9dcb","at":"+734,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"7c798383c47e9dcb","at":"+734,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"e0f41b963a703538","at":"+379","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json b/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json
+index 409695cae022a7a6d80e7a55187064fc0d4a3950..c76cc49917a1202725485e784313e3538a037685 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/guides/guideShelf.js.json
+@@ -1,5 +1,6 @@
+ [
+-{"key":"3ff682f72f4f0fa8","at":"+11","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"42f024a86093a742","at":"+11","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"87a8dd14a6d79b69","at":"+20,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+-{"key":"c36ef830ed8b84e6","at":"+1,29 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"}
++{"key":"c36ef830ed8b84e6","at":"+1,29 (added)","box":"b","what":"New file of the teacher guides, reached only through globalThis.__TEACHER_GUIDES__, which is false; off, it is not in the build (two exact builds against main d542afea7, diff -r: no difference). tests/platform/teacherGuides.test.mjs"},
++{"key":"fa4484f68af8340e","at":"+16,2","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
+index 4138db1a32361671f63ca32601af4eea7b2cb8f6..a4354feecd4712c270642802c87117beed9966ca 100644
+--- a/src/components/student/StudentAssignmentResult.jsx
++++ b/src/components/student/StudentAssignmentResult.jsx
+@@ -11,6 +11,7 @@ import { resolveAssignmentPathLaunch } from '../../platform/path/assignmentPathL
+ import { OPEN_NOTICE, describeOpenNotice } from '../../platform/student/studentOpenGate.js';
+ import { formatDateTime, studentDueText } from '../../assignmentLifecycle';
+ import ExtensionNote from './ExtensionNote.jsx';
++import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+ import { lateAnswerWords } from '../../platform/student/lateAnswerWords.js';
+ import useMyLateAnswers from '../../platform/student/useMyLateAnswers.js';
+ 
+@@ -362,12 +363,12 @@ export default function StudentAssignmentResult({
+ 
+         {entry.frozen && !reviewPanel && (
+           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+-            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
++            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}{'. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade' + (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '.' : ' or your Google Classroom score.')}
+           </p>
+         )}
+         {entry.frozen && reviewPanel && (
+           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+-            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Trying it again changes nothing here — not this grade or your Google Classroom score.
++            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}{globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '. Trying it again changes nothing here — not this grade.' : '. Trying it again changes nothing here — not this grade or your Google Classroom score.'}
+           </p>
+         )}
+ 
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 44bf8a785cb259924d3b25c0a5c7c8cca7a1e057..1248702948c286d9970975bfa00e6ce0eb0bd802 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -27,6 +27,7 @@ import Dialog from '../../ui/Dialog.jsx';
+ import DistrictIdEditor from './DistrictIdEditor.jsx';
+ import { buildGradebookZip } from '../../platform/gradeTransfer/gradeTransferPackage.js';
+ import { gradeExportWords, gradeExportWriter } from '../../platform/gradeTransfer/gradeExportDistrict.js';
++import { lacksGradebook } from '../../platform/rewards/practicePassWords.js';
+ import {
+   confirmTransferUploaded,
+   loadTeacherGradeTransferState,
+@@ -1042,11 +1043,11 @@ export default function GradeTransferCenter({
+             <dt>Files</dt><dd>{plan.fileCount} CSV file{plan.fileCount === 1 ? '' : 's'} · {plan.gradeCount} student grade{plan.gradeCount === 1 ? '' : 's'}</dd>
+             <dt>Held back</dt><dd>{plan.withheld.length ? `${plan.withheld.length} with an active extension (${plan.withheld.map(personLabel).join(', ')})` : 'None'}</dd>
+             {plan.excused.length > 0 && <><dt>Excused</dt><dd>{plan.excused.length} (no numeric grade is sent)</dd></>}
+-            <dt>In {EXPORT_WORDS.gradebook}</dt><dd>{!plan.overwrite
++            {!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) && <dt>In {EXPORT_WORDS.gradebook}</dt>}{!(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook()) && <dd>{!plan.overwrite
+               ? 'Answer NO to “Overwrite existing grades?” — first export for these files.'
+               : plan.overwriteFileCount === plan.fileCount
+                 ? 'Answer YES to “Overwrite existing grades?” — this replaces grades already sent.'
+-                : `Answer YES to “Overwrite existing grades?” for the ${plan.overwriteFileCount} file${plan.overwriteFileCount === 1 ? '' : 's'} sent before and NO for the ${plan.fileCount - plan.overwriteFileCount} new one${plan.fileCount - plan.overwriteFileCount === 1 ? '' : 's'}. MANIFEST.txt in the ZIP says which is which.`}</dd>
++                : `Answer YES to “Overwrite existing grades?” for the ${plan.overwriteFileCount} file${plan.overwriteFileCount === 1 ? '' : 's'} sent before and NO for the ${plan.fileCount - plan.overwriteFileCount} new one${plan.fileCount - plan.overwriteFileCount === 1 ? '' : 's'}. MANIFEST.txt in the ZIP says which is which.`}</dd>}
+             <dt>File name</dt><dd>{gradePackageFileName(plan.packageUnits)}</dd>
+             {plan.reidentified.length > 0 && <>
+               <dt>District IDs</dt>
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 24b9b7c59f687590ed807c9994b41c4e7c1a82e4..42e57bbd422e520252cce76227119af44095e7a3 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -94,7 +94,7 @@ import { practicePassSwitchApplies } from '../../platform/rewards/practicePassPo
+ import { LATE_PASS_CHOICE, latePassSwitchState } from '../../platform/rewards/latePassAssignmentPolicy.js';
+ import LatePassAssignmentSwitch from './LatePassAssignmentSwitch.jsx';
+ import { REWARD_DEFINITIONS } from '../../../functions/shared/rewardGrants.mjs';
+-import { inDistrictWords, lacksClassroom } from '../../platform/rewards/practicePassWords.js';
++import { inDistrictWords, lacksAiBuild, lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+ import { buildQuestionRepairRequest, parseQuestionRepairResponse } from '../../platform/contract/questionRepairRequest.js';
+ import { CONTRACT_SLICES, buildContractSlice } from '../../platform/contract/authoringContract.js';
+ import { parseExternalAiJson } from '../../platform/contract/externalAiJson.js';
+@@ -2590,7 +2590,7 @@ export const LessonPreflightModal = ({
+                     type="button"
+                     onClick={() => beginQuestionRepair(issue.questionIndex)}
+                     disabled={!allowQuestionRepair}
+-                    title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting question content because student records already exist.') : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
++                    title={!allowQuestionRepair ? whyLocked('Duplicate the assignment before rewriting question content because student records already exist.') : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksAiBuild() ? 'Build a request for an outside AI to repair this question.' : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}
+                     style={{ minHeight: 40, padding: '8px 12px', border: '1px solid #1a73e8', borderRadius: 7, background: 'var(--mm-surface)', color: allowQuestionRepair ? 'var(--mm-primary-text)' : 'var(--mm-text-subtle)', fontWeight: 800, cursor: allowQuestionRepair ? 'pointer' : 'not-allowed' }}
+                   >
+                     Repair with AI
+diff --git a/src/platform/authoring/lessonPublishingIntent.js b/src/platform/authoring/lessonPublishingIntent.js
+index 98ddc419a82c7266210759d95c551583e360882f..6a4f625ef5140f8c43536baf61507d9894a534a5 100644
+--- a/src/platform/authoring/lessonPublishingIntent.js
++++ b/src/platform/authoring/lessonPublishingIntent.js
+@@ -165,6 +165,6 @@ export const validateLessonPublishingIntent = ({ classroomPackage, lessonResourc
+     const softLimit = Number(notes.targetPages) === 1 ? 360 : 760;
+     if (wordEstimate > softLimit) warnings.push(`The notes PDF is about ${wordEstimate} words; shorten it to keep the handout near ${notes.targetPages} page(s).`);
+   }
+-  if (classroomPackage?.enabled && !clean(classroomPackage?.topic?.name)) errors.push('Classroom topic name is missing.');
++  if (classroomPackage?.enabled && !clean(classroomPackage?.topic?.name)) errors.push(globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? 'Topic name is missing.' : 'Classroom topic name is missing.');
+   return { errors, warnings };
+ };
+diff --git a/src/platform/caseReview/conductRecords.js b/src/platform/caseReview/conductRecords.js
+index 9471e4e922e821674ea3bd222aaac231350084c9..f2cbb38a8d27b54eb354a6cbb7f3a768922a7cbb 100644
+--- a/src/platform/caseReview/conductRecords.js
++++ b/src/platform/caseReview/conductRecords.js
+@@ -21,6 +21,7 @@
+ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mjs';
+ import { VIOLATION_TYPES, violationLabel } from '../../../functions/shared/disciplineTracker.mjs';
+ import { CASE_PROVENANCE } from './caseProvenance.js';
++import { lacksTracker } from '../rewards/practicePassWords.js';
+ 
+ const SCHOOL_TIME_ZONE = 'America/Chicago';
+ const list = (value) => (Array.isArray(value) ? value : []);
+@@ -55,6 +56,8 @@ export const CONTACT_CATEGORY_LABEL = Object.freeze({
+ });
+ 
+ export const CONDUCT_RECORDS_NOTE = 'Only what was recorded in MathMaster: the Discipline Tracker and Parent Contacts. A type that is not listed has no record there, which is not evidence that it did not happen. Campus and district records outside MathMaster are not included.';
++/** The same, in a district without the Discipline Tracker (SCREENS_FOLLOW_DISTRICT, off as shipped). */
++export const CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER = 'Only what was recorded in MathMaster: Parent Contacts. A type that is not listed has no record there, which is not evidence that it did not happen. Campus and district records outside MathMaster are not included.';
+ export const CONDUCT_RECORDS_TRUNCATED = 'More conduct records exist for this student than were loaded; the section may be incomplete.';
+ export const FAMILY_CONTACTS_TRUNCATED = 'More family contacts exist for this student than were loaded; the section may be incomplete.';
+ export const TEACHER_AUTHORED_NOTE = 'Teacher-written note';
+@@ -64,7 +67,7 @@ const timeOfDay = (ms) => new Date(ms).toLocaleTimeString('en-US', { hour: 'nume
+ const emptyConduct = ({ loaded, error = '' }) => ({
+   loaded,
+   error,
+-  note: CONDUCT_RECORDS_NOTE,
++  note: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER : CONDUCT_RECORDS_NOTE,
+   total: 0,
+   days: 0,
+   incidents: [],
+@@ -169,7 +172,7 @@ export const buildConductRecords = ({
+   const lines = [
+     incidents.length
+       ? `${plural(incidents.length, 'conduct record')} on ${plural(days, 'school day')}: ${byType.map((entry) => `${entry.label} ${entry.count}`).join(' · ')}.`
+-      : 'No conduct records in the Discipline Tracker for this window.',
++      : globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? 'No conduct records for this window.' : 'No conduct records in the Discipline Tracker for this window.',
+     ...(incidents.length
+       ? [`District form: ${form.submitted} of ${incidents.length} sent${form.waiting ? `, ${form.waiting} waiting to send` : ''}${form.needsCheck ? `, ${form.needsCheck} to check` : ''}${form.testOnly ? `, ${form.testOnly} test-only (never sent)` : ''}.`]
+       : []),
+@@ -181,7 +184,7 @@ export const buildConductRecords = ({
+   return {
+     loaded: true,
+     error: '',
+-    note: CONDUCT_RECORDS_NOTE,
++    note: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? CONDUCT_RECORDS_NOTE_WITHOUT_TRACKER : CONDUCT_RECORDS_NOTE,
+     total: incidents.length,
+     days,
+     incidents,
+diff --git a/src/platform/caseReview/studentCaseReview.js b/src/platform/caseReview/studentCaseReview.js
+index 5b5522ccf5038217ceb2c461c21702e910ac3846..48b68ea1c74a876af9515188a44690ac851797fa 100644
+--- a/src/platform/caseReview/studentCaseReview.js
++++ b/src/platform/caseReview/studentCaseReview.js
+@@ -28,6 +28,7 @@ import {
+ import { gradeWeightTotals, splitGrade, splitGradesBySection } from '../teacher/gradeEvidence.js';
+ import { isTestCycleAssignment } from '../assessment/testCycle.js';
+ import { getStoredAssignmentTypeProjection } from '../contract/storedAssignmentV5.js';
++import { lacksTracker } from '../rewards/practicePassWords.js';
+ import { CASE_PROVENANCE, CASE_PROVENANCE_LEGEND, fromSupportProvenance } from './caseProvenance.js';
+ import {
+   analyzeAssignmentQuestions, attemptEventsForAssignment, describeAttemptSummary, summarizeQuestionOutcomes,
+@@ -473,7 +474,7 @@ export const buildStudentCaseReview = ({
+     sessionSummaries: sourceStatus({ label: 'Class-session summaries', path: 'studentSessionSummaries', loaded: sessionSummaries !== undefined, count: sessionSummaries === undefined ? null : list(sessionSummaries).length, provenance: CASE_PROVENANCE.LEGACY, note: 'Client-clock times; Practice Mode sessions are not flagged.' }),
+     exportHistory: sourceStatus({ label: 'Grade export history', path: 'gradeTransferSnapshots (via listGradeTransferState)', loaded: exportSnapshots !== null, count: Array.isArray(exportSnapshots) ? exportSnapshots.length : null, provenance: CASE_PROVENANCE.DIRECT }),
+     sisSnapshot: sourceStatus({ label: 'Official gradebook snapshot', path: sis?.meta.saved ? 'grades/{student}/sisGradebookSnapshots' : 'imported in this session', loaded: Boolean(sis), provenance: CASE_PROVENANCE.SIS }),
+-    conductRecords: sourceStatus({ label: 'Conduct records (Discipline Tracker)', path: 'disciplineIncidents (via loadStudentConductEvidence)', loaded: conduct.loaded, count: conduct.loaded ? conduct.total : null, provenance: CASE_PROVENANCE.STAFF, error: conduct.error, note: conduct.truncated.incidents ? CONDUCT_RECORDS_TRUNCATED : 'Undone taps are not records and are left out.' }),
++    conductRecords: sourceStatus({ label: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksTracker() ? 'Conduct records' : 'Conduct records (Discipline Tracker)', path: 'disciplineIncidents (via loadStudentConductEvidence)', loaded: conduct.loaded, count: conduct.loaded ? conduct.total : null, provenance: CASE_PROVENANCE.STAFF, error: conduct.error, note: conduct.truncated.incidents ? CONDUCT_RECORDS_TRUNCATED : 'Undone taps are not records and are left out.' }),
+     familyContacts: sourceStatus({ label: 'Family contacts (Parent Contacts)', path: 'parentContactLogs (via loadStudentConductEvidence)', loaded: conduct.loaded, count: conduct.loaded ? conduct.contacts.length : null, provenance: CASE_PROVENANCE.STAFF, error: conduct.error, note: conduct.truncated.contacts ? FAMILY_CONTACTS_TRUNCATED : 'Only the contacts you can read in Parent Contacts.' }),
+   };
+ 
+diff --git a/src/platform/rewards/practicePassWords.js b/src/platform/rewards/practicePassWords.js
+index 48c9a1831c732c7d9c1f01be7a34dfd95080e452..4675b88e0f3445c9ebe3f96b1600915c5a1e321c 100644
+--- a/src/platform/rewards/practicePassWords.js
++++ b/src/platform/rewards/practicePassWords.js
+@@ -10,6 +10,9 @@
+  */
+ export const lacksGradebook = () => globalThis.mathmasterDistrict?.features.gradebookSync === false;
+ export const lacksClassroom = () => globalThis.mathmasterDistrict?.features.lmsSync === false;
++/** The Discipline Tracker, and the AI lesson build: asked the same way, by the screens that name them. */
++export const lacksTracker = () => globalThis.mathmasterDistrict?.features.disciplineTracker === false;
++export const lacksAiBuild = () => globalThis.mathmasterDistrict?.features.aiAssist === false;
+ 
+ const PLAIN = { practicePass: {
+   studentDescription: 'Use it on the Practice (homework) of one assignment, open or closed.',
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 8767b62cdcf21fcf5ced367de1518157729d0cfb..7678b0d7d1dff896eee40add356222c474c7cb22 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -376,7 +376,7 @@ export const missingGradeWarning = (summary = {}) => {
+   if (!missing) return null;
+   return {
+     count: missing,
+-    text: `${missing} missing — your Classroom grade may be lower`,
++    text: globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? `${missing} missing — not counted in this grade` : `${missing} missing — your Classroom grade may be lower`,
+     actionLabel: missing === 1 ? 'Show the missing assignment' : `Show the ${missing} missing assignments`,
+   };
+ };
+diff --git a/src/platform/teacher/guides/guideShelf.js b/src/platform/teacher/guides/guideShelf.js
+index 7531114b9fef61423df740305e4f45b5d3593a7d..a14d05984e5420a7b22e8ece9436b4c7392844f7 100644
+--- a/src/platform/teacher/guides/guideShelf.js
++++ b/src/platform/teacher/guides/guideShelf.js
+@@ -8,11 +8,13 @@
+ import { TEACHER_PLACES, hasScreen } from '../nextView/teacherPlaces.js';
+ import { GUIDE_CHECKS } from './guideChecks.js';
+ import { GUIDES } from './guides.js';
+-import { lacksClassroom } from '../../rewards/practicePassWords.js';
++import { lacksAiBuild, lacksClassroom } from '../../rewards/practicePassWords.js';
+ 
+ const splitKey = (key) => { const [tabId, view = null] = key.split(':'); return { tabId, view }; };
+ 
+ export const shownGuides = (mode, { places = TEACHER_PLACES, checks = GUIDE_CHECKS } = {}) => GUIDES.filter((entry) => {
++  // The guide to the AI lesson build, where the district has none.
++  if (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksAiBuild() && entry.id === 'build-lesson') return false;
+   const { tabId, view } = splitKey(entry.for[0]);
+   // "Sync" and, in a district without it, "Files (CSV)" share one address: the place says which it is.
+   if (!hasScreen(tabId, view, places) || (tabId === 'gradeTransfer' && !hasScreen('gradeTransfer', 'differences', places))) return false;
+diff --git a/tests/platform/screensFollowDistrictLastPlaces.test.mjs b/tests/platform/screensFollowDistrictLastPlaces.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c539cfee5ba7d296dce724e57d46017c2e81c185
+--- /dev/null
++++ b/tests/platform/screensFollowDistrictLastPlaces.test.mjs
+@@ -0,0 +1,102 @@
++// THE LAST PLACES THAT NAMED A TOOL THE SIGNED-IN PERSON'S DISTRICT DOES NOT HAVE (SCREENS_FOLLOW_DISTRICT; the owner's
++// HT1 and HT2). Beside screensFollowDistrict.test.mjs, which holds the switch itself and every other place:
++//
++//   - a student's closed lesson and grades, and the lesson check, without Google Classroom;
++//   - the case review without the Discipline Tracker;
++//   - the guide and the tooltip of the AI lesson build, where there is none;
++//   - Grade Export's review without the question only TEAMS asks.
++//
++// Each case is a page of its own, whose modules start before the sign-in, as the app's do.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++
++import { executableSource } from './helpers/sourceContract.mjs';
++import { DISTRICT_FEATURE_IDS } from '../../functions/shared/districtProfile.mjs';
++
++const repo = fileURLToPath(new URL('../../', import.meta.url));
++const read = (file) => executableSource(readFileSync(`${repo}${file}`, 'utf8'));
++const without = (...off) => ({ features: Object.fromEntries(DISTRICT_FEATURE_IDS.map((id) => [id, !off.includes(id)])), gradebook: { name: '' }, settings: {} });
++
++const page = (list, { on = true } = {}) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', `
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
++  const { missingGradeWarning } = await import('./src/platform/student/studentGradeCenterModel.js');
++  const { validateLessonPublishingIntent } = await import('./src/platform/authoring/lessonPublishingIntent.js');
++  const { buildConductRecords } = await import('./src/platform/caseReview/conductRecords.js');
++  const { buildStudentCaseReview } = await import('./src/platform/caseReview/studentCaseReview.js');
++  const { shownGuides } = await import('./src/platform/teacher/guides/guideShelf.js');
++  const { caseInputs } = await import('./tests/platform/helpers/caseReviewFixture.mjs');
++  globalThis.mathmasterDistrict = ${JSON.stringify(list)};
++  const conduct = buildConductRecords({ conductEvidence: { incidents: [], contacts: [] } });
++  console.log(JSON.stringify({
++    missing: missingGradeWarning({ missing: 3 }).text,
++    topic: validateLessonPublishingIntent({ classroomPackage: { enabled: true, topic: {} } }).errors,
++    conduct: [conduct.lines[0], conduct.note, buildConductRecords().note],
++    source: JSON.stringify(buildStudentCaseReview(caseInputs())).match(/"label":"(Conduct records[^"]*)"/)[1],
++    guides: shownGuides('preview').map((entry) => entry.id),
++  }));
++`], { cwd: repo, encoding: 'utf8' }));
++
++const NOTE = (where) => `Only what was recorded in MathMaster: ${where}. A type that is not listed has no record there, which is not evidence that it did not happen. Campus and district records outside MathMaster are not included.`;
++const TODAY = page(null, { on: false });
++const { guides: ALL_GUIDES, ...TODAYS_WORDS } = TODAY;
++
++test('the current district, and a page with the switch off, read what they always did', () => {
++  assert.deepEqual(TODAYS_WORDS, {
++    missing: '3 missing — your Classroom grade may be lower',
++    topic: ['Classroom topic name is missing.'],
++    conduct: ['No conduct records in the Discipline Tracker for this window.', NOTE('the Discipline Tracker and Parent Contacts'), NOTE('the Discipline Tracker and Parent Contacts')],
++    source: 'Conduct records (Discipline Tracker)',
++  });
++  assert.ok(ALL_GUIDES.includes('build-lesson'));
++  assert.deepEqual(page(null), TODAY, 'on, for the current district');
++  assert.deepEqual(page(without(...DISTRICT_FEATURE_IDS), { on: false }), TODAY, 'off, whatever is left on the page');
++  assert.deepEqual(page(without()), TODAY, 'another district that has every tool');
++});
++
++test('each tool a district lacks takes its own words away and no others', () => {
++  assert.deepEqual(page(without('lmsSync')), { ...TODAY,
++    missing: '3 missing — not counted in this grade', topic: ['Topic name is missing.'] });
++  assert.deepEqual(page(without('disciplineTracker')), { ...TODAY,
++    conduct: ['No conduct records for this window.', NOTE('Parent Contacts'), NOTE('Parent Contacts')], source: 'Conduct records' });
++  assert.deepEqual(page(without('aiAssist')), { ...TODAY, guides: ALL_GUIDES.filter((id) => id !== 'build-lesson') });
++});
++
++/** A whole line of a screen: today's words are the last part of `the question ? the other district's : today's`. */
++const ON = 'globalThis.__SCREENS_FOLLOW_DISTRICT__ && ';
++test('a student\'s closed lesson, and the tooltip of the AI repair', () => {
++  const result = read('src/components/student/StudentAssignmentResult.jsx');
++  const opening = '. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade';
++  assert.ok(result.includes(`{'${opening}' + (${ON}lacksClassroom() ? '.' : ' or your Google Classroom score.')}`));
++  const trying = '. Trying it again changes nothing here — not this grade';
++  assert.ok(result.includes(`{${ON}lacksClassroom() ? '${trying}.' : '${trying} or your Google Classroom score.'}`));
++  assert.equal(result.match(/Google Classroom score/g).length, 2);
++  assert.ok(read('src/components/teacher/LessonPreflightModal.jsx').includes(`: ${ON}lacksAiBuild() ? 'Build a request for an outside AI to repair this question.' : 'Repair this question with MathMaster AI, or build a request for an outside AI.'}`));
++});
++
++test('Grade Export\'s review asks nothing about overwriting where there is no gradebook sync', () => {
++  const screen = read('src/components/teacher/GradeTransferCenter.jsx');
++  const hidden = `{!(${ON}lacksGradebook()) && `;
++  assert.ok(screen.includes(`${hidden}<dt>In {EXPORT_WORDS.gradebook}</dt>}${hidden}<dd>{!plan.overwrite\n`));
++  const row = screen.slice(screen.indexOf(`${hidden}<dd>{!plan.overwrite`));
++  assert.equal(row.slice(0, row.indexOf('</dd>}')).match(/Overwrite existing grades\?/g).length, 3);
++  assert.equal(screen.match(/Overwrite existing grades\?/g).length, 3);
++});
++
++test('the four questions ask four switches that exist', async () => {
++  const words = await import('../../src/platform/rewards/practicePassWords.js');
++  try {
++    for (const [name, feature] of [['lacksGradebook', 'gradebookSync'], ['lacksClassroom', 'lmsSync'], ['lacksTracker', 'disciplineTracker'], ['lacksAiBuild', 'aiAssist']]) {
++      assert.ok(DISTRICT_FEATURE_IDS.includes(feature), feature);
++      globalThis.mathmasterDistrict = without(feature);
++      assert.equal(words[name](), true, name);
++      globalThis.mathmasterDistrict = without(...DISTRICT_FEATURE_IDS.filter((id) => id !== feature));
++      assert.equal(words[name](), false, name);
++      globalThis.mathmasterDistrict = null;
++      assert.equal(words[name](), false, `${name}, the current district`);
++    }
++  } finally { delete globalThis.mathmasterDistrict; }
++});

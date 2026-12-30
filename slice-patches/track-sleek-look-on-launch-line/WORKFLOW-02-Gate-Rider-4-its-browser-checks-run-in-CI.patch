@@ -1,0 +1,43 @@
+From 3472a9c07f0f46185de2271cc3f7d3bcdd62f793 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 19:59:14 +0000
+Subject: [PATCH] Gate Rider 4: its browser checks run in CI
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .github/workflows/student-runtime-browser-gates.yml | 6 ++++++
+ scripts/lib/ciAreas.mjs                             | 2 ++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 9b962af81883b4a72b17403587a35aa36d25b2ad..9a1788bb579ca926db0617ee97ec385b9bfb7098 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -698,6 +698,12 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/grabTheGraph.mjs
+ 
++      - name: Gate Rider by mouse and by keyboard alone (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/gateRider.mjs
++
+       - name: Submit on an untouched tool spends no try (both student views and the teacher's preview, keyboard only)
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6ba172e7a3c7aa00d8d61441f65870808af54cdd..16e82fec918a17a206842e343855969c917e262c 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -333,6 +333,8 @@ export const CI_AREAS = {
+     'tests/browser/teacherWorkflow/newStudentView.vite.config.mjs',
+     // Grab the Graph (pass3-student-screens-2): the driver, its page and its two configs, the switch forced on.
+     'tests/browser/grabTheGraph*',
++    // Gate Rider: the driver, its page and its config, the switch forced on.
++    'tests/browser/gateRider*',
+     'functions/shared/**',
+     'tests/browser/mathEntryContract*',
+     // mathEntryContract grades typed radicals on these lessons' own keys,

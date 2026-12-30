@@ -1,0 +1,143 @@
+From 4b296c0879df12a811d6d9621ad6305448ae5e72 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:55:52 +0000
+Subject: [PATCH] Grades: a Test not taken yet has nothing recorded
+
+Polish walk row 266. Waits for the owner's yes.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-test-not-taken.md   | 15 +++++++++++++
+ .../student/studentGradeCenterModel.js.json   |  7 ++++++
+ .../student/studentGradeCenterModel.js        | 15 +++++++------
+ .../studentGradeCenterTeacherGrade.test.mjs   | 22 +++++++++++++++++++
+ 4 files changed, 52 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-test-not-taken.md b/docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..73b4b3d11768130a69c93c0c575e9169342b8309
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-test-not-taken.md
+@@ -0,0 +1,15 @@
++# Grades: a Test not taken yet (lane: polish student screens, walk row 266)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's Grades, a Test they have not taken.
++
++| Today | Proposed |
++| --- | --- |
++| Not counted — this assignment has no gradeable questions. | Not counted yet — nothing has been recorded for this assignment. |
++
++The proposed sentence is the one every other assignment not yet started already has.
++
++**What does not change:** the grade, what counts, the Start button, and a Test waiting for its teacher to release it.
++
++Held by `tests/platform/studentGradeCenterTeacherGrade.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+index aaff0c50819c5c1e2c87b212284da066ddb0103a..d438f64927770a9f484cefbc5f44511aa7e89c89 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -1,6 +1,13 @@
+ [
++{"key":"2e3959f2d3eb634b","at":"+729","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"3bce9773e1000930","at":"+695","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"54f481237665b22f","at":"+28","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"778fb2bc240684be","at":"+420","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7c798383c47e9dcb","at":"+734,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"9f7bcf13dc64ab8c","at":"+705","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"a63e303df33f6efa","at":"+763","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"b4c80535af8aee40","at":"+722","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"b77992b073a97993","at":"+713","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
++{"key":"bef003a6936a18aa","at":"+726,2","box":"a","what":"NEEDS THE OWNER'S YES: a Test not taken is not called an assignment with no gradeable questions (notes/student-screens-test-not-taken.md)"},
+ {"key":"e0f41b963a703538","at":"+379","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 7678b0d7d1dff896eee40add356222c474c7cb22..5eae71bc11c7dc236327e540697d228d28f059c1 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -692,7 +692,7 @@ export const buildStudentGradeCenter = ({
+         attempted: cycleAttempted ? 1 : 0,
+         total: 1,
+         unanswered: cycleRecorded === null ? 1 : 0,
+-        creditOnAttempted: cycleRecorded === null ? null : cycleRecorded,
++        creditOnAttempted: cycleRecorded,
+         shape: cycleRecorded === null ? (cycleAttempted ? 'incomplete' : 'notStarted') : 'complete',
+       }
+       : overall;
+@@ -702,7 +702,7 @@ export const buildStudentGradeCenter = ({
+     const cycleWeights = testCycle
+       ? {
+         possibleWeight: cycleRecorded === null ? 0 : 100,
+-        earnedWeight: cycleRecorded === null ? 0 : cycleRecorded,
++        earnedWeight: cycleRecorded ?? 0,
+         score: cycleRecorded,
+       }
+       : weights;
+@@ -710,7 +710,7 @@ export const buildStudentGradeCenter = ({
+       ? overriddenWeights(cycleWeights, gradeOverride.score, testCycle ? 100 : 0)
+       : cycleWeights;
+     // The teacher's grade is recorded, so an unreleased Test is not a hold.
+-    const cycleFeedbackHeld = Boolean(testCycle) && cycleRecorded === null && !gradeOverride;
++    const cycleFeedbackHeld = testCycle && cycleRecorded === null && !gradeOverride;
+     const teacherGrade = gradeOverride
+       ? { score: gradeOverride.score, reasonLabel: teacherGradeReasonLabel(gradeOverride) }
+       : null;
+@@ -719,13 +719,14 @@ export const buildStudentGradeCenter = ({
+       overall: effectiveOverall,
+       lifecycle,
+       // A held Recovery is a grade waiting on the teacher, like held feedback.
+-      feedbackHeld: feedbackHeld || cycleFeedbackHeld || recoveryHeld,
++      feedbackHeld: cycleFeedbackHeld || feedbackHeld || recoveryHeld,
+       excused,
+       locked,
+     });
+-    const counted = gradeCountsTowardPeriod({ status, overall: effectiveOverall, weights: effectiveWeights });
++    // A Test always has questions: one not taken yet is "nothing recorded", never "no gradeable questions".
++    const counted = gradeCountsTowardPeriod({ status, overall: effectiveOverall, weights: testCycle ? { possibleWeight: 1 } : effectiveWeights });
+     const counts = counted.counts;
+-    const reason = recoveryHeld && status === GRADE_STATUS.PENDING_GRADE && !feedbackHeld && !cycleFeedbackHeld
++    const reason = recoveryHeld && status === GRADE_STATUS.PENDING_GRADE && !(cycleFeedbackHeld || feedbackHeld)
+       ? EXCLUSION_REASON.RECOVERY_HELD
+       : counted.reason;
+ 
+@@ -759,7 +760,7 @@ export const buildStudentGradeCenter = ({
+       // this row, with the one line the row prints (fixed label only).
+       teacherGrade,
+       teacherGradeText: teacherGrade ? teacherGradeText(teacherGrade.reasonLabel) : null,
+-      feedbackHeld: feedbackHeld || cycleFeedbackHeld,
++      feedbackHeld: cycleFeedbackHeld || feedbackHeld,
+       recoveryHeld,
+       excused,
+       reopened,
+diff --git a/tests/platform/studentGradeCenterTeacherGrade.test.mjs b/tests/platform/studentGradeCenterTeacherGrade.test.mjs
+index 40514f0720dc0ad2bac27e602de73c36d919665a..2beb0098744e1bb916b8a843f2d0c549139e03dc 100644
+--- a/tests/platform/studentGradeCenterTeacherGrade.test.mjs
++++ b/tests/platform/studentGradeCenterTeacherGrade.test.mjs
+@@ -268,3 +268,25 @@ test('Ways to raise draws a waiting way as text, never a button that would start
+   assert.match(waiting, /<div data-way-kind=\{way\.kind\} data-way-waiting/);
+   assert.doesNotMatch(waiting, /onClick|onWayAction|<button/);
+ });
++
++/* ----------------------------- a Test not taken yet (polish walk, row 266) */
++
++test('a Test the student has not taken is not called an assignment with no gradeable questions', () => {
++  const cycle = lesson('unit-test', 'Unit 4 Test', { dueAt: '2026-09-10T12:00:00.000Z', assessmentPolicy: { mode: 'testCycle', passingScore: 70 } });
++  const row = (testCycleGrades = {}) => findGradeCenterEntry(build({ assignments: [cycle], testCycleGrades }), 'unit-test');
++  const waiting = row();
++  assert.equal(waiting.isTestCycle, true);
++  assert.equal(waiting.countsTowardPeriodGrade, false);
++  assert.equal(waiting.exclusionText, 'Not counted yet — nothing has been recorded for this assignment.');
++  // Sat and not released: its teacher holds the grade, as before.
++  assert.equal(row({ 'unit-test': { stage: 'awaitingRelease' } }).exclusionText, 'Not counted yet — your teacher has not released this grade.');
++  // Released: counted.
++  assert.equal(row({ 'unit-test': { stage: 'passed', originalTestGrade: 80 } }).countsTowardPeriodGrade, true);
++  // Excused, or closed with nothing recorded: each keeps its own sentence.
++  const own = (extra) => findGradeCenterEntry(build({ assignments: [{ ...cycle, ...extra }] }), 'unit-test').exclusionText;
++  assert.equal(own({ excusedStudentIds: [STUDENT_ID] }), 'Not counted — your teacher excused this assignment.');
++  assert.notEqual(own({ dueAt: '2026-09-01T12:00:00.000Z', lateDueAt: '2026-09-03T12:00:00.000Z' }), waiting.exclusionText);
++  // An assignment that really has no gradeable question still says so.
++  const empty = findGradeCenterEntry(build({ assignments: [lesson('empty', 'Empty', { dueAt: '2026-09-10T12:00:00.000Z', sections: [] })], tracker: {} }), 'empty');
++  assert.equal(empty.exclusionText, 'Not counted — this assignment has no gradeable questions.');
++});

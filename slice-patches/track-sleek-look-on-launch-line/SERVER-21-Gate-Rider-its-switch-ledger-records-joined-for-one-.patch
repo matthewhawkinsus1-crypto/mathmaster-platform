@@ -1,0 +1,62 @@
+From 4a126287f2fde1fc66267c423dc64796c8dd8fc4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 21:13:13 +0000
+Subject: [PATCH] Gate Rider: its switch-ledger records joined for one pull
+ request
+
+Owner's yes to landing it switched off: O88 (Q543). Row 16.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
+---
+ .../shared/toolMath/gateRider/gateRiderMethod.mjs.json          | 2 +-
+ docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json | 2 +-
+ .../switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json | 2 +-
+ docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json | 2 +-
+ .../switch-ledger/src/tools/gateRider/gateRiderScene.js.json    | 2 +-
+ 5 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+index 59df3367eaae40190b9b675554b26926abe34aa8..d4e172788218c717c0d80c6e5f3a821577865b15 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/gateRider/gateRiderMethod.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"414707475da8effb","at":"+1,28 (added)","box":"b","what":"The method lines' note, called by nothing. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: New file: one line of method for each fact of a Gate Rider question. Nothing calls it, so no build holds it (notes/gate-rider.md)."}
++{"key":"414707475da8effb","at":"+1,28 (added)","box":"b","what":"New file: one line of method for each fact of a Gate Rider question, called by nothing. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+index 8965e6d332aaed8295ee64e47c9a4ca801647eb9..bc78920cc5d46e1aafef5fed2b6d538392c45567 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRider.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f91f01492bbc60f3","at":"+1,390 (added)","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: The button says \"Check my work\" where a press costs no try, as every other tool does, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: The page goes on to the closed question's result, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: Keeps the picture on screen while the cart rides and then moves the page on, in the tool's own file, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"f91f01492bbc60f3","at":"+1,390 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+index 69f0655691e3447f0badb34fe33e9f4d7c43db02..e1c8bf073608a83b1d2ab1d66de4de423f1060b6 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/GateRiderPicture.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b1664849963afa33","at":"+1,180 (added)","box":"b","what":"The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"b1664849963afa33","at":"+1,180 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+index 5bee83d44958fb919b475f50c448a8d1c7411092..c2556c884c770209a146a6884cbe8bfa26a78ce8 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRider.css.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"\"Start over\" keeps the focus once it is pressed, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: The tool's own layout and scrolling. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"f4e9d63eca90f859","at":"+1,188 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
+index 05f7112a08d357e96f948940d5c846b1c0b45517..c69dcc18ba072da6f07dbb59ae7c55ca98e36ff5 100644
+--- a/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
++++ b/docs/plans/switch-ledger/src/tools/gateRider/gateRiderScene.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"3d7cfa556eea4e2b","at":"+1,122 (added)","box":"b","what":"The ride and when its result is seen, in the tool's own files, reached only through the switched loader. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md). And: New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
++{"key":"3d7cfa556eea4e2b","at":"+1,122 (added)","box":"b","what":"New file of the tool itself, reached only through the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
+ ]
