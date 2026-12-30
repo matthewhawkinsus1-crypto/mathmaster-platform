@@ -107,11 +107,20 @@ B and C start once A's switch and shared parts are pushed.
 - **Stood in for, not real:** a band's button, a supports label and a Math Path under way. No made-up student has one.
 - **PH5, for the owner:** Students on a phone as one block a student, as in the picture? Recommended: yes.
 
-## The whole unit suite: not green yet
+## Piece 4: the audit's two findings on piece 2, cured; cut, audit owed
 
-- On the second cut's tree of 01: 25,564 tests, 25,560 pass, 2 skipped, 2 fail. `switchLedger.test.mjs`: my missing row, cured. `districtWrappedMathPath.test.mjs`: killed for lack of memory while I also ran the rig; run by itself on the tree of 02 it passes, 6 of 6.
-- It runs once more, alone, on the tree of 03 (`0d7eb59b8c5d`).
-- **Browser job `teacher-new-view`,** sealed rig: passes on that second cut, and passes with the workflow patch, whose new step runs piece 1's check.
+`slice-patches/t08-teacher-phone/04-CLASS-GRID-AFTER-AUDIT.patch`, after 03, sha256 `6e8ad69336651a281d473ccf3f07d44519d5c8b4a0eabe09102b49c256e4afcb`, tree `f789ce429a68`. **02 must not land without it.**
+
+- With the switch on, if the phone list's file did not arrive, the whole Class grid was lost, on a laptop too. Now the grid stays.
+- At the first or last lesson the arrow in hand was taken away, and the keyboard's place with it. Now it stays and does nothing.
+- **Run:** Class grid check 33 of 33, sealed rig; 3 breaks, 3 red; off, the build is the base's byte for byte; 601, 768 and 1366 wide the same off and on; ledger 0; lint exit 0; near tests 109 of 109 (11 files). The whole suite was not run on this tree.
+
+## The whole unit suite: green on 01 to 03
+
+- On the tree of 03, `0d7eb59b8c5d`, alone on the machine, ended before 18:12 UTC: **25,570 tests, 25,568 pass, 0 fail, 2 skipped.**
+- **Browser job `teacher-new-view`,** sealed rig: passes on the withdrawn 01 (same code), and with the workflow patch, whose new step runs piece 1's check. Not run on 02 to 04.
+- **Auditor:** track 9's auditor has taken all of track 8. No verdict yet.
+- **The launch line at `745464a64`:** 01 stops at one import line of `vite.config.js`; all else applies.
 
 ## Run and not run
 
