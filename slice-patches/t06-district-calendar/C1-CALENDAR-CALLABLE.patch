@@ -1,0 +1,340 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
+index c25b46df9bf5984ac4e23a236deb03be31134a53..06957728eeb51e6492ad01bab9c636cdaff6145c 100644
+--- a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b0b920313811de77","at":"+1,147 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"7e1f19d5c0b8bb5d","at":"+1,156 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+index d62e3cf24c05eb13bf17b9faaff839d1812fe03b..24da091aa315fbbb4d7b738f8bb1c094f576305e 100644
+--- a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+@@ -2,6 +2,7 @@
+ {"key":"014e6e45d7356f2f","at":"+20","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+ {"key":"22a4c5258329984e","at":"+26,15","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
++{"key":"2640933d64c2d8c9","at":"+41,21","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
+ {"key":"3c0262cd2d2ca51e","at":"+82","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"49e4f0ebd1d81b1d","at":"+90,23","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"baed26859837ec90","at":"+23","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
+index e260be859a6fa401625404b4851aeb75f89758d5..8dcb227a2fe4abc93348c1d842adc941cd75f4f7 100644
+--- a/docs/plans/switch-ledger/notes/own-closed-days.md
++++ b/docs/plans/switch-ledger/notes/own-closed-days.md
+@@ -12,7 +12,7 @@ Lane `claude/lane-t06-district-calendar`, piece A. All boxes are **(b)**. The sw
+ - `closedDays.mjs` does not import the module that knows the districts (`ownCalendar.mjs`): that one names them, and
+   would come into the first load and a worker.
+ 
+-**Piece B, the server's store** (`functions/lib/ownCalendarStore.js`), loaded by nothing. A district's calendar is at
++**Piece B, the server's store** (`functions/lib/ownCalendarStore.js`), loaded by the callable of piece C1 and by `saveClass` (D2) alone. A district's calendar is at
+ `districts/{id}/settings/calendar`, which the rules refuse to every browser. Its own administrator saves it and its
+ teachers read it. Whose it is comes from the sign-in: there is no argument for another district. A closed day may be
+ taken away only while it is 14 days off, so that no student loses time already promised; two saves over the same
+@@ -27,6 +27,10 @@ while another is tried. No list means every course. **Until D2 lands the server
+ the menus know. The Path and standards screens, the question banks and lesson import are the platform's own lists and
+ are left alone (CAL7, not yet answered).
+ 
++**Piece C1, the callable** `districtCalendar`: a district's own administrator opens and saves its calendar and course list, its
++teachers open them. The district is the sign-in's; no argument names another. Off, it is deployed and refuses before it reads
++anything. Functions are released with the website or before it.
++
+ **Not in A:** where a district's calendar is stored, who may change it, the sign-in that holds it, the bell times, the
+ course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
+ current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
+diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
+index ea02e776d1873b03e7efefe78ae4ea96b61d6398..938b3feef89768db7161a098f2048fb0fa1bec31 100644
+--- a/functions/lib/ownCalendarStore.js
++++ b/functions/lib/ownCalendarStore.js
+@@ -23,7 +23,7 @@
+  * over: what it held cannot be known.
+  *
+  * OFF (OWN_CALENDAR, functions/shared/closedDays.mjs): read and save are refused and a load does nothing, each before
+- * anything is read. LOADED BY NOTHING yet.
++ * anything is read. Loaded by the callable districtCalendar (teachingSettingsFunctions.js).
+  */
+ const logger = require("firebase-functions/logger");
+ const { HttpsError } = require("firebase-functions/v2/https");
+@@ -39,7 +39,7 @@ const modules = async () => {
+     import("../shared/closedDays.mjs"), import("../shared/ownCalendar.mjs"), import("../shared/districtTenancy.mjs"),
+     import("../shared/platformRoles.mjs"), import("../shared/instructionalCalendar.mjs"), import("../shared/rolePolicy.mjs"),
+   ]);
+-  return { ...closedDays, ...ownCalendar, callerDistrictId: tenancy.callerDistrictId, districtProfileOf: tenancy.districtProfileOf, DistrictTenancyError: tenancy.DistrictTenancyError, isDistrictAdmin: roles.isDistrictAdmin, isRootAdmin: rolePolicy.isRootAdmin, zonedDateKey: schoolClock.zonedDateKey };
++  return { ...closedDays, ...ownCalendar, requestDistrict: tenancy.requestDistrict, districtProfileOf: tenancy.districtProfileOf, DistrictTenancyError: tenancy.DistrictTenancyError, isDistrictAdmin: roles.isDistrictAdmin, isRootAdmin: rolePolicy.isRootAdmin, zonedDateKey: schoolClock.zonedDateKey };
+ };
+ const calendarRef = (db, district) => db.doc(`districts/${district}/settings/calendar`);
+ 
+@@ -49,7 +49,7 @@ async function callerOf(auth, { toSave }) {
+   if (!auth?.uid) throw new HttpsError("unauthenticated", "Sign in first.");
+   let district;
+   try {
+-    district = loaded.callerDistrictId(auth);
++    district = loaded.requestDistrict(auth);
+   } catch (error) {
+     if (error instanceof loaded.DistrictTenancyError) throw new HttpsError(error.code, error.message);
+     throw error;
+@@ -58,7 +58,7 @@ async function callerOf(auth, { toSave }) {
+   if (!administers && (toSave || auth.token?.role !== "teacher")) {
+     throw new HttpsError("permission-denied", toSave ? "Only your district's administrator can change its calendar." : "Only a teacher or an administrator can see this.");
+   }
+-  return { loaded, district };
++  return { loaded, district, administers };
+ }
+ 
+ /** What is stored: { years, revision }, years null and revision 0 with no document. Throws when a document is not right. */
+@@ -71,10 +71,20 @@ const stored = (snapshot, loaded) => {
+   return { years, courses, revision };
+ };
+ 
+-/** The caller's own district's school years, or null, and their revision (0 for none), which a save names. */
+-async function readOwnCalendar(db, { auth } = {}) {
+-  const { loaded, district } = await callerOf(auth, { toSave: false });
+-  return stored(await calendarRef(db, district).get(), loaded);
++/** Today on the district's own clock, and the first day that may still be taken away. */
++const daysOf = (loaded, district, at) => {
++  const today = loaded.zonedDateKey(at, loaded.districtProfileOf(district).settings.timeZone);
++  return { today, firstToTakeAway: new Date(Date.parse(`${today}T00:00:00Z`) + DAYS_TO_TAKE_AWAY * DAY_MS).toISOString().slice(0, 10) };
++};
++
++/**
++ * The caller's own district's school years in force (the shipped one, or none, while it has none of its own: `own` says
++ * which), its course list, the revision a save names (0 for none), whether the caller may save, and the days that decide.
++ */
++async function readOwnCalendar(db, { auth, now = Date.now } = {}) {
++  const { loaded, district, administers } = await callerOf(auth, { toSave: false });
++  const { years, courses, revision } = stored(await calendarRef(db, district).get(), loaded);
++  return { years: years ?? loaded.yearsWithoutOwn(district), own: years !== null, courses, revision, maySave: administers, ...daysOf(loaded, district, now()) };
+ }
+ 
+ const inWords = (dateKey) => new Date(`${dateKey}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+@@ -86,8 +96,7 @@ async function saveOwnCalendar(db, { auth, calendar, courses, baseRevision, now
+   if (problems.length) throw new HttpsError("invalid-argument", problems.join(" "));
+   if (!Number.isInteger(baseRevision) || baseRevision < 0) throw new HttpsError("invalid-argument", "Say which calendar this changes.");
+   const at = now();
+-  const today = loaded.zonedDateKey(at, loaded.districtProfileOf(district).settings.timeZone);
+-  const firstToTakeAway = new Date(Date.parse(`${today}T00:00:00Z`) + DAYS_TO_TAKE_AWAY * DAY_MS).toISOString().slice(0, 10);
++  const { firstToTakeAway } = daysOf(loaded, district, at);
+   const ref = calendarRef(db, district);
+   const auditRef = db.collection(AUDIT_COLLECTION).doc();
+   const stamp = await districtStampFor(auth);
+diff --git a/functions/teachingSettingsFunctions.js b/functions/teachingSettingsFunctions.js
+index 89449a540193d15724ca5d630237f2dac725dfe5..9b7360e84b0ba76826149858d60804dc72ad3c61 100644
+--- a/functions/teachingSettingsFunctions.js
++++ b/functions/teachingSettingsFunctions.js
+@@ -39,6 +39,27 @@ async function saveClassChoice(request) {
+   }
+ }
+ 
++/*
++ * A DISTRICT'S OWN CALENDAR AND COURSE LIST (lib/ownCalendarStore.js; the switch OWN_CALENDAR, shared/closedDays.mjs).
++ *
++ *   open   the caller's own district's school years, for its teachers and its administrators
++ *   save   one school year, and the course list when one is given, by its own administrator
++ *
++ * There is no argument for a district: it is the sign-in's. Switched off, it refuses before it reads anything.
++ */
++exports.districtCalendar = onCall(withCallerDistrict("districtCalendar", async (request) => {
++  const { ownCalendarOn } = await import("./shared/closedDays.mjs");
++  if (!ownCalendarOn()) throw new HttpsError("failed-precondition", "A district's own calendar is not on yet.");
++  // Who may is the store's own check: a teacher, or an administrator whose sign-in may carry that label alone.
++  // The address is read as every administrator's check reads it: nobody's while it is not verified.
++  const auth = request.auth ? { ...request.auth, token: { ...request.auth.token, email: callerEmail(request) } } : null;
++  const { action, calendar, courses, baseRevision } = request.data || {};
++  const store = require("./lib/ownCalendarStore");
++  if (action === "open") return store.readOwnCalendar(getFirestore(), { auth });
++  if (action === "save") return store.saveOwnCalendar(getFirestore(), { auth, calendar, courses, baseRevision });
++  throw new HttpsError("invalid-argument", "Say what to do.");
++}));
++
+ exports.teachingSettings = onCall(withCallerDistrict("teachingSettings", async (request) => {
+   await requireTeacher(request);
+   if (request.data?.action === "classChoice") return saveClassChoice(request);
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index e0961b443e965033efb6401b2dd0f4f68be01d70..e5f0f0511fd1e981e68add1b32e7e774351dabdb 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9285,6 +9285,7 @@
+     "backfillRecordAuthorization": "A platform backfill over every roster row (the root administrator); takes no record id.",
+     "createChallengeDryRun": "A teacher's own rehearsal from a course and standard; takes no record id (the dry run is the caller's own).",
+     "diagnosePathSkill": "Reports the platform bank's coverage of a skill (the root administrator); takes a skill key.",
++    "districtCalendar": "The caller's own district's closed days and course list: the district is the sign-in's, and no argument names another. Off as shipped; tests/integration/ownCalendar measures it on.",
+     "getClassroomConnectionStatus": "The caller's own Google connection; takes nothing.",
+     "getDisciplineSettings": "Reads the caller's own settings (disciplineSettings/{the caller's email}); takes no record id.",
+     "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 2fd07844c05abe562e53910405bc16fbb015645d..4b01051ff93ffd43479f9ded405f097e96dfd938 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -229,6 +229,7 @@ export const CALLABLES = Object.freeze({
+   // ---- rewardsFunctions.js: Class Points, reward grants, Practice and Late Passes, class rewards ----
+   getLatePassClassSummary: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class }) }) },
+   getStudentRewards: { module: 'rewardsFunctions.js', ...drive({ takes: ['studentId', 'classId'], data: (A) => ({ studentId: A.student, classId: A.class }) }) },
++  districtCalendar: { module: 'teachingSettingsFunctions.js', ...noRecordId('The caller\'s own district\'s closed days and course list: the district is the sign-in\'s, and no argument names another. Off as shipped; tests/integration/ownCalendar measures it on.') },
+   // A teacher's starting values for a new lesson: behind TEACHING_SETTINGS, off as shipped; the runner turns it on, so the class check is what is measured.
+   teachingSettings: { module: 'teachingSettingsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ action: 'save', level: 'class', classId: A.class, values: { dueDays: 3 }, baseRevision: 0 }) }) },
+   setLatePassClassPolicy: { module: 'rewardsFunctions.js', ...drive({ takes: ['classId'], data: (A) => ({ classId: A.class, enabled: true, openAtOnce: 1, perWeek: 4 }) }) },
+diff --git a/tests/integration/ownCalendar/callable.test.mjs b/tests/integration/ownCalendar/callable.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e114c8ebf2d2e58d09573f9a0a9e37e6a5a99feb
+--- /dev/null
++++ b/tests/integration/ownCalendar/callable.test.mjs
+@@ -0,0 +1,80 @@
++// THE CALLABLE districtCalendar, IN THE EMULATOR (functions/teachingSettingsFunctions.js), through the real request
++// wrapper, with OWN_CALENDAR stood in on: each district's administrator opens and saves its own calendar, whatever else
++// the request names; a teacher opens and may not save; everybody else does neither. Off, as shipped, it is refused.
++//
++//   npm run test:own-calendar:emulator
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
++import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { standInOwnCalendarForTest } from '../../../functions/shared/ownCalendar.mjs';
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-own-calendar';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && isEmulatorOnlyProject(PROJECT), 'The emulator only (npm run test:own-calendar:emulator).');
++const functionsRequire = createRequire(new URL('../../../functions/index.js', import.meta.url));
++const { initializeApp } = functionsRequire('firebase-admin/app');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++initializeApp({ projectId: PROJECT });
++const db = getFirestore();
++const { districtCalendar } = functionsRequire('./teachingSettingsFunctions.js');
++const { clearCalendarCache } = functionsRequire('./lib/ownCalendarStore.js');
++
++const A = CURRENT_DISTRICT_ID;
++const B = 'zz-callable-b';
++const C = 'zz-callable-c';
++standInDistrictProfilesForTest(Object.fromEntries([A, B, C].map((id) => [id, { name: id, shortName: id.slice(0, 8), state: 'TX' }])));
++const teacher = (district) => ({ uid: `t-${district}`, token: { role: 'teacher', email: `teacher@${district}.example`, email_verified: true, district } });
++const admin = (district) => ({ uid: `a-${district}`, token: { districtAdmin: true, email: `admin@${district}.example`, email_verified: true, district } });
++const student = (district) => ({ uid: `s-${district}`, token: { role: 'student', studentId: 's1', district } });
++const root = (more = {}) => ({ uid: 'root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: A, ...more } });
++const call = (auth, data) => districtCalendar.run({ auth, data, rawRequest: { headers: {} } });
++const YEAR = { version: 1, firstDay: '2030-08-19', lastDay: '2031-06-06', closedDays: [{ start: '2030-09-02', end: '2030-09-02', kind: 'holiday', label: 'A day off' }] };
++const saving = (more = {}) => ({ action: 'save', calendar: YEAR, baseRevision: 0, ...more });
++const refused = (code) => (error) => { assert.equal(error.code, code, error.message); return true; };
++const stored = async (district) => (await db.doc(`districts/${district}/settings/calendar`).get()).data();
++
++before(async () => {
++  for (const district of [A, B, C]) {
++    await db.doc(`districts/${district}/settings/calendar`).delete();
++  }
++});
++let restore = () => {};
++after(() => restore());
++
++test('off, as shipped: refused to everybody', async () => {
++  for (const auth of [admin(B), teacher(B), root(), null]) for (const data of [{ action: 'open' }, saving()]) await assert.rejects(call(auth, data), refused('failed-precondition'));
++});
++
++test('on: each administrator opens and saves its own, and never another\'s', async () => {
++  restore = standInOwnCalendarForTest();
++  clearCalendarCache();
++  assert.deepEqual(await call(admin(B), { action: 'open' }).then(({ years, own, courses, revision, maySave }) => ({ years, own, courses, revision, maySave })), { years: [], own: false, courses: null, revision: 0, maySave: true });
++  await call(admin(B), saving({ courses: ['algebra2'], district: C, districtId: C }));
++  assert.equal(await stored(C), undefined);
++  assert.deepEqual((await stored(B)).years, [YEAR]);
++  assert.deepEqual((await call(admin(B), { action: 'open', district: C })).courses, ['algebra2']);
++  assert.deepEqual((await call(admin(C), { action: 'open', district: B })).years, []);
++});
++
++test('on: a teacher opens and may not save; a student, a stranger and an unverified address do neither', async () => {
++  const seen = await call(teacher(B), { action: 'open' });
++  assert.deepEqual([seen.own, seen.maySave, seen.revision], [true, false, 1]);
++  assert.match(`${seen.today} ${seen.firstToTakeAway}`, /^\d{4}-\d\d-\d\d \d{4}-\d\d-\d\d$/);
++  await assert.rejects(call(teacher(B), saving({ baseRevision: 1 })), refused('permission-denied'));
++  for (const auth of [student(B), { uid: 'x', token: { district: B } }, null]) for (const data of [{ action: 'open' }, saving({ baseRevision: 1 })]) await assert.rejects(call(auth, data), (error) => ['permission-denied', 'unauthenticated'].includes(error.code));
++  assert.equal((await stored(B)).revision, 1);
++  await assert.rejects(call(root({ email_verified: false }), saving()), (error) => ['permission-denied', 'unauthenticated'].includes(error.code));
++  await assert.rejects(call(admin(B), {}), refused('invalid-argument'));
++});
++
++test('on: today\'s administrator sees the shipped year until it saves, and saves its own district\'s', async () => {
++  const seen = await call(root(), { action: 'open' });
++  assert.deepEqual([seen.own, seen.maySave, seen.years.length, seen.years[0].firstDay], [false, true, 1, '2026-08-10']);
++  const saved = await call(root(), saving({ district: B }));
++  assert.equal(saved.years.length, 2);
++  assert.equal((await stored(B)).revision, 1);
++});
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 6460317a03d10ab7246f6ba552837cb07def0450..61a2a9bdaf70d13163f6028078fe22954512dccc 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -53,10 +53,11 @@ export const WRAPPED = Object.freeze([
+   'repairAssignmentQuestionWithAI',
+   // functions/lessonImportFunctions.js: three callables and the daily purge (Create from my lesson, first slice).
+   'discardLessonImport', 'draftAssignmentFromLesson', 'purgeExpiredLessonImports', 'startLessonImport',
+-  // functions/teachingSettingsFunctions.js: one callable (a teacher's starting values for a new lesson),
++  // functions/teachingSettingsFunctions.js: two callables (a teacher's starting values for a new lesson; a district's
++  // own calendar),
+   // the trigger that writes a class's rules onto a lesson given to it, and the one that gives late points back
+   // when a student's plan gives them more time.
+-  'teachingSettings', 'writeLessonRules', 'returnLatePointsForPlan',
++  'districtCalendar', 'teachingSettings', 'writeLessonRules', 'returnLatePointsForPlan',
+   // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
+   'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
+   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+@@ -193,7 +194,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 260, wrapped: 260 },
++    callable: { functions: 261, wrapped: 261 },
+     event: { functions: 12, wrapped: 11 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/ownCalendarStore.test.mjs b/tests/platform/ownCalendarStore.test.mjs
+index ab0f7e34b4b5665078a2e04f63af9d6511d601dc..4a809992bf974d7e956f435da0bd573d6a900017 100644
+--- a/tests/platform/ownCalendarStore.test.mjs
++++ b/tests/platform/ownCalendarStore.test.mjs
+@@ -1,4 +1,4 @@
+-// Nothing the backend deploys loads the store of a district's own calendar yet (functions/lib/ownCalendarStore.js). What
++// Only the callable districtCalendar loads the store of a district's own calendar, and only with the switch on (functions/lib/ownCalendarStore.js). What
+ // it does is held against a real Firestore: tests/integration/ownCalendar/ (npm run test:own-calendar:emulator).
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -8,10 +8,12 @@ import { createRequire } from 'node:module';
+ const functions = new URL('../../functions/', import.meta.url);
+ const store = createRequire(import.meta.url)('../../functions/lib/ownCalendarStore.js');
+ 
+-test('no function, trigger or job loads it', () => {
++test('nothing loads it but the callable, which asks the switch first', () => {
+   const files = ['', 'lib/', 'shared/'].flatMap((folder) => readdirSync(new URL(folder, functions)).filter((name) => /\.(?:js|mjs|cjs)$/.test(name)).map((name) => folder + name));
+   assert.ok(files.length > 100);
+-  assert.deepEqual(files.filter((file) => file !== 'lib/ownCalendarStore.js' && /ownCalendarStore/.test(readFileSync(new URL(file, functions), 'utf8'))), []);
++  assert.deepEqual(files.filter((file) => file !== 'lib/ownCalendarStore.js' && /ownCalendarStore/.test(readFileSync(new URL(file, functions), 'utf8'))), ['teachingSettingsFunctions.js']);
++  const callable = readFileSync(new URL('teachingSettingsFunctions.js', functions), 'utf8').match(/exports\.districtCalendar = [\s\S]*?\n\}\)\);/)[0];
++  assert.ok(callable.indexOf('if (!ownCalendarOn()) throw') > 0 && callable.indexOf('if (!ownCalendarOn()) throw') < callable.indexOf('ownCalendarStore'));
+ });
+ 
+ test('off, as shipped: read, save and load do nothing, before the database is touched', async () => {
+diff --git a/tests/platform/teachingSettingsStore.test.mjs b/tests/platform/teachingSettingsStore.test.mjs
+index b37067b3c5de65f16f46f927931941569a0930b3..c64a211308001c6032a3b5128a16fd02b11afca0 100644
+--- a/tests/platform/teachingSettingsStore.test.mjs
++++ b/tests/platform/teachingSettingsStore.test.mjs
+@@ -196,7 +196,7 @@ test('switched off, the callable refuses before it touches a record', async (t)
+   // The wrapper asks which districts' records are active (claimRequired on): answered "none", with no database.
+   t.after(noDistrictRecords());
+   const backend = createRequire(import.meta.url)('../../functions/teachingSettingsFunctions.js');
+-  assert.deepEqual(Object.keys(backend), ['teachingSettings', 'writeLessonRules', 'returnLatePointsForPlan']);
++  assert.deepEqual(Object.keys(backend), ['districtCalendar', 'teachingSettings', 'writeLessonRules', 'returnLatePointsForPlan']);
+   // Every sign-in carries its district (release R2), so the wrapper reads no record either.
+   const district = resolveDistrictProfile().id;
+   const auth = { uid: 'u1', token: { role: 'teacher', email: 'rowan.teacher@example.test', email_verified: true, district } };
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 613fda9847a7d92c832209c124659003c14d4473..d7af9ee7e6dc9aa81d19354046f7c05f4af6141d 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -382,7 +382,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     submitLiveChallengeResponse submitModelingLab submitPathResponse submitSecureExamResponse
+     submitTestCycleCorrectionResponse suggestMyGoals swapChallengeDryRunRound sweepStudentResponseCheckpoints
+     syncGradeToClassroom syncSectionGradeToClassroom syncStudentGrowthRewards teacherTestCycleAction
+-    teachingSettings teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
++    districtCalendar teachingSettings teamsNoticeOutbox teamsSyncStep undoLatePassUse undoPracticePassRedemption unlinkStudentAccount
+     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
+     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
+     returnLatePointsForPlan voidDisciplineIncident withdrawQuestionFromPathBank writeLessonRules

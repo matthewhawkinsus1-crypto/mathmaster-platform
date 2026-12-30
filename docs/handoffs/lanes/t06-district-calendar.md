@@ -2,32 +2,37 @@
 
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` when this lane started (30 December 2026).
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
-**State, 30 December 2026.** None is READY: the whole unit suite is running on the last tree but one (`284c9f0adfc0`; since then only the store stopped writing who saved, with its test and record), and the auditor has not given its last word.
+**State, 30 December 2026.** None is READY: the whole unit suite is running on the end tree (`af5aa0427963`), and the auditor has not given its last word.
 
-- **A:** unchanged since its third cut. The auditor owes only its own whole suite.
-- **B:** cut again for the auditor's six points. The first was the great one: a second school year could not be saved.
-- **D** is now D1 (the menus) and D2 (`saveClass`), split on the auditor's word. D2 waits for the integrator.
-- Every earlier sum of A, B and D is withdrawn.
+- **A, B, D1:** as last sent. **C1, C2:** new, the callable and the administrator's page. **D2:** also cut to land after C.
+- C2's words and page wait for the owner (CAL1, CAL6 to CAL8). D2 waits for the integrator.
 
 | File | sha256 | Applies on | Tree before | Tree after |
 | --- | --- | --- | --- | --- |
 | `A-CLOSED-DAYS-BY-DISTRICT.patch` | `3c295d7604f44ea06acf8c16924fd4c1a133955c2d2180f4555767248d4fb252` | the base | `e0e6a530627c` | `d7c637e68509` |
-| `A-OVER-THE-TRIAL.patch` | `6a3a452ae9570bc3092e811ea5020bde9a90aa31881da1828194bfc4c79256d7` | the trial, 02 to 60 | `49ded93b210f` | `9776220cf66d` |
 | `B-THE-CALENDAR-STORE.patch` | `eec435bd15ad21362754455d710f627720012c5fc5a22a64f206e0872ed6fa16` | A | `d7c637e68509` | `47bcdd4e1258` |
-| `B-THE-CALENDAR-STORE.patch` | `eec435bd15ad21362754455d710f627720012c5fc5a22a64f206e0872ed6fa16` | A over the trial | `9776220cf66d` | `b7f1aed13380` |
 | `D1-COURSE-LIST.patch` | `a28bc6ac5beff3d85400ee9bdb5f602b142b0d9ffcaea53279e4b1db8eb06e4d` | B | `47bcdd4e1258` | `68494cb1503a` |
+| `C1-CALENDAR-CALLABLE.patch` | `bbd22e7a171484e3704b686271ea8c1d3d959aa7924c56076e1b006f4f7e2ba9` | D1 | `68494cb1503a` | `630652d51f87` |
+| `C2-CLOSED-DAYS-PAGE.patch` | `dd4fd00bc17b5124f6d4182b89fb848e0b2db92e2e145c26f05dbd7d4fd66abf` | C1 | `630652d51f87` | `b39ba0c178d9` |
+| `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `b39ba0c178d9` | `af5aa0427963` |
+| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1, if D2 lands before C1 | `68494cb1503a` | `2bdd4290c695` |
+| `A-OVER-THE-TRIAL.patch` | `6a3a452ae9570bc3092e811ea5020bde9a90aa31881da1828194bfc4c79256d7` | the trial, 02 to 60 | `49ded93b210f` | `9776220cf66d` |
+| `B-THE-CALENDAR-STORE.patch` | `eec435bd15ad21362754455d710f627720012c5fc5a22a64f206e0872ed6fa16` | A over the trial | `9776220cf66d` | `b7f1aed13380` |
 | `D1-OVER-THE-TRIAL.patch` | `310aae63966ec563958ebdc1dca7394487db04ef2d825471f762523536305787` | B over the trial | `b7f1aed13380` | `a8bd87a4681f` |
-| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1 | `68494cb1503a` | `2bdd4290c695` |
-| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1 over the trial | `a8bd87a4681f` | `73f56223075e` |
+| `C1-OVER-THE-TRIAL.patch` | `fd352bb04c86a344f2cc9dceceb3c8ca7e099c60677a5cb7811ed666928d2c63` | D1 over the trial | `a8bd87a4681f` | `6d628def2ecc` |
+| `C2-OVER-THE-TRIAL.patch` | `6541b2c10f61e676618077f8a290d34df1be3ed5fc87f7e682c8780b50902524` | C1 over the trial | `6d628def2ecc` | `0dd6b433a794` |
+| `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 over the trial | `0dd6b433a794` | `f2f2b61debc9` |
 | `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, or later | `47bcdd4e1258` | `141f8b121e6f` |
 
-**Run, on these trees:**
-- Own tests: A 15; B 2, and 13 on the emulator; D1 6, and 1 on the emulator; D2 1 on the emulator. All pass.
-- Breaks: A 30 of 30 red; B 31 of 32, and the one left was then caught by a sharper test; D1 and D2 28 of 28.
-- Lint 0. Switch ledger 0 from the base after each piece, and from the trial after D2.
-- The built site is the base's file for file after A, B, D1 and D2, and the trial's after all of them over it. First load 138,273 / 663,035 / 789,202 bytes, change 0 / 0 / 0.
+**Run:**
+- Own tests: A 15; B 2; D1 6; C2 7; on the emulator 13 with B, 14 with D1, 18 with C1, 19 at the end. All pass.
+- Breaks: A 30 of 30 red; B 31 of 32 (the last then caught by a sharper test); D1 and D2 28 of 28; C 22 of 25. Of those three, one is caught since
+  by a sharper test, one was aimed at the wrong line and is red on the right one, and one is caught by the unit test that was not in that run.
+- The page in Chromium on the shared sealed rig ("proved"), at 1366 x 768 and 390 x 844, light and dark: all checks pass, axe finds nothing.
+- Lint 0. Switch ledger 0 at the end of both orders. The built site is the base's, and the trial's, file for file. First load 138,273 / 663,035 / 789,202 bytes, change 0 / 0 / 0.
 
-**Not run:** the whole unit suite to its end; the other emulator suites the planner names; any browser job; the sealed rig.
+**Not run:** the whole unit suite to its end; the other emulator suites the planner names (the callable isolation table's list was written by hand for C1); CI's
+browser jobs; Firefox and WebKit; the district administrator's own tab over the trial, in a browser.
 
 ### The rules file, apart from the rest. NOT APPLIED
 
@@ -41,8 +46,8 @@ On the base: `e0e6a530627c` -> `df1660c8d761`. It applies unchanged over the tri
 - **Without it,** the calendar comes with the server's answer at sign-in. A teacher's page asks that question already, so it costs one more
   document read. A student's does not, so it costs one more call to the server each time a student's page opens, with two document reads,
   and a short wait. With the rule it is one document read for each person and no call.
-- Held by `tests/rules/districtCalendarRules.test.mjs`: 12 tests; 9 of 9 breaks red. The whole rules suite is running again on this cut (625 of 625 on
-  the one before it, which is withdrawn).
+- Held by `tests/rules/districtCalendarRules.test.mjs`: 12 tests; 9 of 9 breaks red. The whole rules suite passes on this cut, 628 of 628, and the 1,310 unit tests in files
+  that read the rules.
 
 ## What is one district's today, and what reads it
 
