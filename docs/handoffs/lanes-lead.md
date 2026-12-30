@@ -159,6 +159,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:17 UTC: track 6 audit on the newest sums (`db84d1b5870d`); track 15 exams ledger
+
+**Track 6.** That cut was made before the full verdict reached the lane.
+
+| Piece | Sum | Audit's word |
+| --- | --- | --- |
+| A | `3c295d7604f4` (over the trial `6a3a452ae957`) | both changes made; the new test goes red on 20 of 20 breaks; nothing more owed by the lane. Not READY until the auditor's whole suite on tree `d7c637e68509` and the site on the sealed rig have ended |
+| B | `b272307df6de` | NOT made: all six changes still owed (the second school year and four other emulator cases fail as before). To be cut again |
+| D | `790cec182f5d` (over the trial `2b7c090fc55b`) | its one change NOT made. The auditor has asked the lane to split it: D1 the menus, D2 the one refusal in `functions/accountsFunctions.js`, so that only D2 waits for the integrator's yes to that file |
+| Workflow | `6f1a8a1fdb0d` | TAKE, with B |
+
+**Track 15, exams** (`claude/lane-t15-hints-exams` at `baa71c554`, no patch changed). Ledger run again with the Algebra I lane's mended helper (which still lacks its auditor's word): patches 1 to 4 at 0, release name the same as the base's; patch 5 is refused by the helper as it should be (it changes prompts) and was boxed with the repository's own tool, ledger 0 with all five. Every test naming a changed family, all five patches: 39 files, 383 of 383. Whole suite on patches 1 to 4 still running. NOT READY.
+
 ## 30 December 2026, 16:15 UTC: track 14: piece 1's sum is VOID; a second piece is being cut; two shared files asked of the integrator
 
 - Piece 1 on `claude/lane-t14-same-numbers`: sha256 `e75443871e21` is VOID. The lane found its own reader skipped some lines, mended it with a test (counts unchanged, 21 of 24) and restarts the whole suite on the final files. New sum to follow. NOT READY.
