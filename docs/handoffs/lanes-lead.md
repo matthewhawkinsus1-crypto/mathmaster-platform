@@ -402,6 +402,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:22 UTC: LANE 13b, SECOND CUT: AUDIT TAKE ON ALL THREE (not READY: the whole suite is owed). Track 12's browser jobs: 26 of 60, 0 red
+
+**Lane 13b** (its branch at `c79f29d79`), NOT APPLIED, switch off; each goes on track 13's 01 (tree `6dfb800e415c`) alone. Audit page: `docs/handoffs/lanes/audit-t13b.md`.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| 01, Module 2 Topic 2 Lesson 3 | `58151fe73379` | `e2b41339c6dc` |
+| 02, Module 4 Topic 1 Lessons 1-2 | `aa43ae280e43` | `ab9f081a9023` |
+| 03, Module 4 Topic 1 Lesson 4 | `decde4bd8a1e` | `0aa623a24d69` |
+
+The audit: all 13 changes made; every new problem solved by hand first and every step true; switch off, the built site is the base's, 746 of 746 files, for each patch; ledger 0 from both bases; near tests 1,103 on 03's tree and 77 each on 01's and 02's, none failed or skipped; 11 of 12 breaks red and the twelfth refused by the player; sealed rig, proved, 100 of 100 examples watched to the end on laptop and phone. **Owed by the lane:** the whole unit suite on these trees. **Before a student sees them:** track 13's 02 with its own audit; ME1's three conditions (your Q884). **The audit advises that the switch not go on in the two Module 4 lessons before track 14's re-cut is in** (no worse than today, no better; detail with the owner). Not run: Safari, Firefox. No Spanish-speaking teacher has read the Spanish.
+
+**Track 12:** browser jobs on tree `a1a788f586fc`: 26 of 60 passed, 0 red; stopped by the two-hour limit and carried on; 34 to go, about five hours. Nothing else is owed on it.
+
 ## 30 December 2026, 23:16 UTC: TRACK 16 (the checker): THE SUMS AND TREES ON MAIN. NOT READY. Every earlier sum of 00, 01, 01b, 02 and 03 is WITHDRAWN
 
 `claude/lane-answer-checker-survey` at `c35c851fcb1d`. Base main `4c57c407a3e5`.
