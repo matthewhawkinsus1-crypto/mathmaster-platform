@@ -21,3 +21,30 @@ First load: +0 / +0 / +0 bytes (sign-in / student Home / teacher Home), by `slic
 - Not run here: the other 49 of the 58 CI job runs. Five of those were covered by hand: the full suite (its four parts) and the switch ledger.
 
 No test was changed, skipped or loosened.
+
+## The second patch: a finished make-up counts again (Q725)
+
+The owner said yes. It goes on straight after the first, as **one step**: the student's card and what Sync sends then change together.
+
+| Patch | Base | Tree after both | sha256 |
+|---|---|---|---|
+| `0002-A-finished-make-up-counts-in-TEAMS-after-a-Recovery-.patch` | `ef61311633798149f5414dc0a6e8cdbf02545402` with 0001 (`7a94ff418802`) | `19ec32dccd67721ae96f815a605f102aaa118c01` | `72a6f7e6fbb3990948cc469284caeadffd6370cbcb128f83b3d4403823089a62` |
+
+Between 28 December 2026 and this release, a student who did only a Recovery and then finished the teacher's make-up got nothing for it in TEAMS, where a student who did nothing at all got the make-up score. It came with `b1f0f3d2e`, part of #1024: green on the commit before, red from it on. The make-up rules raised a part only for the older of the two reasons a part can be never done; now both are read in one place, by the rules and by the card.
+
+- `functions/shared/teamsMakeupRules.mjs` and `functions/shared/myTeamsGrades.mjs`, server only. The first patch's separate state for such a part goes away.
+- First load: +0 / +0 / +0 bytes, 138,273 / 663,035 / 789,202 before and after.
+- The failing test is now `tests/platform/teamsMakeupAfterRecoveryOnly.test.mjs`, green. The first patch's test that the card promises no raise is turned round: the promise is now kept.
+- Google Classroom has no make-up raise, so nothing changes there.
+
+### For a teacher
+
+Nothing to do. The published grades are rebuilt every 30 minutes, 6:00 to 22:00 Central, so the first rebuild after the release puts the make-up score in, one finished since 28 December too, and the next Sync fills the blank. No grade the sync already sent is sent again. A code, a cleared cell and a higher number in TEAMS stay. **One case to know:** where a teacher typed a lower number by hand into such a blank, the next Sync raises it to the make-up score, as that rule does for every student.
+
+### How a read-only count would confirm it
+
+Read, for each class with a make-up rule that raises, the stored `teamsSyncTargets` and the class's `teamsSyncClasses` record, and run `applyTeamsMakeupRules` over them in memory, before and after this patch, writing nothing. The difference in `raised` is the number of parts that will be filled. Nobody has run it: it needs production data.
+
+### Checks of the second patch
+
+Every ledger hunk has a box; lint and the colour audit pass; 1,091 tests round TEAMS and Recovery pass. The whole suite and the emulator and page jobs are running.
