@@ -20,7 +20,7 @@ browser did not send it twice. StrictMode does this in development only; the bui
 was not run.
 
 **In the district journey: not proven.** Continuous integration has shown it there, for
-student 910002. It did not come up here in 16 runs. The student's page reads the draft
+student 910002. It did not come up here in 15 whole runs. The student's page reads the draft
 twice before its first save in 12 of 17 openings, so the same cause is likely. Chromium
 sending a save again on a dropped connection, seen in a test page, is not ruled out.
 
