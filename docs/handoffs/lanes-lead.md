@@ -159,6 +159,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:35 UTC: track 8 (phone layout for the teacher's pages): 01 cut again with the switch's row
+
+`claude/lane-t08-teacher-phone` at `dd9e00024e3a`, base `ad2e1ba374aa` (tree `e0e6a530627c`). The row for TEACHER_PHONE_LAYOUT was missing; that one line is the only difference, no code changed.
+
+- `01-SWITCH-AND-GRADEBOOK.patch`: NEW sha256 `c190adb215a4`, tree `e0e6a530627c` to `b10e609fbc70`. WITHDRAWN: `a40cbcd213c7` (tree `db5e19e5c704`).
+- `02-CLASS-GRID.patch`: same file, `0139f673ee3e`; on the new 01 its tree is `d9f030ad8c1e` (was `152728a4d7af`).
+- `WORKFLOW-TEACHER-PHONE-CHECK.patch`: same file, `86f91e8cff32`; after 01 its tree is `8a44e2f028d2` (was `9582aba007c4`).
+- On the new trees: the switch test and the lane's unit test together 18 of 18 on 01 and 19 of 19 on 02; ledger 0 on both. 01 and 02 apply unchanged on the line at `3c48a26ae`.
+
+The whole suite is NOT green yet: it was running on the withdrawn 01, about 19,000 tests in, with one red so far, `districtWrappedMathPath.test.mjs`, killed by the machine for lack of memory while the rig ran beside it (the lane's own doing, not a finding). The lane will run that file alone, then the whole suite alone on the last piece's tree. The Students page is laid out, not cut. No audit yet (its auditor cannot start). NOT READY.
+
 ## 30 December 2026, 16:34 UTC: track 16 patch 1: cut again with the switch's row; both earlier sums withdrawn
 
 `claude/lane-answer-checker-survey` at `c56bbadce`, same file names. The row for OTHER_WRITTEN_FORMS was missing (`switchLedger.test.mjs` 1 of 14 red); one line added at the end of the switch table; no code or test line changed.
