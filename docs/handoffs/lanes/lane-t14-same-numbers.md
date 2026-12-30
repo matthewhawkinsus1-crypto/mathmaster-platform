@@ -24,10 +24,9 @@ Three pieces are cut and with the auditor. None is READY. In `slice-patches/lane
 | `switchLedger.test.mjs` | each of the three trees | 14 of 14 each |
 | Switch ledger, one step | from piece 1, and from `9c9f13f819e7` | 0 and 0; from piece 2 alone it asks for piece 3's records again |
 | Breaks made on purpose | pieces 1 and 2 before their last shape, piece 3 on its last | 17 tried, 16 red (the last changes nothing); 9 of 9; 7 of 7 |
-| Built site, switches off | piece 2 against 1, piece 3 against 2 | the same, byte for byte |
-| Built site, piece 1 against the base | the tip alone, before its reader was split | the same, byte for byte |
-
+| Built site, switches off | the base tree and each of the three trees, 745 files each, one fixed build stamp | all four the same, byte for byte; first load unchanged |
 | Whole unit suite | tree `98f173360e03`, all three pieces | 25,893 tests: 25,891 pass, 0 fail, 2 skipped |
+| `tests/tools`, which the unit suite's own command leaves out | the same tree, with CI's command | 2,169 tests: 2,169 pass, 0 fail, 0 skipped |
 | Looked at on the shared sealed rig ("proved"), as a made-up student, 1366 x 768 and 360 wide | the same tree, switches off, then on with the integrator's line and the note cards' switches in a scratch copy | see below |
 
 **What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. No page error, nothing scrolls sideways.
