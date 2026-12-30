@@ -9,7 +9,8 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 ## For the owner: what changes
 
 - Until now the program carries a fixed list with your one district. From now on it also knows every district whose own record is active and valid.
-- Nobody sees anything. It makes a second district possible later; it makes none.
+- Of the district work nobody sees anything. It makes a second district possible later; it makes none.
+- **It also carries the ASVAB mend.** In the CAT-ASVAB simulation two questions that marked a wrong choice right are mended, and 54 questions that speak of a table show it. My Math Path and Live Challenge get the same only when I press the ASVAB button afterwards, on its own page and its own yes (`TEST-PRACTICE-REFRESH-PROMPT.md`).
 - **What goes wrong if your district's own record is ever missing, not valid or not active: every job that nobody starts fails**, and says so in the log. So nobody edits that record by hand.
 
 ## What the integrator fills in
@@ -18,16 +19,16 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 |---|---|
 | Live before it | `<R5_COMMIT>`: R5 |
 | The commit to release | `<R7_COMMIT>` |
-| Its tree | starts `8314b5fc5632`. **Another tree means `main` holds something else: this page is measured again first** |
+| Its tree | starts `e4419fd0d993`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<R7_PULL_REQUESTS>` |
-| Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment) |
+| Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment); and from the ASVAB mend the question file `functions/seeds/pathQuestionBank/asvab_pathQuestionBank_seed.json` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
 | The owner's yes | `<NUMBER>` |
 
 Measured on 28 December on the last-three-switches lane's commit `e9cc70b5e780`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
-Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **The ASVAB mend came after that.** With it, 1033 and R5 the files were put together on 30 December: no conflict, 287 definitions identical, the changed files those of the table. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -87,7 +88,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r7/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `8314b5fc5632`; the log shows exactly `<R7_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R5_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e4419fd0d993`; the log shows exactly `<R7_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R5_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 

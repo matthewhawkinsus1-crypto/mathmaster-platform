@@ -6,7 +6,7 @@
 
 ## For the owner: what changes
 
-- **A student** who practises for a test in My Math Path, or meets test practice in a new Live Challenge game, gets the newest questions. SAT, ACT and TSIA2: mostly better hints, and some repaired wording and explanations. ASVAB: repaired wording, answers' choices and explanations.
+- **A student** who practises for a test in My Math Path, or meets test practice in a new Live Challenge game, gets the newest questions. SAT, ACT and TSIA2: mostly better hints, and some repaired wording and explanations. ASVAB: repaired wording, answers' choices and explanations, 54 tables that were missing, and two questions that marked a wrong choice right.
 - **A student in the middle of a question** keeps it as it was given. The practice goes on, and the next question is new.
 - **For some seconds while a button works**, no student can start or go on to a new test-practice question, in any of the four tests: `practice is being updated`. A question already open can be finished. **If the button stops half-way, that stays so until it is pressed again.** So: no class running.
 - **The timed simulations** (SAT, ACT, TSIA2, CAT-ASVAB) do not wait for these buttons. They take their questions from the program itself and have had the newest since the last release.
@@ -24,7 +24,9 @@ They were found on 22 December and are on main today. **The button does not mend
 | **M90** (6.2D) | "Which of these negative values is the least?", for example with −424/5 and −85 | −424/5, which is −84.8 | **−85** |
 | **M91** (8.8C) | "Solve 2x + 28 = 4(x − 1)" | 14 | **16, which is not among the four choices** |
 
-M90 marks the wrong choice in every version that a student can get. M91 does too, and its right number is hardly ever among the choices (2 of 300 versions tried). A student meets them in ASVAB practice, and in the CAT-ASVAB simulation, where there is one try. The mend is a change of the program: a pull request and a release. **From that release on the simulation is right; the practice is right only after the ASVAB button.** Without the mend the button still brings the other ASVAB repairs.
+M90 marks the wrong choice in every version that a student can get. M91 does too, and its right number is hardly ever among the choices (2 of 300 versions tried). A student meets them in ASVAB practice, and in the CAT-ASVAB simulation, where there is one try. The mend is a change of the program. It is ready and audited, and is to go out with R7. **From that release on the simulation is right; the practice is right only after the ASVAB button.**
+
+**The same mend brings back 54 tables.** Those ASVAB questions speak of a table that the student is not shown today.
 
 ## What the integrator fills in
 
@@ -38,16 +40,16 @@ M90 marks the wrong choice in every version that a student can get. M91 does too
 
 What each would change, by the age of what is stored now (measured from the program's history; nothing is ever added or removed):
 
-| | stored since before 23 December | stored on 23 December, first set | the newest already |
+| | stored since before 23 December | stored on 23 December, first set | stored since 25 December |
 |---|---|---|---|
-| ASVAB, 1,176 | 451 to 456 | 1 | 0 |
+| ASVAB, 1,176, with the mend | 488 to 493 | 60 | 59 |
 | Digital SAT, 664 | about 601 | 556 | 0 |
 | ACT, 136 | 136 | 128 | 0 |
 | TSIA2, 200 | 60 to 70 | 39 | 0 |
 
-With the mend of M90 and M91, ASVAB is up to two more.
+The ASVAB row is measured with the mend, because its button waits for it.
 
-Tried on 30 December on R6's program files, on the test emulators, with the buttons' own server code, a made-up administrator and the real questions: older questions stored first, then each button. The reading said 451 / 601 / 136 / 60 change, and 0 after each button; each took about four seconds, about one of them with practice held. A second press changed nothing. A press that had stopped half-way: the other button was refused, the same button put it right. The log lines had their district, and the readiness report stayed READY. **Not tried:** the page on the site with a real sign-in, step 1, and anything against the real project. The two wrong questions were shown wrong with the server's own marking, on the same files.
+Tried on 30 December on R6's program files, on the test emulators, with the buttons' own server code, a made-up administrator and the real questions: older questions stored first, then each button. The reading said 451 / 601 / 136 / 60 change, and 0 after each button; each took about four seconds, about one of them with practice held. A second press changed nothing. A press that had stopped half-way: the other button was refused, the same button put it right. The log lines had their district, and the readiness report stayed READY. **Not tried:** the page on the site with a real sign-in, step 1, and anything against the real project. The two wrong questions were shown wrong with the server's own marking, on the same files. **With the ASVAB mend in the files, tried again the same day:** 488 change for ASVAB, 0 after its button, all 1,176 accepted.
 
 ---
 
