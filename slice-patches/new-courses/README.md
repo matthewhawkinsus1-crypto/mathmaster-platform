@@ -1,9 +1,9 @@
-# Geometry and Precalculus: 28 patches, in order
+# Geometry and Precalculus: 30 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 28. Applied in order, they give the last tree below.
-- **27 and 28 are new since `6d81dfd37`:** the note above each proof, and the ledger count with it. 1 to 26 are the same files.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 30. Applied in order, they give the last tree below.
+- **29 and 30 are new since `7847486d4`,** for audit eight and the full suite; 1 to 28 are the same files. 27 and 28 were new there: the note above each proof, and the ledger count with it.
 - 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
 - With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
 
@@ -37,6 +37,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 26 | Geometry and Precalculus: the switch ledger counted over the whole set | `7ba20a0c1ff14ab62f48678e3e97309ad3a8237d` | `d4becc87306968ee6ca5a289746d4f2c70014f96` | `4b054a37556009cc86675bbe12ec22deed32686fadf867b9ceee0e21bb154ba4` |
 | 27 | Geometry: Pre-Flight says to check each proof before it is assigned | `2e8f6657a5e9ffbcba4ebc647e469988ff8eb870` | `a8cd4bd6141c4bb6c3c214fa28332cf86e9f665c` | `b2919cf623005c208ff62b1e31914e57e8cf3bcd61666d4ea175d7539859c925` |
 | 28 | New courses: the switch ledger counted over the whole set, with the note above each proof | `96b8772ff2ad9834153c49c4d8d6d7a8c57d0330` | `e23dd5a43c11b5c8449f187f7c9c357815328cff` | `902580e13dcd428d59c6e80a832051d53666f332bdc5f976355ccd9180482570` |
+| 29 | New courses: what the printed worksheet loads for them is on the build's list | `e623f64480febe501abb76c0f97c5bf6296bafdb` | `2d0dab0c80c7c2d829e1d20c4a034c1223b83fce` | `cb243ebf3994dfbcae60cff64e23d0a678bcee2d5363691d861e6ac8eae7a3a5` |
+| 30 | Geometry: the diagram check waits for the printed sheet, which main now builds later | `506480a182d611bba0782e02a9b37744e0475354` | `f0bcf58f901a34cffec19f7e3873eef419cca483` | `697ddec86bc0bf6e4913a4dd405131f649a4c6d6208b35ed5b8d62ea24b40303` |
 
 ## What is not as the audits read it
 
@@ -51,20 +53,23 @@ Everything not named here is the audited code, moved.
 7. **Two graph questions with thousands on the axis** had no wrong-answer case and were not known to the worksheet check. Both added (25).
 
 8. **The note above each proof** (27) is new to both audits. The owner approved its words (Q714). In Pre-Flight's preview, above each proof: "Check this proof before you assign it. Students get credit only for the steps saved in this question. If a student uses a correct step that is not saved, it does not count." Students never see it.
+9. **What the printed worksheet loads** (29): the base lists every file the worksheet loads, and `printLoadsAreListed.test.mjs` was red from patch 9 on. The four files of these tools are on the build's list now.
+10. **The diagram check** (30) waits for the printed sheet, which main now builds later. Without it the job of these tools would have been red.
 
 ## Checks
 
 | Check | Result |
 |---|---|
-| Switches off, built, after each of 1 to 25 and after 27 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
-| Switches on, built | student Home 651.4 KB (limit 693.0), teacher Home 774.9 KB (limit 809.3) |
+| Switches off, built, after each of 1 to 25, and after 27 and 29 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
+| Switches on, built | student Home 651.3 KB (limit 693.0), teacher Home 774.6 KB (limit 809.3) |
 | Switch ledger | exit 0 for each patch against the one below, over 1 to 26, and over the whole set |
 | The set's own tests, on each patch's own tree | all pass |
 | Planted faults, where the recut changed code | 4 of 4 red |
 | Lint | exit 0 |
-| Browser, courses on | Shapes, Proof Builder, exact answers, Unit Circle, piecewise graphs, waves, diagram looks: all pass. Printed worksheet: 40 questions, student 38 pages, answer key 37, teacher copy 37, nothing cut off |
-| Full platform suite, patch 28 | to run |
-| CI job `polish-screens`, patch 28 | to run |
+| Browser, courses on | Shapes, Proof Builder, exact answers, Unit Circle, piecewise graphs, waves, diagram looks: all pass. Printed worksheet: 40 questions, student 38 pages, answer key 37, teacher copy 37, nothing cut off. The last two again on 30: pass |
+| Full platform suite, patch 28 | 25,777 tests: 25,773 pass, 2 skipped, 2 fail: the worksheet's list, mended by 29, and the base's own `recordsWithoutDistrict.test.mjs` |
+| Full platform suite and tool tests, patch 30 | running |
+| CI job `polish-screens`, patch 30 | to run |
 | Database emulator tests | not run: this container has no emulator |
 
 ## Waits for the owner

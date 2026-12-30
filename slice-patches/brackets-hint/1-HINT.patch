@@ -1,6 +1,6 @@
-From 16b7b18c5eccf0dc567a5a44836f5c1f4e15e34e Mon Sep 17 00:00:00 2001
+From ec80054cb08744c6c9b11cf9d69155be76b22a23 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 11:47:00 +0000
+Date: Wed, 30 Dec 2026 12:14:54 +0000
 Subject: [PATCH] A hint when the brackets round a negative number are missing
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -11,8 +11,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  src/platform/language/packs/esSupport.js      |  2 +
  .../supports/feedback/genericMissChecks.js    | 27 +++++++++
  tests/platform/feedbackThatTeaches.test.mjs   |  1 +
- tests/platform/negativeBracketsHint.test.mjs  | 57 +++++++++++++++++++
- 7 files changed, 105 insertions(+)
+ tests/platform/negativeBracketsHint.test.mjs  | 59 +++++++++++++++++++
+ 7 files changed, 107 insertions(+)
  create mode 100644 docs/plans/switch-ledger/notes/negative-brackets-hint.md
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json
  create mode 100644 tests/platform/negativeBracketsHint.test.mjs
@@ -46,7 +46,7 @@ index 21502a208431a49884ef6fb9f44f667a15702961..31a968574460aa8a3877b740912240be
  {"key":"785f8100f19fd008","at":"+1790,0","box":"a","what":"Platform words: -  ['Check your pair in both {1} and {2}: it has to make each one true.', 'Comprueba tu par en {1} y en {2}: tiene que hacer verdadera cada "},
 diff --git a/docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json b/docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..a894a926eceacd5d0ae85ddb040f0c6efe1d3423
+index 0000000000000000000000000000000000000000..22773cc8fc82b21ca5e71fbd63b8e50b9e08d392
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/feedback/genericMissChecks.js.json
 @@ -0,0 +1,8 @@
@@ -54,9 +54,9 @@ index 0000000000000000000000000000000000000000..a894a926eceacd5d0ae85ddb040f0c6e
 +{"key":"088a0bacc55cb18e","at":"+23,2","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
 +{"key":"19bf67c353ac9be3","at":"+53,2","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
 +{"key":"36a28feffde9c4d7","at":"+198","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
-+{"key":"b46f26da25577bf8","at":"+177,18","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
 +{"key":"b9cc5f29e98e701c","at":"+137,3","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
-+{"key":"ea08bd98bdab02f6","at":"+114","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"}
++{"key":"ea08bd98bdab02f6","at":"+114","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"},
++{"key":"eef5eafd7b8d4ef0","at":"+177,18","box":"a","what":"A student who types -2^n where (-2)^n is right is told to check the brackets (Q714); the mark is the same; notes/negative-brackets-hint.md"}
 +]
 diff --git a/src/platform/language/packs/esSupport.js b/src/platform/language/packs/esSupport.js
 index 1f7767c4157469ff38d0b8a7f03af2cbe0c582aa..346a9ea5910e71084d18ee48c4c9190267a291d7 100644
@@ -72,7 +72,7 @@ index 1f7767c4157469ff38d0b8a7f03af2cbe0c582aa..346a9ea5910e71084d18ee48c4c91902
  
  // --- The attempt outcome (QuestionEngine attemptOutcomeText, closedAttemptText)
 diff --git a/src/platform/supports/feedback/genericMissChecks.js b/src/platform/supports/feedback/genericMissChecks.js
-index 3dd97226be9ac1f49f8b65354f80f058eb9cff26..79ee083a670b8f65406161ac98dbf1b4ce307398 100644
+index 3dd97226be9ac1f49f8b65354f80f058eb9cff26..5843dc148fd500659514392fc73df85a8d191fbc 100644
 --- a/src/platform/supports/feedback/genericMissChecks.js
 +++ b/src/platform/supports/feedback/genericMissChecks.js
 @@ -20,6 +20,8 @@
@@ -117,8 +117,8 @@ index 3dd97226be9ac1f49f8b65354f80f058eb9cff26..79ee083a670b8f65406161ac98dbf1b4
  
 +// A negative number in brackets under a power, and the times sign before it.
 +const BRACKETED_BASE = /(\*|\\cdot|\\times)?\(-(\d+(?:\.\d+)?)\)(?=\^)/g;
-+// An exponent that is odd for every whole number, 2n+1: the brackets change nothing there.
-+const ALWAYS_ODD = /^[({]?\d*[02468]\*?[a-zA-Z][+-]\d*[13579][)}]?$/;
++// An exponent that is odd for every whole number, 2n+1 or 1+2n: the brackets change nothing there.
++const ALWAYS_ODD = /^[({]?(?:\d*[02468]\*?[a-zA-Z][+-]\d*[13579]|\d*[13579][+-]\d*[02468]\*?[a-zA-Z])[)}]?$/;
 +/** Is this the key with the brackets round a negative base left out: -2^n for (-2)^n, 3-2^n or 3*-2^n for 3(-2)^n? */
 +export const droppedNegativeBrackets = (student, expected) => {
 +  const key = stripMath(expected);
@@ -158,10 +158,10 @@ index e61fb648c5782bda7b316894bbd45afda84843a8..18b3e18c41cde8b1a4d8c2e724be2cba
    for (const attemptFeedback of [undefined, ['Look again at your work.', 'Try a different approach.']]) {
 diff --git a/tests/platform/negativeBracketsHint.test.mjs b/tests/platform/negativeBracketsHint.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..3a4a871b93049c4df571ce0f240ecc93bf836292
+index 0000000000000000000000000000000000000000..b2e48fe1131e1b60c0ceefa2a0dcdbe7f392fc8a
 --- /dev/null
 +++ b/tests/platform/negativeBracketsHint.test.mjs
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,59 @@
 +// `-2^n` typed where `(-2)^n` is right: the answer stays wrong, and the student
 +// is told how a power reads without brackets (the owner's Q714). Asked through
 +// the assignment's own grader, so a hint is never tested on an answer it marks right.
@@ -193,6 +193,7 @@ index 0000000000000000000000000000000000000000..3a4a871b93049c4df571ce0f240ecc93
 +    ['y=(-3)^x', 'y=-3^x'],
 +    ['(-2)^(2n)', '-2^(2n)', '-2^{2n}'],
 +    ['(-2)^(3n+1)', '-2^{3n+1}'],
++    ['(-2)^(2+2n)', '-2^{2+2n}'],
 +    ['(-0.5)^t', '-0.5^t'],
 +  ]) for (const attempt of typed) for (const attemptsLeft of [true, false]) assert.equal(said(answer, attempt, { attemptsLeft }), WORDS, `${attempt} for ${answer}, tries left: ${attemptsLeft}`);
 +});
@@ -210,6 +211,7 @@ index 0000000000000000000000000000000000000000..3a4a871b93049c4df571ce0f240ecc93
 +    // Odd for every whole n: the brackets change nothing.
 +    ['(-2)^(2n+1)', '-2^(2n+1)', '-2^{2n+1}'],
 +    ['(-2)^{4n-3}', '-2^{4n-3}'],
++    ['(-2)^(1+2n)', '-2^(1+2n)', '-2^{1+2n}'],
 +    // The other way round is another mistake.
 +    ['-2^n', '(-2)^n'],
 +    // An odd power is the same without them, so that is not what is wrong.

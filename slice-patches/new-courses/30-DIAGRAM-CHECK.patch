@@ -1,0 +1,27 @@
+From 506480a182d611bba0782e02a9b37744e0475354 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 12:41:01 +0000
+Subject: [PATCH] Geometry: the diagram check waits for the printed sheet,
+ which main now builds later
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ tests/browser/diagramLooksMain.jsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/tests/browser/diagramLooksMain.jsx b/tests/browser/diagramLooksMain.jsx
+index e628b54602d66a5d7d538e7fea254b92aa95d9a4..554f3b34e98fea5701bbc6f9f4d45b01e8c7d09f 100644
+--- a/tests/browser/diagramLooksMain.jsx
++++ b/tests/browser/diagramLooksMain.jsx
+@@ -33,7 +33,7 @@ const pagesOf = (bytes) => {
+ };
+ const print = async (outputMode) => {
+   const questions = [...Object.keys(DIAGRAMS).map(boxed), PROOF_ITEMS.write, PROOF_ITEMS.order, PROOF_ITEMS.link];
+-  const model = buildAssignmentWorksheetModel({
++  const model = await buildAssignmentWorksheetModel({
+     assignment: { title: 'Diagrams' }, outputMode,
+     entries: questions.map((question, sourceIndex) => ({ question, sourceIndex, sectionRole: 'practice', sectionLabel: 'Practice', available: true })),
+   });
+-- 
+2.43.0
+

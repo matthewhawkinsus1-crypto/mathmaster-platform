@@ -1,0 +1,335 @@
+From ae34669c4244ee819a9a94d669081b957f77804f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 13:07:27 +0000
+Subject: [PATCH] Unfinished answer: the excluded-values box reads what a
+ student types
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../serverGrading/unfinishedRules.mjs.json    |   3 +
+ .../functionOperationsMath.mjs.json           |   3 +
+ .../notes/unfinished-uses-no-try.md           |   9 +-
+ .../functionOperationsLabReview.js.json       |   4 +
+ .../shared/serverGrading/unfinishedRules.mjs  |   9 +-
+ .../functionOperationsMath.mjs                |  25 ++++
+ .../reviews/functionOperationsLabReview.js    |   9 ++
+ tests/browser/unfinishedAnswer.mjs            |   4 +
+ tests/platform/excludedValuesBox.test.mjs     | 109 ++++++++++++++++++
+ tests/platform/unfinishedAnswerRules.test.mjs |   6 +-
+ 10 files changed, 176 insertions(+), 5 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/shared/reviews/functionOperationsLabReview.js.json
+ create mode 100644 tests/platform/excludedValuesBox.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index e2da8b063b30016d75ba62a08d202644d58e0a04..adff6291a1bde7dcd67d3b045b8c2415c3adaba9 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"849f96f00a60bdae","at":"+305","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
++{"key":"b305d5df3fa3368b","at":"+300,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
++{"key":"b49ace1966f96442","at":"+31","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+ {"key":"c0f51f1313a1baa3","at":"+1,453 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+index 708bee2681fe300078983dc9e40abfb7788a0f71..9d22d762aa3276753194fc47c7a0814f2d691599 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+@@ -1,6 +1,9 @@
+ [
+ {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"2cbc8f120a7f5dc8","at":"+497,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
++{"key":"6b969d8993114fd1","at":"+475,19","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+ {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"d73374f64668618b","at":"+2,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+ {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index e5bf0717929ce798312df1579f6a6a6fdf9899f1..7f296e527d2fd980547950d438176e70823e98c4 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -54,4 +54,11 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ - A region with no corners: the choice reads "This region has no corners".
+ - "Your answer is not finished, so no try was used." is approved as it stands.
+ 
+-Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
++**The ninth patch: the excluded-values box reads what a student types** (Function Operations Lab). The lead's assignment.
++
++- With the switch on it reads "x = 2 and x = -5", "x ≠ 2", "±2", "2; -5", fractions and "none".
++- An entry it cannot read is asked for again, with the message above (Q713).
++- The worked solution says "None" and "write none" where it said to leave the box blank.
++- With the switch off no mark changes. Nothing already marked is marked again.
++
++Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs`, `tests/platform/excludedValuesBox.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/tools/shared/reviews/functionOperationsLabReview.js.json b/docs/plans/switch-ledger/src/tools/shared/reviews/functionOperationsLabReview.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8b0e9ddb526efbdea795ead93b48982182dfe74
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/reviews/functionOperationsLabReview.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1fb927c135edcb8e","at":"+529","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
++{"key":"f2800b82d6823800","at":"+519,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."}
++]
+diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
+index 146098771fe8b7a43ba7d58b383ddd5096955e1f..92cd45453ff08f5b2549da73a132f887f7ca6f42 100644
+--- a/functions/shared/serverGrading/unfinishedRules.mjs
++++ b/functions/shared/serverGrading/unfinishedRules.mjs
+@@ -28,7 +28,7 @@ import { systemsWorkspaceParts } from './unfinishedSystems.mjs';
+ import { decimalTolerance, round, roundForScreen, screenNumberText } from '../toolMath/shared/toolMath.mjs';
+ import { equivalentExpLogValues, normalizeExponentialSpec, transformedExponentialValue } from '../toolMath/exponentialLog/exponentialLogMath.mjs';
+ import { investigationFeatures, normalizeInvestigationSpec } from '../toolMath/functionInvestigation2/functionInvestigationMath.mjs';
+-import { normalizeComposeOrder, normalizeFunctionOperations } from '../toolMath/functionOperations/functionOperationsMath.mjs';
++import { normalizeComposeOrder, normalizeFunctionOperations, readExcludedValues } from '../toolMath/functionOperations/functionOperationsMath.mjs';
+ import { publicPlacePoint } from '../toolMath/intervalNumberLine/placePoint.mjs';
+ import { resolveIntervalAsk } from '../toolMath/intervalNumberLine/intervalMath.mjs';
+ import {
+@@ -297,9 +297,12 @@ const functionOperationsLab = (question, mode, work) => normalizeFunctionOperati
+   const answer = box(operation, name, record(work.responses)[operation]);
+   if (operation !== 'quotient') return [answer];
+   const excluded = box('quotient-restrictions', 'Excluded x-value(s)', work.restrictions);
+-  if (excluded.state !== PART_STATES.EMPTY) return [answer, excluded];
++  if (excluded.state === PART_STATES.HALF) return [answer, excluded];
++  const says = 'Excluded x-values (write none if there are none)';
++  // Something in it cannot be read: it is asked for again.
++  if (excluded.state === PART_STATES.DONE) return [answer, readExcludedValues(work.restrictions) ? excluded : { ...excluded, state: PART_STATES.HALF, says }];
+   // Always asked for, with or without any: naming it only when there are some would say so.
+-  return work.excludedAsked === true ? [answer, { ...excluded, says: 'Excluded x-values (write none if there are none)' }] : [answer];
++  return work.excludedAsked === true ? [answer, { ...excluded, says }] : [answer];
+ });
+ 
+ /* ---------- Inverse and Composition Lab ---------- */
+diff --git a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+index 6efac012e5537f624a66b3e120081049a4c7211e..f7bec4cceccc4fff28a9c4fc386f9690f1dd5d84 100644
+--- a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
++++ b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+@@ -1,4 +1,6 @@
+ import { sameValue } from '../../answerEquivalence.mjs';
++import { unfinishedAnswerUsesNoTryOn } from '../../unfinishedAnswerSwitch.mjs';
++import { parseNumericAnswer } from '../shared/toolMath.mjs';
+ import { normalizeAlgebraicText, parsePolynomial } from '../../algebraicForm.mjs';
+ 
+ const EPSILON = 1e-9;
+@@ -470,7 +472,30 @@ export const parseExcludedValues = (submitted) => String(submitted ?? '')
+   .map(Number)
+   .filter(Number.isFinite);
+ 
++/*
++ * The same box, behind UNFINISHED_ANSWER_USES_NO_TRY (off as shipped): the
++ * values it holds, [] when it says there are none, or null when something in it
++ * cannot be read, which is asked for again (unfinishedRules.mjs).
++ */
++const NONE_EXCLUDED = /^(?:none|no|n\/a|dne|∅|\\varnothing|\\emptyset)?\.?$/i;
++export const readExcludedValues = (submitted) => {
++  const text = String(submitted ?? '').replace(/[−–—]/g, '-').trim().replace(/^\{(.*)\}$/, '$1').trim();
++  if (NONE_EXCLUDED.test(text)) return [];
++  if (/\b(?:and|or)$/i.test(text)) return null;
++  const values = text.replace(/\b(?:and|or)\b/gi, ',').split(/[,;]/).map((piece) => piece.trim()).filter(Boolean).flatMap((piece) => {
++    const typed = piece.replace(/^(?:x\s*)?(?:=\/=|!=|=|≠|\\neq?(?![a-z]))\s*/i, '').replace(/^\((.*)\)$/, '$1');
++    const both = /^±\s*(?=[\d.])/.exec(typed);
++    const value = parseNumericAnswer(both ? typed.slice(both[0].length) : typed.replace(/^([+-])\s+/, '$1'));
++    return both && value !== null ? [value, -value] : [value];
++  });
++  return values.length && values.every((value) => value !== null) ? values : null;
++};
++
+ export const restrictionsMatch = (submitted, expectedValues = []) => {
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false && !Array.isArray(submitted) && unfinishedAnswerUsesNoTryOn()) {
++    const read = readExcludedValues(submitted);
++    return read !== null && restrictionsMatch(read, expectedValues);
++  }
+   const values = Array.isArray(submitted) ? submitted : parseExcludedValues(submitted);
+   const actual = uniqueSortedNumbers(values);
+   const expected = uniqueSortedNumbers(expectedValues);
+diff --git a/src/tools/shared/reviews/functionOperationsLabReview.js b/src/tools/shared/reviews/functionOperationsLabReview.js
+index 3660e94d7690b42f161c6fd3ca1b288b6cf468c5..0e3b661b441b0f2d2a7dab9ddea28bf646dd4047 100644
+--- a/src/tools/shared/reviews/functionOperationsLabReview.js
++++ b/src/tools/shared/reviews/functionOperationsLabReview.js
+@@ -516,8 +516,17 @@ const buildReview = (question) => {
+   };
+ };
+ 
++// Behind UNFINISHED_ANSWER_USES_NO_TRY (off as shipped) the box asks for "none", so the solution does not call it blank.
++const sayNone = (review) => review && {
++  ...review,
++  items: review.items.map((item) => (item.value === 'None — leave the box blank' ? { ...item, value: 'None' } : item)),
++  steps: review.steps.map((step) => step.replace(', and the excluded-values box is left blank.', '.')),
++  note: review.note && review.note.replace('so the excluded-values box stays blank', 'so write none'),
++};
++
+ export const buildFunctionOperationsLabReview = (question) => {
+   try {
++    if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true) return sayNone(buildReview(question));
+     return buildReview(question);
+   } catch {
+     return null;
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index c88652043d9f145ddf07b93f459fa87eb8c379cb..cd378b4c2c74bce99746b3516e1f80ee18e27564 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -233,6 +233,10 @@ const inTheOwnersWords = async (size) => {
+     ['the excluded values', { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] }, async (page, stage) => {
+       await stage.locator('math-field').first().focus(); await page.keyboard.type('5');
+     }, 'Not finished yet: Excluded x-values (write none if there are none).'],
++    ['an excluded value it cannot read', { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] }, async (page, stage) => {
++      await stage.locator('math-field').first().focus(); await page.keyboard.type('5');
++      await boxNamed(stage, 'Excluded denominator values').fill('x = 4 and four');
++    }, 'Not finished yet: Excluded x-values (write none if there are none).'],
+     ['one end placed', { type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph'], intervals: [{ min: 1, max: 3, minClosed: true, maxClosed: true }] }, async (page, stage) => {
+       const line = stage.locator('svg[aria-describedby]').first();
+       await line.focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter');
+diff --git a/tests/platform/excludedValuesBox.test.mjs b/tests/platform/excludedValuesBox.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..31b3e271a9893c16bf065e0ead96e25c9d7fbcdb
+--- /dev/null
++++ b/tests/platform/excludedValuesBox.test.mjs
+@@ -0,0 +1,109 @@
++/*
++ * THE EXCLUDED-VALUES BOX READS WHAT A STUDENT TYPES (Function Operations Lab;
++ * behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped): it is read, or it is
++ * asked for again.
++ */
++import test, { afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
++import { unfinishedParts } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
++import { buildFunctionOperationsLabReview } from '../../src/tools/shared/reviews/functionOperationsLabReview.js';
++import { readExcludedValues } from '../../functions/shared/toolMath/functionOperations/functionOperationsMath.mjs';
++
++const SWITCH = '__UNFINISHED_ANSWER_USES_NO_TRY__';
++const was = globalThis[SWITCH];
++const turn = (on) => { globalThis[SWITCH] = on; };
++afterEach(() => { if (was === undefined) delete globalThis[SWITCH]; else globalThis[SWITCH] = was; });
++
++const quotient = (excluded) => ({
++  type: 'functionOperationsLab', operations: ['quotient'], f: { type: 'linear', m: 1, b: 7 },
++  g: excluded.length === 2 ? { type: 'polynomial', coefficients: [1, -(excluded[0] + excluded[1]), excluded[0] * excluded[1]] }
++    : excluded.length ? { type: 'linear', m: 1, b: -excluded[0] } : { type: 'quadratic', a: 1, h: 0, k: 4 },
++});
++const right = (typed, excluded) => gradeToolWork({ toolId: 'functionOperationsLab', question: quotient(excluded), work: { responses: { quotient: '' }, restrictions: typed } }).parts.find(({ id }) => id === 'quotient-restrictions').isCorrect;
++const unfinished = (typed, excluded, asked = true) => unfinishedParts('functionOperationsLab', TOOL_GRADING_DECLARATIONS.functionOperationsLab, quotient(excluded), { responses: { quotient: '5' }, restrictions: typed, ...(asked ? { excludedAsked: true } : {}) });
++
++const TWO = [2, -5];
++const WAYS = [
++  [TWO, '2, -5', '-5,2', '2, −5', '2 and -5', '-5 AND 2', '2, and -5', 'x = 2, -5', 'x=2 and x=-5', 'x = 2, x = -5', 'x ≠ 2, -5', 'x≠2 and x≠−5', 'x ≠ 2, x ≠ -5', 'X = 2 or X = -5', 'x != 2, x != -5', '2; -5', '{2, -5}', '4/2, -5', '2, -5,', '2, - 5', '2.0, -5.'],
++  [[2], '2', 'x = 2', 'x ≠ 2', 'x≠2', '= 2', '≠ 2', '(2)', '2, 2', '2 and 2', 'x \\neq 2', 'x \\ne 2', 'x = (2)'],
++  [[2, -2], '±2', 'x = ±2', '2, -2', '2 and -2', 'x=2, x=-2', '2; -2', '2, x=-2'],
++  [[1.5], '1 1/2', '3/2'],
++  [[0.5], '1/2', 'x = 1/2', '0.5', '.5', '+1/2'],
++  [[-1 / 3], '-1/3', 'x ≠ −1/3'],
++  [[], 'none', 'None', 'NONE.', ' none ', 'no', 'N/A', 'n/a', 'DNE', '∅'],
++];
++
++test('switch on: the ways a student writes the values are read, and marked by the values alone', () => {
++  turn(true);
++  for (const [values, ...typed] of WAYS) for (const entry of typed) {
++    assert.equal(right(entry, values), true, `${entry} for ${values.join(' and ') || 'nothing excluded'}`);
++    assert.deepEqual(unfinished(entry, values), [], `${entry} is finished`);
++    assert.equal(right(entry, [9]), false, `${entry} where 9 is excluded`);
++    assert.deepEqual(unfinished(entry, [9]), [], `${entry} is finished where it is wrong, too`);
++  }
++});
++
++const UNREAD = ['2, five', 'two', 'x', 'x = ', '2 and', 'all real numbers', 'none, 2', '2 -5', '1 5/4', '±', '± x', '?', 'abc', 'x=2?', '2, x=5?', '2, abc', 'no, 2', 'nope', '2, x+5', 'y = 2', '2, -5 ?', '1/0', '2x', '(-5, 2)', ',', 'x > 2', '-', '1,2,?'];
++test('switch on: an entry it cannot read is asked for again', () => {
++  turn(true);
++  for (const entry of UNREAD) for (const values of [[], [2], TWO, [1, 2]]) {
++    assert.equal(right(entry, values), false, `${entry} where ${values.join(' and ') || 'nothing'} is excluded`);
++    for (const asked of [true, false]) assert.equal(unfinished(entry, values, asked).length, 1, `${entry} is unfinished`);
++  }
++  // The owner's words for this box (Q713), read by unfinishedMessage: "Not finished yet: …".
++  assert.equal(unfinished('2, five', TWO)[0].says, 'Excluded x-values (write none if there are none)');
++});
++
++test('switch on: the same reading wherever the answer is marked: at the close, submitted as it is, and on a Test', () => {
++  turn(true);
++  for (const extra of [{}, { submittedUnfinished: true }, { excludedAsked: true }, { excludedAsked: true, submittedUnfinished: true }]) for (const [typed, values] of [['2, abc', [2]], ['abc', []], ['all real numbers', []]]) {
++    const graded = gradeToolWork({ toolId: 'functionOperationsLab', question: quotient(values), work: { responses: { quotient: '' }, restrictions: typed, ...extra } });
++    assert.equal(graded.parts.find(({ id }) => id === 'quotient-restrictions').isCorrect, false, `${typed} ${JSON.stringify(extra)}`);
++  }
++});
++
++test('switch on: a blank box is what it was', () => {
++  turn(true);
++  assert.deepEqual([right('', []), right('', [2]), right('  ', [])], [true, false, true]);
++  assert.deepEqual([unfinished('', []).length, unfinished('', [], false).length], [1, 0]);
++});
++
++test('switch off, as shipped: no mark changes', () => {
++  turn(undefined);
++  const before = (typed) => String(typed ?? '').split(',').map((value) => value.trim()).filter((value) => value !== '').map(Number).filter(Number.isFinite);
++  const same = (typed, values) => {
++    const [a, b] = [before(typed), values].map((list) => [...new Set(list)].sort((x, y) => x - y));
++    return a.length === b.length && a.every((value, index) => Math.abs(value - b[index]) < 1e-9);
++  };
++  let marks = 0;
++  for (const entry of [...WAYS.flatMap(([, ...typed]) => typed), ...UNREAD, '']) for (const values of [[], [2], TWO, [0.5], [1, 2]]) {
++    marks += 1;
++    assert.equal(right(entry, values), same(entry, values), `${entry} for ${values}`);
++  }
++  assert.ok(marks > 250);
++});
++
++test('everything the box read before, it reads to the same numbers', () => {
++  turn(true);
++  for (const entry of ['2', '-5', '2,3', ' 2 ,3 ', '1e3', '+4', '0', '-0', '007', '.5', '5.']) assert.deepEqual(readExcludedValues(entry)?.map((value) => value + 0), entry.split(',').map((value) => Number(value) + 0), entry);
++});
++
++test('the worked solution never says to leave the box blank once the box asks for "none"', () => {
++  const constant = { ...quotient([]), f: { type: 'linear', m: 3, b: 6 }, g: { type: 'linear', m: 0, b: 3 } };
++  for (const question of [quotient([]), constant]) {
++    turn(true);
++    const on = buildFunctionOperationsLabReview(question);
++    assert.doesNotMatch(JSON.stringify(on), /blank/);
++    assert.equal(on.items.at(-1).value, 'None');
++    assert.match(on.note, /^Nothing is excluded here, so write none: typing 0/);
++    assert.ok(on.steps.some((step) => step.endsWith('no x-value is excluded.')));
++    turn(undefined);
++    assert.equal(JSON.stringify(buildFunctionOperationsLabReview(question)).match(/blank/g).length, 3, 'off, as it was');
++  }
++  turn(true);
++  const on = buildFunctionOperationsLabReview(quotient([2]));
++  turn(undefined);
++  assert.deepEqual(on, buildFunctionOperationsLabReview(quotient([2])), 'with a value excluded, nothing differs');
++});
+diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
+index a7f56b5aa2e19e7d21c6174f00a682403521fed8..6c1ef1798384f960b332164927fdb299d7604531 100644
+--- a/tests/platform/unfinishedAnswerRules.test.mjs
++++ b/tests/platform/unfinishedAnswerRules.test.mjs
+@@ -172,6 +172,7 @@ test('GENERATED: every name is one the student can find on the screen', async ()
+ test('GENERATED: on every answer recorded from real edits, "finished" is what the grader calls complete', async () => {
+   let held = 0;
+   let blanks = 0;
++  let unread = 0;
+   const wrong = [];
+   for (const scene of renderer.scenes.filter(({ type, switchOn }) => UNFINISHED_RULES[type] && !switchOn)) {
+     for (const record of recorded[scene.id] || []) {
+@@ -182,12 +183,14 @@ test('GENERATED: on every answer recorded from real edits, "finished" is what th
+       const complete = gradeToolWork({ toolId: scene.type, question: scene, work }).isComplete === true;
+       // Written below: that grader calls the blank incomplete when the key has a value.
+       if (work.restrictions === '' && finished && !complete) { blanks += 1; continue; }
++      // Written below: x+1 is no list of values, and the grader calls any filled box complete.
++      if (work.restrictions === 'x+1' && !finished && complete) { unread += 1; continue; }
+       if (finished !== complete) wrong.push(`${scene.id}: rule ${finished}, grader ${complete}: ${JSON.stringify(work).slice(0, 200)}`);
+     }
+   }
+   assert.deepEqual(wrong, []);
+   assert.ok(held > 150, `${held} answers`);
+-  assert.equal(blanks, 1);
++  assert.deepEqual([blanks, unread], [1, 2]);
+ });
+ 
+ /*
+@@ -195,6 +198,7 @@ test('GENERATED: on every answer recorded from real edits, "finished" is what th
+  *   half       the graders call a half-typed box filled; the rule does not
+  *   none       "none of these" must be said: right with nothing pressed
+  *   blank      "Excluded x-value(s)" left blank says there are none, on an older screen; now "none" is written
++ *   unread     an entry in that box that is no value: asked for again (excludedValuesBox.test.mjs)
+  *   corners    a region's corners must be marked, or said to be none
+  */
+ test('the differences between the rule and a grader, one by one', () => {
+-- 
+2.43.0
+

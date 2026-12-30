@@ -41,12 +41,13 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **CLAIM, 25 December: row 609's words, alone.** `slice-patches/ROW-609-ON-MAIN`, on main `ec2d0ec5700a`. It replaces MASTERY-PAGE-ON-MAIN, which also carried row 665; the public pages lane keeps that row, and the two patches apply in either order. All of `polish-screens` passes. Audit eleven: TAKE. Ready; the lead has the hashes.
 
-**CLAIM, 30 December: an unfinished answer uses no try.** Built on the launch line's `c24eba13a39c`, behind `UNFINISHED_ANSWER_USES_NO_TRY`, off. Eight patches in order in [`slice-patches/unfinished-answer/`](../../../slice-patches/unfinished-answer/README.md), with hashes and checks. They also merge onto that line's tip of 30 December with nothing by hand. Cut again the same day with what audits eight and ten asked for, and the owner's seven messages (Q713).
+**CLAIM, 30 December: an unfinished answer uses no try.** Built on the launch line's `c24eba13a39c`, behind `UNFINISHED_ANSWER_USES_NO_TRY`, off. Eleven patches in order in [`slice-patches/unfinished-answer/`](../../../slice-patches/unfinished-answer/README.md), with hashes and checks. They also merge onto that line's tip of 30 December with nothing by hand. Cut again the same day with what audits eight and ten asked for, and the owner's seven messages (Q713).
 
-**CLAIM, 30 December: the Geometry and Precalculus patches, cut again as one ordered set.** On the same base, behind `NEW_COURSES`, off: 26 patches in [`slice-patches/new-courses/`](../../../slice-patches/new-courses/README.md), with hashes, checks and what is not as the audits read it. They replace the single files of the same names. Two more patches in [`slice-patches/new-courses-and-unfinished-answer/`](../../../slice-patches/new-courses-and-unfinished-answer/README.md) join the two sets, so that the new tools say what is missing too.
+**CLAIM, 30 December: the Geometry and Precalculus patches, cut again as one ordered set.** On the same base, behind `NEW_COURSES`, off: 30 patches in [`slice-patches/new-courses/`](../../../slice-patches/new-courses/README.md), with hashes, checks and what is not as the audits read it. They replace the single files of the same names. Two more patches in [`slice-patches/new-courses-and-unfinished-answer/`](../../../slice-patches/new-courses-and-unfinished-answer/README.md) join the two sets, so that the new tools say what is missing too.
 
 **For the owner, from that build:**
 
+- *When nothing is excluded, may the worked solution say "None" and "write none", where it said to leave the box blank?* Recommended: yes, because the box now asks for "none". Built behind the switch, off (patch 9 of the unfinished-answer set).
 - *When the close marks an unfinished answer, what should the teacher read beside it?* Recommended: "Marked unfinished at the close". Not built; the record already holds the fact.
 
 **24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.

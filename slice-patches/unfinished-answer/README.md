@@ -1,10 +1,10 @@
-# An unfinished answer uses no try: eight patches, in order
+# An unfinished answer uses no try: eleven patches, in order
 
-Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q374, Q380, Q392, and Q713 for the seven messages, as the lead passed them on. Nothing here waits for the owner. [The design, and what was built differently](../../docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
+Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q374, Q380, Q392, and Q713 for the seven messages, as the lead passed them on. One small wording waits for the owner (9, below). [The design, and what was built differently](../../docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 8. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 11. Applied in order, they give the last tree below.
 - They merge onto that line's branch at `349b09c15` with no conflict. That is the branch itself, not its list of patches on top, and no tests were run there.
-- 1 to 7 each pass the switch ledger against the one below. Counted over the set it passes only with 8.
+- Each patch but 8 and 11 passes the switch ledger against the one below. Those two are counts over the whole set, which passes with 11.
 
 | # | What it does | Commit | Tree | sha256 of the file |
 |---|---|---|---|---|
@@ -16,6 +16,18 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | 6 | Unfinished answer: what audits eight and ten asked for before the switch goes on | `5723caee7956c2234d7a2b5d206e782dc12539b8` | `306938b4f7114446ec0d27af2488fcb454b5709a` | `4f85061f39a2aa45d86edf58776a0bbf63e793e340018686a9508e9b12df8c0c` |
 | 7 | Unfinished answer: the owner's own words for what is missing | `eb1a779d44c7562deaa5903e23c97f095bf228aa` | `a35ff395efc365cdd6e0d2c0dd1faded2d1a4e2d` | `acdbe6014dbb27a5ad414b4810fc86c7e7809b6892b76fc61a8913d5fe75cc38` |
 | 8 | Unfinished answer: the switch ledger counted over the whole set | `ea72b3cbf03dc76adc03e5613ed9693bace18bb6` | `ad3237045ec0972578164f8dd2a576c59a1e54d2` | `0e4ab19534c599413721df803af0d5a2f9bfde5425daba3fbaef2b92c43117a3` |
+| 9 | Unfinished answer: the excluded-values box reads what a student types | `ae34669c4244ee819a9a94d669081b957f77804f` | `de561c7af6b4153a50f132339ed5210673df8493` | `e81512ab480d1e824360d4ab3b929ab2b570245cca37a23e2bb65a69178e897a` |
+| 10 | Unfinished answer: a Test and a Live Challenge get the work they always got | `3da242013eb459096701ee53077fa85d19629fa3` | `936212f949da19281ea495f97bdfe5506f8d059b` | `618f7ab85d3647b18c50eefbae31717541be8539e84ef514c50851c06788e5a9` |
+| 11 | Unfinished answer: the switch ledger counted over the whole set, with the ninth and tenth patches | `dbbd6a0920387637a5a5d7924fe3fb68a7b61521` | `daa6068dd7ebd508ceb6493ccb55bee700120aa1` | `900ee448a17eba23a33b476262f4269724f500a16d2551e9b90fa75aa446987c` |
+
+## New since the cut at `7847486d4`: 9, 10 and 11 (1 to 8 are the same files)
+
+- **9, the excluded-values box reads what a student types** (Function Operations Lab; the lead's assignment). With the switch on it reads "x = 2 and x = -5", "x ≠ 2", "±2", "2; -5", fractions and "none". An entry it cannot read is asked for again, with the approved message "Not finished yet: Excluded x-values (write none if there are none)."
+  - **With the switch off no mark changes:** a test holds it.
+  - **Waits for the owner, in one line:** the worked solution told students to leave this box blank when nothing is excluded. With the switch on it says "None", and "Nothing is excluded here, so write none: typing 0 would claim that x = 0 is excluded." Recommended: yes.
+  - **Join with ROW-555,** which rewrites the same reader for the switch off: `parseNumericAnswer` is imported by both (keep one), and in `restrictionsMatch` keep both additions.
+- **10, a Test and a Live Challenge get the work they always got** (audit eight). Three tools add a mark to the work they send. They now do it only where an unfinished answer is handed back, and "none is asked for" only beside an entry.
+- **11:** the ledger count over all of them.
 
 ## Changed since the cut at `e514c56a3`
 
@@ -40,7 +52,7 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 
 **In 7, for the audits to look at:**
 
-- "Excluded x-value(s)" is now always asked for, and "none" answers it. An older screen still says to leave it blank, so blank is still an answer there; the new screen's work carries `excludedAsked`.
+- "Excluded x-value(s)" is now always asked for, and "none" answers it. An older screen still says to leave it blank, so blank is still an answer there; the new screen's work carries `excludedAsked`, beside an entry (10).
 - The line under that box had to change with it: "Write none if there are none." These are the approved message's own words.
 - One end placed on the Number Line now counts as something entered. So "Submit it unfinished" can use a try on it, and at the close it is marked, with no credit, where before nothing was recorded.
 - "Finish the number in …" is said only when that one box is all that is missing and it holds half of a number.
@@ -49,16 +61,17 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 
 | Check | Result |
 |---|---|
-| Switch off, built, after 6 and after 7 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
-| Switch ledger, base to patch 8 in one step | exit 0 |
-| Planted faults | 1: about 21, all red; 2: 15 of 16 red, the other harmless; 3: 13 of 13; 4: 14 of 14; 5: 6 of 6; 6: 9 of 9; 7: 11 of 11 |
+| Switch off, built, after 6, 7, 9 and 10 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
+| Switch ledger, base to patch 11 in one step | exit 0 |
+| Planted faults | 1: about 21, all red; 2: 15 of 16 red, the other harmless; 3: 13 of 13; 4: 14 of 14; 5: 6 of 6; 6: 9 of 9; 7: 11 of 11; 9: 11 of 11; 10: 5 of 5 |
 | Lint | exit 0 |
-| Browser, `tests/browser/unfinishedAnswer.mjs`, patch 8 | 505 checks, all pass: 14 tools on a computer and a phone, three on a small phone, the Work View, and five of the owner's messages at all three sizes |
+| Browser, `tests/browser/unfinishedAnswer.mjs`, patch 10 | 511 checks, all pass: 14 tools on a computer and a phone, three on a small phone, the Work View, and the owner's messages at all three sizes |
 | With row 46 (13 on the launch line's list) in as well | the 84 tests of blank and unfinished answers pass. One ledger record conflicts, `blankRules.mjs.json`: keep both sides |
 | Database emulator | run by audit ten on the first cut: 394 + 54 pass, switch off and on, and the same on the cut at `6d81dfd37`, whose code is this one's |
 | Full platform suite, patch 8 | 25,605 tests: 25,602 pass, 2 skipped, 1 fails, the base's own (below). Run on a tree that differs from it by one line of the browser driver and the tool test above |
 | Tool tests (`tests/tools`, 163 files), patch 8 | 2,165 pass, none fail |
-| CI job `polish-screens`, patch 8 | to run |
+| Full platform suite and tool tests, patch 11 | running |
+| CI job `polish-screens`, patch 11 | to run |
 
 - **Before the switch goes on,** the server goes live first, and `UNFINISHED_ANSWER_ON_SINCE` needs its date and time.
 - **The base's own failure:** `recordsWithoutDistrict.test.mjs`, "every kind the server writes without a district", fails the same on `c24eba13a39c` and passes on the launch line's tip.

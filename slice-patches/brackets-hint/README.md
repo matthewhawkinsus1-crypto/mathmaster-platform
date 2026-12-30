@@ -3,14 +3,14 @@
 **Held.** The owner said yes to the hint (Q714). The lead asked to see the exact words before it ships, and has them. It has no switch: students see it as soon as it is live.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. It needs none of the other sets.
-- **Commit** `16b7b18c5eccf0dc567a5a44836f5c1f4e15e34e`, **tree** `368e747e4113ff59eccf7445c05d286ab6b3ae1c`, **sha256** `2b27cb036cb445ea01dc736d787e20d2456e8274efcfb3fa8491ce4f635a1669`
+- **Commit** `ec80054cb08744c6c9b11cf9d69155be76b22a23`, **tree** `8fe34b842d2367d6a276fd726753269647c86034`, **sha256** `e87e82feb6d8ee4668ebe3c35d403899677158de3ba522da581dc3eec4cebc5e`
 
 A student who types -2^n where (-2)^n is right is marked wrong, as before, and now reads:
 
 > Check your brackets. Without them, the power goes with the number only, not with the minus sign.
 
 - **Where:** ordinary assignment questions whose feedback is open, with tries left and after the last. My Math Path, a Test and Corrections are unchanged.
-- **When not:** another wrong answer, an answer with its brackets, a value with no power typed (-4 for (-2)²), a picked option, an odd power, 3 or 2n + 1, where the brackets change nothing, or (-2^n), where the student did type brackets (the last two from audit ten).
+- **When not:** another wrong answer, an answer with its brackets, a value with no power typed (-4 for (-2)²), a picked option, an odd power, 3, 2n + 1 or 1 + 2n, where the brackets change nothing, or (-2^n), where the student did type brackets (the last two from audit ten).
 - **What it changes besides:** as for every such message, the next try counts as made with help. No mark changes.
 - **Spanish:** "Revisa tus paréntesis. Sin ellos, el exponente se aplica solo al número, no al signo menos." No Spanish speaker has read it.
 

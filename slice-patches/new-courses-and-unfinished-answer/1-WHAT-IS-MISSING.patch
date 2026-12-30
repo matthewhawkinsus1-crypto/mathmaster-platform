@@ -1,6 +1,6 @@
-From fbedd1885a7853a17c428c4a49f82daa0046e609 Mon Sep 17 00:00:00 2001
+From 1e145084c5e6c8314901dc23d79ab64f2daeb5ef Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 11:48:11 +0000
+Date: Wed, 30 Dec 2026 13:10:23 +0000
 Subject: [PATCH] The Geometry and Precalculus tools say what is still missing,
  behind both switches
 
@@ -48,14 +48,14 @@ index 0000000000000000000000000000000000000000..3bde45b19ca584a2659848dcccc29d70
 +{"key":"cabe060666a5e30d","at":"+1,70 (added)","box":"b","what":"Behind NEW_COURSES (or SHAPES_TOOL) and UNFINISHED_ANSWER_USES_NO_TRY, all off as shipped: lines of the two sets that touch; notes/unfinished-new-courses.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
-index e2da8b063b30016d75ba62a08d202644d58e0a04..0c3fc19e1b2e7889d2e405a4df7ac4b6e328b1c0 100644
+index cd148c2cedc339f3acab0616eeeca8cc5cab88e1..82bb0ea1a1c319480032b86cc2efc57a108127e8 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 @@ -1,3 +1,5 @@
  [
 +{"key":"2d9fc824ebbea6b5","at":"+28","box":"b","what":"Behind NEW_COURSES (or SHAPES_TOOL) and UNFINISHED_ANSWER_USES_NO_TRY, all off as shipped: lines of the two sets that touch; notes/unfinished-new-courses.md"},
-+{"key":"889964dee48cdd06","at":"+441,2","box":"b","what":"Behind NEW_COURSES (or SHAPES_TOOL) and UNFINISHED_ANSWER_USES_NO_TRY, all off as shipped: lines of the two sets that touch; notes/unfinished-new-courses.md"},
- {"key":"c0f51f1313a1baa3","at":"+1,453 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
++{"key":"889964dee48cdd06","at":"+444,2","box":"b","what":"Behind NEW_COURSES (or SHAPES_TOOL) and UNFINISHED_ANSWER_USES_NO_TRY, all off as shipped: lines of the two sets that touch; notes/unfinished-new-courses.md"},
+ {"key":"dc239f432149e4a7","at":"+1,456 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/unfinished-new-courses.md b/docs/plans/switch-ledger/notes/unfinished-new-courses.md
 new file mode 100644
@@ -145,7 +145,7 @@ index 0000000000000000000000000000000000000000..c3b59fffc969a5e5914fbf967c7bf4d4
 +
 +export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph });
 diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
-index 146098771fe8b7a43ba7d58b383ddd5096955e1f..eef7de5971822215c35a7134030be4356e9ad724 100644
+index 92cd45453ff08f5b2549da73a132f887f7ca6f42..584a51dfcfc04c035098e99bc8fc787d9d3a8329 100644
 --- a/functions/shared/serverGrading/unfinishedRules.mjs
 +++ b/functions/shared/serverGrading/unfinishedRules.mjs
 @@ -25,6 +25,7 @@
@@ -156,7 +156,7 @@ index 146098771fe8b7a43ba7d58b383ddd5096955e1f..eef7de5971822215c35a7134030be435
  import { decimalTolerance, round, roundForScreen, screenNumberText } from '../toolMath/shared/toolMath.mjs';
  import { equivalentExpLogValues, normalizeExponentialSpec, transformedExponentialValue } from '../toolMath/exponentialLog/exponentialLogMath.mjs';
  import { investigationFeatures, normalizeInvestigationSpec } from '../toolMath/functionInvestigation2/functionInvestigationMath.mjs';
-@@ -437,7 +438,8 @@ export const UNFINISHED_RULES = Object.freeze({
+@@ -440,7 +441,8 @@ export const UNFINISHED_RULES = Object.freeze({
  
  /** Every part this tool's screen asks for, with its state. */
  export const askedParts = (toolId, declaration, question = {}, work = null) => {
@@ -185,7 +185,7 @@ index cf03ac97bcd5d6180091d1fa9e362a8f71937dc1..0350baa50a9df954ad7fa880a04c8e29
 +  cacheDir: `${base.cacheDir}-unfinished-answer${NEW ? '-new-courses' : ''}`,
  };
 diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
-index c88652043d9f145ddf07b93f459fa87eb8c379cb..4e28d946846b67baf67a8b79694f0f10b0eb7400 100644
+index cd378b4c2c74bce99746b3516e1f80ee18e27564..202dc9e98f96efa6677a37ac88d9ef9fcda1d2d4 100644
 --- a/tests/browser/unfinishedAnswer.mjs
 +++ b/tests/browser/unfinishedAnswer.mjs
 @@ -9,7 +9,9 @@
@@ -247,7 +247,7 @@ index c88652043d9f145ddf07b93f459fa87eb8c379cb..4e28d946846b67baf67a8b79694f0f10
    const boxes = stage.locator(BOXES);
    for (let index = 0; index < Math.min(await boxes.count(), 3); index += 1) {
      const field = boxes.nth(index);
-@@ -284,12 +298,12 @@ const inWorkView = async (tool) => {
+@@ -288,12 +302,12 @@ const inWorkView = async (tool) => {
  };
  
  const only = argument('only');
@@ -263,10 +263,10 @@ index c88652043d9f145ddf07b93f459fa87eb8c379cb..4e28d946846b67baf67a8b79694f0f10
    for (let job = jobs.shift(); job; job = jobs.shift()) await job[1]().catch((error) => check(`${job[0]}: ran`, false, String(error.message).slice(0, 400)));
  };
 diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
-index a7f56b5aa2e19e7d21c6174f00a682403521fed8..c7f3250ecd5ca73157e4f244edd030c61bc5ab99 100644
+index 6c1ef1798384f960b332164927fdb299d7604531..a13266f5ccbdc35e71ac7b313e73b82bf9a92cb4 100644
 --- a/tests/platform/unfinishedAnswerRules.test.mjs
 +++ b/tests/platform/unfinishedAnswerRules.test.mjs
-@@ -310,7 +310,7 @@ test('the rule is in no first load: one server module asks it, and the question\
+@@ -314,7 +314,7 @@ test('the rule is in no first load: one server module asks it, and the question\
    };
    await walk(new URL('../../src/', import.meta.url));
    await walk(new URL('../../functions/', import.meta.url));

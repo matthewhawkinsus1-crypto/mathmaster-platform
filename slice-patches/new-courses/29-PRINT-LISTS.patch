@@ -1,0 +1,70 @@
+From e623f64480febe501abb76c0f97c5bf6296bafdb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 12:18:25 +0000
+Subject: [PATCH] New courses: what the printed worksheet loads for them is on
+ the build's list
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ docs/plans/switch-ledger/notes/new-courses-recut.md | 4 ++++
+ scripts/lib/printedOnItsOwn.mjs                     | 4 ++--
+ tests/platform/printLoadsAreListed.test.mjs         | 3 +++
+ 3 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/new-courses-recut.md b/docs/plans/switch-ledger/notes/new-courses-recut.md
+index e623c52744de0728752834df062327825f9d307d..91b913f1a33611e1b13cd671627cddbed4556a53 100644
+--- a/docs/plans/switch-ledger/notes/new-courses-recut.md
++++ b/docs/plans/switch-ledger/notes/new-courses-recut.md
+@@ -9,3 +9,7 @@ The last patch holds these records only. A patch's own records are counted again
+ ## The note above each proof
+ 
+ Box **b**. Behind `NEW_COURSES`, off. The owner's yes to the words: Q714, as the lead passed it on. In Pre-Flight's preview, above each proof, the teacher reads: "Check this proof before you assign it. Students get credit only for the steps saved in this question. If a student uses a correct step that is not saved, it does not count." Students never see it. Held by `tests/platform/proofBuilderLines.test.mjs`.
++
++## What the printed worksheet loads for these tools
++
++Box **c**. The base lists every file the printed worksheet loads, so none of it reaches a student's first load. `newCourseWorksheet.js` and the three drawing files are on that list now (`scripts/lib/printedOnItsOwn.mjs`). With the switches off the build is the same, file by file; with the courses on, a teacher's Home is 0.3 KB smaller. Held by `tests/platform/printLoadsAreListed.test.mjs`, which was red without it.
+diff --git a/scripts/lib/printedOnItsOwn.mjs b/scripts/lib/printedOnItsOwn.mjs
+index d113469843ce98c70a317045a0eca0bd73cce284..f24564bc9c56b140534704ed7a4be0be5c2e9d10 100644
+--- a/scripts/lib/printedOnItsOwn.mjs
++++ b/scripts/lib/printedOnItsOwn.mjs
+@@ -20,8 +20,8 @@
+ // [the file that loads, what it loads for the sheet alone, the mark]. The drawing code loads by itself, so it has a mark of its own.
+ const RESOURCES = '/src/platform/resources/';
+ export const PRINT_LOADS = [
+-  [`${RESOURCES}assignmentWorksheetPdfModel.js`, /^\.\/assignmentWorksheet(?:Parts|Cards|Models|Workspaces)\.js$/, '?printed'],
+-  [`${RESOURCES}assignmentWorksheetVisuals.js`, /\/(?:curveLabels|graphScaleService|planePointLabels|staticGraphEnds)\.js$/, '?printed-drawing'],
++  [`${RESOURCES}assignmentWorksheetPdfModel.js`, /^\.\/(?:assignmentWorksheet(?:Parts|Cards|Models|Workspaces)|newCourseWorksheet)\.js$/, '?printed'],
++  [`${RESOURCES}assignmentWorksheetVisuals.js`, /\/(?:curveLabels|graphScaleService|planePointLabels|staticGraphEnds|pieceDrawing|circleDrawing|waveDrawing)\.js$/, '?printed-drawing'],
+   [`${RESOURCES}assignmentWorksheetPdf.js`, /^\.\/answerLineWords\.js$/, '?printed-drawing'],
+ ];
+ const MARK = /\?printed(?:-drawing)?$/;
+diff --git a/tests/platform/printLoadsAreListed.test.mjs b/tests/platform/printLoadsAreListed.test.mjs
+index 689d883c047f70919c27cafbc8c35e70058936b0..8a49ae5eee49bf4d78052a14b341658d9ad260bb 100644
+--- a/tests/platform/printLoadsAreListed.test.mjs
++++ b/tests/platform/printLoadsAreListed.test.mjs
+@@ -22,12 +22,14 @@ const RESOURCES = '/src/platform/resources/';
+ // Some of these come with the worksheet patches that follow this one.
+ const SHARED_AND_MEASURED = {
+   [`${RESOURCES}assignmentWorksheetPdfModel.js`]: [
++    '../../../functions/shared/newCoursesSwitch.mjs',
+     '../../../functions/shared/toolMath/matrixLab/matrixLabModel.mjs',
+     '../../../functions/shared/toolMath/polynomialWorkshop/polynomialMath.mjs',
+     '../math/displayMatrices.js',
+     './printOutputModes.js',
+   ],
+   [`${RESOURCES}assignmentWorksheetVisuals.js`]: [
++    '../../../functions/shared/newCoursesSwitch.mjs',
+     '../../graphPointUtils.js',
+     '../../graphSpecUtils.js',
+     '../../tools/intervalNumberLine/intervalMath.js',
+@@ -37,6 +39,7 @@ const SHARED_AND_MEASURED = {
+     './worksheetLongContent.js',
+   ],
+   [`${RESOURCES}assignmentWorksheetPdf.js`]: [
++    '../../../functions/shared/newCoursesSwitch.mjs',
+     '../../../functions/shared/stackDivisions.mjs',
+     '../../components/common/mathSegments.js',
+     '../../mathDisplayFormat.js',
+-- 
+2.43.0
+

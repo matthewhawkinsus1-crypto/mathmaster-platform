@@ -1,0 +1,332 @@
+From 3da242013eb459096701ee53077fa85d19629fa3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 13:06:40 +0000
+Subject: [PATCH] Unfinished answer: a Test and a Live Challenge get the work
+ they always got
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/unfinished-uses-no-try.md           |  2 +
+ .../FunctionOperationsLab.jsx.json            |  3 ++
+ .../IntervalNumberLine.jsx.json               |  2 +
+ .../tools/shared/unfinishedToolWork.jsx.json  |  2 +
+ .../StudentBuildInequalityMode.jsx.json       |  3 ++
+ .../FunctionOperationsLab.jsx                 | 10 +++--
+ .../intervalNumberLine/IntervalNumberLine.jsx |  7 ++--
+ src/tools/shared/unfinishedToolWork.jsx       |  4 +-
+ .../StudentBuildInequalityMode.jsx            |  7 ++--
+ tests/platform/helpers/toolDraftRender.mjs    | 12 ++++--
+ .../platform/unfinishedAnswerScreen.test.mjs  | 42 +++++++++++++++----
+ .../intervalNumberLineSharedGrading.test.mjs  |  2 +-
+ 12 files changed, 73 insertions(+), 23 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+index 7f296e527d2fd980547950d438176e70823e98c4..316d55426dccf01fd019561bd283e98cdab6d020 100644
+--- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
++++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
+@@ -61,4 +61,6 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
+ - The worked solution says "None" and "write none" where it said to leave the box blank.
+ - With the switch off no mark changes. Nothing already marked is marked again.
+ 
++**The tenth patch: a Test and a Live Challenge get the work they always got** (audit eight). Three tools say more than the answer in the work they send: one end placed, "none" is asked for, no corners. They now say it only where an unfinished answer is handed back, and the second only beside an entry. On a Test or in a Live Challenge, one end placed or an empty Function Operations question is not answered, as today.
++
+ Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs`, `tests/platform/excludedValuesBox.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+index b2ada8a965cc023d3ecdb3ae933df6aa52abc67e..ec951e5ca5d86b75299cf194f107ef4e8198a42f 100644
+--- a/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/functionOperations/FunctionOperationsLab.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"256931a245558850","at":"+86,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"291a0e986df56b23","at":"+86,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"4673350740bc6d69","at":"+137","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
++{"key":"790a2180a5c1784d","at":"+17","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"7b720a7cbf98a768","at":"+122,2","box":"a","what":"Function Operations' boxes show their whole sample, and four cards sit two by two (waits for the owner's yes) (notes/function-operations-boxes.md)"},
++{"key":"9a2ac87db716980f","at":"+1","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"d00507915afdb78f","at":"+157,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+index 0d3f1d0dbd05923a47c06aa4793a613e365a89f1..f4abe8c842445e9aaa4667e005e30458f534d9d3 100644
+--- a/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/intervalNumberLine/IntervalNumberLine.jsx.json
+@@ -4,7 +4,9 @@
+ {"key":"42f8a635f6d00bcb","at":"+2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"99acbae902c6da8c","at":"+508,9","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"9f1049a4a48a85cd","at":"+1026","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
++{"key":"a1c462b98d85de75","at":"+1,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"b16eb0365bae44e4","at":"+261,6","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"b5c35eea44ce5fbd","at":"+261,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"bc43e9c89cd9613e","at":"+1029","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"c9fed0cc01f6c93c","at":"+14,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."},
+ {"key":"d9b0910ddf932819","at":"+1008","box":"d","what":"EMPTY-BOX-IS-EMPTY (owner decision Q242): three tools give their sample in a \"For example\" line above the box, which is left empty, and never a sample that is the answer. No mark changes. Tests: tests/platform/toolBoxExample.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+index c72ab68a04138bb11a818d488c2433bf90a9841d..d996d1308b9a650adc8a92cecbf83c93234570cd 100644
+--- a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"5c951ae8cf309e7b","at":"+66,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
++{"key":"b2736b576fa7fb39","at":"+70","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"d1f2c9d26de843b1","at":"+1,105 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+index 9d3a98d5600273b00aa20bb320dd29560f0381b5..a39df0b64a3bf2870f9ed6cb9beececc0f20b1d8 100644
+--- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
+@@ -4,10 +4,13 @@
+ {"key":"204ca3c41551d25e","at":"+461,3","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"21ff689717a9cb2c","at":"+1173,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
+ {"key":"24036f24e67ddff3","at":"+638","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
++{"key":"2b5a1ee9696fdf9f","at":"+1","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"2b6b9afc385dab9e","at":"+1166","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Submit says it needs an answer first, and is closed until there is one"},
+ {"key":"3c7bf72899697bbe","at":"+488,3","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+ {"key":"4c628ed75d4aa54f","at":"+755,3","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"6abd284439d4f98a","at":"+9","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"7c7e7edd99548acf","at":"+1161","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: the owner's seven messages (Q713); notes/unfinished-uses-no-try.md, the seventh patch."},
++{"key":"8f60b2d94f92df75","at":"+757,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's work says more than its answer only where an unfinished answer is handed back; notes/unfinished-uses-no-try.md, the tenth patch."},
+ {"key":"93a500c948f54607","at":"+476,3","box":"d","what":"OWN-POINT-NOT-THE-MARKED-ONE: a point of the student's own may not be the one point the question marks, and the step says so before any check."},
+ {"key":"a4f42860deaea32a","at":"+548","box":"d","what":"OWN-POINT-IS-GRADED: a point of the student's own counts, must be a solution where one is asked for, and may not be the point the question marked."},
+ {"key":"a5de51f1fef7f0a1","at":"+197","box":"d","what":"OWN-POINT-IS-GRADED: a question that asks for a point of the student's own now counts it, and one that asks for a solution takes only a solution."},
+diff --git a/src/tools/functionOperations/FunctionOperationsLab.jsx b/src/tools/functionOperations/FunctionOperationsLab.jsx
+index b45ad9c58514e0c58cacad16e930c0112ec1419f..a435a00db315c2fcec11bfb62ce9256eb116ccfc 100644
+--- a/src/tools/functionOperations/FunctionOperationsLab.jsx
++++ b/src/tools/functionOperations/FunctionOperationsLab.jsx
+@@ -1,4 +1,4 @@
+-import React, { useMemo } from 'react';
++import React, { use, useMemo } from 'react';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolGrid } from '../shared/ToolShell';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+@@ -14,7 +14,7 @@ import {
+   normalizeComposeOrder,
+   normalizeFunctionOperations,
+ } from './functionOperationsMath';
+-import { SubmitText } from '../shared/ToolRuntimeContext';
++import ToolRuntimeContext, { SubmitText } from '../shared/ToolRuntimeContext';
+ import { functionOperationsFeedbackText } from './functionOperationsFeedback.js';
+ 
+ // Each operation's box holds what was typed into it (toolDraftShape.js); one
+@@ -83,8 +83,10 @@ export default function FunctionOperationsLab({ questionData = {}, onAction }) {
+   // The verdict comes from the shared grader the server runs; this view only
+   // shows it. The same work is reported live so a deadline can finalize it.
+   const work = { responses, restrictions: restrictionResponse };
+-  // This screen says to write "none", so an empty box is not finished.
+-  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && operations.includes('quotient')) work.excludedAsked = true;
++  // This screen says to write "none", so beside an entry an empty box is not finished.
++  const handsBack = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && use(ToolRuntimeContext).handsBackUnfinished === true;
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && handsBack && operations.includes('quotient')
++    && [restrictionResponse, ...Object.values(responses)].some((typed) => String(typed ?? '').trim())) work.excludedAsked = true;
+   useReportToolWork(work);
+ 
+   const check = () => {
+diff --git a/src/tools/intervalNumberLine/IntervalNumberLine.jsx b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+index eaf3e90d43c14d763264ecf6684c65cf3da59922..0a7f6fdc79259d0ff009860f99871bda487ed174 100644
+--- a/src/tools/intervalNumberLine/IntervalNumberLine.jsx
++++ b/src/tools/intervalNumberLine/IntervalNumberLine.jsx
+@@ -1,5 +1,5 @@
+-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+-import { useHostSubmitLabel, useMethodWithheld, useSubmitLabel, SubmitText } from '../shared/ToolRuntimeContext';
++import React, { use, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
++import ToolRuntimeContext, { useHostSubmitLabel, useMethodWithheld, useSubmitLabel, SubmitText } from '../shared/ToolRuntimeContext';
+ import usePersistentToolState, { TOOL_DRAFT_COALESCE_MS, flushToolDrafts } from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import EnlargeableFigure from '../../components/common/EnlargeableFigure.jsx';
+@@ -258,7 +258,8 @@ export default function IntervalNumberLine({ questionData = {}, onAction }) {
+    * reads the same three fields). The pending, unpaired endpoint is not part
+    * of any answer and is not graded.
+    */
+-  const oneEndPlaced = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && pending != null && !built.length;
++  const handsBack = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && use(ToolRuntimeContext).handsBackUnfinished === true;
++  const oneEndPlaced = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && handsBack && pending != null && !built.length;
+   const work = useMemo(
+     // One end placed is said, so Submit can ask for the other. It is still not graded.
+     () => (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && oneEndPlaced ? { intervals: built, notation, inequality, oneEndPlaced } : { intervals: built, notation, inequality }),
+diff --git a/src/tools/shared/unfinishedToolWork.jsx b/src/tools/shared/unfinishedToolWork.jsx
+index 8169849ec8adb0b557ea1a11f5666e8e83fb8319..469be26868d7b91ccbb8b0c932c5b0f7170f9cb4 100644
+--- a/src/tools/shared/unfinishedToolWork.jsx
++++ b/src/tools/shared/unfinishedToolWork.jsx
+@@ -63,9 +63,11 @@ const wrap = (toolId, Tool, declaration) => function ToolThatWaitsForAFinishedAn
+   const value = useMemo(() => ({
+     ...runtime,
+     reportWork: report,
++    // Only here does a tool's work say more than its answer: a Test and a Live Challenge take work that holds no mark.
++    handsBackUnfinished: Boolean(reportWork && !submitLabel),
+     // A press that did not come through the button.
+     workIsBlank: (work) => Boolean(workIsBlank?.(work)) || (waits && !chosen.current && missingFrom(work).length > 0),
+-  }), [runtime, report, workIsBlank, waits, missingFrom]);
++  }), [runtime, report, reportWork, submitLabel, workIsBlank, waits, missingFrom]);
+   const act = useCallback((type, payload) => {
+     if (type !== 'ATTEMPT_SUBMITTED' || !waits || !missingFrom(payload?.response).length) return onAction?.(type, payload);
+     if (!chosen.current) return undefined;
+diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+index 7569582a88b1b98dec7a5d759dbd47b069d6cb27..c9f64b1ed3b70aa971c5400fd9c2e2686d6a6252 100644
+--- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
++++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
+@@ -1,4 +1,4 @@
+-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
++import React, { use, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import EnlargeableFigure from '../../components/common/EnlargeableFigure.jsx';
+@@ -6,7 +6,7 @@ import useMathUndoHistory, { questionUndoResetKey } from '../../platform/workVie
+ import { ResultPill, HintPanel } from '../shared/ToolShell';
+ import CoordinatePlane from '../shared/CoordinatePlane';
+ import { parseNumericAnswer } from '../shared/toolMath';
+-import { SubmitText, useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
++import ToolRuntimeContext, { SubmitText, useToolRuntimeContext, useSubmitLabel } from '../shared/ToolRuntimeContext';
+ import {
+   INEQUALITY_STEP_COMPLETION_TEXT,
+   REASONING_COMPLETION_TEXT,
+@@ -754,7 +754,8 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
+   };
+   // "This region has no corners", pressed: the answer to that step, not an empty one.
+   // Said either way, so the server can tell this screen from an older one.
+-  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && plan.reasoningSteps.includes('vertices') && !vertices.length) work.noCorners = verticesChecked;
++  const handsBack = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && use(ToolRuntimeContext).handsBackUnfinished === true;
++  if (globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && handsBack && plan.reasoningSteps.includes('vertices') && !vertices.length) work.noCorners = verticesChecked;
+   useReportToolWork(work);
+ 
+   const finalCheck = () => {
+diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
+index 809ce9ccd42f693a22df78fecc9cf6290d0610de..2bc981e33a4e7d7dab9ed62c0d672e169891a8e8 100644
+--- a/tests/platform/helpers/toolDraftRender.mjs
++++ b/tests/platform/helpers/toolDraftRender.mjs
+@@ -147,10 +147,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+    * on `raw` (handed to the cache as it is). `scopes` writes the records of
+    * nested draft scopes beside it ({ scope: record }, as a 3×3 keeps its
+    * reduced 2×2's work). `runtime` is what the question frame tells the tool
+-   * (ToolRuntimeProvider's props). Every error React reports is collected; the render
++   * (ToolRuntimeProvider's props). `handsBack` draws the tool as a screen that
++   * hands back an unfinished answer does (unfinishedToolWork.jsx). Every error React reports is collected; the render
+    * never rejects.
+    */
+-  const open = async (question, { record = null, raw = null, scopes = {}, runtime = {} } = {}) => {
++  const open = async (question, { record = null, raw = null, scopes = {}, runtime = {}, handsBack = false } = {}) => {
+     opened += 1;
+     const draftKey = `tool-draft-test-${opened}`;
+     const key = `${draftKey}:work:tool`;
+@@ -158,10 +159,13 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {})
+     const hydrated = [];
+     const works = [];
+     const { registry: toolRegistry, ToolRuntimeProvider, ToolDraftScopeProvider } = await runtimeFor(question);
++    const { unfinishedToolFor } = handsBack ? await (await runtimeFor(question)).load('/src/tools/shared/unfinishedToolWork.jsx') : {};
+     const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
+     if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
+-    const Tool = definition.component;
+-    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true, ...runtime },
++    // Read here, not above: a test sets its switches before the grading list loads.
++    const { TOOL_GRADING_DECLARATIONS } = handsBack ? await import('../../../functions/shared/serverGrading/gradingManifest.mjs') : {};
++    const Tool = handsBack ? unfinishedToolFor(definition, TOOL_GRADING_DECLARATIONS[definition.toolId]).component : definition.component;
++    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true, ...(handsBack ? { reportWork() {} } : null), ...runtime },
+       React.createElement(ToolDraftScopeProvider, { draftKey },
+         React.createElement(Tool, { questionData: question, onAction() {}, draftKey })));
+     const previous = globalThis.window;
+diff --git a/tests/platform/unfinishedAnswerScreen.test.mjs b/tests/platform/unfinishedAnswerScreen.test.mjs
+index 3419d59ab83a517c99e83419be3737d99c2f4edf..651fbe144b2c9648f65ea3dc855d773e939c13e3 100644
+--- a/tests/platform/unfinishedAnswerScreen.test.mjs
++++ b/tests/platform/unfinishedAnswerScreen.test.mjs
+@@ -9,6 +9,7 @@
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFile, readdir } from 'node:fs/promises';
++import { createRequire } from 'node:module';
+ import React from 'react';
+ import { renderToStaticMarkup } from 'react-dom/server';
+ import { TOOL_GRADING_DECLARATIONS } from '../../functions/shared/serverGrading/gradingManifest.mjs';
+@@ -84,7 +85,7 @@ test('the side list\'s copy: the same words, open, once per set, and an action t
+ test('"This region has no corners", pressed, is that step\'s answer; not pressed, it says so; switched off, nothing is said', async () => {
+   const strip = { questionId: 'strip', toolId: 'systemsWorkspace', type: 'systemsWorkspace', mode: 'inequalities', prompt: 'Graph it.', reasoning: { vertices: true }, studentBuild: { enabled: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
+   const workAfter = async (reasoningChecks, switchOn) => {
+-    const opened = await renderer.open({ ...strip, ...(switchOn ? { switchOn } : {}) }, { record: { combined: true, vertices: [], reasoningChecks } });
++    const opened = await renderer.open({ ...strip, ...(switchOn ? { switchOn } : {}) }, { record: { combined: true, vertices: [], reasoningChecks }, handsBack: true });
+     assert.deepEqual(opened.errors.map(errorText), []);
+     return opened.works.at(-1);
+   };
+@@ -131,17 +132,18 @@ test('a secure Test\'s "Save answer" sends unfinished work as it is; anywhere el
+ });
+ 
+ test('the three screens the owner\'s words are about: "none" is asked for, one end placed is said, and "no corners" is a choice', async () => {
+-  const shows = async (question, record, switchOn) => {
+-    const opened = await renderer.open({ questionId: 'q', toolId: question.type, prompt: 'Prompt.', ...question, ...(switchOn ? { switchOn } : {}) }, { record });
++  const shows = async (question, record, switchOn, screen = { handsBack: true }) => {
++    const opened = await renderer.open({ questionId: 'q', toolId: question.type, prompt: 'Prompt.', ...question, ...(switchOn ? { switchOn } : {}) }, { record, ...screen });
+     assert.deepEqual(opened.errors.map(errorText), []);
+     return { html: opened.html, work: opened.works.at(-1) };
+   };
+   const quotient = { type: 'functionOperationsLab', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] };
+-  const [asks, asked] = [await shows(quotient, null, ON), await shows(quotient, null, null)];
++  const typed = { responses: { quotient: '5' } };
++  const [asks, asked] = [await shows(quotient, typed, ON), await shows(quotient, typed, null)];
+   assert.ok(asks.html.includes('Write none if there are none.') && !asks.html.includes('Leave blank'));
+   assert.ok(asked.html.includes('Leave blank only when there are none.') && !asked.html.includes('Write none'));
+   assert.deepEqual([asks.work.excludedAsked, 'excludedAsked' in asked.work], [true, false]);
+-  assert.equal('excludedAsked' in (await shows({ ...quotient, operations: ['sum'] }, null, ON)).work, false, 'no such box');
++  assert.equal('excludedAsked' in (await shows({ ...quotient, operations: ['sum'] }, { responses: { sum: '5' } }, ON)).work, false, 'no such box');
+ 
+   const line = { type: 'intervalNumberLine', min: -5, max: 5, ask: ['graph'], intervals: [{ min: 1, max: 3, minClosed: true, maxClosed: true }] };
+   const end = { pending: { value: 1, closed: true } };
+@@ -163,7 +165,7 @@ test('GENERATED: switched on, a tool just opened still holds nothing entered; on
+   const filled = [];
+   let opened = 0;
+   for (const scene of renderer.scenes.filter(({ type, switchOn }) => UNFINISHED_RULES[type] && !switchOn)) {
+-    const [on, off] = [(await renderer.open({ ...scene, switchOn: ON })).works.at(-1), (await renderer.open(scene)).works.at(-1)];
++    const [on, off] = [(await renderer.open({ ...scene, switchOn: ON }, { handsBack: true })).works.at(-1), (await renderer.open(scene)).works.at(-1)];
+     if (off === undefined) continue;
+     opened += 1;
+     const blank = (work) => toolWorkIsBlank(scene.type, TOOL_GRADING_DECLARATIONS[scene.type], scene, work);
+@@ -175,6 +177,32 @@ test('GENERATED: switched on, a tool just opened still holds nothing entered; on
+   assert.equal(toolWorkIsBlank('intervalNumberLine', TOOL_GRADING_DECLARATIONS.intervalNumberLine, line, { intervals: [], notation: '', inequality: '', oneEndPlaced: true }), false);
+ });
+ 
++test('a Test and a Live Challenge get the work they always got: no mark there makes an empty question look answered', async () => {
++  const { payloadHasWork } = createRequire(import.meta.url)('../../functions/lib/secureItems.js');
++  const { hasMeaningfulRawPathResponse } = await import('../../src/platform/path/pathToolResponses.js');
++  const { toolWorkIsBlank } = await import('../../functions/shared/serverGrading/blankRules.mjs');
++  const line = { type: 'intervalNumberLine', toolId: 'intervalNumberLine', questionId: 'line', prompt: 'Graph it.', min: -5, max: 5, ask: ['graph'], intervals: [{ min: 1, max: 3 }] };
++  const quotient = { type: 'functionOperationsLab', toolId: 'functionOperationsLab', questionId: 'quotient', prompt: 'Divide.', f: { type: 'linear', m: 1, b: 2 }, g: { type: 'linear', m: 1, b: -4 }, operations: ['quotient'] };
++  const strip = { type: 'systemsWorkspace', toolId: 'systemsWorkspace', questionId: 'strip', prompt: 'Graph it.', mode: 'inequalities', reasoning: { vertices: true }, studentBuild: { enabled: true }, inequalities: [{ m: 1, b: 0, relation: '>=' }, { m: 1, b: 4, relation: '<=' }] };
++  const end = { pending: { value: 1, closed: true } };
++  // A Live Challenge draws the tool bare; a secure Test names the button.
++  for (const [where, screen] of [['Live Challenge', { runtime: { reportWork() {} } }], ['Test', { handsBack: true, runtime: { submitLabel: 'Save answer' } }]]) {
++    for (const [question, record] of [[line, end], [line, null], [quotient, null], [quotient, { responses: { quotient: '5' } }], [strip, { combined: true, vertices: [] }]]) {
++      const [on, off] = [await renderer.open({ ...question, switchOn: ON }, { record, ...screen }), await renderer.open(question, { record, runtime: screen.runtime })];
++      assert.deepEqual([...on.errors, ...off.errors].map(errorText), []);
++      assert.deepEqual(on.works.at(-1), off.works.at(-1), `${where}, ${question.type}`);
++    }
++    for (const [question, record] of [[line, end], [quotient, null]]) {
++      const work = (await renderer.open({ ...question, switchOn: ON }, { record, ...screen })).works.at(-1);
++      assert.equal(await payloadHasWork({ responses: {}, rawJson: JSON.stringify(work) }), false, `${where}, ${question.type}: not answered`);
++      assert.equal(hasMeaningfulRawPathResponse(work), false, `${where}, ${question.type}: nothing to send`);
++      assert.equal(toolWorkIsBlank(question.type, TOOL_GRADING_DECLARATIONS[question.type], question, work), true);
++    }
++  }
++  // Where it is handed back, an untouched question holds no mark either.
++  assert.equal(hasMeaningfulRawPathResponse((await renderer.open({ ...quotient, switchOn: ON }, { handsBack: true })).works.at(-1)), false);
++});
++
+ test('My Math Path and Corrections hand an unfinished answer back; no Live Challenge screen says it does', async () => {
+   const saying = [];
+   const walk = async (at) => {
+@@ -185,5 +213,5 @@ test('My Math Path and Corrections hand an unfinished answer back; no Live Chall
+     }
+   };
+   await walk(new URL('../../src/', import.meta.url));
+-  assert.deepEqual(saying.sort(), ['PathSessionPlayer.jsx', 'QuestionEngine.jsx', 'RichQuestionRuntime.jsx']);
++  assert.deepEqual(saying.sort(), ['FunctionOperationsLab.jsx', 'IntervalNumberLine.jsx', 'PathSessionPlayer.jsx', 'QuestionEngine.jsx', 'RichQuestionRuntime.jsx', 'StudentBuildInequalityMode.jsx', 'unfinishedToolWork.jsx']);
+ });
+diff --git a/tests/tools/intervalNumberLineSharedGrading.test.mjs b/tests/tools/intervalNumberLineSharedGrading.test.mjs
+index e74869b5b904b45370e0db4f296106357e77aa21..bb94c006662474b1e8f76ac26d49ea9ee72d9480 100644
+--- a/tests/tools/intervalNumberLineSharedGrading.test.mjs
++++ b/tests/tools/intervalNumberLineSharedGrading.test.mjs
+@@ -695,7 +695,7 @@ test('the component reports the same live work it submits, and only as the quest
+   const source = componentCode();
+   assert.match(source, /^import useReportToolWork from '\.\.\/shared\/useReportToolWork\.js';$/m);
+   // One end placed is said too, and only behind the unfinished answer's switch (off as shipped): off, the work is the three parts.
+-  assert.match(source, /const oneEndPlaced = globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && pending != null && !built\.length;/);
++  assert.match(source, /const oneEndPlaced = globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && handsBack && pending != null && !built\.length;/);
+   assert.match(source, /const work = useMemo\(\s*\(\) => \(globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && oneEndPlaced \? \{ intervals: built, notation, inequality, oneEndPlaced \} : \{ intervals: built, notation, inequality \}\),\s*globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true \? \[built, notation, inequality, oneEndPlaced\] : \[built, notation, inequality\],\s*\);/);
+   assert.match(source, /useReportToolWork\(work, \{ enabled: isIntervalNumberLineQuestion\(questionData\) \}\);/);
+   const gate = region(source, 'const isIntervalNumberLineQuestion', 'export default function', 'the reporting gate');
+-- 
+2.43.0
+

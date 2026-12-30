@@ -148,10 +148,11 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
    * on `raw` (handed to the cache as it is). `scopes` writes the records of
    * nested draft scopes beside it ({ scope: record }, as a 3×3 keeps its
    * reduced 2×2's work). `runtime` is what the question frame tells the tool
-   * (ToolRuntimeProvider's props). Every error React reports is collected; the render
+   * (ToolRuntimeProvider's props). `handsBack` draws the tool as a screen that
+   * hands back an unfinished answer does (unfinishedToolWork.jsx). Every error React reports is collected; the render
    * never rejects.
    */
-  const open = async (question, { record = null, raw = null, scopes = {}, runtime = {} } = {}) => {
+  const open = async (question, { record = null, raw = null, scopes = {}, runtime = {}, handsBack = false } = {}) => {
     opened += 1;
     const draftKey = `tool-draft-test-${opened}`;
     const key = `${draftKey}:work:tool`;
@@ -159,10 +160,13 @@ export async function openToolDraftRenderer({ cacheName = 'tool-drafts' } = {}) 
     const hydrated = [];
     const works = [];
     const { registry: toolRegistry, ToolRuntimeProvider, ToolDraftScopeProvider } = await runtimeFor(question);
+    const { unfinishedToolFor } = handsBack ? await (await runtimeFor(question)).load('/src/tools/shared/unfinishedToolWork.jsx') : {};
     const definition = toolRegistry.getToolDefinition(question.toolId || question.type);
     if (!definition) throw new Error(`toolDraftRender: ${question.id} opens ${question.toolId || question.type}, which is in no registry of its server`);
-    const Tool = definition.component;
-    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true, ...runtime },
+    // Read here, not above: a test sets its switches before the grading list loads.
+    const { TOOL_GRADING_DECLARATIONS } = handsBack ? await import('../../../functions/shared/serverGrading/gradingManifest.mjs') : {};
+    const Tool = handsBack ? unfinishedToolFor(definition, TOOL_GRADING_DECLARATIONS[definition.toolId]).component : definition.component;
+    const element = React.createElement(ToolRuntimeProvider, { showImmediateFeedback: true, ...(handsBack ? { reportWork() {} } : null), ...runtime },
       React.createElement(ToolDraftScopeProvider, { draftKey },
         React.createElement(Tool, { questionData: question, onAction() {}, draftKey })));
     const previous = globalThis.window;
