@@ -13,6 +13,8 @@ Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged o
 
 Checked on a clean worktree of its commit: lint exit 0; tools tests 2169 of 2169; off build 830 files, every file the launch tip's; first-load budget within baseline off and on; bytes by `measure.mjs` off 0 / 0 / 0, on +6 / +5 / +307 against the launch tip switched on (unchanged from patch 9; the note is in the lazy chunk, 1796 to 2167 bytes); `build:firebase` 0; 292 functions identical; `check:writing` 0; `npm run test:platform` 25574 tests, 25571 pass, 1 fail (the same base failure), 2 skipped; emulator 29 of 29; ledger clean over all three patches in one step. The browser journey, with a new step where the harness's server misses the assignment once: 8 steps pass at 1366 by 768 (the note is non-interactive; the dialog still opens and closes by keyboard). Not checked: as for patches 9 and 10.
 
+**Grading audit, patch 11: take, switch off; nothing owed, both items on patch 9 closed.** The CI job `polish-screens` on the end tree `493d82bfd38b`: 59 checks, 59 pass.
+
 Still open from the grading audit, as polish: ask the server only for Plane Space questions (needs the question's kind where the dialog is opened, in files this lane has not touched).
 
 ## Patches 9 and 10, on the launch line (30 December)
