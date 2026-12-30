@@ -16,6 +16,8 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). **01 is 
 | --- | --- | --- |
 | `04-ON-THE-TRIAL-NEW-DISTRICT-SAYS-WHAT-IS-TRUE` | An administrator who teaches nothing is not told "No classes yet." in a district that has classes; the form for a new student leaves out what students "can no longer" do | `DISTRICT_SETUP_SCREENS`, off |
 
+**`GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK`, by itself on the bare base:** tree `e0e6a530627c` to `10307e3b5d22`. It also applies after 02 and 03, at the trial's 33b and at its end. One constant; behind `SCREENS_FOLLOW_DISTRICT`, off. No grade changes. NOT READY: not audited; the switch-off build, the rig and the whole unit suite are owed.
+
 **Withdrawn:** 01 as `c1fd017dc014`. It said a district is live "once written"; the server keeps its list for a minute, so it can be a minute later. 02 and 03 are the same files as before; only their trees moved.
 
 The sha256 of each is in `SHA256SUMS`. What was run, with counts: the status file, `docs/handoffs/lanes/second-district.md`.

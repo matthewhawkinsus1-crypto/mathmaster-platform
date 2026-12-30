@@ -10,7 +10,7 @@
 | **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off. The whole unit suite is running on the pair's end tree. Ledger 0, lint 0 |
 | 01 | **HELD: needs the integrator's go-ahead by file (lane-rules line 100).** It changes three district tools under `scripts/`; this lane cut it without asking, and has said so. Audit: TAKE WITH CHANGES (one test, two comments), not made while it is held |
 | 04, the usual view only, on the trial up to 33b | Audit: TAKE WITH CHANGES. The change is the new view's card (item 16), which waits for the integrator's word. The whole unit suite is owed |
-| 05, item 18, the pass mark | Not cut |
+| GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | Cut: sha256 `06d8686b6a75`, tree `10307e3b5d22`. Red first, 6 breaks red, 8 near files pass, ledger 0. NOT READY: no audit; the switch-off build, the rig and the whole unit suite are owed |
 
 ## The patches
 

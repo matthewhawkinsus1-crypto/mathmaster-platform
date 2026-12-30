@@ -23,7 +23,7 @@ Walked on 30 December 2026, on the emulators and the shared sealed rig only, wit
 | 15 | The operator, then anyone who signs in at once | For up to a minute after the record is written, the new district's people are refused: "This account is not assigned to a district." The server keeps its list for a minute | wrong impression | The tool's note says so: **patch 01**, held |
 | 16 | The same coordinator, in the new view | Home's card says "No classes yet… Only an administrator can create one." in a district with classes, to an administrator | wrong words | Two lines of `NewTeacherHome.jsx`; waits for the integrator's word |
 | 17 | The first administrator | A student number may only be digits. A district whose numbers hold letters cannot enter its students, one at a time or by pasting | dead end | How a new district's students are numbered (X4 of the set-up design). Not touched |
-| 18 | A teacher | The gradebook counts "Below 70%" and colours by it. This district's pass mark is 60 | assumes the current district | Next patch: one line of `src/platform/teacher/assignmentProgress.js` |
+| 18 | A teacher | The gradebook counts "Below 70%" and colours by it. This district's pass mark is 60 | assumes the current district | **Patch `GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK`**. Other places that say 70: below |
 | 19 | A student | With no bell times set, the Warm-Up and the exit ticket say "Opens in class" and give no day. The new view tells the teacher to set bell times; the usual view does not (14) | missing step | With 14. The calendar and bell times are track 6 |
 
 ## Item 1, exactly
@@ -40,6 +40,18 @@ The first administrator, with the role on their staff record and on their sign-i
 | Creates a student | `createStudentAccount` | refused |
 
 All four refusals read: "This action is restricted to the MathMaster root administrator… Sign in with the administrator's account." To this person that is wrong advice: they are their district's administrator. The gates (X1, X2) are with the lanes lead and the integrator.
+
+## Item 18: where else a teacher's screens say 70 (named, not changed)
+
+| Place | What it does | File |
+| --- | --- | --- |
+| The new view's class grid | colours a grade as low | `src/platform/teacher/nextView/gradebookGridModel.js:20` |
+| The class overview | "students below 70%" on a skill | `src/platform/teacher/classOverview.js:86` and `:221` |
+| Case review, skills | sorts skills above and below 70%, and says so | `src/platform/caseReview/skillAnalysis.js:34`, `attentionSummary.js:21`, `CaseSkillsTab.jsx:10` |
+| Tests | the score a retest opens below, when the Test sets none | `src/components/teacher/TestCycleControls.jsx:486` |
+| Message a family | a starting value, until the district's own arrives | `src/components/teacher/FamilyMessageCreator.jsx:86` |
+
+The screens of a gradebook system (failure notices, make-ups, outlook) say 70 too; a district without one never sees them. The last two rows were read in the code, not driven.
 
 ## Not walked
 
