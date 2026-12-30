@@ -3,7 +3,7 @@
 # The owner's yes: Q774. What it proves and what it costs: A-REAL-ANSWER.md, beside this file.
 #
 #   1. builds a copy of MathMaster from commits named here, and stops unless it is exactly the copy that was audited;
-#   2. shows the 40 made-up sentences' cost, then asks for the key, which does not show;
+#   2. shows the 40 made-up sentences' cost, then asks for the key, which does not show, and for the word SEND;
 #   3. sends the sentences, marks the answers, and stops before $5;
 #   4. saves what it printed in one file on this computer, with no key in it, and removes the copy.
 #
@@ -14,10 +14,10 @@ set +x
 umask 077
 
 REPO=https://github.com/matthewhawkinsus1-crypto/mathmaster-platform
-LINE=694dccb8007f5f111ba5d171ed08a3942168c050     # the launch line
-SETTINGS=a15921a76a1dc5797284698b65388e6dbdfb40b4 # this lane: patches 02 to 05
+LINE=745464a64f62f61e6c43ad48f1f00310966a8c75     # the launch line, which holds this lane's first patches as 53g to 53i
+SETTINGS=f6c89b6338e1daee9bbcaa551ac862e74ee08d69 # this lane: patches 04 and 06
 NOTES=408cf21b1c1db91d248d773ac32e71b40e3cef16    # the notes lane: its three settings
-AUDITED=18dbd12ebc15b440d3fec1e770533842eb192668
+AUDITED=c4de9e2b990a5ebc8a5b39db24952227f351f91e
 REPORT="$HOME/mathmaster-ai-proof-$(date -u +%Y%m%d-%H%M%S).txt"
 
 stop() { printf '\nSTOP: %s\nNothing was sent.\n' "$1"; exit 2; }
@@ -38,7 +38,7 @@ put() { git show "$1:$2" | git apply --index --whitespace=nowarn - || stop "a pa
 LIST=slice-patches/launch-trial-other-side
 parts() { git ls-tree --name-only "$LINE" "$LIST/" | LC_ALL=C sort | while read -r part; do n="${part#"$LIST"/}"; case "$n" in [0-9][0-9]*.patch) n="${n:0:2}"; if [ "$n" -ge "$1" ] && [ "$n" -le "$2" ]; then echo "$part"; fi ;; esac; done; }
 for part in $(parts 34 53); do put "$LINE" "$part"; done
-for part in 02-THE-SAME-AFTER-THE-JOINED-SET 03-NAMES-IN-DOUBT-AND-THE-LOG 04-THE-PROOF-AND-ONEIL 05-LEDGER-JOINED-RECORD; do put "$SETTINGS" "slice-patches/teacher-settings-ai/$part.patch"; done
+for part in 04-THE-PROOF-AND-ONEIL 06-THE-PROOF-MENDED; do put "$SETTINGS" "slice-patches/teacher-settings-ai/$part.patch"; done
 for part in $(parts 54 61); do put "$LINE" "$part"; done
 for part in 05-FOUR-SIMPLER-LINES after-release-list/05b-LIST-OF-LONG-TEXTS after-release-list/06-MOVING-EXAMPLES-AND-NOTES-ON after-release-list/07-WATCH-IT-ON after-release-list/08-GRADED-NOTES-1-THE-RECORD; do put "$NOTES" "slice-patches/moving-notes-launch/$part.patch"; done
 [ "$(git write-tree)" = "$AUDITED" ] || stop "this is not the copy that was audited ($(git write-tree))."
