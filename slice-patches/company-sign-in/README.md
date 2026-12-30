@@ -4,8 +4,8 @@ Base: `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` when this was c
 
 | # | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `01-A-VISIT-LEAVES-A-LINE` | `2526d8f0af282dc51f8aad31d15e3219fce4116e52991bde21aa048af147d412` | `e0e6a530627c` (the base) | `24431d54103b` | **NOT READY:** the auditor's four changes are in, for its second reading; whole suites running on this cut |
-| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `785cc0ed45ca1c2fc23796eba677c2028bc6870ee27f19a281e0ebf0c74ef84a` | `c4cceab32b30` (01, with track 2's 01 and 02) | `f74b80f53412` | **NOT READY:** not audited; whole suites not run on it |
+| `01-A-VISIT-LEAVES-A-LINE` | `2526d8f0af282dc51f8aad31d15e3219fce4116e52991bde21aa048af147d412` | `e0e6a530627c` (the base) | `24431d54103b` | **NOT READY:** the auditor's four changes are in, for its second reading |
+| `02-A-VISIT-IS-HELD-TO-ITS-LIST` | `785cc0ed45ca1c2fc23796eba677c2028bc6870ee27f19a281e0ebf0c74ef84a` | `c4cceab32b30` (01, with track 2's 01 and 02) | `f74b80f53412` | **NOT READY:** not audited; its whole platform suite is running |
 
 **Withdrawn:** 01 as `d5d7dbdbdb19`, `12cf5f77b992`, `9651e11a5018`; 02 as `0f772ecdb4c7`.
 
@@ -48,12 +48,14 @@ Needs 01, and track 2's `coordinator-role` 01 and 02 (`claude/lane-coordinator-r
 | --- | --- | --- |
 | Own unit tests | 8 of 8 | 17 of 17, with track 2's |
 | Own database emulator tests | 16 of 16 | 20 of 20, with 01's |
-| Own rules tests | 2 of 2, first cut; the file is the same | the same |
-| Breaks made on purpose | running | running |
+| Own rules tests | 2 of 2 | in 01's |
+| Breaks made on purpose, the database wiped before each | 45, 44 caught. The other takes out the check of the visit's number and changes no answer: the check of that visit's own line refuses the same. (An earlier "34 of 34" is withdrawn: that run did not wipe between breaks) | 9 of 9 caught |
 | `switchLedger`, stamping, data map and inventory tests | in the whole suite | 49 of 49 |
-| Whole platform suite | running | not run |
-| Whole callable, student deletion, purge, roster link and rules suites | first cut: 181, 78, 53, 20 and 618, all pass. To be run again | not run |
-| `tests/tools` | first cut: 2,165 of 2,165 | not run |
+| Whole platform suite | 25,571 of 25,573 pass, 0 fail, 2 skipped (the same two on the base) | running |
+| Whole callable suite | 184 of 184 | 188 of 188 |
+| Whole student deletion suite | 78 of 78 | 78 of 78 |
+| Whole student purge, roster link, rules suites | 53 of 53, 20 of 20, 618 of 618 | not run: 02 changes nothing they load |
+| `tests/tools` | 2,165 of 2,165 | not run |
 | Built website against the base's, same commit and time stamped | the same, 830 files (first cut; nothing it is built from has changed), so first load is +0 / +0 / +0 | nothing under `src/` changes |
 | Lint; switch ledger from the base in one step | 0; 0 | 0; 0 |
 
