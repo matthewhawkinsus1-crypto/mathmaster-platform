@@ -1,19 +1,19 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/secureExam.js.json b/docs/plans/switch-ledger/functions/lib/secureExam.js.json
 new file mode 100644
-index 000000000..7851886ee
+index 000000000..cf484ab11
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/secureExam.js.json
 @@ -0,0 +1,12 @@
 +[
-+{"key":"10f3685dc6f30212","at":"+329","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"10f3685dc6f30212","at":"+332","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
 +{"key":"16e91c2d5425a52e","at":"+108","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"31f9f3c1d62b078f","at":"+210","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"498b2a400329965f","at":"+112","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"31f9f3c1d62b078f","at":"+213","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
 +{"key":"60f16ee51467b7e9","at":"+110","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"c175e7897f2b4270","at":"+117,12","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"c318e4b56043e8f0","at":"+203,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"88b949a80718a5ec","at":"+112,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"c318e4b56043e8f0","at":"+206,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
 +{"key":"cf0973d0b58b634a","at":"+101,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"d0f74dd5eb89bc34","at":"+131,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"cfd2ac241461b17b","at":"+115,15","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"d0f74dd5eb89bc34","at":"+134,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
 +{"key":"d283a6b0f6149079","at":"+98","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
@@ -119,10 +119,10 @@ index a447d7b00..f3ca2c269 100644
  {"key":"f831c74df2fbc146","at":"+402","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
  ]
 diff --git a/functions/lib/secureExam.js b/functions/lib/secureExam.js
-index 3d2a7653d..0121ad367 100644
+index 3d2a7653d..65cbaa317 100644
 --- a/functions/lib/secureExam.js
 +++ b/functions/lib/secureExam.js
-@@ -95,28 +95,42 @@ function timeLimitSecondsOf(session) {
+@@ -95,28 +95,45 @@ function timeLimitSecondsOf(session) {
  }
  
  /*
@@ -146,11 +146,15 @@ index 3d2a7653d..0121ad367 100644
 +const PAUSE_HOLDS = new Set(['assignment', 'proctor', 'integrity']);
  
 -function pauseHoldsOf(session) {
++/** The stored holds that count. The platform's is on only while the test is locked by it: whatever let the student in ended it. */
 +function storedPauseHolds(session) {
    const holds = session?.teacherPause?.holds;
-   return Array.isArray(holds) ? holds.filter((hold) => PAUSE_HOLDS.has(hold)) : [];
- }
- 
+-  return Array.isArray(holds) ? holds.filter((hold) => PAUSE_HOLDS.has(hold)) : [];
++  return Array.isArray(holds)
++    ? holds.filter((hold) => PAUSE_HOLDS.has(hold) && (hold !== 'integrity' || session.status === 'locked_integrity'))
++    : [];
++}
++
 +/** When the platform paused a test before that pause stored its hold (a test paused while Q789 was released). */
 +function unheldIntegrityLockSince(session) {
 +  if (session?.status !== 'locked_integrity' || storedPauseHolds(session).includes('integrity')) return null;
@@ -161,8 +165,8 @@ index 3d2a7653d..0121ad367 100644
 +function pauseHoldsOf(session) {
 +  const holds = storedPauseHolds(session);
 +  return unheldIntegrityLockSince(session) === null ? holds : [...holds, 'integrity'];
-+}
-+
+ }
+ 
  function clockPausedSince(session) {
    const since = Number(session?.teacherPause?.since);
 -  return pauseHoldsOf(session).length && Number.isFinite(since) && since > 0 ? since : null;
@@ -172,7 +176,7 @@ index 3d2a7653d..0121ad367 100644
  }
  
  function pausedSecondsOf(session) {
-@@ -186,13 +200,14 @@ function isExpired(session, now = Date.now()) {
+@@ -186,13 +203,14 @@ function isExpired(session, now = Date.now()) {
   *
   * The hint is null — the finalizer never looks — when nothing should finish on
   * its own: an untimed test, one not started or already finished, one a proctor
@@ -190,7 +194,7 @@ index 3d2a7653d..0121ad367 100644
  
  /** When the deadline was, ignoring a pause under way (the clock at the pause). */
  function deadlineBeforePause(session) {
-@@ -311,7 +326,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
+@@ -311,7 +329,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
        ...(teacher ? { correctQuestions: Number(summary?.correctQuestions || 0) } : {}),
      },
      expiresAt,
@@ -685,7 +689,7 @@ index 080db45f9..dcb5496a9 100644
    // A title that wraps on a phone has a line height of its own, and on the
    // dark pause screen the screen's own light colour rather than the page's
 diff --git a/tests/platform/secureExamPauseClock.test.mjs b/tests/platform/secureExamPauseClock.test.mjs
-index 9721bf2d5..7e92f5ec5 100644
+index 9721bf2d5..701788246 100644
 --- a/tests/platform/secureExamPauseClock.test.mjs
 +++ b/tests/platform/secureExamPauseClock.test.mjs
 @@ -7,13 +7,12 @@ import { classifySecureExamError, pauseKind } from '../../src/platform/assessmen
@@ -724,7 +728,7 @@ index 9721bf2d5..7e92f5ec5 100644
    const lifecycle = topLevelDeclaration(functionsIndex, 'exports.manageAssignmentLifecycle');
    assert.equal(lifecycle.match(/await holdCourseTestClocks\(db, ref\.id\);/g)?.length, 2, 'archive/unarchive and unpublish/publish both settle the holds');
    // Each hold follows the assignment as its own transaction reads it, not a
-@@ -155,3 +154,62 @@ test('a test finished while held is not reported as paused', () => {
+@@ -155,3 +154,79 @@ test('a test finished while held is not reported as paused', () => {
    }
    assert.equal(secureExam.publicSession({ ...held, status: 'locked_proctor' }).clockPaused, true, 'a locked test still is');
  });
@@ -772,6 +776,23 @@ index 9721bf2d5..7e92f5ec5 100644
 +  }
 +  // Paused after its time was already up: still over, as with a teacher's pause.
 +  assert.equal(secureExam.isExpired({ ...unheld, lockedAt: started + 11 * MINUTE }, now), true);
++});
++
++test('a student let back in with the platform\'s hold still stored has a running clock', () => {
++  // The pause and the unlock are two functions: during a release, or after one is taken back, an unlock may not know the hold.
++  const locked = paused(started + 2 * MINUTE);
++  const now = started + 4 * MINUTE;
++  const deadline = started + 10 * MINUTE;
++  for (const status of ['in_progress', 'locked_proctor']) {
++    const letIn = { ...locked, status, unlockedAt: started + 3 * MINUTE };
++    assert.deepEqual([secureExam.pauseHoldsOf(letIn), secureExam.clockPausedSince(letIn)], [[], null], status);
++    assert.equal(secureExam.deadlineFor(letIn, now), deadline);
++    assert.equal(secureExam.isExpired(letIn, deadline), true);
++    assert.deepEqual(secureExam.withPauseHold(letIn, 'proctor', now).teacherPause, { since: now, holds: ['proctor'] }, 'a new pause starts now');
++  }
++  assert.equal(secureExam.autoFinalizeAtFor({ ...locked, status: 'in_progress' }, now), deadline + secureExam.AUTO_FINALIZE_GRACE_MS);
++  const closed = { ...locked, status: 'in_progress', teacherPause: { since: started + 2 * MINUTE, holds: ['assignment', 'integrity'] } };
++  assert.deepEqual(secureExam.withoutPauseHold(closed, 'assignment', now).teacherPause, { since: null, holds: [] }, 'the last hold that counts starts the clock');
 +});
 +
 +test('the teacher pausing the assessment as well: one clock, running again when both are lifted, in either order', () => {

@@ -18,12 +18,12 @@ launch list's fourth step (61, tree `d2941fbe7e47`), in a step of its own.
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `on-main/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `ffd3d27b0012125fec4756b07293150ae9567103f605c041fd907160fcbdbbad` | `add003eacbc9` |
-| `on-main/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `4f2da0673d1fbba17a7d683788f7cb6c48a547b9aa39e6fe15f2cf0be7822bd5` | `e7d3f135bf0e` |
-| `on-main/03-A-HELD-KEY-COUNTS-ONCE.patch` | `51d6377e3429211d431fd56247d61dbf6d02ece525215c4dd8a9a837863d21ca` | `6eacd0e613c6` |
-| `launch-list/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `f6bb38699d4c53876a81316febfca906904af17d7af78d9ed7d917cd8205809d` | `cfa9c330a74b` |
-| `launch-list/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `89864e41cfc3a0eca95df8284549e9399506404d9278d0cd42ab93bbf3454651` | `c85c9bf66c8b` |
-| `launch-list/03-A-HELD-KEY-COUNTS-ONCE.patch` | `51d6377e3429211d431fd56247d61dbf6d02ece525215c4dd8a9a837863d21ca` | `c5737a401f7d` |
+| `on-main/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `956d181ab362e45c18966691bd9e7619cf19d6db7a1dcb92a606a43846a42b4b` | `947997876ce2` |
+| `on-main/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `85f33aed381aee64ff9b38a03c60714fd8769a592140bccd58032ba5b322a058` | `62e618c3a2ba` |
+| `on-main/03-A-HELD-KEY-COUNTS-ONCE.patch` | `e8d69a10c1bf1957549cc12c2955ef3ef17add778856f1cf37f1cf495b57a291` | `4df734c5ff94` |
+| `launch-list/01-PLATFORM-PAUSE-STOPS-THE-CLOCK.patch` | `9307405e110a8d602c18c69fa3b8bfe06122b0af28e392453b65e7a1c7955647` | `d9c180a428f7` |
+| `launch-list/02-A-FRESH-COUNT-ON-THE-RETURN.patch` | `7224ac15c197de88108db2cf70355f53a7f82339f581fa78fd4f59484ef24f18` | `c1a14bbe397e` |
+| `launch-list/03-A-HELD-KEY-COUNTS-ONCE.patch` | `e8d69a10c1bf1957549cc12c2955ef3ef17add778856f1cf37f1cf495b57a291` | `85fa0594f570` |
 
 ## What people see
 
@@ -48,12 +48,15 @@ after its time was already up waits for the teacher, who can add time or submit 
 
 - A paused Test now waits for as long as the teacher leaves it. While a course Test waits, the class's answers stay held, as
   they do for a teacher's own pause.
+- A Test already paused when this is released: if its teacher also closed and reopened the assessment while it was paused, that
+  stretch is given back twice. The stored record cannot tell the two apart. It is rare, and in the student's favour.
+- A Test paused and let back in while the release is still going out loses the time of that pause, as it does today.
 - Server and website: the server first or together. With the server alone, an open page's clock is put right within 5 seconds.
 
 ## Runs
 
 The switch ledger is clean after every patch on both bases. Each patch passes the tests of its own step without the next.
-Sixteen planted faults, all caught. The full run on the launch-list end tree is under way.
+Twenty planted faults, all caught. The full run on the launch-list end tree is under way.
 
 `launch-list/01` also changes one test that is not on main, `maintenanceTestStart`: the maintenance rule does not let a stopped clock
 start again in the 15 minutes before a closing, and a Test the platform paused now has a stopped clock.

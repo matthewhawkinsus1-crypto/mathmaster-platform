@@ -1,19 +1,22 @@
 diff --git a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
-index 4e6644cb7..9cfd63982 100644
+index 4e6644cb7..47bbe8b3a 100644
 --- a/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
 +++ b/docs/plans/switch-ledger/src/platform/assessment/examIntegrityLogger.js.json
-@@ -1,12 +1,23 @@
+@@ -1,12 +1,25 @@
  [
-+{"key":"0bd8da06757fca09","at":"+144,4","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"0bd8da06757fca09","at":"+151,4","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
 +{"key":"1735412709ca2cd4","at":"+23,10","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
  {"key":"174546ec13085a6c","at":"+50","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"190e9658e63e4167","at":"+28,2","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"3ed1e380f0b1dbc2","at":"+96","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
  {"key":"3f2f82aadb5f7e67","at":"+92,2","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
++{"key":"3fd7e7bbe230712f","at":"+117,11","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
 +{"key":"4242a9ae56819eba","at":"+48","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
-+{"key":"49a1fb4ddbf8bbcd","at":"+123","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"49a1fb4ddbf8bbcd","at":"+130","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
  {"key":"5c430fc423d86e49","at":"+32","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
-+{"key":"7e27630e4709c9a3","at":"+40","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"7abaf4496d8c7f0a","at":"+109,2","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"828a5743ade3fe55","at":"+40","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"828a5743ade3fe55#2","at":"+104","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
  {"key":"89d29e218fbb47c1","at":"+48,2","box":"a","what":"The owner's yes to Q447, 24 December: a Test the teacher resumes while the student is in another window does not count the way back as a new slip (notes/secure-one-slip.md)"},
  {"key":"8c3e1e5a0cda10ce","at":"+73,13","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
 +{"key":"8f6ddb914547753a","at":"+71","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
@@ -21,14 +24,13 @@ index 4e6644cb7..9cfd63982 100644
 +{"key":"a9213a884daa2f98","at":"+86","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
  {"key":"ad21a8381cda57e3","at":"+64","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
 -{"key":"d2e5f34748e28dcf","at":"+87,3","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"}
-+{"key":"bc7ceb09cf98e118","at":"+155","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
-+{"key":"c03cf9befdacc823","at":"+114,7","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"bc7ceb09cf98e118","at":"+162","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
 +{"key":"d2e5f34748e28dcf","at":"+87,3","box":"a","what":"The owner's yes to Q403, 24 December: in a secure Test one slip counts once. Leaving events within 750 ms of a counted one, or of the return from it, are the same slip; copy, paste and right-click are unchanged (polish walk row 567; notes/secure-one-slip.md)"},
-+{"key":"f3fb98b4ede0f586","at":"+149,3","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
-+{"key":"f868eac4199e3cd8","at":"+141","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."}
++{"key":"f3fb98b4ede0f586","at":"+156,3","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."},
++{"key":"f868eac4199e3cd8","at":"+148","box":"d","what":"A fix, the integrator's word of 30 December 2026: one long press of a key is one event."}
  ]
 diff --git a/src/platform/assessment/examIntegrityLogger.js b/src/platform/assessment/examIntegrityLogger.js
-index c270e4fe3..303f7f1bc 100644
+index c270e4fe3..f1f60e91e 100644
 --- a/src/platform/assessment/examIntegrityLogger.js
 +++ b/src/platform/assessment/examIntegrityLogger.js
 @@ -20,6 +20,16 @@ export const INTEGRITY_EVENT_TYPES = Object.freeze({
@@ -52,7 +54,7 @@ index c270e4fe3..303f7f1bc 100644
      this.isListening = false;
      this.lastSlipAt = -Infinity;
      this.away = false;
-+    this.held = { key: '', repeat: false, counted: false };
++    this.letGo();
      this.boundVisibility = this.handleVisibilityChange.bind(this);
      this.boundBlur = this.handleBlur.bind(this);
      this.boundReturn = this.handleReturn.bind(this);
@@ -80,10 +82,27 @@ index c270e4fe3..303f7f1bc 100644
    }
  
    /** Sends a leaving event, unless it is part of the slip already sent. */
-@@ -97,8 +111,16 @@ export class ExamIntegrityLogger {
+@@ -87,18 +101,33 @@ export class ExamIntegrityLogger {
+   }
+   handleVisibilityChange() {
+     if (!document.hidden) { this.handleReturn(); return; }
++    this.letGo();
+     this.leave(INTEGRITY_EVENT_TYPES.TAB_SWITCH, 'Exam tab became hidden.');
+     this.away = true;
+   }
+   handleBlur() {
++    // A key let go in another window sends no keyup here.
++    this.letGo();
+     this.leave(INTEGRITY_EVENT_TYPES.WINDOW_BLUR, 'Exam window lost focus.');
+     this.away = true;
+   }
    handleFullscreenChange() {
      if (!document.fullscreenElement) this.leave(INTEGRITY_EVENT_TYPES.FULLSCREEN_EXIT, 'Full-screen exam view was exited.');
    }
++  /** No key is known to be held. */
++  letGo() {
++    this.held = { key: '', repeat: false, counted: false };
++  }
 +  /** A repeat of a held key that has counted already. */
 +  repeatsHeldKey(keys) {
 +    if (!keys.includes(this.held.key)) return false;
@@ -97,7 +116,7 @@ index c270e4fe3..303f7f1bc 100644
      this.emit(INTEGRITY_EVENT_TYPES.COPY_PASTE_ATTEMPT, { action: event.type });
    }
    handleContextMenu(event) {
-@@ -116,12 +138,21 @@ export class ExamIntegrityLogger {
+@@ -116,12 +145,21 @@ export class ExamIntegrityLogger {
       */
      if (event.defaultPrevented) return;
      event.preventDefault();
@@ -120,7 +139,7 @@ index c270e4fe3..303f7f1bc 100644
    }
  }
 diff --git a/tests/platform/examIntegrityOneSlip.test.mjs b/tests/platform/examIntegrityOneSlip.test.mjs
-index 00f706502..d563bfaf3 100644
+index 00f706502..d3b46b0fb 100644
 --- a/tests/platform/examIntegrityOneSlip.test.mjs
 +++ b/tests/platform/examIntegrityOneSlip.test.mjs
 @@ -37,6 +37,15 @@ const play = (moments, { start = 1_000_000, hidden = false, focused = true } = {
@@ -139,7 +158,7 @@ index 00f706502..d563bfaf3 100644
      };
      for (const [at, what] of moments) { now = start + at; does[what](); }
      logger.stopListening();
-@@ -94,3 +103,20 @@ test('a Test the teacher resumes while the student is away: the way back is no s
+@@ -94,3 +103,23 @@ test('a Test the teacher resumes while the student is away: the way back is no s
    assert.equal(play([[3000, 'hidden']], { focused: false }).length, 1, 'and so does a tab hidden before any return, as before');
    assert.equal(play([[100, 'focus'], [200, 'blur']]).length, 1, 'a student who was in the window gets no grace');
  });
@@ -159,4 +178,7 @@ index 00f706502..d563bfaf3 100644
 +  assert.equal(play([[0, 'copy'], [500, 'copyRepeat'], [510, 'menu']]).length, 2, 'the mouse, with a key held');
 +  assert.equal(play([[0, 'letterRepeat'], [33, 'menu'], [66, 'pasteFromMenu']]).length, 2, 'a held letter hides nothing');
 +  assert.equal(play([[0, 'insert'], [500, 'insertRepeat'], [600, 'up'], [700, 'pasteFromMenu']]).length, 2, 'a paste after the key is let go');
++  const pastes = [0, 1, 2, 3, 4].map((at) => [5000 + at * 100, 'pasteFromMenu']);
++  assert.equal(play([[0, 'insert'], [500, 'insertRepeat'], [600, 'blur'], [4000, 'focus'], ...pastes]).length, 7, 'let go in another window');
++  assert.equal(play([[0, 'insert'], [500, 'insertRepeat'], [600, 'hidden'], [4000, 'visible'], ...pastes]).length, 7, 'or in another tab');
 +});

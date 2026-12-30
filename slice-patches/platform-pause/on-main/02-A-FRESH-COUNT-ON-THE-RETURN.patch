@@ -1,21 +1,22 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/secureExam.js.json b/docs/plans/switch-ledger/functions/lib/secureExam.js.json
-index 7851886ee..dd2d22c63 100644
+index cf484ab11..14e6eac8a 100644
 --- a/docs/plans/switch-ledger/functions/lib/secureExam.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/secureExam.js.json
-@@ -4,9 +4,13 @@
- {"key":"31f9f3c1d62b078f","at":"+210","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
- {"key":"498b2a400329965f","at":"+112","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+@@ -3,10 +3,14 @@
+ {"key":"16e91c2d5425a52e","at":"+108","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"31f9f3c1d62b078f","at":"+213","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
  {"key":"60f16ee51467b7e9","at":"+110","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"6246481bebba339d","at":"+333","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."},
-+{"key":"9380aa1df2365972","at":"+363","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."},
-+{"key":"99062e9b12f33646","at":"+243,18","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."},
- {"key":"c175e7897f2b4270","at":"+117,12","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
- {"key":"c318e4b56043e8f0","at":"+203,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"6246481bebba339d","at":"+336","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."},
+ {"key":"88b949a80718a5ec","at":"+112,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"9380aa1df2365972","at":"+366","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."},
++{"key":"99062e9b12f33646","at":"+246,18","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."},
+ {"key":"c318e4b56043e8f0","at":"+206,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
  {"key":"cf0973d0b58b634a","at":"+101,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
- {"key":"d0f74dd5eb89bc34","at":"+131,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"cfd2ac241461b17b","at":"+115,15","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"d0f74dd5eb89bc34","at":"+134,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
 -{"key":"d283a6b0f6149079","at":"+98","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."}
 +{"key":"d283a6b0f6149079","at":"+98","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
-+{"key":"ff2a08966ef5c8a7","at":"+531","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."}
++{"key":"ff2a08966ef5c8a7","at":"+534","box":"d","what":"A fix, the integrator's word of 30 December 2026: letting a student back in starts the count toward the next pause again; the teacher still reads the full total."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 index a0c9f1f96..07b073075 100644
@@ -92,10 +93,10 @@ index f3ca2c269..c44847621 100644
  {"key":"f831c74df2fbc146","at":"+402","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
  ]
 diff --git a/functions/lib/secureExam.js b/functions/lib/secureExam.js
-index 0121ad367..6a9f71ee7 100644
+index 65cbaa317..f1401d92b 100644
 --- a/functions/lib/secureExam.js
 +++ b/functions/lib/secureExam.js
-@@ -240,6 +240,24 @@ function autoFinalizeDue(session, now = Date.now()) {
+@@ -243,6 +243,24 @@ function autoFinalizeDue(session, now = Date.now()) {
  const list = (value) => (Array.isArray(value) ? value : []);
  const clean = (value) => String(value ?? '').trim();
  
@@ -120,7 +121,7 @@ index 0121ad367..6a9f71ee7 100644
  /**
   * The score a secure session actually earned, as a percent of the plan.
   *
-@@ -312,7 +330,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
+@@ -315,7 +333,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
    // stripped from BOTH the student and the teacher payload — a proctor reads
    // the plan through the separate teacher-only Test Cycle callable, which is
    // authenticated for that purpose.
@@ -129,7 +130,7 @@ index 0121ad367..6a9f71ee7 100644
    const responseValues = responses && typeof responses === 'object' ? Object.values(responses) : [];
    const now = Date.now();
    const expiresAt = deadlineFor(session, now);
-@@ -342,6 +360,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
+@@ -345,6 +363,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
      navigation: navigation.publicNavigation(session),
      integrityLockThreshold: INTEGRITY_LOCK_THRESHOLD,
      ...(teacher ? {
@@ -137,7 +138,7 @@ index 0121ad367..6a9f71ee7 100644
        scorePercent: safe.feedbackReleased && (responseValues.length || isCourseTestSession(session) || Number(session.requiredQuestions) > 0)
          ? sessionScorePercent(session)
          : null,
-@@ -509,4 +528,4 @@ function courseReviewBlockedBy(record, { examSessionId, cycleStage } = {}) {
+@@ -512,4 +531,4 @@ function courseReviewBlockedBy(record, { examSessionId, cycleStage } = {}) {
    return { reason: "attempt_open", message: "This review opens again when you finish the test you are taking now." };
  }
  
@@ -255,7 +256,7 @@ index 60495ea4b..2e4cc7b5e 100644
    check(await headerPosition(page) === 'Question 2 of 5', label('integrity resume reopens the same question'));
  
 diff --git a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
-index 4f1d93e30..3b0bc5823 100644
+index 4f1d93e30..d8a8eb137 100644
 --- a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
 +++ b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
 @@ -30,7 +30,7 @@
@@ -299,6 +300,16 @@ index 4f1d93e30..3b0bc5823 100644
  });
  
  test('a test paused by the platform after its time was up, before this rule, still waits for the teacher', async () => {
+@@ -622,4 +631,9 @@ test('a course Test paused by the platform stays under way on the student\'s rec
+   assert.equal((await readRecord(LOCK_ASSIGNMENT_ID, LOCKED_COURSE)).test.state, 'inProgress');
+   const { rows } = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: LOCK_ASSIGNMENT_ID }));
+   assert.deepEqual(rows.find((row) => row.studentId === LOCKED_COURSE).attention, { kind: 'locked', stage: 'test', examSessionId, lockedBy: 'integrity', violationCount: 3 });
++  // Back in, and paused again: the row adds the two.
++  await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'unlock' }));
++  await pausedByPlatform(LOCKED_COURSE, examSessionId, 'second');
++  const again = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: LOCK_ASSIGNMENT_ID }));
++  assert.equal(again.rows.find((row) => row.studentId === LOCKED_COURSE).attention.violationCount, 6);
+ });
 diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
 index 249a6b704..3bfaab914 100644
 --- a/tests/integration/secureExamNavigation.test.mjs
@@ -338,7 +349,7 @@ index 4f2c91ca4..f89f76d7a 100644
    assert.equal(integrityWarningDue({ status: 'locked_integrity', violationCount: 3, lockThreshold: 3, warning: true }), false, 'a paused test shows the pause, not the warning');
    assert.equal(integrityWarningDue({ status: 'in_progress', violationCount: 0, lockThreshold: 1 }), false, 'nothing has happened yet');
 diff --git a/tests/platform/secureExamPauseClock.test.mjs b/tests/platform/secureExamPauseClock.test.mjs
-index 7e92f5ec5..a0d16f497 100644
+index 701788246..15fd4ab1c 100644
 --- a/tests/platform/secureExamPauseClock.test.mjs
 +++ b/tests/platform/secureExamPauseClock.test.mjs
 @@ -124,7 +124,7 @@ test('a proctor pause and an assessment pause both hold the clock on the server;
@@ -350,7 +361,7 @@ index 7e92f5ec5..a0d16f497 100644
    const lifecycle = topLevelDeclaration(functionsIndex, 'exports.manageAssignmentLifecycle');
    assert.equal(lifecycle.match(/await holdCourseTestClocks\(db, ref\.id\);/g)?.length, 2, 'archive/unarchive and unpublish/publish both settle the holds');
    // Each hold follows the assignment as its own transaction reads it, not a
-@@ -213,3 +213,19 @@ test('the teacher pausing the assessment as well: one clock, running again when
+@@ -230,3 +230,19 @@ test('the teacher pausing the assessment as well: one clock, running again when
      assert.deepEqual([secureExam.pauseHoldsOf(opened), secureExam.clockPausedSince(opened)], [['integrity'], started + 2 * MINUTE], 'the assessment opening again does not let the student in');
    }
  });
