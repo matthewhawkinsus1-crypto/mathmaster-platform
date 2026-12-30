@@ -140,6 +140,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:24 UTC, 30 December 2026: track 1, whole suite green on the joined line of 15 (not READY)
+
+- Lane 1a, on `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`: platform 25,435 tests, 25,433 pass, 0 fail, 2 skipped; tests/tools 2,165 of 2,165.
+- Running there: the teacher guide's walk, lane 1c's check, CI's four browser jobs that open a changed screen. Lane 1b's 27 browser jobs are running on its own end.
+- One more patch is coming from lane 1c, to be placed as 16 (names on the sign-in card read from the demo's own data, with a test; "Period 2" dropped from the made-up student's account menu; no word of the card changes). The end then moves once and the suite runs once more on it.
+
 ## 00:21 UTC, 30 December 2026: track 2, patch 10 is up (the starter lesson's two points); not final yet
 
 - 10-STARTER-LESSON-STANDARDS-AND-SIGNS.patch, sha256 beginning `7c6c85c76fec` (full hash in `LINE.md`), `claude/lane-new-teacher-first-day` at `b925db779`. `e5b67bb346d0` to `64ebccec19f1`, THE NEW END of track 2's line. 01 to 09 keep their bytes and every tree; track 3's base `963fba04c65b` does not move. 01 SHOULD LAND WITH 10, since the owner's yes to FD3 was "fix those three points first". Row 68 is updated.
