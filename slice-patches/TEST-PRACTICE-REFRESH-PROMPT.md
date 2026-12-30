@@ -26,7 +26,7 @@ They were found on 22 December and are on main today. **The button does not mend
 
 M90 marks the wrong choice in every version that a student can get. M91 does too, and its right number is hardly ever among the choices (2 of 300 versions tried). A student meets them in ASVAB practice, and in the CAT-ASVAB simulation, where there is one try. The mend is a change of the program. It is ready and audited, and is to go out with R7. **From that release on the simulation is right; the practice is right only after the ASVAB button.**
 
-**The same mend brings back 54 tables.** Those ASVAB questions speak of a table that the student is not shown today.
+**The same set brings back 54 tables.** Those ASVAB questions speak of a table that the student is not shown today. Two more are mended with them: in one (7.10C) a second choice also fitted the equation and was marked wrong, so its words change from "was cut by" to "was raised by"; in the other (A.3F) the right choice was always in the middle of the table.
 
 ## What the integrator fills in
 
@@ -42,7 +42,7 @@ What each would change, by the age of what is stored now (measured from the prog
 
 | | stored since before 23 December | stored on 23 December, first set | stored since 25 December |
 |---|---|---|---|
-| ASVAB, 1,176, with the mend | 488 to 493 | 60 | 59 |
+| ASVAB, 1,176, with the mends | 488 to 493 | 62 | 61 |
 | Digital SAT, 664 | about 601 | 556 | 0 |
 | ACT, 136 | 136 | 128 | 0 |
 | TSIA2, 200 | 60 to 70 | 39 | 0 |
