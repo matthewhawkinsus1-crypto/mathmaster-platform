@@ -2,7 +2,7 @@
 // TREE=<checkout with node_modules> node radical-verdicts.mjs rows.jsonl   (switch on: node --import <TREE>/tests/platform/helpers/otherWrittenFormsSwitchOn.mjs ...)
 import fs from 'node:fs'; const W=`${process.env.TREE}/`;
 const { realItems } = await import(`${W}scripts/lib/gradingParityAudit/realItems.mjs`); const { default: tool } = await import(`${W}functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs`); const { radicalSolveKey } = await import(`${W}functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs`);
-let seed=20261230; const rnd=(n)=>{seed=(seed*1103515245+12345)%2147483648; return seed%n;}; const pick=(a)=>a[rnd(a.length)];
+let seed=20261230; const rnd=(n)=>{seed=(seed*1103515245+12345)%2147483648; return Math.floor(seed/2147483648*n);}; const pick=(a)=>a[rnd(a.length)];
 const seen=new Set(); const qs=[]; for(const i of realItems({seats:3}).items){const q=i.question; if(q.type!=='signSolutionAnalyzer'||q.mode!=='radicalSolve')continue; const k=JSON.stringify(q.radicalEquation); if(seen.has(k))continue; seen.add(k); qs.push([/Unit_Test/.test(i.lesson)?'a test question':i.questionId,q]);} const real=qs.length;
 for(let n=0;n<400;n++){const m=rnd(2); const e={variable:pick(['x','y','t']),radicand:{m:pick([1,1,2,3,-1,4]),b:rnd(60)-20},outside:pick([0,0,-1,3,1000]),rhs:{m,b:(rnd(4)===0?rnd(90):rnd(16)-3)}}; if(rnd(6)===0&&!m)e.index=3; if(e.outside===1000&&!m)e.rhs.b+=1000; const q={type:'signSolutionAnalyzer',mode:'radicalSolve',radicalEquation:e}; try{const k=radicalSolveKey(e); if(k.candidates.every(Number.isFinite))qs.push([`made-up ${n}`,q]);}catch{}}
 const num=(v)=>{for(let d=1;d<200;d++){const n=v*d; if(Math.abs(n-Math.round(n))<1e-9)return d===1?`${Math.round(n)}`:`${Math.round(n)}/${d}`;} return String(v);};

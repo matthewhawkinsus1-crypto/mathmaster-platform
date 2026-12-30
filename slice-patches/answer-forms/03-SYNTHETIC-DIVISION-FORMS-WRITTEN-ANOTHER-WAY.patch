@@ -1,0 +1,236 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 5b8bf05d18229c9d370f0a59385b005ed809acc0..0f2ee5fdaf12b6d9b6e29ef3c1ab899e5312f355 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -209,7 +209,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
+-| `OTHER_WRITTEN_FORMS` | `functions/shared/otherWrittenFormsSwitch.mjs` (the build defines `globalThis.__OTHER_WRITTEN_FORMS__` from it, `vite.config.js`) | off | a set typed without its braces, as `x = -8 or x = -6` or as `±5`, and a point typed without its brackets or as `x = 6, y = 1`, are marked as the same set or point in them, in a lesson, on My Math Path and on a test; in the Radical Equation workspace, `{-7, -2}`, `x²` and `2,025` are marked as `-7, -2`, `x^2` and `2025`; off, every answer is marked as before and the build is byte for byte the one without it | `otherWrittenFormsSwitchedOff.test.mjs`, `otherWrittenForms.test.mjs`, `otherWrittenFormsRadicalToolOff.test.mjs`, `otherWrittenFormsRadicalTool.test.mjs` |
++| `OTHER_WRITTEN_FORMS` | `functions/shared/otherWrittenFormsSwitch.mjs` (the build defines `globalThis.__OTHER_WRITTEN_FORMS__` from it, `vite.config.js`) | off | a set typed without its braces, as `x = -8 or x = -6` or as `±5`, and a point typed without its brackets or as `x = 6, y = 1`, are marked as the same set or point in them, in a lesson, on My Math Path and on a test; in the Radical Equation workspace, `{-7, -2}`, `x²` and `2,025` are marked as `-7, -2`, `x^2` and `2025`, and synthetic division reads `x²` and `2,460` the same way; off, every answer is marked as before and the build is byte for byte the one without it | `otherWrittenFormsSwitchedOff.test.mjs`, `otherWrittenForms.test.mjs`, `otherWrittenFormsRadicalToolOff.test.mjs`, `otherWrittenFormsRadicalTool.test.mjs`, `otherWrittenFormsSyntheticOff.test.mjs`, `otherWrittenFormsSynthetic.test.mjs` |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
+index 49e8130bb52260bce0a5352fe2920c7975eec6eb..ca0b99ecd98263fbe479c16489a203c3c5e81648 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/polynomialWorkshop.mjs.json
+@@ -1,10 +1,14 @@
+ [
++{"key":"00027f057e2225bb","at":"+35,2","box":"b","what":"OTHER_WRITTEN_FORMS (off): synthetic division reads a power typed as ² and a comma in a large number; otherWrittenFormsSyntheticOff.test.mjs"},
+ {"key":"00b037a896e8875d","at":"+447","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"08ed50a815d07009","at":"+11","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"31009419e1555ad1","at":"+428,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"3daaa19441c5d615","at":"+35","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
++{"key":"55e0b13ab5440068","at":"+466","box":"b","what":"OTHER_WRITTEN_FORMS (off): synthetic division reads a power typed as ² and a comma in a large number; otherWrittenFormsSyntheticOff.test.mjs"},
+ {"key":"67e14db23c6cbb29","at":"+74","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"88ab17c767f48c01","at":"+85","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+ {"key":"8a8b5896f1121105","at":"+479","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; polynomialWorkshopSmallValues.test.mjs"},
+-{"key":"8e81b4af0d03998c","at":"+33","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"}
++{"key":"8e81b4af0d03998c","at":"+33","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
++{"key":"a037184539a4f01e","at":"+86","box":"b","what":"OTHER_WRITTEN_FORMS (off): synthetic division reads a power typed as ² and a comma in a large number; otherWrittenFormsSyntheticOff.test.mjs"},
++{"key":"d41719811e89d269","at":"+448","box":"b","what":"OTHER_WRITTEN_FORMS (off): synthetic division reads a power typed as ² and a comma in a large number; otherWrittenFormsSyntheticOff.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
+index 7f137100f56e7ac7d89c5f83652dc50646319ff9..7e2363f4bb05d17b7950388e768ea7182bba66d7 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/shared/toolMath.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"87c5cb3bb39b9b23","at":"+251,6","box":"b","what":"OTHER_WRITTEN_FORMS (off): synthetic division reads a power typed as ² and a comma in a large number; otherWrittenFormsSyntheticOff.test.mjs"},
+ {"key":"d3771de6a3850b15","at":"+220,30","box":"d","what":"a decimal is right within its old allowance or a twentieth of the value, whichever is less, and exactly a twentieth off is right: 0 was right for 5^-3 in the bridge, and for a term, sum, change or first term of 1/128 in the Sequence Explorer; exponentialLogBridgeSmallValues.test.mjs, sequenceExplorerSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
+index 5178960b56751a5086d0cdbdadc1a845d3a3a1d2..c2df62938c64ae85b66ad1ccbd325fb0771fadde 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs.json
+@@ -1,9 +1,9 @@
+ [
+ {"key":"0e83ec7c2133d859","at":"+210","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"6a0f08f2519256fd","at":"+2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+-{"key":"7167852c8960e35d","at":"+230,6","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"bdb42625e7ac783c","at":"+1","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"d21e87ed50b9067e","at":"+222","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"e92c360ac6f55e63","at":"+215,2","box":"b","what":"OTHER_WRITTEN_FORMS (off): the Radical Equation workspace reads a solution list in braces, a power typed as ² and a comma in a large number; otherWrittenFormsRadicalToolOff.test.mjs"},
++{"key":"ee6fa2fbb7be6e19","at":"+230,3","box":"b","what":"OTHER_WRITTEN_FORMS (off): the radical workspace takes its two readers from toolMath/shared; otherWrittenFormsRadicalToolOff.test.mjs"},
+ {"key":"f17b7f2d0b26d3b0","at":"+224,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/other-written-forms.md b/docs/plans/switch-ledger/notes/other-written-forms.md
+index fabc9fa015e6c27c3c3b58a952720932212e1283..57039e1b03601fe91c24500a557ad3d1703babdd 100644
+--- a/docs/plans/switch-ledger/notes/other-written-forms.md
++++ b/docs/plans/switch-ledger/notes/other-written-forms.md
+@@ -12,3 +12,7 @@ together when it is turned on. A stored grade is not touched; an answer marked a
+ `{-7, -2}` or `y = {-7, -2}`, is the list; `x²` typed with the power key is `x^2`; and `2,025` is 2025 where a box takes one expression or
+ one number. In a list a comma still separates two values. Each is tried only where the entry could not be read at all, so no right
+ answer can become wrong. Proof: `otherWrittenFormsRadicalToolOff.test.mjs` (off), `otherWrittenFormsRadicalTool.test.mjs` (on).
++
++**Synthetic division** (`polynomialWorkshop`), behind the same switch: `x²` in the quotient, and `2,460` in the workshop's number boxes. The
++two readers are in `functions/shared/toolMath/shared/toolMath.mjs`, where the radical workspace now takes them from too. A box that takes a list of
++coefficients is not touched: its commas separate them. Proof: `otherWrittenFormsSyntheticOff.test.mjs` (off), `otherWrittenFormsSynthetic.test.mjs` (on).
+diff --git a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
+index 1e3725d16ef13cbec9a3f567c9443b5cc7bfa7b3..9fe08eed4a593bb8b2ff3503bf9671d084a43e87 100644
+--- a/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
++++ b/functions/shared/serverGrading/tools/polynomialWorkshop.mjs
+@@ -32,7 +32,8 @@
+ import declaration from '../declarations/polynomialWorkshop.mjs';
+ import { bindToolGrader } from '../toolGraderBinding.mjs';
+ import { gradedResult, ungradedResult } from '../gradingResult.mjs';
+-import { decimalTolerance, evaluatePolynomial, matchesNumericAnswer, nearlyEqual, parseNumericAnswer } from '../../toolMath/shared/toolMath.mjs';
++import { decimalTolerance, evaluatePolynomial, matchesNumericAnswer, nearlyEqual, parseNumericAnswer, writtenNumber, writtenPower } from '../../toolMath/shared/toolMath.mjs';
++import { OTHER_WRITTEN_FORMS } from '../../otherWrittenFormsSwitch.mjs';
+ import { choicesAreOwn } from '../../toolMath/shared/judgmentChoices.mjs';
+ import {
+   POLYNOMIAL_WORKSHOP_DEFAULTS as DEFAULTS,
+@@ -82,7 +83,7 @@ const numberPart = (id, label, value, expected) => ({
+   id,
+   label,
+   isComplete: filled(value),
+-  isCorrect: matchesNumericAnswer(entry(value), expected, decimalTolerance(expected)),
++  isCorrect: matchesNumericAnswer((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) ? writtenNumber(entry(value)) : entry(value), expected, decimalTolerance(expected)),
+   response: entry(value),
+ });
+ 
+@@ -444,7 +445,7 @@ const rowPart = (id, label, cells, expected) => {
+     id,
+     label,
+     isComplete: complete,
+-    isCorrect: complete && expected.every((value, index) => matchesNumericAnswer(typed[index], value, decimalTolerance(value))),
++    isCorrect: complete && expected.every((value, index) => matchesNumericAnswer((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) ? writtenNumber(typed[index]) : typed[index], value, decimalTolerance(value))),
+     response: typed.join(', '),
+   };
+ };
+@@ -462,7 +463,7 @@ const synthetic = (question, work) => withKey(
+   },
+   (key) => {
+     const asks = syntheticAsks(question);
+-    const quotient = parsePolynomial(entry(work.quotient));
++    const quotient = parsePolynomial((globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) ? writtenPower(entry(work.quotient)) : entry(work.quotient));
+     // The quotient for the divisor the question names: ax + b = a(x − r).
+     const quotientKey = key.quotient.map((value) => value / key.leading);
+     return gradedResult({
+diff --git a/functions/shared/toolMath/shared/toolMath.mjs b/functions/shared/toolMath/shared/toolMath.mjs
+index 3bfd900f55ea3b1cc1759651a68dccfbf6dd0ceb..98c706a67d3d7fd5d3b5b5b1db959b52330bbbf7 100644
+--- a/functions/shared/toolMath/shared/toolMath.mjs
++++ b/functions/shared/toolMath/shared/toolMath.mjs
+@@ -248,3 +248,9 @@ export const screenNumberText = (value) => {
+ };
+ 
+ export const isBlankAnswer = (value) => parseNumericAnswer(value) == null;
++
++/** Other written forms: 2,025 is 2025. Any other comma stays, so it is still no number. */
++export const writtenNumber = (text) => (/^\s*[+\-−]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?\s*$/.test(text) ? text.replace(/,/g, '').trim() : text);
++
++/** Other written forms: x² typed with the power key is x^2. */
++export const writtenPower = (text) => text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${[...digits].map((digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)).join('')}`);
+diff --git a/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs b/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
+index 71b4a51c5e9c9c281ec72a8cc1e7eaf32c0e0466..fe8585f92ca0a0d27769cbac8bc5e85c3958327e 100644
+--- a/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
++++ b/functions/shared/toolMath/signSolutionAnalyzer/signSolutionMath.mjs
+@@ -227,11 +227,8 @@ export const sameRadicalValueSet = (typed = [], expected = [], tolerance = 0.01)
+   && expected.every((value) => typed.some((entry) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))))
+   && typed.every((entry) => expected.some((value) => nearlyEqual(entry, value, decimalTolerance(value, tolerance))));
+ 
+-/** Other written forms: 2,025 is 2025. Any other comma stays, so it is still no number. */
+-export const writtenRadicalNumber = (text) => (/^\s*[+\-−]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?\s*$/.test(text) ? text.replace(/,/g, '').trim() : text);
+-
+-/** Other written forms: x² typed with the power key is x^2. */
+-export const writtenRadicalPower = (text) => text.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (digits) => `^${[...digits].map((digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(digit)).join('')}`);
++// Other written forms: 2,025 is 2025, and x² is x^2.
++export { writtenNumber as writtenRadicalNumber, writtenPower as writtenRadicalPower } from '../shared/toolMath.mjs';
+ 
+ // "Not real" for the left side at a value where an even root is of a negative.
+ const NOT_REAL_WORDS = /^(?:undefined|not real|non-?real|imaginary|no real (?:value|number)|not a real number|dne|does not exist)$/i;
+diff --git a/tests/platform/helpers/otherWrittenFormsSyntheticCases.mjs b/tests/platform/helpers/otherWrittenFormsSyntheticCases.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e8406efc5f27cad72ffa9196daa6776177d13187
+--- /dev/null
++++ b/tests/platform/helpers/otherWrittenFormsSyntheticCases.mjs
+@@ -0,0 +1,35 @@
++// The Polynomial Workshop's number boxes and its synthetic division quotient, with an entry written another way.
++export const SYNTHETIC_QUESTIONS = Object.freeze({
++  // (x^3 + 2x^2 - 5x - 6) / (x - 2): bottom row 1, 4, 3, 0.
++  CUBIC: { mode: 'synthetic', dividend: [1, 2, -5, -6], candidateRoot: 2, ask: ['value', 'quotient'] },
++  // (x^4 - 1) / (x - 1): quotient x^3 + x^2 + x + 1.
++  QUARTIC: { mode: 'synthetic', dividend: [1, 0, 0, 0, -1], candidateRoot: 1, ask: ['value', 'quotient'] },
++  // P(x) = 20x^2 + 40x + 60 at 10: middle row 200, 2400, bottom row 20, 240, 2460.
++  LARGE: { mode: 'synthetic', dividend: [20, 40, 60], candidateRoot: 10, ask: ['value', 'quotient'] },
++  // P(10) = 1000 with P(x) = x^3.
++  VALUE: { mode: 'factorZero', coefficients: [1, 0, 0, 0], candidateRoot: 10 },
++});
++export const syntheticPartIsRight = (tool, question, part, work) => tool
++  .grade({ type: 'polynomialWorkshop', ...SYNTHETIC_QUESTIONS[question] }, work)
++  .parts.find(({ id }) => id === part).isCorrect;
++
++// [name, question, part, work]
++export const SYNTHETIC_RIGHT_WHEN_ON = Object.freeze([
++  ['x²+4x+3', 'CUBIC', 'quotient', { quotient: 'x²+4x+3' }],
++  ['3 + 4x + x²', 'CUBIC', 'quotient', { quotient: '3 + 4x + x²' }],
++  ['x³+x²+x+1', 'QUARTIC', 'quotient', { quotient: 'x³+x²+x+1' }],
++  ['x³+x^2+x+1', 'QUARTIC', 'quotient', { quotient: 'x³+x^2+x+1' }],
++  ['a bottom row with 2,460', 'LARGE', 'sums', { bottom: ['20', '240', '2,460'] }],
++  ['a middle row with 2,400', 'LARGE', 'products', { middle: ['200', '2,400'] }],
++  ['P(r) as 2,460', 'LARGE', 'value', { value: ' 2,460 ' }],
++  ['P(r) as 1,000 in the factor view', 'VALUE', 'value', { value: '1,000' }],
++]);
++export const SYNTHETIC_NEVER_RIGHT = Object.freeze([
++  ['x³+4x+3', 'CUBIC', 'quotient', { quotient: 'x³+4x+3' }],
++  ['x²+4x', 'CUBIC', 'quotient', { quotient: 'x²+4x' }],
++  ['x2+4x+3', 'CUBIC', 'quotient', { quotient: 'x2+4x+3' }],
++  ['2,461', 'LARGE', 'value', { value: '2,461' }],
++  ['24,60', 'LARGE', 'value', { value: '24,60' }],
++  ['a row with a blank', 'LARGE', 'sums', { bottom: ['20', '', '2,460'] }],
++  ['a row with one value wrong', 'LARGE', 'sums', { bottom: ['20', '24', '2,460'] }],
++]);
+diff --git a/tests/platform/otherWrittenFormsSynthetic.test.mjs b/tests/platform/otherWrittenFormsSynthetic.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6743f6a5fc707b9bc358caf8205c6cb0b3e6efa7
+--- /dev/null
++++ b/tests/platform/otherWrittenFormsSynthetic.test.mjs
+@@ -0,0 +1,21 @@
++import './helpers/otherWrittenFormsSwitchOn.mjs';
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { SYNTHETIC_NEVER_RIGHT, SYNTHETIC_RIGHT_WHEN_ON, syntheticPartIsRight } from './helpers/otherWrittenFormsSyntheticCases.mjs';
++
++/* SYNTHETIC DIVISION WITH OTHER WRITTEN FORMS ON. Off, as shipped: otherWrittenFormsSyntheticOff.test.mjs. */
++const { default: tool } = await import('../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs');
++
++test('on: x² in the quotient and a comma in a large number are the answer', () => {
++  for (const [name, ...entry] of SYNTHETIC_RIGHT_WHEN_ON) assert.equal(syntheticPartIsRight(tool, ...entry), true, name);
++});
++
++test('on: a wrong or missing value stays wrong', () => {
++  for (const [name, ...entry] of SYNTHETIC_NEVER_RIGHT) assert.equal(syntheticPartIsRight(tool, ...entry), false, name);
++});
++
++test('on: a coefficient list still takes its commas as they are', () => {
++  const list = (quotient) => tool.grade({ type: 'polynomialWorkshop', mode: 'division', dividend: [1, 3, 2], divisor: [1, 1] }, { quotient, remainder: '0' }).parts[0].isCorrect;
++  assert.equal(list('1,2'), true);
++  assert.equal(list('1,200'), false);
++});
+diff --git a/tests/platform/otherWrittenFormsSyntheticOff.test.mjs b/tests/platform/otherWrittenFormsSyntheticOff.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..22eaf38f866590afdafdc5feb7ecb0aa4065399f
+--- /dev/null
++++ b/tests/platform/otherWrittenFormsSyntheticOff.test.mjs
+@@ -0,0 +1,20 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { OTHER_WRITTEN_FORMS } from '../../functions/shared/otherWrittenFormsSwitch.mjs';
++import tool from '../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs';
++import { SYNTHETIC_NEVER_RIGHT, SYNTHETIC_RIGHT_WHEN_ON, syntheticPartIsRight } from './helpers/otherWrittenFormsSyntheticCases.mjs';
++
++/* Synthetic division, off as shipped. On: otherWrittenFormsSynthetic.test.mjs. */
++test('off: synthetic division marks each form as it did', () => {
++  assert.equal(OTHER_WRITTEN_FORMS, false);
++  for (const [name, ...entry] of [...SYNTHETIC_RIGHT_WHEN_ON, ...SYNTHETIC_NEVER_RIGHT]) assert.equal(syntheticPartIsRight(tool, ...entry), false, name);
++  assert.equal(syntheticPartIsRight(tool, 'CUBIC', 'quotient', { quotient: 'x^2+4x+3' }), true);
++  assert.equal(syntheticPartIsRight(tool, 'LARGE', 'sums', { bottom: ['20', '240', '2460'] }), true);
++});
++
++test('off: every use of the rule asks the switch first', () => {
++  const uses = readFileSync(new URL('../../functions/shared/serverGrading/tools/polynomialWorkshop.mjs', import.meta.url), 'utf8').split('\n').filter((line) => /written(Number|Power)\(/.test(line));
++  assert.equal(uses.length, 3);
++  for (const line of uses) assert.match(line, /globalThis\.__OTHER_WRITTEN_FORMS__ \?\? OTHER_WRITTEN_FORMS\)/, line);
++});

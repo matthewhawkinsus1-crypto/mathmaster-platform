@@ -9,6 +9,8 @@ The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. W
 | `01-….on-trial-3c48a26a` | `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9` | `0d411d0630c5f35ef42ff21d39638e1229f7ebf6` | the same, over the integrator's trial |
 | `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY` | `383e8390786e8f22c423637401b5148cba44bd2a48a1e664bc6f6aee8e6e15f7` | `6900e8d26a67296d2e7bd44e643b6de59210fc21` | T1, T3, T6 of the list; on 01 |
 | `02-….on-trial-78bd469b` | `86a10386d649bdda4c6096b67c9f6a05e52a2e8b9837945e66e8c270517d1304` | `c152a3f797b3ab4b6aa9188f6505d816311c2c14` | the same, over the newer trial and 01 |
+| `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY` | `57b0f2aacd09a347bd0bdab52fa7c31a43bcfab694c06c67d5978a83d887ad0d` | `d66d2ee672af0bab09e5d301dd184eb4b4e68899` | T3 and T6 of the list; on 02 |
+| `03-….on-trial-78bd469b` | `d9c4bd165ae4929b00c365d5b92ed0ab8abb898b24c56968b77055721ffcfd82` | `75071cbef9c5326bcd9021908f058579b44139cb` | the same, over the newer trial, 01 and 02 |
 
 **WITHDRAWN: `7b4b17288ed2` (tree `e3b166a97b8a`) and `fe52a8e51338` (tree `dada08604f83`).** They lacked the switch's row in
 `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so `switchLedger.test.mjs` failed. The two above are the same with that
@@ -79,14 +81,13 @@ two tests with their cases, the switch's table row, the ledger.
 
 **Proof, on both trees**
 
-- **Off:** 142,904 answers (51 lesson equations, 400 made up) are marked as on 01: verdict, credit and completeness the same. The built
+- **Off:** 131,612 answers (51 lesson equations, 400 made up) are marked as on 01: verdict, credit and completeness the same. The built
   site is 01's in every file and byte; first load moves by 0 / 0 / 0 bytes.
-- **On:** 4,807 answers change, every one upward. `radical-compare.py` reads the key and the entry with a reader of its own: all 4,807
+- **On:** 4,301 answers change, every one upward. `radical-compare.py` reads the key and the entry with a reader of its own: all 4,301
   are right. None goes down.
 - **Failing first:** 3 of the first 5 tests failed before the change. **Broken on purpose:** 20 breaks, 20 seen.
 - **Near tests:** 85, 0 fail (`switchLedger.test.mjs`, both patches' tests, `radicalSolveStageRows.test.mjs`). **Lint** 0.
-- **Ledger** 0 in one step on 01. On the trial it is 1 with or without 01 and 02: 8 records of the district releases are out of date
-  there. None is this lane's, and they were left alone.
+- **Ledger** 0 in one step from `9c9f13f819e7` on all six trees: the base, 01, 02, and the newer trial bare, with 01 and with both.
 
 ```
 export TREE=<this tree, with node_modules>
@@ -99,4 +100,32 @@ python3 radical-compare.py off.jsonl on.jsonl
 trial cut applies there unchanged (tree `4a3cf494ddae`), then this one. Joined by hand with `57m`, which changed the same lines so that a
 rounded candidate stands for its exact value: both are kept.
 
-**Not run yet:** the whole unit suite, a browser, and the wider near tests (running). **Stored grades:** as for 01.
+**The first counts, 142,904 and 4,807, came from a poor random draw** (almost no made-up equation had the letter on both sides). They were
+true, and are replaced by the ones above, from a sound draw, on both trees.
+
+**Wider near tests** (419 files) on 02's tree: 5,576, 0 fail. **Not run yet:** the whole unit suite and a browser. **Stored grades:** as for 01.
+
+## 03
+
+**Goes on 02, behind the same switch.** One tool: the Polynomial Workshop's synthetic division, 10 lesson questions for `x²` and one for
+`2,460`. Which forms count is the owner's (AC12).
+
+**On:** `x²+7x+6` in the quotient is `x^2+7x+6`, and `2,460` in one of the workshop's number boxes is 2460. A box that takes a list of
+coefficients is untouched: `1,200` there is still 1 and 200. `x2`, `24,60` and `2,461` stay wrong.
+
+**How:** the two readers of 02 move to `functions/shared/toolMath/shared/toolMath.mjs`, so both tools use one copy; the radical workspace marks
+every answer as it did under 02, off and on.
+
+**Files:** that file, `functions/shared/serverGrading/tools/polynomialWorkshop.mjs`, one line of `signSolutionMath.mjs`, two tests with their
+cases, the switch's table row, the ledger.
+
+**Proof, on both trees**
+
+- **Off:** 338,042 answers (87 lesson questions, 500 made up) are marked as on 02. The built site is the same in every file and byte; first
+  load moves by 0 / 0 / 0 bytes.
+- **On:** 3,941 answers change, every one upward, and `synthetic-compare.py` judges all of them right with a reader of its own.
+- **Failing first:** the test of the right forms failed before the change. **Broken on purpose:** 11 breaks, 11 seen.
+- **Ledger** 0 in one step from `9c9f13f819e7`. **Lint** 0. **Near tests:** 98 on the trial, 0 fail.
+- **On the trial** only the ledger's records differ from the first cut; no code or test line does.
+
+**Not run yet:** the whole unit suite, a browser, and the wider near tests. **Stored grades:** as for 01.

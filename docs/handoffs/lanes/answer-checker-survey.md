@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 17:51 UTC. Track 16, patch 3 cut: synthetic division.** `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.patch`, `57b0f2aacd09`, on patch 2, same switch, off; over the newer trial, `d9c4bd165ae4`. It reads `x²` and `2,460`. Off: 338,042 answers as before, the site the same in every byte. On: 3,941 change, all upward, all right. Not run yet: the whole suite and a browser.
+  - **Ledger:** 0 in one step from `9c9f13f819e7` on every tree, the bare newer trial included. The earlier "1" was measured from the wrong commit.
+  - **Patch 2:** 5,576 wider near tests, 0 fail. Its counts are now 131,612 answers and 4,301 changes, from a sounder random draw. The patch is unchanged.
+  - **Patch 1's browser jobs:** this lane's own builds used up the memory and browser tabs were killed at about 17:50. Two jobs were running then; if either is red it is run again alone before anything is said of it.
 - **2026-12-30 17:36 UTC. Track 16, patch 2 cut: the Radical Equation workspace.** `slice-patches/answer-forms/02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY.patch`, `383e8390786e`, on patch 1 and behind its switch, which is off; a second cut over the newer trial, `86a10386d649`. It reads `{-7, -2}`, `x²` and `2,025`. Off: 142,904 answers marked as before, and the site is the same in every byte. On: 4,807 change, all upward, all right. **Not run yet:** the whole suite and a browser. Patch 1's cut applies on the newer trial unchanged. Of patch 1's five browser jobs, two are green with the switch off; the rest are running.
 - **2026-12-30 17:14 UTC. Track 16: the lesson tools are answered, and the whole suite is read.**
   - **List:** 98 more questions mark a correct form wrong, inside the lesson tools (T1 to T9 of `answer-checker-survey-track16.md`; 295 questions, 946 boxes, 7,300 answers). Patch 1 does not reach any of them.
