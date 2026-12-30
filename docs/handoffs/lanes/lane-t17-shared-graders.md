@@ -34,9 +34,23 @@ The tree before each is the tree after the one above it; before 01, the base's.
 - Breaks by hand of 01's new lines: 4 of 4 red.
 - With 12w on: the emulator-suite coverage, CI split and ledger files green.
 
-**Not run yet on the third cut:** the whole unit suite, `tests/tools` and lint, on `4cb8668577ad`. They are running now. On the second cut without 12w: 25,597 tests, 1 red (the missing 12w), and `tests/tools` 2,165 of 2,165. The second cut's run with 12w was stopped when the cut was replaced.
+**The whole unit suite on `4cb8668577ad` (01 to 12 and 12w), finished 30 December:** `tests/platform` in four parts: 25,600 tests, 25,598 pass, 0 failed, 2 skipped (the two that ask for a real callable transaction). `tests/tools`: 2,165 of 2,165. Lint: exit 0.
 
-**Not run:** any browser job, the other emulator suites, CI's release and audit scripts.
+**A correction.** This page and my messages said CI's planner names no browser job for these files. That was wrong: I had read only the end of its list. For the whole third cut it names **102 jobs**, most of them browser jobs:
+
+| Workflow | Jobs |
+| --- | --- |
+| student-teacher-journeys | 25 |
+| accessibility-certification | 24 |
+| full-platform-suite | 13 |
+| student-runtime-browser-gates | 12 |
+| work-view-stage-4-certification | 8 |
+| student-pass3-emulator-journeys | 6 |
+| theme-certification | 5 |
+| work-view-browser-matrix | 2 |
+| algebra1-fidelity-v2, answer-acceptance-audit, interactive-capability, live-challenge-option-b, path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser | 1 each |
+
+**Of those, run:** the four unit parts, the switch ledger, and from "Tool tests, audits, builds and lint" the tool tests, a build and lint. **Not run:** every browser job, the emulator suites other than 02's own, and the release checks and audits. The built site is the base's byte for byte, and no server function loads the new module.
 
 ## Also on this branch
 
@@ -45,4 +59,5 @@ Track 18's fourth cut, `slice-patches/t18-readiness-counts-fourth-cut/`, by the 
 ## Waiting
 
 - The integrator's word, by file, before any existing file of the server's marking is edited.
+- The lanes lead's ruling on the jobs not run.
 - The owner: SV1, SV2 and the line for 12w, on the lanes lead's board.
