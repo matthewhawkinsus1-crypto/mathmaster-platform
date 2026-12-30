@@ -2,7 +2,7 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
-## 30 December 2026, 16:40 UTC: piece 4, the sign-in, is ready in scratch and waits for the integrator
+## 30 December 2026, 16:22 UTC: piece 4, the sign-in, is ready in scratch and waits for the integrator
 
 **Not on this branch:** it changes `functions/accountsFunctions.js`, which needs the integrator's go-ahead by file. Built and tested in scratch on 03.
 
