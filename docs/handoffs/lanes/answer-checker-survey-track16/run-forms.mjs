@@ -7,6 +7,8 @@ const { typedEntryNotice }=await import(W+'functions/shared/typedEntryGuard.mjs'
 const { isChoiceAnswerField }=await import(W+'functions/shared/answerUtils.mjs');
 const mathPath=(await import(W+'functions/lib/mathPath.js')).default;
 const F=await import('./forms.mjs');
+// What the My Math Path screen says before an entry is sent: held back, no try used.
+const PE=await import(W+'src/platform/path/pathResponseEntry.js'); const AF=await import(W+'src/platform/interaction/useAnswerFormRules.js'); await AF.loadAnswerForms();
 const out=process.argv[2]; const draws=Number(process.argv[3]||2);
 const text=v=>String(v??'');
 const lettersIn=(s)=>{const m=[...text(s).replace(/\\[a-zA-Z]+/g,' ').matchAll(/(?<![A-Za-z])([a-zA-Z])(?![A-Za-z])/g)].map(x=>x[1]).filter(c=>!'aAI'.includes(c)); return [...new Set(m)];};
@@ -27,12 +29,12 @@ const asks=(w)=>({fraction:/fraction|\\frac\{a\}|p\/q|ratio/i.test(w),decimal:/d
 for(const gen of [S.pathItems({draws}),S.secureItems({draws:1})]) for(const item of gen){
   const q=item.question; if(!q){inc('fail');continue;} const fields=q.responseFields||[]; if(!fields.length)continue;
   const plan=await mathPath.buildIssuePlan(q); if(!plan?.issuable){inc('not issuable');continue;}
-  const grading={...plan}.privateGrading; inc(item.surface+' questions');
+  const grading={...plan}.privateGrading; const shown=mathPath.buildSanitizedQuestion({...mathPath.buildSanitizedQuestion(q,{questionInstanceId:'qi',attemptsAllowed:3,toolPayload:plan.toolPayload}),privateGrading:grading},{questionInstanceId:'qi',attemptsAllowed:3,issued:true}).responseFields; inc(item.surface+' questions');
   for(const [i,f] of fields.entries()){ const key=f.expected??f.answer; const g=grading.fields?.[i]; if(!g){inc('no graded field');continue;}
     if(isChoiceAnswerField(f)||f.type==='choice'||f.inputProfile==='choice'||(Array.isArray(f.choices)&&f.choices.length)){inc('choice field');continue;}
     const words=wordsOf(q,f); const {kind,forms}=formsFor(key,f.inputProfile||f.type,f.equivalence||g.equivalence,words,f.label); inc(`${item.surface} ${kind}`); if(!forms.length)inc(`${item.surface} ${kind} noforms`);
     for(const x of forms){ const r=await mathPath.gradePathToolResponse(grading,{responses:{[g.id]:x.value}}); const ok=Boolean(r.fieldResults?.find(e=>e.id===g.id)?.isCorrect);
-      const notice=typedEntryNotice(x.value,{keys:[text(key)]})||null;
+      const notice=(item.surface==='path'?PE.pathEntryProblem(shown?.[i]||f,x.value):typedEntryNotice(x.value,{keys:[text(key)]}))||null;
       rows.push({surface:item.surface,course:item.course,family:item.family,variant:item.variant,draw:item.draw,field:g.id,label:text(f.label),kind,profile:f.inputProfile||f.type||'',equivalence:f.equivalence||'',answerForm:f.answerForm||'',key:text(key),tol:f.numericTolerance??f.tolerance??null,accepted:(f.accepted||f.acceptedAnswers||[]).map(text),form:x.form,cls:x.cls,value:x.value,ok,notice,asks:asks(words),prompt:text(q.prompt).slice(0,500),one:fields.length===1});}
   }}
 const {items}=await S.lessonItems({seats:draws});

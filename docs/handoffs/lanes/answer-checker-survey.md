@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 15:50 UTC. Track 16, a correction to the list `4842e1df1`: (b) is 275 questions, not 288.** I had asked the server and not the My Math Path screen. The screen already holds back an equals sign in an expression box (Q53) and a decimal or `x =` in a fraction box (Q52), with a sentence and no try used. Those 18 boxes are out. (a) stays at 182.
 - **2026-12-30 15:45 UTC. TRACK 16 (the lanes lead's order of 15:20 UTC). Step 1, the list, is written:** `answer-checker-survey-track16.md`, data in `answer-checker-survey-track16/list.json`. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`, tree `69f365799b5a`). Nothing in the app changed; no patch yet.
   - (a) Marked right without the work asked for: 182 questions. Detail with the owner.
   - (b) Marked wrong for a correct form: 288 questions, twelve forms. The most: `f(x) =` for `y =`, a point or a set written another way.

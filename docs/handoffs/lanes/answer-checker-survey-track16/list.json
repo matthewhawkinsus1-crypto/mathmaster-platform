@@ -721,8 +721,8 @@
 "question": "mm_A_7B_v2_missing-root-from-sum",
 "box": "zero-set",
 "key": "{ 3, -5 }",
-"answer": "x=3,-5",
-"form": "letter = list"
+"answer": "3 and -5",
+"form": "with and"
 },
 {
 "surface": "path",
@@ -751,8 +751,8 @@
 "question": "mm_A_8A_v2_solve-by-factoring",
 "box": "solution-set",
 "key": "{ 0, -8 }",
-"answer": "x=0,-8",
-"form": "letter = list"
+"answer": "0 and -8",
+"form": "with and"
 },
 {
 "surface": "path",
@@ -788,41 +788,11 @@
 "surface": "path",
 "course": "algebra2",
 "lesson": "",
-"question": "mm_A2_7H_v2_shifted-cube-root-one-solution",
-"box": "solution-set",
-"key": "{ -120 }",
-"answer": "x=-120",
-"form": "letter = list"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_7H_v2_shifted-three-halves-one-solution",
-"box": "solution-set",
-"key": "{ 32 }",
-"answer": "x=32",
-"form": "letter = list"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_7H_v2_square-root-extraneous-full-repair",
-"box": "solution-set",
-"key": "{ 6 }",
-"answer": "x=6",
-"form": "letter = list"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
 "question": "mm_A2_7H_v2_two-solutions-two-thirds",
 "box": "solution-set",
 "key": "{ -123, 127 }",
-"answer": "x=-123,127",
-"form": "letter = list"
+"answer": "-123 and 127",
+"form": "with and"
 },
 {
 "surface": "lesson",
@@ -2124,36 +2094,6 @@
 "surface": "path",
 "course": "algebra1",
 "lesson": "",
-"question": "mm_A_12C_v2_error-term-number-as-value",
-"box": "pair1",
-"key": "(1,4)",
-"answer": "x=1,y=4",
-"form": "pair as x=…, y=…"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12C_v2_error-term-number-as-value",
-"box": "pair2",
-"key": "(2,-8)",
-"answer": "x=2,y=-8",
-"form": "pair as x=…, y=…"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12C_v2_error-term-number-as-value",
-"box": "pair3",
-"key": "(3,16)",
-"answer": "x=3,y=16",
-"form": "pair as x=…, y=…"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
 "question": "mm_A_2A_v2_context-domain-range",
 "box": "coordinate-end",
 "key": "(8,40)",
@@ -3322,190 +3262,6 @@
 }
 ],
 "W6": [
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_10A_v2_reverse-missing-polynomial",
-"box": "answer",
-"key": "4x^2- 3x+ 1",
-"answer": "Q(x)=4x^2- 3x+ 1",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12D_v2_arithmetic-table-to-formula",
-"box": "formula",
-"key": "18 + 7(n-1)",
-"answer": "f(n)=18 + 7(n-1)",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12D_v2_error-analysis-n-minus-one",
-"box": "formula",
-"key": "15 + 6(n-1)",
-"answer": "f(n)=15 + 6(n-1)",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12D_v2_geometric-decay-terms-to-formula",
-"box": "formula",
-"key": "64*(0.5)^(n-1)",
-"answer": "f(n)=64*(0.5)^(n-1)",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12D_v2_geometric-table-to-formula",
-"box": "formula",
-"key": "4*(2)^(n-1)",
-"answer": "g(n)=4*(2)^(n-1)",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra1",
-"lesson": "",
-"question": "mm_A_12D_v2_nonconsecutive-terms-to-formula",
-"box": "formula",
-"key": "19 + 1(n-1)",
-"answer": "f(n)=19 + 1(n-1)",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2C_v2_quadratic-root-domain-range",
-"box": "inverse-form",
-"key": "2-sqrt(x-(-2))",
-"answer": "g(x)=2-sqrt(x-(-2))",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2D_v2_left-quadratic-root-composition",
-"box": "fog",
-"key": "x",
-"answer": "g(x)=x",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2D_v2_left-quadratic-root-composition",
-"box": "gof",
-"key": "x",
-"answer": "f(x)=x",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2D_v2_linear-two-way-proof",
-"box": "fog",
-"key": "x",
-"answer": "g(x)=x",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2D_v2_linear-two-way-proof",
-"box": "gof",
-"key": "x",
-"answer": "f(x)=x",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2D_v2_right-quadratic-root-composition",
-"box": "fog",
-"key": "x",
-"answer": "g(x)=x",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_2D_v2_right-quadratic-root-composition",
-"box": "gof",
-"key": "x",
-"answer": "f(x)=x",
-"form": "its own name = expression"
-},
-{
-"surface": "path",
-"course": "algebra2",
-"lesson": "",
-"question": "mm_A2_7H_v2_no-real-two-thirds-negative",
-"box": "solution-set",
-"key": "∅",
-"answer": "x=∅",
-"form": "x = value"
-}
-],
-"W7": [
-{
-"surface": "path",
-"course": "grade6",
-"lesson": "",
-"question": "mm_gen_6_6_2E_context-sharing",
-"box": "answer",
-"key": "19/9",
-"answer": "x=19/9",
-"form": "letter = answer"
-},
-{
-"surface": "path",
-"course": "grade6",
-"lesson": "",
-"question": "mm_gen_6_6_2E_division-to-fraction",
-"box": "answer",
-"key": "12/11",
-"answer": "x=12/11",
-"form": "letter = answer"
-},
-{
-"surface": "path",
-"course": "grade6",
-"lesson": "",
-"question": "mm_gen_6_6_4E_percent-to-fraction",
-"box": "answer",
-"key": "12/100",
-"answer": "x=12/100",
-"form": "letter = answer"
-},
-{
-"surface": "path",
-"course": "grade6",
-"lesson": "",
-"question": "mm_gen_6_6_4F_twenty-five-percent",
-"box": "answer",
-"key": "100/100",
-"answer": "x=100/100",
-"form": "letter = answer"
-}
-],
-"W8": [
 {
 "surface": "path",
 "course": "algebra1",
@@ -4827,7 +4583,7 @@
 "form": "f(x) for y"
 }
 ],
-"W9": [
+"W7": [
 {
 "surface": "path",
 "course": "digitalSAT",
@@ -5059,7 +4815,7 @@
 "form": "rounded to 2 places"
 }
 ],
-"W10": [
+"W8": [
 {
 "surface": "lesson",
 "course": "algebra1-module2-topic2",
@@ -5111,7 +4867,7 @@
 "form": "rounded to 2 places, in braces"
 }
 ],
-"W11": [
+"W9": [
 {
 "surface": "path",
 "course": "algebra2",
@@ -5233,7 +4989,27 @@
 "form": "fractions written as decimals"
 }
 ],
-"W12": [
+"W10": [
+{
+"surface": "lesson",
+"course": "algebra1-module4",
+"lesson": "T1_L1-2_Properties_of_Integer_Exponents.json",
+"question": "practice/m4t1l1-pr-7",
+"box": "fraction",
+"key": "1/25",
+"answer": "2/50",
+"form": "fraction not reduced"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module4",
+"lesson": "T1_L1-2_Properties_of_Integer_Exponents_Honors.json",
+"question": "practice/m4t1l1h-pr-7",
+"box": "fraction",
+"key": "1/14641",
+"answer": "2/29282",
+"form": "fraction not reduced"
+},
 {
 "surface": "lesson",
 "course": "algebra2-polynomials-radicals",
@@ -5376,26 +5152,6 @@
 "box": "ratio-3",
 "key": "1/3",
 "answer": "0.33",
-"form": "rounded to 2 places"
-},
-{
-"surface": "path",
-"course": "grade6",
-"lesson": "",
-"question": "mm_gen_6_6_2E_context-sharing",
-"box": "answer",
-"key": "19/9",
-"answer": "2.11",
-"form": "rounded to 2 places"
-},
-{
-"surface": "path",
-"course": "grade6",
-"lesson": "",
-"question": "mm_gen_6_6_2E_division-to-fraction",
-"box": "answer",
-"key": "12/11",
-"answer": "1.09",
 "form": "rounded to 2 places"
 },
 {

@@ -1,6 +1,6 @@
 # Track 16, step 1: questions a checker marks right without the work, and wrong for a correct form
 
-Written 2026-12-30 15:44 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
+Written 2026-12-30 15:50 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
 
 **What was run.** Every My Math Path bank (grades 6, 7, 8, Algebra I, Algebra II, ACT, ASVAB, Digital SAT, TSIA2; three draws of each generated family), both secure test banks, and every lesson in `teacher-import-jsons`. 100,643 answers went to the real server graders, in 3,823 typed boxes. ACT, ASVAB and TSIA2 have choice boxes only. Every key is marked right. Every question in A1 to A4 and A6 was run through the grader too, except where it says so.
 
@@ -17,7 +17,7 @@ Written 2026-12-30 15:44 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-relea
 | Division that names long division | 2 |
 | A method, reason or paper work asked for, and no box for it | 11 |
 | A form asked for and not held to (fraction, decimal, lowest terms) | 20 |
-| **(b) Marked wrong for a correct form** | **288** |
+| **(b) Marked wrong for a correct form** | **275** |
 
 A question can be in more than one row of (b), so its rows add to more than the total.
 
@@ -145,26 +145,26 @@ The program found 382 questions whose words name a method or ask for a reason. I
 | | Form | Boxes | Questions | By course |
 | --- | --- | ---: | ---: | --- |
 | W1 | A finite set without braces: `-8, -6` | 87 | 64 | Path Alg I 10, Path Alg II 4, algebra1-dol5 5, algebra2-polynomials-radicals 16, algebra2-polynomials-radicals-honors 33; tests 19 |
-| W2 | A set as `x = -8 or x = -6`, `x = -8, -6`, or with "and" | 90 | 64 | Path Alg I 10, Path Alg II 4, algebra1-dol5 5, algebra2-polynomials-radicals 16, algebra2-polynomials-radicals-honors 33; tests 22 |
+| W2 | A set as `x = -8 or x = -6`, `x = -8, -6`, or with "and" | 87 | 61 | Path Alg I 10, Path Alg II 1, algebra1-dol5 5, algebra2-polynomials-radicals 16, algebra2-polynomials-radicals-honors 33; tests 22 |
 | W3 | `±5` for a set of two opposite numbers | 20 | 17 | Path Alg I 1, algebra2-polynomials-radicals-honors 13; tests 6 |
 | W4 | A point without brackets: `6, 1` | 63 | 41 | Path 6 5, Path Alg I 8, Path Alg II 47, Path SAT 1; tests 2 |
-| W5 | A point as `x = 6, y = 1` | 122 | 82 | Path 6 5, Path Alg I 8, Path Alg II 47, Path SAT 1, algebra1-dol5 6, algebra1-module2-topic2 10, algebra1-module3 40, algebra2-honors-dol2 3; tests 2 |
-| W6 | The answer after its own name: `Q(x) = 4x^2-3x+1` in the box "Q(x)" | 16 | 13 | Path Alg I 6, Path Alg II 8; tests 2 |
-| W7 | `x =` before a fraction, in a fraction box | 4 | 4 | Path 6 4 |
-| W8 | `f(x) = 2x` where the key is `y = 2x` | 132 | 105 | Path 6 4, Path 7 2, Path 8 3, Path Alg I 43, Path Alg II 14, algebra1-dol5 11, algebra1-module2-topic2 29, algebra1-module3 20, algebra2-honors-dol2 1, thanksgiving-packet 5 |
-| W9 | A rounded decimal, where nothing asks for an exact value or a fraction | 23 | 22 | Path 6 1, Path 7 3, Path SAT 1, algebra1-module2-topic2 11, algebra1-module3 2, algebra1-module4 3, algebra2-honors-radicals 1, algebra2-polynomials-radicals 1 |
-| W10 | A point or a set with rounded values | 6 | 6 | algebra1-module2-topic2 1, algebra1-module3 3, algebra2-polynomials-radicals-honors 1; tests 1 |
-| W11 | A fraction written as a decimal inside an expression or equation, or the other way round | 12 | 11 | Path Alg II 3, algebra2-honors-radicals 3, algebra2-polynomials-radicals 2, algebra2-polynomials-radicals-honors 3, thanksgiving-packet 1 |
-| W12 | A right fraction not in lowest terms, where the question does not say lowest terms (one of the five does say "reduce") | 5 | 5 | algebra2-polynomials-radicals 3, algebra2-polynomials-radicals-honors 1, thanksgiving-packet 1 |
+| W5 | A point as `x = 6, y = 1` | 119 | 81 | Path 6 5, Path Alg I 5, Path Alg II 47, Path SAT 1, algebra1-dol5 6, algebra1-module2-topic2 10, algebra1-module3 40, algebra2-honors-dol2 3; tests 2 |
+| W6 | `f(x) = 2x` where the key is `y = 2x` | 132 | 105 | Path 6 4, Path 7 2, Path 8 3, Path Alg I 43, Path Alg II 14, algebra1-dol5 11, algebra1-module2-topic2 29, algebra1-module3 20, algebra2-honors-dol2 1, thanksgiving-packet 5 |
+| W7 | A rounded decimal, where nothing asks for an exact value or a fraction | 23 | 22 | Path 6 1, Path 7 3, Path SAT 1, algebra1-module2-topic2 11, algebra1-module3 2, algebra1-module4 3, algebra2-honors-radicals 1, algebra2-polynomials-radicals 1 |
+| W8 | A point or a set with rounded values | 6 | 6 | algebra1-module2-topic2 1, algebra1-module3 3, algebra2-polynomials-radicals-honors 1; tests 1 |
+| W9 | A fraction written as a decimal inside an expression or equation, or the other way round | 12 | 11 | Path Alg II 3, algebra2-honors-radicals 3, algebra2-polynomials-radicals 2, algebra2-polynomials-radicals-honors 3, thanksgiving-packet 1 |
+| W10 | A right fraction not in lowest terms, where the question does not say lowest terms (one of the five does say "reduce") | 7 | 7 | algebra1-module4 2, algebra2-polynomials-radicals 3, algebra2-polynomials-radicals-honors 1, thanksgiving-packet 1 |
+| W11 | The answer after its own name, `Q(x) = ...`, on a test | 2 | 2 | ; tests 2 |
 
-**The checkers do not agree with each other.** Lessons take a point without brackets and an answer after its own name; My Math Path and the secure tests refuse both. A cure is one rule read by all of them.
+**The checkers do not agree with each other.** Lessons take a point without brackets; My Math Path and the secure tests refuse it. A cure is one rule read by all of them.
 
-**Already right everywhere it was tried,** so nothing to do: `x = 2` in a number box (all but the four of W7), fractions for decimals and decimals for fractions in number boxes, mixed numbers, `.5`, `2.0`, a comma in 1,234, a full stop at the end, an equation with its sides swapped, a set or a union in another order inside its braces or brackets.
+**Held back by the screen, so not marked wrong and not in the counts:** an equals sign in an expression box, in lessons and on My Math Path (`Q(x) = ...`, `y = ...`; the owner's Q53), and a decimal or `x =` in a box that asks for a fraction (Q52). The student reads a sentence and no try is used. **Correction:** the first version of this page, `4842e1df1`, counted those on My Math Path as marked wrong: 14 boxes of an answer after its own name and 4 of `x =` before a fraction. I had asked the server and not the screen.
+
+**Already right everywhere it was tried,** so nothing to do: `x = 2` in a number box, fractions for decimals and decimals for fractions in number boxes, mixed numbers, `.5`, `2.0`, a comma in 1,234, a full stop at the end, an equation with its sides swapped, a set or a union in another order inside its braces or brackets.
 
 **Not counted as faults:**
 
-- **A rounded value where the question asks for an exact value, a fraction, a ratio or a reciprocal:** 42 boxes refuse it, and should.
-- **A decimal where the box asks for a fraction:** 3 boxes in Path 6 refuse it, and should.
+- **A rounded value where the question asks for an exact value, a fraction, a ratio or a reciprocal:** 40 boxes refuse it, and should.
 - **A decimal exponent where the question says simplify, exact or lowest terms:** 20 boxes.
 - **Only the right side of an equation** (`2x+3` for `y=2x+3`): not a correct form. But a lesson asks again and uses no try, and My Math Path marks it wrong and uses one: 230 boxes. A question for the owner.
 
@@ -252,17 +252,14 @@ Test questions: 19 boxes.
 | Path Alg I | `mm_A_12C_v2_error-term-number-as-value · domain` | A sequence begins $9, 5, 1, ...$. A student says, 'The domain values are 9, 5, 1 because … | `{1,2,3}` | `s=1,2,3` |
 | Path Alg I | `mm_A_2A_v2_table-domain-range · domain` | The table and coordinate graph show the SAME discrete linear function. Write its domain … | `{ -2, -1, 0, 1 }` | `x=-2,-1,0,1` |
 | Path Alg I | `mm_A_2A_v2_table-domain-range · range` | The table and coordinate graph show the SAME discrete linear function. Write its domain … | `{ -8, -4, 0, 4 }` | `x=-8,-4,0,4` |
-| Path Alg I | `mm_A_7B_v2_missing-root-from-sum · zero-set` | A monic quadratic is known only through two facts about its zeros: their sum is -2 and … | `{ 3, -5 }` | `x=3,-5` |
+| Path Alg I | `mm_A_7B_v2_missing-root-from-sum · zero-set` | A monic quadratic is known only through two facts about its zeros: their sum is -2 and … | `{ 3, -5 }` | `3 and -5` |
 | Path Alg I | `mm_A_8A_v2_error-missing-plus-minus · answer` | A student solves $(x - 3)^2=4$ and writes only $x=5$. Correct the student's work by … | `{ 1, 5 }` | `x=1,5` |
 | Path Alg I | `mm_A_8A_v2_solve-by-factoring · answer` | Solve $x^2+ 14x+ 48=0$ by FACTORING. Write the complete solution set. | `{ -8, -6 }` | `x=-8,-6` |
-| Path Alg I | `mm_A_8A_v2_solve-by-factoring · solution-set` | A student solves $x^2+ 8x=0$ by dividing both sides by x and reports only x=-8. Diagnose … | `{ 0, -8 }` | `x=0,-8` |
+| Path Alg I | `mm_A_8A_v2_solve-by-factoring · solution-set` | A student solves $x^2+ 8x=0$ by dividing both sides by x and reports only x=-8. Diagnose … | `{ 0, -8 }` | `0 and -8` |
 | Path Alg I | `mm_A_8A_v2_solve-completing-square · answer` | Solve $x^2- 12x=13$ by COMPLETING THE SQUARE. Write the complete solution set. | `{ -1, 13 }` | `x=-1,13` |
 | Path Alg I | `mm_A_8A_v2_solve-quadratic-formula · answer` | Solve $2x^2+ 4x- 6=0$ using the QUADRATIC FORMULA. Write the complete solution set. | `{ -3, 1 }` | `x=-3,1` |
 | Path Alg I | `mm_A_8A_v2_solve-square-root-property · answer` | Solve $(x + 2)^2=36$ using the SQUARE-ROOT PROPERTY. Write the complete solution set. | `{ -8, 4 }` | `x=-8,4` |
-| Path Alg II | `mm_A2_7H_v2_shifted-cube-root-one-solution · solution-set` | Solve $5(x - 5)^{1/3}+ 7=-18$ over the real numbers. Isolate the rational power, undo it, … | `{ -120 }` | `x=-120` |
-| Path Alg II | `mm_A2_7H_v2_shifted-three-halves-one-solution · solution-set` | Solve $5(x - 7)^{3/2}- 5=620$ over the real numbers. State the domain restriction from … | `{ 32 }` | `x=32` |
-| Path Alg II | `mm_A2_7H_v2_square-root-extraneous-full-repair · solution-set` | A student solves $(x+ 30)^{1/2}=x$ by squaring both sides. The resulting quadratic has … | `{ 6 }` | `x=6` |
-| Path Alg II | `mm_A2_7H_v2_two-solutions-two-thirds · solution-set` | Solve $(x - 2)^{2/3}=25$ over the real numbers. Do not lose the negative cube-root … | `{ -123, 127 }` | `x=-123,127` |
+| Path Alg II | `mm_A2_7H_v2_two-solutions-two-thirds · solution-set` | Solve $(x - 2)^{2/3}=25$ over the real numbers. Do not lose the negative cube-root … | `{ -123, 127 }` | `-123 and 127` |
 | algebra1-dol5 | `dol5-review-practice/dol5-review-q01 · domain` | Dana is paying for a used bike in equal monthly payments. The table shows the amount she … | `{0, 1, 2, 3, 4, 5}` | `x=0,1,2,3,4,5` |
 | algebra1-dol5 | `dol5-review-practice/dol5-review-q01 · range` | Dana is paying for a used bike in equal monthly payments. The table shows the amount she … | `{0, 39, 78, 117, 156, 195}` | `x=0,39,78,117,156,195` |
 | algebra1-dol5 | `dol5-honors-review-practice/dol5-honors-q28 · boxes` | Situation A: Kim buys muffins in boxes. She will buy at least 5 boxes and at most 8 … | `{ 5, 6, 7, 8 }` | `x=5,6,7,8` |
@@ -413,9 +410,6 @@ Test questions: 2 boxes.
 
 | Where | Question, box | The question says | Key | Marked wrong |
 | --- | --- | --- | --- | --- |
-| Path Alg I | `mm_A_12C_v2_error-term-number-as-value · pair1` | A geometric sequence has first term 4 and common ratio -2. Generate terms a₂ through a₅, … | `(1,4)` | `x=1,y=4` |
-| Path Alg I | `mm_A_12C_v2_error-term-number-as-value · pair2` | A geometric sequence has first term 4 and common ratio -2. Generate terms a₂ through a₅, … | `(2,-8)` | `x=2,y=-8` |
-| Path Alg I | `mm_A_12C_v2_error-term-number-as-value · pair3` | A geometric sequence has first term 4 and common ratio -2. Generate terms a₂ through a₅, … | `(3,16)` | `x=3,y=16` |
 | Path Alg I | `mm_A_2A_v2_context-domain-range · coordinate-end` | A storage tank starts with 16 gallons of water and fills at 3 gallons per minute for 8 … | `(8,40)` | `x=8,y=40` |
 | Path Alg I | `mm_A_2A_v2_context-domain-range · coordinate-middle` | A storage tank starts with 16 gallons of water and fills at 3 gallons per minute for 8 … | `(4,28)` | `x=4,y=28` |
 | Path Alg I | `mm_A_2A_v2_context-domain-range · coordinate-start` | A storage tank starts with 16 gallons of water and fills at 3 gallons per minute for 8 … | `(0,16)` | `x=0,y=16` |
@@ -536,37 +530,7 @@ Test questions: 2 boxes.
 
 Test questions: 2 boxes.
 
-### W6. The answer after its own name: `Q(x) = 4x^2-3x+1` in the box "Q(x)"
-
-| Where | Question, box | The question says | Key | Marked wrong |
-| --- | --- | --- | --- | --- |
-| Path Alg I | `mm_A_10A_v2_reverse-missing-polynomial · answer` | A polynomial $P(x)=4x^2+ 6x+ 7$ is added to an unknown polynomial $Q(x)$. Their sum is … | `4x^2- 3x+ 1` | `Q(x)=4x^2- 3x+ 1` |
-| Path Alg I | `mm_A_12D_v2_arithmetic-table-to-formula · formula` | The table shows an arithmetic sequence. The term number $n$ is the input (domain). Write … | `18 + 7(n-1)` | `f(n)=18 + 7(n-1)` |
-| Path Alg I | `mm_A_12D_v2_error-analysis-n-minus-one · formula` | The table shows an arithmetic sequence. A student writes $f(n)=15 + 6n$. The rule does … | `15 + 6(n-1)` | `f(n)=15 + 6(n-1)` |
-| Path Alg I | `mm_A_12D_v2_geometric-decay-terms-to-formula · formula` | A geometric sequence begins $64, 32, 16, 8, \ldots$. Write an explicit formula for the … | `64*(0.5)^(n-1)` | `f(n)=64*(0.5)^(n-1)` |
-| Path Alg I | `mm_A_12D_v2_geometric-table-to-formula · formula` | The table shows a geometric sequence. The term number $n$ is the input (domain). Write an … | `4*(2)^(n-1)` | `g(n)=4*(2)^(n-1)` |
-| Path Alg I | `mm_A_12D_v2_nonconsecutive-terms-to-formula · formula` | An arithmetic sequence has $f(4)=22$ and $f(9)=27$. Determine an explicit formula for … | `19 + 1(n-1)` | `f(n)=19 + 1(n-1)` |
-| Path Alg II | `mm_A2_2C_v2_quadratic-root-domain-range · inverse-form` | The quadratic $f(x)=(x - 2)^2- 2$ is restricted to the LEFT branch $x\le2$. Its inverse … | `2-sqrt(x-(-2))` | `g(x)=2-sqrt(x-(-2))` |
-| Path Alg II | `mm_A2_2D_v2_left-quadratic-root-composition · fog` | Let $f(x)=(x - 4)^2+ 3$ and $g(x)=4-\sqrt{x- 3}$. Use both compositions and the necessary … | `x` | `g(x)=x` |
-| Path Alg II | `mm_A2_2D_v2_left-quadratic-root-composition · gof` | Let $f(x)=(x - 4)^2+ 3$ and $g(x)=4-\sqrt{x- 3}$. Use both compositions and the necessary … | `x` | `f(x)=x` |
-| Path Alg II | `mm_A2_2D_v2_linear-two-way-proof · fog` | Use composition in BOTH directions to determine whether $f(x)=5x+ 2$ and $g(x)=\frac{x- … | `x` | `g(x)=x` |
-| Path Alg II | `mm_A2_2D_v2_linear-two-way-proof · gof` | Use composition in BOTH directions to determine whether $f(x)=5x+ 2$ and $g(x)=\frac{x- … | `x` | `f(x)=x` |
-| Path Alg II | `mm_A2_2D_v2_right-quadratic-root-composition · fog` | Let $f(x)=(x - 4)^2+ 2$ and $g(x)=\sqrt{x- 2}+ 4$. Use composition and the needed domain … | `x` | `g(x)=x` |
-| Path Alg II | `mm_A2_2D_v2_right-quadratic-root-composition · gof` | Let $f(x)=(x - 4)^2+ 2$ and $g(x)=\sqrt{x- 2}+ 4$. Use composition and the needed domain … | `x` | `f(x)=x` |
-| Path Alg II | `mm_A2_7H_v2_no-real-two-thirds-negative · solution-set` | Solve $(x + 7)^{2/3}=-2$ over the real numbers. Explain the sign restriction on the left … | `∅` | `x=∅` |
-
-Test questions: 2 boxes.
-
-### W7. `x =` before a fraction, in a fraction box
-
-| Where | Question, box | The question says | Key | Marked wrong |
-| --- | --- | --- | --- | --- |
-| Path 6 | `mm_gen_6_6_2E_context-sharing · answer` | $19$ identical items are shared equally among $9$ people. Write the amount each person … | `19/9` | `x=19/9` |
-| Path 6 | `mm_gen_6_6_2E_division-to-fraction · answer` | Write $12 \div 11$ using fraction notation. | `12/11` | `x=12/11` |
-| Path 6 | `mm_gen_6_6_4E_percent-to-fraction · answer` | Percent means “per 100.” Represent $12\%$ as a fraction with denominator 100. | `12/100` | `x=12/100` |
-| Path 6 | `mm_gen_6_6_4F_twenty-five-percent · answer` | A benchmark percent is $100\%$. Write it as a fraction of 100 before reducing. | `100/100` | `x=100/100` |
-
-### W8. `f(x) = 2x` where the key is `y = 2x`
+### W6. `f(x) = 2x` where the key is `y = 2x`
 
 | Where | Question, box | The question says | Key | Marked wrong |
 | --- | --- | --- | --- | --- |
@@ -703,7 +667,7 @@ Test questions: 2 boxes.
 | thanksgiving-packet | `unit-8/tg-u8-q4 · passA` | A climbing gym sells two passes. Pass A costs $6 to join plus $2 for each visit. Pass B … | `y = 2x + 6` | `f(x)= 2x + 6` |
 | thanksgiving-packet | `unit-8/tg-u8-q4 · passB` | A climbing gym sells two passes. Pass A costs $6 to join plus $2 for each visit. Pass B … | `y = 3x + 2` | `f(x)= 3x + 2` |
 
-### W9. A rounded decimal, where nothing asks for an exact value or a fraction
+### W7. A rounded decimal, where nothing asks for an exact value or a fraction
 
 | Where | Question, box | The question says | Key | Marked wrong |
 | --- | --- | --- | --- | --- |
@@ -731,7 +695,7 @@ Test questions: 2 boxes.
 | algebra2-honors-radicals | `practice/a2r3-p-2 · value` | Evaluate $ 343^{-1/3} $. | `1/7` | `0.14` |
 | algebra2-polynomials-radicals | `classwork/re-cw-3 · value49` | Evaluate $49^{-\frac{1}{2}}$ and $32^{\frac{2}{5}}$. Show the root first. | `1/7` | `0.14` |
 
-### W10. A point or a set with rounded values
+### W8. A point or a set with rounded values
 
 | Where | Question, box | The question says | Key | Marked wrong |
 | --- | --- | --- | --- | --- |
@@ -743,7 +707,7 @@ Test questions: 2 boxes.
 
 Test questions: 1 boxes.
 
-### W11. A fraction written as a decimal inside an expression or equation, or the other way round
+### W9. A fraction written as a decimal inside an expression or equation, or the other way round
 
 | Where | Question, box | The question says | Key | Marked wrong |
 | --- | --- | --- | --- | --- |
@@ -760,15 +724,21 @@ Test questions: 1 boxes.
 | algebra2-polynomials-radicals-honors | `practice/reh-p-3 · g` | Factor: $3x^{\frac{7}{4}} - 6x^{\frac{3}{4}}$ and $x^{-\frac{1}{3}} + x^{\frac{2}{3}}$. … | `3x^(3/4)` | `3x^(0.75)` |
 | thanksgiving-packet | `unit-10/tgp-u10-5 · first` | Write $\sqrt{x} \cdot \sqrt[6]{x}$ as a single radical, where $x \ge 0$. Change each … | `x^(1/2)` | `x^(0.5)` |
 
-### W12. A right fraction not in lowest terms, where the question does not say lowest terms (one of the five does say "reduce")
+### W10. A right fraction not in lowest terms, where the question does not say lowest terms (one of the five does say "reduce")
 
 | Where | Question, box | The question says | Key | Marked wrong |
 | --- | --- | --- | --- | --- |
+| algebra1-module4 | `practice/m4t1l1-pr-7 · fraction` | Are they equal? Complete the table of powers of 5: each row down divides by 5. Then write … | `1/25` | `2/50` |
+| algebra1-module4 | `practice/m4t1l1h-pr-7 · fraction` | Are they equal? Complete the table of powers of 11: each row down divides by 11. Then … | `1/14641` | `2/29282` |
 | algebra2-polynomials-radicals | `classwork/re-cw-3 · value49` | Evaluate $49^{-\frac{1}{2}}$ and $32^{\frac{2}{5}}$. Show the root first. | `1/7` | `2/14` |
 | algebra2-polynomials-radicals | `classwork/re-cw-4 · a` | Evaluate exactly (no decimals): $25^{-\frac{1}{2}}$, $16^{\frac{3}{4}}$ and … | `1/5` | `2/10` |
 | algebra2-polynomials-radicals | `practice/re-p-5 · value` | Evaluate exactly: $16^{-\frac{ 3 }{ 4 }}$ | `1/8` | `2/16` |
 | algebra2-polynomials-radicals-honors | `warmup/reh-wu-1 · value` | Evaluate exactly: $8^{-\frac{ 2 }{ 3 }}$. Show the root first. | `1/4` | `2/8` |
 | thanksgiving-packet | `unit-10/tgp-u10-5 · sum` | Write $\sqrt{x} \cdot \sqrt[6]{x}$ as a single radical, where $x \ge 0$. Change each … | `2/3` | `4/6` |
+
+### W11. The answer after its own name, `Q(x) = ...`, on a test
+
+Test questions: 2 boxes.
 
 ## What this list does not cover
 
