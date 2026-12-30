@@ -9,7 +9,12 @@
 | 01, a closing writes nothing, loses nothing (tests only) | `37238302b197` | `107fb834489d` | **TAKE** |
 | 02, the owner's command names the jobs a closing skips | `a9bf59d737d5` | `8bb7526d2cea` | **TAKE** |
 
-No change to either patch is owed. **Still owed before READY: the lane's whole unit suite.** By its word, two of four parts have passed and two are running. It was not run here.
+No change to either patch is owed, and no run. The whole unit suite, in two halves:
+
+- **`tests/platform`, run by the lane:** 25,571 tests, 25,569 pass, none fail, 2 skipped. The two skip themselves without the emulator, and are not this lane's.
+- **`tests/tools`, run here,** because the lane's four parts left it out and CI runs it: 2,165 of 2,165.
+
+The count fits the base: less this lane's 6 new unit tests it is 25,565, the figure the exams lane's own run gives as well. So no test is missing.
 
 **What the verdict covers:** these two patches, and the hold on the server's functions and jobs as it stands on the base, switched off. It is not a word on turning the hold on. The gaps the lane reported stay with the lanes lead and the owner.
 
@@ -55,4 +60,4 @@ None skipped.
 
 ## Not run
 
-The whole unit suite, CI's browser jobs, the other emulator suites CI would choose, and the closed screen in a browser: neither patch touches it.
+CI's browser jobs, the other emulator suites CI would choose, and the closed screen in a browser: neither patch touches it.

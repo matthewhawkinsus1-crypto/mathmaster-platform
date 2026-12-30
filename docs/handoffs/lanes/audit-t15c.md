@@ -13,7 +13,11 @@
 | 5, six tables | `d229e1ef90fc` | `fcd91a4720c1` | **TAKE** |
 | 6, one feedback line | `a5089ffd6b0c` | `c2beb725c8d9` | **TAKE** |
 
-No change is owed. **One run is still owed before READY: the whole unit suite on tree `fcd91a4720c1`.** The lane has it in hand; it was not run here. Patch 6 came after that run began, so the whole suite has not seen it.
+No change is owed.
+
+**The whole unit suite.** On patches 1 to 5 (`fcd91a4720c1`) the lane ran it: 27,746 tests, 27,744 pass, none fail, 2 skipped. The two skip themselves without the emulator, and are not this lane's. **Patch 6 still waits for its own whole run,** which the lane has started on `c2beb725c8d9`.
+
+**The count against the base.** Nobody ran the whole suite on the bare base, so I worked it out. `tests/tools` holds 2,165 tests (run here). These patches add 16. That leaves 25,565 for `tests/platform` on the base. The maintenance lane's run of `tests/platform`, less its own 6 new tests, gives the same 25,565. So no test is missing.
 
 What moved between the cuts:
 
@@ -106,4 +110,4 @@ It mends the feedback line named under "Seen on the way". Patches 1 to 5 are the
 
 ## Not run
 
-The whole unit suite (the lane is running it), the build, the first-load figures, CI's browser jobs and the emulator suites.
+The whole unit suite (the lane ran it; `tests/tools` was run here too), the build, the first-load figures, CI's browser jobs and the emulator suites.
