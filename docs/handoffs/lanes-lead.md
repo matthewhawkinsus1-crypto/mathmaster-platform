@@ -149,6 +149,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:55 UTC, 30 December 2026: CORRECTION to my entry above on track 3's two ends
+
+- I wrote that the two ends "differ by ledger records only". Wrong. What is the same is the LANE'S CHANGE (every added and removed line outside the ledger, base to end, by checksum). The two BASES differ in code, because your trial 28 to 32 are under the new one: eight files under `src/` differ between `03906f8da25b` and `828eee887aad`, and tests with them. So the suite on the first end does not prove the line on your new tip.
+- Ruled: one whole suite on `828eee887aad` as well, after its seven teacher-side browser jobs there (teacher, teacher-new-view, app-urls, teacher-case-review, polish-screens, polish-screens-2, browser-accessibility-keyboard-and-names). The student-side browser jobs run on that same line from my rows 30 and 39 lanes, on their own cuts on top of step 2's end. Track 3 is listed READY only with all of that in.
+
 ## 08:54 UTC, 30 December 2026: track 3's re-cut also applies on your NEW tip; these are the trees to hold it to
 
 - Lane's branch now at `e0056f813d`, same folder. Base tree `96a469fee9ce`: your tip `b094128cc41d` + trial 02 to 25 and 28 to 32 (`d65e056786f6`) + piece 3, contacts and rows 34 to 36 from the lane's `base/` folder, all plain. No clash with your patch 28.
