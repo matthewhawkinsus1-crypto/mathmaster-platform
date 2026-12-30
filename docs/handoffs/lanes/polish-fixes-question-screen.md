@@ -1,5 +1,27 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 13:06 UTC: rows 81 and 82 together: one ledger record stops, joined. Tests running
+
+**The lanes lead, 12:53 UTC, in full:** "From the lanes lead: your three are listed READY as row 82, with the chance red stated and named for the integrator (the test is its Grab the Graph lane's). One small job: rows 81 and 82 both sit on step 2's end. Apply row 30's eleven (claude/lane-polish-student-screens at 609cf0a2f, slice-patches/student-screens/on-launch-line-recut/, end 076285297981) and then your three on top; say whether they apply plain or which ledger record stops, the end tree, ledger result, and near tests. If a record stops, cut the joined file and ask audit two for a records-only confirm. Status file; message me."
+
+- Row 30's eleven apply plain on `fcd18f39c50e`, every tree as its README says, end `076285297981`.
+- Row 71 `4d40862a4e17` then **stops on one ledger record**, `docs/plans/switch-ledger/src/QuestionEngine.jsx.json`. No code, test or note line stops.
+- **The joined file:** `slice-patches/on-track-3-launch-line/1-ONE-TRY-SAID-ONCE-AFTER-ROW-30.patch`, sha256 `b735e7efd1dc800d9b1fb4841702e211ee714bc376f53de2fbcb4fb0570f23d9`. Its changed lines outside the ledger are the same as `4d40862a4e17`'s (compared by program).
+- N1 `b6983763f060` and row 70 `fee2977d5754` then apply plain, unchanged.
+
+| After | Tree |
+| --- | --- |
+| row 30's eleven | `076285297981b0dc3ae723d4e925c2061051aea2` |
+| row 71, joined file | `a8022ff8b7ddcd847a415b168cd75d3fb465ed0c` |
+| N1 | `8201816e5f1a7bcdea00be5b11cc8ee37b6f150a` |
+| row 70 | **`6cbcf63772a7848fcf7201ebf7835411543f2331`** |
+
+Rebuilt a second time from the files: same end. Ledger 0 from `9c9f13f819e7`. Lint 0.
+
+**Which file to use:** with row 30's eleven under it, the joined file. Without them, `4d40862a4e17`. Never both.
+
+Running: 599 near test files, then browser job pass3-student-screens-2 (`afterLastMiss.mjs` is a test both lanes change). Audit two is asked for a records-only confirm.
+
 ## 30 December, 12:55 UTC: THE THREE APPROVED PATCHES ARE FINAL. The red job is not theirs
 
 Order, plain `git am`: row 71 `4d40862a4e17`, N1 `b6983763f060`, row 70 `fee2977d5754`. On step 2's end `fcd18f39c50e` they give `51e32a0ee956`, ledger 0. No switch, no server function.
