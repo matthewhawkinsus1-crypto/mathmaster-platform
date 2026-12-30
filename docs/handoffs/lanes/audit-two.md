@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT `266c0c451d96…`, tree `8e9ff5e8ed42`, branch `claude/lane-polish-fixes-question-screen` at `ef38d83c9` | **TAKE WITH CHANGES,** one assertion; then the owner's yes. Replaces `021fbf306acb` |
 | **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE,** once the lane's whole suite and browser jobs are green on the new end. Take 07B and 07C with it: 01 to 07 alone turn a check red |
 | **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `6a5a6604a05f` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `31bc8e02a023…`, tree `90162b98cc7e`, branch `claude/lane-new-teacher-first-day` at `2746f547b` | **CONFIRMED: TAKE.** Replaces `7c6c85c76fec` |
@@ -364,6 +365,29 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 02:49 UTC: N1, the question headings, with the strip's height kept: TAKE WITH CHANGES, one assertion
+
+**Covers.** Branch `claude/lane-polish-fixes-question-screen` at `ef38d83c9`, `QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT.patch` `266c0c451d96c21e6c82d01a95a84c3ad6f1ea69ed7ee7db5e3aff1424bc728f`. Rebuilt here on track 3's full end `fb27995c347f` with the calculator patch `a6b0c306aa29` (`998f821ecd60`): tree `8e9ff5e8ed421125fb315bf94a49f5861386423a`. On the bare base `c7d76ab2144f`: `e8167510f7812c3f76826758dbae3b226772c5c4`. Both equal the lane's; ledger from the base 0 on both.
+
+Read against the cut I took (`021fbf306acb`): the four things the lane names, and no other line of the app.
+
+**The two questions asked**
+
+- **Silent, and absent where the tag shows?** Yes, by the code. The box is `aria-hidden` and holds one zero-width space; with that taken off, the test is red. It is drawn only where a tag was taken away: not beside a tag that stays, not where there was none, not in a teacher's Math Tools. On a phone the rule that hides the tag hides it too.
+- **Do the new checks fail on the fault?** Yes. In the browser, 1366 by 768 and by 633, all 15 pass. With the box taken out the six strip checks are red and no other: the button hangs 15 pixels below the strip. With it, the button is 4 inside.
+
+**The change, a test.** No check sees the box drawn beside a tag that stays: `badgeRoom={Boolean(shell.badge)}` in `ToolShell.jsx` is green. In `questionHeadingNotToolName.test.mjs`, the last `room` line gets one more case, expected `null`:
+
+`room({ title: 'Constraint-Based Function Builder', badge: 'Many correct answers', badgeForStudents: true }, true)`
+
+Tried: green, and red with that break.
+
+**Not on the bare base.** There its own test is red: it holds "Your answer" in `LiteralGrader.jsx`, which row 59 on track 3's line brings. It lands after that line.
+
+**Tests:** on `8e9ff5e8ed42`, 1,730 in the files that name a changed file, 0 fail. Four other breaks of mine are red. **Not run here:** the whole suite, first load, 200% text, tablets and other browser jobs; the lane's word is that at 200% text and on an 820-pixel tablet the strip can be shorter than today, with the button inside.
+
+**Owner (N1), as before:** may a student's question be headed "Your work" or "Your answer" in place of our tool's name, without the tag beside it?
 
 ## 30 December, 02:21 UTC: track 1b, 07B and 07C: TAKE, both, on the lane's runs
 
