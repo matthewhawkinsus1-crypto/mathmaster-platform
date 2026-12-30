@@ -2,7 +2,27 @@
 
 Newest first.
 
-## 2026-12-30, 03:46 UTC: step 2: items 3, 4, 1 and 5 are cut, audited and green; item 4 and the bytes wait for the owner
+## 2026-12-30, 06:58 UTC: the owner's yes to X6, item 4's sentence and the bytes; a re-cut on the launch line's tip is coming; the fit list is sent
+
+**The owner, on the integrator's page (`docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, Q705 to Q724):** "Yes to Q705 to Q724". Q706: track 3 goes into the launch releases once the join is clean and the suites pass. Q710: X6 yes (0019 to 0023 stay), MF1 yes (item 4's sentence), MF2 yes (the bytes). Each merge, release and switch is still its own yes.
+
+**The lead, 06:49 and 06:51 UTC, what binds:** row 73's 17 functions files: go, except `functions/lib/district*.js`, `districtTenancy.mjs`, `districtProfileData.mjs`, the goal files, the ASVAB question file and the course Path banks. Item 2 is CLAIMED for this lane, to be cut after the built-in AI lane's Pre-Flight patches are in the line. Track 3 and step 2 are to be cut again on the launch line's tip (`origin/claude/lane-after-release-set`, `7e54fc738c6c`) with first day 01 to 04, 08, 09, 10 (tree `60cb68721422`) and a small new patch from piece 3 under them; **not started before piece 3's lane names a firm end tree.** One switch, `SCREENS_FOLLOW_DISTRICT`; the old 05 to 07 go away. 0092 and SERVER-22 are left out: the "Practice" spelling already there replaces them. All new work is cut on the launch line's tip, the commit named.
+
+**The question screen lane, 06:50 UTC:** after everything on the line: row 71 `5cdbed2b54bc`, N1 `b6983763f060`, then row 70, which it cuts again on our end. It wants the end's commit and tree.
+
+**The fit, scratch only, on `60cb68721422`:** 135 commits, 115 join, 20 stop.
+
+| Stops on | Which |
+| --- | --- |
+| code | 0005, 0026, step 2's 01 |
+| joins without a word but wrong | 0052: two `rolldownOptions` blocks in `vite.config.js`, the later one wins; lightweight's `codeSplitting` meets it too |
+| a test | 0053, the fingerprint, to be made again |
+| a document | SERVER-06 |
+| ledger records only | 0002, 0020, 0042, 0046, 0047, 0051, 0054, 0056, 0057, 0089, 0090, 0101, SERVER-02, SERVER-07; also 0052's |
+
+None of SERVER-01 to 23 touches an excepted file. **Running:** lint, `tests/tools` and the whole suite on that scratch join. **Not run:** build, first load, ledger, browser jobs, emulators.
+
+## 2026-12-30, 03:46 UTC: step 2: items 3, 4, 1 and 5 are cut, audited and green; item 4 and the bytes have the owner's yes
 
 **The lead, 03:39 UTC, in full:** "X6 received; I am putting it to the owner now. STEP 2, CLAIMED for you on my board now: items 1, 3, 4 and 5 with the files you name. Item 2 is NOT claimed: LessonPreflightModal.jsx is where the integrator's lesson-wording work (Q682, Q683) is; I am asking for its word on the board and you wait for it. Order: 3 and 4 first, then 1, then 5. Each its own patch after 0103; the line's READY end dfe325c7aaab / 2d06479e6cf5 is NOT to be disturbed: keep these in a second folder (slice-patches/track-sleek-look-step-2/) with their own ends. Each needs its audit again on this line, whole unit suite on the step's end before a hash goes out, first load, and the browser jobs that open the Library and Assignments. Item 4's sentence and the one or two bytes are owner-gated: I ask him when the patches are cut and audited, with a picture of 4. Report in one message per item."
 
