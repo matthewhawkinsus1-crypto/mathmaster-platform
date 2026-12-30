@@ -2,6 +2,16 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 01:37 UTC: track 4, patch 01, the middle form: CONFIRMED, TAKE
+
+**Covers:** `01c` `4dcbc1ef23adbb53c3581ac8521aab746b465424d072de859e8f9d9ef73444b2`, then `01b` `5068f4ac7e555c0d4eb094891db1351c684d825669a99860da45a433c5fd7804`, `claude/track-lightweight` at `065988de0`, base `c7d76ab2144f`, tree `d311dd4e0283`. The files are the bytes I took in the entry below.
+
+The owner chose the middle form (LW1; the lanes lead's board, 29 December). `01a`, the full join, is not chosen: do not apply it.
+
+**What was owed is reported by the lane, not run by me,** on this tree: the whole unit suite, 25,337 tests, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; lint, the Firebase build and the first-load budget exit 0; three CI browser jobs pass. A fourth, `real-rules-browser`, passes on `0576ce9994b3`, which is this tree with a cure in tests only; I have not read that cure. Nothing more is owed by the track.
+
+Landing is the integrator's, and a merge or a release is asked of the owner by number. The two browser-test build settings named below still do not join files.
+
 ## 29 December 2026, 23:53 UTC: track 4, patch 01, the first load joined: TAKE, either form, once the owner chooses
 
 **Covers:** `claude/track-lightweight` at `cfa1e3e7cde8`, folder `slice-patches/track-lightweight/`, on base `c7d76ab2144f` (tree `eb25ffd68496`). Both trees are the lane's.
