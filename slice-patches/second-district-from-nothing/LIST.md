@@ -21,6 +21,21 @@ Walked on 30 December 2026, on the emulators and the shared sealed rig only, wit
 | 13 | A teacher, before signing in | The sign-in page speaks of Google Classroom, which a new district may not have. It cannot know the district yet | wrong words | Owner question 3 |
 | 14 | A teacher in the usual view | With no bell times, Home says "0 classes today" and no more. The new view says why and offers "Set bell times" | missing step | Named only: the new view replaces this screen |
 
+## Item 1, exactly
+
+The first administrator, with the role on their staff record and on their sign-in, each through the real server functions:
+
+| Step | Server function | Answer |
+| --- | --- | --- |
+| Signs in | `resolveSignedInRole` | answered, as a teacher, with their district's own tools |
+| Opens Administration | `listSignInAccess`, `listClasses` | answered; people come back empty |
+| Opens the log of changes | `listAdminAuditLog` | refused |
+| Adds a teacher | `setTeacherAccess` | refused |
+| Creates a class | `saveClass` | refused |
+| Creates a student | `createStudentAccount` | refused |
+
+All four refusals read: "This action is restricted to the MathMaster root administrator… Sign in with the administrator's account." To this person that is wrong advice: they are their district's administrator. The gates (X1, X2) are with the lanes lead and the integrator.
+
 ## Not walked
 
 Google sign-in (the rig blocks it), making a lesson on screen (one was put in the database), a student answering a question, a Live Challenge, pasting a list of students, a phone or Chromebook size, Firefox and Safari's engines. On item 1 the screens were walked to the end only by a stand-in: the rig's made-up root administrator, with their staff record in the new district. My Math Path had no question bank on the rig, so its practice was not opened.
