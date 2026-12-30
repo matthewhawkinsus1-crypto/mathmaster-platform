@@ -39,12 +39,32 @@ same tree: the order does not matter.
   Row 45's test alone stayed green when I planted `continue-on-error` on the
   step; the new one catches it.
 
-**The minutes it adds.** The check took 49 s on the tip and 64 to 66 s after
-45 here, starting its own page server. The job `pass3-student-screens` has
-run 14.7 to 16.0 minutes of its 35 on GitHub (nine passing runs). GitHub's
-runners have been about twice as slow as this machine, so reckon one to two
-and a half minutes more, in the job with the most room; no new job, so no
-second checkout and install.
+**The minutes it adds. CORRECTED 30 December 15:30.** I first wrote that the
+job runs 14.7 to 16.0 minutes: those were October's runs, read by mistake.
+This week `pass3-student-screens` takes **19.4 to 24.6 of its 35 minutes**
+(four passing CI runs, 29 and 30 December). The frame check takes 132 s on
+GitHub and 112 s here, so GitHub is about 1.2 times this machine for these
+checks. The screens check took 38 s here on main, 49 s on the tip and 64 to
+66 s after 45: reckon **1 to 2 minutes** on GitHub. No new job, so no second
+checkout and install.
+
+**With the places lane's step move (Q756,
+`NEW-STUDENT-VIEW-PLACES-CI-JOB-AND-HIDE-CORNER.patch`, `7465da43ae5c…`).**
+After the launch line's 34 to 45 the job also gains Grades (78 s in that
+lane, about 1.5 minutes on GitHub) and Places (419 s there, about 8 on
+GitHub). The sum, on GitHub's clock:
+
+| `pass3-student-screens`, limit 35 | minutes |
+|---|---|
+| today on main | 19.4 to 24.6 |
+| + Grades + this screens step, Places moved out (both patches) | about 22 to 28 |
+| the same WITHOUT the move (Places stays) | about 30 to 36: at or over the limit |
+
+So the two together leave 7 to 13 minutes of room; this patch must not land
+on the launch line without the move. Not counted: the frame and question
+checks grow a little with 35 to 44 (the question check is the job's largest
+step, 790 s). `student-runtime-3` goes from 9.5 to 11 minutes to about 18 to
+19 of its 35 with Places.
 
 **Run, in the browser kind CI uses (headless shell).**
 - On the tip with the patch, switch off: green, 49 s.
