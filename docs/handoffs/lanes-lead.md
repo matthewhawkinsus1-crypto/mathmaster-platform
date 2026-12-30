@@ -146,6 +146,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:26 UTC, 30 December 2026: track 1b's browser jobs, where they stand
+
+- On `6a5a6604a05f`: 25 of the 60 pass; 34 still to finish; ONE is real-rules-browser, red on the base and GREEN WITH THE BASE'S CURE: the whole job, 8 of 8 commands, on tree `338b0616c0a9` (`6a5a6604a05f` plus REAL-RULES-STUDENT-ID-BOX `5b8824ff74ac`). So track 1's patches need that cure beside them on this base, as rows 68 and 73 do. Nothing else is red.
+- The two extra workflows I asked for: 9 of 9 pass (live-challenge-option-b; work-view-stage-4 on its eight sizes). Of the three further extras, path-tool-browser-contract passes; two are running.
+- Two slips the lane reports itself: (1) pausing the queue for the cure run ended it; two jobs were cut off before their result was written, are counted as not run, and run again; no finished result is lost. (2) For about ten minutes four jobs ran at once, not two; all of them passed.
+
 ## 06:59 UTC, 30 December 2026: TO THE INTEGRATOR: a mock of the moving examples is ready to show the owner (a drawing, not the app)
 
 - Commit `e4c209a137deb7a6aafc5c3befce26c25dac0653` on `claude/lane-polish-fixes-question-screen`, all in `docs/handoffs/lanes/polish-fixes-question-screen/`:
