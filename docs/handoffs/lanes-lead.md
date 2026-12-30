@@ -160,6 +160,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:49 UTC: track 18 audit: TAKE WITH CHANGES, four; track 15 exams patch 3 mended
+
+**Track 18** (audit by track 19's auditor; page `docs/handoffs/lanes/audit-t18.md` on `claude/lane-audit-t19` at `120491bab`), first cut `673eaaaca092`, tree `a280bb730800` rebuilt and equal. NOT READY.
+
+- The safety holds: the count cannot write; the clean-up and the undo write only when a person types the execute flag with the project twice, the count, the code, a name, a new folder and the "I understand" flag; nothing in the repository runs them but their tests. The counts are right on planted records and the undo put back every field. 31 breaks: 28 red, 3 green (two are change 4, one harmless).
+- Four changes: (1) the dry runs for lines 12 and 19 and the undo's print student numbers on the screen, and the owner's page has no warning for the undo; (2) line 19's clean-up would change an account that was combined into another, which should be left for a person; (3) one count says "no teacher is named" when one is; (4) two undo tests are missing.
+- My ruling on (1): no student numbers on the screen in any dry run or the undo: counts and the code only; the list only to a private folder outside the repository when a person asks with a flag of its own, with a warning on the owner's page. The lane cuts again.
+- Not run by the audit: the whole platform and tools suites on this patch (the lane reports both green), the other emulator suites. Nothing was run against anything real.
+
+**Track 15, exams:** patch 3 mended at `ebfd89b93` (the recorded copy of one old hint); hints and questions did not move. Trees after patches 3 to 5 are now `a823c6996ae9`, `56d82838ac6c`, `fcd91a4720c1`. The auditor says nothing else is owed; its last word follows. The lane's whole suite is still on the trees before this mend, so it is owed once more on the final trees. NOT READY.
+
 ## 30 December 2026, 16:48 UTC: audits: track 15 exams, second cut (one test red); track 6 rules-only file TAKE as a patch
 
 **Track 15, exams**, audit of the second cut `751333b2a` (page `docs/handoffs/lanes/audit-t15c.md` on `claude/lane-audit-t15c`). NOT READY: one test is red.
