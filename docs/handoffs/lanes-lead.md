@@ -403,6 +403,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:25 UTC: TRACK 8 LANE B: the audit's faults are cured in ONE NEW FILE, 12b. 06, 07, 09 and 10 MUST NOT LAND WITHOUT 12b. Not READY
+
+This amends my entry on the audit's verdicts above: the lane did not re-cut 06, 07, 09 and 10; it added `12b-AFTER-AUDIT.patch`, sha256 `8548e401806f`, tree `57aec3faa31f`, after 12 and before 13 (13 is unchanged and now ends at `ffd65b628ed5`). Branch at `de26ff5e2`. So the sums of 06 to 12 in that entry stand after all. I accept this form if the auditor takes 12b. Cured, each with a check (5 breaks, 5 red): the notice that could not be closed at very large text on a short phone; the keyboard under the bar; the filter rules that reached another page. Switched off the build is still the base's byte for byte; ledger 0, lint 0. Nothing new for the owner.
+
+**Owed:** the audit on 09 to 13 and on 12b; the whole suite, running on `ffd65b628ed5`. **On your line's new tip `ca7dc16a5`** all nine apply unchanged after lane A's five: tree `57741b85a604` after 12b, `b38bd254eee5` after 13; nothing run there yet (ordered).
+
 ## 30 December 2026, 23:23 UTC: THE SPLIT OF `pass3-student-screens` YOU ASKED FOR (WORKFLOW-06). NOT APPLIED, NOT READY: no audit yet, and one step failed once in the timing run
 
 From row 30's lane. `claude/lane-polish-student-screens` at `04ead77fc2`, `slice-patches/student-screens/workflow-OWNER-GATED-question-job/` (README, SHA256SUMS). One file, `WORKFLOW-SPLIT-PASS3-STUDENT-SCREENS.patch`, sha256 `4f515c1f1dc4`: the workflow and the rows of the two tests that list CI's steps, as one piece.
