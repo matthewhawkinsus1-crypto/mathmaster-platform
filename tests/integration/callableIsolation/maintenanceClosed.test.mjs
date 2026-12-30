@@ -54,6 +54,9 @@ const outcomeOf = (promise) => promise.then(() => ({ outcome: 'accepted' }), (er
 before(async () => {
   restoreSwitches = standInDistrictTenancyForTest(SWITCHES_MEASURED);
   expected = JSON.parse(await readFile(path.join(here, 'callableIsolation.expected.json'), 'utf8'));
+  // The baseline's own file, run before this one on the same emulator, leaves the same made-up people's accounts.
+  const emptied = await fetch(`http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/emulator/v1/projects/${host.PROJECT}/accounts`, { method: 'DELETE' });
+  assert.equal(emptied.ok, true, 'the emulator\'s accounts emptied');
   people = {
     ownerTeacher: await host.signedIn({ label: 'closed-teacher', email: A.teacherEmail, claims: { role: 'teacher' } }),
     ownerStudent: await host.signedIn({ label: 'closed-student', email: 'student.alpha@district-a.test', claims: { role: 'student', studentId: A.student } }),
