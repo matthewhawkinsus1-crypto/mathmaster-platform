@@ -1,5 +1,27 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 12:55 UTC: THE THREE APPROVED PATCHES ARE FINAL. The red job is not theirs
+
+Order, plain `git am`: row 71 `4d40862a4e17`, N1 `b6983763f060`, row 70 `fee2977d5754`. On step 2's end `fcd18f39c50e` they give `51e32a0ee956`, ledger 0. No switch, no server function.
+
+**The red job, `student-runtime-browser-gates/pass3-student-screens-2`, run whole three times, one job at a time, same sealed rig:**
+
+| Tree | Started | `grabTheGraph.mjs` | The other 21 commands |
+| --- | --- | --- | --- |
+| `51e32a0ee956`, with the three | before 10:43 UTC | red, 46 s, ten page timeouts | pass |
+| `51e32a0ee956`, with the three | 11:50 UTC | **pass**, 66 s | pass |
+| `fcd18f39c50e`, WITHOUT the three | 12:21 UTC | **red**, 48 s, the same ten page timeouts | pass |
+
+So it comes and goes, and it comes without the three patches. All seven browser jobs have now passed on `51e32a0ee956`, this one on its second run.
+
+**The machine's load:** 2.1 at 12:38 UTC, during the third run, about fourteen minutes before its red ended; 0.5 at 11:49 UTC, between runs. Nothing recorded the load at the moment of either red. Nothing else heavy of this lane's was running. A loaded machine is therefore not shown to be the cause.
+
+**Likely cause, not proved:** the test starts two servers of its own, cold, and opens ten pages on one of them at the same moment, each waiting up to 30 seconds for the network to go quiet. Every timeout is one of those ten first pages.
+
+**The lanes lead, 12:38 UTC, in full:** "From the lanes lead, a data point for your red: row 30's lane ran pass3-student-screens-2 on 076285297981 (step 2's end fcd18f39c50e plus ITS patches, not yours), same sealed rig: 22 steps, 0 failed, grabTheGraph included. So the base alone is likely not the cause; a loaded machine (page.goto timeouts before any check) or your three are the candidates. Your two reruns will tell; report both with the machine's load noted."
+
+Suite, first load, audit two's words and the other six jobs: the entry below. Not run: emulator suites, Safari, Firefox, the other browser jobs, the whole suite again on `51e32a0ee956`.
+
 ## 30 December, 11:55 UTC: the three approved patches: whole suite and seven browser jobs run, one job red and being run again. NOT FINAL YET
 
 Order: row 71 `4d40862a4e17`, N1 `b6983763f060`, row 70 `fee2977d5754`. On step 2's new end (`fcd18f39c50e`) they give tree `51e32a0ee956`, ledger 0.
@@ -1622,6 +1644,8 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- **`tests/browser/grabTheGraph.mjs` is red now and then (30 December).** Two of three runs here, one of them with none of this lane's patches; row 30's lane had it green. It opens ten first pages at once on a server it has just started. Opening one page first, then the ten, is likely to settle it. Raised only; it may go red on CI for somebody else's change.
 
 - **30 Dec: on a phone held sideways the "Open Work View" button hangs below a tool's heading strip,** by 5 pixels at 844 by 390 and 38 at 667 by 375, where the strip has no words in it. Today's app does it too; N1's patch does not change it.
 
