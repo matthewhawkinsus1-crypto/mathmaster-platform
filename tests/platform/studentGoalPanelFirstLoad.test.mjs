@@ -50,7 +50,8 @@ test('goals on and goals off give the same first loads, file by file, for sign-i
     const on = await firstLoads({ goals: true, outDir: path.join(folder, 'on') });
     assert.deepEqual(Object.keys(off), ['signIn', 'studentHome', 'teacherHome']);
     for (const [page, files] of Object.entries(off)) {
-      assert.ok(Object.keys(files).length >= 10, `${page}: the first load's files are found`);
+      // Sign-in is joined into eight files (scripts/lib/firstLoadChunks.mjs); each Home is many more.
+      assert.ok(Object.keys(files).length >= (page === 'signIn' ? 8 : 10), `${page}: the first load's files are found`);
       assert.deepEqual(Object.keys(on[page]).sort(), Object.keys(files).sort(), `${page}: the same files`);
       const changed = Object.keys(files).filter((file) => files[file].join('\n') !== on[page][file].join('\n'));
       assert.deepEqual(changed, [], `${page}: files that differ with goals on`);

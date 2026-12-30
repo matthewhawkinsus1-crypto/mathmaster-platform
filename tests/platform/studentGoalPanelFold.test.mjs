@@ -56,11 +56,15 @@ test('one true/false: the build constant, the later screens\' copy and the distr
 const built = async ({ entry, goals, plugins = [] }) => {
   const { default: config } = await import('../../vite.config.js');
   const app = await config({ command: 'build', mode: 'production' });
+  // All the app's own settings but one: how the app's first load is joined into files. This is one screen in one file,
+  // with no first load, and a build of one entry refuses that setting.
+  const { output: { codeSplitting, ...files }, ...options } = app.build.rolldownOptions;
+  assert.ok(codeSplitting && options.treeshake, 'the setting left out, and the one the goals modules are dropped by');
   const { output } = await build({
     configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
     define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
     build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(entry, root)), formats: ['es'], fileName: 'screen' },
-      rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
+      rolldownOptions: { ...options, output: files, external: (id) => /^(?:react|firebase)/.test(id) } },
   }).then((result) => (Array.isArray(result) ? result[0] : result));
   return output.map((file) => file.code || '').join('\n');
 };
