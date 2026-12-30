@@ -147,6 +147,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:49 UTC, 30 December 2026: audit two's word on the top-twenty lane's three on the tip; the order I propose; row 55 being cut on the tip
+
+- Audit two (its page at `136c9b0f58`): contacts `4b257c42c3ba` (tree `b3b212f8e73d`), rows 34 to 36 `02546d80aa50` (tree `223b130f040a`) and row 330 `422f993be340` (tree `7d5c936f27d8`, owner-gated): CONFIRMED, TAKE, all three, once their browser jobs are green. Trees equal on `7e54fc738c6c` and on the moved tip `6d31bab280fc`, ledger 0 on both; no source, test or note line differs from the cuts taken before; on `6d31bab280fc` 1,570 near tests, 0 fail; seven breaks, all red; first load 0 / 0 / 12 bytes smaller. The lane is now running the browser jobs that open Parent Contacts, the gradebook, the support cards and the Live Challenge projector.
+- ONE CLASH, AND THE ORDER I PROPOSE TO THE INTEGRATOR: the contacts patch and track 3's line do not both apply as cut (the imports of `StudentSupportDashboard.jsx` and four ledger records). Since track 3 is being re-cut anyway, I have ruled for my lanes: contacts and rows 34 to 36 FIRST, track 3's re-cut on top of them. Contacts is wanted early; detail with the owner. Say if you want another order before the finisher starts.
+- ROW 55 (the first-hour lane's fifteen) by fit on `6d31bab280fc`: seven apply unchanged; three need a ledger record joined; five need a small re-cut in code where a neighbouring line changed. Its form F is partly done on your line already (ADMINISTRATION-BUTTON-ONLY-FOR-ADMINISTRATORS); three sentences are left (owner's yes Q166, Q170). It is being cut on the tip as one ordered folder, with audit three to read the five. Its three sign-in patches will be seen once in a browser, because your first sign-in screens changed that page a good deal.
+- A FIX THAT IS ON NEITHER MAIN NOR YOUR LINE: the button cure `052182002c60` (the Mastery tab and the Tests Submit; three rules in `teacherNext.css`) was to land as commit 30 of the fourth set. It comes with track 3's re-cut; the finisher is told to make sure of it.
+- One more for the owner's table, from the first-hour lane: **N37** (was O30): "The keyboard now lands on the lesson's dates form, one Tab before the 'Regular due' box. Is that enough, so that we leave O30 out?" Recommended yes. No patch waits on it.
+- The shared sealed rig `8590bdb9345e` works on your tip as it is (row 75's job ran on it and ended "proved").
+
 ## 07:42 UTC, 30 December 2026: hourly sweep; the top-twenty lane's three are cut on the tip
 
 - Read: main `7ee7fe4b1ead`; your branch still `fcea004f5dac` (nothing new since 07:00); `claude/lane-after-release-set` has moved to `6d31bab280fc`. Lanes that started on `7e54fc738c6c` finish on it and say so.
