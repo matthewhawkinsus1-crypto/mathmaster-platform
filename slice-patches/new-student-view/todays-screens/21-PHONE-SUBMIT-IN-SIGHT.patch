@@ -1,20 +1,22 @@
 diff --git a/docs/plans/switch-ledger/notes/phone-submit-in-sight-under-a-heading.md b/docs/plans/switch-ledger/notes/phone-submit-in-sight-under-a-heading.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..cda08b0f3b73800c94fbb130c9439caa32b7fac5
+index 0000000000000000000000000000000000000000..1e89b2cdfdba2376c6fb649fa731ff1409fc7cb4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/phone-submit-in-sight-under-a-heading.md
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,13 @@
 +# On a phone, Submit is in sight as a My Path or Recovery question opens
 +
 +Box **a**: a visible change with no switch, in today's student view. The owner's yes: Q743 and Q745, 30 December 2026.
 +
-+On a phone a question is laid out one screen tall. In a lesson nothing stands above it. In a My Path session, a Recovery and a Recovery's practice, the page's own heading does, so the question's bar, with Submit or Save answer, waited past the bottom of the screen under a blank stretch. Now the question is as tall as its work there, the page scrolls, and the bar stays at the bottom of the screen.
++On a phone a question is laid out one screen tall. In a lesson nothing stands above it. In a My Path session, a Recovery and a Recovery's practice, the page's own heading does, so the question's bar, with Submit or Save answer, waited past the bottom of the screen under a blank stretch. Now the question is as tall as its work there, the page scrolls, and the bar stays in view.
 +
 +A lesson's question, a Test and a Live Challenge are laid out as before. Nothing that is graded, saved or sent changes.
 +
 +The new student view had this mend in its own stylesheet (`new-view-phone-submit-in-sight.md`). The one rule now serves both views, so its three lines there are gone.
 +
 +**Held by:** `tests/browser/newStudentViewPlaces.mjs`, which CI runs: for each of the three places the answer's box and Submit are both on the screen as the question opens, in the new view and in today's.
++
++**An expectation is changed:** `tests/platform/pathHorizontalViewportLock.test.mjs` spells out the session's wrapper, which now carries the mark the rule asks for; the test asks for it too.
 diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
 index adef7dd7e604faffc9a9540675000b5e12141572..4046d2947452eab6669304e4389e1c85558cb1ea 100644
 --- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
@@ -145,3 +147,16 @@ index add5a68c666fd65ac6535cb1c7af666cdcb26151..93a2acc8fe1d069378b01b4157430053
        }
        const found = await auditAccessibility(page, { name: label, viewport: view.name });
        const violations = Object.values(found.details);
+diff --git a/tests/platform/pathHorizontalViewportLock.test.mjs b/tests/platform/pathHorizontalViewportLock.test.mjs
+index fac57e25af0cd00ec5b18642d7aef33032816c1c..ea7ffeb8ee60f5ac5c16b8116543fed2f060e299 100644
+--- a/tests/platform/pathHorizontalViewportLock.test.mjs
++++ b/tests/platform/pathHorizontalViewportLock.test.mjs
+@@ -9,7 +9,7 @@ test('Path session owns a horizontal viewport lock instead of relying on CSS alo
+   assert.match(source, /window\.scrollTo\(0, top\)/);
+   assert.match(source, /window\.addEventListener\('scroll', scheduleRestore/);
+   // The wrapper is the page's <main>, or a plain <div> in a teacher's page (studentScreensInTeacherPages.test.mjs).
+-  assert.match(source, /<Landmark ref=\{workspaceRef\}\s+style=\{TOOL_WRAPPER\}\s*>/);
++  assert.match(source, /<Landmark ref=\{workspaceRef\}\s+data-question-under-heading=""\s+style=\{TOOL_WRAPPER\}\s*>/);
+   assert.match(source, /<Landmark ref=\{workspaceRef\} style=\{WRAPPER\}>/);
+ });
+ 

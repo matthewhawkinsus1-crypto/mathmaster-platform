@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..2c061a5ccea684d2cfcfec87ead4e70c4b104661
+index 0000000000000000000000000000000000000000..5af42f8b7f4c91e9a94542d0b180e3a39441861e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
 @@ -0,0 +1,9 @@
@@ -10,7 +10,7 @@ index 0000000000000000000000000000000000000000..2c061a5ccea684d2cfcfec87ead4e70c
 +
 +While a Warm-Up is open, a notice came over the top of the page every two minutes. On a phone it hid the page's heading for some seconds. The new view's top bar already names the open Warm-Up, with its time and the way there, so the notice does not come.
 +
-+**It still comes where that bar is not drawn:** in a question of another lesson, on a phone, in a short window or in full screen. It goes when the student is back under the bar. The exit ticket's notice is as it was.
++**It still comes where that bar is not drawn:** in a question of another lesson, on a phone, in a short window or in full screen, within half a minute. It goes when the student is back under the bar. The exit ticket's notice is as it was.
 +
 +**Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
 diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
@@ -89,10 +89,10 @@ index 8f7e0bd19e3a81a80f506ae4ccc391d6d63c95f8..c9b21532a2a3cc65429bbf436093867e
        if (lastReminderAt && now - lastReminderAt < 120000) return;
  
 diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
-index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..57691b653cc961421e5e722b8396eb9e92423b44 100644
+index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..4c49faa80a9ea7361b661584ead931e64df4bb8e 100644
 --- a/tests/browser/newStudentViewFrame.mjs
 +++ b/tests/browser/newStudentViewFrame.mjs
-@@ -358,6 +358,32 @@ const row = page.locator('[data-next-row]').first();
+@@ -358,6 +358,33 @@ const row = page.locator('[data-next-row]').first();
        await context.close();
      }
    },
@@ -101,7 +101,7 @@ index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..57691b653cc961421e5e722b8396eb9e
 +  told: async () => {
 +    const notices = (page) => page.locator('.mm-toast').filter({ hasText: 'Warm-Up' });
 +    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) {
-+      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...size });
++      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: { ...WARM_UP_OPEN, twoToday: '1' }, ...size });
 +      let seen = 0;
 +      const stay = async (ms) => { for (let at = 0; at < ms; at += 250) { seen += await notices(page).count(); await page.waitForTimeout(250); } };
 +      await stay(3000);
@@ -109,12 +109,13 @@ index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..57691b653cc961421e5e722b8396eb9e
 +      await stay(2000);
 +      check(seen === 0 && await shown(page, '.sv-live, [data-next-live-bar]') > 0, `told ${name}: no Warm-Up notice over Home or Assignments, and the bar says it`, seen);
 +      if (name === 'phone') {
-+        await page.evaluate((path) => { window.history.pushState({}, '', path + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }, '/assignments/a-today-2/classwork/1');
++        await page.goto(page.url().replace(/^(https?:\/\/[^/]+)[^?]*\?.*$/, `$1/assignments/a-today-2/classwork/1?${new URLSearchParams({ as: 'student', studentId: PLAIN, studentView: 'new', ...WARM_UP_OPEN, twoToday: '1' })}`), { timeout: 180000 });
 +        await page.waitForSelector('html[data-question-layout="phone"]', { timeout: 60000 });
-+        await notices(page).waitFor({ timeout: 10000 }).catch(() => {});
++        // The school clock asks twice a minute.
++        await notices(page).waitFor({ timeout: 40000 }).catch(() => {});
 +        check(await notices(page).count() === 1 && await shown(page, '.sv-top') === 0, 'told phone: in another lesson\'s question, with no top bar, the notice comes');
-+        await page.goBack();
-+        await page.waitForSelector('html:not([data-question-layout])', { timeout: 60000 });
++        await page.locator('.mathmaster-unified-nav-back:visible').first().click();
++        await page.waitForSelector('html:not([data-question-layout]) .sv-top', { timeout: 60000 });
 +        await page.waitForTimeout(1500);
 +        check(await notices(page).count() === 0, 'told phone: back under the top bar, it goes');
 +      }
