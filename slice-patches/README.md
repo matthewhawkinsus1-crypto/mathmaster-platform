@@ -248,10 +248,12 @@ The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line
   the one their patch 6 gives, byte for byte. Switched on, a student's first load goes from 633,284 to 632,959 as downloaded (325 less) and from 1,919,186 to 1,918,612
   as written (574 less). No full suite.
 
-## 51: a calculator opened before the frame comes (30 December; full runs on, then audit eight)
+## 51: a calculator opened before the frame comes (30 December; at audit eight)
 
 `51-05-M-calculator-before-the-frame.patch`, sha256 `694da5cd24e7c8687352224c7df1cc1103390700b6cd03d24fa13c0503187f4c`, after 50 (tree `2e8d49129485`); tree `a9c1282e62ed`. New student view only.
 Found by audit eight, older than 49 and 50. On a slow connection, a graphing calculator opened before the frame's file came stayed over Submit and the tools until it was
 closed. The frame now has it drawn again as it arrives, so it goes beside the work. One the student has moved stays. Its check is red without the line.
 Before building: no open pull request and none of the polish fixes lane's patches touches that calculator's file, and this patch does not either.
 Its first form was red in `studentQuestionFrame.test.mjs`: no file of the frame may name a calculator. The line now lives in `questionCalculatorPlace.js`, which places them; the test is unchanged.
+On its tree: `newStudentViewQuestion` 306 of 306, `newStudentViewFrame` 130, 170 related tests, ledger from 50 0, lint 0. Switched off, the build is patch 7's byte for byte; switched on,
+nothing is added to the first load as written (1,918,612). No full suite.
