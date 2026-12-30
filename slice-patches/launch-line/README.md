@@ -30,5 +30,5 @@ and gets no question. The program is as audit ten read it. Deploy: Functions.
 - Switch ledger from the launch line's tip: exit 0. **From `main` it exits 1, and did before these patches:** 4 hunks of the line's own
   have no box and 8 records are gone, in `districtTenancy.mjs`, `browserCarriesDistrict.js` and `ownSettingsSwitch.js`. These patches
   add none.
-- Lint 0. Build 0. Planted faults: 5 in A and 1 in B, each red.
+- Lint 0. Build 0. Planted faults: 4 in A and 1 in B, each red.
 - Whole suites on the end tree: running.
