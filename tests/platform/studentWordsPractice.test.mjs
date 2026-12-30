@@ -1,8 +1,8 @@
-// American spelling on the student's screens: "practice", "practicing", "practiced" (the owner, 29 December 2026).
+// American spelling on every screen: "practice", "practicing", "practiced" (the owner: the student's screens on
+// 29 December 2026, the teacher's and author's four sentences on 30 December).
 //
 // Every string, template and line of JSX text under src/ and functions/ is read from the parsed code, so a comment or a
-// name in the code is not counted. What is left with an "s" is listed: two keys nobody sees, and four sentences only a
-// teacher or an author reads, which the owner has not been asked about yet.
+// name in the code is not counted. What is left with an "s" is listed: two keys nobody sees.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -38,16 +38,12 @@ const spelledWithS = (file, text) => {
   return found;
 };
 
-test('no student screen spells practice with an "s"', () => {
+test('no screen spells practice with an "s"', () => {
   const left = ['src', 'functions'].flatMap(filesUnder).flatMap((file) => spelledWithS(file, readFileSync(new URL(file, root), 'utf8')).map(() => file)).sort();
   assert.deepEqual(left, [
-    'functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs', // a warning to the author of a question
-    'src/components/teacher/AssessmentSkillInspector.jsx', // a teacher's screen
-    'src/components/teacher/TestCyclePreview.jsx', // a teacher's screen
     'src/platform/ccmr/domainReadiness.js', // a key: 'ready_not_practised'
     'src/platform/mastery/progressPresentation.js', // a key: 'practised'
     'src/platform/mastery/progressPresentation.js', // the same key
-    'src/platform/teacher/testCyclePreviewModel.js', // a teacher's screen
   ]);
 });
 

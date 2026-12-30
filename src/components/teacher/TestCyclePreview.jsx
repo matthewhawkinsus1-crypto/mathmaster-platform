@@ -330,7 +330,7 @@ export const TestCyclePreview = ({ assignment, onClose, onPreviewReview = null, 
               <section style={{ background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: 14, padding: 18, display: 'grid', gap: 10 }}>
                 <h2 style={{ margin: 0, color: 'var(--mm-text-strong)' }}>Corrections</h2>
                 <p style={{ margin: 0, lineHeight: 1.55 }}>
-                  Each student's corrections are built from the Test questions THEY missed: one entry per weak skill, practised on
+                  Each student's corrections are built from the Test questions THEY missed: one entry per weak skill, practiced on
                   parallel questions (never the Test item), with hints and three tries per question. A skill is finished after
                   the required number of correct answers. Corrections never change the recorded grade; finishing them opens the retest.
                 </p>

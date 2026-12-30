@@ -1,6 +1,6 @@
-# "Practice" on the student's screens, not "practise" (lane: demo district rehearsal)
+# "Practice" on every screen, not "practise" (lane: demo district rehearsal)
 
-Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge. The owner asked for it on 29 December 2026:
+Box **a**, a visible change of words with no switch. **The owner said yes on 30 December 2026** (Q700), to ship with the launch releases. He asked for it on 29 December 2026:
 "change 'Practise' and 'Practising' to 'Practice' and 'Practicing' on the student screens".
 
 **What changes:** the spelling, in 42 places in 24 files, and nothing else. "Practised" became "practiced" too: it stands on the same screens, often in the same
@@ -10,14 +10,14 @@ and "Practice one like this". Three of the 42 are what a teacher reads on a stud
 
 **What did not change:** names in the code, and two stored-looking keys (`practised`, `ready_not_practised`) no one sees.
 
-**Left for the owner to choose:** four sentences only a teacher or an author reads.
+**The four sentences a teacher or an author reads** follow in a second patch. The owner said yes to them too on 30 December 2026: "Yes to Q700".
 
-| Where | Words |
+| Where | Words now |
 | --- | --- |
-| Teacher, skill inspector of an exam (`AssessmentSkillInspector.jsx`) | Not practised |
-| Teacher, preview of a Test Cycle (`TestCyclePreview.jsx`) | ... one entry per weak skill, practised on parallel questions ... |
-| The same preview (`testCyclePreviewModel.js`) | Practised on parallel questions, never the Test item itself. |
-| Author of a systems question, a warning (`algebraicSystemsEngine.mjs`) | If the question should practise elimination or substitution ... |
+| Teacher, skill inspector of an exam (`AssessmentSkillInspector.jsx`) | Not practiced |
+| Teacher, preview of a Test Cycle (`TestCyclePreview.jsx`) | ... one entry per weak skill, practiced on parallel questions ... |
+| The same preview (`testCyclePreviewModel.js`) | Practiced on parallel questions, never the Test item itself. |
+| Author of a systems question, a warning (`algebraicSystemsEngine.mjs`) | If the question should practice elimination or substitution ... |
 
 No email, printed page, built-in question bank or page template in this repository has the British spelling. Lessons teachers wrote are in the database and were not read.
 
