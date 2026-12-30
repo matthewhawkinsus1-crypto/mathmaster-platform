@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 18:16 UTC: patches 1 and 3 seen in real Firefox
+
+By the Firefox half, Firefox 155. **1 works:** its test is red without it and green with it; Submit is 5 presses of Tab from the answer box, 11 before. "Learning goal" is still out of order on one screen, a small matter 1 does not cure. **3 harms nothing:** the drag is 8 of 8 with and without. 2, 4 and 5 are not run in Firefox yet.
+
 ## 2026-12-30, 18:11 UTC: patch 5 cut again; its space follows the button, not a width
 
 `5-OWNER-GATED-CONTACT-BUTTONS-APART.patch`, sha256 `023bc712fbe090c133456754d9e8d6d46a6515af46d366e01f6a6b96876ae32e`, tree on file 2 `c12198f5c595`; the five end at `8b70ba2daaa6`, ledger 0. The reader was right: the button drops in windows up to 1024 px too. The README has the measures. Near platform tests on the five, with 5's first cut: 6,151 of 6,151; the 126 that read Contacts pass with this one. First load 0 / -1 / -1. The laptop picture is the same pixel for pixel.

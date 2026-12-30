@@ -24,4 +24,6 @@
 
 **Not cured by 1:** "Learning goal" is drawn under the work and is before it in the page, as in today's view: one press more before the answer box in Firefox.
 
-**Not run yet:** the whole unit suite, CI's browser jobs, the emulator suites, 1 in real Firefox with the patch. Nobody has seen 2 or 3 in a real Safari.
+**In real Firefox 155 (the Firefox half, 30 December).** Patch 1: "Submit is first" red without it, green with it (2 of 2); Submit is 5 presses of Tab from the answer box, 11 before; the calculator stays open from 1366 to 900 and back, and the typed answer stays. "Learning goal" still comes out of order on one screen: patch 1 does not cure that. Patch 3: Grab the Graph's drag 8 of 8 with and without it, so it harms nothing there.
+
+**Not run yet:** the whole unit suite, CI's browser jobs, the emulator suites; 2, 4 and 5 in Firefox. Nobody has seen 2 or 3 in a real Safari.
