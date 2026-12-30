@@ -1,32 +1,53 @@
 # Unworked answers (track 16): one rule per patch, no switch
 
-A fix for boxes that mark an answer right when the work asked for is not done. **Not applied anywhere.** Counts only here: which questions, and how, is with
-the owner.
+A fix for boxes that mark an answer right when the work asked for is not done, and what goes with it. **Not applied anywhere.** Counts only here: which
+questions, and how, is with the owner.
 
-**First base:** commit `6899d1248` on `claude/lane-after-release-set`, with `slice-patches/launch-trial-other-side/` 34 to 61 as they stand at `eb49e40c0`, in
-`LC_ALL=C ls` order: tree `ae1bfe9d3e2f`. **Second base:** the same list as at `0efb9ca4b`, one test line more: tree `d2941fbe7e47`. The files apply to both
-unchanged, with `git apply --index`, in order.
+**Base:** `main` `4c57c407a3e5`, tree `e5e4f47dbb7a`. `git apply --index`, in `LC_ALL=C ls` order.
 
-| File | sha256 | Tree after, first base | Tree after, second base | What |
-| --- | --- | --- | --- | --- |
-| `00-THE-GRADERS-READ-THE-QUESTION-AS-WRITTEN` | `8608b64420d6a8515383f784d9a57dd34e2657f8bfb6da618a8c8f90a04ea229` | `c2ded8301b09` | `a5dc10237255` | the marking rules that read a question's words read them as authored |
-| `01-THE-QUESTION-TYPED-BACK` | `89ebf1a5b8ac3dc3ae256a0a6eb65a5a673043e9424bbb6a8fd56edb10b4a201` | `c6cf0914e0c8` | `63ebb2a14977` | the question's own given is not its answer. **Lands with 01b, as one step** |
-| `01b-THE-ANSWER-CHECK-TEST-FOLLOWS-01` | `edc2ea60c882ffc4392f456975f38aa9e01255107b7ce787554504e9745a9375` | `d2d606a232bf` | `29d7524a4e0f` | one test of `main` follows 01 (below) |
-| `02-AN-INEQUALITY-IS-SOLVED` | `9d0d40a81a13fe27f5f17de26af1d5d5e2a3aef83e742ffddc892cd8ca6494e2` | `25c94b463e51` | `fb449f09cc2e` | where a solved inequality is asked for in words, the letter must stand alone |
-| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `320dba8892c52486fb997e818b9507e1a3d778252e7f6fb6b729c1fadf398655` | `7f9509d03b2e` | `74a31b3348ef` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
-| `04-FOUR-LABELS-SAY-SOLVED` | `2b21c9162f62d27951d299f5a96a69d1b77903d0f43072601d7fa09605413977` | `b926b7dcfffb` | `de0dd6d65c45` | content: four lesson labels say which letter to solve for |
+| File | sha256 | Tree after | What |
+| --- | --- | --- | --- |
+| `00-THE-GRADERS-READ-THE-QUESTION-AS-WRITTEN` | `16c39871bc7b65fc216e0fe1d42a00972bf1a7ab0f2f0c4d7da3d47c21ab702f` | `21d31ddfc691` | the marking rules that read a question's words read them as authored |
+| `01-THE-QUESTION-TYPED-BACK` | `011b4b5ff331a55ee9fcf7b56ead81ef7d1fe196cd03add9ece6eca4b90c70f9` | `642c9b47fce6` | the question's own given is not its answer. **Lands with 01b, as one step** |
+| `01b-THE-ANSWER-CHECK-TEST-FOLLOWS-01` | `fd0d901efe65419873fa07a2ac3915be3e86925e219bbe05c3e30315d04b0c82` | `b54be3e223fb` | one test of `main` follows 01 (below) |
+| `02-AN-INEQUALITY-IS-SOLVED` | `d558f326177ce3459f2dd5683585bd0d5e119b150b344949f9906c0b86ffe0bc` | `8c03074d43c4` | where a solved inequality is asked for in words, the letter must stand alone |
+| `02b-WHAT-TO-DO-NEXT` | `b0a9ff4f64ba8cd3a500905436e05d0df17db27b268c240b832bb3c2ac18ff5e` | `1f320610ec3e` | the box tells the student what to do instead; no try is used |
+| `02c-A-FRACTION-IN-ITS-OWN-BRACKETS` | `c07559f7237143a347799e03eadaa903940c07fb66feb22882760dcef1fa14e7` | `91ecc45a6197` | a fraction in one pair of brackets is a fraction, before 03 puts the setting on more boxes |
+| `03-THE-FRACTION-SETTING-WHERE-IT-WAS-MISSED` | `8f1f0e2ca507f6a43735082cc0c61089e490b7308faf32037dad01c33cbc14c1` | `7ac5363275a4` | content: a box that asks for a fraction gets the owner's fraction setting (Q52) |
+| `04-FOUR-LABELS-SAY-SOLVED` | `2b21c9162f62d27951d299f5a96a69d1b77903d0f43072601d7fa09605413977` | `442ad7c15041` | content: four lesson labels say which letter to solve for |
+| `05-A-BOX-MAY-ASK-FOR-A-DECIMAL` | `f00b9df6932854e4df72b12ac48804bf489d1b56d7d1f933b65b8fe641aa8766` | `dd62a7063f46` | a setting, and the six boxes that ask for a decimal |
+| `06-A-BOX-MAY-ASK-FOR-SIMPLEST-FORM` | `e4a6b5fb49f235cece5ef9dd19aa32d00d9b4b845b1bda44a29a837dd4d12c91` | `24f07694bcb1` | a setting, and the six boxes that ask for simplest form |
+| `07-A-SIGN-PASTED-FROM-A-TYPESET-PAGE` | `17f653d63c94ec337cbd8f5fb5551e18d26e56e321345419d12cf28374801639` | `0db2d72b518f` | > and < pasted from a typeset page are read as the signs |
 
-**Withdrawn:** `ad08226f7e0e`, `cb8cdde206c0`, `ca1010843625`, `f70a903b6aae` (01); `f36b17a14d80`, `360eba655012`, `21f318d13ee6` (02); `c398f7ec3609` (00).
+**On the queued launch list** (`launch-trial-other-side/` 34 to 61, tree `d2941fbe7e47`) the code of 00 to 02c, 04 and 07 applies as it is. The ledger's
+records are written again there, and 03, 05 and 06 need the question bank's release built again (`npm run release:path:build`), because it is one generated file.
 
-**What each waits for**
+**Withdrawn:** every earlier cut of 00, 01, 01b, 02 and 03: `8608b64420d6`, `c398f7ec3609` (00); `89ebf1a5b8ac`, `ad08226f7e0e`, `cb8cdde206c0`,
+`ca1010843625`, `f70a903b6aae` (01); `edc2ea60c882` (01b); `9d0d40a81a13`, `f36b17a14d80`, `360eba655012`, `21f318d13ee6` (02); `320dba8892c5` (03).
 
-- **00:** an audit's TAKE. It changes no mark the server gives, for every question in the repository.
-- **01 and 01b:** an audit's TAKE, and the owner's yes to stricter marking (AC19).
-- **02:** an audit's TAKE.
-- **03:** the owner's yes (AC18), then a publish of the question bank, a yes of its own.
-- **04:** the owner's yes, then a re-import of three lessons, a yes of its own.
+**The owner has said yes** to each rule: 00 (Q848), 01 (Q846), 02 (Q847), 03 (Q853, for ten boxes: the eleventh is asked for), 04 (Q854), 05 (Q850), 06
+(Q851), 07 (Q852, and the integrator rules that it needs no switch). Two figures he was given have changed: 02 was asked as 70 boxes and is 43 (47 with 04);
+00 was asked as 23 bytes on the first load and is 1 on the teacher's Home.
+
+**What each still waits for:** an audit's TAKE on these cuts, the runs named at the end, and his yes to the merge and the release by number. 02b: his yes to the
+two sentences. 03 and part of 05: a publish of the question bank. 04, 06 and part of 05: a re-import of the lessons.
 
 **No mark already given is read again,** and an item issued before keeps the marking it was issued with.
+
+## 02b: the two sentences
+
+- The question typed back: "That is the question. Write the answer."
+- An inequality not yet solved: "Solve the inequality first."
+
+They show under the box, where the checker's other sentences do, and behave as those do. The entry is held, nothing is sent and **no try is used**. In Live
+Challenge the box adds that the entry cannot be locked in; on a Test, where nothing is sent a question at a time, it warns that the entry cannot be marked
+right. English only, as the checker's other sentences are. A multiple choice never shows one. An item issued before shows none and is marked as before.
+
+| Where a sentence can show | Questions | Boxes |
+| --- | ---: | ---: |
+| My Math Path | 212 | 482 |
+| Lessons | 444 | 957 |
+| Tests | 27 | 37 |
 
 ## 01b: the expectations of `main` that change, in plain words
 
@@ -41,6 +62,9 @@ No other test of `main` changes its expectation under 01. Under 02 and 04, none 
 
 ## Proof, in counts
 
+The counts in this table were taken on the cuts before these. The rules' code differs from them in one thing: a product sign before a negative number is read.
+They are to be taken again on these trees.
+
 | | 01 | 02 | 02 with 04 |
 | --- | ---: | ---: | ---: |
 | Answers of the survey marked before and after (every bank and lesson, in many written forms) | 100,643 | 100,643 | |
@@ -52,16 +76,24 @@ No other test of `main` changes its expectation under 01. Under 02 and 04, none 
 | Boxes whose marking changes | 14 | 43 | 47 |
 | Questions the rule reads something in | 654 of 1,836 | | |
 
-- **Broken on purpose:** 01, 40 of 40 seen; 02, 26 of 27. The one not seen changes no verdict we could find.
-- **Ledger** from main (`--base 23f5bdcca`): 0 on every tree. **Lint** 0.
+- **Broken on purpose,** on the cuts before: 01, 40 of 40 seen; 02, 26 of 27. The one not seen changes no verdict we could find.
+- **Ledger** from main (`--base 23f5bdcca`): 0 on every tree. **Lint** 0 on a tree that holds all eleven. **The answer-acceptance check** (`npm run audit:answer-acceptance`): passes on the tree after 06.
+- **First load** (sign-in / student Home / teacher Home, gzip bytes, change from `main`): 00, -1 / 0 / +1; after 01b and after 02, 0 / 0 / 0; after 02b,
+  -1 / -10 / -9.
 - **00 and a translated scenario:** the screen keeps no authored copy of a scenario. So one that has a translation is read on neither side. No question in the
   repository has one.
 
-## 03 and 04, content
+## 03 to 07
 
-**03:** ten My Math Path boxes ask for a fraction in words and lack the setting that sends a decimal back with a sentence, without using a try. They get it, and
-each family's version moves. In every one the key and an equal fraction stay right. A new test finds any My Math Path box that asks for a fraction in words and
-lacks the setting; it found four that the survey had missed. **04:** the labels of four boxes in three lessons.
+- **03:** eleven My Math Path boxes ask for a fraction in words and lack the setting that sends a decimal back with a sentence, without using a try. They get it,
+  and each family's version moves. A new test finds any such box, in every version of a question. It leaves five boxes, each with its reason; four are the owner's to decide.
+- **04:** the labels of four boxes in three lessons.
+- **05:** "Write it as a decimal, not a fraction, a percent or a calculation." Four My Math Path boxes and two lesson boxes.
+- **06:** "This fraction can still be simplified. Write it in simplest form." Six boxes in two lessons.
+- **07:** every entry with a pasted sign is marked as the same entry with the sign typed, wrong ones included, in the lesson, on the server and on My Math Path.
 
-**Not run yet:** the whole unit suite and the tools tests (running, on 00 to 02 over the second base), the emulator suites, the browser jobs, the first-load
-measure, and an audit of these cuts.
+## Runs
+
+- **Whole unit suite and tools tests, on the last tree `0db2d72b518f`:** running since 23:10 UTC, 30 December.
+- **The cut before, 00 to 02** (tree `fb449f09cc2e`): 26,206 tests, 26,204 pass, 0 fail, 2 skipped; tools 2,175, 0 fail.
+- **Not run yet on these cuts:** the counts above, the emulator suites, the browser jobs, a paste in a real browser, the first load of 07 after its last cut, an audit.

@@ -1,0 +1,736 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index 9e87e4e9bd..5566137f5c 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -1,13 +1,18 @@
+ [
++{"key":"028c78bc83b84c27","at":"+414","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"16218ec6fa4fe76b","at":"+450,42","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"18f190c8840b50c5","at":"+397","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"1d05fc13cc26e663","at":"+532,3","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"3a3ef2b962f84842","at":"+716","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
++{"key":"3de7ddf7af12492e","at":"+644,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"427389dd00d95ad2","at":"+890,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"6a46e475a4334ab9","at":"+374,12","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"6eee151bc2249795","at":"+648","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
+ {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index ac338be2dc..222546fffa 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -58,5 +58,6 @@
+ {"key":"e97e75c4b74a1f5e","at":"+4704,2","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: off, a room's settings, an item and its public copy come back as they went in; on, a new room is stamped and its items carry their tries and wait. Test: tests/platform/liveChallengeFairGuessing.test.mjs."},
+ {"key":"eed05af011bb350c","at":"+9","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"ef776aabb8dfe130","at":"+5060,9","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+-{"key":"f0a4dc11ef0572e8","at":"+5141","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."}
++{"key":"f0a4dc11ef0572e8","at":"+5141","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"fc61ef93cba81da5","at":"+724","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+index c3d80582b7..2f2fe372f7 100644
+--- a/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/mathPathFunctions.js.json
+@@ -38,6 +38,7 @@
+ {"key":"c15f3f8a79da3962","at":"+330,7","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"d19b9f08c31b9062","at":"+3096,4","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."},
+ {"key":"d2fae582c8e9fe58","at":"+267","box":"d","what":"Secure Test questions stay out of practice and live games: the import refuses one that is not marked as a Test question"},
++{"key":"eaa2b4c310aff24e","at":"+3044","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"f142ea889031cb53","at":"+2379,3","box":"d","what":"Secure Test questions stay out of practice, and My Math Path looks at every question a skill has"},
+ {"key":"f7b76c34895085ed","at":"+3102","box":"a","what":"The owner's rule (23 December 2026): the list of who may read a student's record is their current teacher. My Math Path evidence and mastery ask for that teacher inside their own transaction; the same reads as before. Tests: tests/platform/currentTeacherOnly.test.mjs, each with a planted fault."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
+index 43c6992158..bab7731f35 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerFormGrading.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"16f218e68141591e","at":"+33,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"98d3bf559ed0307f","at":"+31,2","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, 2026-12-20 18:03 UTC): Pre-Flight's key-in-form check reads the keys and judges them by the function the server shares (functions/shared/answerFormKeyCheck.mjs, re-exported by answerFormGrading.mjs, the chunk Pre-Flight already loads); its sentences, the survey and the probe are byte-identical. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/platform/answerFormRules.test.mjs, tests/platform/answerFormLoading.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index fde8b1c27f..f56a1f0949 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -1,9 +1,9 @@
+ [
++{"key":"0a982d2d4448bb05","at":"+31,4","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"4629b6ef1d73b203","at":"+24","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+-{"key":"7f87023d86927e5c","at":"+31,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+diff --git a/docs/plans/switch-ledger/functions/shared/workLeft.mjs.json b/docs/plans/switch-ledger/functions/shared/workLeft.mjs.json
+new file mode 100644
+index 0000000000..8c19f30dd5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/workLeft.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2c2769347f94b627","at":"+1,37 (added)","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/what-to-do-when-work-is-left.md b/docs/plans/switch-ledger/notes/what-to-do-when-work-is-left.md
+new file mode 100644
+index 0000000000..471cd48ee2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/what-to-do-when-work-is-left.md
+@@ -0,0 +1,9 @@
++# What a student is told when the entry leaves the work to do
++
++Switch: none. The owner asked for it with his yes to the two rules it serves (Q846, Q847).
++
++The question typed back and an inequality still to be solved are refused by the graders. The box now says what to do instead: "That is the question. Write the answer." and "Solve the inequality first."
++
++It shows where the checker's other sentences show, under the box, and behaves as they do: nothing is sent, so no try is used. In a Test nothing is sent a question at a time, so there the sentence only warns; in a Live Challenge it comes before the lock-in.
++
++A My Math Path, Test, Corrections or Live Challenge box has no keys on the device. The server sends, with the item, what its grading decided for the box: the question's own givens as they are read, and whether the inequality must be solved. An item issued before has neither, and is marked as it was.
+diff --git a/docs/plans/switch-ledger/src/FractionGrader.jsx.json b/docs/plans/switch-ledger/src/FractionGrader.jsx.json
+new file mode 100644
+index 0000000000..61afb8d193
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/FractionGrader.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"7fa2a0168701f97a","at":"+33,3","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"7fc32ed262d9fed1","at":"+9,3","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"ffad851ba6ea5e8e","at":"+1","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+index f6f348cb84..73d5cb714f 100644
+--- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"31b2a2303d27e911","at":"+48,6","box":"a","what":"The formula box is drawn only when the question has a formula (waits for the owner's yes) (notes/no-empty-formula-box.md)"},
+ {"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
++{"key":"79366a0ddfaa6803","at":"+9,3","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"c17a3fd7edfee5c5","at":"+28,3","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"f379fc7ad95bd413","at":"+22","box":"d","what":"GIVEN-TYPED-BACK (a fix, the owner's yes Q846): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+index fbf01983eb..0346bff26e 100644
+--- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -1,7 +1,11 @@
+ [
+ {"key":"022da6803e102b0f","at":"+404,2","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
++{"key":"1809eb5e4427b049","at":"+299","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
++{"key":"366ad0c54d8b36b0","at":"+304,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+ {"key":"62118755382ed070","at":"+214","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
++{"key":"a4866eb0770729e5","at":"+22,3","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"bbc07a14b3f1efb8","at":"+289,7","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"fbda95e57ce2d3cd","at":"+147","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+index e1675b2a72..213c242a49 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"9c7c764ac7a9ca6c","at":"+196","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"c5af65ed77d82b0b","at":"+254","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"e2e76238f11b194d","at":"+4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+index f2da8c1bad..254626f14e 100644
+--- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
++++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"0c571993ad32dbb9","at":"+719","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
++{"key":"32fc90c8cf3799f7","at":"+270","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"45632666f71bd515","at":"+302,3","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
+-{"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
++{"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"},
++{"key":"e89b6af0a6f2b996","at":"+13","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
+new file mode 100644
+index 0000000000..68db287107
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/interaction/useAnswerFormRules.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"00726441c2dee8c5","at":"+32,7","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"25b2748f4624f164","at":"+41,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"712494b9672ac31f","at":"+65","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"8d3b2cbabaa6846b","at":"+21,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
+new file mode 100644
+index 0000000000..b5ce8574f8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/liveChallengeEntry.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"04e5c22b15907ff3","at":"+25","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"42ac553ac93b9de5","at":"+2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
++{"key":"995e72fc5f600ce8","at":"+29","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+index dcddf7a903..2adcc83209 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -2,8 +2,8 @@
+ {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
+ {"key":"c0bfde571ff61ceb","at":"+189,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+-{"key":"c8a4c93e8ca3a6ae","at":"+40,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+-{"key":"cb103e6b2489b8a5","at":"+507","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"c622b7a79f84f0d0","at":"+40,5","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+-{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
++{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
++{"key":"ed980d9f959d7d4c","at":"+508,3","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"}
+ ]
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 770cd1db26..4488fb7faf 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -371,7 +371,18 @@ function inIssuedOrder(choices, order) {
+   return fits ? order.map((place) => choices[place]) : choices;
+ }
+ 
+-function normalizeResponseFields(fields = [], question = {}, { keepIssued = false } = {}) {
++// What this box's grading decided at issue about an entry that leaves the work
++// to do (workLeft.mjs): the question's own givens, and whether the inequality
++// must be solved. Taken from the stored decision, never worked out again, so a
++// box says it exactly where its grader refuses it. Not a key. The same few lines
++// as workLeft.mjs publicWorkLeft, which this CommonJS module cannot load here.
++const workLeftOf = (graded) => {
++  const givens = Array.isArray(graded?.givens) ? graded.givens.map((given) => String(given)) : [];
++  if (!givens.length && graded?.solvedInequality !== true) return {};
++  return { workLeft: { ...(givens.length ? { givens } : {}), ...(graded.solvedInequality === true ? { solvedInequality: true } : {}) } };
++};
++
++function normalizeResponseFields(fields = [], question = {}, { keepIssued = false, privateGrading = null } = {}) {
+   const safeSymbols = (value) => (Array.isArray(value) ? value : [])
+     .map((symbol) => String(symbol || '').trim())
+     .filter(Boolean)
+@@ -400,6 +411,7 @@ function normalizeResponseFields(fields = [], question = {}, { keepIssued = fals
+       // an entry not in it back before a try is spent. Not a key; only a box
+       // that has one carries it.
+       ...answerFormOf(field),
++      ...workLeftOf(privateGrading?.fields?.[index]),
+       placeholder: field?.placeholder ? String(field.placeholder).slice(0, 60) : null,
+       ...(Array.isArray(field?.choices) ? { choices: inIssuedOrder(normalizeChoices(field.choices, question, `field:${String(field?.id || `response-${index + 1}`)}`, { keepIssued }), field.choiceOrder) } : {}),
+       // SP-3: the parts this field's label builds on, so the screen writes the
+@@ -629,9 +641,11 @@ function sanitizeContext(context) {
+ // `toolPayload` comes from buildPublicToolPayload, which the caller awaits.
+ // Passing it in rather than fetching it here keeps this function synchronous
+ // for the many call sites that do not need a tool.
++// `privateGrading`: the item's grading definition, read only for workLeftOf; an
++// item already stored carries its own.
+ // `issued`: true only when the caller is re-sending an item it already issued
+ // and stored (its options already carry runtime ids). See choiceRuntimeId.
+-function buildSanitizedQuestion(question, { questionInstanceId, attemptsAllowed, attemptsUsed = 0, toolPayload = null, issued = false } = {}) {
++function buildSanitizedQuestion(question, { questionInstanceId, attemptsAllowed, attemptsUsed = 0, toolPayload = null, issued = false, privateGrading = question?.privateGrading } = {}) {
+   return {
+     // The authentic tool, by allowlist, or nothing at all. A question whose
+     // tool has no contract is not issued — it is never downgraded into the
+@@ -699,7 +713,7 @@ function buildSanitizedQuestion(question, { questionInstanceId, attemptsAllowed,
+     prompt: String(question.prompt || ''),
+     choices: normalizeChoices(question.choices, question, 'question', { keepIssued: issued }),
+     formulaLatex: question.formulaLatex ? String(question.formulaLatex) : null,
+-    responseFields: normalizeResponseFields(question.responseFields, question, { keepIssued: issued }),
++    responseFields: normalizeResponseFields(question.responseFields, question, { keepIssued: issued, privateGrading }),
+     // What the student has to look at to answer. Never anything they have to
+     // work out.
+     stimulus: sanitizeStimulus(question.stimulus),
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 72e2612eac..d00bc453ad 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -723,6 +723,7 @@ async function buildLiveChallengePublicQuestion(db, { roomId, roundIndex, questi
+         attemptsAllowed: 1,
+         attemptsUsed: 0,
+         toolPayload: plan.toolPayload,
++        privateGrading: plan.privateGrading,
+       },
+     ),
+     teksCode: displayStandard,
+diff --git a/functions/mathPathFunctions.js b/functions/mathPathFunctions.js
+index ea6ba9a932..8b01c791e4 100644
+--- a/functions/mathPathFunctions.js
++++ b/functions/mathPathFunctions.js
+@@ -3057,7 +3057,7 @@ exports.issueNextQuestion = onCall(withCallerDistrict("issueNextQuestion", (requ
+   const currentQuestion = {
+     // The public half — the authentic tool, by allowlist — plus the private
+     // grading definition, which lives only in this session document.
+-    ...mathPath.buildSanitizedQuestion(issued, { questionInstanceId, attemptsAllowed, attemptsUsed: 0, toolPayload: issuePlan.toolPayload }),
++    ...mathPath.buildSanitizedQuestion(issued, { questionInstanceId, attemptsAllowed, attemptsUsed: 0, toolPayload: issuePlan.toolPayload, privateGrading: issuePlan.privateGrading }),
+     bankQuestionId: authored.id,
+     sourceBankQuestionId: authored.id,
+     // The draw that produced this question. Teacher/QA metadata on the session
+diff --git a/functions/shared/answerFormGrading.mjs b/functions/shared/answerFormGrading.mjs
+index d1ff3036f5..93b59186ea 100644
+--- a/functions/shared/answerFormGrading.mjs
++++ b/functions/shared/answerFormGrading.mjs
+@@ -30,6 +30,8 @@ import { answerFormProblem } from './answerFormRules.mjs';
+ export { ANSWER_FORM_RULES, COMPLEX_STANDARD_FORM, answerFormMessage, answerFormProblem } from './answerFormRules.mjs';
+ // Which keys of a box are not written in its form: the one check Pre-Flight and the server share.
+ export { answerFormKeysNotInForm, answerFormKeysOf } from './answerFormKeyCheck.mjs';
++// The question typed back, and an inequality still to be solved: what the box says (workLeft.mjs).
++export { workLeftMessage } from './workLeft.mjs';
+ import { answerCandidatesForField } from './answerUtils.mjs';
+ import { withoutTrailingFullStop } from './typedEntryGuard.mjs';
+ 
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index 88186ed321..f39d99ef1d 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -30,6 +30,8 @@ import { answerWithoutFieldUnit } from './fieldUnits.mjs';
+ import { pairKeyReader } from './pairKeyReader.mjs';
+ import { refusesGiven } from './givenTypedBack.mjs';
+ import { refusesUnsolved } from './solvedInequality.mjs';
++// What the box says for either of the two. Handed on from here so that it stays in this module's chunk: a chunk of its own would add its name to every first load.
++export { workLeftMessage } from './workLeft.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+ export const parseNumericAnswer = asNumber;
+diff --git a/functions/shared/workLeft.mjs b/functions/shared/workLeft.mjs
+new file mode 100644
+index 0000000000..6034024518
+--- /dev/null
++++ b/functions/shared/workLeft.mjs
+@@ -0,0 +1,37 @@
++/*
++ * WHAT A STUDENT IS TOLD WHEN THE ENTRY LEAVES THE WORK TO DO.
++ *
++ * Two entries are never the answer that was asked for: the question typed back
++ * (givenTypedBack.mjs) and an inequality still to be solved
++ * (solvedInequality.mjs). The graders refuse both. This says what to do
++ * instead, under the box, where an unfinished entry is said: nothing is sent
++ * and no try is used.
++ *
++ * Fixed sentences: nothing of the key is in them. A lesson box reads the
++ * decision from its question, as its grader does. A My Math Path, test,
++ * Corrections or Live Challenge box has no keys on the device, so the server
++ * sends the decision it stored for the box when it issued the item
++ * (`workLeft`, mathPath.js buildSanitizedQuestion). An item issued before the
++ * decision was stored has none, is marked as it was, and says nothing.
++ */
++import { refusesGiven } from './givenTypedBack.mjs';
++import { refusesUnsolved } from './solvedInequality.mjs';
++
++export const WORK_LEFT_MESSAGES = Object.freeze({
++  givens: 'That is the question. Write the answer.',
++  solvedInequality: 'Solve the inequality first.',
++});
++
++/** What to do instead, for an entry this box's decision refuses, or ''. `box` holds `givens` and `solvedInequality`. */
++export const workLeftMessage = (box, entry) => {
++  if (!box || !String(entry ?? '').trim()) return '';
++  if (refusesGiven(entry, box)) return WORK_LEFT_MESSAGES.givens;
++  return refusesUnsolved(entry, box) ? WORK_LEFT_MESSAGES.solvedInequality : '';
++};
++
++/** What a public copy of a box carries of its stored decision, or {}. mathPath.js (CommonJS) keeps the same few lines. */
++export const publicWorkLeft = (graded) => {
++  const givens = Array.isArray(graded?.givens) ? graded.givens.map((given) => String(given)) : [];
++  if (!givens.length && graded?.solvedInequality !== true) return {};
++  return { workLeft: { ...(givens.length ? { givens } : {}), ...(graded.solvedInequality === true ? { solvedInequality: true } : {}) } };
++};
+diff --git a/src/FractionGrader.jsx b/src/FractionGrader.jsx
+index 855b3e8a89..0599ad841b 100644
+--- a/src/FractionGrader.jsx
++++ b/src/FractionGrader.jsx
+@@ -1,4 +1,4 @@
+-import { useEffect } from 'react';
++import { useEffect, useMemo } from 'react';
+ import useLocalDraftState from './useLocalDraftState';
+ import MathInput from './MathInput';
+ import MathDisplay from './MathDisplay';
+@@ -6,6 +6,9 @@ import QuestionPrompt from './QuestionPrompt';
+ import QuestionVisual from './QuestionVisual';
+ import { gradeFractionResponse } from '../functions/shared/ordinaryResponseGrading.mjs';
+ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
++import { workLeftMessage } from '../functions/shared/workLeft.mjs';
++import { withGivensPolicy } from '../functions/shared/givenTypedBackPolicy.mjs';
++import { fractionAnswerCandidates } from '../functions/shared/fractionAnswer.mjs';
+ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
+ import { fractionQuestionDisplay } from './fractionQuestionDisplay.js';
+ import { fractionFormProblemForResponse } from './platform/interaction/answerShapeGuard.js';
+@@ -27,7 +30,9 @@ export default function FractionGrader({ question, onStateChange, onUndoStateCha
+   // it (answerShapeGuard).
+   const formProblem = fractionFormProblemForResponse(question, answer);
+   // …nor an entry left unfinished or too long (typedEntryGuard.mjs; #557, #558).
+-  const entryProblem = typedEntryNotice(answer);
++  // …nor the sum typed back (workLeft.mjs).
++  const box = useMemo(() => withGivensPolicy(question, { acceptedAnswers: fractionAnswerCandidates(question) }), [question]);
++  const entryProblem = typedEntryNotice(answer) || workLeftMessage(box, answer);
+   const isComplete = graded.isComplete && !formProblem && !entryProblem;
+   const { isCorrect } = graded;
+ 
+diff --git a/src/LiteralGrader.jsx b/src/LiteralGrader.jsx
+index 209a5b5157..f8304f089f 100644
+--- a/src/LiteralGrader.jsx
++++ b/src/LiteralGrader.jsx
+@@ -6,6 +6,9 @@ import QuestionPrompt from './QuestionPrompt';
+ import QuestionVisual from './QuestionVisual';
+ import { gradeLiteralResponse } from '../functions/shared/ordinaryResponseGrading.mjs';
+ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
++import { workLeftMessage } from '../functions/shared/workLeft.mjs';
++import { withGivensPolicy } from '../functions/shared/givenTypedBackPolicy.mjs';
++import { withSolvedInequalityPolicy } from '../functions/shared/solvedInequalityPolicy.mjs';
+ import TypedEntryNotice from './components/common/TypedEntryNotice.jsx';
+ 
+ export default function LiteralGrader({ question, onStateChange, onUndoStateChange, feedback, draftKey }) {
+@@ -22,7 +25,9 @@ export default function LiteralGrader({ question, onStateChange, onUndoStateChan
+   const graded = gradeLiteralResponse({ ...question, acceptedAnswers: safeAcceptedAnswers }, answer);
+   // An entry left unfinished (`C/2 +`) or longer than an answer may be is not
+   // ready to submit, and uses no try (typedEntryGuard.mjs; #557, #558).
+-  const entryProblem = typedEntryNotice(answer, { keys: safeAcceptedAnswers });
++  // Nor is the formula typed back, or an inequality still to be solved (workLeft.mjs).
++  const box = useMemo(() => withSolvedInequalityPolicy(question, withGivensPolicy(question, { acceptedAnswers: safeAcceptedAnswers })), [question, safeAcceptedAnswers]);
++  const entryProblem = typedEntryNotice(answer, { keys: safeAcceptedAnswers }) || workLeftMessage(box, answer);
+   const isComplete = graded.isComplete && !entryProblem;
+   const { isCorrect } = graded;
+ 
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index f726ad0c6c..37bc78f2ae 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -19,6 +19,9 @@ import { keypadProfileForResponseField } from './platform/interaction/interactio
+ import { declaredKeypadProfile, withheldVerdictKeys } from './platform/interaction/withheldVerdictKeypad.js';
+ import { formatProblemForResponse } from './platform/interaction/answerShapeGuard.js';
+ import { typedEntryNotice } from '../functions/shared/typedEntryGuard.mjs';
++import { workLeftMessage } from '../functions/shared/workLeft.mjs';
++import { withGivensPolicy } from '../functions/shared/givenTypedBackPolicy.mjs';
++import { withSolvedInequalityPolicy } from '../functions/shared/solvedInequalityPolicy.mjs';
+ import { withFollowThroughLabels } from '../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from './platform/interaction/useFollowThroughRules.js';
+ import { useAnswerFormRules, withAnswerFormsApplied } from './platform/interaction/useAnswerFormRules.js';
+@@ -283,16 +286,23 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+     formatProblemForResponse(field, answers[field.id]),
+     // Again once the form rule is in (useAnswerFormRules.js).
+   ])), [safeFields, answers, answerForms.rules]);
++  // The question typed back, or an inequality still to be solved, says what
++  // to do instead (workLeft.mjs). Which boxes is read once per question, by the
++  // grader's own policies; a choice is picked, never typed.
++  const boxesWithWork = useMemo(
++    () => safeFields.map((field) => (isChoiceAnswerField(field) || field.options?.length || field.choices?.length ? null : withSolvedInequalityPolicy(question, withGivensPolicy(question, field)))),
++    [question, safeFields],
++  );
+   // …nor is an entry left unfinished (`12 +`, `4*`) or longer than an answer
+   // may be (typedEntryGuard.mjs; #557, #558). A box of words, or of choices,
+   // is read for its length only.
+-  const entryProblems = useMemo(() => Object.fromEntries(safeFields.map((field) => [
++  const entryProblems = useMemo(() => Object.fromEntries(safeFields.map((field, index) => [
+     field.id,
+     typedEntryNotice(answers[field.id], {
+       words: shouldUsePlainTextInput(field) || isChoiceAnswerField(field) || Boolean(field.options?.length || field.choices?.length),
+       keys: acceptedAnswersForField(field),
+-    }),
+-  ])), [safeFields, answers]);
++    }) || (formatProblems[field.id] ? '' : workLeftMessage(boxesWithWork[index], answers[field.id])),
++  ])), [safeFields, answers, boxesWithWork, formatProblems]);
+   // What each part's step last said (ShowTheStep's onStatus): `open` once the
+   // step lets the answer box open. A part with a step is not answered, and the
+   // question not ready to submit, until then.
+diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+index abf098e089..75eaaae88e 100644
+--- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
++++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+@@ -193,7 +193,7 @@ function TextField({ field, value, disabled, onChange, onSubmit, autoFocus }) {
+         onKeyDown={(event) => { if (event.key === 'Enter') onSubmit(); }}
+         style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 6, padding: 12, border: '2px solid var(--mm-border)', borderRadius: 8, fontSize: 'calc(18 * var(--mm-px))' }}
+       />
+-      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('text', value)} entry={value ?? ''} />
++      <TypedEntryNotice message={disabled ? '' : liveChallengeEntryProblem('text', value, field)} entry={value ?? ''} />
+     </label>
+   );
+ }
+@@ -251,7 +251,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+   // over-long entry cannot be locked in, and its box says why
+   // (liveChallengeEntry.js; #557, #558).
+   const complete = readiness.eligible
+-    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm })), responses);
++    && liveChallengeResponseComplete(fields.map((field) => ({ id: field.id, kind: fieldKind(field), answerForm: field.answerForm, workLeft: field.workLeft })), responses);
+ 
+   const submit = async () => {
+     if (!complete || disabled || busy) return;
+diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
+index 0f56df1112..bda0ad3a0c 100644
+--- a/src/components/question/RichQuestionRuntime.jsx
++++ b/src/components/question/RichQuestionRuntime.jsx
+@@ -10,7 +10,7 @@ import SecureItemAccessSupports from '../assessment/SecureItemAccessSupports.jsx
+ import SecureMathAnswerField from '../assessment/SecureMathAnswerField.jsx';
+ import TypedEntryNotice from '../common/TypedEntryNotice.jsx';
+ import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
+-import { ANSWER_FORM_LOADING, answerFormHold, useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
++import { ANSWER_FORM_LOADING, answerFormHold, useAnswerFormRules, workLeftHold } from '../../platform/interaction/useAnswerFormRules.js';
+ import { secureFieldTakesWords } from '../../platform/assessment/unfinishedAnswer.js';
+ import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
+@@ -267,7 +267,7 @@ const FieldItem = ({ question, policy, calculatorPolicy, studentSupportProfile,
+     // not in it.
+     const message = typed
+       ? (typedEntryNotice(responses[field.id], { words, tries: !navigationMode })
+-        || (words ? '' : answerFormHold(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
++        || (words ? workLeftHold(field, responses[field.id]) : answerFormHold(field, withoutTrailingFullStop(responses[field.id] ?? ''))))
+       : '';
+     // The loading sentence is not a verdict on the entry: nothing is appended to it.
+     return [field.id, message && navigationMode && message !== ANSWER_FORM_LOADING ? `${message} As it stands it cannot be marked right.` : message];
+diff --git a/src/platform/interaction/useAnswerFormRules.js b/src/platform/interaction/useAnswerFormRules.js
+index 89890d3823..e4c1d70bd2 100644
+--- a/src/platform/interaction/useAnswerFormRules.js
++++ b/src/platform/interaction/useAnswerFormRules.js
+@@ -18,6 +18,8 @@ import { useEffect, useState } from 'react';
+ export const ANSWER_FORM_SETTINGS = Object.freeze(['complexStandardForm', 'fraction']);
+ export const ANSWER_FORM_LOADING = 'One moment: getting this box ready to check your answer.';
+ export const asksForAnswerForm = (field) => ANSWER_FORM_SETTINGS.includes(field?.answerForm);
++// A box whose issued item says what leaves its work to do (functions/shared/workLeft.mjs).
++const saysWorkLeft = (field) => Boolean(field?.workLeft);
+ 
+ let loaded = null;
+ let loading = null;
+@@ -27,10 +29,17 @@ export const loadAnswerForms = (load = () => import('../../../functions/shared/a
+   return loading;
+ };
+ 
++/**
++ * What to do instead, where the entry is the question typed back or an
++ * inequality still to be solved. It comes with the same module. A box with
++ * only this never waits for it: the grader refuses the entry either way.
++ */
++export const workLeftHold = (field, value) => (loaded && saysWorkLeft(field) ? loaded.workLeftMessage(field.workLeft, value) : '');
++
+ /** The sentence that holds this entry back for its box's form: the rule's, or ANSWER_FORM_LOADING until the rule is in. */
+ export const answerFormHold = (field, value, keys = []) => {
+-  if (!asksForAnswerForm(field) || !String(value ?? '').trim()) return '';
+-  return loaded ? loaded.answerFormMessage(field, value, keys) : ANSWER_FORM_LOADING;
++  if (!asksForAnswerForm(field) || !String(value ?? '').trim()) return workLeftHold(field, value);
++  return loaded ? loaded.answerFormMessage(field, value, keys) || workLeftHold(field, value) : ANSWER_FORM_LOADING;
+ };
+ 
+ /**
+@@ -53,7 +62,7 @@ export const withAnswerFormsApplied = (question, outcome) => {
+ 
+ /** React: loads the rule when a box that asks for a form is on screen, and renders again when it is in. */
+ export const useAnswerFormRules = (fields) => {
+-  const needed = (Array.isArray(fields) ? fields : []).some(asksForAnswerForm);
++  const needed = (Array.isArray(fields) ? fields : []).some((field) => asksForAnswerForm(field) || saysWorkLeft(field));
+   const [rules, setRules] = useState(() => (needed ? loaded : null));
+   const [attempt, setAttempt] = useState(0);
+   useEffect(() => {
+diff --git a/src/platform/liveChallenge/liveChallengeEntry.js b/src/platform/liveChallenge/liveChallengeEntry.js
+index f91e0ab62e..9a703daddb 100644
+--- a/src/platform/liveChallenge/liveChallengeEntry.js
++++ b/src/platform/liveChallenge/liveChallengeEntry.js
+@@ -1,5 +1,5 @@
+ import { typedEntryNotice, withoutTrailingFullStop } from '../../../functions/shared/typedEntryGuard.mjs';
+-import { answerFormHold } from '../interaction/useAnswerFormRules.js';
++import { answerFormHold, workLeftHold } from '../interaction/useAnswerFormRules.js';
+ 
+ /*
+  * WHEN A LIVE CHALLENGE ANSWER MAY BE LOCKED IN (#557, #558).
+@@ -22,10 +22,10 @@ export const liveChallengeEntryProblem = (kind, value, field = {}) => {
+   // the field; answerFormRules.mjs): the round's grader refuses an entry not
+   // in it, so it is not locked in as it is.
+   const message = typedEntryNotice(value, { words: kind === 'text', tries: false })
+-    || (kind === 'math' ? answerFormHold(field, withoutTrailingFullStop(value)) : '');
++    || (kind === 'math' ? answerFormHold(field, withoutTrailingFullStop(value)) : workLeftHold(field, value));
+   return message ? `${message} It cannot be locked in as it is.` : '';
+ };
+ 
+-/** Every field answered, with an entry that can be locked in. `fields` are `{ id, kind, answerForm? }`. */
++/** Every field answered, with an entry that can be locked in. `fields` are `{ id, kind, answerForm?, workLeft? }`. */
+ export const liveChallengeResponseComplete = (fields = [], responses = {}) => fields.length > 0
+   && fields.every((field) => String(responses[field.id] ?? '').trim() !== '' && !liveChallengeEntryProblem(field.kind, responses[field.id], field));
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 92607913db..9851513498 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -39,6 +39,7 @@ import { answerWithoutFieldUnit, withFieldUnitGrading } from '../../../functions
+ import { refusesMixedNumber, withImproperFractionGrading } from '../../../functions/shared/improperFractionPolicy.mjs';
+ import { refusesGiven } from '../../../functions/shared/givenTypedBack.mjs';
+ import { withGivensGrading } from '../../../functions/shared/givenTypedBackPolicy.mjs';
++import { publicWorkLeft } from '../../../functions/shared/workLeft.mjs';
+ import { refusesUnsolved } from '../../../functions/shared/solvedInequality.mjs';
+ import { withSolvedInequalityGrading } from '../../../functions/shared/solvedInequalityPolicy.mjs';
+ import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functions/shared/pathSolutionSupport.mjs';
+@@ -505,6 +506,8 @@ export const createTeacherPathRuntime = ({
+     session.privateGrading = toolPayload
+       ? buildPrivateToolGrading(issuedQuestion)
+       : (fieldGraded ? withSolvedInequalityGrading(issuedQuestion, withGivensGrading(issuedQuestion, withImproperFractionGrading(issuedQuestion, withFieldUnitGrading(issuedQuestion, withLineFormGrading(issuedQuestion, withDigitalSatNumberRules(issuedQuestion, buildFieldGradingDefinition(issuedQuestion))))))) : null);
++    // As production's public question: what each box says about an entry that leaves the work to do.
++    if (fieldGraded && !toolPayload) instance.responseFields = instance.responseFields.map((field, index) => ({ ...field, ...publicWorkLeft(session.privateGrading?.fields?.[index]) }));
+     session.privateGradingMode = toolPayload ? 'tool' : (fieldGraded ? 'fields' : 'canonical');
+     // Same rule as production: feedback, hints and the review are held beside
+     // the grading definition and released by attempt, never issued with the
+diff --git a/tests/platform/workLeft.test.mjs b/tests/platform/workLeft.test.mjs
+new file mode 100644
+index 0000000000..de6a554f52
+--- /dev/null
++++ b/tests/platform/workLeft.test.mjs
+@@ -0,0 +1,157 @@
++/*
++ * WHAT A STUDENT IS TOLD WHEN THE ENTRY LEAVES THE WORK TO DO (functions/shared/workLeft.mjs).
++ *
++ * The question typed back and an inequality still to be solved are refused by
++ * the graders (givenTypedBack.test.mjs, solvedInequality.test.mjs). Here: on
++ * each screen the box says what to do, where the checker's other sentences
++ * show, and nothing is sent, so no try is used; and the screen says it exactly
++ * where the grader refuses, never on a right answer.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { WORK_LEFT_MESSAGES, publicWorkLeft, workLeftMessage } from '../../functions/shared/workLeft.mjs';
++import { loadAnswerForms } from '../../src/platform/interaction/useAnswerFormRules.js';
++import { pathEntryProblem, pathResponseComplete } from '../../src/platform/path/pathResponseEntry.js';
++import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../src/platform/liveChallenge/liveChallengeEntry.js';
++
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const secureItems = require('../../functions/lib/secureItems.js');
++const read = (file) => fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++
++const QUESTION_BACK = 'That is the question. Write the answer.';
++const SOLVE_FIRST = 'Solve the inequality first.';
++// [prompt, key, [entry, what the box says]…]
++const TASKS = [
++  ['Solve $2x+3>7$.', 'x>2', ['2x+3>7', QUESTION_BACK], ['7<2x+3', QUESTION_BACK], ['2x>4', SOLVE_FIRST], ['x>2', ''], ['2<x', ''], ['x>3', ''], ['', '']],
++  ['Simplify $3x+4x-5$.', '7x-5', ['4x+3x-5', QUESTION_BACK], ['7x-5', ''], ['3x+4x', ''], ['  ', '']],
++];
++
++let loader = null;
++let mount = null;
++const screens = {};
++before(async () => {
++  loader = await startRerenderingLoader();
++  for (const name of ['MultiAnswerGrader', 'LiteralGrader', 'FractionGrader']) screens[name] = (await loader.ssrLoadModule(`/src/${name}.jsx`)).default;
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++});
++after(async () => { await loader?.close(); });
++
++/** Types into the real screen's box: what it then says, and what it tells the engine (isComplete lets Submit be pressed). */
++const typedOn = (name, question, entry) => {
++  const told = [];
++  const view = mount(screens[name], { question, onStateChange: (state) => told.push(state), onUndoStateChange: () => {}, feedback: null, draftKey: null });
++  const box = findElement(view.output, (element) => typeof element.props?.onChange === 'function' && 'ariaLabel' in element.props);
++  // A box of words is a plain input.
++  const words = box ? null : findElement(view.output, (element) => element.type === 'input');
++  assert.ok(box || words, 'the answer box is drawn');
++  if (box) box.props.onChange(entry); else words.props.onChange({ target: { value: entry } });
++  const says = (text) => Boolean(findElement(view.output, (element) => element.props?.message === text || element.props?.children === text));
++  return { said: Object.values(WORK_LEFT_MESSAGES).filter(says).join(' '), ready: told.at(-1).isComplete, right: told.at(-1).isCorrect };
++};
++const lesson = (prompt, key, field = {}) => ({ type: 'multiAnswer', prompt, answerFields: [{ id: 'a', label: 'Answer', answer: key, ...field }] });
++
++test('the two sentences are fixed, short, and say what to do', () => {
++  assert.deepEqual(WORK_LEFT_MESSAGES, { givens: QUESTION_BACK, solvedInequality: SOLVE_FIRST });
++});
++
++test('a lesson box says it under the box and cannot be submitted; a right or another wrong answer can', () => {
++  for (const [prompt, key, ...entries] of TASKS) for (const [entry, sentence] of entries) {
++    const seen = typedOn('MultiAnswerGrader', lesson(prompt, key), entry);
++    assert.equal(seen.said, sentence, `${prompt} ${entry}`);
++    assert.equal(seen.ready, Boolean(entry.trim()) && !sentence, `${prompt} ${entry}: ready to submit`);
++    if (sentence) assert.equal(seen.right, false, `${prompt} ${entry}: the grader refuses it too`);
++  }
++});
++
++test('a lesson box whose key is the given, or that asks only for a true inequality, says nothing', () => {
++  assert.deepEqual(typedOn('MultiAnswerGrader', lesson('Write $x+3$ in simplest form.', 'x+3'), 'x+3'), { said: '', ready: true, right: true });
++  assert.deepEqual(typedOn('MultiAnswerGrader', lesson('Write an inequality for the number of boxes, $b$.', 'b>=4'), '2b>=8'), { said: '', ready: true, right: true });
++});
++
++test('a choice is picked, not typed: the box says nothing about the option, right or wrong', () => {
++  const question = lesson('Solve $2x+3>7$.', 'x>2', { inputProfile: 'choice', options: ['2x+3>7', '2x>4', 'x>2'] });
++  for (const option of question.answerFields[0].options) {
++    const told = [];
++    const view = mount(screens.MultiAnswerGrader, { question, onStateChange: (state) => told.push(state), onUndoStateChange: () => {}, feedback: null, draftKey: null });
++    findElement(view.output, (element) => typeof element.props?.onSelect === 'function').props.onSelect(option);
++    assert.equal(told.at(-1).isComplete, true, option);
++    assert.equal(told.at(-1).isCorrect, option === 'x>2', option);
++  }
++});
++
++test('the one-box formula and fraction screens say it the same way', () => {
++  const formula = { type: 'literal', prompt: 'Solve $P=2L+2W$ for $W$.', formula: 'P=2L+2W', solveFor: 'W', acceptedAnswers: ['(P-2L)/2'] };
++  assert.deepEqual(typedOn('LiteralGrader', formula, 'P=2W+2L'), { said: QUESTION_BACK, ready: false, right: false });
++  assert.deepEqual(typedOn('LiteralGrader', formula, '(P-2L)/2'), { said: '', ready: true, right: true });
++  const inequality = { type: 'literal', prompt: 'Solve $2x+3>7$.', acceptedAnswers: ['x>2'] };
++  assert.deepEqual(typedOn('LiteralGrader', inequality, '2x>4'), { said: SOLVE_FIRST, ready: false, right: false });
++  assert.deepEqual(typedOn('LiteralGrader', inequality, 'x>2'), { said: '', ready: true, right: true });
++  const sum = { type: 'fraction', n1: 1, d1: 2, n2: 1, d2: 3, ansNum: 5, ansDen: 6 };
++  assert.deepEqual(typedOn('FractionGrader', sum, '1/3+1/2'), { said: QUESTION_BACK, ready: false, right: false });
++  assert.deepEqual(typedOn('FractionGrader', sum, '5/6'), { said: '', ready: true, right: true });
++});
++
++const bankQuestion = (prompt, key, profile = 'expression') => ({ prompt, responseFields: [{ id: 'a', label: 'Answer', inputProfile: profile, expected: key }] });
++
++test('My Math Path: the box is told what its grader decided, says it where the grader refuses, and nothing is checked', async () => {
++  await loadAnswerForms();
++  for (const [prompt, key, ...entries] of TASKS) {
++    const question = bankQuestion(prompt, key);
++    const { privateGrading } = await mathPath.buildIssuePlan(question);
++    const [field] = mathPath.buildSanitizedQuestion(question, { privateGrading }).responseFields;
++    for (const [entry, sentence] of entries) {
++      assert.equal(pathEntryProblem(field, entry), sentence, `${prompt} ${entry}`);
++      assert.equal(pathResponseComplete([field], { a: entry }), Boolean(entry.trim()) && !sentence, `${prompt} ${entry}: Check`);
++      if (sentence) assert.equal((await mathPath.gradeResponse(privateGrading, { responses: { a: entry } })).isCorrect, false);
++    }
++  }
++});
++
++test('a Live Challenge says it before the lock-in, in a math box and in a box of words', async () => {
++  await loadAnswerForms();
++  for (const kind of ['math', 'text']) {
++    const field = { id: 'a', kind, workLeft: { givens: publicFieldGivens('Solve $2x+3>7$.', 'x>2'), solvedInequality: true } };
++    assert.equal(liveChallengeEntryProblem(kind, '2x+3>7', field), `${QUESTION_BACK} It cannot be locked in as it is.`);
++    assert.equal(liveChallengeEntryProblem(kind, '2x>4', field), `${SOLVE_FIRST} It cannot be locked in as it is.`);
++    assert.equal(liveChallengeResponseComplete([field], { a: '2x>4' }), false);
++    assert.equal(liveChallengeResponseComplete([field], { a: 'x>2' }), true);
++  }
++  assert.equal(liveChallengeEntryProblem('choice', '2x+3>7', { workLeft: { solvedInequality: true } }), '');
++});
++const { givensFor } = await import('../../functions/shared/givenTypedBackPolicy.mjs');
++function publicFieldGivens(prompt, key) { return givensFor({ prompt }, { answer: key }); }
++
++test('a test and Corrections send the same decision with the stored item; one issued before it says nothing', async () => {
++  const question = bankQuestion('Solve $2x+3>7$.', 'x>2');
++  const { privateGrading } = await mathPath.buildIssuePlan(question);
++  const stored = { ...question, questionInstanceId: 'q1', attemptsAllowed: 1, privateGrading };
++  for (const mode of ['secureTest', 'corrections']) {
++    const [field] = (await secureItems.publicItem(stored, { mode })).responseFields;
++    assert.deepEqual(field.workLeft, publicWorkLeft(privateGrading.fields[0]).workLeft, mode);
++    assert.equal(workLeftMessage(field.workLeft, '2x>4'), SOLVE_FIRST);
++    assert.doesNotMatch(JSON.stringify(field), /expected|"x>2"/, 'no key goes with it');
++  }
++  const before = { ...stored, privateGrading: { ...privateGrading, fields: privateGrading.fields.map(({ givens: _g, solvedInequality: _s, ...field }) => field) } };
++  assert.equal('workLeft' in (await secureItems.publicItem(before, { mode: 'secureTest' })).responseFields[0], false);
++  assert.equal('workLeft' in mathPath.buildSanitizedQuestion(question, {}).responseFields[0], false, 'and none is worked out without a stored decision');
++});
++
++test('both places that write the public copy keep the same few lines', async () => {
++  for (const graded of [undefined, {}, { givens: [] }, { givens: ['a+b'] }, { solvedInequality: true }, { solvedInequality: 'yes' }, { givens: ['a'], solvedInequality: true, expected: 'x>2' }]) {
++    const question = { ...bankQuestion('Solve it.', 'x>2'), privateGrading: { fields: [graded] } };
++    const [field] = mathPath.buildSanitizedQuestion(question, {}).responseFields;
++    assert.deepEqual('workLeft' in field ? { workLeft: field.workLeft } : {}, publicWorkLeft(graded));
++  }
++});
++
++test('every place that first issues an item hands its decision over, and each screen reads it', () => {
++  assert.match(read('functions/mathPathFunctions.js'), /buildSanitizedQuestion\(issued, \{[^}]*privateGrading: issuePlan\.privateGrading \}\)/);
++  assert.match(read('functions/liveChallengeFunctions.js'), /toolPayload: plan\.toolPayload,\s*privateGrading: plan\.privateGrading,/);
++  assert.match(read('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx'), /answerForm: field\.answerForm, workLeft: field\.workLeft/);
++  assert.match(read('src/components/liveChallenge/LiveChallengeFieldQuestion.jsx'), /liveChallengeEntryProblem\('text', value, field\)/);
++  assert.match(read('src/components/question/RichQuestionRuntime.jsx'), /words \? workLeftHold\(field, responses\[field\.id\]\) : answerFormHold\(/);
++});

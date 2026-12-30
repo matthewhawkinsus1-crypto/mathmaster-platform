@@ -1,0 +1,690 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index e1c04a6744..3435264e38 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -201,6 +201,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
++| `OTHER_WRITTEN_FORMS` | `functions/shared/otherWrittenFormsSwitch.mjs` (the build defines `globalThis.__OTHER_WRITTEN_FORMS__` from it, `vite.config.js`) | off | a set typed without its braces, as `x = -8 or x = -6` or as `±5`, and a point typed without its brackets or as `x = 6, y = 1`, are marked as the same set or point in them, in a lesson, on My Math Path and in Live Challenge; a Test and its Corrections take the set or the point only in them; off, every answer is marked as before and the build is byte for byte the one without it | `otherWrittenFormsSwitchedOff.test.mjs`, `otherWrittenForms.test.mjs` |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+index ec7e3da226..d867b84410 100644
+--- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
++++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
+@@ -10,6 +10,9 @@
+ {"key":"3de7ddf7af12492e","at":"+644,2","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"427389dd00d95ad2","at":"+890,2","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
+ {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"51acf24ff0c7932e","at":"+945,6","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"58652bc14af2f0ae","at":"+101,8","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"5997c46d92071387","at":"+1046,2","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"6a46e475a4334ab9","at":"+374,12","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"6eee151bc2249795","at":"+648","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+@@ -22,5 +25,7 @@
+ {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
+ {"key":"d7e27c657bbeae99","at":"+167","box":"a","what":"SIMPLEST-FORM-SETTING (the owner's yes Q851): a box setting that asks for a fraction in simplest form, in the pattern of Q52, and its boxes; answerFormRules.test.mjs"},
+ {"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
++{"key":"f03fa14c70f4feb9","at":"+1023,3","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"f744a575b972b49c","at":"+1029,2","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"fdee3da9f01a2d4c","at":"+910,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/secureItems.js.json b/docs/plans/switch-ledger/functions/lib/secureItems.js.json
+index 47731af52b..e0e86ca058 100644
+--- a/docs/plans/switch-ledger/functions/lib/secureItems.js.json
++++ b/docs/plans/switch-ledger/functions/lib/secureItems.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"475c7eaec2d3651b","at":"+370,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"},
+ {"key":"9065c41886899515","at":"+47,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"},
++{"key":"c8105f0bd06ecde5","at":"+333,2","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"ef00d95cda996853","at":"+349,20","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the owner's yes (Q522): Corrections refuses an empty answer; and TEST-BLANK-IS-UNANSWERED (Q529) on the lines beside it, box b, behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+index 075701043a..031fd40082 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerEquivalence.mjs.json
+@@ -21,6 +21,7 @@
+ {"key":"a08e34a12bf19d66","at":"+1514,6","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"aad326c85314dd19","at":"+1349","box":"d","what":"brackets round a negative number mean something under a power and after a factor, so -2^n is not right for (-2)^n, nor x-5 for x(-5), and an answer that keeps its brackets still meets the other spellings of itself, sqrt((-3)^2+4^2) and the root the editor writes (GRADER-NEGATIVE-IN-BRACKETS): a wrong answer the grader marked right"},
+ {"key":"aca0e2892146c466","at":"+9","box":"d","what":"a function's value is not the letter times the bracket"},
++{"key":"bfb53bdb397b8cc8","at":"+2582,99","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"c433aab0a347ab6d","at":"+1459","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"c7f1328e5d2bccb6","at":"+1470","box":"d","what":"a function's value is not the letter times the bracket"},
+ {"key":"cff95ebb86afc91e","at":"+19","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+index f56a1f0949..dae852ad61 100644
+--- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
+@@ -1,12 +1,14 @@
+ [
+-{"key":"0a982d2d4448bb05","at":"+31,4","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"4629b6ef1d73b203","at":"+24","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
+ {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
++{"key":"a144f102ecedac1b","at":"+14","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"c23a7da2626b06bf","at":"+32,5","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+ {"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
+ {"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
+-{"key":"e0f5cff3f2fb3b3a","at":"+360,5","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
++{"key":"e0f5cff3f2fb3b3a","at":"+360,5","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"f8df411273a11898","at":"+376,7","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
+new file mode 100644
+index 0000000000..99e7d2665c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/numericSetCredit.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"3e76cb4a820e4f18","at":"+7","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"50a65855503a876a","at":"+1","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"57fa2ec09ae028d5","at":"+3","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
++{"key":"e4d38a83d8a0dbda","at":"+15,4","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/otherWrittenFormsSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/otherWrittenFormsSwitch.mjs.json
+new file mode 100644
+index 0000000000..f547510398
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/otherWrittenFormsSwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"32bcf1631105f978","at":"+1,13 (added)","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/notes/other-written-forms.md b/docs/plans/switch-ledger/notes/other-written-forms.md
+new file mode 100644
+index 0000000000..1c0bdd8276
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/other-written-forms.md
+@@ -0,0 +1,11 @@
++# A set or a point written another way (OTHER_WRITTEN_FORMS, off)
++
++Track 16. `otherWrittenForm` (`functions/shared/answerEquivalence.mjs`) puts `-8, -6`, `x = -8 or x = -6` and `±5` in a set's braces, and `6, 1` and
++`x = 6, y = 1` in a point's brackets; the field's own comparison then marks that. The lesson grader, My Math Path's (which marks
++Live Challenge too), the teacher's preview and a set's part credit each ask it only while the switch is on.
++
++**A Test and its Corrections never do,** switch on or off: there the braces or brackets are part of what is tested (`secureItems.js` says `formAsAsked`).
++
++Off as shipped: every verdict is the base's, and the browser's build holds none of it (`globalThis.__OTHER_WRITTEN_FORMS__`). It can
++only make a wrong answer right, never the other way. Which forms count is with the owner. The website and the functions go out
++together when it is turned on. A stored grade is not touched; an answer marked again later is marked by the rule then in force.
+diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+index 2adcc83209..c090f73c0f 100644
+--- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
++++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
+@@ -1,7 +1,9 @@
+ [
+ {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
++{"key":"8d60b5c285fc1d62","at":"+199,5","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"c0bfde571ff61ceb","at":"+189,4","box":"d","what":"SOLVED-INEQUALITY (a fix, the owner's yes Q847): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"c19d4c6b431749f9","at":"+49","box":"b","what":"Behind OTHER_WRITTEN_FORMS (functions/shared/otherWrittenFormsSwitch.mjs), false: a set or a point written another way is put in the key's brackets and marked as that, never on a Test. Off, every verdict is the base's and the browser build holds none of it. Proof: tests/platform/otherWrittenFormsSwitchedOff.test.mjs and otherWrittenForms.test.mjs."},
+ {"key":"c622b7a79f84f0d0","at":"+40,5","box":"d","what":"WHAT-TO-DO-NEXT (the owner's yes Q846 and Q847, with the integrator's word for it): a box says what to do when the entry is the question typed back or an unsolved inequality, and no try is used; workLeft.test.mjs"},
+ {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+ {"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
+diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
+index 3d3b290249..89c375d1cc 100644
+--- a/functions/lib/mathPath.js
++++ b/functions/lib/mathPath.js
+@@ -98,6 +98,14 @@ async function answerEquivalence() {
+   return answerEquivalenceModule;
+ }
+ 
++// Is a set or a point written another way read as the key's own
++// (answerEquivalence otherWrittenForm)? Off as shipped.
++let otherWrittenFormsSwitch = null;
++async function readsOtherWrittenForms() {
++  if (!otherWrittenFormsSwitch) otherWrittenFormsSwitch = await import('../shared/otherWrittenFormsSwitch.mjs');
++  return otherWrittenFormsSwitch.OTHER_WRITTEN_FORMS;
++}
++
+ // SP-3: a field that builds on an earlier one (followThrough) is keyed to the
+ // student's own earlier value as well (functions/shared/followThrough.mjs, the
+ // rule the assignment grader uses too).
+@@ -934,6 +942,12 @@ async function valuesEquivalent(typedValue, field) {
+     const withoutUnit = (await fieldUnitPolicy()).answerWithoutFieldUnit(actual, field, candidates);
+     if (withoutUnit !== null && await valuesEquivalent(withoutUnit, { ...field, units: [] })) return true;
+   }
++  // A set or a point written another way (answerEquivalence otherWrittenForm),
++  // in the key's own brackets and marked as that. It can only make an answer right.
++  if (!field.formAsAsked && await readsOtherWrittenForms()) {
++    const asKeyed = equivalence.otherWrittenForm(actual, candidates, field);
++    if (asKeyed !== null && await valuesEquivalent(asKeyed, field)) return true;
++  }
+   // The required form's comparator, beside the written-form reading below:
+   // the key exactly as written stays right whatever the comparator says.
+   const formComparator = FORM_EQUIVALENCES.has(field.equivalence)
+@@ -1006,11 +1020,14 @@ async function gradePathToolResponse(grading, responsePayload = {}) {
+   return { ...result, parts: result.fieldResults, rejected: false, reason: null };
+ }
+ 
+-async function gradeResponse(grading, responsePayload = {}) {
++// `formAsAsked`: a Test and its Corrections (secureItems.js) take a set or a
++// point only as it is asked for, in its braces or brackets (the owner's AC13).
++async function gradeResponse(grading, responsePayload = {}, { formAsAsked = false } = {}) {
+   const responses = responsePayload.responses && typeof responsePayload.responses === 'object'
+     ? responsePayload.responses
+     : {};
+-  const fields = Array.isArray(grading?.fields) ? grading.fields : [];
++  const stored = Array.isArray(grading?.fields) ? grading.fields : [];
++  const fields = formAsAsked ? stored.map((field) => ({ ...field, formAsAsked })) : stored;
+   if (!fields.length) return { isCorrect: false, score: 0, fieldResults: [] };
+   // SP-3: each follow-through field's keys for this student, from the values
+   // they gave the fields it builds on. Empty with no followThrough, so the
+@@ -1026,8 +1043,8 @@ async function gradeResponse(grading, responsePayload = {}) {
+     if (field.equivalence === 'numericSet' && field.partialCredit === 'matchedElements') {
+       const { numericSetCredit } = await import('../shared/numericSetCredit.mjs');
+       credit = Math.max(
+-        numericSetCredit(responses[field.id], field.expected, field.numericTolerance),
+-        ...(keyed ? [keyed.expected, ...keyed.accepted] : []).map((set) => numericSetCredit(responses[field.id], set, field.numericTolerance)),
++        numericSetCredit(responses[field.id], field.expected, field.numericTolerance, { formAsAsked }),
++        ...(keyed ? [keyed.expected, ...keyed.accepted] : []).map((set) => numericSetCredit(responses[field.id], set, field.numericTolerance, { formAsAsked })),
+       );
+     }
+     return { id: field.id, isCorrect, credit, weight: Number(field.weight) > 0 ? Number(field.weight) : 1 };
+diff --git a/functions/lib/secureItems.js b/functions/lib/secureItems.js
+index 4b300bee77..eb38f80f88 100644
+--- a/functions/lib/secureItems.js
++++ b/functions/lib/secureItems.js
+@@ -330,7 +330,8 @@ async function gradeItemUnguarded(privateGrading, responsePayload = {}) {
+       detail: result?.detail || null,
+     };
+   }
+-  const result = await mathPath.gradeResponse(privateGrading, responsePayload || {});
++  // A set or a point as it is asked for: the form is part of what a Test tests (the owner's AC13).
++  const result = await mathPath.gradeResponse(privateGrading, responsePayload || {}, { formAsAsked: true });
+   return {
+     isCorrect: result?.isCorrect === true,
+     score: Number(result?.score) || 0,
+diff --git a/functions/shared/answerEquivalence.mjs b/functions/shared/answerEquivalence.mjs
+index b2ac92d7bf..ce305336e3 100644
+--- a/functions/shared/answerEquivalence.mjs
++++ b/functions/shared/answerEquivalence.mjs
+@@ -2579,3 +2579,102 @@ export const sameDigitalSatStudentProducedResponse = (student, key) => {
+   // Zero is never the truncation of a nonzero answer the SAT would accept.
+   return typedMagnitude > 0 && [truncated, rounded].some((candidate) => Math.abs(candidate - typedMagnitude) < 1e-12);
+ };
++
++/*
++ * A SET OR A POINT WRITTEN ANOTHER WAY, PUT IN THE KEY'S OWN SHAPE.
++ *
++ *   key {-8, -6}   `-8, -6`, `x = -8 or x = -6`, `x = -8, x = -6`,
++ *                  `x = -8, -6`, `-8 or -6`            -> {-8,-6}
++ *   key {-5, 5}    `±5`, `x = ±5`                      -> {5,-5}
++ *                  `2 ± √3`                            -> {2+√3,2-√3}
++ *   key (6, 1)     `6, 1`, `x = 6, y = 1`,
++ *                  `x = 6 and y = 1`                   -> (6,1)
++ *
++ * It decides nothing about the mathematics. It rewrites the entry in the
++ * key's brackets and the field's own comparison marks that, so a wrong value,
++ * a missing one or an extra one is as wrong as inside the brackets. It returns
++ * null for anything else, and then nothing changes: an entry that already has
++ * the brackets, a key of another kind, two different letters in a list, or
++ * "x = -8 and x = -6", which no number satisfies.
++ *
++ * `x = 6, y = 1` is read by its letters, so `y = 1, x = 6` is the same point
++ * and `x = 1, y = 6` is not. An interval key `(-2, 3)` looks like a point, so a
++ * point is only ever read in a field declared to take one.
++ *
++ * Behind OTHER_WRITTEN_FORMS (otherWrittenFormsSwitch.mjs).
++ */
++const writtenText = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value) : '');
++
++// The editor's "or" and "and" (∨, ∧, \lor, \land) as the words, and its spaces.
++const readWrittenForm = (value) => normalizeStructuralMathLive(writtenText(value))
++  .replace(/\\(?:lor|vee)(?![A-Za-z])|∨/g, ' or ')
++  .replace(/\\(?:land|wedge)(?![A-Za-z])|∧/g, ' and ')
++  .replace(/\\pm(?![A-Za-z])/g, '±')
++  .replace(/\\[,;:! ]|\\quad(?![A-Za-z])|\\qquad(?![A-Za-z])/g, ' ')
++  .trim();
++
++// A relation, a set-builder bar or a word is not a value in a list.
++const LISTED_RELATION = /[=<>≤≥≠!|:]|\\(?:le|ge|ne|lt|gt|leq|geq|neq|mid|in|cup|cap)(?![A-Za-z])/;
++const isListedValue = (value) => Boolean(value) && !LISTED_RELATION.test(value)
++  // Words, once the editor's commands and a function's name before its bracket are out.
++  && !/[A-Za-z]{2,}/.test(value.replace(/\\[A-Za-z]+/g, ' ').replace(/(?:sqrt|cbrt|root|log|ln|pi|inf)(?![A-Za-z])/g, ' '));
++
++const depthOf = (value) => [...value].reduce((depth, char) => depth + ('([{'.includes(char) ? 1 : 0) - (')]}'.includes(char) ? 1 : 0), 0);
++
++/** `a ± b` as its two values; a value with no ± as itself; null when a bracket opens before the ± and closes after it, or there are two. */
++const withoutPlusMinus = (value) => {
++  const parts = value.split('±').map((part) => part.trim());
++  if (parts.length === 1) return [value];
++  const [before, after] = parts;
++  if (parts.length > 2 || !after || /^[+-]/.test(after) || depthOf(before) !== 0) return null;
++  return [`${before}${before ? '+' : ''}${after}`, `${before}-${after}`];
++};
++
++const setIn = (entry) => {
++  const pieces = splitTopLevelCommaList(entry.replace(/\s+or(?![A-Za-z])\s*|(?<=\s)or\s+/gi, ','));
++  let letter = null;
++  const values = [];
++  for (const [index, piece] of pieces.entries()) {
++    const named = /^([A-Za-z])\s*=\s*(.+)$/s.exec(piece.trim());
++    if (named) {
++      // One letter for the whole list, and it starts the list or none of it.
++      if (letter === null ? index > 0 : named[1] !== letter) return null;
++      letter = named[1];
++    }
++    const value = (named ? named[2] : piece).trim();
++    if (!isListedValue(value)) return null;
++    const split = withoutPlusMinus(value);
++    if (!split) return null;
++    values.push(...split);
++  }
++  return `{${values.join(',')}}`;
++};
++
++const pointIn = (entry) => {
++  const parts = splitTopLevelCommaList(entry.replace(/\s+and\s+/i, ','));
++  if (parts.length !== 2 || parts.some((part) => !part)) return null;
++  const named = parts.map((part) => /^([xy])\s*=\s*(.+)$/s.exec(part));
++  if (!named[0] && !named[1]) return parts.some((part) => /[=<>]/.test(part)) || /\band\b/i.test(entry) ? null : `(${parts.join(',')})`;
++  if (!named[0] || !named[1] || named[0][1] === named[1][1]) return null;
++  const at = Object.fromEntries(named.map((match) => [match[1], match[2].trim()]));
++  return `(${at.x},${at.y})`;
++};
++
++const isValueSet = (key) => {
++  const values = parseFiniteSetNotation(key);
++  return Boolean(values?.length) && !values.some((value) => /[|:=<>≤≥≠!]/.test(value));
++};
++const isPoint = (key) => {
++  const match = /^\((.*)\)$/s.exec(readWrittenForm(key));
++  return Boolean(match) && splitTopLevelCommaList(match[1]).length === 2;
++};
++
++/** The entry in the key's own brackets, or null when it is not one of these forms. */
++export const otherWrittenForm = (typed, keys = [], field = {}) => {
++  const entry = readWrittenForm(typed);
++  if (!entry || /^[{([].*[})\]]$/s.test(entry) && splitTopLevelCommaList(entry).length === 1) return null;
++  const list = (Array.isArray(keys) ? keys : [keys]).filter((key) => typeof key === 'string');
++  if (list.some(isValueSet)) return setIn(entry);
++  if (fieldIsOrderedPairBox(field) && list.some(isPoint)) return pointIn(entry);
++  return null;
++};
+diff --git a/functions/shared/answerUtils.mjs b/functions/shared/answerUtils.mjs
+index f39d99ef1d..29ec6a9451 100644
+--- a/functions/shared/answerUtils.mjs
++++ b/functions/shared/answerUtils.mjs
+@@ -11,6 +11,7 @@ import {
+   sameMixedNumber,
+   sameNumberWithThousandsSeparators,
+   normalizeStructuralMathLive,
++  otherWrittenForm,
+   pairCoordinateValue,
+   sameFormPreservingExpression,
+   sameNumericPair,
+@@ -32,6 +33,7 @@ import { refusesGiven } from './givenTypedBack.mjs';
+ import { refusesUnsolved } from './solvedInequality.mjs';
+ // What the box says for either of the two. Handed on from here so that it stays in this module's chunk: a chunk of its own would add its name to every first load.
+ export { workLeftMessage } from './workLeft.mjs';
++import { OTHER_WRITTEN_FORMS } from './otherWrittenFormsSwitch.mjs';
+ 
+ export const normalizeMathAnswer = normalizeAnswer;
+ export const parseNumericAnswer = asNumber;
+@@ -371,6 +373,13 @@ export const matchesFieldAnswer = (typedAnswer, field = {}) => {
+   const withoutUnit = answerWithoutFieldUnit(studentAnswer, field, acceptedAnswers);
+   if (withoutUnit !== null && matchesFieldAnswer(withoutUnit, { ...field, units: [] })) return true;
+ 
++  // A set or a point written another way (answerEquivalence otherWrittenForm),
++  // in the key's own brackets and marked as that. It can only make an answer right.
++  if (globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) {
++    const asKeyed = otherWrittenForm(studentAnswer, acceptedAnswers, field);
++    if (asKeyed !== null && matchesFieldAnswer(asKeyed, field)) return true;
++  }
++
+   // A field that asks for a polynomial in simplest form (answerForm:
+   // 'simplifiedPolynomial') takes only an answer with nothing left to do:
+   // 7k^2-3k+4-2k^2+9k-10 has 5k^2+6k-6's value, and is still not simplified.
+diff --git a/functions/shared/numericSetCredit.mjs b/functions/shared/numericSetCredit.mjs
+index f9f65f45b9..da9cccd67c 100644
+--- a/functions/shared/numericSetCredit.mjs
++++ b/functions/shared/numericSetCredit.mjs
+@@ -1,9 +1,10 @@
+-import { parseFiniteSetNotation, sameValue } from './answerEquivalence.mjs';
++import { otherWrittenForm, parseFiniteSetNotation, sameValue } from './answerEquivalence.mjs';
+ import { refusesTypedEntry, withoutTrailingFullStop } from './typedEntryGuard.mjs';
++import { OTHER_WRITTEN_FORMS } from './otherWrittenFormsSwitch.mjs';
+ 
+ // Opt-in partial credit: unique correct elements / max(expected, submitted).
+ // Extra guesses reduce credit; duplicate roster entries do not change a set.
+-export const numericSetCredit = (typed, expected, tolerance = 1e-6) => {
++export const numericSetCredit = (typed, expected, tolerance = 1e-6, { formAsAsked = false } = {}) => {
+   // One trailing full stop is not part of the answer (Q30a, typedEntryGuard.mjs).
+   const actual = withoutTrailingFullStop(typed, [expected]);
+   // An entry that is not graded earns no part of the credit either, and is
+@@ -11,7 +12,10 @@ export const numericSetCredit = (typed, expected, tolerance = 1e-6) => {
+   // character entry took 15 s), and `{1, 2, 3}` with 240 spaces after it was
+   // marked wrong with full credit (typedEntryGuard.mjs; #557, #558).
+   if (refusesTypedEntry(actual, expected)) return 0;
+-  const submitted = parseFiniteSetNotation(actual);
++  // A set written without its braces earns as the same set in them, except on a Test (formAsAsked).
++  const submitted = parseFiniteSetNotation(!formAsAsked && (globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS)
++    ? otherWrittenForm(actual, [expected]) ?? actual
++    : actual);
+   const key = parseFiniteSetNotation(expected);
+   if (!submitted || !key) return 0;
+   const unique = (values) => values.filter((value, index) => !values.slice(0, index).some((other) => sameValue(value, other, tolerance)));
+diff --git a/functions/shared/otherWrittenFormsSwitch.mjs b/functions/shared/otherWrittenFormsSwitch.mjs
+new file mode 100644
+index 0000000000..c6fae58924
+--- /dev/null
++++ b/functions/shared/otherWrittenFormsSwitch.mjs
+@@ -0,0 +1,13 @@
++/*
++ * THE SWITCH FOR A SET OR A POINT WRITTEN ANOTHER WAY (answerEquivalence.mjs otherWrittenForm):
++ * `-8, -6` or `x = -8 or x = -6` for {-8, -6}, `±5` for {-5, 5}, and `6, 1` or
++ * `x = 6, y = 1` for (6, 1).
++ *
++ * OFF as shipped. Off, every answer is marked as before and the browser's
++ * build holds no code for it: vite.config.js turns this into the constant
++ * globalThis.__OTHER_WRITTEN_FORMS__. The shared modules ask that constant
++ * first and this file where there is no build (the server, the tests). The
++ * website and the functions must be released together when it is turned on, so
++ * the screen and the server agree. Which forms count is the owner's decision.
++ */
++export const OTHER_WRITTEN_FORMS = false;
+diff --git a/src/platform/simulation/teacherPathRuntime.js b/src/platform/simulation/teacherPathRuntime.js
+index 9851513498..7614e9abcb 100644
+--- a/src/platform/simulation/teacherPathRuntime.js
++++ b/src/platform/simulation/teacherPathRuntime.js
+@@ -46,6 +46,7 @@ import { buildAttemptSupportPayload, buildPrivateSupport } from '../../../functi
+ import { buildPathRecapEntry, buildPathSessionRecap } from '../../../functions/shared/pathSessionRecap.mjs';
+ import * as answerEquivalence from '../../../functions/shared/answerEquivalence.mjs';
+ import { numericSetCredit } from '../../../functions/shared/numericSetCredit.mjs';
++import { OTHER_WRITTEN_FORMS } from '../../../functions/shared/otherWrittenFormsSwitch.mjs';
+ import { selectNextFamily, recordFamilyUse } from '../../../functions/shared/pathQuestionSelection.mjs';
+ import { generatePathInstanceWithRetries, hasPathGenerator } from '../../../functions/shared/pathQuestionGeneration.mjs';
+ import { getQuestionPrimaryTeksCodes } from '../../questionMetadata.js';
+@@ -195,6 +196,11 @@ const fieldValuesEquivalent = (actual, field) => {
+     const withoutUnit = answerWithoutFieldUnit(actual, field, candidates);
+     if (withoutUnit !== null && fieldValuesEquivalent(withoutUnit, { ...field, units: [] })) return true;
+   }
++  // As production: a set or a point written another way (otherWrittenForm).
++  if (globalThis.__OTHER_WRITTEN_FORMS__ ?? OTHER_WRITTEN_FORMS) {
++    const asKeyed = answerEquivalence.otherWrittenForm(actual, candidates, field);
++    if (asKeyed !== null && fieldValuesEquivalent(asKeyed, field)) return true;
++  }
+   return candidates.some((expected) => {
+     const actualText = String(actual ?? '').trim();
+     const expectedText = String(expected ?? '').trim();
+diff --git a/tests/platform/helpers/otherWrittenFormsCases.mjs b/tests/platform/helpers/otherWrittenFormsCases.mjs
+new file mode 100644
+index 0000000000..bb8a68c772
+--- /dev/null
++++ b/tests/platform/helpers/otherWrittenFormsCases.mjs
+@@ -0,0 +1,105 @@
++/*
++ * ANSWERS THAT ARE THE KEY WRITTEN ANOTHER WAY, AND ANSWERS THAT ARE NOT.
++ * Worked by hand from the key. Used with the switch on and with it off.
++ */
++export const SET = Object.freeze({ id: 'a', inputProfile: 'set', answerFormat: 'set' });
++export const POINT = Object.freeze({ id: 'a', inputProfile: 'orderedPair', answerFormat: 'orderedPair' });
++
++/** [field, key, the entry]: right once the switch is on. */
++export const RIGHT_WHEN_ON = Object.freeze([
++  [SET, '{-8, -6}', '-8,-6'],
++  [SET, '{-8, -6}', '-6, -8'],
++  [SET, '{-8, -6}', 'x=-8,-6'],
++  [SET, '{-8, -6}', 'x = -8, x = -6'],
++  [SET, '{-8, -6}', 'x=-8 or x=-6'],
++  [SET, '{-8, -6}', 'x=-8\\text{ or }x=-6'],
++  [SET, '{-8, -6}', 'x=-8\\lor x=-6'],
++  [SET, '{-8, -6}', 'x=-8 or -6'],
++  [SET, '{-8, -6}', '-8 or -6.'],
++  [SET, '{5}', 'x=5'],
++  [SET, '{1/2, 3}', 'x=\\frac{1}{2}\\text{ or }x=3'],
++  [SET, '{-5, 5}', '\\pm5'],
++  [SET, '{-5, 5}', '±5'],
++  [SET, '{-5, 5}', 'x=\\pm5'],
++  [SET, '{2-sqrt(3), 2+sqrt(3)}', '2\\pm\\sqrt{3}'],
++  [SET, '{1/2, -1/2}', '\\pm\\frac{1}{2}'],
++  [SET, '{sqrt(2), -sqrt(2)}', 'x=\\sqrt{2}\\text{ or }x=-\\sqrt{2}'],
++  [SET, '{(1,2), (3,4)}', '(1,2),(3,4)'],
++  [POINT, '(6,1)', 'x=6,y=1'],
++  [POINT, '(6,1)', 'x = 6, y = 1'],
++  [POINT, '(6,1)', 'y=1,x=6'],
++  [POINT, '(6,1)', 'x=6\\text{ and }y=1'],
++  [POINT, '(1/2,-3)', 'x=\\frac{1}{2},\\ y=-3'],
++]);
++
++/** My Math Path and the tests refuse these while off; a lesson already takes them. */
++export const POINT_WITHOUT_BRACKETS = Object.freeze([
++  [POINT, '(6,1)', '6,1'],
++  [POINT, '(-7,3)', '-7, 3'],
++  [POINT, '(1/2,-3)', '\\frac{1}{2},-3'],
++]);
++
++/** Wrong whether the switch is on or off. */
++export const NEVER_RIGHT = Object.freeze([
++  [SET, '{-8, -6}', '-8'],
++  [SET, '{-8, -6}', '-8,-6,1'],
++  [SET, '{-8, -6}', '8,6'],
++  [SET, '{-8, -6}', 'x=-8 or x=6'],
++  [SET, '{-8, -6}', 'x=-8,y=-6'],
++  [SET, '{-8, -6}', 'x=-8 and x=-6'],
++  [SET, '{-8, -6}', '-8,x=-6'],
++  [SET, '{-8, -6}', '-8,'],
++  [SET, '{-8, -6}', '(-8,-6)'],
++  [SET, '{-8, -6}', '[-8,-6]'],
++  [SET, '{-8, -6}', 'x>-8 or x<-6'],
++  [SET, '{-5, 5}', '5'],
++  [SET, '{-5, 5}', '\\pm6'],
++  [SET, '{5}', '\\pm5'],
++  [SET, '{2-sqrt(3), 2+sqrt(3)}', '3\\pm\\sqrt{2}'],
++  [SET, '{x|x!=7}', 'x!=7'],
++  [SET, '{x|x!=7}', '7'],
++  [SET, '{1250}', '1,250'],
++  [POINT, '(6,1)', '1,6'],
++  [POINT, '(6,1)', 'x=1,y=6'],
++  [POINT, '(6,1)', 'x=6'],
++  [POINT, '(6,1)', 'x=6,x=1'],
++  [POINT, '(6,1)', '6,y=1'],
++  [POINT, '(6,1)', 'x=6,1'],
++  [POINT, '(6,1)', 's=6,a=1'],
++  [POINT, '(6,1)', '6 and 1'],
++  [POINT, '(6,1)', '6,1,0'],
++  [POINT, '(6,1)', '{6,1}'],
++]);
++
++/** A box of another kind is never read this way: an interval looks like a point. */
++export const OTHER_KINDS = Object.freeze([
++  [{ id: 'a', inputProfile: 'interval', notation: 'interval' }, '(-2,3)', '-2,3'],
++  [{ id: 'a', inputProfile: 'interval', notation: 'interval' }, '(-2,3)', 'x=-2,y=3'],
++  [{ id: 'a', inputProfile: 'number' }, '5', '\\pm5'],
++  [{ id: 'a', inputProfile: 'number' }, '1250', '1,250,0'],
++  [{ id: 'a', inputProfile: 'expression' }, 'x+1', 'x+1,2'],
++]);
++
++/** Entries the rule leaves alone: it hands the grader nothing at all. */
++export const NOT_READ = Object.freeze([
++  [SET, '{-8, -6}', '{-8,-6}'],
++  [SET, '{-8, -6}', '\\left\\{-8,-6\\right\\}'],
++  [SET, '{-8, -6}', 'x=-8,y=-6'],
++  [SET, '{-8, -6}', 'x>-8,-6'],
++  [SET, '{-8, -6}', '-8 and -6'],
++  [SET, '{-8, -6}', '-8,,-6'],
++  [SET, '{-8, -6}', 'none'],
++  [SET, '{-5, 5}', '\\sqrt{\\pm25}'],
++  [SET, '{-5, 5}', '1\\pm2\\pm3'],
++  [SET, '{x|x!=7}', '7'],
++  [POINT, '(6,1)', '(6,1)'],
++  [POINT, '(6,1)', '6'],
++  [POINT, '(6,1)', '6,1,0'],
++  [POINT, '(6,1)', '6,'],
++  [POINT, '(6,1)', 'x=6,x=1'],
++  [POINT, '(6,1)', 'x=6,1'],
++  [POINT, '(6,1)', '6,y=1'],
++  [POINT, '(6,1)', '6 and 1'],
++  [{ id: 'a', inputProfile: 'interval' }, '(-2,3)', '-2,3'],
++  [{ id: 'a', inputProfile: 'number' }, '5', '5,6'],
++]);
+diff --git a/tests/platform/helpers/otherWrittenFormsSwitchOn.mjs b/tests/platform/helpers/otherWrittenFormsSwitchOn.mjs
+new file mode 100644
+index 0000000000..407b8d404c
+--- /dev/null
++++ b/tests/platform/helpers/otherWrittenFormsSwitchOn.mjs
+@@ -0,0 +1,14 @@
++// Loads functions/shared/otherWrittenFormsSwitch.mjs with the switch ON for
++// every import after this one, so a test runs the shipped code as it will be.
++import { registerHooks } from 'node:module';
++
++registerHooks({
++  load(url, context, nextLoad) {
++    const loaded = nextLoad(url, context);
++    if (!url.endsWith('/functions/shared/otherWrittenFormsSwitch.mjs')) return loaded;
++    const source = String(loaded.source);
++    const on = source.replace('export const OTHER_WRITTEN_FORMS = false;', 'export const OTHER_WRITTEN_FORMS = true;');
++    if (on === source) throw new Error('otherWrittenFormsSwitch.mjs no longer ships off: update this helper.');
++    return { ...loaded, source: on };
++  },
++});
+diff --git a/tests/platform/otherWrittenForms.test.mjs b/tests/platform/otherWrittenForms.test.mjs
+new file mode 100644
+index 0000000000..1273bc9750
+--- /dev/null
++++ b/tests/platform/otherWrittenForms.test.mjs
+@@ -0,0 +1,67 @@
++import './helpers/otherWrittenFormsSwitchOn.mjs';
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { NEVER_RIGHT, NOT_READ, OTHER_KINDS, POINT, POINT_WITHOUT_BRACKETS, RIGHT_WHEN_ON, SET } from './helpers/otherWrittenFormsCases.mjs';
++
++/*
++ * A SET OR A POINT WRITTEN ANOTHER WAY, WITH THE SWITCH ON: right in a lesson,
++ * on My Math Path and in the teacher's preview, and wrong on a Test, where the
++ * form is part of what is tested. A wrong value, a missing one and an extra one stay wrong.
++ * Off, as shipped: otherWrittenFormsSwitchedOff.test.mjs.
++ */
++const { otherWrittenForm } = await import('../../functions/shared/answerEquivalence.mjs');
++const { matchesFieldAnswer } = await import('../../functions/shared/answerUtils.mjs');
++const { numericSetCredit } = await import('../../functions/shared/numericSetCredit.mjs');
++const { gradeMultiAnswerResponse } = await import('../../functions/shared/ordinaryResponseGrading.mjs');
++const { gradeFieldResponse } = await import('../../src/platform/simulation/teacherPathRuntime.js');
++const { buildFieldGradingDefinition } = await import('../../functions/shared/legacyFieldGrading.mjs');
++const require = createRequire(import.meta.url);
++const mathPath = require('../../functions/lib/mathPath.js');
++const secureItems = require('../../functions/lib/secureItems.js');
++
++const question = (field, key) => ({ id: 'q', familyId: 'q', questionType: 'response', prompt: 'Answer.', responseFields: [{ ...field, label: 'Answer', expected: key }] });
++const verdicts = async (field, key, entry) => {
++  const plan = await mathPath.buildIssuePlan(question(field, key));
++  assert.equal(plan.issuable, true, key);
++  const responses = { responses: { [plan.privateGrading.fields[0].id]: entry } };
++  return {
++    lesson: matchesFieldAnswer(entry, { ...field, answer: key }),
++    path: (await mathPath.gradePathToolResponse(plan.privateGrading, responses)).isCorrect,
++    test: (await secureItems.gradeItem(plan.privateGrading, responses)).isCorrect,
++    preview: gradeFieldResponse(buildFieldGradingDefinition(question(field, key)), responses).isCorrect,
++  };
++};
++const ALL = (value, test = false) => ({ lesson: value, path: value, test, preview: value });
++
++for (const [field, key, entry] of [...RIGHT_WHEN_ON, ...POINT_WITHOUT_BRACKETS]) {
++  test(`on: ${entry} is right for ${key}, and still wrong on a Test`, async () => assert.deepEqual(await verdicts(field, key, entry), ALL(true)));
++}
++for (const [field, key, entry] of [...NEVER_RIGHT, ...OTHER_KINDS]) {
++  test(`on: ${entry} is still wrong for ${key} (${field.inputProfile})`, async () => assert.deepEqual(await verdicts(field, key, entry), ALL(false)));
++}
++
++test('on: a set without its braces earns part credit as the same set in them', () => {
++  for (const [bare, braced] of [['-8', '{-8}'], ['-8,-6', '{-8,-6}'], ['x=-8 or x=1', '{-8,1}'], ['-8,-6,1', '{-8,-6,1}']]) {
++    assert.equal(numericSetCredit(bare, '{-8, -6}'), numericSetCredit(braced, '{-8, -6}'), bare);
++  }
++  const field = { ...SET, answer: '{-8, -6}', equivalence: 'numericSet', partialCredit: 'matchedElements' };
++  const [part] = gradeMultiAnswerResponse({ answerFields: [field] }, { a: '-8,-6' }).parts;
++  assert.deepEqual([part.isCorrect, part.credit], [true, 1]);
++});
++
++test('on: a Test marks the set or the point in its braces or brackets as before, and gives no part credit without them', async () => {
++  for (const [field, key] of [[SET, '{-8, -6}'], [POINT, '(6,1)']]) assert.deepEqual(await verdicts(field, key, key), ALL(true, true), key);
++  const plan = await mathPath.buildIssuePlan(question({ ...SET, equivalence: 'numericSet', partialCredit: 'matchedElements' }, '{-8, -6}'));
++  const scores = async (entry) => {
++    const responses = { responses: { [plan.privateGrading.fields[0].id]: entry } };
++    return [(await mathPath.gradePathToolResponse(plan.privateGrading, responses)).score, (await secureItems.gradeItem(plan.privateGrading, responses)).score];
++  };
++  assert.deepEqual(await scores('{-8}'), [0.5, 0.5]);
++  assert.deepEqual(await scores('-8'), [0.5, 0]);
++  assert.deepEqual(await scores('-8,-6'), [1, 0]);
++});
++
++test('the rule hands on nothing it cannot read as a set or a point', () => {
++  for (const [field, key, entry] of NOT_READ) assert.equal(otherWrittenForm(entry, [key], field), null, `${entry} for ${key}`);
++});
+diff --git a/tests/platform/otherWrittenFormsSwitchedOff.test.mjs b/tests/platform/otherWrittenFormsSwitchedOff.test.mjs
+new file mode 100644
+index 0000000000..705e7dcbf1
+--- /dev/null
++++ b/tests/platform/otherWrittenFormsSwitchedOff.test.mjs
+@@ -0,0 +1,42 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++import { OTHER_WRITTEN_FORMS } from '../../functions/shared/otherWrittenFormsSwitch.mjs';
++import { matchesFieldAnswer } from '../../functions/shared/answerUtils.mjs';
++import { numericSetCredit } from '../../functions/shared/numericSetCredit.mjs';
++import { NEVER_RIGHT, OTHER_KINDS, POINT_WITHOUT_BRACKETS, RIGHT_WHEN_ON } from './helpers/otherWrittenFormsCases.mjs';
++
++/*
++ * A SET OR A POINT WRITTEN ANOTHER WAY, OFF AS SHIPPED: every one of these is
++ * marked as it was, and the build folds the rule away. With the switch on:
++ * otherWrittenForms.test.mjs.
++ */
++const mathPath = createRequire(import.meta.url)('../../functions/lib/mathPath.js');
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const onPath = async (field, key, entry) => {
++  const plan = await mathPath.buildIssuePlan({ id: 'q', familyId: 'q', questionType: 'response', prompt: 'Answer.', responseFields: [{ ...field, label: 'Answer', expected: key }] });
++  return (await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { [plan.privateGrading.fields[0].id]: entry } })).isCorrect;
++};
++
++test('off: the forms are marked as they were', async () => {
++  assert.equal(OTHER_WRITTEN_FORMS, false);
++  for (const [field, key, entry] of [...RIGHT_WHEN_ON, ...NEVER_RIGHT, ...OTHER_KINDS]) {
++    assert.equal(matchesFieldAnswer(entry, { ...field, answer: key }), false, `lesson: ${entry} for ${key}`);
++    assert.equal(await onPath(field, key, entry), false, `path: ${entry} for ${key}`);
++  }
++  for (const [field, key, entry] of POINT_WITHOUT_BRACKETS) {
++    assert.equal(matchesFieldAnswer(entry, { ...field, answer: key }), true, `lesson: ${entry} for ${key}`);
++    assert.equal(await onPath(field, key, entry), false, `path: ${entry} for ${key}`);
++  }
++  assert.equal(numericSetCredit('-8,-6', '{-8, -6}'), 0);
++});
++
++test('off: every place that asks the rule asks the switch first, and the build writes the switch in', () => {
++  assert.match(read('vite.config.js'), /'globalThis\.__OTHER_WRITTEN_FORMS__': JSON\.stringify\(OTHER_WRITTEN_FORMS\)/);
++  for (const file of ['functions/shared/answerUtils.mjs', 'functions/shared/numericSetCredit.mjs', 'src/platform/simulation/teacherPathRuntime.js']) {
++    const source = read(file);
++    assert.equal(source.split('otherWrittenForm(').length, 2, file);
++    assert.match(source, /\(globalThis\.__OTHER_WRITTEN_FORMS__ \?\? OTHER_WRITTEN_FORMS\)[\s\S]{0,60}otherWrittenForm\(/, file);
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index c93cec336e..a8bf28a43b 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -16,6 +16,7 @@ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculator
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
++import { OTHER_WRITTEN_FORMS } from './functions/shared/otherWrittenFormsSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
+@@ -79,6 +80,8 @@ export default defineConfig(() => {
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+       // Points placed on a number line (functions/shared/placePointSwitch.mjs).
+       'globalThis.__PLACE_A_POINT__': JSON.stringify(PLACE_A_POINT),
++      // A set or a point written another way (functions/shared/otherWrittenFormsSwitch.mjs), OFF as shipped: folded out.
++      'globalThis.__OTHER_WRITTEN_FORMS__': JSON.stringify(OTHER_WRITTEN_FORMS),
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),

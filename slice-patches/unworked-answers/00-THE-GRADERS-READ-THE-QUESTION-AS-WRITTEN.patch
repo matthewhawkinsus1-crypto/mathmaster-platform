@@ -1,14 +1,14 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/lineFormPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/lineFormPolicy.mjs.json
 new file mode 100644
-index 0000000000..de748259ee
+index 0000000000..dc377b5628
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/lineFormPolicy.mjs.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"712991726e2a3f70","at":"+67","box":"d","what":"AUTHORED-WORDS (a fix): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
-+{"key":"8349dfc659d62e07","at":"+53,10","box":"d","what":"AUTHORED-WORDS (a fix): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
-+{"key":"86bc73cfb05689a7","at":"+95,2","box":"d","what":"AUTHORED-WORDS (a fix): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
-+{"key":"a26ae697cdaf0db7","at":"+64,2","box":"d","what":"AUTHORED-WORDS (a fix): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"}
++{"key":"712991726e2a3f70","at":"+67","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
++{"key":"8349dfc659d62e07","at":"+53,10","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
++{"key":"86bc73cfb05689a7","at":"+95,2","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"},
++{"key":"a26ae697cdaf0db7","at":"+64,2","box":"d","what":"AUTHORED-WORDS (a fix, the owner's yes Q848): the marking rules that read the question's words read them as authored, also for a student with a translation; gradersIgnoreStudentSupports.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/the-graders-read-the-question-as-written.md b/docs/plans/switch-ledger/notes/the-graders-read-the-question-as-written.md
 new file mode 100644

@@ -101,6 +101,13 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 23:15 UTC. Track 16: the owner has said yes to AC14 to AC22. Everything is cut again on `main` `4c57c407a3e5`, eleven files.** `slice-patches/unworked-answers/`.
+  - **New, 02b:** a student who types the question back, or an inequality not yet solved, reads what to do in one short line, and no try is used. The words wait for the owner's yes.
+  - **New, 05 to 07:** the decimal setting, the simplest-form setting, and a pasted > or < read as the sign.
+  - **First load:** nothing is added by 00 to 02b, except 1 byte on the teacher's Home by 00 alone.
+  - **Answer forms:** cut again on top, four files. A Test takes a set or a point only as it is asked for (AC13, with the owner).
+  - **The cut before** (00 to 02) finished its whole suite: 26,206 tests, 26,204 pass, 0 fail, 2 skipped; tools 2,175, 0 fail.
+  - **Running:** the whole suite on 00 to 07. **Then:** the counts again, emulator suites, browser jobs, and the audits. Nothing here is READY.
 - **2026-12-30 21:59 UTC. Track 16, unworked answers: re-cut on the lead's rulings.** `slice-patches/unworked-answers/`, six files now.
   - **01b is new:** the two lines of a test of `main` that follow 01 are in a file of their own. The two land as one step, on the owner's yes (AC19).
   - **02 fires only where a solved inequality is asked for in words:** 28 questions, not 44. **04 is new, content:** four lesson labels say which letter to solve for; with it, 32.

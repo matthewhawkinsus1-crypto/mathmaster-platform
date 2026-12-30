@@ -18,6 +18,26 @@ The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. W
 `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so `switchLedger.test.mjs` failed. The two above are the same with that
 one line added; no code or test line differs. The verdicts and the site build below were proved on the withdrawn trees.
 
+## The newest cuts, on `main`: a Test takes a set or a point only as it is asked for
+
+30 December 2026, On `main` `4c57c407a3e5` with `slice-patches/unworked-answers/` 00 to 07 (tree `0db2d72b518f`), in order. **Not applied anywhere,
+and not audited.** The rows further down are the cuts the audits have read.
+
+| # | sha256 | Tree after |
+| --- | --- | --- |
+| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `a914b295378c6e1118e1ffe73791728ec07cf223ca6fd3070056c458063f80ae` | `7fe6c4a111b0` |
+| `02-RADICAL-WORKSPACE-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `5e2d9710a9e3ca285d14f3456c306c591d57ea3e3765dbcefeaa017184ffee9b` | `262ed4bb015e` |
+| `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `6ffc0ad4b498ee51ff70a672ae942ab1150a0ed8b16cca53ab0153b09d782255` | `a62a3327e719` |
+| `04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY.on-main-4c57c407` | `3e361b9c0c8ad4596c0773a127c76f0379acbfa35a8e288718293173304a6636` | `3634e1c46bb7` |
+
+**What is new is in 01 only.** With the switch on, a set without its braces or a point without its brackets is right in lessons, on My Math Path and in Live
+Challenge. **On a Test and in its Corrections it stays wrong,** and earns no part credit, as today: there the form is part of what is tested. The lane and the
+lead recommend this; the owner is asked (AC13). 02 to 04 are the same code carried over; of them only the switch's table row changed by hand.
+
+- **Failing first and broken on purpose:** four breaks of the new rule, four seen. **Tests:** the eight answer-forms files and the ledger's test, 97, 0 fail.
+- **Ledger** 0 on each tree. **Lint** 0 on the last. **Not run yet on these cuts:** the comparison of every answer with the switch off and on, the built site,
+  the whole suite, emulator suites, browser jobs, an audit.
+
 ## 01
 
 **Switch:** `OTHER_WRITTEN_FORMS`, `functions/shared/otherWrittenFormsSwitch.mjs`, false.
