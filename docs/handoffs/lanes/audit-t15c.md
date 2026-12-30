@@ -11,8 +11,9 @@
 | 3, next 43 | `6e76493ea1f0` | `a823c6996ae9` | **TAKE** |
 | 4, last 42 | `9070b7d54642` | `56d82838ac6c` | **TAKE** |
 | 5, six tables | `d229e1ef90fc` | `fcd91a4720c1` | **TAKE** |
+| 6, one feedback line | `a5089ffd6b0c` | `c2beb725c8d9` | **TAKE** |
 
-No change is owed. **One run is still owed before READY: the whole unit suite on tree `fcd91a4720c1`.** The lane has it in hand; it was not run here.
+No change is owed. **One run is still owed before READY: the whole unit suite on tree `fcd91a4720c1`.** The lane has it in hand; it was not run here. Patch 6 came after that run began, so the whole suite has not seen it.
 
 What moved between the cuts:
 
@@ -78,6 +79,17 @@ The mended `rebuild.mjs` (`aa029d5e5`) refuses patch 5, with the four or on top 
 - **521 near test files** on the second cut, rebuilt: 6,086 tests, 6,085 pass, none skipped. The one red is the record above, mended in the third cut.
 - **Sealed rig, "proved".** All 55 hints and the six tables, at phone (390) and laptop (1366) width, in a copy of the student's hint box: nothing too wide, no stray marks, no page error. MathLive marks an error in all six old tables and in none of the six new ones.
 - No file under `src/` changes, and the release files do not move.
+
+## Patch 6, at `758c3603e`
+
+It mends the feedback line named under "Seen on the way". Patches 1 to 5 are the same bytes.
+
+- **What moves:** that one line and its version, in both banks and both drafts; two digests; one new test; a note. The old sentence is nowhere else in the repository.
+- **The new line:** "Both angles share an arc, but they are not the same size. Check how you compared them." True for every draw, and it does not say "twice".
+- **The exception** for `A2_6L_product-structure-parameter`: accepted. "Keep the product or proportional relationship consistent" says neither which one it is nor what to do.
+- **My breaks of the new test:** three, all red: the old line back, no lines at all, the exception taken out.
+- **Ledger:** 0 in one step from `9c9f13f819e7`, boxed by hand: 55 hints, 60 versions, 6 prompts, this one line.
+- **Tests:** 270 near files, 3,336 of 3,336, none skipped.
 
 ## Asked by the lanes lead, on the final tree `fcd91a4720c1`
 
