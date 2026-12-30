@@ -72,7 +72,9 @@ Ledger from main `23f5bdcca`: 0 on the base, step 2's end, after SERVER, at the 
 
 **The 15 are the base's own:** all in `gradesIndexExemptions.test.mjs`, the same 15 by name on the bare base `ae1bfe9d3e2f`. The list's 53g adds a grades query the test's exact list does not name. **Cured by the base's own one-line mend, `53k`.** Nothing else is red.
 
-**STILL TO COME, in this order:** the seven teacher-side browser jobs; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
+**Teacher-side browser jobs:** six of seven PASS (127 files). **`teacher-new-view` is RED on this end, by this line's own check** (0029 looks for a card the list's 57t no longer draws; the page is right). A tests-only patch is made and is added here once it has run.
+
+**STILL TO COME:** that patch's run; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
 
 ## Evidence from the provisional cut, `af1c704c6df7`
 

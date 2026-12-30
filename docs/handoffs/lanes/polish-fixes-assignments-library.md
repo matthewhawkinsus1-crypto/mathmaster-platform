@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-30, 22:45 UTC: teacher-side browser jobs: six pass, ONE RED, and it is track 3's own; NOT READY
+
+On `88ea35479521`, sealed rig, alarm proved, no real address reached. PASS: `browser-accessibility-keyboard-and-names` 25 files, `teacher` 11, `teacher-case-review` 13, `polish-screens` 28, `polish-screens-2` 31, `app-urls` 19: 127 files, 0 failed. **`teacher-new-view` FAILS:** `newTeacherViewParityJourneys.mjs`, one check, at 1366 and 390 wide, light and dark; its other two files pass.
+
+**Cause:** patch 0029's own check looks for a card for each class with no TEAMS section. The launch list's 57t, later than 0029, draws one card for all of them. The page is right; the check is out of date. Missed at the cut: this job had not been run on a base with 57t.
+
+**Cure, tests only, made and NOT yet run:** the same questions asked of the one card (said once, one button to Sync, no box asked for, one press lands on Sync at a text box, on all four tabs). It runs whole after the emulator suites, then three breakages must turn it red. It is published only after that.
+
+**Row 39's lane, run there, on `88ea35479521`:** `pass3-student-screens-2`, `question-editor`, `step-algebra-operand`, `pass3-student-journeys` PASS; `pass3-student-journeys-2` running, then the calculator.
+
+**Polish note, not changed:** just after a teacher unlinks a class, that class's own card shows 0029's button to the Sync tab beside the one card's button: two ways to one place, both working.
+
 ## 2026-12-30, 21:47 UTC: row 30's six student-side browser jobs on `88ea35479521` are all green
 
 **From row 30's lane, run there, not here:** asked 6, ran 6, 49 steps, 0 failed, the alarm proved first: `pass3-student-screens` 11, `student-runtime` 15, `student-runtime-2` 8, `honors-ccmr` 2, `student-grade-journeys` 8, `browser-accessibility-ratchet` 5. `pass3-student-screens` took 36 minutes there against CI's limit of 35; that lane puts it down to three new-student-view checks that came with the launch list, and has told the lead.
