@@ -221,7 +221,7 @@ Not run: any browser job or emulator suite. No screen or server code changes. St
 
 # Lane 13d: moving examples for the Algebra II Honors lessons
 
-**Ready since 30 December 2026, 21:00 UTC.** No batch has come yet, so there is no verdict. Which examples are meant, and what is wrong with any, goes by message only; this page has verdicts, sums, trees and what ran.
+**Ready since 30 December 2026, 21:00 UTC.** Which examples are meant, and what is wrong with any, goes by message only; this page has verdicts, sums, trees and what ran.
 
 - **Base, rebuilt from the files:** `225bf1b91d` with its trial, 02 to 60: tree `0dfd339e0660`. Then track 13's 01 `10461c354bd9`: tree `6dfb800e415c`. For playing the examples, also its 02 `e5430a2d6e25` (`2ece1a6c0cf8`) and 03 `023cc5802dbf` (`40b4b467884b`).
 - **The sealed rig** (`8590bdb9345e`) ended in "proved" on `40b4b467884b`.
@@ -229,3 +229,18 @@ Not run: any browser job or emulator suite. No screen or server code changes. St
 - **My own made-up students** are written and run on track 13's first lesson: 34 plans, 396 looks. They look for a problem of the student's own lesson, a typed answer in any line, and the words of a right choice.
 
 **For each batch:** every problem solved by hand before its steps are opened; every step compared; the made-up students; switch off byte for byte the base; ledger 0; each example played at laptop and phone size; my own breaks.
+
+## Batch 1: TAKE WITH CHANGES (30 December 2026, 21:50 UTC)
+
+`01-INVERSES-OPERATIONS-RELATIONS.patch`, sha256 `c8405d944890`: 34 examples for 41 questions of four lessons. Tree `10313384a790` on track 13's 01, the same as the lane's.
+
+**One change is needed before it is taken.** One example is false: a number in its problem is not the number it works with, in English and in Spanish, and it can be seen on the screen. The lane's checker says 0 faults, because that line is marked for a person to read. The other 33 are right. The lane has the detail by message. With that one number put right, the checker is green.
+
+- **By hand:** all 34 problems solved before any step was opened, then every step and both languages compared. 33 agree, 1 does not.
+- **Nothing given away:** 40 made-up students on each lesson, 1,640 looks: no problem of the student's own lesson, no typed answer, no words of a right choice.
+- **Switch off:** the build is byte for byte the build without the batch (746 files, one fixed stamp).
+- **Ledger:** 0 unexplained and 0 gone, from `9c9f13f819e7` and from the tree under it. Plan tests and ledger tests: 26 of 26.
+- **Played:** every example to its last step on the sealed rig (it ended in "proved"), at 1366 by 768 and at 360 by 740: 68 of 68. The driver of track 13 leaves out problems with an exponent or an inverse sign; my copy does not. One of the driver's own checks (the Spanish button) went red on a sentence that starts with a formula. The screen is right there; the check is not.
+- **My breaks:** a false step, a wrong answer, a false value, a point off its line, Spanish with another number, a word that is not plain, and a lesson's own question used as the problem: all red. Two stay green when both languages carry the same mistake: a problem whose number is not the one worked with, and a wrong number in the spoken answer. So those two are compared by hand in every batch until the checker can.
+
+**Not run:** the whole suite (owed on the new cut, before anyone may say TAKE), Safari and Firefox, and a Spanish-speaking teacher's read.
