@@ -10,6 +10,13 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## While the sixth cut is made (30 December 2026)
+
+- **The workflow file `6f1a8a1fdb0d` must land in the same step as B, not after it.** Without it `integrationSuiteCoverage` is red from B onwards, and so CI is; with it, green.
+  I checked both. It is under `.github/`, so the integrator places it. My "TAKE, with B" stands; I had not run that test on B alone.
+- C2 as cut (`dd4fd00bc17b`) also turns `preproductionResetLiveSchool` red (change 16). The lane found both with its own whole suite, before mine had got there, and has cured them.
+- I stopped my whole suite on `a1816326d971` unfinished: every piece in it is being cut again. It runs on the new end tree.
+
 ## Fifth cut, `3b5eb9e3115b` (30 December 2026). THESE ARE THE CURRENT VERDICTS. NOTHING IS READY
 
 All sums and trees rebuilt and equal, end trees `a1816326d971` (base) and `46174b20603e` (trial).
