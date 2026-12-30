@@ -218,3 +218,14 @@ Its test and the switch test: 26 of 26. That off is the base byte for byte, and 
 The patch has not changed. The lane's whole suite on it: 25,576 tests, 0 failed, 2 skipped (they need the Firestore emulator); audits and builds pass; first load 0 / 0 / -2 bytes. The lane had not run the Algebra I certification on it, and a number range moves, so I ran that job's steps here on tree `dc46d0947a52`: the 245 families assemble, the drafts verify, 61 of 61 tests pass, no broken draw and no strict finding in the generators, 0 semantic findings, 0 cognitive contradictions.
 
 Not run: any browser job or emulator suite. No screen or server code changes. Still OWNER-GATED, and its six ledger boxes are the joiner's.
+
+# Lane 13d: moving examples for the Algebra II Honors lessons
+
+**Ready since 30 December 2026, 21:00 UTC.** No batch has come yet, so there is no verdict. Which examples are meant, and what is wrong with any, goes by message only; this page has verdicts, sums, trees and what ran.
+
+- **Base, rebuilt from the files:** `225bf1b91d` with its trial, 02 to 60: tree `0dfd339e0660`. Then track 13's 01 `10461c354bd9`: tree `6dfb800e415c`. For playing the examples, also its 02 `e5430a2d6e25` (`2ece1a6c0cf8`) and 03 `023cc5802dbf` (`40b4b467884b`).
+- **The sealed rig** (`8590bdb9345e`) ended in "proved" on `40b4b467884b`.
+- **Read whole:** the writer's guide, the form (`planForm.js`), the checker, and the first audit of track 13.
+- **My own made-up students** are written and run on track 13's first lesson: 34 plans, 396 looks. They look for a problem of the student's own lesson, a typed answer in any line, and the words of a right choice.
+
+**For each batch:** every problem solved by hand before its steps are opened; every step compared; the made-up students; switch off byte for byte the base; ledger 0; each example played at laptop and phone size; my own breaks.
