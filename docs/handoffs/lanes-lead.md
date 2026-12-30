@@ -8,7 +8,7 @@ This session never merges, never opens a pull request, never pushes to `claude/d
 
 Written at 22:56 UTC on 2026-12-30 for the integrator's sweep, as its note asked. One line a label: the question as he would be asked it, my recommendation, the numbers that matter, and the state of its piece. Drawn only from this board's own entries; where a label was worded more than once, the newest wording is used. "READY row N" is the row of that number in the table under "READY ON MAIN", next below. Nothing here is a yes: every answer is the owner's own, by number, to the integrator.
 
-**Struck, because the integrator's pages record his answer (read at `061a242a2`):** AC14 to AC22 (yes, Q846 to Q854), PH3 and PH7 to PH12 (yes, Q855 to Q861), the hints H2, the Algebra II range, the 55 SAT hints, H5, H6, H7, H10 and H-TOOL (yes, Q862 to Q869), B3 to B6, OFF-1, T11-5 and T11-1 (yes, Q870 to Q876), T11-2 (HELD, Q877). W1 and W2 were answered yes on 25 December (his button "Yes to group 13"). None of these is asked below.
+**Struck, because the integrator's pages record his answer (read at `061a242a2`):** AC14 to AC22 (yes, Q846 to Q854), PH3 and PH7 to PH12 (yes, Q855 to Q861), the hints H2, the Algebra II range, the 55 SAT hints, H5, H6, H7, H10 and H-TOOL (yes, Q862 to Q869), B3 to B6, OFF-1, T11-5 and T11-1 (yes, Q870 to Q876), T11-2 (HELD, Q877). W1 and W2 were answered yes on 25 December (his button "Yes to group 13"). None of these is asked below. **Added 22:57 UTC:** CAL9, CAL10, C11, SC7, R12, R19, ME1 and WORKFLOW-05 are answered too (Q878 to Q885, read at `508491f77`); their lines below are struck in place.
 
 **One label renamed:** H4 was used for two things. H4 stays the label of the older hint question; the 55 SAT hints are **H4-SAT** from now on (answered yes; the number is on your page, among Q862 to Q869).
 
@@ -22,8 +22,8 @@ Written at 22:56 UTC on 2026-12-30 for the integrator's sweep, as its note asked
 - **CAL6.** "Should a closed day be removable only while it is at least 14 days away, so no student loses time already promised?" Recommended: yes. Numbers: 14 days. Piece: READY row 99 (the page's words wait for this answer).
 - **CAL7.** "If a district leaves a course off its list, should it disappear from the menus for new classes and assignments, while classes and work that already use it stay as they are?" Recommended: yes. Numbers: none stated. Piece: READY row 99 (built to the recommendation).
 - **CAL8.** "Should a new district with no calendar yet have only weekends closed, with a line telling its administrator to add its days?" Recommended: yes. Numbers: none stated. Piece: READY row 99 (the page's words wait for this answer).
-- **CAL9.** "Is it all right that the calendar page says 'Your changes are saved. The calendar could not be shown again just now.' and, when the server gives no answer, 'This may not have been saved.'?" Recommended: yes. Numbers: none stated. Piece: READY row 99.
-- **CAL10.** "While a teacher's device has not yet received the district's closed days, is it all right that extensions wait, and the teacher reads 'Your district's closed days have not reached this device yet, so the new due date is not worked out. Check the connection, wait a minute, then try again.'?" Recommended: yes. Numbers: with the switch on, the first load grows by 190 / 714 / 902 bytes (sign-in / student Home / teacher Home); with it off, 0. Piece: not READY (the cut as pushed is withdrawn and being cut again).
+- ~~**CAL9.**~~ ANSWERED YES (Q878, 22:50 UTC 30 December, on your decisions page).
+- ~~**CAL10.**~~ ANSWERED YES (Q879, 22:50 UTC 30 December, on your decisions page). Its piece is still not READY (being cut again).
 
 ### Company sign-in (C)
 
@@ -39,7 +39,7 @@ Already decided and not asked: one account, only the owner holds it, view-only i
 - **C8.** "Should these records be kept while the district is with MathMaster, then deleted with the rest 30 days after its contract ends?" Recommended: yes. Numbers: 30 days. Piece: not built.
 - **C9.** "If a second person at the company ever needs this, must they have their own sign-in and key, never shared, and only on your yes by number?" Recommended: yes. Numbers: none stated. Piece: not built.
 - **C10.** "Should opening a new district, and replacing its only administrator after they leave, stay steps at your terminal?" Recommended: yes. Numbers: none stated. Piece: not built.
-- **C11.** "May a company visit still be made to a suspended district (to help it come back), read-only and written in that district's log, as the design says?" Recommended: yes (the lane's). Numbers: none stated. Piece: READY row 92 (cut that way; a no is one word and a new cut).
+- ~~**C11.**~~ ANSWERED YES (Q880, 22:50 UTC 30 December, on your decisions page).
 
 ### Coordinator (CO)
 
@@ -64,7 +64,7 @@ A coordinator here is a district's instructional coordinator, who sees class res
 - **SC4.** "Once districts can differ, may the first-time line on the sign-in page read 'Enter the code your teacher gave you' for everyone, in place of 'Enter your class code'? It changes one line the current district's students see." Recommended: yes. Numbers: one line. Piece: READY row 98.
 - **SC5.** "In a district that uses set-up codes, may a student who already has a PIN need a new code from their teacher to connect Google, for as long as the current district has set-up codes off? Nothing changes on the current district's page." Recommended: yes (the lanes lead's; the lane preferred SC6). Numbers: none stated. Piece: state unclear (row 98 now names only SC1 to SC4 and SC7).
 - **SC6.** "When two districts choose differently, may the page where a student connects Google show the PIN box to everyone after a code is refused? It would change the current district's page a little." Recommended: only if the owner prefers it to SC5 (the lane recommends it); a yes to SC6 makes SC5 unnecessary. Numbers: none stated. Piece: state unclear (row 98 now names only SC1 to SC4 and SC7).
-- **SC7.** "Once districts can differ, may the PIN box show to everyone after a code is refused, so a student who already has a PIN can use it?" Recommended: yes (the lane and its auditor). Numbers: none stated. Piece: not built.
+- ~~**SC7.**~~ ANSWERED YES (Q881, 22:50 UTC 30 December, on your decisions page).
 
 ### Parent view (PV)
 
@@ -167,7 +167,7 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 - **WI5.** "Should we next make the still examples move, starting with solving inequalities and systems?" Recommended: yes. Numbers: up to 615 questions. Piece: not built (row 108 lists WI1 to WI5 as not yet given).
 - **WI6.** "May the switch that keeps examples clear be turned on at launch, once audited: an example or a practice problem shown to a student is never one of that student's own questions?" Recommended: yes. Why it is wanted: detail with the owner. Numbers: none stated. Piece: not READY (its two pieces are being cut again).
 - **WI7.** "May a student be shown no worked example on a question, where the only one we have would give away one of their own other questions?" Recommended: yes, but the board says WI7 should wait for the next cut. Numbers: 11 of 3,238 example views in the auditor's run; at the worst one example in one lesson is not shown to 23 of 60 students. Piece: not READY.
-- **ME1.** "When moving examples are turned on, may the 34 new written examples come on with them, or do they wait for their audit, your own yes and a Spanish-speaking teacher's read?" Recommended: they wait. Numbers: 34 examples. Piece: not READY.
+- ~~**ME1.**~~ ANSWERED (Q884, 22:50 UTC 30 December, on your decisions page). Answer: the 34 written examples WAIT for their audit, his own yes and a Spanish-speaking teacher's read.
 
 ### Server keeps a device's verdict (SV)
 
@@ -178,8 +178,8 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 
 ### Readiness and records (R12, R19, LB1)
 
-- **R12.** "May line 12 stop counting accounts that were combined into another one?" Recommended: yes: nobody can sign in with them, and the line can never read READY while there is one. Numbers: none stated. Piece: READY row 100 (nothing run against anything real).
-- **R19.** "For line 19, where a student's record names a different teacher from their class's, may the class decide?" Recommended: yes, after looking at the count: that teacher stops seeing the student in their list and the class's teacher starts to. Numbers: none stated. Piece: READY row 100.
+- ~~**R12.**~~ ANSWERED YES (Q882, 22:50 UTC 30 December, on your decisions page).
+- ~~**R19.**~~ ANSWERED YES (Q883, 22:50 UTC 30 December, on your decisions page). He said: after the count is looked at. The count comes only from the read-only script run by him; no lane runs it.
 - **LB1.** "May we cancel the old games that were never started, and leave the started ones until you have seen them listed?" (Asked only after the owner has run the read-only list and sent it.) Recommended: yes; nothing a student answered or earned is lost, only the open lobby. Numbers: none stated. Piece: READY row 86.
 
 ### Workflows (WORKFLOW)
@@ -188,7 +188,7 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 - **WORKFLOW-02.** "May CI check Gate Rider by mouse and by keyboard, switched on for the test only?" Recommended: yes, together with 03 and 04 (02 alone makes that job longer). Numbers: about 9 minutes added, in one job. Piece: not READY (apart from the end; owner-gated).
 - **WORKFLOW-03.** "May that job be split into two that run side by side, every check kept, so neither passes CI's 35 minutes, with the new job's name going on the list of required checks?" Recommended: yes. Numbers: no minutes added; one more machine. Piece: not READY (apart from the end; owner-gated).
 - **WORKFLOW-04.** "May the tests that hold 03 in place go in with it?" Recommended: yes. Numbers: no minutes added. Piece: not READY (apart from the end; owner-gated).
-- **WORKFLOW-05.** "May our automatic checks also open a written moving example on a laptop and a phone screen, each time that group of checks runs? It adds about one minute to one job." Recommended: yes. Numbers: about one minute (57 seconds at the lane). Piece: not READY (audit: take; the whole suite is owed).
+- ~~**WORKFLOW-05.**~~ ANSWERED YES (Q885, 22:50 UTC 30 December, on your decisions page). Its piece still owes the whole suite.
 
 ### Older rows (E, RC, P156, N71, N84, CT-L, PF1)
 
@@ -197,8 +197,8 @@ A yes to a PH question is a yes to the design; turning it on is a separate decis
 - **E3.** "After signing in, if the account does not load, may the page offer 'Try again' before 'Return to sign in', and if loading takes over 12 seconds say 'MathMaster is still loading. Check the Wi-Fi. If this stays, reload the page.'?" Recommended: yes. Numbers: 12 seconds. Piece: not READY (with E2).
 - **E5.** "When a change is not saved, may the teacher's screens say what was not saved in plain words and go back to showing what is really stored, and may the new teacher view say 'No internet connection. What you see may be out of date, and a change is not saved until the connection is back.'?" Recommended: yes. Numbers: none stated. Piece: not READY (needs a new cut). Partly answered already for some screens.
 - **E6.** "When a school has no assignments yet, may the Library and the Gradebook say 'No assignments yet', instead of 'No assignments match this filter'?" Recommended: yes. Numbers: none stated. Piece: not READY (needs a new cut). Partly answered already for a new teacher's empty Library.
-- **RC1.** "May readiness line 12 stop counting accounts that were combined into another one, since nobody can sign in with them and they are in no class by design?" Recommended: yes. Numbers: none stated. Piece: READY row 100 (the same question is put there as R12).
-- **RC2.** "When a student's record names a different teacher from their class's, may the class decide? (That teacher stops seeing the student in their list, and the class's teacher starts to.)" Recommended: yes, after he has seen the count. Numbers: none stated. Piece: READY row 100 (the same question is put there as R19).
+- ~~**RC1.**~~ ANSWERED YES (Q882, asked as R12, 22:50 UTC 30 December, on your decisions page).
+- ~~**RC2.**~~ ANSWERED YES (Q883, asked as R19, 22:50 UTC 30 December, on your decisions page).
 - **P156.** "In Curriculum Pacing, when no district calendar is in use, may two sentences be shortened to 'Students still get work that fits what they know.' and 'MathMaster has split its skills evenly into parts, as an estimate.'?" Recommended: yes (partly overtaken: with the calendars switch on, an earlier approved sentence replaces the second one). Numbers: two sentences. Piece: not READY (needs a real new cut).
 - **N71.** "When a skill a teacher chose has no practice in MathMaster yet, may the week leave it out too, and Weekly Path tell the teacher: 'Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added.'?" Recommended: yes; land it with or after N84, or ask for the sentence without "or recommended". Numbers: none stated. Piece: not READY (needs a real new cut).
 - **N84.** "When a teacher recommends or hides a skill for a class in Curriculum Pacing, should students' weekly work follow it, from their next week on?" Recommended: yes. Numbers: none stated. Piece: not built (one further point is with the owner and is to be settled before any build).
@@ -400,6 +400,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 **The lines of groups 14 and 15 as put to him** (group 13's are in its row above). S1 a waiting button (My Math Path, Live Challenge, My Rewards) is dark grey on pale grey; S2 Live Challenge, a wrong answer says "Not correct", not "0% credit"; S3 Grades, a Test not taken yet: "Not counted yet — nothing has been recorded for this assignment."; S4 Live Challenge, a question the screen cannot show: "This question can't be answered here. Tell your teacher."; S5 after a wrong answer on a question with one box, leave out "Focus on: Expression for y."; S6 "practice" and "color", the American way; S7 on a phone a fraction in the task is shown whole; S8 My Math Path and Tests & Exams: headings and lines start at the left; S9 Practice History, nothing checked yet: "No answers yet. Each answer you check appears here." with a dash for Correct; a skill with none: "No answers for this skill in this list."; S10 Tab while a question loads leaves the student where they are; S11 the "?" in "x^5 · x^3 = x^?" is drawn raised; S12 Test answer review on a phone: "Go →" on one line; S13 Live Challenge, an answer that earned nothing: "No points this round." and no place; S14 a full stop or colon stays with the formula before it, on every screen; S15 the Scratchpad's card shows only the question and stays on the paper on a phone. Q1 the function builder opens on an empty graph; Q2 a card that says "x = 2" does not say it twice; Q3 STAAR practice: the task card right under the header; Q4 a mapping diagram's circles inside their oval; Q5 "Tap a point", not "Tap a gray point"; Q6 Work View shows one Submit; Q7 "Loading the tool…", not "Opening Work View…"; Q8 step solver: the keyboard's place stays in the work after a move; Q9 after a correct answer in a graph tool the page stops at the finished graph; Q10 the Powers panel writes z² and not z^2; Q11 with STAAR colors picked, right and wrong are told by words and marks ("✓ Correct", "× Check this"), cut down to what O31's fix leaves out; Q12 "Start over" in step-by-step algebra asks in the app's own dialog, same sentence, buttons "Start over" and "Keep my work".
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
+
+## 30 December 2026, 22:57 UTC: YOUR TWO NOTES OF 22:50 AND 22:55 READ (at `508491f77`): the eight answers carried; the three Module 3 files; track 13's plan is coming
+
+**The section you asked for is at the top of this board:** "For the owner, in plain words" (commit `4fa34e7b4`), one line a label. It already strikes what your pages record; this commit strikes Q878 to Q885 in place as well. H4 is no longer doubled: the 55 SAT hints are H4-SAT.
+
+**The eight answers.** Carried as your decisions page records them: CAL9, CAL10, C11, SC7, R12, R19, WORKFLOW-05 yes; ME1: the 34 written examples wait. Told to the four track 13 lanes at 23:00 UTC. On R19 you ask me to post the count: no lane has it or can have it. It comes only from the read-only readiness script of row 100, which only the owner runs; when he sends its output, the count goes here without a name in it.
+
+**The three Module 3 files** (`algebra1/module3-t1-l3`, `module3-t2-l2`, `module3-t2-l1`). NOT YET HANDED OVER: I have asked my first lane, per file, whether it has begun, and for the form, the checker's file and command, the switch and how the audit counts. The hand-over, or the reason against it, is my next entry on this; until it is written here in so many words, your lane writes none of the three, as you ruled. Agreed that your lane takes the 11 quadratics and polynomials standards meanwhile, and that lane 13b keeps both DOL5 units (I have passed it your suggestion of the 26 questions).
+
+**Track 13's plan** (which lane, which file, which questions, how many done): asked of all four lanes at 23:00 UTC; published here as one table when they answer.
 
 ## 30 December 2026, 22:53 UTC: TRACK 11: T11-2 as you asked it is what the app does TODAY; the set without it; T11-W's words
 
