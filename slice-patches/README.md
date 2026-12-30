@@ -105,3 +105,4 @@ Cut on `origin/claude/lane-after-release-set` at `4be36a3b6949fde5d3e85ef23196ca
 
 - **PLANE-SPACE-9-STUDENT-WORK** (the owner's yes, Q722): the Gradebook's View Student Work shows the planes and moves a student built, above the scratchpad.
 - **PLANE-SPACE-10-WORDS** (Q226): the picture in words says where each plane sits, and not how the planes meet. The graded-check flag is not flipped; that is a later patch, after the screen audit.
+- **PLANE-SPACE-11-STUDENT-WORK-OWED** (owed to the grading audit of patch 9): applies after patch 10; tree after `493d82bfd38b5ee54aeb64af1e50dec28828cefa`; sha256 `ae5999a7e881f8ba7187438b17b1927eff14ad3b382889a430ef831c1e8c3547`; full platform suite 25574 tests, 25571 pass, 1 fail (fails on the base too), 2 skipped. The dialog says when the planes could not be opened, and a platform test draws the real dialog.

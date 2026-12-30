@@ -2,6 +2,19 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patch 11, and the audits' words on 9 and 10 (30 December)
+
+**Grading audit, patch 9: take, switch off.** It named two things owed before `PLANE_SPACE` goes on. **Screen audit, patch 10: take.** It ran `planeSitsWords` over 13,851 whole-number planes and found no wrong sentence, and none that tells how the planes meet. Its yes does **not** cover lifting `PLANE_SPACE_FIT_FOR_GRADED_CHECKS`: nobody has listened in a screen reader, and the picture's label is nine sentences in one go. That is the owner's to decide; the flag is still false and no patch flips it.
+
+`PLANE-SPACE-11-STUDENT-WORK-OWED.patch` is the two owed things. Applies after patch 10; tree after `493d82bfd38b5ee54aeb64af1e50dec28828cefa`; sha256 `ae5999a7e881f8ba7187438b17b1927eff14ad3b382889a430ef831c1e8c3547`; 6 files, +154 −6. No existing file of the app is touched.
+
+1. When `inspectStudentResponse` fails, the section says "If this is a Plane Space question, what the student built could not be opened, so it is not known whether the student built anything. Close this and try again." It drew nothing before, and the teacher read "No saved scratchpad" alone. The file cannot know the question's kind when the call fails, so the note shows for any kind of question then (switch on only), and says "if".
+2. `tests/platform/planeSpaceStudentWorkDrawn.test.mjs` (4 tests) draws the real dialog in node, switch on and off, and finds the holder between the heading and the scratchpad. With the audit's fault planted (`parts.length !== 2` made 3) it fails; so the platform suite, which CI runs, now sees the section leave. It also holds the note: with the failure branch taken out, it fails.
+
+Checked on a clean worktree of its commit: lint exit 0; tools tests 2169 of 2169; off build 830 files, every file the launch tip's; first-load budget within baseline off and on; bytes by `measure.mjs` off 0 / 0 / 0, on +6 / +5 / +307 against the launch tip switched on (unchanged from patch 9; the note is in the lazy chunk, 1796 to 2167 bytes); `build:firebase` 0; 292 functions identical; `check:writing` 0; `npm run test:platform` 25574 tests, 25571 pass, 1 fail (the same base failure), 2 skipped; emulator 29 of 29; ledger clean over all three patches in one step. The browser journey, with a new step where the harness's server misses the assignment once: 8 steps pass at 1366 by 768 (the note is non-interactive; the dialog still opens and closes by keyboard). Not checked: as for patches 9 and 10.
+
+Still open from the grading audit, as polish: ask the server only for Plane Space questions (needs the question's kind where the dialog is opened, in files this lane has not touched).
+
 ## Patches 9 and 10, on the launch line (30 December)
 
 The owner's yes to Q722, and the words rework of Q226. Both are cut on the launch line's tip as the integrator named it, `origin/claude/lane-after-release-set` at `4be36a3b6949fde5d3e85ef23196ca739345da8b`, one commit each, and apply by plain `git am` in order. `PLANE_SPACE` stays off; `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` stays false.
@@ -393,7 +406,7 @@ Things passed by that a person would notice. None stops the tool working.
 | The browser checks | The assignment's bars are a copy made from the app's class names. | If the real bars change height, the copy will not know. | Whoever maintains the checks |
 | Gradebook, View Student Work on a Plane Space answer (patch 9, switch on) | The scratchpad drops by about 88 pixels a moment after the dialog opens, when the list of planes arrives (about 300 ms the first time, under 100 after). | No room is kept for the list, because the dialog does not know the question is Plane Space until the server answers. | Teachers |
 | The same dialog | Its title is still "Student Scratchpad", above a list of planes or moves. | The title was not changed; it is the dialog's own, in a file this lane changed as little as it could. | Teachers |
-| The same dialog, when the server cannot be reached | The scratchpad alone, with no word that the planes could not be shown. | The list fails quietly. | Teachers |
+| The same dialog, when the server cannot be reached (after patch 11) | A note beginning "If this is a Plane Space question", on any kind of question. | The dialog does not know the kind of question when the server does not answer. | Teachers |
 | Any View Student Work, any question, switch on | Nothing to see; one more read-only call to the server each time the dialog opens. | The dialog asks before it knows whether the question is Plane Space. | Nobody sees it; it is a cost |
 | Either activity with a screen reader (patch 10) | The picture's label is now three equations each followed by a sentence or two on where the plane sits. | It is long to listen to in one go. Not listened to by anyone. | Students who use a screen reader |
 
