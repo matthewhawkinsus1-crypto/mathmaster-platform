@@ -5,10 +5,10 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` on `claude/lane-after-release-s
 | Patch | What it is | sha256 | Tree after |
 | --- | --- | --- | --- |
 | `01-WHETHER-A-DISTRICT-USES-SET-UP-CODES.patch` | A new file that answers whether a district uses set-up codes. Nothing loads it yet. | `6b243e60c1c807c6d103de3efb9fe9acb255c3323b7d072f703b7aa104739ddd` | `5c49c41a3ee002f3213f03a61dd26de3ad42363e` |
-| `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `6e2047fabebe74e83c8089752c4a2f0312f8a4e00441d4f78bf50e18b68843ed` | `c049f6cd2b672993366138d5a4f9023dd91b4e34` |
-| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `f9f7b9f7e3f944075bd7f095a532255ed4731ec920c438c98d16916895a3525c` | `3a4038dcf0f84560c8bc0d67c1b5596a45a5e187` |
+| `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `9a2d831f51d0cfdf9496f83c2d913a0a7df26e2ebdbeff07a946b2207b77acd1` | `6f87b8003f598b038da82b3acc3db6ce15938fa4` |
+| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `f9f7b9f7e3f944075bd7f095a532255ed4731ec920c438c98d16916895a3525c` | `cc98baa54e8a7ae16f4ebb7d91754ddcb5aec960` |
 
-02 also applies alone on the base (tree `bd19ecf8b2e0a004e10d0887a1a0460568b6eefc`). 03 needs 01 and 02.
+02 also applies alone on the base (tree `fab820f4e218743b1429e91d3d6b8480615cc7f6`). 03 needs 01 and 02.
 
 **02 and 03 wait for the integrator's go-ahead** on `functions/accountsFunctions.js`, `functions/classroomFunctions.js` and `functions/lib/auth.js`.
 

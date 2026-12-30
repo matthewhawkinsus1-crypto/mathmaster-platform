@@ -11,10 +11,10 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 | Patch | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
 | 01 the setting | `6b243e60c1c8` | `e0e6a530627c` | `5c49c41a3ee0` | with the auditor |
-| 02 class code count (detail with the owner) | `6e2047fabebe` | `5c49c41a3ee0` | `c049f6cd2b67` | with the auditor; waits for the integrator |
-| 03 by district, off | `f9f7b9f7e3f9` | `c049f6cd2b67` | `3a4038dcf0f8` | with the auditor; waits for the integrator |
+| 02 class code count (detail with the owner) | `9a2d831f51d0` | `5c49c41a3ee0` | `6f87b8003f59` | with the auditor; waits for the integrator |
+| 03 by district, off | `f9f7b9f7e3f9` | `6f87b8003f59` | `cc98baa54e8a` | with the auditor; waits for the integrator |
 
-## What was run, on the end tree `3a4038dcf0f8`
+## What was run, on the end tree `cc98baa54e8a`
 
 | Run | Result |
 | --- | --- |
@@ -26,6 +26,8 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 | Switch ledger against main | Every hunk of these patches has a box. The base itself has 4 without a box and 8 gone, the same after. |
 
 **The breaks** were made on the cut before 02 was split out. Two passed unseen at first. The tests they called for are in 03, and both are red now.
+
+**02 was cut again at 16:25 UTC.** The first cut (`6e2047fabebe`) broke the repository's rule on how a record's district is written, and the unit suite caught it. What it does is unchanged. 03's file is the same; its end tree moved.
 
 ## Not run
 
