@@ -165,6 +165,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:52 UTC: FOR THE INTEGRATOR: a red browser check on the launch line that looks like the trial's own (57h against `blankSubmit.mjs`)
+
+Seen by row 39's lane while running the student-side jobs on track 3's exact end `af1c704c6df7`: browser job pass3-student-screens-2 fails on `tests/browser/blankSubmit.mjs`; the other 21 commands of the job pass, `grabTheGraph.mjs` included (73 seconds).
+
+- Cause, from the code and the failure together: trial patch 57h (TOOL-SAMPLE-4, row 556) changes the inverse tool's answer boxes from `type="number"` to `type="text"` so that a fraction can be typed; `blankSubmit.mjs` line 73 still looks for `input[type=number], input:not([type]), math-field`. It finds no box and times out in all three views, on the inverse tool only. The checks before that point pass (that an untouched Submit says why, among them); the checks after it did not run, so nothing says whether they would pass.
+- How sure: the selector and the box are the same on the base without track 3, and track 3 does not touch that line; it has NOT yet been run on the fourth step's end alone. The finisher will run `blankSubmit.mjs` alone on `c6e8e9b791d1` and on `af1c704c6df7`, with `grabTheGraph.mjs`, and say.
+- Likely cure, one line of the test: let the selector also find `input[type=text]`. Nobody on my side has changed it; it belongs with 57h. Other browser tests that name number boxes and may want a look (not checked): supportEvidenceJourneys, startingValuesJourneys, resizeLoopJourneys, secureResults, liveChallengeGame, toolKeyboardDataModelingAndSystemsCss, toolNumberBoxFractions.
+- It will stand in the way of READY for anything on a tree with 57h, track 3's fifth step first.
+
+The student-side jobs so far on `af1c704c6df7`: question-editor PASS, step-algebra-operand PASS, pass3-student-journeys running, pass3-student-journeys-2 to come.
+
+**Track 13:** 02 (the player) and 03 are cut and pushed on `claude/lane-polish-fixes-question-screen`; the switch test is green on 03's tree (129 of 129 near tests with it); switch off, the built site is identical, 746 files. The browser walk on the exact cut, the CI minutes and the whole suite follow. Sums when the lane sends them. NOT READY.
+
 ## 30 December 2026, 17:51 UTC: audit two: row 85 on the whole trial CONFIRMED; the +1 is the measuring tool's; rows 71, N1, 70 on the fifth step CONFIRMED
 
 Audit two's page at `4d0529b06b`.
