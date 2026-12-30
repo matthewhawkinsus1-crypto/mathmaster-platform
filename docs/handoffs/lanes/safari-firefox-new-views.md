@@ -2,6 +2,18 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 19:20 UTC: 96 questions walked on a phone; fault 6 and its patch
+
+**Walked at 390x844 in Chromium, old student view:** seven lessons, 96 questions, every answer format, matrices, polynomial division, radicals, STAAR mode, the moving example. As each opened: no page error, nothing sideways, nothing off the edge. In the new student view the same walk is not finished. Nothing was answered yet, only opened.
+
+| # | Fault | Role, view, size, how | Known by | Patch |
+|---|---|---|---|---|
+| 6 | A tap on an answer box in eight tools zooms an iPhone's page in and leaves it zoomed | student, both views, iPhone, touch | the boxes' 15px seen in Chromium; the zoom read only, no picture possible here | `6-`, OWNER-GATED |
+
+It stands after 1 in the list, before 2: it would meet every student with an iPhone, on every such question. The README has the measures.
+
+**Small, no patch:** on "Construct the line" at 390 the count "0/2" all but touches the sentence beside it. In STAAR mode at 390 the help and pause buttons are 19x17 and "Items" is 41x20, small for a finger; that bar copies the real test's.
+
 ## 2026-12-30, 18:16 UTC: patches 1 and 3 seen in real Firefox
 
 By the Firefox half, Firefox 155. **1 works:** its test is red without it and green with it; Submit is 5 presses of Tab from the answer box, 11 before. "Learning goal" is still out of order on one screen, a small matter 1 does not cure. **3 harms nothing:** the drag is 8 of 8 with and without. 2, 4 and 5 are not run in Firefox yet.

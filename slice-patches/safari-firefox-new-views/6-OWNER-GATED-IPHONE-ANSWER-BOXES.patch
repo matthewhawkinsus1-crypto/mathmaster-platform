@@ -1,0 +1,208 @@
+diff --git a/docs/plans/switch-ledger/notes/iphone-answer-boxes.md b/docs/plans/switch-ledger/notes/iphone-answer-boxes.md
+new file mode 100644
+index 000000000..93990887b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/iphone-answer-boxes.md
+@@ -0,0 +1 @@
++A tool's answer box under 16px has 16px on an iPhone as it is reached. The owner's yes O86 is for the new teacher view only; this one is not yet asked. No other device has a listener. No Safari has seen it.
+diff --git a/docs/plans/switch-ledger/src/platform/layout/iphoneBoxSize.js.json b/docs/plans/switch-ledger/src/platform/layout/iphoneBoxSize.js.json
+new file mode 100644
+index 000000000..f2cb59739
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/layout/iphoneBoxSize.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"548d437351e27b50","at":"+1,30 (added)","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked for the tools' answer boxes. On an iPhone alone, a box under 16px has 16px as it is tapped"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
+new file mode 100644
+index 000000000..629365e6d
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/shared/ToolShell.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"79dfb0a660f9f838","at":"+127,3","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked for the tools' answer boxes. On an iPhone alone, a box under 16px has 16px as it is tapped"},
++{"key":"7b05879c39e10106","at":"+23","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked for the tools' answer boxes. On an iPhone alone, a box under 16px has 16px as it is tapped"}
++]
+diff --git a/src/platform/layout/iphoneBoxSize.js b/src/platform/layout/iphoneBoxSize.js
+new file mode 100644
+index 000000000..2c37eebb4
+--- /dev/null
++++ b/src/platform/layout/iphoneBoxSize.js
+@@ -0,0 +1,30 @@
++/*
++ * AN IPHONE DOES NOT ZOOM THE PAGE WHEN A TOOL'S ANSWER BOX IS TAPPED.
++ *
++ * Safari on an iPhone zooms in on a box whose text is under 16px, and stays zoomed. App.css gives every tool's boxes
++ * 16px for this, but a size written on the box itself beats it, and eight tools write 15. So the box is given 16px as
++ * a finger or the keyboard reaches it, before it has the caret. The new teacher view has its own rule (teacherNext.css).
++ *
++ * An iPad does not zoom and calls itself something else: it, and every other device, gets no listener and no change.
++ */
++const NOT_TYPED_IN = new Set(['checkbox', 'radio', 'range', 'file', 'color', 'button', 'submit', 'reset', 'image', 'hidden']);
++
++const giveItRoom = ({ target }) => {
++  const box = target?.closest?.('input, select, textarea');
++  if (!box || NOT_TYPED_IN.has(box.type)) return;
++  if (parseFloat(box.ownerDocument.defaultView.getComputedStyle(box).fontSize) >= 16) return;
++  box.style.setProperty('font-size', 'max(16px, calc(16 * var(--mm-px)))', 'important');
++};
++
++/** Starts it on an iPhone; returns what stops it, or undefined on anything else. */
++export const keepIphoneFromZooming = (page = document, userAgent = navigator.userAgent) => {
++  if (!/\biPhone\b/.test(userAgent)) return undefined;
++  // Its own listener each time: one tool can go after the next one has come.
++  const listen = (event) => giveItRoom(event);
++  page.addEventListener('pointerdown', listen, true);
++  page.addEventListener('focusin', listen, true);
++  return () => {
++    page.removeEventListener('pointerdown', listen, true);
++    page.removeEventListener('focusin', listen, true);
++  };
++};
+diff --git a/src/tools/shared/ToolShell.jsx b/src/tools/shared/ToolShell.jsx
+index 26e876135..50b5ae538 100644
+--- a/src/tools/shared/ToolShell.jsx
++++ b/src/tools/shared/ToolShell.jsx
+@@ -20,6 +20,7 @@ import { publishableHints } from './toolHintChannel.js';
+ import { HINT_COST_SENTENCE } from '../../platform/supports/hints/hintCopy.js';
+ import { VERDICT_CARD_RADIUS, verdictRadius, verdictTextLength, verdictWords, verdictWraps } from './verdictShape.js';
+ import { SupportedTextActions } from '../../platform/supports/SupportedText.jsx';
++import { keepIphoneFromZooming } from '../../platform/layout/iphoneBoxSize.js';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+ import { useTaskDirectionsOpen } from './taskDirectionsPresentation.js';
+ 
+@@ -123,6 +124,9 @@ export default function ToolShell({ title, subtitle, badge, children, footer, sh
+   } : null), [subtitle, methodWithheld, taskCards]);
+   usePublishWorkViewCapabilities(`tool-shell-about-${useId()}`, aboutDirections);
+ 
++  // On an iPhone, a tap on an answer box leaves the page the size it is. Before the focus below, which can be the first.
++  useEffect(() => keepIphoneFromZooming(), []);
++
+   useEffect(() => {
+     if (!focusAllowed) return undefined;
+     return focusAuthority.request(() => {
+diff --git a/tests/browser/teacherWorkflow/studentPhoneBoxes.mjs b/tests/browser/teacherWorkflow/studentPhoneBoxes.mjs
+new file mode 100644
+index 000000000..ab121a4b9
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/studentPhoneBoxes.mjs
+@@ -0,0 +1,43 @@
++/*
++ * A STUDENT'S ANSWER BOXES ARE 16px ON AN IPHONE AS THEY ARE TAPPED, SO THE PAGE DOES NOT ZOOM, AND AS THEY WERE ON AN IPAD.
++ *
++ * Matrix Lab's row and column boxes, 15px of their own. Chromium under each device's name, one window size: the name
++ * alone decides. That Safari then does not zoom is not tested here: no Safari is.
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/vite.config.mjs &
++ *   node tests/browser/teacherWorkflow/studentPhoneBoxes.mjs
++ */
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5188';
++const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
++const DEVICES = { iPhone: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ${SAFARI}`, iPad: `Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) ${SAFARI}` };
++const WHO = 'as=student&studentId=910004&questions=matrices&p3StartMin=20';
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const findings = [];
++for (const [device, userAgent] of Object.entries(DEVICES)) {
++  const context = await newSchoolContext(browser, { viewport: { width: 390, height: 844 }, hasTouch: true, userAgent });
++  const page = await context.newPage();
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&${WHO}`, { waitUntil: 'load' });
++  await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60_000 });
++  await page.goto(`${ORIGIN}/assignments/a-today/classwork/2?${WHO}`, { waitUntil: 'load' });
++  const row = page.getByLabel(/^Row number for/).first();
++  await row.waitFor({ timeout: 30_000 });
++  await row.tap();
++  await page.keyboard.type('2');
++  const column = page.getByLabel(/^Column number for/).first();
++  await column.focus();
++  for (const [name, box] of [['tapped', row], ['reached by the keyboard', column]]) {
++    const seen = await box.evaluate((element) => ({ size: parseFloat(getComputedStyle(element).fontSize), value: element.value, width: element.offsetWidth, cut: element.scrollWidth > element.clientWidth }));
++    console.log(device, name, JSON.stringify(seen));
++    if (device === 'iPhone' ? seen.size < 16 : seen.size !== 15) findings.push(`${device}: the box ${name} is ${seen.size}px`);
++    if (seen.cut) findings.push(`${device}: the box ${name} cuts what is in it`);
++  }
++  if (await row.inputValue() !== '2') findings.push(`${device}: the box did not keep what was typed`);
++  await context.close();
++}
++await browser.close();
++findings.forEach((line) => console.log(`FAIL ${line}`));
++console.log(`${findings.length} findings`);
++process.exit(findings.length ? 1 : 0);
+diff --git a/tests/platform/iphoneBoxSize.test.mjs b/tests/platform/iphoneBoxSize.test.mjs
+new file mode 100644
+index 000000000..cb63546dc
+--- /dev/null
++++ b/tests/platform/iphoneBoxSize.test.mjs
+@@ -0,0 +1,69 @@
++// AN IPHONE DOES NOT ZOOM THE PAGE WHEN A TOOL'S ANSWER BOX IS TAPPED. In a browser: tests/browser/teacherWorkflow/studentPhoneBoxes.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { keepIphoneFromZooming } from '../../src/platform/layout/iphoneBoxSize.js';
++
++const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
++const IPHONE = `Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ${SAFARI}`;
++const page = () => {
++  const heard = new Map();
++  return {
++    heard,
++    addEventListener: (name, listener, capture) => heard.set(name, { listener, capture }),
++    removeEventListener: (name, listener, capture) => { const was = heard.get(name); if (was?.listener === listener && was.capture === capture) heard.delete(name); },
++  };
++};
++const box = (size, type = 'text') => {
++  const set = [];
++  const one = { type, set, style: { setProperty: (...args) => set.push(args) }, ownerDocument: { defaultView: { getComputedStyle: () => ({ fontSize: `${size}px` }) } } };
++  one.closest = () => one;
++  return one;
++};
++
++test('a box under 16px has 16px as it is touched, or reached by the keyboard, and no other box changes', () => {
++  const doc = page();
++  const stop = keepIphoneFromZooming(doc, IPHONE);
++  assert.deepEqual([...doc.heard.keys()].sort(), ['focusin', 'pointerdown']);
++  for (const [name, { listener, capture }] of doc.heard) {
++    assert.equal(capture, true, `${name}: before the box has the caret, whatever a tool stops`);
++    for (const type of ['text', 'number', 'search', 'select-one', 'textarea']) {
++      const small = box(15, type);
++      listener({ target: small });
++      assert.deepEqual(small.set, [['font-size', 'max(16px, calc(16 * var(--mm-px)))', 'important']], `${name} on ${type}: a size on the box itself is beaten, and larger text stays larger`);
++    }
++    for (const kept of [box(16), box(24), box(13, 'checkbox'), box(13, 'radio'), box(13, 'range'), box(13, 'file')]) {
++      listener({ target: kept });
++      assert.deepEqual(kept.set, [], `${name}: ${kept.type}`);
++    }
++    listener({ target: { closest: () => null } });
++    listener({ target: doc });
++  }
++  stop();
++  assert.equal(doc.heard.size, 0, 'and it stops');
++  const first = keepIphoneFromZooming(doc, IPHONE);
++  const next = keepIphoneFromZooming(doc, IPHONE);
++  first();
++  assert.equal(doc.heard.size, 2, 'a tool that closes late does not stop the next one\'s');
++  next();
++});
++
++test('nothing listens on an iPad, a Mac, an Android phone or a Chromebook', () => {
++  for (const agent of [
++    `Mozilla/5.0 (iPad; CPU OS 18_5 like Mac OS X) ${SAFARI}`,
++    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15',
++    'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
++    'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
++  ]) {
++    const doc = page();
++    assert.equal(keepIphoneFromZooming(doc, agent), undefined);
++    assert.equal(doc.heard.size, 0, agent);
++  }
++});
++
++test('every tool has it: the shell all of them share starts it before it can put the caret in a box', () => {
++  const source = fs.readFileSync(new URL('../../src/tools/shared/ToolShell.jsx', import.meta.url), 'utf8');
++  const starts = source.search(/^ {2}useEffect\(\(\) => keepIphoneFromZooming\(\), \[\]\);$/m);
++  assert.ok(starts > 0);
++  assert.ok(starts < source.indexOf('focusAuthority.request('));
++});
