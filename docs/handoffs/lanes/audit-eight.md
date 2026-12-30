@@ -295,6 +295,39 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The calculator opened before the frame comes (51-05-M, question frame lane): TAKE, either cut
+
+Two cuts of one change, for two places to land. Their product code, tests and functions are the same; only the ledger records differ.
+
+| Cut | sha256 begins | Tree | Lands on | Ledger |
+|---|---|---|---|---|
+| First | `694da5cd24e7` | `a9c1282e62ed` | patch 50, or patch 10 alone | 0 from each |
+| Second | `f252dfcfc223` | `89dbba56f591` | patch 10's tree `f287cf8a34a6`, counted from `c24eba13a3` | 0 from `c24eba13a3`; 1 from patch 10, as the lane said |
+
+**What it does.** A student who opens the graphing calculator before the new frame's file arrives had it left at 746 to 1350 across, over Submit (1150 to 1340). With this it goes to 122 to 482, beside the work.
+
+**What I ran**, on the first cut:
+
+- Lane's driver, frame part: 168 of 168. On CI's Chrome 140 with its fonts, the calculator scenes: 4 of 4. With the call taken out: 3 of 4, the right one red.
+- Switched off, built: 830 files, none different from patch 50's. Lint 0.
+- 341 test files (those that read the changed files, and every one that scans folders): 3,666 tests, 3,664 pass. The two red are red on patch 50 without this too: a package this container lacks, and `recordsWithoutDistrict`, which the launch line has since mended.
+
+**What I tried to break**, with patch 50 beside it as the control:
+
+| Tried | Result |
+|---|---|
+| `y=2x+3` typed, a 7 already in the answer box, then the frame comes | Line, answer, cursor and focus all kept; the next key goes into the same line; the curve is drawn again |
+| Full screen on, off, on, off with it open | Same place each time, the line kept |
+| Dragged first, then full screen on and off | Its left and top stay where the student put them. Its width follows the frame, as the lane said |
+| Settings open and the page scrolled when the frame comes | Settings stay open |
+| Keypad calculator | Goes beside the work, as before; no event is sent |
+| 1024 wide, 600 high, and a phone | Nothing sent when stacked or on a phone; docked beside the work at 600 high |
+| No calculator open | No event is sent |
+
+The event is sent twice as the frame comes and not again unless the calculator is a moved one, so there is no loop. No page errors.
+
+**Not run:** the whole suite, Safari, a touch laptop.
+
 ### Grab the Graph, cut again on the launch line (`claude/lane-build-grab-the-graph` at `15d75b799`): TAKE all, in order
 
 | Patch | On `c24eba13a3` | On the trial tip `7e54fc738` | Verdict |
