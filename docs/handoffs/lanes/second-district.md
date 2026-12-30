@@ -7,7 +7,7 @@
 | Piece | State |
 | --- | --- |
 | The walk and its list | Done twice, the second time from an empty rig. `slice-patches/second-district-from-nothing/LIST.md`, 15 places |
-| Patches 01, 02, 03, on the base | With the auditor. One browser job still running. NOT READY until its word |
+| Patches 01, 02, 03, on the base | With the auditor. NOT READY until its word |
 | Patch 04, on the launch trial up to 33b | Cut, with the auditor. The whole unit suite was not run on its tree |
 
 ## The patches
@@ -28,7 +28,7 @@ Full sums: `slice-patches/second-district-from-nothing/SHA256SUMS`.
 - **District-readiness suite** 14 of 14, and the ledger from the chain's end `9c9f13f819e7` 0, both on the earlier tree.
 - **Switch off:** 830 built files, 0 differ. First load 138,273 / 663,035 / 789,202 before and after.
 - **Switch on,** sealed rig: right. **Breaks:** 14, all red.
-- **CI's browser jobs:** `district-id` passed. `real-rules-browser` running. The planner names 72 more, not run, by the lanes lead's word.
+- **CI's browser jobs:** `district-id` and `real-rules-browser` passed, on the earlier tree `54924363e6a8`. The planner names 72 more, not run, by the lanes lead's word.
 
 ## Run, 04
 
