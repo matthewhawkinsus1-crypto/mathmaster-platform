@@ -33,7 +33,7 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 | `3-HINTS-SAT-NEXT-43` | `2c4b3e6a7929427c5d94630ba9b0c68bfb9f5b802f8f8305c12e793bfb0db0db` | `e6ce148666b9` | `9d43ee2e7a90` | with the auditor |
 | `4-HINTS-SAT-LAST-42` | `15563884508bae4234dfd4f903f69b3d65fa061be89ac3806c039e2276832c11` | `9d43ee2e7a90` | `38dcf19f2b92` | with the auditor |
 
-The trees are without the files a tool writes. The first lane's `rebuild.mjs` adds those: ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's.
+The trees are without the files a tool writes. The first lane's `rebuild.mjs` adds those. **That script is being mended** (its auditor found it boxes changes it should stop), so its result here, ledger at 0, is to be run again with the mended one. Two checks do not rest on it: this lane boxed its own 92 hunks and the repository's ledger tool ended at 0, and a comparison of each bank copy with the base found 46 families changed, in `supportHints` and `familyVersion` alone, each version up by one. With the script: release id `course-path-v2-65a44afd38ab611f`, the same as the base's.
 
 ## Run and not run
 

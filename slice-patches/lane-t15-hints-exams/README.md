@@ -37,7 +37,7 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 
 **Left out, on purpose:** the files a tool writes: the release identity, the coverage manifest, `long-explanations.txt` and the switch-ledger record. Without them the ledger is red. To test or to join: apply and commit the patches, then run the first lane's `slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-SAT` (on `claude/lane-t15-hints`) and commit what it stages.
 
-It was run on these four: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
+**Wait for the mended script before you rely on it:** its auditor found that it boxes changes it should stop. The first form was run on these four, and is to be run again: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
 
 ## For the auditor
 
