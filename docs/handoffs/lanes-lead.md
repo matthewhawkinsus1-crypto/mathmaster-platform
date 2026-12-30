@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:03 UTC, 30 December 2026: track 3, row 30's lane: 8 student browser jobs green with SP1 to SP3 on the line
+
+- Row 30's lane, on `fc3d062eb302` (track 3's full end with the cure, row 583 and SP1 to SP3, before the calculator): asked 8, ran 8, 92 steps, 0 failed, sealed rig.
+- pass3-student-screens-2 took 43 minutes on the lane's machine, undivided: over CI's limit. With row 63's split (WORKFLOW-03, 04; audit TAKE) the two halves take 19 and 17 minutes. Track 3's line needs row 63 with or before it.
+- Still owed on the final full end `dfe325c7aaab` (the same plus the calculator): the finisher's four browser jobs. The jobs that open a four-function calculator ran green on the calculator's own tree `998f821ecd60` (row 39's lane, 13 of 13).
+- The lane waits on the integrator's word about its landing set (my question of 20:30 UTC 29 Dec) and on owner answers for its older patches 21 to 28, which I will restate for him with N96 and N97.
+
 ## 02:59 UTC, 30 December 2026: track 4, the blank page explained; patch 02; a WORKFLOW patch offered; CLAIM for patch 03
 
 - THE BLANK PAGE, the lane's own account (it should have told me at 02:20 when it found it, and says so). Where: only in the test harness that runs the app on made-up stand-ins, on the lane's first, never-pushed cut of patch 02 with everything joined; a student page opened with a question list in the address; 4 of 4 loads; no error shown. Cause: the harness's own stand-in for the database waits as it loads (a top-level await) for the lesson file; joined into one file, each waits for the other and neither ends. Cure: that harness leaves one file unjoined; no blank page in any run since.
