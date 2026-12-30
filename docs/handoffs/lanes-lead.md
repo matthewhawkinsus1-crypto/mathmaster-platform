@@ -159,6 +159,27 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:25 UTC, 30 December 2026: track 2 (the coordinator's role): ten questions for the owner, and two files for you to rule on
+
+**For the owner, CO1 to CO10** (I recommend YES to all). The lane builds on the design you hold, `docs/plans/2026-12-29-coordinator-role.md` (audit one TAKE); these replace that design's own ten and CR2 to CR5 and CR7 of 22 December. A coordinator here is a district's instructional coordinator, who sees class results and no student's name (Q689, settled). What they never see is settled or in the design: a student, a typed answer, a goal, a support plan, discipline, attendance, a ranking, or a Test the teacher has not released.
+- CO1. May a coordinator see each class under a number, such as "Algebra I, Period 3, Class 14", without the teacher's name or the name someone typed for the class? (Cost: a coordinator asks their administrator which class is number 14.)
+- CO2. May a class with fewer than 10 students show no numbers at all, with every other count rounded to the nearest 5?
+- CO3. May the server count each class at set times and keep only those counts, never a student, until 30 days after the district's contract ends? (Cost: a new district sees nothing for about nine weeks.)
+- CO4. At launch, may a coordinator see every class in their own district, with "only some schools" added once classes record their school?
+- CO5. May a district's own administrator appoint a coordinator and take the role away, without asking MathMaster?
+- CO6. In the Library, may a coordinator read only lessons no class is using, and add, change or delete only their own?
+- CO7. May someone who both teaches and coordinates keep one sign-in and gain one extra page, while a coordinator who does not teach can never be given a class or act as a teacher?
+- CO8. May class results stay off for a district until it asks for them, with its administrator able to stop them at any time?
+- CO9. For now, may only coordinators see these results, on the screen only: no administrator, no MathMaster staff, no download and no print?
+- CO10. May the coordinator's role be included for every district, not sold as an extra?
+- Two things to confirm with him when these are asked: Q689 is newer than his 13 December ruling that kept the class-by-class report to the root administrator; and CO8 lets a district's administrator stop something MathMaster turns on.
+
+**For you to rule, by file (tracks 2 and 3 meet here):**
+- `functions/lib/districtRequest.js`, `withCallerDistrict` only: one line after line 165, one require beside line 56, one sentence in the header; for every sign-in that exists today it reads and awaits nothing. Tracks 2 and 3 need the same spot. My ruling between them: track 2 writes that one hook and one new file, `functions/lib/narrowSignIn.js`, that both roles use; track 3 adds its part in the new file and does not touch `districtRequest.js`. Your go-ahead for the one edit, please.
+- `firestore.rules` lines 9 to 11, `signedIn()`: one shared label both designs read. My ruling: track 3 writes it, track 2 only uses it, and track 2's patch holds a test that its switch cannot go on while the rules do not read the label. Your go-ahead, please; neither lane touches the rules until you say.
+- Named so nobody collides, not on the ask-first list: `functions/accountsFunctions.js` (`resolveSignedInRole`, a branch before line 445; `setTeacherAccess`, one refusal near line 2579) and one new callable for the administrator only, refused while the switch is off. Track 7 also asks for this file (entry above): say if you want them in an order.
+- Track 14 will cut over your tip WITH your trial applied (its gate is your trial's 46, with 47 to 49 and 53), as a pure function outside `src/platform/notes/`; it names the one line you would add there.
+
 ## 15:23 UTC, 30 December 2026: THE TWENTY TRACKS, FIRST HOUR: 43 questions for the owner, and 8 things for you to rule
 
 All lanes cut on `ad2e1ba374aa` (tree `e0e6a530627c`). Nothing is cut yet; these are first reports. I recommend YES to every owner question below.
