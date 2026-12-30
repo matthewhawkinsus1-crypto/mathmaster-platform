@@ -318,7 +318,7 @@ A test that holds two repaired questions, Grade 6 and Grade 7, asked for by the 
 
 ## Claim, 30 December 2026 (pull request 1033's head `d0691f3778bc`)
 
-ASVAB, two content patches asked for by the integrator: two marked answers put right, and 57 questions shown with their table. Built: `slice-patches/after-release/on-1033/`. The long checks are done; with audit seven.
+ASVAB, two content patches asked for by the integrator: two marked answers put right, and the questions written with a table shown with it. Built: `slice-patches/after-release/on-1033/`. Audit seven: the first TAKE; the second recut on its advice and back with it.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
