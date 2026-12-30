@@ -50,7 +50,9 @@ By program, file by file, against `../track-sleek-look-on-launch-line/`: 130 of 
 | Gate Rider off: the site built without and with `SERVER-06` to `21` | all 748 files byte for byte the same |
 | **the whole suite**, ended by 17:31 UTC | 26,407 tests, 26,405 pass, **0 fail**, 2 skipped; `tests/tools` 2,210 of 2,210; lint 0 |
 | `npm run build` and `check-first-load-budget.mjs` | exit 0; under the baseline on all three pages |
-| browser jobs, teacher side | `browser-accessibility-keyboard-and-names` PASS; `teacher` running when the word came; the other five and CI's 48 emulator suites not run: they wait for the last cut |
-| browser jobs, student side, by row 39's lane | `question-editor`, `step-algebra-operand` PASS; `pass3-student-screens-2` RED on `blankSubmit.mjs` alone, by reading from trial 57h, being run on the base without this line |
+| browser jobs, teacher side | `browser-accessibility-keyboard-and-names` and `teacher` PASS; the other five and CI's 48 emulator suites not run: they wait for the last cut |
+| browser jobs, student side, by row 39's lane | `pass3-student-journeys` 8 of 8, `question-editor`, `step-algebra-operand` PASS; `pass3-student-screens-2` 21 of 22, RED on `blankSubmit.mjs`; `pass3-student-journeys-2` not started |
+| **`blankSubmit.mjs` on the base `c6e8e9b791d1`, WITHOUT this line,** three rounds, 18:15 to 18:27 UTC | **RED 3 of 3, the same way:** the inverse tool, in all three views; it waits for a number box, and trial 57h made it a text box. **The base's own red** |
+| `grabTheGraph.mjs` alone, three rounds on each | base 3 of 3 PASS (61 to 71 seconds); this end 3 of 3 PASS (68 to 70). Row 39's lane has seen it red now and then on its machine; not seen here |
 
 **What goes after it** (rows 30 and 39's lanes, and the review page, PF1): tried on this end; every stop is a ledger record, no code. Each needs its records cut again here.

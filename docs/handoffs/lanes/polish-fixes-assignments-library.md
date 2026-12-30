@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-30, 18:33 UTC: the blank-submit red is SHOWN to be the base's own; Grab the Graph is green on both sides here
+
+Sealed rig, the job `pass3-student-screens-2` with only the named commands left in, in scratch copies; the tests and the app as they are; the alarm proved before each round and silent.
+
+- **`blankSubmit.mjs` on the base `c6e8e9b791d1`, without track 3: RED 3 of 3,** each time the inverse tool in all three views (`today`, `new`, `preview`): it waits 30 seconds for `input[type=number], input:not([type]), math-field`, and trial 57h made that box `type="text"`. The other tools in it are not named red.
+- **`grabTheGraph.mjs`: base 3 of 3 PASS, track 3's end `af1c704c6df7` 3 of 3 PASS.** Row 39's lane saw it red in 3 of its first 4 runs and green since. Not seen here; the cause is still not proved.
+
+**Row 39's lane, 18:05 UTC, final tally on `af1c704c6df7`:** `pass3-student-journeys` 8 of 8, `question-editor`, `step-algebra-operand` PASS; `pass3-student-screens-2` 21 of 22, `blankSubmit.mjs`; `pass3-student-journeys-2` not started, stopped by the lead at 17:59. **Here:** `browser-accessibility-keyboard-and-names` and `teacher` PASS. All of them run again on the new end.
+
+**Nothing runs now.** This lane waits for the integrator's new end (the cut), and for the owner on PF1.
+
 ## 2026-12-30, 17:59 UTC: the fifth step's cut is PROVISIONAL; it is cut once more on the end the integrator posts tonight
 
 **The lead, 17:59 UTC, what binds:** the integrator's ruling of 15:40 stands (track 3 its own step, last, without contacts), but "do not cut on 20f132861af7: that end moves tonight". (1) A browser job now running finishes and is recorded; the 48 emulator suites and further long jobs on `af1c704c6df7` do NOT start. (2) `blankSubmit.mjs` and `grabTheGraph.mjs` run alone on the base `c6e8e9b791d1`, three times each. (3) The folder stays, marked PROVISIONAL, with the joins learned. (4) Wait for the new end.
