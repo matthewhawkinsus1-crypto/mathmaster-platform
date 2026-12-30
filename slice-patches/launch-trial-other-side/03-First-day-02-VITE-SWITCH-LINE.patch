@@ -1,0 +1,38 @@
+diff --git a/tests/platform/teacherFirstDayBuild.test.mjs b/tests/platform/teacherFirstDayBuild.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..aa1813c6cb210fc303f9cb4a4a649e11bb89ab23
+--- /dev/null
++++ b/tests/platform/teacherFirstDayBuild.test.mjs
+@@ -0,0 +1,11 @@
++// A NEW TEACHER'S FIRST DAY: the build folds it from its one switch (src/platform/teacher/firstDay/firstDaySwitch.js).
++// Without this line the screens still draw as before, but their code stays in what a teacher downloads.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++test('vite.config.js defines the constant from the switch', () => {
++  const config = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
++  assert.match(config, /^import \{ TEACHER_FIRST_DAY \} from '\.\/src\/platform\/teacher\/firstDay\/firstDaySwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__TEACHER_FIRST_DAY__': JSON\.stringify\(TEACHER_FIRST_DAY\),$/m);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 8d7f165cf937d5ee6efc183d3a08f1db544eada9..0744179e7b12f4afe4afc084a892f793063c5b1b 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
+ import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+ import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
+ import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
++import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitch.js'
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+@@ -84,6 +85,8 @@ export default defineConfig(() => {
+       'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
+       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
+       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
++      // A new teacher's first day (src/platform/teacher/firstDay/firstDaySwitch.js), OFF as shipped: folded out.
++      'globalThis.__TEACHER_FIRST_DAY__': JSON.stringify(TEACHER_FIRST_DAY),
+       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
+       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
+       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as

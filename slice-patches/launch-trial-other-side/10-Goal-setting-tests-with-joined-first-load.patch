@@ -1,0 +1,35 @@
+diff --git a/tests/platform/studentGoalPanelFirstLoad.test.mjs b/tests/platform/studentGoalPanelFirstLoad.test.mjs
+index dd58323a2b986bf822173c4cc073f38103a17fa7..8b027941884f7da825cf7cf5f29ed33f8b584dc2 100644
+--- a/tests/platform/studentGoalPanelFirstLoad.test.mjs
++++ b/tests/platform/studentGoalPanelFirstLoad.test.mjs
+@@ -50,7 +50,8 @@ test('goals on and goals off give the same first loads, file by file, for sign-i
+     const on = await firstLoads({ goals: true, outDir: path.join(folder, 'on') });
+     assert.deepEqual(Object.keys(off), ['signIn', 'studentHome', 'teacherHome']);
+     for (const [page, files] of Object.entries(off)) {
+-      assert.ok(Object.keys(files).length >= 10, `${page}: the first load's files are found`);
++      // Sign-in is joined into eight files (scripts/lib/firstLoadChunks.mjs); each Home is many more.
++      assert.ok(Object.keys(files).length >= (page === 'signIn' ? 8 : 10), `${page}: the first load's files are found`);
+       assert.deepEqual(Object.keys(on[page]).sort(), Object.keys(files).sort(), `${page}: the same files`);
+       const changed = Object.keys(files).filter((file) => files[file].join('\n') !== on[page][file].join('\n'));
+       assert.deepEqual(changed, [], `${page}: files that differ with goals on`);
+diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
+index 8adc6b28f32883e75b92d5a91432a215a34cf963..dc42938aa9692192a369fab43ffd5a2d274036bc 100644
+--- a/tests/platform/studentGoalPanelFold.test.mjs
++++ b/tests/platform/studentGoalPanelFold.test.mjs
+@@ -56,11 +56,15 @@ test('one true/false: the build constant, the later screens\' copy and the distr
+ const built = async ({ entry, goals, plugins = [] }) => {
+   const { default: config } = await import('../../vite.config.js');
+   const app = await config({ command: 'build', mode: 'production' });
++  // All the app's own settings but one: how the app's first load is joined into files. This is one screen in one file,
++  // with no first load, and a build of one entry refuses that setting.
++  const { output: { codeSplitting, ...files }, ...options } = app.build.rolldownOptions;
++  assert.ok(codeSplitting && options.treeshake, 'the setting left out, and the one the goals modules are dropped by');
+   const { output } = await build({
+     configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
+     define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
+     build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(entry, root)), formats: ['es'], fileName: 'screen' },
+-      rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
++      rolldownOptions: { ...options, output: files, external: (id) => /^(?:react|firebase)/.test(id) } },
+   }).then((result) => (Array.isArray(result) ? result[0] : result));
+   return output.map((file) => file.code || '').join('\n');
+ };
