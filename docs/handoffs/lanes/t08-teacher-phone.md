@@ -162,8 +162,9 @@ All in `tests/browser/teacherWorkflow/`, all on the server of `teacherPhoneLayou
 
 - **Lane A (final):** `teacherPhoneLayoutJourneys`, `teacherPhoneClassGridJourneys`, `teacherPhoneStudentsJourneys`, `teacherPhoneMasteryTestsJourneys`.
 - **Lane B (told 22:07 UTC, audit owed, names may change; with its 06 to 12):** `teacherPhoneAssignJourneys`, `teacherPhoneAssignmentsJourneys`, `teacherPhoneLibraryJourneys`, `teacherPhoneReviewJourneys`, `teacherPhoneQuestionEditorJourneys`, `teacherPhoneWeeklyPathJourneys`, `teacherPhonePacingJourneys`. 30 to 90 seconds each on its machine.
-- **Lane C:** not told yet.
-- **To weigh:** eleven checks and lane C's are likely ten minutes and more, and `docs/ci.md` splits a job there. So a job of its own beside `teacher-new-view`, not more steps in it, and its place in the gate's lists.
+- **Lane C (told 23:09 UTC, audit owed; its word is to come before the file is cut):** `teacherPhoneFilesJourneys`, `teacherPhoneClassPageJourneys`, `teacherPhoneAttendanceConductJourneys`, `teacherPhoneChallengeJourneys`, `teacherPhoneTeamsJourneys`, `teacherPhoneSetupFamiliesJourneys`, `teacherPhoneStaysPutJourneys` (opens every lane's pages; `THIRD=0`, `1` or `2` runs a third of it). `teacherPhonePage.mjs` is their shared part, not a check.
+- **NOT in the file until their patches land:** `teacherPhoneLiveRoomJourneys` (with C8, the integrator's word) and `newViewPhoneFaultsJourneys` (with LC5, the owner's yes; it needs the plain `vite.config.mjs` on 5188).
+- **To weigh:** eighteen checks are likely well over ten minutes, and `docs/ci.md` splits a job there. So jobs of their own beside `teacher-new-view`, likely two or more side by side, not more steps in it, and its place in the gate's lists.
 
 ## Run and not run
 
