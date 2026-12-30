@@ -50,6 +50,17 @@ Built 30 December 2026: the launch line's tip `b094128cc`, the trial's 02 to 32 
 - **Where row 55's 383 bytes of sign-in come from:** 09 storage refused 220, 08 slow sign-in 120, 07 password reset 25, 06 teacher form 10, 04 library text 6, 05 error code 2. All are its new words and code on the sign-in screen. Teacher Home has 122 more, nearly all from 11 (bell times) and 12 (no class says why).
 - **Why row 55 alone makes sign-in smaller:** without the join it happens to bring three small files (`authService`, `authErrorText`, `accountTabStorage`) into the first one, 19 files to 16. The join has that saving already.
 
+## Track 3's second file group: my word is yes
+
+Track 3's `0052-0-VITE-THREE-SETTINGS` gives the app's build one more file group, `StudentNameLink`, after the plan's; its finisher changes one line of `firstLoadChunks.test.mjs` to match. Read as quoted in its message, 30 December 2026 (not published yet), and tried on `b094128cc` with the trial, its base 26 to 28 and its website part (`ca2c2dca8910`, their tree):
+
+- **The test still guards the join.** With the plan's group gone, red.
+- **The group does not undo the join.** The twelve joined files are the same size with it and without it, but for `home`, 43 bytes smaller. The app opens on the rig.
+- **The saving stays:** 133,820 / 628,792 / 756,427 with it, 133,820 / 628,806 / 756,461 without. The budget check: exit 0.
+- **A group that takes too much is stopped:** two such groups were tried; each time `gradesDetailsWords.test.mjs` goes red and the build stops on files that import each other.
+- **One gap, harmless today:** a `priority` on the second group would be asked before the plan whatever the order, and both tests stay green. As the group takes only two modules, the build is the same size. One line that closes it was suggested, not required.
+- **The harnesses may keep the plan alone:** they differ from the app by that one small file.
+
 ## Next
 
 Nothing owed. 01, 02, 03 and the offered `02w` each have audit three's TAKE and a whole suite without a failure. At rest.
