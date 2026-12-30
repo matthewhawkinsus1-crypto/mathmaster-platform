@@ -20,7 +20,7 @@ export const describeRetentionCheckOutcome = (session = null) => {
     return {
       passed: false,
       headline: 'Worth a refresh',
-      message: 'This one slipped a little. It stays on your Path as a quick check, and practising it again will bring it back.',
+      message: 'This one slipped a little. It stays on your Path as a quick check, and practicing it again will bring it back.',
     };
   }
   return null;

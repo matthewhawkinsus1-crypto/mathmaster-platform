@@ -154,8 +154,8 @@ const SkillSummary = ({ groups, onPracticeSkill }) => (
             </div>
           </div>
           {onPracticeSkill && group.practice && (
-            <button type="button" onClick={() => onPracticeSkill(group.practice)} aria-label={`Practise ${group.label}`} style={{ ...quietButton, border: '1px solid var(--mm-primary-border)', color: 'var(--mm-primary-text)' }}>
-              Practise this skill
+            <button type="button" onClick={() => onPracticeSkill(group.practice)} aria-label={`Practice ${group.label}`} style={{ ...quietButton, border: '1px solid var(--mm-primary-border)', color: 'var(--mm-primary-text)' }}>
+              Practice this skill
             </button>
           )}
         </li>

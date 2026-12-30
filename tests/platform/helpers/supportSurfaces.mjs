@@ -11,7 +11,7 @@
  * question family is read as the template and as one seeded instance, the
  * question a student is dealt. tests/platform/fixtures/module2SupportSurfaces.json
  * holds these for Algebra II Honors module 2, the matrices lesson and the
- * District DOL #2 review as they were before "Practise one like this" reached
+ * District DOL #2 review as they were before "Practice one like this" reached
  * them (practiceLikeThisPolynomials.test.mjs compares them).
  */
 import { readFileSync } from 'node:fs';

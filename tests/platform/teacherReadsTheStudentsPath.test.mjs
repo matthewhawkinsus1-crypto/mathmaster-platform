@@ -122,7 +122,7 @@ test('a teacher is offered no Start on any tab, and the student keeps each one',
     offered += buttons(html(component(), props())).filter((label) => STARTS.test(label)).length;
   }
   // The two that are easy to miss: the skill to strengthen first, and a check that is due.
-  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practise /.test(label)));
+  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practice /.test(label)));
   assert.ok(buttons(html(c.Check, { pendingProbes: [probe], onLaunchQuickCheck: nothing })).every((label) => STARTS.test(label)));
   assert.ok(offered > 15, `the student is still offered ${offered}`);
 });
@@ -184,9 +184,9 @@ test('the headings and notes are the approved ones, and the student\'s are as th
     [c.LearningPath, pathProps, 'Pick any of these. They stay open even when something else needs work first.', 'The student can pick any of these, even when something else needs work first.'],
     [c.LearningPath, pathProps, 'Ahead of your class, and earned.', 'Ahead of the class, and earned.'],
     [c.LearningPath, pathProps, 'You have already shown these. A couple of questions is enough to keep them counted.', 'The student has already shown these. A couple of questions is enough to keep them counted.'],
-    [c.LearningPath, pathProps, 'Yours already. You can practise any of them again whenever you want to.', 'Mastered already. The student can practise any of them again.'],
+    [c.LearningPath, pathProps, 'Yours already. You can practice any of them again whenever you want to.', 'Mastered already. The student can practice any of them again.'],
     [c.Week, weekProps, 'Do this next', 'Next for the student'],
-    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
+    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practice. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
     [c.Dashboard, dashboardProps, 'Topics on your wheel', 'Topics on the wheel'],
     [c.Topics, topicProps, 'Every skill in your course', 'Every skill in the course'],
     [c.Progress, () => ({}), "How your skills have grown, and the weeks you've hit.", "How the student's skills have grown, and the weeks they met their goal."],

@@ -169,7 +169,7 @@ test('a week already frozen with the larger count is read with the cap', () => {
   const shown = describeWeeklyGradeForStudent({ goal, completions, now: goal.dueAt - DAY });
   assert.equal(shown.required, 3);
   assert.equal(shown.complete, true);
-  assert.equal(shown.nextStep, 'Every session is done. Anything else you practise this week is extra.');
+  assert.equal(shown.nextStep, 'Every session is done. Anything else you practice this week is extra.');
 
   const [row] = buildTeacherWeeklyView([{ studentId: 'S1', goal, completions }], { now: goal.dueAt - DAY });
   assert.equal(row.goal, 3, 'the teacher table shows the count the grade used');

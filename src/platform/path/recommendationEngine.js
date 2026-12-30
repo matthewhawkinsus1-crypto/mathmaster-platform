@@ -581,7 +581,7 @@ const scoreFacts = (row, profile) => {
 const scoreSentence = (row, facts) => {
   const adjusted = Math.max(0, Number(facts.adjusted) || 0);
   if (adjusted > 0 && !facts.count) {
-    return `You've practised this with ${plural(adjusted, 'adjusted question')}. Your score here comes from questions that are not adjusted, so it is not set yet.`;
+    return `You've practiced this with ${plural(adjusted, 'adjusted question')}. Your score here comes from questions that are not adjusted, so it is not set yet.`;
   }
   if (facts.count != null && facts.count < MASTERY_RULE.minimumEvents) {
     return `You've answered ${plural(facts.count + adjusted, 'question')} on this so far.`;
@@ -669,7 +669,7 @@ export const explainRecommendationEvidence = (row, masteryProfile = null, { limi
   const facts = scoreFacts(row, masteryProfile);
   const score = facts
     ? scoreSentence(row, facts)
-    : (open && row.status !== STATUS.EXTENSION ? "You haven't practised this yet." : null);
+    : (open && row.status !== STATUS.EXTENSION ? "You haven't practiced this yet." : null);
   const timing = classSentence(row, unit);
   // Whichever moved the ranking leads. A low recent score is its own ranking
   // term (learningGap); a Mastered verdict is the headline of a mastered row.
@@ -689,7 +689,7 @@ export const explainRecommendationEvidence = (row, masteryProfile = null, { limi
   }
   const supportGaps = Array.isArray(row.supportingSkillGaps) ? row.supportingSkillGaps : [];
   if (open && supportGaps.length && row.status !== STATUS.MASTERED) {
-    add(EVIDENCE_KIND.SUPPORT, `Practising ${skillName(supportGaps[0])} first would make this easier.`);
+    add(EVIDENCE_KIND.SUPPORT, `Practicing ${skillName(supportGaps[0])} first would make this easier.`);
   }
   if (reasons.includes(REASON.ASSIGNMENT_RELEVANCE)) add(EVIDENCE_KIND.ASSIGNMENT, 'It comes up in your class assignments.');
   if (row.status === STATUS.PRIORITY && !row.teacherPriority && reasons.includes(REASON.AVOIDED)) {

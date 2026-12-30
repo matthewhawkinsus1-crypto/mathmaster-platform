@@ -78,7 +78,7 @@ const lockedBannerText = (summary) => {
     return 'Answer practice questions on your own to unlock another try: the “Practice for …” questions below, and the Practice questions in this assignment that each card names.';
   }
   return roles.has('otherSkills')
-    ? 'Use the “Practice for …” button below to unlock another try. This assignment\'s own Practice questions practise other skills, so they do not count toward it.'
+    ? 'Use the “Practice for …” button below to unlock another try. This assignment\'s own Practice questions practice other skills, so they do not count toward it.'
     : 'Use the “Practice for …” button below to unlock another try.';
 };
 

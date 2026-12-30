@@ -49,7 +49,7 @@ const SWAP_RATIONALE = Object.freeze({
   [PURPOSE.RESPONSIVE_REVIEW]: 'Another skill from your course.',
   [PURPOSE.FOUNDATION_BRIDGE]: 'Another building block this unit leans on.',
   [PURPOSE.RETENTION]: 'Another skill you have already learned that is due for a refresh.',
-  [PURPOSE.TRANSFER]: 'Another way to practise this in a college-and-career test format.',
+  [PURPOSE.TRANSFER]: 'Another way to practice this in a college-and-career test format.',
   [PURPOSE.EXTENSION]: 'Another way to push past what the lesson required.',
 });
 

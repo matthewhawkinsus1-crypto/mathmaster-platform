@@ -40,7 +40,7 @@ const SCENES = [
     // hit (functions/shared/weeklyPathHistory.mjs, `weeksCounted`). "3 of 5"
     // would count this week as missed.
     mustContain: [
-      'My Progress', 'This week vs 4 weeks ago', 'Skills mastered', 'Average score', 'Skills practised',
+      'My Progress', 'This week vs 4 weeks ago', 'Skills mastered', 'Average score', 'Skills practiced',
       'On the 4 skills you had started by then', 'Skills that moved most', 'Newly mastered',
       'Weekly Path', '2 weeks in a row', '3 of 4 recent weeks hit', 'This week', '1 of 4 done so far',
       'Week of Sep 28', 'Goal hit', 'Week of Sep 14', 'Not finished', '2 of 4 done by the deadline', 'Grade',

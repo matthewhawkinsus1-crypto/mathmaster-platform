@@ -507,7 +507,7 @@ export const explainAssessmentRecommendation = (item) => {
     case READINESS.STRONG:
       return `You're doing well with this on the ${name}. Finish the direct set to unlock a harder challenge.`;
     case READINESS.READY:
-      return `This skill is ready to practise in ${name} format.`;
+      return `This skill is ready to practice in ${name} format.`;
     default:
       return item.reasons?.includes(CCMR_REASON.CORE_NOT_READY)
         ? 'Strengthen the math first. This pathway uses a skill you\'re still developing — build the skill, then come back to this version.'

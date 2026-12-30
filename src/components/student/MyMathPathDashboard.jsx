@@ -142,7 +142,7 @@ export const MyMathPathDashboard = ({
               <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
                 {teacherView
                   ? 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'
-                  : 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.'}
+                  : 'Choose any part of the wheel to practice. Your Path will suggest a focus once your class position is set.'}
               </p>
             )}
           </div>

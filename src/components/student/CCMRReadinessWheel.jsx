@@ -155,7 +155,7 @@ export const CCMRReadinessWheel = ({
               {' · '}
               {/* Never a percentage the student did not earn. */}
               {active.proficiency == null
-                ? 'not practised in this format yet'
+                ? 'not practiced in this format yet'
                 : `${Math.round(active.proficiency * 100)}% in this format`}
             </p>
           </>

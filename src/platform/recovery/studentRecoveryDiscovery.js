@@ -105,7 +105,7 @@ const practiceHint = (practice = {}) => {
     return assignmentPracticeCountsSentence(practice);
   }
   return practice.role === ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS
-    ? 'Use the “Practice for …” questions: this assignment\'s own Practice questions practise other skills, so they do not count toward unlocking it.'
+    ? 'Use the “Practice for …” questions: this assignment\'s own Practice questions practice other skills, so they do not count toward unlocking it.'
     : 'Use the “Practice for …” questions to unlock it.';
 };
 

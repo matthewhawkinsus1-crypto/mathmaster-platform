@@ -107,11 +107,11 @@ test('a repair button carries a line that links it to the card it sits on (MP17)
   const locked = cardFor(0.1);
   assert.equal(locked.status, STATUS.LOCKED);
   assert.equal(locked.strengthen.skillId, prerequisite);
-  assert.equal(locked.strengthen.leadIn, 'To open this skill, practise this first:');
+  assert.equal(locked.strengthen.leadIn, 'To open this skill, practice this first:');
   const strengthen = cardFor(0.55);
   assert.equal(strengthen.status, STATUS.REMEDIATION);
   assert.equal(strengthen.strengthen.skillId, prerequisite);
-  assert.equal(strengthen.strengthen.leadIn, 'Practising this first will make this skill easier:');
+  assert.equal(strengthen.strengthen.leadIn, 'Practicing this first will make this skill easier:');
 });
 
 test('a mastered card heads its evidence as what the Mastered rests on, not as a suggestion (MP17)', () => {

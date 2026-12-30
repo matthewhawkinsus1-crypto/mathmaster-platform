@@ -24,7 +24,7 @@
 //     answer typed in the math editor (stored as LaTeX) is drawn as math;
 //   - the results take keyboard focus when they open, and each question is a
 //     numbered heading;
-//   - skills come weakest first, and "Practise this skill" hands the app the
+//   - skills come weakest first, and "Practice this skill" hands the app the
 //     right destination, which the app's own launch (practiceSkillLaunch)
 //     sends to My Math Path for a standard and, for any practice-test skill,
 //     to that exam's practice on the missed standard from the CCMR tab (MP14)

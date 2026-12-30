@@ -754,7 +754,7 @@ export const MyMathPathProductionContainer = ({
             {goalSessions
               ? `You completed all ${goalSessions} of ${goalSessions} weekly Path sessions.`
               : 'You completed every assigned weekly Path session.'}
-            {' '}Anything else you practise this week is extra.
+            {' '}Anything else you practice this week is extra.
           </div>
         )}
         {courseChallengeIntent && !paused && (
@@ -771,7 +771,7 @@ export const MyMathPathProductionContainer = ({
             <p style={{ margin: '10px 0 0', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
               {nextCourseLevel
                 ? `This round is recorded on your Path card. Your next visit is Level ${nextCourseLevel} · ${coursePathLevelName(nextCourseLevel)}, with more demanding work.`
-                : 'This Level 3 round is recorded on your Path card. If the mastery evidence is not complete yet, you can keep practising at this level without losing any completed rounds.'}
+                : 'This Level 3 round is recorded on your Path card. If the mastery evidence is not complete yet, you can keep practicing at this level without losing any completed rounds.'}
             </p>
           </div>
         )}

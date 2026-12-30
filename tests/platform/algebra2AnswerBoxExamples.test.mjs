@@ -82,7 +82,7 @@ test('nothing on an Algebra I standard is claimed, nor anything another family o
     assert.equal(familyFor(question)?.family, 'algebra2AnswerBoxes', question.questionId);
     const above = ALL_FAMILY_MODULES.slice(0, ALL_FAMILY_MODULES.findIndex((module) => module.family === 'algebra2AnswerBoxes'));
     assert.ok(above.every((module) => { try { return !(module.implemented && module.matches(question)); } catch { return true; } }), question.questionId);
-    // "Practise one like this" offered a numeric variant of none of them, so nothing it offered changes.
+    // "Practice one like this" offered a numeric variant of none of them, so nothing it offered changes.
     let variant = null;
     try { variant = buildNumericVariant(question); } catch { variant = null; }
     assert.equal(variant, null, `${question.questionId} had a numeric variant`);

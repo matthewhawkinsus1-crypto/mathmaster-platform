@@ -2,7 +2,7 @@
  * STUDENT PASS 3, BATCH 4 ("LEARN FROM THE MISTAKE"): WHAT A STUDENT CAN STILL
  * DO AFTER THE LAST MISS.
  *
- *   HELP-1 / D3, HELP-9  "Practise one like this (no score)" under the worked
+ *   HELP-1 / D3, HELP-9  "Practice one like this (no score)" under the worked
  *                        solution of a closed Classwork or Practice item: a
  *                        sibling from the item's question family, answered
  *                        with its own feedback, never recorded, never on a

@@ -512,7 +512,7 @@ export const StudentLearningPath = ({
       />
       <PathSection
         title="Mastered"
-        note={teacherView ? 'Mastered already. The student can practise any of them again.' : 'Yours already. You can practise any of them again whenever you want to.'}
+        note={teacherView ? 'Mastered already. The student can practice any of them again.' : 'Yours already. You can practice any of them again whenever you want to.'}
         nodes={masteredView.visible}
         onChoose={choose}
         practiceAs={practiceAs}

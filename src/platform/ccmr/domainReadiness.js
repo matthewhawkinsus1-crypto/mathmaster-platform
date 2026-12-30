@@ -31,7 +31,7 @@ export const DOMAIN_STATE_PRESENTATION = Object.freeze({
   [DOMAIN_STATE.PREREQUISITE_NEEDED]: { label: 'Math prerequisite needed', color: '#f9ab00', text: 'var(--mm-warning-text)' },
   [DOMAIN_STATE.TRANSFER_GAP]: { label: 'Transfer gap', color: '#d93025', text: 'var(--mm-error-text)' },
   [DOMAIN_STATE.RECOMMENDED]: { label: 'Recommended', color: '#1a73e8', text: 'var(--mm-primary-text)' },
-  [DOMAIN_STATE.READY_NOT_PRACTISED]: { label: 'Ready — not yet practised', color: '#9aa0a6', text: 'var(--mm-text)' },
+  [DOMAIN_STATE.READY_NOT_PRACTISED]: { label: 'Ready — not yet practiced', color: '#9aa0a6', text: 'var(--mm-text)' },
   [DOMAIN_STATE.DEVELOPING]: { label: 'Developing', color: '#fbbc04', text: 'var(--mm-warning-text)' },
   [DOMAIN_STATE.STRONG]: { label: 'Strong', color: '#1e8e3e', text: 'var(--mm-success-text)' },
 });
@@ -141,7 +141,7 @@ export const explainDomain = (entry) => {
     case DOMAIN_STATE.RECOMMENDED:
       return 'A good place to spend your next session.';
     case DOMAIN_STATE.READY_NOT_PRACTISED:
-      return 'You are ready to try these — you just have not practised them in this format.';
+      return 'You are ready to try these — you just have not practiced them in this format.';
     case DOMAIN_STATE.DEVELOPING:
       return 'Coming along. Keep going in this format.';
     case DOMAIN_STATE.STRONG:

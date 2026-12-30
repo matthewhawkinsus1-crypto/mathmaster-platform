@@ -521,7 +521,7 @@ export const describeWeeklyGradeForStudent = ({
   const nextStep = final
     ? null
     : complete
-      ? 'Every session is done. Anything else you practise this week is extra.'
+      ? 'Every session is done. Anything else you practice this week is extra.'
       : `Finish ${remaining} more session${remaining === 1 ? '' : 's'} to earn at least ${floor}.`;
 
   const dueDay = weeklyDueDayName(goal);
