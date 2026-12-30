@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md b/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md
 new file mode 100644
-index 000000000..a90c0400e
+index 000000000..a53cae031
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md
 @@ -0,0 +1,9 @@
@@ -8,57 +8,53 @@ index 000000000..a90c0400e
 +
 +Track 11, T11-1. OWNER-GATED: the owner's answer Q____. No switch.
 +
-+A student's Spotlight and Ask my teacher's prompts draw with MathLive, and a teacher's Home fetched it at every visit while the browser was idle. Neither is on that list now. The Spotlight's is asked for as the teacher reaches for "Ask to Present" (pointer or keyboard), and while any request stands, so it comes while the student decides. Ask my teacher's was already asked for as soon as a question waits. Never while offline.
++A student's Spotlight and Ask my teacher's prompts draw with MathLive, and a teacher's Home fetched it at every visit while the browser was idle. Neither is on that list now. The Spotlight's is asked for from the moment a student is asked to present, so it comes while they decide; until they accept it shows nothing. Ask my teacher's was already asked for as soon as a question waits. Asked while the device is offline, the Spotlight says it shows once back online, and fetches nothing until then.
 +
 +What a teacher can notice: on a slow line, the first question to arrive in a visit shows about two seconds later than it did.
 +
 +Tests: `tests/platform/mathComesWhenATeacherAsks.test.mjs`; in the built app, `tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs`.
 diff --git a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
-index 99c6b7a7b..21bb16e1e 100644
+index 99c6b7a7b..1c154feb6 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/teacherPanelPrefetch.js.json
-@@ -1,7 +1,12 @@
+@@ -1,8 +1,13 @@
  [
  {"key":"1a01aab4a45396d2","at":"+26","box":"d","what":"takes onDemandCode, to load storedCopy.js after Home"},
  {"key":"1ad96c222386f856","at":"+39,29","box":"d","what":"loads storedCopy.js after Home, or as the teacher signs out; a sign-out waits at most 1.5 s for it, and then the delete is owed; Home's check is told what was typed there"},
 +{"key":"43de236defab82dc","at":"+8","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
  {"key":"4a82a79a7976aecb","at":"+28","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
-+{"key":"54cba65addddb5c7","at":"+33,3","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
 +{"key":"5f00176df6b34375","at":"+29,2","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
 +{"key":"5fc04071a64ea695","at":"+37","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
 +{"key":"650c5705d8f55a01","at":"+10","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
  {"key":"87dd7a9d39eb3a86","at":"+35","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
  {"key":"9907f1140138b68b","at":"+28","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"b0b548d892b707e0","at":"+33,3","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
  {"key":"f868239bf30fa682","at":"+35","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-index b2378dc6c..ee485af97 100644
+index b2378dc6c..7459ee29a 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LiveClassMonitor.jsx.json
-@@ -22,6 +22,7 @@
- {"key":"74697e97d7373d7b","at":"+305","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"},
- {"key":"75b0627157bed6d3","at":"+15","box":"a","what":"Live tiles and the inspector show maths as maths, for the owner's yes (notes/live-tile-math.md)"},
- {"key":"7c6761fc8f60b4bc","at":"+249,2","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
-+{"key":"7e01697ae17d6381","at":"+742,3","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
- {"key":"81f2582e4ec0a709","at":"+176,6","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"},
- {"key":"86afa6b6198bfbd5","at":"+252","box":"a","what":"Home shows a level only when it knows one, for the owner's yes (notes/home-level-only-when-known.md)"},
- {"key":"8a69dcccf4ea1beb","at":"+345","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"},
-@@ -32,6 +33,7 @@
- {"key":"9db34a0767689684","at":"+25","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
- {"key":"9e8479212e707954","at":"+372,15","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
- {"key":"a03262fc112bf239","at":"+209,2","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"},
-+{"key":"a44c244b463193f2","at":"+74,2","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
- {"key":"b0f70107fdc3220a","at":"+1199,3","box":"a","what":"The owner's yes: Q507 (the words). Live Class counts out of everyone present and says who is on another lesson (notes/live-challenge-one-room-count.md)"},
- {"key":"b1b2867ba4012653","at":"+969","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
- {"key":"b2d55c8c7d8c81d8","at":"+303","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"},
-@@ -47,5 +49,6 @@
- {"key":"e7efc9063bcdd9b0","at":"+1453","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
- {"key":"f65331e95341afd3","at":"+1257","box":"c","what":"Hands the attendance panel the same button style"},
- {"key":"fa14c11cc048f0d2","at":"+635","box":"a","what":"On a phone, a student whose only flag is Not started is one line in the live room, and a press opens the card; owner Q504 (notes/not-started-is-one-line.md)"},
-+{"key":"fa6928176ce2d89d","at":"+378","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
- {"key":"ffe573c49b8c06ee","at":"+364","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"}
- ]
+@@ -6,6 +6,7 @@
+ {"key":"147499c9d60ea485","at":"+41","box":"a","what":"Owner Q347, both teacher views: the live room is calm about Not started for the first five minutes after the bell, by row 638's rule, then says it once, with the follow-up buttons behind More; notes/polish-row-48-settling-in.md"},
+ {"key":"1bd3e536816b5423","at":"+265,2","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"1d9ddaf835553b9c","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES: in both teacher views the live room is calm about Not started for five minutes, then says it once, with the follow-up buttons behind More"},
++{"key":"1fa3b55a36508fd0","at":"+1207,2","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
+ {"key":"235ba50e742a50f2","at":"+985,0","box":"a","what":"Owner Q347, both teacher views: the live room is calm about Not started for the first five minutes after the bell, by row 638's rule, then says it once, with the follow-up buttons behind More; notes/polish-row-48-settling-in.md"},
+ {"key":"28eef8ca5d5f4fee","at":"+814,5","box":"a","what":"PROPOSED, needs the owner's yes: with no class in session, a student in no lesson reads Not in a lesson, with no alarm, in the live room of both teacher views (notes/nobody-late-between-classes.md)"},
+ {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json
+new file mode 100644
+index 000000000..edbce7dcd
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"415483a61a559f2c","at":"+2","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."},
++{"key":"e61944eaa6ee9643","at":"+36,2","box":"a","what":"T11-1: the math-drawing code is fetched when a teacher needs it, not at every visit to Home (notes/math-comes-when-a-teacher-asks.md). Test: tests/platform/mathComesWhenATeacherAsks.test.mjs."}
++]
 diff --git a/src/app/teacher/teacherPanelPrefetch.js b/src/app/teacher/teacherPanelPrefetch.js
-index dd4710251..4c78f5969 100644
+index dd4710251..da22382f8 100644
 --- a/src/app/teacher/teacherPanelPrefetch.js
 +++ b/src/app/teacher/teacherPanelPrefetch.js
 @@ -5,9 +5,9 @@
@@ -85,7 +81,7 @@ index dd4710251..4c78f5969 100644
  
 -// In the order a teacher is likeliest to want them.
 +// In the order a teacher is likeliest to want them. Not the two that draw mathematics, with about 240 KB (MathLive)
-+// that most visits never use: a student's Spotlight (StudentSpotlightView) is asked for as the teacher reaches for it
++// that most visits never use: a student's Spotlight (StudentSpotlightView) is asked for as a student is asked to present
 +// (components/teacher/LiveClassMonitor.jsx), and Ask my teacher's prompts (promptMath) as soon as a question waits.
  export const TEACHER_PANEL_PREFETCH = Object.freeze([
 -  PromptLine, LateAnswersPanel, AssignmentHub, StudentProfileDrawer, TeacherQuickSearch, promptMath, gradebookView, assignmentsView, SupportEvidenceReportView, ClassroomSyncReview, StudentSpotlightView,
@@ -94,43 +90,44 @@ index dd4710251..4c78f5969 100644
  ]);
  
 diff --git a/src/components/teacher/LiveClassMonitor.jsx b/src/components/teacher/LiveClassMonitor.jsx
-index 8b140a5da..c376aeb17 100644
+index 8b140a5da..26ed922fc 100644
 --- a/src/components/teacher/LiveClassMonitor.jsx
 +++ b/src/components/teacher/LiveClassMonitor.jsx
-@@ -71,6 +71,8 @@ import { classMeetsToday, buildReturnCheckInEvent, resolveReturnCheckIns } from
- // render, so it is built once at module load rather than recomputed on every
- // tick — the same reason `formatStudentName`/`ATTENDANCE_LABEL` (LiveAttendancePanel.jsx) are
- // module-level constants.
-+// A Spotlight's projector view, asked for as the teacher reaches for it (app/teacher/teacherPanelPrefetch.js says why); never while offline.
-+const fetchSpotlightView = () => { if (navigator.onLine !== false) StudentSpotlightView.prefetch(); };
- const SCHOOL_NON_INSTRUCTIONAL_KEYS = buildNonInstructionalSet(schoolYearNonInstructionalRanges());
+@@ -1204,7 +1204,8 @@ export default function LiveClassMonitor({
  
- // `chip` is the tile's status TEXT color (headline and flag pills), so it is a
-@@ -373,7 +375,7 @@ function StudentTile({
-         </SupportActions>
-       )}
-       {onSpotlight && live?.assignmentId && (
--        <button type="button" onClick={(event) => { event.stopPropagation(); onSpotlight(row); }} style={{ ...smallButtonStyle, marginTop: 8, borderColor: '#681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>Ask to Present</button>
-+        <button type="button" onPointerEnter={fetchSpotlightView} onFocus={fetchSpotlightView} onClick={(event) => { event.stopPropagation(); onSpotlight(row); }} style={{ ...smallButtonStyle, marginTop: 8, borderColor: '#681da8', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>Ask to Present</button>
-       )}
-     </div>
-   );
-@@ -737,6 +739,9 @@ export default function LiveClassMonitor({
-     });
-   }, [activeSpotlight?.id, activeSpotlight?.expiresAt]);
+   return (
+     <section style={{ marginBottom: 28 }}>
+-      {activeSpotlight?.status === SPOTLIGHT_STATUS.ACCEPTED && <StudentSpotlightView request={activeSpotlight} frame={spotlightFrame} onStop={stopSpotlight} />}
++      {/* Drawn, as nothing, from the moment a student is asked: its code comes while they decide. */}
++      {activeSpotlight && <StudentSpotlightView request={activeSpotlight} frame={spotlightFrame} onStop={stopSpotlight} />}
+       {activeSpotlight?.status === SPOTLIGHT_STATUS.REQUESTED && <div style={{ marginBottom: 12, padding: '10px 12px', borderRadius: 9, background: 'var(--mm-accent-subtle)', color: 'var(--mm-text)' }}>Waiting for {activeSpotlight.studentLabel || 'the student'} to choose <strong>Present Now</strong>. No work is visible.</div>}
+       {spotlightMessage && <div role="status" style={{ marginBottom: 10, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{spotlightMessage}</div>}
+       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 12 }}>
+diff --git a/src/components/teacher/StudentSpotlightView.jsx b/src/components/teacher/StudentSpotlightView.jsx
+index 9b53d6161..f1f003a48 100644
+--- a/src/components/teacher/StudentSpotlightView.jsx
++++ b/src/components/teacher/StudentSpotlightView.jsx
+@@ -1,4 +1,5 @@
+ import MathText from '../common/MathText.jsx';
++import { SPOTLIGHT_STATUS } from '../../platform/liveSpotlight.js';
+ import { readableStoredResponse } from '../../tools/graphing2/storedLineText.js';
  
-+  // Its code comes while the student decides.
-+  useEffect(() => { if (activeSpotlight) fetchSpotlightView(); }, [Boolean(activeSpotlight)]);
-+
-   useEffect(() => {
-     setSpotlightFrame(null);
-     if (activeSpotlight?.status !== SPOTLIGHT_STATUS.ACCEPTED) return undefined;
+ const panelStyle = { padding: 18, borderRadius: 12, background: '#2b2435' };
+@@ -32,6 +33,8 @@ function StructuredValue({ value, label = null, depth = 0 }) {
+ }
+ 
+ export default function StudentSpotlightView({ request, frame, onStop }) {
++  // Asked, and not yet accepted: nothing to show (components/teacher/LiveClassMonitor.jsx draws it then so its code is here).
++  if (request?.status !== SPOTLIGHT_STATUS.ACCEPTED) return null;
+   return (
+     <section aria-label="Student Spotlight projector view" style={{ marginBottom: 16, padding: 24, borderRadius: 16, background: '#17131f', color: '#fff', minHeight: 260 }}>
+       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'start' }}>
 diff --git a/tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs b/tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs
 new file mode 100644
-index 000000000..5e83c2b4a
+index 000000000..ed3b10659
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs
-@@ -0,0 +1,137 @@
+@@ -0,0 +1,135 @@
 +// THE MATH-DRAWING CODE COMES WHEN A TEACHER NEEDS IT, AND HOW LONG THEY WAIT —
 +// IN THE BUILT APP.
 +//
@@ -146,8 +143,8 @@ index 000000000..5e83c2b4a
 +//              projector view is there. The time from the acceptance is printed
 +//   question   a student's question arrives: Ask my teacher shows it. The time
 +//              from its arrival is printed
-+//   offline    reached for while offline, "Ask to Present" asks for nothing (a
-+//              browser keeps a failed request); back online it works
++//   offline    a student asked while offline: nothing is fetched (a browser
++//              keeps a failed request) and it says so; back online it shows
 +// Exit code 1 on any failure.
 +import { createServer } from 'node:http';
 +import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -249,14 +246,12 @@ index 000000000..5e83c2b4a
 +  if (!TIMES) {
 +    const { context, page, asked } = await teacherHome(false);
 +    await context.setOffline(true);
-+    await page.getByRole('button', { name: 'Ask to Present' }).first().hover();
-+    await page.waitForTimeout(800);
-+    check(asked.length === 0, 'offline: reached for, it asks for nothing');
-+    await context.setOffline(false);
-+    await page.mouse.move(0, 0);
 +    await page.getByRole('button', { name: 'Ask to Present' }).first().click();
++    await page.getByText('This device is offline. The Spotlight shows when it is back online.').waitFor({ timeout: 10_000 }).then(() => check(true, 'offline: asked, it says it shows once back online'), () => check(false, 'offline: asked, it says it shows once back online'));
++    check(asked.length === 0, 'offline: and asks for nothing');
++    await context.setOffline(false);
 +    await page.waitForTimeout(800);
-+    check(asked.length > 0 && await accept(page), 'offline: back online, pressed, it is asked for');
++    check(asked.length > 0 && await accept(page), 'offline: back online, it is asked for');
 +    await page.getByRole('region', { name: 'Student Spotlight projector view' }).waitFor({ timeout: 30_000 }).then(() => check(true, 'offline: back online, the Spotlight shows'), () => check(false, 'offline: back online, the Spotlight shows'));
 +    await context.close();
 +  }
@@ -269,10 +264,20 @@ index 000000000..5e83c2b4a
 +if (failures.length) { console.error(`\n${failures.length} finding(s):\n- ${failures.join('\n- ')}`); process.exit(1); }
 +console.log('\nmath when a teacher asks: done.');
 diff --git a/tests/platform/firstLoadTeacherHome.test.mjs b/tests/platform/firstLoadTeacherHome.test.mjs
-index e2b06034e..833ba9a25 100644
+index e2b06034e..8f789d1f4 100644
 --- a/tests/platform/firstLoadTeacherHome.test.mjs
 +++ b/tests/platform/firstLoadTeacherHome.test.mjs
-@@ -649,7 +649,7 @@ test('the questions panel asks before its early returns and holds only where its
+@@ -110,7 +110,8 @@ test('what Home and the workspace draw on demand comes from teacherPanels.js, ea
+   }
+   // The spotlight and the recovery panel are drawn where they were, with the same props.
+   const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
+-  assert.match(monitor, /\{activeSpotlight\?\.status === SPOTLIGHT_STATUS\.ACCEPTED && <StudentSpotlightView request=\{activeSpotlight\} frame=\{spotlightFrame\} onStop=\{stopSpotlight\} \/>\}/);
++  // By the owner's answer Q____ (T11-1) the spotlight is drawn, as nothing, from the asking (mathComesWhenATeacherAsks.test.mjs).
++  assert.match(monitor, /\{activeSpotlight && <StudentSpotlightView request=\{activeSpotlight\} frame=\{spotlightFrame\} onStop=\{stopSpotlight\} \/>\}/);
+   const home = executableSource(read('src/TeacherHome.jsx'));
+   assert.match(region(home, '{recoveryAssignmentId && (', ')}', 'Submission recovery'), /<StudentPersistenceRecoveryPanel\s+key=\{`\$\{recoveryClassId\}::\$\{recoveryAssignmentId\}`\}/);
+ });
+@@ -649,7 +650,7 @@ test('the questions panel asks before its early returns and holds only where its
    assert.doesNotMatch(panel, /^import [^;]*MathText[^;]*;$/m, 'MathText is not imported statically');
  });
  
@@ -281,7 +286,7 @@ index e2b06034e..833ba9a25 100644
    const workspace = executableSource(teacherWorkspaceSource());
    assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/, 'asked before the authoring code, which is larger');
    assert.match(workspace, /^import \{ followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome \} from '\.\/teacherPanelPrefetch\.js';$/m);
-@@ -659,11 +659,14 @@ test('the workspace fetches the closed panels and Home\'s math while the browser
+@@ -659,11 +660,14 @@ test('the workspace fetches the closed panels and Home\'s math while the browser
    // Nor the new teacher view's frame and Home (TeacherRail, TeacherTopBar,
    // NewTeacherHome): off by default, so a teacher who never turned the switch
    // on downloads none of it; the workspace draws them only while it is on.
@@ -299,24 +304,27 @@ index e2b06034e..833ba9a25 100644
    TEACHER_PANEL_PREFETCH.forEach((member) => assert.equal(typeof member.prefetch, 'function'));
 diff --git a/tests/platform/mathComesWhenATeacherAsks.test.mjs b/tests/platform/mathComesWhenATeacherAsks.test.mjs
 new file mode 100644
-index 000000000..21c9b86b2
+index 000000000..4a1930219
 --- /dev/null
 +++ b/tests/platform/mathComesWhenATeacherAsks.test.mjs
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,50 @@
 +// THE MATH-DRAWING CODE IS NOT FETCHED ON EVERY VISIT TO A TEACHER'S HOME.
 +//
 +// Two things on Home draw with it (MathText, and MathLive under it: about
 +// 240 KB gzip): a student's Spotlight, and Ask my teacher's questions. Both
 +// were fetched while the browser was idle, at every visit. Each is now asked
-+// for when it is about to be needed: the Spotlight's as the teacher reaches for
-+// "Ask to Present", so it comes while the student decides; the questions' as
-+// soon as one is waiting, as before.
++// for when it is about to be needed: the Spotlight's as a student is asked to
++// present, so it comes while they decide; the questions' as soon as one is
++// waiting, as before.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
 +import path from 'node:path';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
 +import { repo, staticGraph } from './helpers/firstLoadGraph.mjs';
-+import { executableSource, region } from './helpers/sourceContract.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
 +import * as panels from '../../src/app/teacher/teacherPanels.js';
 +import { TEACHER_PANEL_PREFETCH } from '../../src/app/teacher/teacherPanelPrefetch.js';
 +
@@ -335,13 +343,16 @@ index 000000000..21c9b86b2
 +  assert.ok(staticGraph(path.join(repo, 'src/components/teacher/StudentSpotlightView.jsx')).has('pkg:mathlive'), 'the walk finds it where it is');
 +});
 +
-+test('the Spotlight\'s code is asked for as the teacher reaches for it, and while any request stands', () => {
++test('the Spotlight\'s code is asked for from the moment a student is asked, and it shows nothing until they accept', async () => {
 +  const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
-+  assert.match(monitor, /const fetchSpotlightView = \(\) => \{ if \(navigator\.onLine !== false\) StudentSpotlightView\.prefetch\(\); \};/, 'never while offline: the browser keeps a failed request for the life of the page');
-+  const button = region(monitor, '{onSpotlight && live?.assignmentId && (', 'Ask to Present</button>', 'the button');
-+  assert.match(button, /onPointerEnter=\{fetchSpotlightView\} onFocus=\{fetchSpotlightView\}/);
-+  // A request made on another of the teacher's screens, or before a reload.
-+  assert.match(monitor, /useEffect\(\(\) => \{ if \(activeSpotlight\) fetchSpotlightView\(\); \}, \[Boolean\(activeSpotlight\)\]\);/);
++  assert.match(monitor, /\{activeSpotlight && <StudentSpotlightView request=\{activeSpotlight\} frame=\{spotlightFrame\} onStop=\{stopSpotlight\} \/>\}/);
++  const server = await createServer({ configFile: false, root: repo, logLevel: 'error', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', esbuild: { jsx: 'automatic' } });
++  try {
++    const { default: View } = await server.ssrLoadModule('/src/components/teacher/StudentSpotlightView.jsx');
++    const drawn = (status) => renderToStaticMarkup(createElement(View, { request: { status, studentLabel: 'Avery A.' }, frame: null, onStop: () => {} }));
++    for (const status of ['requested', 'declined', 'stopped', undefined]) assert.equal(drawn(status), '', String(status));
++    assert.match(drawn('accepted'), /PRESENTING WITH CONSENT[\s\S]*Avery A\./);
++  } finally { await server.close(); }
 +});
 +
 +test('Ask my teacher asks for it as soon as a question waits', () => {

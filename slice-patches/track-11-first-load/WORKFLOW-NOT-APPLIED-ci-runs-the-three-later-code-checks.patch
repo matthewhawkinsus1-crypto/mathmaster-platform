@@ -1,0 +1,40 @@
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 84a505066..d290d8d42 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -769,6 +769,35 @@ jobs:
+           if-no-files-found: ignore
+           retention-days: 14
+ 
++  # Its own runner: it opens no dev server, but the app as production builds it.
++  # Code that comes after Home: there before it is needed, and how long the wait.
++  later-code:
++    if: ${{ !inputs.only || contains(format(',{0},', inputs.only), ',later-code,') }}
++    runs-on: ubuntu-24.04
++    timeout-minutes: 25
++    steps:
++      - uses: actions/checkout@v6
++      - uses: ./.github/actions/setup
++        with: { browser: "true" }
++      - name: Build the teacher harness as production is built
++        run: npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs --logLevel warn
++        env:
++          SOURCEMAP: "off"
++      - name: A student never reaches a box before the code that keeps the answer
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs dist-harness
++      - name: The math-drawing code comes when a teacher asks for it
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs dist-harness
++      - name: The authoring code comes as a teacher nears it
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/teacherWorkflow/authoringCodeComesWithItsScreens.mjs dist-harness
++
+   # Its own runner: the teacher job is near its time limit. About six
+   # minutes: four journeys on desktop, Chromebook and phone.
+   honors-ccmr:

@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/authoring-code-comes-with-its-screens.md b/docs/plans/switch-ledger/notes/authoring-code-comes-with-its-screens.md
 new file mode 100644
-index 000000000..149e18644
+index 000000000..ce540cde9
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/authoring-code-comes-with-its-screens.md
 @@ -0,0 +1,9 @@
@@ -8,115 +8,135 @@ index 000000000..149e18644
 +
 +Track 11, T11-2. OWNER-GATED: the owner's answer Q____. No switch.
 +
-+About 1 MB gzip was fetched at every visit to a teacher's Home while the browser was idle. It is asked for as a teacher reaches for Assignments or the Library in the navigation (pointer or keyboard), once one of those screens is open, or once an assignment's details are.
++About 1 MB gzip was fetched at every visit to a teacher's Home while the browser was idle. It is asked for as a teacher reaches for Assignments or the Library in the navigation (pointer or keyboard), as the Library or an assignment's details open, and by the Assignments screen itself.
 +
 +What a teacher can notice: the first time in a visit that Assignments opens, it waits for that code: about a second more at 10 Mbit/s, three and a half on a 1.6 Mbit/s line; from then on, no wait. Offline from Home it says to check the connection, as before.
 +
 +Tests: `tests/platform/authoringCodeComesWithItsScreens.test.mjs`; in the built app, `tests/browser/teacherWorkflow/authoringCodeComesWithItsScreens.mjs`.
-diff --git a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
-index 603993be1..ad44ab7df 100644
---- a/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
-+++ b/docs/plans/switch-ledger/src/TeacherSidebar.jsx.json
-@@ -1,3 +1,5 @@
- [
--{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"}
-+{"key":"4c2b6a975dbf4edd","at":"+118","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
-+{"key":"8e3b0585e08be352","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES. F19: a name wraps rather than being cut (WCAG 1.4.12)"},
-+{"key":"da536584d847edb5","at":"+190,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."}
- ]
+diff --git a/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json b/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+index 341d67508..2ee91f44a 100644
+--- a/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
++++ b/docs/plans/switch-ledger/src/AssignmentLibrary.jsx.json
+@@ -2,6 +2,7 @@
+ {"key":"46abb4f51f5c2975","at":"+154","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+ {"key":"7056a8656b633faf","at":"+152","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+ {"key":"807ffae804c71488","at":"+6,3","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
++{"key":"85fbc4e071d755ae","at":"+52,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
+ {"key":"8c2897fc6cf766d3","at":"+109","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+ {"key":"9f18fb25dc8efdb4","at":"+41","box":"a","what":"NEEDS THE OWNER'S YES. With the new view on the Repair Center is a button; nv is null in the classic view, where it is the first panel as before"},
+ {"key":"a3c3285aed86cea5","at":"+110,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
 diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-index 446cb8889..7ad629693 100644
+index 446cb8889..2cc9b64a0 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
-@@ -24,7 +24,7 @@
+@@ -24,7 +24,6 @@
  {"key":"366680614c42f5bc","at":"+1134","box":"a","what":"Leaving a new lesson that is not saved asks first; the owner's Q489 (notes/leaving-an-unsaved-lesson.md)"},
  {"key":"39ade014fa5382c6","at":"+1006","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
  {"key":"3a2fe65de03a72eb","at":"+1170","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
 -{"key":"3a3cf21919bf0d60","at":"+63","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
-+{"key":"3a4a27895c8efd2d","at":"+318,3","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
  {"key":"3a691883d6f46644","at":"+541,2","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
  {"key":"40834356a72ac9f7","at":"+1350","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the link on the Path tab opens the Path Simulator"},
  {"key":"41556d8186ac4edf","at":"+31","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
-@@ -38,12 +38,15 @@
- {"key":"508216c92457de3d","at":"+1127","box":"a","what":"NEEDS THE OWNER'S YES. F23: the status line: opening, then open (WCAG 4.1.3)"},
- {"key":"524a816be566ebcc","at":"+486","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
- {"key":"5294f7a9a0865d0e","at":"+985","box":"c","what":"The same view, read from the object already made: no behaviour change"},
-+{"key":"52e98c701385c8a5","at":"+1043","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
- {"key":"551221c0d99c8853","at":"+530,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"55c7165acadf2aa0","at":"+705","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -43,8 +42,10 @@
  {"key":"5a6b1ebc24cba36d","at":"+605","box":"d","what":"Administration's Log Out goes through the same sign-out"},
  {"key":"5c3829a2f77e4cf6","at":"+932","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
  {"key":"5eb5a17ce8cc5f92","at":"+1061","box":"d","what":"the new view's Log Out goes through the same sign-out"},
 +{"key":"60f49c6c3ab6bd47","at":"+311","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
  {"key":"638b9e51686ca8e3","at":"+325","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
-+{"key":"63de1c481880e35a","at":"+1038","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
  {"key":"6a427b12627a6a48","at":"+53","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
++{"key":"6bcbf3a6f76bbc10","at":"+321","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
  {"key":"6bf87ec9c7f971cd","at":"+1319,2","box":"a","what":"\"Open full student record\", for the owner's yes (notes/open-full-student-record.md)"},
  {"key":"6cb18033628fe9f8","at":"+18","box":"a","what":"PROPOSED, Q349: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind"},
-@@ -73,6 +76,7 @@
- {"key":"931047c04253faf3","at":"+326,3","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
- {"key":"940ac124cce1b35b","at":"+1252","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
- {"key":"9916619111849b2a","at":"+1046","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
-+{"key":"9c106f1094a5a637","at":"+63,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs. And on the same line: Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
- {"key":"9e11ac2f8057c9ef","at":"+739","box":"a","what":"NEEDS THE OWNER'S YES. F23: a class chosen while a screen opens is that screen's class, not the one's before it"},
- {"key":"9f3b424dd7127a68","at":"+329","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"a04b3cf120b3aa6f","at":"+746,2","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
-@@ -104,6 +108,7 @@
- {"key":"d5418bf81975a593","at":"+523","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
- {"key":"d7a1c2d907bb3f24","at":"+721,5","box":"a","what":"Owner's yes Q349, Q491: the box on Home says what was and was not checked of this week's learning path: no class chosen, still reading, could not be read, too early in the week, or no one behind. A teacher with no class to choose is not asked to choose one"},
- {"key":"dac028bf44b35d11","at":"+761","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
-+{"key":"db807b230ea20b7a","at":"+322,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
- {"key":"dba0c87dbd3bb470","at":"+764","box":"d","what":"Two changes on neighbouring lines. One: a fix: Home offers Open Administration only to someone who has that screen; for anyone else the press did nothing. Two: a district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS, off (notes/new-district-setup.md)"},
- {"key":"df6f5838a2fde08f","at":"+1195","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
- {"key":"e40196165c06f3ea","at":"+306,2","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change is a transition (WCAG 2.4.3); a class for the screen on its way"},
+ {"key":"6e1daf3ddc288350","at":"+1188","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+@@ -65,6 +66,7 @@
+ {"key":"8a4a5a8c5cba2aad","at":"+704","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+ {"key":"8b8a6db8efe9577e","at":"+1090,2","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"8d63ed0fbeaed80b","at":"+318,8","box":"d","what":"a teacher's sign-out, and a student who has left, delete the records this browser keeps for them (storedCopy.js), but never over anything typed on this visit to Home; a student's browser is as it was"},
++{"key":"8f020d79e693ecfa","at":"+63,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs. And on the same line: Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"9069a360d57176ff","at":"+1346","box":"a","what":"NEEDS THE OWNER'S YES. Tells Attendance the new view is on (null with it off, which draws the classic screen)"},
+ {"key":"9069a360d57176ff#2","at":"+1349","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"90a80cb9550372b9","at":"+836","box":"a","what":"NEEDS THE OWNER'S YES. F23: every way to a screen from the navigation goes through the transition (WCAG 2.4.3)"},
+@@ -122,5 +124,6 @@
+ {"key":"f7d278250a2963f2","at":"+1024","box":"c","what":"The same view, read from the object already made: no behaviour change"},
+ {"key":"f9c4bbcb0ea0c188","at":"+1266","box":"a","what":"NEEDS THE OWNER'S YES. Hands Assignments and the Library the new view's values (null with it off), the shared filter among them"},
+ {"key":"fa1b735a371c1356","at":"+44","box":"a","what":"NEEDS THE OWNER'S YES. F23: the import"},
+-{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."}
++{"key":"fb492cbc733c34aa","at":"+1423","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
++{"key":"fc90b71ada5c0f5b","at":"+319","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/authoringAhead.js.json b/docs/plans/switch-ledger/src/app/teacher/authoringAhead.js.json
+new file mode 100644
+index 000000000..a97b42e4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/authoringAhead.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0adb05cd24a33252","at":"+1,41 (added)","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."}
++]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/authoringKitLoader.js.json b/docs/plans/switch-ledger/src/app/teacher/authoringKitLoader.js.json
 new file mode 100644
-index 000000000..d9871c7f3
+index 000000000..025945d25
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/authoringKitLoader.js.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,6 @@
 +[
-+{"key":"3e5f81e88a29b253","at":"+70,11","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
-+{"key":"86467bb079710b7f","at":"+9,7","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
-+{"key":"a90c394673ce5510","at":"+40,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
-+{"key":"b8931d3700ff59e6","at":"+34","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
-+{"key":"bebc2b400f3940e9","at":"+7","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."}
++{"key":"306189fb232cd264","at":"+9,4","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
++{"key":"5f1f47ebb4f10403","at":"+62,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
++{"key":"d71f8470f9445324","at":"+25,5","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
++{"key":"fa5cbd738375a734","at":"+60,0","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."}
 +]
-diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
-index 0de22da63..e230d4bdf 100644
---- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
-+++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherRail.jsx.json
-@@ -1,3 +1,5 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+index c2ad3bb4b..eb1641711 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
++++ b/docs/plans/switch-ledger/src/app/teacher/workspaceAssignmentActions.js.json
+@@ -56,6 +56,7 @@
+ {"key":"924a0ef6db01e2e5","at":"+713","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"960a341b4f41c8a4","at":"+1262","box":"d","what":"a fix: a lesson only other teachers' classes have is shown as assigned, and a refused save of its questions says who can change it"},
+ {"key":"97be677cf807a2e6","at":"+27,2","box":"d","what":"The browser no longer empties any question record: the import goes (notes/question-repair-on-the-server.md)"},
++{"key":"9dabc073ea84af5a","at":"+16,3","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
+ {"key":"a00407d8f98e26b1","at":"+604,10","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"a0651661b3b42218","at":"+1349,3","box":"d","what":"Fix, waiting for the owner: a new lesson with the Warm-Up box empty opens it 7 minutes before class, and a lesson given to a class keeps its own number (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)."},
+ {"key":"a2a970477f03519a","at":"+1429","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+@@ -74,12 +75,14 @@
+ {"key":"d10b273a80bf57b5","at":"+1246","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"d1daeed42409bd3d","at":"+1353,7","box":"d","what":"After its own check the screen asks the server once, with the lesson and its source only, and writes nothing itself (notes/question-repair-on-the-server.md)"},
+ {"key":"d6cd135cf6f1ea3a","at":"+53","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"d7662548ee61fad4","at":"+71,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
+ {"key":"da8d939bb457ecea","at":"+20","box":"a","what":"The import of the one read the retry makes of the lesson before it writes (the owner's yes to Q408 and Q417; notes/lesson-classes-saved-in-steps.md)"},
+ {"key":"dac377b31fbdfd66","at":"+23","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
+ {"key":"e2f7895579e37b47","at":"+752,16","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"e35685a7de7b5df3","at":"+1575,3","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): Dates & Classes takes the steps of its class list, after the list is put in the lesson's own order"},
+ {"key":"e7cec56f1003e5ad","at":"+520","box":"d","what":"Fix: a publish with several versions shares its first commit between them, so the commit asks for no more lookups than it may (classes named, one for each version, one more for a version with a modeling lab, 18 at most); the classes left over go in the later steps a lesson already has. One version, or two of six classes each, is the commit it was (notes/lesson-classes-saved-in-steps.md; tests/platform/assignmentClassSaves.test.mjs, tests/rules/publishFirstCommitFits.test.mjs)"},
+ {"key":"e8eec75e3d9694a2","at":"+662","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
++{"key":"e9b124c7320a3223","at":"+31,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
+ {"key":"ec076468762065b2","at":"+645","box":"a","what":"Published comes first after Create & Assign, for the owner's yes (notes/published-comes-first.md)"},
+ {"key":"ef213f043571b34f","at":"+967,2","box":"a","what":"owner's yes to Q312, 23 December (notes/lesson-classes-saved-in-steps.md): the green 'Assignment setup updated' is not said after 'Setup saved, but not for every class'; after a whole save it is said as before"},
+ {"key":"f11402d22ee034a0","at":"+908,7","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+index 631ad69d0..5bbb7c824 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
+@@ -1,4 +1,5 @@
  [
--{"key":"1dcd1a8aedbeaf50","at":"+45,8","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"}
-+{"key":"0b88342dbd171179","at":"+17","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
-+{"key":"1dcd1a8aedbeaf50","at":"+45,8","box":"d","what":"a fix, on an iPhone only, by the device's own name: the new teacher view's boxes are 16px there, so a tap does not zoom the page. No other device's boxes change, an iPad's included"},
-+{"key":"81f5a2254bc4955b","at":"+62,2","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."}
- ]
-diff --git a/src/TeacherSidebar.jsx b/src/TeacherSidebar.jsx
-index 3e1a3620b..6ab30b831 100644
---- a/src/TeacherSidebar.jsx
-+++ b/src/TeacherSidebar.jsx
-@@ -115,7 +115,7 @@ const DISTRICT_TAB_GROUPS = TAB_GROUPS
- // responsible for any side effects (like resetting the gradebook filter)
- // that should run when the active tab changes; this component only reports
- // which tab was clicked.
--export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onToggleCollapsed, isRootAdmin = false, actionCount = 0 }) {
-+export default function TeacherSidebar({ activeTab, onSelectTab, onReachTab = null, collapsed, onToggleCollapsed, isRootAdmin = false, actionCount = 0 }) {
-   const labelFor = (tab) => (tab === 'access' && isRootAdmin ? 'Administration' : TAB_LABELS[tab]);
-   const buildStamp = formatBuildStamp();
++{"key":"0255328de38ea71d","at":"+351,3","box":"a","what":"T11-2: the authoring code is fetched as a teacher nears a screen that uses it, not at every visit to Home (notes/authoring-code-comes-with-its-screens.md). Test: tests/platform/authoringCodeComesWithItsScreens.test.mjs."},
+ {"key":"1f6b5e65b954cc5a","at":"+408,2","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+ {"key":"22960a5fb0d8e6d4","at":"+200","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"2b2500eaf224ab9e","at":"+543","box":"d","what":"The assignment hub's grade read leaves out and counts a student who has moved to another teacher, instead of failing the class (CLASS-GRADES-ONE-MOVED). Test: classGradeRead.test.mjs."},
+diff --git a/src/AssignmentLibrary.jsx b/src/AssignmentLibrary.jsx
+index a0d4a2fde..cb8dd089a 100644
+--- a/src/AssignmentLibrary.jsx
++++ b/src/AssignmentLibrary.jsx
+@@ -49,6 +49,8 @@ export default function AssignmentLibrary(props) {
+   // twice in development; assignmentRuntimeRepairPersistenceStore guards the
+   // same certified patch with an in-flight key, and the Firestore snapshot then
+   // removes the stamped assignment from this candidate list.
++  // The authoring code is needed soon (app/teacher/authoringAhead.js).
++  useEffect(() => { globalThis.window?.dispatchEvent(new Event('mm:nears-authoring')); }, []);
+   useEffect(() => {
+     if (!runtimeRepairCandidates.length) return undefined;
  
-@@ -187,6 +187,8 @@ export default function TeacherSidebar({ activeTab, onSelectTab, collapsed, onTo
-               <button
-                 type="button"
-                 key={tab}
-+                onPointerEnter={() => onReachTab?.(tab)}
-+                onFocus={() => onReachTab?.(tab)}
-                 onClick={() => onSelectTab(tab)}
-                 title={label}
-                 aria-current={active ? 'page' : undefined}
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
-index 26a17eaa9..019d388cd 100644
+index 26a17eaa9..db3af1b9e 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
 +++ b/src/app/teacher/TeacherWorkspace.jsx
 @@ -60,7 +60,7 @@ import { recordToOpenStore } from '../../platform/teacher/recordToOpen.js';
@@ -124,11 +144,11 @@ index 26a17eaa9..019d388cd 100644
  import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChrome.jsx';
  // Pre-Flight's model, the compiler and the rest of the authoring code, on demand.
 -import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loadedAuthoringKit, prefetchAuthoringKit } from './authoringKitLoader.js';
-+import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loadedAuthoringKit, nearsAuthoring, prefetchAuthoringKit, reachForScreen } from './authoringKitLoader.js';
++import { loadAssignmentActions, loadAuthoringKit, loadedAssignmentActions, loadedAuthoringKit, prefetchAssignmentActions } from './authoringKitLoader.js';
  import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
  
  
-@@ -308,17 +308,19 @@ export default function TeacherWorkspace({
+@@ -308,7 +308,7 @@ export default function TeacherWorkspace({
  }) {
    // THE AUTHORING CODE, ON DEMAND (./authoringKitLoader.js). The handlers
    // below that run Pre-Flight's model, the compiler or its checks take them
@@ -137,113 +157,159 @@ index 26a17eaa9..019d388cd 100644
    // comes first asks for it at once and waits. A failed request reaches
    // AppErrorBoundary ("MathMaster was just updated"), as a teacher screen's
    // chunk that cannot load does.
-   const [authoringKitError, setAuthoringKitError] = useState(null);
+@@ -316,9 +316,9 @@ export default function TeacherWorkspace({
    // A screen chosen in the navigation opens beside it (./useScreenOpening.js).
    const { opening, openingWords, openScreen, openOnClass } = useScreenOpening();
--  // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
+   // The closed panels' code and Home's math (./teacherPanelPrefetch.js), then
 -  // the authoring code, while the browser is idle once the workspace has drawn.
-+  // The closed panels' code and Home's math (./teacherPanelPrefetch.js), while
-+  // the browser is idle once the workspace has drawn; then the authoring code,
-+  // once the teacher is on a screen that uses it.
++  // the assignment actions', while the browser is idle once the workspace has drawn.
    useEffect(() => prefetchTeacherPanels(), []);
 -  useEffect(() => prefetchAuthoringKit(), []);
-+  const authoringIsNear = nearsAuthoring(teacherTab) || Boolean(assignmentHubTarget);
-+  useEffect(() => (authoringIsNear ? prefetchAuthoringKit() : undefined), [authoringIsNear]);
++  useEffect(() => prefetchAssignmentActions(), []);
    // The records this browser keeps go with the sign-out, and with a student who leaves (./storedCopy.js).
    const logOut = () => logOutAndDelete(handleLogout);
    const signedInUid = auth.session?.uid || user.uid || '';
-@@ -1033,11 +1035,12 @@ export default function TeacherWorkspace({
- 
-       <div className="mm-dashboard-shell" style={{ margin: '0 auto', background: 'var(--mm-surface)', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'stretch' }}>
-         {newView.on ? (
--          <TeacherRail activeTab={teacherTab} activeView={nv.view} onSelectTab={openTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
-+          <TeacherRail activeTab={teacherTab} activeView={nv.view} onReachTab={reachForScreen} onSelectTab={openTeacherTab} classes={classes} activeClassId={activeClass.classId} onSelectClass={setActiveClass} />
-         ) : (
-         <TeacherSidebar
-           activeTab={teacherTab}
-           actionCount={teacherActionOpenCount}
-+          onReachTab={reachForScreen}
-           onSelectTab={(tab) => openScreen((onClass = activeClass) => {
-             setTeacherTab(tab);
-             // The Gradebook inherits the workspace class rather than starting
+diff --git a/src/app/teacher/authoringAhead.js b/src/app/teacher/authoringAhead.js
+new file mode 100644
+index 000000000..e2e3ffa51
+--- /dev/null
++++ b/src/app/teacher/authoringAhead.js
+@@ -0,0 +1,41 @@
++/*
++ * THE AUTHORING CODE (./teacherAuthoringKit.js, about 1 MB), ASKED FOR AS A
++ * TEACHER NEARS IT.
++ *
++ * Not on Home, where it was fetched at every visit and mostly not used:
++ *
++ *   - as the pointer or the keyboard reaches Assignments or the Library in
++ *     either navigation, before the press;
++ *   - as the Library opens (AssignmentLibrary.jsx), or an assignment's details
++ *     do (components/teacher/AssignmentHub.jsx): each says so with the event
++ *     NEARS_AUTHORING on the window. The Assignments screen asks for the code
++ *     itself, as it draws, and so does every action that needs it.
++ *
++ * Never on a device that saves data, and not while it is offline: the browser
++ * would keep the failed request for the life of the page.
++ *
++ * Only ./workspaceAssignmentActions.js imports this, and it loads at rest after
++ * Home draws, so Home carries none of it. The two screens write the event's
++ * name out for the same reason: a module they shared with it would be a file of
++ * its own, named in everyone's first load.
++ */
++export const NEARS_AUTHORING = 'mm:nears-authoring';
++
++/** The two buttons, in the sidebar (TeacherSidebar.jsx, by their titles) and in the new view's rail (TeacherRail.jsx). */
++export const AUTHORING_BUTTONS = 'nav button[title="Assignments"], nav button[title="Library"], nav button[data-place="plan"]';
++const LIBRARY_IS_OPEN = 'nav button[title="Library"][aria-current="page"], nav button[data-place="plan"][aria-current="page"]';
++
++/** From now on, near means asked for: `load` is the one request per page. */
++export const startAuthoringAhead = (load, win = window) => {
++  const ask = () => {
++    // As savesData (app/student/studentScreenPrefetch.js), written out: taken from there it would be one more name out of Home's file.
++    if (win.navigator?.connection?.saveData || win.navigator?.onLine === false) return;
++    load().catch(() => { /* reported by what needs it */ });
++  };
++  const reached = (event) => { if (event.target?.closest?.(AUTHORING_BUTTONS)) ask(); };
++  win.document.addEventListener('pointerover', reached);
++  win.document.addEventListener('focusin', reached);
++  win.addEventListener(NEARS_AUTHORING, ask);
++  // Opened straight from a link, the Library was there before this was.
++  if (win.document.querySelector(LIBRARY_IS_OPEN)) ask();
++};
 diff --git a/src/app/teacher/authoringKitLoader.js b/src/app/teacher/authoringKitLoader.js
-index 755031159..384b4ccbf 100644
+index 755031159..9f0d2cc06 100644
 --- a/src/app/teacher/authoringKitLoader.js
 +++ b/src/app/teacher/authoringKitLoader.js
-@@ -4,12 +4,15 @@
-  * About 1 MB gzip that no teacher screen draws with: Pre-Flight's model, the
-  * compiler and its checks, live corrections, Library reuse, Honors CCMR and
+@@ -6,11 +6,10 @@
   * Recovery planning, which an action runs. The workspace (TeacherWorkspace.jsx)
-- * asks for it three ways, and all three share one request per page:
-+ * asks for it four ways, and all share one request per page:
+  * asks for it three ways, and all three share one request per page:
   *
 - *   - once the workspace has drawn, `prefetchAuthoringKit()` asks the next time
 - *     the browser is idle, so an action finds the code here and runs at once.
 - *     Once per page, never when the device asks to save data, and not while it
 - *     is offline (the student screens' idle prefetch,
-+ *   - as a teacher reaches for Assignments or the Library in the navigation,
-+ *     by pointer or keyboard, `reachForScreen()` asks at once, before the press;
-+ *   - once one of those screens is open, or an assignment's details,
-+ *     `prefetchAuthoringKit()` asks the next time the browser is idle, so an
-+ *     action finds the code here and runs at once. Not on Home: most visits
-+ *     never use it. Both once per page, never when the device asks to save
-+ *     data, and not while it is offline (the student screens' idle prefetch,
-  *     app/student/studentScreenPrefetch.js);
+- *     app/student/studentScreenPrefetch.js);
++ *   - as the teacher nears it: reaches for Assignments or the Library, or opens
++ *     the Library or an assignment's details (./authoringAhead.js), so an
++ *     action finds the code here and runs at once. Not on Home, where most
++ *     visits never use it;
   *   - an action that comes first asks at once, and waits for it;
   *   - so does a screen that reads it as it draws (the Assignments list): the
-@@ -28,12 +31,14 @@
+  *     screen the teacher reopens on loads it first, not after the prefetch.
+@@ -23,8 +22,11 @@
+  * left to the action or screen that needs the code to report.
+  *
+  * The workspace's assignment actions (./workspaceAssignmentActions.js), which
+- * run this code, load the same way: their own small chunk, prefetched first,
+- * so the workspace does not carry them before Home draws.
++ * run this code, are their own small chunk, which `prefetchAssignmentActions()`
++ * asks for the next time the browser is idle once the workspace has drawn, so
++ * the workspace does not carry them before Home draws: once per page, never
++ * when the device asks to save data, and not while it is offline (the student
++ * screens' idle prefetch, app/student/studentScreenPrefetch.js).
   *
   * Plain JS, no React, so node tests drive it.
   */
--import { createIdlePrefetch } from '../student/studentScreenPrefetch.js';
-+import { createIdlePrefetch, savesData } from '../student/studentScreenPrefetch.js';
+@@ -56,9 +58,6 @@ const prefetchOnce = createIdlePrefetch();
+ const actionsCode = {
+   prefetch: () => { loadAssignmentActions().catch(() => { /* reported by the action that needs it */ }); },
+ };
+-const authoringCode = {
+-  prefetch: () => { loadAuthoringKit().catch(() => { /* reported by what needs it */ }); },
+-};
  
- let loaded = null;
- let pending = null;
+-/** Ask for the code when the browser is next idle; returns a cancel for the effect that asked. */
+-export const prefetchAuthoringKit = (win) => prefetchOnce([actionsCode, authoringCode], win);
++/** Ask for the actions' code when the browser is next idle; returns a cancel for the effect that asked. */
++export const prefetchAssignmentActions = (win) => prefetchOnce([actionsCode], win);
+diff --git a/src/app/teacher/workspaceAssignmentActions.js b/src/app/teacher/workspaceAssignmentActions.js
+index 2d0fc785a..e3c8b5aca 100644
+--- a/src/app/teacher/workspaceAssignmentActions.js
++++ b/src/app/teacher/workspaceAssignmentActions.js
+@@ -13,8 +13,9 @@
+  * The workspace builds them on each render, as it did when they were inline,
+  * from the props and helpers of the same name (`scope`), and takes them
+  * through ./authoringKitLoader.js: fetched while the browser is idle once the
+- * workspace has drawn, before the authoring code they use, and at once by an
+- * action that comes first. Once here, an action runs at once, as before; a
++ * workspace has drawn, and at once by an action that comes first. From then on
++ * they watch for the teacher to near the authoring code they use
++ * (./authoringAhead.js). Once here, an action runs at once, as before; a
+  * request that fails reaches AppErrorBoundary, as the authoring code's does.
+  */
+ import { addDoc, collection, deleteField, doc, getDoc, runTransaction, updateDoc, writeBatch } from 'firebase/firestore';
+@@ -27,6 +28,8 @@ import { updateAssignmentClassroomPublications } from '../../classroomApi';
+ import { districtScreenOn } from '../../platform/district/districtProfile.js';
+ import { freshAttemptsSentence } from '../../platform/assignments/repairedLessonStudents.js';
+ import { teacherAdmin } from '../../auth/authService.js';
++import { startAuthoringAhead } from './authoringAhead.js';
++import { loadAuthoringKit } from './authoringKitLoader.js';
+ import { hydrateAssignmentCcmr } from '../../services/assignmentCcmrService.js';
+ import { auditAlignmentSpecificity, validateAlignments } from '../../platform/contract/alignments';
+ import { assignmentIsForStudent, localDateKey, resolveDOLQuestionIndex, questionIsIncluded } from '../../assignmentLifecycle';
+@@ -65,6 +68,8 @@ const hasExitTicket = (assignment) => projectCurrentAssignmentContent(assignment
+   entry.logicalRole === 'dol' || entry.question?.isDOL === true
+ ));
  
- export const loadedAuthoringKit = () => loaded;
-+/** Here, on its way, or failed. */
-+export const authoringAsked = () => Boolean(pending);
- 
- export const loadAuthoringKit = () => {
-   if (loaded) return Promise.resolve(loaded);
-@@ -62,3 +67,14 @@ const authoringCode = {
- 
- /** Ask for the code when the browser is next idle; returns a cancel for the effect that asked. */
- export const prefetchAuthoringKit = (win) => prefetchOnce([actionsCode, authoringCode], win);
++if (typeof document !== 'undefined') startAuthoringAhead(loadAuthoringKit);
 +
-+/** The screens an assignment is made, changed or reused from. */
-+export const nearsAuthoring = (tab) => tab === 'assignments' || tab === 'library';
-+
-+/** A teacher's pointer or keyboard is on this screen's button: ask now if it is one of those. Returns whether it asked. */
-+export const reachForScreen = (tab, win = window) => {
-+  if (!nearsAuthoring(tab) || savesData(win) || win.navigator?.onLine === false) return false;
-+  actionsCode.prefetch();
-+  authoringCode.prefetch();
-+  return true;
-+};
-diff --git a/src/components/teacher/next/TeacherRail.jsx b/src/components/teacher/next/TeacherRail.jsx
-index 07ea53fd8..ccb100486 100644
---- a/src/components/teacher/next/TeacherRail.jsx
-+++ b/src/components/teacher/next/TeacherRail.jsx
-@@ -14,7 +14,7 @@ import { PHONE_BAR_PLACES, TEACHER_PLACES, classToOpenOn, landingTabFor, landing
- import '../teacherWorkspace.css';
- import './teacherNext.css';
+ export function createAssignmentActions(scope) {
+   const {
+     answerNotices,
+diff --git a/src/components/teacher/AssignmentHub.jsx b/src/components/teacher/AssignmentHub.jsx
+index 45de39162..4cdd9828e 100644
+--- a/src/components/teacher/AssignmentHub.jsx
++++ b/src/components/teacher/AssignmentHub.jsx
+@@ -348,6 +348,9 @@ export default function AssignmentHub({
+   // Grade records fetched on request, per class: { students, notOpened, at, loading, error }.
+   const [loadedGrades, setLoadedGrades] = useState({});
  
--export default function TeacherRail({ activeTab, activeView = null, onSelectTab, counts = {}, classes = [], activeClassId = null, onSelectClass = null }) {
-+export default function TeacherRail({ activeTab, activeView = null, onSelectTab, onReachTab = null, counts = {}, classes = [], activeClassId = null, onSelectClass = null }) {
-   const current = placeForTab(activeTab);
-   // Whichever way the screen was reached (a tab, Find, a link), its place opens on it next time.
-   rememberTab(activeTab, activeView);
-@@ -59,6 +59,8 @@ export default function TeacherRail({ activeTab, activeView = null, onSelectTab,
-         className={`tn-rail__item ${extraClass}`}
-         data-place={place.id}
-         aria-current={current.id === place.id ? 'page' : undefined}
-+        onPointerEnter={() => onReachTab?.(landingTabFor(place.id))}
-+        onFocus={() => onReachTab?.(landingTabFor(place.id))}
-         onClick={() => open(place.id)}
-       >
-         <span className="tn-icon" data-icon={place.id} aria-hidden="true" />
++  // What its buttons open runs the authoring code (app/teacher/authoringAhead.js): here by the press.
++  useEffect(() => { if (open) globalThis.window?.dispatchEvent(new Event('mm:nears-authoring')); }, [open]);
++
+   // Reset only when a DIFFERENT assignment or class is asked for. Live data
+   // refreshes hand this drawer new object identities every few seconds; keying
+   // on ids keeps the teacher's chosen class and open lists where they are.
 diff --git a/tests/browser/teacherWorkflow/authoringCodeComesWithItsScreens.mjs b/tests/browser/teacherWorkflow/authoringCodeComesWithItsScreens.mjs
 new file mode 100644
 index 000000000..6a25dd52d
@@ -359,71 +425,134 @@ index 000000000..6a25dd52d
 +if (failures.length) { console.error(`\n${failures.length} finding(s):\n- ${failures.join('\n- ')}`); process.exit(1); }
 +console.log('\nauthoring code with its screens: done.');
 diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
-index 63c12e9fd..f556249e0 100644
+index 63c12e9fd..4c24bd426 100644
 --- a/tests/platform/appShellSplit.test.mjs
 +++ b/tests/platform/appShellSplit.test.mjs
-@@ -265,7 +265,8 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
+@@ -265,7 +265,7 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
    assert.doesNotMatch(read('src/app/teacher/useTeamsNoticeBridge.js'), /useState|useReducer|useContext/, 'the email bridge keeps no state of App\'s');
    assert.match(teacherWorkspaceCode, /const \[authoringKitError, setAuthoringKitError\] = useState\(null\);/);
    assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);/);
 -  assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/);
-+  // By the owner's answer Q____ (T11-2), on the screens that use it (authoringCodeComesWithItsScreens.test.mjs).
-+  assert.match(teacherWorkspaceCode, /useEffect\(\(\) => \(authoringIsNear \? prefetchAuthoringKit\(\) : undefined\), \[authoringIsNear\]\);/);
++  assert.match(teacherWorkspaceCode, /useEffect\(\(\) => prefetchAssignmentActions\(\), \[\]\);/);
    assert.match(teacherWorkspaceCode, /teacherTab === 'assignments' \? \(loadedAuthoringKit\(\) \|\| use\(loadAuthoringKit\(\)\)\) : null;/);
  });
  
 diff --git a/tests/platform/authoringCodeComesWithItsScreens.test.mjs b/tests/platform/authoringCodeComesWithItsScreens.test.mjs
 new file mode 100644
-index 000000000..cc943c0af
+index 000000000..60b47d250
 --- /dev/null
 +++ b/tests/platform/authoringCodeComesWithItsScreens.test.mjs
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,89 @@
 +// A TEACHER'S HOME DOES NOT FETCH THE CODE THAT MAKES ASSIGNMENTS.
 +//
 +// About 1 MB gzip (app/teacher/authoringKitLoader.js), fetched at every visit
 +// while the browser was idle, for what most visits never do. It is asked for
-+// as a teacher nears it: reaches for Assignments or the Library in the
-+// navigation, stands on one of them, or has an assignment's details open.
++// as a teacher nears it (app/teacher/authoringAhead.js): reaches for
++// Assignments or the Library in the navigation, or opens the Library or an
++// assignment's details.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
++import { readFileSync, readdirSync } from 'node:fs';
 +import { executableSource } from './helpers/sourceContract.mjs';
 +import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
-+import { nearsAuthoring } from '../../src/app/teacher/authoringKitLoader.js';
++import { AUTHORING_BUTTONS, NEARS_AUTHORING, startAuthoringAhead } from '../../src/app/teacher/authoringAhead.js';
++import { TEACHER_PLACES } from '../../src/platform/teacher/nextView/teacherPlaces.js';
 +
-+const read = (file) => executableSource(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
-+const workspace = executableSource(teacherWorkspaceSource());
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const code = (file) => executableSource(read(file));
 +
-+test('which screens near it', () => {
-+  for (const tab of ['assignments', 'library']) assert.equal(nearsAuthoring(tab), true, tab);
-+  for (const tab of ['home', 'grades', 'students', 'classes', 'standards', 'analytics', undefined]) assert.equal(nearsAuthoring(tab), false, String(tab));
++test('at rest the workspace fetches the actions\' code, and not the authoring code', () => {
++  assert.match(executableSource(teacherWorkspaceSource()), /useEffect\(\(\) => prefetchAssignmentActions\(\), \[\]\);/);
++  const loader = code('src/app/teacher/authoringKitLoader.js');
++  assert.match(loader, /export const prefetchAssignmentActions = \(win\) => prefetchOnce\(\[actionsCode\], win\);/);
++  assert.equal(loader.match(/prefetchOnce\(/g).length, 1);
++  assert.equal(loader.match(/loadAuthoringKit\(/g), null, 'the loader asks for it only when it is called');
 +});
 +
-+test('the workspace asks for it on those screens and with an assignment\'s details open, and not on Home', () => {
-+  assert.match(workspace, /const authoringIsNear = nearsAuthoring\(teacherTab\) \|\| Boolean\(assignmentHubTarget\);\s*useEffect\(\(\) => \(authoringIsNear \? prefetchAuthoringKit\(\) : undefined\), \[authoringIsNear\]\);/);
-+  assert.equal(workspace.match(/prefetchAuthoringKit\(/g).length, 1, 'asked for nowhere else as the workspace draws');
++test('the actions\' code starts the watch as it loads, and nothing on Home brings the watch', () => {
++  assert.match(code('src/app/teacher/workspaceAssignmentActions.js'), /if \(typeof document !== 'undefined'\) startAuthoringAhead\(loadAuthoringKit\);/);
++  const brings = readdirSync(new URL('../../src', import.meta.url), { recursive: true }).map(String).filter((name) => /\.jsx?$/.test(name))
++    .filter((name) => /from '[^']*\/authoringAhead\.js'/.test(read(`src/${name}`)));
++  assert.deepEqual(brings, ['app/teacher/workspaceAssignmentActions.js']);
 +});
 +
-+test('both navigations ask for it as a teacher reaches for one of those screens, by pointer or keyboard', () => {
-+  assert.equal(workspace.match(/onReachTab=\{reachForScreen\}/g).length, 2, 'the sidebar and the new view\'s rail');
-+  assert.match(read('src/TeacherSidebar.jsx'), /onPointerEnter=\{\(\) => onReachTab\?\.\(tab\)\}\s*onFocus=\{\(\) => onReachTab\?\.\(tab\)\}/);
-+  assert.match(read('src/components/teacher/next/TeacherRail.jsx'), /onPointerEnter=\{\(\) => onReachTab\?\.\(landingTabFor\(place\.id\)\)\}\s*onFocus=\{\(\) => onReachTab\?\.\(landingTabFor\(place\.id\)\)\}/);
++test('the Library as it opens, and an assignment\'s details as they do, say a teacher is near', () => {
++  const says = `globalThis.window?.dispatchEvent(new Event('${NEARS_AUTHORING}'));`;
++  assert.ok(code('src/AssignmentLibrary.jsx').includes(`useEffect(() => { ${says} }, []);`));
++  assert.ok(code('src/components/teacher/AssignmentHub.jsx').includes(`useEffect(() => { if (open) ${says} }, [open]);`));
 +});
 +
-+test('reached for: at once, once; not for another screen, not when the device saves data, and not while offline', async () => {
-+  const fresh = (name) => import(`../../src/app/teacher/authoringKitLoader.js?${name}`);
-+  const win = ({ saveData = false, onLine = true } = {}) => ({ navigator: { onLine, connection: { saveData } } });
-+  for (const [name, tab, where] of [['other', 'grades', win()], ['saving', 'assignments', win({ saveData: true })], ['offline', 'assignments', win({ onLine: false })]]) {
-+    const loader = await fresh(name);
-+    assert.equal(loader.reachForScreen(tab, where), false, name);
-+    assert.equal(loader.authoringAsked(), false, name);
++test('the buttons it watches are the navigations\' own', () => {
++  const sidebar = read('src/TeacherSidebar.jsx');
++  assert.match(sidebar, /<nav\b/);
++  assert.match(sidebar, /title=\{label\}\s*aria-current=\{active \? 'page' : undefined\}/);
++  for (const [tab, title] of [['assignments', 'Assignments'], ['library', 'Library']]) {
++    assert.match(sidebar, new RegExp(`^  ${tab}: '${title}',$`, 'm'));
++    assert.ok(AUTHORING_BUTTONS.includes(`nav button[title="${title}"]`));
 +  }
-+  const loader = await fresh('reached');
-+  assert.equal(loader.reachForScreen('library', win()), true);
-+  assert.equal(loader.authoringAsked(), true, 'asked for before the press');
++  const rail = read('src/components/teacher/next/TeacherRail.jsx');
++  assert.match(rail, /<nav\b[\s\S]*data-place=\{place\.id\}|data-place=\{place\.id\}[\s\S]*<nav\b/);
++  const place = TEACHER_PLACES.find(({ tabs }) => tabs.some(({ id }) => id === 'assignments'));
++  assert.ok(place.tabs.some(({ id }) => id === 'library'), 'one place holds both');
++  assert.ok(AUTHORING_BUTTONS.includes(`nav button[data-place="${place.id}"]`));
 +});
++
++/** A page with the watch started. `at` is what the pointer or focus lands on. */
++const page = ({ saveData = false, onLine = true, libraryOpen = false } = {}) => {
++  const heard = {};
++  const add = (type, run) => { heard[type] = run; };
++  let asked = 0;
++  startAuthoringAhead(() => { asked += 1; return Promise.resolve(); }, {
++    navigator: { onLine, connection: { saveData } },
++    addEventListener: add,
++    document: { addEventListener: add, querySelector: (selector) => (libraryOpen && /Library"\]\[aria-current="page"/.test(selector) ? {} : null) },
++  });
++  const on = (button) => ({ target: { closest: (selector) => (selector === AUTHORING_BUTTONS && button ? {} : null) } });
++  return { asked: () => asked, pointer: (button) => heard.pointerover(on(button)), focus: (button) => heard.focusin(on(button)), near: () => heard[NEARS_AUTHORING]() };
++};
++
++test('reached by pointer or keyboard, or told a teacher is near, it asks; for anything else it does not', () => {
++  for (const reach of [(it) => it.pointer(true), (it) => it.focus(true), (it) => it.near()]) {
++    const it = page();
++    it.pointer(false);
++    it.focus(false);
++    assert.equal(it.asked(), 0, 'not for another button, and not by starting');
++    reach(it);
++    assert.equal(it.asked(), 1);
++  }
++  assert.equal(page({ libraryOpen: true }).asked(), 1, 'the Library was open before the watch began');
++});
++
++test('never on a device that saves data, and not while it is offline', () => {
++  for (const how of [{ saveData: true }, { onLine: false }]) {
++    const it = page({ ...how, libraryOpen: true });
++    it.pointer(true);
++    it.focus(true);
++    it.near();
++    assert.equal(it.asked(), 0, JSON.stringify(how));
++  }
++});
+diff --git a/tests/platform/firstLoadTeacherHeadroom.test.mjs b/tests/platform/firstLoadTeacherHeadroom.test.mjs
+index 69e6ed607..9dd765b0f 100644
+--- a/tests/platform/firstLoadTeacherHeadroom.test.mjs
++++ b/tests/platform/firstLoadTeacherHeadroom.test.mjs
+@@ -89,11 +89,12 @@ test('the actions: the names the factory returns are the names the workspace tak
+   for (const name of declared) assert.doesNotMatch(workspace, new RegExp(`\\bconst ${name} = `), name);
+ });
+ 
+-test('the actions load once per page, and the idle prefetch asks for them before the authoring code', () => {
++// By the owner's answer Q____ (T11-2) the idle prefetch asks for the actions alone (authoringCodeComesWithItsScreens.test.mjs).
++test('the actions load once per page, and the idle prefetch asks for them', () => {
+   const loader = read('src/app/teacher/authoringKitLoader.js');
+   assert.match(loader, /if \(!actionsPending\) actionsPending = import\('\.\/workspaceAssignmentActions\.js'\)\.then\(\(actions\) => \{ actionsLoaded = actions; return actions; \}\);/);
+   assert.equal((loader.match(/\bactionsPending = /g) || []).length, 2, 'declared, and set once by the request');
+-  assert.match(loader, /export const prefetchAuthoringKit = \(win\) => prefetchOnce\(\[actionsCode, authoringCode\], win\);/);
++  assert.match(loader, /export const prefetchAssignmentActions = \(win\) => prefetchOnce\(\[actionsCode\], win\);/);
+ });
+ 
+ test('the Assignments screen waits for its JSX as it waits for the authoring code, both asked for at once', () => {
 diff --git a/tests/platform/firstLoadTeacherHome.test.mjs b/tests/platform/firstLoadTeacherHome.test.mjs
-index e2b06034e..a80f0c41c 100644
+index e2b06034e..288d13c46 100644
 --- a/tests/platform/firstLoadTeacherHome.test.mjs
 +++ b/tests/platform/firstLoadTeacherHome.test.mjs
 @@ -651,7 +651,7 @@ test('the questions panel asks before its early returns and holds only where its
@@ -431,23 +560,44 @@ index e2b06034e..a80f0c41c 100644
  test('the workspace fetches the closed panels and Home\'s math while the browser is idle, once it has drawn', async () => {
    const workspace = executableSource(teacherWorkspaceSource());
 -  assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/, 'asked before the authoring code, which is larger');
-+  assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*const authoringIsNear = [^\n]+\s*useEffect\(\(\) => \(authoringIsNear \? prefetchAuthoringKit\(\) : undefined\), \[authoringIsNear\]\);/, 'asked before the authoring code, which is larger');
++  assert.match(workspace, /useEffect\(\(\) => prefetchTeacherPanels\(\), \[\]\);\s*useEffect\(\(\) => prefetchAssignmentActions\(\), \[\]\);/, 'asked before the assignment actions, which are larger');
    assert.match(workspace, /^import \{ followStoredCopy, logOutAndDelete, prefetchTeacherPanels, visitHome \} from '\.\/teacherPanelPrefetch\.js';$/m);
    // Every member of teacherPanels.js, and nothing else, but the root
    // administrator's screen: the workspace asks for that as it draws, and only
 diff --git a/tests/platform/firstLoadTeacherWorkspace.test.mjs b/tests/platform/firstLoadTeacherWorkspace.test.mjs
-index 344893fd5..5b9fe6093 100644
+index 344893fd5..70025096d 100644
 --- a/tests/platform/firstLoadTeacherWorkspace.test.mjs
 +++ b/tests/platform/firstLoadTeacherWorkspace.test.mjs
-@@ -175,8 +175,9 @@ test('the authoring code loads once, is handed out at once after that, and a fai
+@@ -175,9 +175,10 @@ test('the authoring code loads once, is handed out at once after that, and a fai
  // Once the workspace has drawn, the next idle moment fetches the code: once
  // per page, never when the device asks to save data (the student screens'
  // prefetch, studentScreenPrefetch.js, whose rules are tested there).
 -test('the workspace fetches the authoring code when the browser is idle, once it has drawn', async () => {
 -  assert.match(workspace, /useEffect\(\(\) => prefetchAuthoringKit\(\), \[\]\);/);
-+test('the workspace fetches the authoring code when the browser is idle, once a screen that uses it has drawn', async () => {
-+  // By the owner's answer Q____ (T11-2) not on Home (authoringCodeComesWithItsScreens.test.mjs).
-+  assert.match(workspace, /useEffect\(\(\) => \(authoringIsNear \? prefetchAuthoringKit\(\) : undefined\), \[authoringIsNear\]\);/);
-   const { prefetchAuthoringKit } = await import('../../src/app/teacher/authoringKitLoader.js');
+-  const { prefetchAuthoringKit } = await import('../../src/app/teacher/authoringKitLoader.js');
++test('the workspace fetches the assignment actions when the browser is idle, once it has drawn', async () => {
++  // Not the authoring code they run, by the owner's answer Q____ (T11-2): authoringCodeComesWithItsScreens.test.mjs.
++  assert.match(workspace, /useEffect\(\(\) => prefetchAssignmentActions\(\), \[\]\);/);
++  const { prefetchAssignmentActions } = await import('../../src/app/teacher/authoringKitLoader.js');
    const fakeWindow = ({ saveData = false } = {}) => {
      const idle = [];
+     return {
+@@ -190,15 +191,15 @@ test('the workspace fetches the authoring code when the browser is idle, once it
+     };
+   };
+   const saving = fakeWindow({ saveData: true });
+-  prefetchAuthoringKit(saving);
++  prefetchAssignmentActions(saving);
+   assert.equal(saving.idle.length, 0, 'a device saving data fetches nothing ahead');
+   const win = fakeWindow();
+-  const cancel = prefetchAuthoringKit(win);
++  const cancel = prefetchAssignmentActions(win);
+   assert.equal(typeof cancel, 'function', 'the effect can cancel it');
+   assert.equal(win.idle.length, 1, 'asked for once the browser is idle');
+   assert.equal(win.idle[0].options.timeout, 5000);
+   win.idle[0].callback();
+   const again = fakeWindow();
+-  prefetchAuthoringKit(again);
++  prefetchAssignmentActions(again);
+   assert.equal(again.idle.length, 0, 'once per page');
+ });
