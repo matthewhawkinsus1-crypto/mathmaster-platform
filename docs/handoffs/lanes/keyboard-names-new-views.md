@@ -2,6 +2,22 @@
 
 Branch `claude/lane-keyboard-names-new-views`. Audit: audit three. Newest entry on top.
 
+## 30 December 2026, 06:50 UTC: do the five fit the launch line? Fit only; nothing is cut
+
+Tried in order on `claude/lane-after-release-set` at `7e54fc738c6c`, at the lanes lead's word. The files in `slice-patches/` are still those for main `e621c17f` (entry below).
+
+| Patch | Code and tests | Ledger records |
+| --- | --- | --- |
+| 1 | Fit | One file to cut again (`TeacherTopBar.jsx.json`) |
+| 2 | **`SignInAccess.jsx` does not fit;** the rest does | Five files to cut again |
+| 3 | Fit | Fit |
+| 4 | Fit, after 1 | One file to cut again |
+| 5 | Fit, after 1 | Two files to cut again |
+
+- **Patch 2 on that line needs one line written again, not only moved.** "Reset PIN" can now also say "New set-up code" there, and the spoken name has to say whichever is on the screen.
+- **KN1 to KN6 are still open.** None is on `docs/commercial/owner-decisions.md` by its label or by its subject, read at `fcea004f5dac` on `claude/district-platform-phase2`, Q705 to Q724 included.
+- **Not run:** ledger, tests and browser jobs on that line.
+
 ## 28 December 2026, 01:10 UTC: the five on main `e621c17f` and the fourth set as rejoined there (tree `f80367512598`). Only patch 2 is cut again, in one ledger file. No browser job has run on this base
 
 They stand directly on the fourth set: main `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, then its 82 files (branch `claude/lane-polish-fixes-assignments-library`, `762f0d3f25de`). Each is applied with `git apply --index`, in order. This replaces the entry below.
