@@ -2,16 +2,17 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (30 December 2026, 17:45 UTC)
+## Now (30 December 2026, 20:30 UTC)
 
 | Piece | State |
 | --- | --- |
 | The walk and its list | Done, the whole first day included. `slice-patches/second-district-from-nothing/LIST.md`, 20 places |
 | **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off, and the pair's trees confirmed. **READY.** The whole unit suite on the pair's end tree: `tests/platform` 25,569, 25,567 passed, 0 failed, 2 skipped, no file killed; `tests/tools` 2,165 of 2,165. Ledger 0, lint 0 |
 | 01 | **HELD: needs the integrator's go-ahead by file (lane-rules line 100).** It changes three district tools under `scripts/`; this lane cut it without asking, and has said so. Audit: TAKE WITH CHANGES (one test, two comments), not made while it is held |
-| 04, the usual view only, on the trial up to 33b | Audit: nothing owed on its lines; its whole unit suite is owed (inside the auditor's run). The new view is in 05 |
-| 05, the new view's card (item 16), on the trial up to 33b | **Needs the integrator's word on `NewTeacherHome.jsx`; not to be applied before it.** Cut: sha256 `e5c37e2039e8`, tree `c9ea0f0767e2`. Red first, 5 breaks red, ledger 0; switch-off build the same, first load 0 / 0 / 0; right on the rig. Not audited; its whole unit suite is owed |
-| GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | Cut: sha256 `06d8686b6a75`, tree `10307e3b5d22`. Red first, 6 breaks red, 8 near files pass, ledger 0; switch-off build the same, first load 0 / 0 / 0; right on the rig in both districts and both views. NOT READY: no audit; its whole unit suite is running |
+| 04, the usual view only, on the trial up to 33b | Audit: **TAKE** for the usual view, its whole unit suite inside the auditor's run on 01 to 04 together. Keep its switch off until the server's gates are in |
+| 05, the new view's card (item 16), on the trial up to 33b | **Needs the integrator's word on `NewTeacherHome.jsx`; not to be applied before it.** Cut: sha256 `e5c37e2039e8`, tree `c9ea0f0767e2`. Red first, 5 breaks red, ledger 0; switch-off build the same, first load 0 / 0 / 0; right on the rig. Audit: TAKE, switched off; its whole unit suite is owed |
+| 06, no first-day step for an administrator with no class (item 20), on the trial up to 33b | **Needs the integrator's word on `TeacherWorkspace.jsx:560`; not to be applied before it.** Cut: sha256 `609f3a672eb0`, tree `3e9074241c25`. Red first, 5 breaks red, ledger 0; switch-off build the same, first load 0 / 0 / 0. Not audited; the rig and the whole unit suite are owed |
+| GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | **Cut again** after the audit (TAKE WITH CHANGES: the colours did not follow): sha256 `9cb2722ba1b4`, tree `9eaa8bb79d67`; withdrawn: `06d8686b6a75`. Red first, 12 breaks red, 11 near files pass, ledger 0; switch-off build the same, first load 0 / 0 / 0. NOT READY: the new cut is not audited, its colours are not yet seen on the rig, and its whole unit suite is owed |
 
 One matter with the lead, detail with the owner.
 
@@ -55,3 +56,4 @@ Full sums: `slice-patches/second-district-from-nothing/SHA256SUMS`.
 ## Verdicts
 
 - **The auditor, 30 December, on `d3d103523`** (`docs/handoffs/lanes/audit-t01.md` on `claude/lane-audit-t01`): 02 TAKE and 03 TAKE, both switched off; 01 and 04 TAKE WITH CHANGES.
+- **The same, on `e7a7b5199973`:** 04 TAKE for the usual view, 05 TAKE switched off, the pass mark TAKE WITH CHANGES (made above). Its whole-suite run on 01 to 04 together is done, with no red from the patches.

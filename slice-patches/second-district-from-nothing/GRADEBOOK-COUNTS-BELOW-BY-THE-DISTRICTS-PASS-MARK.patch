@@ -1,6 +1,6 @@
 diff --git a/docs/plans/switch-ledger/notes/gradebook-pass-mark.md b/docs/plans/switch-ledger/notes/gradebook-pass-mark.md
 new file mode 100644
-index 000000000..f3facd290
+index 000000000..a61445e1a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/gradebook-pass-mark.md
 @@ -0,0 +1,7 @@
@@ -8,9 +8,20 @@ index 000000000..f3facd290
 +
 +Box **b**: the browser, behind `SCREENS_FOLLOW_DISTRICT`, off as shipped. With it off the line folds away and the built site is the same, file for file.
 +
-+A district may set its pass mark. With the switch on, a teacher of another district reads "Below 60%" where theirs is 60, and a student with 65 is not counted. One constant (`src/platform/teacher/assignmentProgress.js`), read by the gradebook's bar, the assignment page and their count. No grade, state, average or stored value is worked out from it.
++A district may set its pass mark. With the switch on, a teacher of another district reads "Below 60%" where theirs is 60, and a student with 65 is not counted. The count and its words (`src/platform/teacher/assignmentProgress.js`), the green of a grade in the gradebook's table (`src/app/teacher/gradebookTabView.jsx`) and the class grid's low mark (`src/platform/teacher/nextView/gradebookGridModel.js`). No grade, state, average or stored value is worked out from it.
 +
 +Held by `tests/platform/gradebookPassMarkFollowsDistrict.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+index d2c6a1fc2..5667e8e56 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/gradebookTabView.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0f9e7e5e6970fe59","at":"+262","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"1920007690a1d999","at":"+231","box":"b","what":"The gradebook counts and colours by the signed-in teacher's own district's pass mark, behind SCREENS_FOLLOW_DISTRICT, which is off: the built files are byte for byte the same (notes/gradebook-pass-mark.md)"},
+ {"key":"22f0758383f1e23a","at":"+229","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+ {"key":"2e31130883eaea2d","at":"+229","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json b/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
 index eddc6ded0..8c7b98be4 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/assignmentProgress.js.json
@@ -20,6 +31,29 @@ index eddc6ded0..8c7b98be4 100644
 +{"key":"6f654085250485a0","at":"+29,3","box":"b","what":"The gradebook counts below by the signed-in teacher's own district's pass mark, behind SCREENS_FOLLOW_DISTRICT, which is off: the built files are byte for byte the same (notes/gradebook-pass-mark.md)"},
  {"key":"7b587dcdf4aeaa89","at":"+66,5","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json
+index bf572f58a..af9b6d454 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/gradebookGridModel.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"01c61a84e05bc95f","at":"+20,3","box":"b","what":"The gradebook counts and colours by the signed-in teacher's own district's pass mark, behind SCREENS_FOLLOW_DISTRICT, which is off: the built files are byte for byte the same (notes/gradebook-pass-mark.md)"},
+ {"key":"13265e4a189cf082","at":"+60,17","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"8cec4be24c12cadc","at":"+79","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"},
+ {"key":"bab85ae2e20c1dd7","at":"+19","box":"a","what":"The new view only: work not due yet is the score so far, not below passing"}
+diff --git a/src/app/teacher/gradebookTabView.jsx b/src/app/teacher/gradebookTabView.jsx
+index 40f444377..95bcf4640 100644
+--- a/src/app/teacher/gradebookTabView.jsx
++++ b/src/app/teacher/gradebookTabView.jsx
+@@ -228,7 +228,7 @@ export function renderGradebookTab(scope) {
+               )}
+ 
+               {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
+-                <div id="gradebook-scores" role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table cellPadding={5} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)', fontSize: 'calc(13 * var(--mm-px))', whiteSpace: 'nowrap' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th style={{ whiteSpace: 'normal' }}>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title={globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Grade Export waits." : "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait."} style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? explainGrade(gradeSplit) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><th style={{ padding: '12px', fontWeight: 'normal' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></th><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= 70 ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
++                <div id="gradebook-scores" role="region" aria-label="Gradebook scores by student" tabIndex={0} style={{ overflowX: 'auto' }}><table cellPadding={5} style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)', fontSize: 'calc(13 * var(--mm-px))', whiteSpace: 'nowrap' }}><th style={{ padding: '12px' }}>Student</th><th>Overall</th><th>Warm-Up</th><th>Classwork</th><th>Practice</th><th>DOL</th><th style={{ whiteSpace: 'normal' }}>Instructional condition</th><th>Activity</th><th style={{ position: 'relative' }}><span className="mm-visually-hidden">Actions</span></th></tr></thead><tbody>{gradebookVisibleStudents.map((student) => { const grades = projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || undefined; const assignmentOverride = assignmentGradeOverrideFor(student, selectedAssignment.id); const practicePassRedeemed = gradebookHasPracticePass(student, selectedAssignment); const supportProfile = student.profile || null; const testCycleRow = isTestCycleAssignment(selectedAssignment); /* A Test Cycle's grade is its RECORDED grade (released Test, capped retest), not its Review tracker. */ const score = testCycleRow ? canonicalPresentedAssignmentGrade({ student, assignment: selectedAssignment }) : assignmentOverride ? assignmentOverride.score : grades ? calculateGrade(grades, selectedAssignment, { practicePassRedeemed, supportProfile }) : null; const sectionGrades = splitGradesBySection({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const recoveredSections = completedRecoverySections(student, selectedAssignment.id); const heldSections = heldRecoverySections(student, selectedAssignment.id); const challengeWarmup = warmupChallengeCounts(student, selectedAssignment.id); const recoveredMark = (section) => (<>{section === 'warmup' && challengeWarmup ? <span data-warmup-challenge-mark="true" title="The Warm-Up grade is this student's Live Challenge result. Open Details for the rounds." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>LC</span> : null}{recoveredSections.has(section) ? <span data-recovered-section={section} title="Includes a completed Practice-based Recovery. Open Details for Original, Recovery and Final." style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-info-bg)', color: 'var(--mm-info-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>R</span> : null}{heldSections.has(section) ? <span data-held-recovery-section={section} title={globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Grade Export waits." : "A Practice-based Recovery is held for you: MathMaster could not grade one or more of its questions. The original shows until you resolve it in Details; Classroom and Grade Transfer wait."} style={{ marginLeft: 4, padding: '1px 5px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900 }}>Held</span> : null}</>); const gradeSplit = splitGrade({ tracker: grades, assignment: selectedAssignment, practicePassRedeemed, supportProfile }); const gradeExplanation = grades ? explainGrade(gradeSplit) : null; const usage = student.supportUsageByAssignment?.[selectedAssignment.id] || {}; const modified = Boolean(usage.modified || usage.modifications?.length); const activity = student.assignmentActivity?.[selectedAssignment.id] || {}; return <tr key={student.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><th style={{ padding: '12px', fontWeight: 'normal' }}><StudentNameLink studentId={student.id} studentName={formatStudentName(student)} showMissingId={false} profile={teacherLearningProfiles[student.id]} onOpen={setProfileDrawerStudentId} showBadge /><div style={{ marginTop: 3, color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))' }}>ID {student.id}</div></th><td><strong style={{ color: modified ? 'var(--mm-accent-text)' : score >= ((globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.settings.passingScore) || 70) ? 'var(--mm-success)' : 'var(--mm-text-strong)' }}>{score === null ? '—' : `${score}%`}</strong>{modified && <span title={`Accommodations: ${(usage.accommodations || []).join(', ') || 'none'}; Modifications: ${(usage.modifications || []).join(', ') || 'none'}`} style={{ marginLeft: '7px', padding: '3px 6px', borderRadius: '999px', background: 'var(--mm-accent-soft)', color: 'var(--mm-accent-text)', fontWeight: 900, fontSize: 'calc(11 * var(--mm-px))' }}>MOD</span>}
+                   {/*
+                     COMPLETION AND PERFORMANCE, VISUALLY APART.
+                     The grade above is unchanged. These two lines are what a
 diff --git a/src/platform/teacher/assignmentProgress.js b/src/platform/teacher/assignmentProgress.js
 index 8ba7211d5..b5800e4eb 100644
 --- a/src/platform/teacher/assignmentProgress.js
@@ -35,20 +69,39 @@ index 8ba7211d5..b5800e4eb 100644
  
  /**
   * One student's standing on one assignment, from their full grade record.
+diff --git a/src/platform/teacher/nextView/gradebookGridModel.js b/src/platform/teacher/nextView/gradebookGridModel.js
+index 7287c070c..b0256c01e 100644
+--- a/src/platform/teacher/nextView/gradebookGridModel.js
++++ b/src/platform/teacher/nextView/gradebookGridModel.js
+@@ -17,7 +17,9 @@
+ const list = (value) => (Array.isArray(value) ? value : []);
+ 
+ export const GRID_TONE = Object.freeze({ MISSING: 'missing', LOW: 'low', OK: 'ok', OPEN: 'open' });
+-export const PASSING = 70;
++// 70, or the signed-in teacher's own district's pass mark when it is another (SCREENS_FOLLOW_DISTRICT, off as shipped:
++// folded away; assignmentProgress.js counts by the same).
++export const PASSING = (globalThis.__SCREENS_FOLLOW_DISTRICT__ && globalThis.mathmasterDistrict?.settings.passingScore) || 70;
+ 
+ const dueOf = (assignment) => String(assignment?.dueAt || assignment?.dueDate || '');
+ 
 diff --git a/tests/platform/gradebookPassMarkFollowsDistrict.test.mjs b/tests/platform/gradebookPassMarkFollowsDistrict.test.mjs
 new file mode 100644
-index 000000000..89995c5d1
+index 000000000..f5452230f
 --- /dev/null
 +++ b/tests/platform/gradebookPassMarkFollowsDistrict.test.mjs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,79 @@
 +// THE GRADEBOOK COUNTS "BELOW" BY THE DISTRICT'S OWN PASS MARK (SCREENS_FOLLOW_DISTRICT, off as shipped).
 +//
 +// A district may set its pass mark (settings.passingScore). A teacher of a district that passes at 60 read "Below 70%",
-+// and a student with 65, who is passing, was counted as below. Only what the screen counts follows: no grade does.
++// and a student with 65, who is passing, was counted as below, and marked low in the grid and not green in the table.
++// Only what the screens count and colour follows: no grade does.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { execFileSync } from 'node:child_process';
++import { readFileSync } from 'node:fs';
 +import { fileURLToPath } from 'node:url';
++
++import { executableSource } from './helpers/sourceContract.mjs';
 +
 +const repo = fileURLToPath(new URL('../../', import.meta.url));
 +
@@ -59,12 +112,15 @@ index 000000000..89995c5d1
 +  const { PASSING_DISPLAY_THRESHOLD, PROGRESS_STATE, classGradeProgress, isBelowThreshold } = await import('./src/platform/teacher/assignmentProgress.js');
 +  const finished = (score) => isBelowThreshold({ state: PROGRESS_STATE.COMPLETE, score, creditOnAttempted: null });
 +  const working = (creditOnAttempted) => isBelowThreshold({ state: PROGRESS_STATE.IN_PROGRESS, score: null, creditOnAttempted });
++  const { PASSING, buildGradebookGrid } = await import('./src/platform/teacher/nextView/gradebookGridModel.js');
 +  const assignment = { id: 'a1', title: 'Lines', sections: [{ id: 's', role: 'classwork', questions: [{ questionId: 'q1', type: 'literal' }] }] };
 +  const student = (id, score) => ({ id, firstName: 'Sam', lastName: id, teacherGradeOverridesByAssignment: { a1: { '__assignment': { active: true, score } } }, gradesByAssignment: {} });
++  const grid = buildGradebookGrid({ students: [55, 60, 65, 75].map((score) => ({ id: String(score) })), assignments: [assignment], gradeOf: (one) => Number(one.id) });
 +  const progress = classGradeProgress({ assignment, roster: [student('s1', 55), student('s2', 65), student('s3', 75)] });
 +  console.log(JSON.stringify({
 +    mark: PASSING_DISPLAY_THRESHOLD,
 +    finished: [59, 60, 65, 69, 70].filter(finished), working: [59, 60, 65, 69, 70].filter(working),
++    gridMark: PASSING, low: grid.rows.filter((row) => row.below === 1).map((row) => row.id ?? row.studentId), cells: grid.rows.map((row) => row.cells[0].score),
 +    below: progress.belowThreshold.map((row) => row.id), grades: { average: progress.average, scores: progress.rows.map((row) => [row.id, row.score, row.state]) },
 +  }));
 +`], { cwd: repo, encoding: 'utf8' }));
@@ -72,7 +128,7 @@ index 000000000..89995c5d1
 +// Three finished students: 55, 65 and 75.
 +const AT_70 = { mark: 70, finished: [59, 60, 65, 69], working: [59, 60, 65, 69], below: ['s1', 's2'] };
 +const AT_60 = { mark: 60, finished: [59], working: [59], below: ['s1'] };
-+const counts = ({ grades, ...rest }) => rest;
++const counts = ({ mark, finished, working, below }) => ({ mark, finished, working, below });
 +
 +test('a district that passes at 60: 60 and above is not below, finished or still working', () => {
 +  assert.deepEqual(counts(gradebook({ passingScore: 60 })), AT_60);
@@ -90,4 +146,26 @@ index 000000000..89995c5d1
 +  assert.deepEqual(at70.scores.map(([id, score]) => [id, score]), [['s1', 55], ['s2', 65], ['s3', 75]], 'the grades are really there');
 +  assert.equal(at70.average, 65);
 +  assert.deepEqual(gradebook({ passingScore: 60 }).grades, at70);
++});
++
++test('the class grid marks a grade low by the same mark, and shows the same grades', () => {
++  const at60 = gradebook({ passingScore: 60 });
++  assert.deepEqual([at60.gridMark, at60.low], [60, ['55']]);
++  for (const [settings, options] of [[{ passingScore: 70 }], [null], [{}], [{ passingScore: 60 }, { on: false }]]) {
++    const page = gradebook(settings, options);
++    assert.deepEqual([page.gridMark, page.low, page.cells], [70, ['55', '60', '65'], at60.cells], JSON.stringify([settings, options]));
++  }
++});
++
++test('the gradebook\'s table turns a grade green at the same mark', () => {
++  // The table is drawn deep inside the tab; its colour is one expression, taken from the code and worked out here.
++  const source = executableSource(readFileSync(`${repo}src/app/teacher/gradebookTabView.jsx`, 'utf8'));
++  const [, condition] = /color: modified \? 'var\(--mm-accent-text\)' : (score >= [^']*?) \? 'var\(--mm-success\)' : 'var\(--mm-text-strong\)'/.exec(source) || [];
++  assert.ok(condition, 'the grade\'s colour');
++  // (Read in place: an import here would change the switched-off build.)
++  const green = (score, mark, on) => new Function('score', 'globalThis', `return ${condition};`)(score, { __SCREENS_FOLLOW_DISTRICT__: on, mathmasterDistrict: mark === null ? null : { settings: { passingScore: mark } } });
++  assert.deepEqual([59, 60, 65, 70].map((score) => green(score, 60, true)), [false, true, true, true]);
++  assert.deepEqual([59, 60, 65, 70].map((score) => green(score, 70, true)), [false, false, false, true]);
++  assert.deepEqual([59, 60, 65, 70].map((score) => green(score, null, true)), [false, false, false, true], 'the current district');
++  assert.deepEqual([59, 60, 65, 70].map((score) => green(score, 60, false)), [false, false, false, true], 'off: 70, whatever the mark');
 +});

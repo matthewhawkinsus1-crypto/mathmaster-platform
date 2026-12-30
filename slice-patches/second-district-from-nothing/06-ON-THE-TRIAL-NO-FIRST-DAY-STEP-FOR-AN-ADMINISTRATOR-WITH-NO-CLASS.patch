@@ -1,0 +1,89 @@
+diff --git a/docs/plans/switch-ledger/notes/first-day-step-administrator-with-no-class.md b/docs/plans/switch-ledger/notes/first-day-step-administrator-with-no-class.md
+new file mode 100644
+index 000000000..6fe982e34
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/first-day-step-administrator-with-no-class.md
+@@ -0,0 +1,7 @@
++# The first-day step is not for a district's administrator with no class
++
++Box **b**: the browser, behind `TEACHER_FIRST_DAY` and `DISTRICT_SETUP_SCREENS` together, both off as shipped. With either off nothing changes, and the built site is the same, file for file.
++
++With both on, an administrator who teaches nothing was given a new teacher's card, "No classes yet… ask your administrator". They now have no first-day step (`src/app/teacher/TeacherWorkspace.jsx`), so Home's own cards send them to Administration.
++
++Held by `tests/platform/firstDayStepNotForAnAdministratorWithNoClass.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+index 446cb8889..22f795a4c 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/TeacherWorkspace.jsx.json
+@@ -11,6 +11,7 @@
+ {"key":"13424512333c6886","at":"+555,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"169479b2cb8adba8","at":"+408","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"1c42fa7dd2c28f07","at":"+1366","box":"a","what":"the owner's yes to Q613, 27 December: in weeks that begin on 10 January 2027 or later, My Math Path gives review in place of a Challenge unless course-level work holds too (notes/above-level-in-my-math-path.md)"},
++{"key":"22acf3109ad17932","at":"+560","box":"b","what":"No first-day step for a district's administrator with no class, behind TEACHER_FIRST_DAY and DISTRICT_SETUP_SCREENS, both off: the built files are byte for byte the same (notes/first-day-step-administrator-with-no-class.md)"},
+ {"key":"235798adeb81dab0","at":"+1275","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"246d1f69afdc2aae","at":"+647,4","box":"a","what":"NEEDS THE OWNER'S YES. F23: a tab change as a transition, so the old screen and the navigation stay while the new one loads (WCAG 2.4.3); it takes the class to open on, and the class bar tells it"},
+ {"key":"259688f494c67742","at":"+1436","box":"c","what":"Says the same thing shorter (a value written once, or a handler passed as it is): no behaviour change, and it pays for the new prop in the first load"},
+diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
+index 26a17eaa9..a1839b239 100644
+--- a/src/app/teacher/TeacherWorkspace.jsx
++++ b/src/app/teacher/TeacherWorkspace.jsx
+@@ -557,7 +557,7 @@ export default function TeacherWorkspace({
+   const noClassOfTheirs = teachesNoClass({ classes, allClasses });
+   // What a new teacher does next, until their classes have had a first lesson (firstDaySwitch.js, OFF as shipped).
+   // With no connection, no lessons may only be lessons not read: no step then.
+-  const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false ? firstDayStep({ classes, assignments }) : null;
++  const firstStep = globalThis.__TEACHER_FIRST_DAY__ && navigator.onLine !== false && !(globalThis.__DISTRICT_SETUP_SCREENS__ && user.districtAdmin === true && !classes.some((entry) => entry?.classId && entry.status !== 'archived')) ? firstDayStep({ classes, assignments }) : null;
+   // The step's card says there is no class yet, so on Home the class bar does not say it too.
+   const barHidden = globalThis.__TEACHER_FIRST_DAY__ && teacherTab === 'home' && firstStep === FIRST_DAY_STEP.CLASS ? { hidden: true } : null;
+   const selectedGradebookClass = classes.find((entry) => entry.classId === gradebookFilter.classId) || null;
+diff --git a/tests/platform/firstDayStepNotForAnAdministratorWithNoClass.test.mjs b/tests/platform/firstDayStepNotForAnAdministratorWithNoClass.test.mjs
+new file mode 100644
+index 000000000..4e9e0a327
+--- /dev/null
++++ b/tests/platform/firstDayStepNotForAnAdministratorWithNoClass.test.mjs
+@@ -0,0 +1,31 @@
++// THE FIRST-DAY STEP AND THE DISTRICT'S SET-UP SCREENS, BOTH ON (TEACHER_FIRST_DAY and DISTRICT_SETUP_SCREENS, off as shipped).
++//
++// A district's administrator with no class of their own was given a new teacher's step: "No classes yet… Only an
++// administrator can create one… ask your administrator", in place of the cards that send them to Administration.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { teacherWorkspaceSource } from './helpers/appScreens.mjs';
++import { FIRST_DAY_STEP, firstDayStep } from '../../src/platform/teacher/firstDay/firstDayModel.js';
++
++// The workspace is drawn by no test: the step is one expression in it, taken from the code and worked out here.
++const [, expression] = /const firstStep = ([^\n]+);\n/.exec(teacherWorkspaceSource()) || [];
++const stepFor = ({ classes = [], assignments = [], districtAdmin = undefined, firstDay = true, setup = true, onLine = true }) => new Function('globalThis', 'navigator', 'firstDayStep', 'classes', 'assignments', 'user', `return ${expression};`)(
++  { __TEACHER_FIRST_DAY__: firstDay, __DISTRICT_SETUP_SCREENS__: setup }, { onLine }, firstDayStep, classes, assignments, { districtAdmin },
++);
++const CLASS = { classId: 'c1', status: 'active' };
++const LAST_YEAR = { classId: 'c0', status: 'archived' };
++
++test('a district\'s administrator with no class: no step, so Home sends them to Administration', () => {
++  assert.ok(expression, 'the workspace\'s step');
++  assert.equal(stepFor({ districtAdmin: true }), null);
++  assert.equal(stepFor({ districtAdmin: true, classes: [LAST_YEAR] }), null, 'last year\'s class only');
++});
++
++test('an administrator who teaches, a teacher, and either switch off: the step as before', () => {
++  assert.equal(stepFor({ districtAdmin: true, classes: [CLASS] }), FIRST_DAY_STEP.LESSON, 'their class has had no lesson');
++  assert.equal(stepFor({}), FIRST_DAY_STEP.CLASS, 'a teacher with no class');
++  assert.equal(stepFor({ districtAdmin: false }), FIRST_DAY_STEP.CLASS);
++  assert.equal(stepFor({ districtAdmin: true, setup: false }), FIRST_DAY_STEP.CLASS, 'the set-up screens off');
++  assert.equal(stepFor({ classes: [CLASS], firstDay: false }), null, 'the first day off');
++  assert.equal(stepFor({ classes: [CLASS], onLine: false }), null, 'no connection');
++});
+diff --git a/tests/platform/teacherFirstDay.test.mjs b/tests/platform/teacherFirstDay.test.mjs
+index 142a0838b..b1d831b14 100644
+--- a/tests/platform/teacherFirstDay.test.mjs
++++ b/tests/platform/teacherFirstDay.test.mjs
+@@ -119,7 +119,8 @@ test('usual view, no bell times: attendance is one press away, in that class\'s
+ test('the workspace works the step out once, for both Homes, and takes the class bar and the alert the step repeats away', () => {
+   const workspace = teacherWorkspaceSource();
+   const on = String.raw`globalThis\.__TEACHER_FIRST_DAY__`;
+-  assert.match(workspace, new RegExp(`const firstStep = ${on} && navigator\\.onLine !== false \\? firstDayStep\\(\\{ classes, assignments \\}\\) : null;`));
++  // But for a district's administrator with no class (firstDayStepNotForAnAdministratorWithNoClass.test.mjs).
++  assert.match(workspace, new RegExp(`const firstStep = ${on} && navigator\\.onLine !== false && !\\(globalThis\\.__DISTRICT_SETUP_SCREENS__ && user\\.districtAdmin === true && !classes\\.some\\(\\(entry\\) => entry\\?\\.classId && entry\\.status !== 'archived'\\)\\) \\? firstDayStep\\(\\{ classes, assignments \\}\\) : null;`));
+   assert.match(workspace, new RegExp(`needsAttention=\\{${on} && firstStep \\? withoutNoClassAlert\\(needsAttentionQueue\\) : needsAttentionQueue\\}`));
+   assert.match(workspace, new RegExp(`${on} \\? \\{ firstStep, onOpenLibrary: \\(\\) => setTeacherTab\\('library'\\), onOpenDemo: \\(\\) => setTeacherTab\\('demo'\\) \\} : null`));
+   assert.match(workspace, new RegExp(`const barHidden = ${on} && teacherTab === 'home' && firstStep === FIRST_DAY_STEP\\.CLASS \\? \\{ hidden: true \\} : null;`));
