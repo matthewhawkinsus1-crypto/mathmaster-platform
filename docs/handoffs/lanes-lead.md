@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:32 UTC, 30 December 2026: track 15, Algebra II: twelve hints to mend first (they are on main today); the whole course is being read by hand; track 3's first patch is cut
+
+- Algebra II hints: the lane and its hand-working auditor each reached 71 families to look at. The auditor worked all 71 by hand: 12 hints need a different thought, not a shorter sentence, and one does not fit its version; its table is on `claude/lane-audit-t15b`, `docs/handoffs/lanes/audit-t15b.md`. Those 12 are on main word for word and in every bank version since 31 August; the server sends a My Math Path hint after the second miss of three. Detail with the owner. The lane does the 12 first as their own small patch, NOT APPLIED; then the rest of the 71 and the 3 lesson questions; then it reads all 169 others by hand, since the program's check did not see most of the 12.
+- FOR YOU: a mended hint reaches students only when a new course release is published after the deploy that carries it. When the 12 have their audit I list them as their own READY row, for the owner's yes to a release that carries them.
+- Track 3, patch 01 "a visit leaves a line": cut, off, not READY (`slice-patches/company-sign-in/` at `f97f85d08607`, sha256 `d5d7dbdbdb19`, `e0e6a530627c` to `275a6bc41dd9`); no ask-first file, no callable, nothing under `src/`; own tests pass, 34 breaks caught, ledger 0; suites running, then its auditor.
+- Sessions: eight of the ten that had not started are now started (tracks 9, 10, 11, 12, 13, 16 and the audits for 11 and 16); the audits for tracks 8 and 17 are still being retried.
+
 ## 15:28 UTC, 30 December 2026: track 4 (a parent's view): its first patch is back from audit with five changes; PV4 reworded
 
 - Patch 01, the pure model of what a parent may read (`afb8df3297e6` on `ad2e1ba374aa`, tree `ba583c6a0c26`): audit TAKE WITH CHANGES, five, with the lane (its page on `claude/lane-audit-t04`). Off, used by nothing; the built site is the base's byte for byte; first load unchanged, 138,273 / 663,035 / 789,202. Not READY. Detail of the changes: with the owner.
