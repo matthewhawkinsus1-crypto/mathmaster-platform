@@ -2,6 +2,21 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
+## 30 December 2026: a test that went red by the hour, mended by a ninth patch, 07B. Its checks are running
+
+Lane 1c found `demoSchoolAdministrator.test.mjs`, "no two classes do alike", red at 23:50 UTC and green at 00:20. The test has a date of its own, but `src/masteryEngine.js` weighs an answer by its age on the computer's clock. **Holding the clock was not enough: held at the test's own date it was always red.** Three of the 13 classes really had the same middle score (88), and two more shared 74.3 in the evening. No screen found prints a class's middle score (read in the source, not opened).
+
+| Place | Patch | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| after 07 | `07B-NO-TWO-CLASSES-ALIKE.patch` | `42034330f78931980dacd06b9f523466e2627c0697eb5f0f36f4d85285bd4202` | `c58b02ca4d8e` |
+| then | `08-OWNER-GATED-DEMO-EXPERIENCE.patch`, the same bytes | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` | **`426f44e8e979`, the end** |
+
+- **On the demo line** it applies unchanged after lane 1a's 16 (tree `662a74952250`), giving `8a9d7f814ae1`.
+- **The numbers** (`level` in `demoDistrict.js`): seven classes moved, middle at 17:00 UTC on 20 January before and after: Whistlemoor 2, 88 to 83; Lindenfold 1, 88 to 90; Ravenquay 1, 87 to 86; Ravenquay 4, 77 to 76; Estermoss 5, 73 to 68; Fernmoor 4, 74 (moved so it stays clear in the evening); Navarro's Algebra I Period 5, 79 to 72. **The other six are the same, byte for byte,** with Estermoss Period 2, which the script opens. None of the seven is named or numbered in the demo script, the guides or the training guide.
+- **By the hour:** 328 moments, every day from 26 October to 14 June with the hour moving on, and four whole days: no two alike, and never less than one whole point between two.
+- **The tests:** both that work scores out (`demoSchoolAdministrator`, `demoSchoolFilled`) hold the clock at their date; the strict check is as it was. A new check holds all 13 apart at three hours on three days, by half a point or more. Two classes put back on their old level: red. The evening pair put back: red.
+- **Red times:** the lane's own runs before this were green by luck of the clock.
+
 ## 29 December 2026: TAKE from audit two. The whole suite is green on the end tree; the 27 browser jobs are running on it
 
 Claimed at 20:26 UTC; the files found later were claimed at 21:04, after I had changed them, which is the wrong order: the claim comes first. Eight patches in `slice-patches/demo-school-filled/`, in this order, cut on `c7d76ab2144f`:
