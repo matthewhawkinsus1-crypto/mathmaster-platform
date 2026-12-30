@@ -1,0 +1,541 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 65fa5a7c0..a6cf6277c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -173,6 +173,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `COURSE_CALCULATOR_RULE` | `src/platform/policies/courseCalculatorSwitch.js` (the build defines `globalThis.__COURSE_CALCULATOR_RULE__` from it, `vite.config.js`) | on | a student in a Grade 6 or Grade 7 class gets no calculator on assignments, My Math Path, practice and course tests and STAAR mode, whatever a teacher, assignment, question or exam preset says, unless the student has a calculator accommodation (a computation item also needs `calculator-override-computation`); keyed to the class's course (no class: the legacy period course on record; none: no rule); browser only, no server function (the owner, 2026-12-17: "ships switched on"; surfaces changed and unchanged are listed in `docs/plans/switch-ledger/notes/challenge-solver-faults-nocalc.md`) | `courseCalculatorRule.test.mjs` (both states of the switch, every surface, grades 6, 7, 8 and no course, with and without an accommodation); off, the rule's step does not run, but the context and the `course` argument stay, so the build is not byte for byte today's (first load measured with `npm run check:first-load`: +0.4 KB gzip) |
+ | `NEW_STUDENT_VIEW` | `src/platform/student/newStudentViewSwitch.js` (the build defines `globalThis.__NEW_STUDENT_VIEW__` from it, `vite.config.js`; the student view build, `docs/plans/2026-12-19-student-view-build-design-check.md`) | off | on a device opted in for the signed-in student (`?studentView=new`, a setting on the device; `?classic=1` clears it), never in a teacher's preview: draw today's student screens inside the new view's slot, with its chrome fetched as a later file (slice 1a: the chrome marks the page `<html data-student-view="new">`; slice 1b: it draws the rail or a phone's bottom bar and a top bar with the Up place, the breadcrumb and the save status; App hands it its routes in one folded statement, `src/App.jsx`; slice 1c: that top bar is the one pinned bar, with the open Warm-Up or exit ticket and its time, the points, full screen (only on a press, remembered in this device's `localStorage` under `mathmaster:studentView:fullScreen:<student id>`) and the account; a phone's bar ends in More; today's identity bar, navigation and Warm-Up banner are hidden by the frame's stylesheet only while its top bar is drawn, and are back in a secure exam or if the frame fails; slice 2b: the new view's Grades in the place of today's, mounted in `src/app/lazyScreens.js` as slice 3's screens are, one screen drawn and never both; a grade the teacher holds has no number on any of its screens, "Hide grade" covers every number on every tab and lasts the visit, kept in memory only; the Grades badge counts the ways to raise the grade open now; slice 2c: its Late Passes, a tab on a laptop and a section of Raise my grade on a phone, reads the student's own `latePassUses` and the class's `latePassClassPolicies` record when Grades opens, two reads My Rewards already makes, and spends a pass only through today's confirm step); **not to be turned on for any student before the later slices and the owner's decision**; a chrome that throws clears the device's opt-in, and that render error goes through `recordClientDiagnostic` (`src/platform/runtime/clientDiagnostics.js`) to the existing `reportClientCrashes` callable (`src/platform/runtime/crashReporter.js:47-50`), which counts it in `platformHealthDaily` and `platformHealthReporters` when crash reporting is on; a chrome that does not download keeps the opt-in and is recorded on the device only, never sent; slice 3: Assignments and an assignment's page are drawn by new screens, fetched as later files, wherever the chrome is drawn, and today's screens stand in when it is not; those two screens read the student's own Late Pass uses and the Late Pass policy, with the two reads My Rewards makes today (on Assignments when it opens, on a closed assignment's page only); slice 4: Home is drawn by a new screen the same way, with the period grade and the TEAMS projected average when the server allows it (the answer Home already asks for), and the student's own Late Pass uses, read once after Home has painted; slice 6: My Path, Recovery, the Test Cycle, Tests and My Rewards stay today's screens, inside one wrapping element that has a box and the new look only while the frame is drawn, with their own Back button pressed by the top bar's Up and an open question laid out by the question frame: the same reads, server calls and writes, counted; no new server function, no new Firestore collection | `newStudentViewFold.test.mjs` ("NEW_STUDENT_VIEW is off as shipped", the fold's one shape), `newStudentViewOptIn.test.mjs`, `studentFrameSlot.test.mjs`, `newStudentViewFrameRoutes.test.mjs`, `newStudentViewLiveAndFullScreen.test.mjs`, `newStudentViewGrades.test.mjs`, `newStudentViewPlaces.test.mjs`; off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `PASTED_LIST_ROSTERING` | `src/platform/admin/pastedRosterSwitch.js` (pasted-list rostering, design `docs/plans/2026-12-17-pasted-list-rostering-design.md`) | off | draw "Paste a list…" in Sign-in Access's Create student account section, for whoever the single form is drawn for (today the root administrator only), opening a dialog loaded on demand that creates many students by calling the existing `createStudentAccount` once per row, one at a time; no new callable | `pastedRosterSwitch.test.mjs` ("the switch is off as shipped", "off: … no Paste a list button", "none of the new modules is in any first load") |
++| `DEMO_FRONT` | `src/platform/demo/demoFrontSwitch.js` (the build defines `globalThis.__DEMO_FRONT__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/demo-in-front.md`) | off | `true`: Demo Experience is right after Home in both teacher views, under that one name, and opens on a teacher's guided five minutes over one made-up class, in place of the "Guided Presentation". The guide reads no record, saves none and calls no server. No server function, rule or stored field is new | `demoTeacherTour.test.mjs` (it ships off, and off the screen is as before), `demoInFrontMenus.test.mjs` (both menus). Off, two unused rules stay in the new teacher view's stylesheet |
+ | `LATE_PASS_FINISH` | `functions/shared/latePass.mjs` (LP2, "I'm done with this Late Pass"; owner 2026-12-18, "Build finishLatePass") | off | let a student end their own open Late Pass window early: the callable `finishLatePass` ends it in one transaction (the use, the override, the shared copy, the history line) and queues the Google Classroom return; My Rewards draws "End my Late Pass" with the owner's confirm step | `latePassFinish.test.mjs` ("the switch is off as shipped", "off: the store refuses before it reads anything, and writes nothing", "off: the callable refuses every caller before anything is read"); off, My Rewards draws no button |
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
+ | `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
+diff --git a/docs/plans/switch-ledger/notes/demo-in-front.md b/docs/plans/switch-ledger/notes/demo-in-front.md
+new file mode 100644
+index 000000000..0eb601716
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/demo-in-front.md
+@@ -0,0 +1,9 @@
++# Demo Experience to the front, and a teacher's first five minutes (track 1, lane 1a)
++
++Box **b**: behind `DEMO_FRONT` (`src/platform/demo/demoFrontSwitch.js`), off as shipped. The build turns it into `globalThis.__DEMO_FRONT__`; off, the code below folds away and no first load moves by a byte. What stays is two unused rules in the new teacher view's own stylesheet (57 bytes compressed, fetched only with that view).
++
++**On, for every teacher:** Demo Experience is right after Home in both teacher views, under that one name (the new view called it "Demo", the last tab under Setup). It opens on a guide of five steps over one made-up class: its exit ticket, the question most of them missed, that question answered as a student, a lesson assigned to the class, and what a student then sees. It takes the place of the four-step "Guided Presentation".
++
++**What it touches:** nothing. The guide keeps everything in the page's own memory; it reads no record, saves none and calls no server.
++
++Held by `tests/platform/demoTeacherTour.test.mjs`, `tests/platform/demoInFrontMenus.test.mjs` and `tests/browser/teacherWorkflow/demoTeacherTourJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+index 2e69c5443..d6f179b63 100644
+--- a/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
++++ b/docs/plans/switch-ledger/src/components/demo/DemoExperience.jsx.json
+@@ -1,8 +1,12 @@
+ [
+ {"key":"1b1d799035a31b27","at":"+276","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"5408582a024e3934","at":"+265","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
++{"key":"5df15c40b9115963","at":"+238","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
++{"key":"632e0afa3ef8bc7e","at":"+281,11","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"6f668be01e7000d6","at":"+231,4","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"7c23e80cea3429fb","at":"+168","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"86a5431c48eb3de5","at":"+76","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
++{"key":"8aee352471ce051b","at":"+1","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"},
+ {"key":"919f4612fe9fed85","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES: Demo Experience in plain words (row 143)"},
+ {"key":"c112cf7d47716e1f","at":"+135","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d5ce8a51924c71cc","at":"+164","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/demo/DemoTeacherTour.jsx.json b/docs/plans/switch-ledger/src/components/demo/DemoTeacherTour.jsx.json
+new file mode 100644
+index 000000000..efa508bd6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/DemoTeacherTour.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d8a4fbee2b7badd1","at":"+1,197 (added)","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/demo/demoTourClass.js.json b/docs/plans/switch-ledger/src/demo/demoTourClass.js.json
+new file mode 100644
+index 000000000..108393514
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/demo/demoTourClass.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9a75e8da2cafcaac","at":"+1,71 (added)","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/demo/demoFrontSwitch.js.json b/docs/plans/switch-ledger/src/platform/demo/demoFrontSwitch.js.json
+new file mode 100644
+index 000000000..4155a6ca8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/demo/demoFrontSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9daa264c58465d23","at":"+1,14 (added)","box":"b","what":"DEMO_FRONT (off as shipped): Demo Experience after Home, and a teacher's guided five minutes (notes/demo-in-front.md)"}
++]
+diff --git a/src/components/demo/DemoExperience.jsx b/src/components/demo/DemoExperience.jsx
+index 0efb4cf96..d0381fb5b 100644
+--- a/src/components/demo/DemoExperience.jsx
++++ b/src/components/demo/DemoExperience.jsx
+@@ -1,4 +1,4 @@
+-import { useMemo, useState } from 'react';
++import { Suspense, lazy, useMemo, useState } from 'react';
+ import QuestionEngine from '../../QuestionEngine.jsx';
+ import PathSessionPlayer from '../student/PathSessionPlayer.jsx';
+ import { emptyQuestionRecord, getQuestionCardState, normalizeQuestionRecord, recordQuestionAttempt } from '../../attemptPolicy.js';
+@@ -234,7 +234,7 @@ const PRESENTATION_STEPS = [
+   { title: '4. Three students compared', body: 'Compare Morgan (advanced readiness in Standard), Taylor (Honors), and Riley (Honors with a developing Systems domain).' },
+ ];
+ 
+-export default function DemoExperience() {
++function DemoExperience({ onTour = null }) {
+   const [demoState, setDemoState] = useState(() => loadDemoSeed());
+   const [studentId, setStudentId] = useState(null);
+   const [studentInitialAssignment, setStudentInitialAssignment] = useState(null);
+@@ -261,7 +261,7 @@ export default function DemoExperience() {
+   return (
+     <div style={{ textAlign: 'left' }}>
+       <div role="status" style={{ marginBottom: 18, padding: '11px 14px', border: '2px solid #7627a6', borderRadius: 10, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Demo: every person, class and grade below is made up. No real student is shown.</div>
+-      <section style={{ ...card, marginBottom: 18, background: '#202124', color: '#fff', border: 0 }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}><div style={{ minWidth: 0, overflowWrap: 'anywhere' }}><div style={{ color: '#c6dafc', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>DEMO TEACHER ACCOUNT</div><h2 style={{ margin: '5px 0 2px', color: 'inherit' }}>{demoState.teacher.name}</h2><div style={{ color: '#dadce0' }}>{demoState.teacher.email} · 4 demo classes</div></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button type="button" onClick={() => setPresentationStep((value) => value == null ? 0 : null)} style={{ ...button, borderColor: 'var(--mm-accent-border)', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>{presentationStep == null ? 'Start Guided Presentation' : 'Exit Guided Presentation'}</button><button type="button" onClick={reset} style={{ ...button, borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)' }}>Reset Demo Classroom</button></div></div></section>
++      <section style={{ ...card, marginBottom: 18, background: '#202124', color: '#fff', border: 0 }}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}><div style={{ minWidth: 0, overflowWrap: 'anywhere' }}><div style={{ color: '#c6dafc', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>DEMO TEACHER ACCOUNT</div><h2 style={{ margin: '5px 0 2px', color: 'inherit' }}>{demoState.teacher.name}</h2><div style={{ color: '#dadce0' }}>{demoState.teacher.email} · 4 demo classes</div></div><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{globalThis.__DEMO_FRONT__ ? <button type="button" onClick={onTour} style={{ ...button, borderColor: 'var(--mm-accent-border)', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>See the five-minute guide</button> : <button type="button" onClick={() => setPresentationStep((value) => value == null ? 0 : null)} style={{ ...button, borderColor: 'var(--mm-accent-border)', background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)' }}>{presentationStep == null ? 'Start Guided Presentation' : 'Exit Guided Presentation'}</button>}<button type="button" onClick={reset} style={{ ...button, borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)' }}>Reset Demo Classroom</button></div></div></section>
+ 
+       {presentationStep != null && <section style={{ ...card, marginBottom: 18, border: '3px solid #9334e6', background: 'var(--mm-accent-subtle)' }}><div style={{ color: 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900 }}>GUIDED PRESENTATION · {presentationStep + 1} OF {PRESENTATION_STEPS.length}</div><h2 style={{ margin: '6px 0' }}>{PRESENTATION_STEPS[presentationStep].title}</h2><p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.55 }}>{PRESENTATION_STEPS[presentationStep].body}</p>{presentationStep === 1 && <button type="button" onClick={() => openStudent('fresh', { assignmentId: 'equations-classwork', tab: 'assignments' })} style={primaryButton}>Open blank student&apos;s live assignment</button>}{presentationStep === 2 && <button type="button" onClick={() => openStudent('alex', { tab: 'path' })} style={primaryButton}>Open Alex&apos;s live My Math Path</button>}{presentationStep === 3 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['morgan', 'taylor', 'riley'].map((id) => <button type="button" key={id} onClick={() => openStudent(id, { tab: 'progress' })} style={button}>View {demoState.students.find((entry) => entry.id === id)?.name}</button>)}</div>}<div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}><button type="button" disabled={presentationStep === 0} onClick={() => setPresentationStep((value) => Math.max(0, value - 1))} style={{ ...button, opacity: presentationStep === 0 ? 0.45 : 1 }}>← Previous</button><button type="button" disabled={presentationStep === PRESENTATION_STEPS.length - 1} onClick={() => setPresentationStep((value) => Math.min(PRESENTATION_STEPS.length - 1, value + 1))} style={{ ...primaryButton, opacity: presentationStep === PRESENTATION_STEPS.length - 1 ? 0.45 : 1 }}>Next →</button></div></section>}
+ 
+@@ -278,4 +278,15 @@ export default function DemoExperience() {
+   );
+ }
+ 
++// Demo Experience at the front (platform/demo/demoFrontSwitch.js): it opens on the teacher's guided five minutes,
++// and what is above is where the guide lets go. Off, this folds away and the screen is the one above. Fetched only when
++// on: an import at the top kept the guide's parts in every build, and moved a student's first load by 4 bytes.
++const DemoTeacherTour = globalThis.__DEMO_FRONT__ ? lazy(() => import('./DemoTeacherTour.jsx')) : null;
++function DemoWithTour() {
++  const [touring, setTouring] = useState(true);
++  return touring ? <Suspense fallback={null}><DemoTeacherTour onLeave={() => { window.scrollTo(0, 0); setTouring(false); }} /></Suspense> : <DemoExperience onTour={() => setTouring(true)} />;
++}
++
++export default globalThis.__DEMO_FRONT__ ? DemoWithTour : DemoExperience;
++
+ export const freshDemoStateForTests = () => createDemoSeed();
+diff --git a/src/components/demo/DemoTeacherTour.jsx b/src/components/demo/DemoTeacherTour.jsx
+new file mode 100644
+index 000000000..523cfd7d2
+--- /dev/null
++++ b/src/components/demo/DemoTeacherTour.jsx
+@@ -0,0 +1,197 @@
++/*
++ * A TEACHER'S FIRST FIVE MINUTES (the owner's Q691; switch: platform/demo/demoFrontSwitch.js).
++ *
++ * One made-up class, one story: an exit ticket, the question most of them
++ * missed, that question answered as a student, and a lesson given to the class.
++ * Only what MathMaster does for a real class is shown.
++ *
++ * All of it is this component's own memory. It reads no record, saves none and
++ * calls no server, so leaving it at any step leaves nothing behind.
++ */
++import { useEffect, useRef, useState } from 'react';
++import MathDisplay from '../../MathDisplay.jsx';
++import QuestionEngine from '../../QuestionEngine.jsx';
++import { emptyQuestionRecord, recordQuestionAttempt } from '../../attemptPolicy.js';
++import { TOUR_CLASS_NAME, TOUR_LESSON, TOUR_TICKET, commonestMiss, tourResults } from '../../demo/demoTourClass.js';
++
++const card = { border: '1px solid var(--mm-border-soft)', borderRadius: 14, padding: 20, background: 'var(--mm-surface)' };
++const quiet = { minHeight: 44, padding: '10px 14px', border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit', fontWeight: 700, cursor: 'pointer' };
++const main = { ...quiet, padding: '10px 20px', borderColor: 'var(--mm-primary)', background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 800 };
++const muted = { margin: 0, color: 'var(--mm-text-muted)', lineHeight: 1.55 };
++const label = { fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text-muted)' };
++const badge = { display: 'inline-block', padding: '3px 10px', borderRadius: 999, background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 };
++const twoColumns = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 16, alignItems: 'start' };
++
++const STEPS = ['class', 'question', 'answer', 'give', 'given'];
++const RESULTS = tourResults();
++
++/** A real question in the real player, marked here and kept nowhere. */
++function TourQuestion({ question, scope }) {
++  const [record, setRecord] = useState(emptyQuestionRecord);
++  const [scratchpad, setScratchpad] = useState(null);
++  // The question's own heading stays in sight as the page scrolls: under the new view's top bar, not over it.
++  const [underTopBar, setUnderTopBar] = useState(6);
++  useEffect(() => { setUnderTopBar((document.querySelector('.tn-top')?.offsetHeight || 0) + 6); }, []);
++  const grade = async (isCorrect, questionDetails, parts, supportUsage, responseKey, attemptMetadata = {}) => {
++    const outcome = recordQuestionAttempt({
++      record, isCorrect, questionDetails, parts, supportUsage, responseKey,
++      partialCreditPercent: attemptMetadata.partialCreditPercent, maximumAttempts: 3,
++    });
++    setRecord(outcome.record);
++    return outcome.result;
++  };
++  return (
++    <section aria-label="The question, as a student sees it" style={{ ...card, padding: 10, isolation: 'isolate', '--mm-sticky-task-top': `${underTopBar}px` }}>
++      <QuestionEngine
++        key={record.variantIndex}
++        question={question}
++        questionRecord={record}
++        generationKey={`demo-tour|${scope}|${question.questionId}`}
++        onGrade={grade}
++        onLoadScratchpad={async () => scratchpad}
++        onSaveScratchpad={async (dataUrl, metadata) => setScratchpad({ dataUrl, metadata })}
++        maximumAttempts={3}
++        activityRole="practice"
++        assignmentLocked={false}
++        feedbackReleased
++        draftKey={null}
++        assignmentId={`demo-tour-${scope}`}
++        executionScope="demo"
++      />
++    </section>
++  );
++}
++
++export default function DemoTeacherTour({ onLeave }) {
++  const [step, setStep] = useState(null);
++  const [row, setRow] = useState(RESULTS.mostMissed);
++  const [lessonOpen, setLessonOpen] = useState(false);
++  const headingRef = useRef(null);
++  const moved = useRef(false);
++  const go = (next) => { moved.current = true; setLessonOpen(false); setStep(next); };
++  const place = STEPS.indexOf(step);
++
++  // Each step is a new screen: the reader and the page start at its heading. Not on arrival, where nothing was pressed.
++  useEffect(() => {
++    if (!moved.current) return;
++    headingRef.current?.focus({ preventScroll: true });
++    headingRef.current?.scrollIntoView({ block: 'center' });
++  }, [step]);
++
++  const heading = (text) => <h2 ref={headingRef} tabIndex={-1} style={{ margin: '0 0 6px', fontSize: 'calc(26 * var(--mm-px))', fontWeight: 800, lineHeight: 1.25, color: 'var(--mm-text-strong)', outline: 'none' }}>{text}</h2>;
++
++  if (step === null) {
++    return (
++      <section style={{ ...card, padding: 'clamp(20px, 5vw, 44px)', textAlign: 'left' }}>
++        {heading('See a class at work in five minutes')}
++        <p style={{ ...muted, maxWidth: '58ch', fontSize: 'calc(16 * var(--mm-px))' }}>Read a class&apos;s exit ticket, find the question they missed, answer it as a student would, and give the class a lesson.</p>
++        <p style={{ ...muted, marginTop: 10 }}>Every person here is made up. Nothing you do reaches a real class.</p>
++        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 24 }}>
++          <button type="button" onClick={() => go('class')} style={main}>Start</button>
++          <button type="button" onClick={onLeave} style={quiet}>Look around on your own</button>
++        </div>
++      </section>
++    );
++  }
++
++  const { question, missed, index } = row;
++  const miss = commonestMiss(row);
++  const back = step === 'class' ? null : STEPS[place - 1];
++  const student = missed[0]?.name || '';
++
++  return (
++    <div style={{ textAlign: 'left', color: 'var(--mm-text)' }}>
++      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
++        <div style={label}>Step {place + 1} of {STEPS.length} · {TOUR_CLASS_NAME} · made-up class</div>
++        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
++          {back && <button type="button" onClick={() => go(back)} style={quiet}>Back</button>}
++          <button type="button" onClick={onLeave} style={quiet}>Leave the guide</button>
++        </div>
++      </div>
++
++      {step === 'class' && <>
++        {heading(`${RESULTS.finished} of ${RESULTS.total} have finished the exit ticket`)}
++        <p style={{ ...muted, marginBottom: 18 }}>{TOUR_TICKET.questions.length} questions on systems of equations. Open the one most of them missed.</p>
++        <div style={twoColumns}>
++          <section aria-label="Right answers, question by question" style={{ ...card, display: 'grid', gap: 10 }}>
++            <div style={label}>Right, of the {RESULTS.finished} who finished</div>
++            {RESULTS.rows.map((entry) => {
++              const worst = entry === RESULTS.mostMissed;
++              return (
++                <button key={entry.index} type="button" onClick={() => { setRow(entry); go('question'); }} style={{ ...quiet, display: 'grid', gap: 8, padding: 12, textAlign: 'left', borderColor: worst ? 'var(--mm-warning-text)' : 'var(--mm-border-soft)' }}>
++                  <span style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
++                    <span>Question {entry.index + 1} {worst && <span style={badge}>Most missed</span>}</span>
++                    <span>{entry.right} right</span>
++                  </span>
++                  <span aria-hidden="true" style={{ display: 'block', height: 8, borderRadius: 999, background: 'var(--mm-surface-control)', overflow: 'hidden' }}>
++                    <span style={{ display: 'block', height: '100%', width: `${(entry.right / RESULTS.finished) * 100}%`, borderRadius: 999, background: worst ? 'var(--mm-warning-text)' : 'var(--mm-primary)' }} />
++                  </span>
++                </button>
++              );
++            })}
++          </section>
++          <section style={card}>
++            <div style={label}>Still working</div>
++            <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }}>
++              {RESULTS.working.map((entry, place) => <li key={entry.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderTop: place ? '1px solid var(--mm-border-soft)' : 0 }}><strong>{entry.name}</strong><span style={muted}>on question {entry.onQuestion}</span></li>)}
++            </ul>
++          </section>
++        </div>
++      </>}
++
++      {step === 'question' && <>
++        {heading(`${missed.length} of ${RESULTS.finished} missed question ${index + 1}`)}
++        <p style={{ ...muted, marginBottom: 18 }}>{miss.count > 1 ? `${miss.count} of them typed ${miss.typed}.` : 'Each of them typed something different.'} You see every answer, not only a score.</p>
++        <div style={twoColumns}>
++          <section style={card}>
++            <div style={label}>What it asked</div>
++            <p style={{ margin: '8px 0', fontSize: 'calc(18 * var(--mm-px))', fontWeight: 700 }}>{question.prompt}</p>
++            <div style={{ margin: '0 0 12px', fontSize: 'calc(20 * var(--mm-px))' }}><MathDisplay value={question.formulaLatex} /></div>
++            <p style={muted}>Answer: x = {question.acceptedAnswers[0]}</p>
++            <button type="button" onClick={() => go('answer')} style={{ ...main, marginTop: 18 }}>Answer it as a student</button>
++          </section>
++          <section style={card}>
++            <div style={label}>What they typed</div>
++            <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0 }}>
++              {missed.map((entry, place) => <li key={entry.name} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderTop: place ? '1px solid var(--mm-border-soft)' : 0 }}><span>{entry.name}</span><strong>x = {entry.typed}</strong></li>)}
++            </ul>
++          </section>
++        </div>
++      </>}
++
++      {step === 'answer' && <>
++        {heading('Now you are the student')}
++        <p style={{ ...muted, marginBottom: 14 }}>Try {miss.typed} first, to see what a student is told. Then answer it right.</p>
++        <TourQuestion key={question.questionId} question={question} scope="ticket" />
++        <button type="button" onClick={() => go('give')} style={{ ...main, marginTop: 16 }}>Next: give the class a lesson</button>
++      </>}
++
++      {step === 'give' && <>
++        {heading('Give the class a lesson')}
++        <p style={{ ...muted, marginBottom: 18 }}>This one is ready in the Library: {TOUR_LESSON.questions.length} more systems like the one they missed.</p>
++        <section style={{ ...card, maxWidth: 620 }}>
++          <div style={label}>TEKS {TOUR_LESSON.teks} · {TOUR_LESSON.questions.length} questions</div>
++          <h3 style={{ margin: '6px 0 10px', fontSize: 'calc(20 * var(--mm-px))' }}>{TOUR_LESSON.title}</h3>
++          <ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.8 }}>{TOUR_LESSON.questions.map((entry) => <li key={entry.questionId} style={{ padding: '4px 0' }}><MathDisplay value={entry.formulaLatex} /></li>)}</ol>
++          <button type="button" onClick={() => go('given')} style={{ ...main, marginTop: 18 }}>Assign to {TOUR_CLASS_NAME}</button>
++        </section>
++      </>}
++
++      {step === 'given' && <>
++        {heading(`${RESULTS.total} students have the lesson`)}
++        <p style={{ ...muted, marginBottom: 18 }}>This is what {student} sees next.</p>
++        <section aria-label={`What ${student} sees`} style={{ ...card, maxWidth: 620, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
++          <div style={label}>Due tomorrow</div>
++          <h3 style={{ margin: '6px 0' }}>{TOUR_LESSON.title}</h3>
++          <p style={muted}>{TOUR_LESSON.questions.length} questions · Not started</p>
++          {!lessonOpen && <button type="button" onClick={() => setLessonOpen(true)} style={{ ...quiet, marginTop: 14 }}>Open it as {student.split(' ')[0]}</button>}
++        </section>
++        {lessonOpen && <div style={{ marginTop: 16 }}><TourQuestion question={TOUR_LESSON.questions[0]} scope="lesson" /></div>}
++        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 24 }}>
++          <button type="button" onClick={onLeave} style={main}>Look around on your own</button>
++          <button type="button" onClick={() => { setRow(RESULTS.mostMissed); go('class'); }} style={quiet}>Start again</button>
++        </div>
++      </>}
++    </div>
++  );
++}
+diff --git a/src/demo/demoTourClass.js b/src/demo/demoTourClass.js
+new file mode 100644
+index 000000000..2fdb33a2e
+--- /dev/null
++++ b/src/demo/demoTourClass.js
+@@ -0,0 +1,71 @@
++/*
++ * THE MADE-UP CLASS OF THE TEACHER'S FIRST FIVE MINUTES (components/demo/DemoTeacherTour.jsx).
++ *
++ * One class on one exit ticket: the made-up school's own Algebra I, Period 2 at Tarnwick
++ * (tests/browser/teacherWorkflow/demoDistrict.js), so a visitor meets the same students in both. Every surname is invented. The questions are the demo's own real ones
++ * (demoAssignmentBank.json, "systems-dol"); what each student typed is written
++ * here, and every count on the screen is worked out from it. Nobody is real,
++ * nothing is stored and nothing is sent.
++ */
++import demoAssignmentBank from './demoAssignmentBank.json' with { type: 'json' };
++
++const lesson = (id) => demoAssignmentBank.find((entry) => entry.id === id);
++
++export const TOUR_CLASS_NAME = 'Algebra I, Period 2';
++export const TOUR_TICKET = lesson('systems-dol');
++
++const FINISHED = [
++  'Mei Fallowmint', 'Nadia Pebblestow', 'Omar Yarrowstead', 'Paloma Gladmere', 'Rashad Nimblewood', 'Rosalind Underbriar',
++  'Samir Cinderlow', 'Sofía Kestrelby', 'Tariq Sparrowick', 'Thalia Ostrendale', 'Trevor Dapplestow', 'Valeria Lanternby',
++  'Vihaan Umberlow', 'Willa Elderquill', 'Ximena Lilacombe', 'Yusuf Silverquill', 'Zoe Amberquist', 'Aaliyah Saffronley',
++  'Abel Cloverstoke',
++];
++const WORKING = [['Adriana Jasperfield', 4], ['Alejandro Quaverley', 3], ['Amina Yonderly', 5]];
++
++// Question by question, who typed something else: { place in FINISHED: what they typed }. Everyone else was right.
++const TYPED_WRONG = [
++  { 2: '-1', 5: '5', 9: '-1', 13: '1' },
++  { 5: '7', 9: '9', 16: '7' },
++  { 0: '5', 2: '5', 4: '6', 5: '5', 7: '5', 9: '14', 11: '6', 13: '5', 15: '6', 18: '5' },
++  { 9: '12', 13: '7' },
++  { 2: '5', 5: '5', 7: '9', 9: '9', 16: '5' },
++];
++
++export const TOUR_STUDENTS = Object.freeze([
++  ...FINISHED.map((name, place) => ({
++    name,
++    finished: true,
++    answers: TOUR_TICKET.questions.map((question, index) => TYPED_WRONG[index][place] ?? question.acceptedAnswers[0]),
++  })),
++  ...WORKING.map(([name, onQuestion]) => ({ name, finished: false, onQuestion, answers: [] })),
++]);
++
++/** The exit ticket as the teacher reads it: each question with who was right and what the others typed. */
++export const tourResults = (students = TOUR_STUDENTS, questions = TOUR_TICKET.questions) => {
++  const finished = students.filter((student) => student.finished);
++  const rows = questions.map((question, index) => {
++    const missed = finished
++      .filter((student) => !question.acceptedAnswers.includes(student.answers[index]))
++      .map((student) => ({ name: student.name, typed: student.answers[index] }));
++    return { index, question, missed, right: finished.length - missed.length };
++  });
++  const mostMissed = rows.reduce((worst, row) => (row.right < worst.right ? row : worst), rows[0]);
++  return { rows, mostMissed, finished: finished.length, working: students.filter((student) => !student.finished), total: students.length };
++};
++
++/** The answer most of those who missed a question typed, and how many did. */
++export const commonestMiss = (row) => {
++  const counts = new Map();
++  row.missed.forEach(({ typed }) => counts.set(typed, (counts.get(typed) || 0) + 1));
++  const [typed, count] = [...counts].sort((a, b) => b[1] - a[1])[0] || [null, 0];
++  return { typed, count };
++};
++
++/** The lesson the teacher gives: three more systems, from the demo's own bank. */
++const QUIZ = lesson('systems-quiz');
++export const TOUR_LESSON = Object.freeze({
++  id: 'tour-systems-practice',
++  title: 'Solving Systems by Substitution',
++  teks: QUIZ.teks,
++  questions: ['systems-quiz-q2', 'systems-quiz-q4', 'systems-quiz-q1'].map((id) => QUIZ.questions.find((question) => question.questionId === id)),
++});
+diff --git a/src/platform/demo/demoFrontSwitch.js b/src/platform/demo/demoFrontSwitch.js
+new file mode 100644
+index 000000000..f97c5d9d7
+--- /dev/null
++++ b/src/platform/demo/demoFrontSwitch.js
+@@ -0,0 +1,14 @@
++/*
++ * DEMO EXPERIENCE TO THE FRONT: ITS ONE SWITCH (the owner's Q691, 29 December 2026).
++ *
++ * OFF as shipped. The build turns it into the constant globalThis.__DEMO_FRONT__
++ * (vite.config.js), which the two menus and Demo Experience ask: set to false,
++ * the code is what it was before it existed, and what stays is two unused rules in
++ * the new teacher view's stylesheet (teacherNext.css). In node, and in any
++ * build that does not define it, it reads undefined: off.
++ *
++ * On: Demo Experience is right after Home in both teacher views, under that one
++ * name, and opens on a guided first five minutes (components/demo/DemoTeacherTour.jsx).
++ * Turning it on is the owner's decision. tests/platform/demoTeacherTour.test.mjs holds it false.
++ */
++export const DEMO_FRONT = false;
+diff --git a/tests/platform/demoTeacherTour.test.mjs b/tests/platform/demoTeacherTour.test.mjs
+new file mode 100644
+index 000000000..8696fa9bd
+--- /dev/null
++++ b/tests/platform/demoTeacherTour.test.mjs
+@@ -0,0 +1,65 @@
++// A TEACHER'S FIRST FIVE MINUTES IN DEMO EXPERIENCE (the owner's Q691).
++// Off as shipped: the screen is what it was. On: it opens on a guide whose every number is worked out from what its
++// made-up students typed, and which reads and saves nothing.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { DEMO_FRONT } from '../../src/platform/demo/demoFrontSwitch.js';
++import { TOUR_LESSON, TOUR_STUDENTS, TOUR_TICKET, commonestMiss, tourResults } from '../../src/demo/demoTourClass.js';
++import { demoFrontLoaded as loaded } from './helpers/demoFrontLoaded.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++test('off as shipped: the screen is the one before it', async () => {
++  assert.equal(DEMO_FRONT, false, 'turning it on is the owner\'s decision');
++  const { screen } = await loaded(false);
++  assert.match(screen, /Start Guided Presentation/);
++  assert.doesNotMatch(screen, /five minutes/);
++});
++
++test('on: the screen opens on the guide, says everyone is made up, and offers a way past it', async () => {
++  const { screen } = await loaded(true);
++  assert.match(screen, /See a class at work in five minutes/);
++  assert.match(screen, /made up/i);
++  assert.match(screen, /Start\b.*Look around on your own/);
++  assert.doesNotMatch(screen, /Guided Presentation/);
++});
++
++test('the class adds up: what the screen counts is what the students typed', () => {
++  const results = tourResults();
++  assert.equal(results.finished + results.working.length, results.total);
++  assert.equal(new Set(TOUR_STUDENTS.map((student) => student.name)).size, results.total, 'no two students share a name');
++  results.rows.forEach((row) => {
++    assert.equal(row.right + row.missed.length, results.finished);
++    assert.ok(row.missed.every((entry) => entry.name && !row.question.acceptedAnswers.includes(entry.typed)));
++  });
++  const others = results.rows.filter((row) => row !== results.mostMissed);
++  assert.ok(others.every((row) => row.right > results.mostMissed.right), 'one question stands out, and only one');
++  assert.ok(commonestMiss(results.mostMissed).count > 1, 'and one wrong answer to it');
++  results.working.forEach((student) => assert.ok(student.onQuestion >= 1 && student.onQuestion <= TOUR_TICKET.questions.length));
++});
++
++test('a wrong answer typed by two or more is one a student would reach, not a random number', () => {
++  // Most missed: x + y = 12 and y = x - 2. 5 is the y of the solution; 6 drops the 2; 14 does not halve.
++  const { mostMissed } = tourResults();
++  const x = Number(mostMissed.question.acceptedAnswers[0]);
++  assert.equal(mostMissed.question.formula, 'x+y=12 and y=x-2');
++  assert.equal(Number(commonestMiss(mostMissed).typed), x - 2);
++  assert.deepEqual([...new Set(mostMissed.missed.map((entry) => entry.typed))].sort(), ['14', '5', '6']);
++});
++
++test('the lesson given is real questions, and none of them is on the exit ticket', () => {
++  assert.equal(TOUR_LESSON.questions.length, 3);
++  assert.ok(TOUR_LESSON.questions.every((question) => question?.prompt && question.acceptedAnswers.length));
++  const asked = new Set(TOUR_TICKET.questions.map((question) => question.formula));
++  assert.ok(TOUR_LESSON.questions.every((question) => !asked.has(question.formula)));
++});
++
++test('the guide has no way to a record, a server or this device\'s storage', () => {
++  const guide = executableSource(readFileSync('src/components/demo/DemoTeacherTour.jsx', 'utf8'));
++  const people = executableSource(readFileSync('src/demo/demoTourClass.js', 'utf8'));
++  assert.deepEqual([...guide.matchAll(/from\s+'([^']+)'/g)].map(([, from]) => from), ['react', '../../MathDisplay.jsx', '../../QuestionEngine.jsx', '../../attemptPolicy.js', '../../demo/demoTourClass.js']);
++  assert.deepEqual([...people.matchAll(/from\s+'([^']+)'/g)].map(([, from]) => from), ['./demoAssignmentBank.json']);
++  assert.doesNotMatch(guide + people, /localStorage|sessionStorage|indexedDB|fetch\(|import\(|firebase|saveDemoSeed/);
++  assert.match(guide, /draftKey=\{null\}/, 'the question player keeps no draft');
++  assert.match(guide, /executionScope="demo"/);
++});
+diff --git a/tests/platform/helpers/demoFrontLoaded.mjs b/tests/platform/helpers/demoFrontLoaded.mjs
+new file mode 100644
+index 000000000..b02609a1c
+--- /dev/null
++++ b/tests/platform/helpers/demoFrontLoaded.mjs
+@@ -0,0 +1,49 @@
++// What a teacher gets from the menus and from Demo Experience with its switch (src/platform/demo/demoFrontSwitch.js) on
++// or off: read from the real components, not from their text.
++import { execFile } from 'node:child_process';
++import { promisify } from 'node:util';
++
++// The modules ask the constant as they load, and one process holds one app: each answer gets a process of its own.
++const LOAD = `
++import React from 'react';
++import { Writable } from 'node:stream';
++import { renderToPipeableStream, renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++const [on, lacksTools] = [process.argv[1] === 'on', process.argv[2] === 'lacksTools'];
++if (on) globalThis.__DEMO_FRONT__ = true;
++if (lacksTools) {
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = true;
++  globalThis.mathmasterDistrict = { features: {}, gradebook: { name: '' }, settings: {} };
++}
++const server = await createServer({ server: { middlewareMode: true, ws: false, hmr: false }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__DEMO_FRONT__': JSON.stringify(on), 'globalThis.__SCREENS_FOLLOW_DISTRICT__': JSON.stringify(lacksTools) } });
++const load = (path) => server.ssrLoadModule(path);
++const { default: Sidebar } = await load('/src/TeacherSidebar.jsx');
++const places = await load('/src/platform/teacher/nextView/teacherPlaces.js');
++const { default: Demo } = await load('/src/components/demo/DemoExperience.jsx');
++// The guide is fetched as it opens: wait for it, as a browser does.
++const whole = (element) => new Promise((resolve, reject) => {
++  let text = '';
++  const out = new Writable({ write(chunk, _encoding, next) { text += chunk; next(); }, final(done) { done(); resolve(text); } });
++  const { pipe } = renderToPipeableStream(element, { onAllReady: () => pipe(out), onError: reject });
++});
++const markup = renderToStaticMarkup(React.createElement(Sidebar, { activeTab: 'home', onSelectTab() {}, onToggleCollapsed() {} }));
++const answer = {
++  menu: [...markup.matchAll(/<button[^>]*title="([^"]+)"/g)].map(([, title]) => title).filter((title) => title !== 'Collapse sidebar'),
++  places: places.TEACHER_PLACES.map((place) => ({ label: place.label, tabs: place.tabs.map((entry) => entry.key) })),
++  demoPlace: places.placeForTab('demo').id, demoLabel: places.tabLabel('demo'), unknown: places.placeForTab('notATab').id,
++  found: places.findScreens('demo')[0].tabId,
++  screen: (await whole(React.createElement(Demo))).replace(/<script[^]*?<.script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' '),
++};
++await server.close();
++process.stdout.write('ANSWER' + JSON.stringify(answer), () => process.exit(0));
++`;
++const answers = new Map();
++/** `lacksTools`: for a teacher of a district with none of the optional tools, whose screens follow it (SCREENS_FOLLOW_DISTRICT). */
++export const demoFrontLoaded = (on, { lacksTools = false } = {}) => {
++  const key = `${on} ${lacksTools}`;
++  if (!answers.has(key)) {
++    answers.set(key, promisify(execFile)(process.execPath, ['--input-type=module', '-e', LOAD, on ? 'on' : 'off', lacksTools ? 'lacksTools' : ''], { maxBuffer: 1 << 24 })
++      .then(({ stdout }) => JSON.parse(stdout.slice(stdout.indexOf('ANSWER') + 6))));
++  }
++  return answers.get(key);
++};

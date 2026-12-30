@@ -1,0 +1,1388 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index a6cf6277c..300605592 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -156,6 +156,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_FIRST_DAY` | `src/platform/teacher/firstDay/firstDaySwitch.js` (the build defines `globalThis.__TEACHER_FIRST_DAY__` from it, `vite.config.js`; `docs/plans/2026-12-29-new-teacher-first-day.md`) | off | `true`: until a teacher's classes have had a first lesson, Home shows one next step in place of the live room, and a Library with no lesson at all offers the starter lesson, which is a file of the website and is saved only when a teacher creates it. No server function and no stored record is new | `teacherFirstDay.test.mjs` (it ships off, and off every screen draws as before) |
++| `DEMO_STUDENT_FIRST_FIVE` | `src/demo/firstFive/demoStudentFirstFiveSwitch.js` (the build defines `globalThis.__DEMO_STUDENT_FIRST_FIVE__` from it, `vite.config.js`) | off | one button in Demo Experience, for a teacher, opens a made-up student's guided first five minutes in the new student view's screens; nothing is saved and no real student can reach it. Off: the path is in no file of the build (`tests/platform/demoStudentFirstFive.test.mjs`) |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+ | `DISTRICT_ADMIN_SCREENS` | `src/platform/roles/districtAdminScreens.js` (the build defines `globalThis.__DISTRICT_ADMIN_SCREENS__` from it, `vite.config.js`; the screens the owner approved with W2 on 2026-12-18; `docs/plans/2026-12-29-new-district-setup.md`) | off | `true`: Administration opens for a district administrator (the sign-in's `districtAdmin` label, which nobody carries while `ROLE_SWITCHES.issueRoleClaims` is off) with two tabs, their district's Classes and Accounts. Every action stays the server's. No new server function, rule or index | `districtAdminScreens.test.mjs` (off as shipped; only the named files ask it); off, every built file has the content it had before; `tests/browser/districtAdminScreens.mjs` drives the real app with it off and on |
+diff --git a/docs/plans/switch-ledger/notes/demo-student-first-five.md b/docs/plans/switch-ledger/notes/demo-student-first-five.md
+new file mode 100644
+index 000000000..cf77d7e4b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/demo-student-first-five.md
+@@ -0,0 +1,13 @@
++# A student's guided first five minutes, in Demo Experience (lane: demo student five minutes)
++
++Box **b**, behind a switch that is off: every hunk is a new file. Track 1 of Q691.
++
++**The switch:** `DEMO_STUDENT_FIRST_FIVE` (`src/demo/firstFive/demoStudentFirstFiveSwitch.js`), **false**. `vite.config.js` turns it into the constant `globalThis.__DEMO_STUDENT_FIRST_FIVE__`, and Demo Experience asks that constant before it fetches or draws anything of the path. Off, the path is in no file of the build. Turning it on is the owner's decision, asked by the integrator.
++
++**What it adds when on:** one button in Demo Experience, "See what a student sees". It opens the new student view's own Home, Assignments and question frame, and today's Grades, for a made-up student, with a guide over them. `NEW_STUDENT_VIEW` stays as it is.
++
++**Why no real student can meet it:** the only way in is Demo Experience, a tab of the teacher workspace; the page draws the made-up student and refuses any record with an id; and no student screen names it. **Why nothing is saved:** the screens are given no student id and the question no draft key, and the answers are held in the page.
++
++**What proves it:** `tests/platform/demoStudentFirstFive.test.mjs`, and in a browser `tests/browser/demoStudentFirstFive.mjs`, which compares the school's records and the device's storage before and after the whole path.
++
++**One existing check is edited,** `tests/platform/studentQuestionFrame.test.mjs`, "no file of today's imports the frame but the workspace". Old: the workspace is the only importer of the question's frame. New: the workspace and `src/components/demo/firstFive/FirstFiveQuestion.jsx`, those two and no other. The test holds the build still while the new student view is off; with this switch off that file is in no build. The student polish audit asked for the edit and wrote it.
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/DemoFirstFiveEntry.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoFirstFiveEntry.jsx.json
+new file mode 100644
+index 000000000..016b85d2b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoFirstFiveEntry.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"884f71f6c82f9481","at":"+1,27 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the button in Demo Experience that opens a student's guided first five minutes"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
+new file mode 100644
+index 000000000..e60b535f0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"64d007c816e91031","at":"+1,182 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the page of the guided first five minutes: the new student view's own screens, for the made-up student only"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
+new file mode 100644
+index 000000000..aef6661b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveGuide.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fa1e8fc43c5e5ed1","at":"+1,120 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the guide's ring and card"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveQuestion.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveQuestion.jsx.json
+new file mode 100644
+index 000000000..fa34ce1eb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/FirstFiveQuestion.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"e3f2ee5813784d05","at":"+1,112 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the one question of the path, answered in memory"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/firstFive.css.json b/docs/plans/switch-ledger/src/components/demo/firstFive/firstFive.css.json
+new file mode 100644
+index 000000000..9a9d3e756
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/firstFive.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"91800af5ea20c8a8","at":"+1,53 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the path's own styles, loaded only with its page"}
++]
+diff --git a/docs/plans/switch-ledger/src/demo/firstFive/demoStudentFirstFiveSwitch.js.json b/docs/plans/switch-ledger/src/demo/firstFive/demoStudentFirstFiveSwitch.js.json
+new file mode 100644
+index 000000000..4ca9722c9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/demo/firstFive/demoStudentFirstFiveSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"88915d5eb80b56e5","at":"+1,17 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the switch itself, false"}
++]
+diff --git a/docs/plans/switch-ledger/src/demo/firstFive/firstFiveSteps.js.json b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveSteps.js.json
+new file mode 100644
+index 000000000..ba2098583
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveSteps.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4bd261935cdabbd2","at":"+1,111 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the guide's steps and words"}
++]
+diff --git a/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
+new file mode 100644
+index 000000000..6b821e4fe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d349e8a6418ed4e3","at":"+1,135 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
++]
+diff --git a/src/components/demo/firstFive/DemoFirstFiveEntry.jsx b/src/components/demo/firstFive/DemoFirstFiveEntry.jsx
+new file mode 100644
+index 000000000..101eeea52
+--- /dev/null
++++ b/src/components/demo/firstFive/DemoFirstFiveEntry.jsx
+@@ -0,0 +1,27 @@
++import { Suspense, lazy, useRef, useState } from 'react';
++import { FIRST_FIVE_WORDS } from '../../../demo/firstFive/firstFiveSteps.js';
++
++/*
++ * THE WAY INTO A STUDENT'S GUIDED FIRST FIVE MINUTES: one button in Demo
++ * Experience. Fetched and drawn only while DEMO_STUDENT_FIRST_FIVE is on
++ * (src/demo/firstFive/demoStudentFirstFiveSwitch.js). The path itself, with
++ * the student's screens, is fetched on the press and not before.
++ */
++const DemoStudentFirstFive = lazy(() => import('./DemoStudentFirstFive.jsx'));
++
++export default function DemoFirstFiveEntry() {
++  const [open, setOpen] = useState(false);
++  const buttonRef = useRef(null);
++  const close = () => {
++    setOpen(false);
++    // The page under it is drawn again first, then the button can take focus.
++    requestAnimationFrame(() => buttonRef.current?.focus());
++  };
++  return (
++    <section data-first-five-entry="" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px', marginBottom: 18, padding: 16, border: '1px solid var(--mm-primary-border)', borderRadius: 12, background: 'var(--mm-surface-tint)' }}>
++      <button ref={buttonRef} type="button" onClick={() => setOpen(true)} style={{ minHeight: 44, padding: '10px 18px', border: 0, borderRadius: 8, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', font: 'inherit', fontWeight: 800, cursor: 'pointer' }}>{FIRST_FIVE_WORDS.open}</button>
++      <span style={{ color: 'var(--mm-text-muted)' }}>{FIRST_FIVE_WORDS.openNote}</span>
++      {open && <Suspense fallback={<span role="status">Opening…</span>}><DemoStudentFirstFive onClose={close} /></Suspense>}
++    </section>
++  );
++}
+diff --git a/src/components/demo/firstFive/DemoStudentFirstFive.jsx b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
+new file mode 100644
+index 000000000..a76d21905
+--- /dev/null
++++ b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
+@@ -0,0 +1,182 @@
++import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
++import { createPortal } from 'react-dom';
++import StudentFrameChrome from '../../../app/student/next/StudentFrameChrome.js';
++import { FIRST_FIVE_EVENT, FIRST_FIVE_PLACE, FIRST_FIVE_START, FIRST_FIVE_STEP, FIRST_FIVE_WORDS as WORDS, firstFiveAfter, firstFiveGuide, firstFiveStep } from '../../../demo/firstFive/firstFiveSteps.js';
++import { FIRST_FIVE_ID_GIVEN, FIRST_FIVE_STUDENT, createFirstFiveWork, firstFiveScreens, isFirstFiveStudent, withFirstFiveRecord } from '../../../demo/firstFive/firstFiveStudent.js';
++import { LEVEL, STUDENT_DESTINATION } from '../../../platform/student/navigationModel.js';
++import Dialog from '../../../ui/Dialog.jsx';
++import StudentNextAssignments from '../../student/next/StudentNextAssignments.jsx';
++import StudentNextHome from '../../student/next/StudentNextHome.jsx';
++import FirstFiveGuide from './FirstFiveGuide.jsx';
++import FirstFiveQuestion from './FirstFiveQuestion.jsx';
++import './firstFive.css';
++
++/*
++ * A STUDENT'S GUIDED FIRST FIVE MINUTES (Demo Experience; switched by
++ * DEMO_STUDENT_FIRST_FIVE).
++ *
++ * The new student view's own screens (its frame, Home, Assignments, the
++ * question) and today's Grades, drawn for a made-up student, with a guide over
++ * them. The screens are not copies and are not changed for this. They are
++ * handed no student id, so the ones that ask a server about the signed-in
++ * student ask nothing, and everything done here is this component's state:
++ * closing it forgets it.
++ *
++ * It draws one student, the made-up one, and nothing for anybody else.
++ */
++const PLACE = FIRST_FIVE_PLACE;
++const StudentGradeCenter = lazy(() => import('../../student/StudentGradeCenter.jsx'));
++const NO_WAYS = Object.freeze([]);
++const NO_TEAMS = Object.freeze({ status: 'none', grades: null, reason: null });
++const PLACE_OF = Object.freeze({ [STUDENT_DESTINATION.HOME]: PLACE.HOME, [STUDENT_DESTINATION.ASSIGNMENTS]: PLACE.ASSIGNMENTS, [STUDENT_DESTINATION.GRADES]: PLACE.GRADES });
++const DASHBOARD_MODE = Object.freeze({
++  [LEVEL.HOME]: 'assignments', [LEVEL.ASSIGNMENTS]: 'assignmentsCenter', [LEVEL.GRADES]: 'grades', [LEVEL.REWARDS]: 'rewards', [LEVEL.MATH_PATH]: 'mathPath', [LEVEL.SECURE_EXAMS]: 'secureExams',
++});
++
++/** Publishes now, and after either part changes size: what the frame needs of publishAfterResize.js, which belongs to the first load. */
++const observeThenPublish = ({ targets, publish }) => {
++  publish();
++  let frame = 0;
++  const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(publish); });
++  targets.filter(Boolean).forEach((target) => observer.observe(target));
++  return () => { cancelAnimationFrame(frame); observer.disconnect(); };
++};
++
++export default function DemoStudentFirstFive({ student = FIRST_FIVE_STUDENT, onClose }) {
++  if (!isFirstFiveStudent(student)) return null;
++  return createPortal(<FirstFivePage student={student} onClose={onClose} />, document.body);
++}
++
++function FirstFivePage({ student, onClose }) {
++  const [now] = useState(() => Date.now());
++  const [work, setWork] = useState(() => createFirstFiveWork(now));
++  const [at, setAt] = useState({ place: PLACE.SIGN_IN, level: null, assignmentId: null, questionIndex: 0 });
++  const [done, setDone] = useState(FIRST_FIVE_START);
++  const [guided, setGuided] = useState(true);
++  const pageRef = useRef(null);
++
++  // The teacher's page is kept where it was, scroll and all, and drawn again when this closes.
++  useLayoutEffect(() => {
++    const root = document.documentElement;
++    const scrolled = window.scrollY;
++    root.dataset.firstFive = '';
++    window.scrollTo(0, 0);
++    return () => { delete root.dataset.firstFive; window.scrollTo(0, scrolled); };
++  }, []);
++  // Each place starts at its top, with focus on the page, as a screen change does.
++  useEffect(() => { window.scrollTo(0, 0); pageRef.current?.focus({ preventScroll: true }); }, [at.place, at.level]);
++
++  const screens = useMemo(() => firstFiveScreens(work, now), [work, now]);
++  const tell = useCallback((event) => setDone((before) => firstFiveAfter(before, event)), []);
++  const supportSeen = useCallback(({ open, used }) => {
++    tell({ kind: FIRST_FIVE_EVENT.SUPPORT_OPENED, open });
++    if (used) tell({ kind: FIRST_FIVE_EVENT.SUPPORT_USED });
++  }, [tell]);
++  const navigate = (destination) => setAt({ place: PLACE_OF[destination] || PLACE.OTHER, level: destination, assignmentId: null, questionIndex: 0 });
++  const goHome = () => navigate(STUDENT_DESTINATION.HOME);
++  const openGrades = () => navigate(STUDENT_DESTINATION.GRADES);
++  const start = (assignmentId, questionIndex = 0) => setAt({ place: PLACE.QUESTION, level: LEVEL.ASSIGNMENT, assignmentId, questionIndex });
++  // A lesson with work left opens at it; a finished one is read in Grades.
++  const openLesson = (assignmentId) => {
++    const row = screens.todayByAssignment[assignmentId];
++    const open = row?.nextQuestionIndex ?? null;
++    if (screens.nextAction?.assignment?.id === assignmentId) return start(assignmentId, screens.nextAction.questionIndex ?? 0);
++    return open === null ? openGrades() : start(assignmentId, open);
++  };
++  const restart = () => {
++    setWork(createFirstFiveWork(now));
++    setDone(FIRST_FIVE_START);
++    setGuided(true);
++    setAt({ place: PLACE.SIGN_IN, level: null, assignmentId: null, questionIndex: 0 });
++  };
++
++  const bar = (
++    <div className="dff-bar" role="note">
++      <span>{WORDS.bar(student.firstName)}</span>
++      <button type="button" className="dff-button" onClick={onClose}>{WORDS.leave}</button>
++    </div>
++  );
++  if (at.place === PLACE.SIGN_IN) {
++    return (
++      <div className="dff-page" ref={pageRef} tabIndex={-1} data-first-five={at.place}>
++        {bar}
++        <main className="dff-middle">
++          <section className="dff-card dff-panel" aria-labelledby="dff-sign-in">
++            <h1 className="dff-title" id="dff-sign-in">{WORDS.signIn.title}</h1>
++            <p className="dff-body">{WORDS.signIn.body(student)}</p>
++            <div className="dff-buttons"><button type="button" className="dff-button dff-button--primary" onClick={goHome}>{WORDS.signIn.button(student)}</button></div>
++            <p className="dff-note">{WORDS.signIn.note}</p>
++          </section>
++        </main>
++      </div>
++    );
++  }
++
++  const assignment = at.place === PLACE.QUESTION ? work.assignments.find((entry) => entry.id === at.assignmentId) : null;
++  const guide = guided ? firstFiveGuide(at.place, done) : null;
++  const frame = {
++    routes: { navigateStudent: navigate, openStudentOriginLevel: navigate, studentDashboardMode: DASHBOARD_MODE[at.level] || 'assignments', assignmentResultRoute: null, activeTestCycleOrigin: null },
++    pathFor: null,
++    activeView: assignment ? 'assignment' : 'dashboard',
++    secureExam: null,
++    support: {},
++    saveStatus: null,
++    lateOrMissing: screens.dashboard.lateOrMissingCount || 0,
++    skipLink: null,
++    observeThenPublish,
++    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: student.period, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
++    live: null,
++  };
++  const next = { student: null, latePass: null, rewardWallet: null, weeklyPath: screens.weeklyPath, gradeCenter: screens.gradeCenter, gradingPeriodSettings: null, recoveryByAssignment: {}, ways: NO_WAYS };
++
++  return (
++    <div className="dff-page" ref={pageRef} tabIndex={-1} data-first-five={at.place}>
++      {bar}
++      {/* Before the screen, so Tab reaches it first. It is drawn over the page wherever it stands here. */}
++      {guide && <FirstFiveGuide guide={guide} onNext={() => tell({ kind: FIRST_FIVE_EVENT.NEXT })} onSkip={() => setGuided(false)} />}
++      <div data-student-frame-slot="">
++        <StudentFrameChrome frame={frame} />
++        <div data-authenticated-student-shell="">
++          {at.place === PLACE.HOME && (
++            <main>
++              <StudentNextHome dashboard={screens.dashboard} nextAction={screens.nextAction} next={next} onStartAssignment={start} onOpenResult={openLesson} onOpenMathPath={() => navigate(STUDENT_DESTINATION.MATH_PATH)} onNavigate={navigate} />
++            </main>
++          )}
++          {at.place === PLACE.ASSIGNMENTS && <StudentNextAssignments dashboard={screens.dashboard} gradeCenter={screens.gradeCenter} next={next} onNavigate={navigate} onContinue={(id, index) => (index === undefined ? openLesson(id) : start(id, index))} onOpenResult={openLesson} onPractice={(id) => start(id, 0)} />}
++          {at.place === PLACE.GRADES && <Suspense fallback={<p role="status" style={{ padding: 20 }}>Opening your grades…</p>}><StudentGradeCenter gradeCenter={screens.gradeCenter} todayByAssignment={screens.todayByAssignment} waysToRaise={NO_WAYS} teamsGrades={NO_TEAMS} latePass={null} onOpenResult={openLesson} onStart={openLesson} onNavigate={navigate} /></Suspense>}
++          {assignment && (
++            <FirstFiveQuestion
++              work={work} assignment={assignment} questionIndex={at.questionIndex}
++              onQuestion={(questionIndex) => setAt((before) => ({ ...before, questionIndex }))}
++              onRecord={(assignmentId, questionIndex, record) => setWork((before) => withFirstFiveRecord(before, assignmentId, questionIndex, record))}
++              onAnswered={(answer) => tell({ kind: FIRST_FIVE_EVENT.ANSWERED, ...answer })}
++              onSupport={supportSeen} onLeave={goHome}
++            />
++          )}
++          {at.place === PLACE.OTHER && (
++            <main className="dff-middle">
++              <section className="dff-card dff-panel" aria-labelledby="dff-not-here">
++                <h1 className="dff-title" id="dff-not-here">{WORDS.notHere.title}</h1>
++                <p className="dff-body">{WORDS.notHere.body}</p>
++                <div className="dff-buttons"><button type="button" className="dff-button dff-button--primary" onClick={goHome}>{WORDS.notHere.button}</button></div>
++              </section>
++            </main>
++          )}
++        </div>
++      </div>
++      {guided && firstFiveStep(at.place, done) === FIRST_FIVE_STEP.END && (
++        <div className="dff-scrim">
++          <Dialog className="dff-card dff-panel" aria-labelledby="dff-end" onClose={() => setGuided(false)}>
++            <h2 className="dff-title" id="dff-end">{WORDS.end.title}</h2>
++            <p className="dff-body">{WORDS.end.body}</p>
++            <div className="dff-buttons">
++              <button type="button" className="dff-button dff-button--primary" onClick={onClose}>{WORDS.leave}</button>
++              <button type="button" className="dff-button" onClick={() => setGuided(false)}>{WORDS.end.look}</button>
++              <button type="button" className="dff-button" onClick={restart}>{WORDS.end.again}</button>
++            </div>
++          </Dialog>
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/src/components/demo/firstFive/FirstFiveGuide.jsx b/src/components/demo/firstFive/FirstFiveGuide.jsx
+new file mode 100644
+index 000000000..7cfbfc46b
+--- /dev/null
++++ b/src/components/demo/firstFive/FirstFiveGuide.jsx
+@@ -0,0 +1,120 @@
++import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
++import { FIRST_FIVE_STEPS, FIRST_FIVE_WORDS } from '../../../demo/firstFive/firstFiveSteps.js';
++
++/*
++ * THE GUIDE: one ring around what to press, and one card that says so.
++ *
++ * It is not a dialog. The page under it works as it always does, focus is
++ * never taken, and the card is placed where it covers neither what it points
++ * at nor, when there is room, the work. "Leave the guide" and Escape end it.
++ */
++const GAP = 12;
++const EDGE = 12;
++// A question's Submit and tools: a column beside the work, or a bar under it.
++const TOOLS = ['.mathmaster-desktop-action-bar', '.portrait-action-bar'];
++
++const boxOf = (selectors) => {
++  for (const selector of selectors) {
++    for (const element of document.querySelectorAll(selector)) {
++      const { left, top, right, bottom } = element.getBoundingClientRect();
++      if (right > left && bottom > top) return { left, top, right, bottom };
++    }
++  }
++  return null;
++};
++
++/** Is the target really in sight? A part scrolled under the page's own bars gets no ring over them. The card may be over it. */
++const inSight = ({ left, top, right, bottom }, selectors) => {
++  const across = (left + right) / 2;
++  return [0.25, 0.75].every((part) => {
++    const under = document.elementFromPoint(across, top + (bottom - top) * part);
++    return Boolean(under) && (Boolean(under.closest('.dff-guide')) || selectors.some((selector) => under.closest(selector)));
++  });
++};
++
++const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
++
++/**
++ * Where the card goes: under `near` while that is a column of its own, beside
++ * the target where it fits, else the window's bottom corner. Where that corner
++ * is a question's Submit and tools (`keep`), it is the top one. Never over
++ * what it points at, where there is room.
++ */
++export const placeGuideCard = ({ target, near = null, keep = null, corner: keepsToCorner = false, card, view }) => {
++  const { width, height } = card;
++  const at = (left, top) => ({ left, top, right: left + width, bottom: top + height });
++  const fits = (box) => box.left >= EDGE && box.top >= EDGE && box.right <= view.width - EDGE && box.bottom <= view.height - EDGE && !(target && meets(box, target)) && !(keep && meets(box, keep));
++  const clampLeft = (left) => Math.max(EDGE, Math.min(left, view.width - width - EDGE));
++  const clampTop = (top) => Math.max(EDGE, Math.min(top, view.height - height - EDGE));
++  const corner = at(view.width - width - EDGE, view.height - height - EDGE);
++  const nearIsColumn = near && near.right - near.left <= width * 1.5;
++  const choices = [
++    nearIsColumn && at(near.left, Math.max(EDGE, near.bottom + GAP)),
++    keepsToCorner && corner,
++    target && at(clampLeft(target.left), target.bottom + GAP),
++    target && at(target.right + GAP, clampTop(target.top)),
++    target && at(target.left - width - GAP, clampTop(target.top)),
++    target && at(clampLeft(target.left), target.top - height - GAP),
++    corner,
++    at(view.width - width - EDGE, EDGE),
++  ].filter(Boolean);
++  const { left, top } = choices.find(fits) || corner;
++  return { left, top };
++};
++
++export default function FirstFiveGuide({ guide, onNext, onSkip }) {
++  const cardRef = useRef(null);
++  const titleId = useId();
++  const [spot, setSpot] = useState(null);
++
++  // Follows the page: it scrolls, a question opens a panel, a screen arrives late. One measure a frame, only while shown.
++  useLayoutEffect(() => {
++    let frame;
++    let last = '';
++    const measure = () => {
++      const card = cardRef.current?.getBoundingClientRect();
++      if (card) {
++        const { targets, near, corner } = FIRST_FIVE_STEPS[guide.step];
++        const target = boxOf(targets);
++        const ring = target && inSight(target, targets) ? target : null;
++        const view = { width: document.documentElement.clientWidth, height: window.innerHeight };
++        const next = { ring, card: placeGuideCard({ target: ring, near: near ? boxOf([near]) : null, keep: near ? boxOf(TOOLS) : null, corner, card, view }) };
++        const key = JSON.stringify(next);
++        if (key !== last) { last = key; setSpot(next); }
++      }
++      frame = requestAnimationFrame(measure);
++    };
++    measure();
++    return () => cancelAnimationFrame(frame);
++  }, [guide.step]);
++
++  // Escape is the guide's only when nothing on the page has an Escape of its own to answer.
++  const skip = useRef(onSkip);
++  useEffect(() => { skip.current = onSkip; });
++  useEffect(() => {
++    const onKey = (event) => {
++      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
++      skip.current();
++    };
++    window.addEventListener('keydown', onKey);
++    return () => window.removeEventListener('keydown', onKey);
++  }, []);
++
++  const { ring, card } = spot || {};
++  return (
++    <>
++      {ring && <div className="dff-ring" aria-hidden="true" style={{ left: ring.left - 5, top: ring.top - 5, width: ring.right - ring.left + 10, height: ring.bottom - ring.top + 10 }} />}
++      <aside ref={cardRef} className="dff-card dff-guide" data-first-five-guide={guide.step} aria-labelledby={titleId} style={card ? { left: card.left, top: card.top } : { visibility: 'hidden' }}>
++        <div role="status">
++          <p className="dff-count">{FIRST_FIVE_WORDS.count(guide.at, guide.of)}</p>
++          <h2 className="dff-title" id={titleId}>{guide.title}</h2>
++          <p className="dff-body">{guide.body}</p>
++        </div>
++        <div className="dff-buttons">
++          {guide.next && <button type="button" className="dff-button dff-button--primary" onClick={onNext}>{guide.next}</button>}
++          {!guide.next && <button type="button" className="dff-button" onClick={onSkip}>{FIRST_FIVE_WORDS.skip}</button>}
++        </div>
++      </aside>
++    </>
++  );
++}
+diff --git a/src/components/demo/firstFive/FirstFiveQuestion.jsx b/src/components/demo/firstFive/FirstFiveQuestion.jsx
+new file mode 100644
+index 000000000..4cdf82a3b
+--- /dev/null
++++ b/src/components/demo/firstFive/FirstFiveQuestion.jsx
+@@ -0,0 +1,112 @@
++import { Suspense, lazy, useEffect, useRef, useState } from 'react';
++import StudentQuestionFrame from '../../../app/student/next/StudentQuestionFrame.jsx';
++import { getAssignmentLifecycle, studentDueDateLines } from '../../../assignmentLifecycle.js';
++import { emptyQuestionRecord } from '../../../attemptPolicy.js';
++import { ASSIGNMENT_NAV_HEIGHT_VAR, stickyHeightRef } from '../../../platform/layout/stickyHeightRef.js';
++import { FIRST_FIVE_ATTEMPTS, FIRST_FIVE_ID_GIVEN, firstFiveQuestions, firstFiveRecord, recordFirstFiveAnswer } from '../../../demo/firstFive/firstFiveStudent.js';
++
++/*
++ * ONE QUESTION OF THE GUIDED FIRST FIVE MINUTES: the real question
++ * (QuestionEngine) and the new view's frame beside it (StudentQuestionFrame),
++ * in the places the lesson's own screen gives them. The answer is marked by
++ * the question and recorded by the attempt rules, in this page's memory:
++ * there is no draft key, no assignment on a server and nobody to send it for.
++ */
++const QuestionEngine = lazy(() => import('../../../QuestionEngine.jsx'));
++const untouched = { current: false };
++const navigatorHeight = stickyHeightRef(ASSIGNMENT_NAV_HEIGHT_VAR);
++
++export default function FirstFiveQuestion({ work, assignment, questionIndex, onQuestion, onRecord, onAnswered, onSupport, onLeave }) {
++  const [collapsed, setCollapsed] = useState(false);
++  const [scratchpads, setScratchpads] = useState({});
++  const questions = firstFiveQuestions(assignment);
++  const recordAt = (index) => firstFiveRecord(work, assignment.id, index);
++  const record = recordAt(questionIndex);
++  const [now] = useState(() => Date.now());
++  const lifecycle = getAssignmentLifecycle(assignment, now);
++  const last = questions.length - 1;
++  const finished = questions.every((_, index) => ['correct', 'expired'].includes(recordAt(index).status));
++
++  const grade = async (isCorrect, questionDetails, parts, supportUsage, responseKey, about = {}) => {
++    const outcome = recordFirstFiveAnswer({
++      record: work.tracker?.[assignment.id]?.[questionIndex] || emptyQuestionRecord(), isCorrect, questionDetails, parts, supportUsage, responseKey,
++      partialCreditPercent: about.partialCreditPercent,
++    });
++    onRecord(assignment.id, questionIndex, outcome.record);
++    onAnswered({ isCorrect: outcome.result.isCorrect, remainingAttempts: outcome.result.remainingAttempts });
++    return outcome.result;
++  };
++  const go = (index) => { if (index >= 0 && index <= last) onQuestion(index); };
++
++  // What the guide needs to know of the Hint: is it open, and has it been read? The page says so; the question is not asked.
++  const screenRef = useRef(null);
++  useEffect(() => {
++    const screen = screenRef.current;
++    let said = '';
++    const look = () => {
++      const open = Boolean(screen.querySelector('.mathmaster-hint-panel'));
++      const used = Boolean(screen.querySelector('li[data-hint-source]'));
++      if (said === `${open} ${used}`) return;
++      said = `${open} ${used}`;
++      onSupport({ open, used });
++    };
++    look();
++    const observer = new MutationObserver(look);
++    observer.observe(screen, { childList: true, subtree: true });
++    return () => observer.disconnect();
++  }, [onSupport]);
++
++  return (
++    <div ref={screenRef} className="mathmaster-assignment-screen">
++      <div className="mathmaster-assignment-shell">
++        <nav ref={navigatorHeight} className={`mathmaster-assignment-unified-nav${collapsed ? ' is-collapsed' : ''}`} aria-label="Assignment navigation">
++          <div className="mathmaster-assignment-unified-top">
++            <button type="button" className="mathmaster-unified-nav-back" onClick={onLeave} aria-label="Back to Home" title="Back to Home">←</button>
++            <div className="mathmaster-collapsed-current-location" role="status">
++              <strong>{assignment.title}</strong>
++              <span>Question {questionIndex + 1} of {questions.length}</span>
++            </div>
++            <div className="mathmaster-unified-question-controls mathmaster-focus-inline-controls">
++              <button type="button" onClick={() => go(questionIndex - 1)} disabled={questionIndex === 0} aria-label="Previous question">‹ <span>Previous</span></button>
++              <button type="button" onClick={() => go(questionIndex + 1)} disabled={questionIndex === last} aria-label="Next question"><span>Next</span> ›</button>
++            </div>
++          </div>
++        </nav>
++        <main className="mathmaster-question-stage" style={{ background: 'var(--mm-surface)', borderRadius: 12, padding: 10, minHeight: 500 }}>
++            <StudentQuestionFrame
++              touched={untouched}
++              host={{
++                title: assignment.title, sectionLabel: 'Classwork', number: questionIndex + 1, count: questions.length,
++                backLabel: 'Back to Home', leave: onLeave, hasPrevious: questionIndex > 0, hasNext: questionIndex < last,
++                previous: () => go(questionIndex - 1), next: () => go(questionIndex + 1),
++                collapsed, toggleNavigator: () => setCollapsed((value) => !value), saveText: '', studentId: FIRST_FIVE_ID_GIVEN,
++                statusOpen: false, late: false, dates: studentDueDateLines(assignment, lifecycle), classroomGrade: null, dailyClasswork: null,
++              }}
++            />
++          <Suspense fallback={<p role="status" style={{ padding: 24, margin: 0 }}>Loading this question…</p>}><QuestionEngine
++            key={`${assignment.id}-${questionIndex}`}
++            question={questions[questionIndex]}
++            questionRecord={record}
++            generationKey={`demo-first-five|${assignment.id}|${questionIndex}`}
++            onGrade={grade}
++            onLoadScratchpad={async () => scratchpads[questionIndex] || null}
++            onSaveScratchpad={async (dataUrl, metadata) => setScratchpads((held) => ({ ...held, [questionIndex]: { dataUrl, metadata } }))}
++            maximumAttempts={FIRST_FIVE_ATTEMPTS}
++            activityRole="classwork"
++            assignmentLocked={false}
++            feedbackReleased
++            draftKey={null}
++            assignmentId={assignment.id}
++            executionScope="demo"
++            onNextQuestion={questionIndex < last ? () => go(questionIndex + 1) : null}
++            onContinueSection={finished ? onLeave : null}
++            continueSectionLabel={finished ? 'Home' : ''}
++            sectionComplete={finished}
++            sectionLabel="Classwork"
++            sectionQuestionCount={questions.length}
++          /></Suspense>
++        </main>
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/demo/firstFive/firstFive.css b/src/components/demo/firstFive/firstFive.css
+new file mode 100644
+index 000000000..303f2d74f
+--- /dev/null
++++ b/src/components/demo/firstFive/firstFive.css
+@@ -0,0 +1,53 @@
++/*
++ * A STUDENT'S GUIDED FIRST FIVE MINUTES (DemoStudentFirstFive.jsx). Loaded only
++ * with that page. The page is drawn beside #root and covers it: the teacher's
++ * page is kept, not drawn, while the path is open.
++ */
++html[data-first-five] #root { display: none; }
++.dff-page { min-height: 100vh; background: var(--mm-page-bg); color: var(--mm-text); font-family: "Segoe UI", system-ui, sans-serif; text-align: left; }
++.dff-bar {
++  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 16px;
++  background: var(--mm-accent-subtle); color: var(--mm-accent-text); font-size: calc(14 * var(--mm-px)); font-weight: 700;
++}
++.dff-card { box-sizing: border-box; border: 1px solid var(--mm-border); border-radius: 14px; background: var(--mm-surface); color: var(--mm-text); box-shadow: 0 12px 34px rgba(15, 23, 42, 0.26); }
++.dff-title { margin: 0; font-size: calc(18 * var(--mm-px)); font-weight: 800; line-height: 1.3; letter-spacing: normal; color: var(--mm-text-strong); }
++.dff-body { margin: 6px 0 0; font-size: calc(15 * var(--mm-px)); line-height: 1.45; }
++.dff-count { margin: 0 0 4px; font-size: calc(12 * var(--mm-px)); font-weight: 800; color: var(--mm-text-muted); }
++.dff-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
++.dff-button {
++  min-height: 40px; padding: 6px 14px; border: 1px solid var(--mm-border); border-radius: 10px; background: var(--mm-surface); color: var(--mm-primary-text);
++  font: inherit; font-size: calc(14 * var(--mm-px)); font-weight: 750; cursor: pointer;
++}
++.dff-button--primary { border-color: var(--mm-primary); background: var(--mm-primary); color: var(--mm-on-primary); }
++.dff-button:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
++
++/* The ring and the card are over the page's own bars (they stay below 1000) and under its dialogs. */
++.dff-ring { position: fixed; z-index: 1001; box-sizing: border-box; border: 3px solid var(--mm-primary); border-radius: 12px; pointer-events: none; }
++.dff-guide { position: fixed; z-index: 1002; width: min(276px, calc(100vw - 24px)); padding: 14px 16px; border: 2px solid var(--mm-primary); }
++
++/* A phone has little room over the work: the card is a low strip, as wide as the window. */
++@media (max-width: 599px) {
++  .dff-guide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; width: calc(100vw - 24px); padding: 8px 10px; }
++  .dff-guide .dff-title { font-size: calc(15 * var(--mm-px)); }
++  .dff-guide .dff-body { margin-top: 2px; font-size: calc(13 * var(--mm-px)); line-height: 1.35; }
++  .dff-guide .dff-count { margin: 0; }
++  .dff-guide .dff-buttons { margin: 0; }
++  .dff-guide .dff-button { max-width: 100px; padding-inline: 10px; font-size: calc(13 * var(--mm-px)); line-height: 1.25; }
++}
++
++.dff-middle { display: grid; place-items: center; min-height: calc(100vh - 60px); box-sizing: border-box; padding: 20px; }
++.dff-panel { width: min(440px, 100%); padding: 28px; }
++.dff-panel .dff-title { font-size: calc(24 * var(--mm-px)); }
++.dff-panel .dff-body { font-size: calc(16 * var(--mm-px)); }
++.dff-panel .dff-buttons { margin-top: 20px; }
++.dff-panel .dff-button { min-height: 46px; font-size: calc(16 * var(--mm-px)); }
++.dff-note { margin: 10px 0 0; font-size: calc(14 * var(--mm-px)); color: var(--mm-text-muted); }
++.dff-scrim { position: fixed; inset: 0; z-index: 1003; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, 0.45); }
++
++@media (prefers-reduced-motion: no-preference) {
++  .dff-ring { animation: dff-ring 1.6s ease-in-out 3; }
++  @keyframes dff-ring { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--mm-primary) 25%, transparent); } }
++}
++@media (forced-colors: active) { .dff-ring { border-color: Highlight; } .dff-card { border: 2px solid CanvasText; } }
++/* On a phone the question is the whole window, so the demo's own line waits on Home and Grades. */
++html[data-student-layout='phone'] .dff-page[data-first-five='question'] > .dff-bar { display: none; }
+diff --git a/src/demo/firstFive/demoStudentFirstFiveSwitch.js b/src/demo/firstFive/demoStudentFirstFiveSwitch.js
+new file mode 100644
+index 000000000..95d52c4b2
+--- /dev/null
++++ b/src/demo/firstFive/demoStudentFirstFiveSwitch.js
+@@ -0,0 +1,17 @@
++/*
++ * A STUDENT'S GUIDED FIRST FIVE MINUTES, IN DEMO EXPERIENCE: ITS ONE SWITCH.
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__DEMO_STUDENT_FIRST_FIVE__ (vite.config.js). Demo Experience asks
++ * that constant before it fetches and draws the one button that opens the
++ * guided path (src/components/demo/firstFive/), so with it off the path is in
++ * no file of the build and nothing a person sees changes. In node, where
++ * nothing defines it, it reads undefined: off as well.
++ *
++ * On, the path is still a teacher's: Demo Experience is a tab of the teacher
++ * workspace, and the path draws a made-up student and no other
++ * (isFirstFiveStudent, firstFiveStudent.js). No student screen imports it.
++ * tests/platform/demoStudentFirstFive.test.mjs holds all of that, and holds
++ * this false. Turning it on is the owner's decision.
++ */
++export const DEMO_STUDENT_FIRST_FIVE = false;
+diff --git a/src/demo/firstFive/firstFiveSteps.js b/src/demo/firstFive/firstFiveSteps.js
+new file mode 100644
+index 000000000..c568cbf69
+--- /dev/null
++++ b/src/demo/firstFive/firstFiveSteps.js
+@@ -0,0 +1,111 @@
++/*
++ * THE STEPS OF THE GUIDED FIRST FIVE MINUTES: what is pointed out, in what
++ * order, and what moves the guide on. No React, no DOM.
++ *
++ * The guide follows the visitor. It never presses anything for them, and a
++ * press it did not ask for is never wrong: each step belongs to a place, and
++ * the visitor's own moves (`firstFiveAfter`) decide which one shows.
++ *
++ * Every word a visitor reads in the guide is in FIRST_FIVE_WORDS.
++ */
++export const FIRST_FIVE_PLACE = Object.freeze({ SIGN_IN: 'signIn', HOME: 'home', ASSIGNMENTS: 'assignments', QUESTION: 'question', GRADES: 'grades', OTHER: 'other' });
++
++export const FIRST_FIVE_STEP = Object.freeze({ START: 'start', SUPPORT: 'support', HINT: 'hint', ANSWER: 'answer', AGAIN: 'again', FEEDBACK: 'feedback', PROGRESS: 'progress', GRADES: 'grades', END: 'end' });
++
++export const FIRST_FIVE_EVENT = Object.freeze({ SUPPORT_OPENED: 'supportOpened', SUPPORT_USED: 'supportUsed', ANSWERED: 'answered', NEXT: 'next' });
++
++const { SIGN_IN, HOME, QUESTION, GRADES } = FIRST_FIVE_PLACE;
++const STEP = FIRST_FIVE_STEP;
++const TASK = '.mathmaster-desktop-question-anchor';
++
++/** The visible count: "Step 3 of 6". A hint is two presses and trying again is part of answering, so neither is counted twice. */
++export const FIRST_FIVE_ORDER = Object.freeze([STEP.START, STEP.SUPPORT, STEP.ANSWER, STEP.FEEDBACK, STEP.PROGRESS, STEP.GRADES]);
++
++/*
++ * Where each step is shown. `targets`: the first of these on the page has the
++ * ring. `near`: the card goes under this instead of beside the ring, so it
++ * covers no work. `corner`: the card keeps to the window's bottom corner.
++ */
++export const FIRST_FIVE_STEPS = Object.freeze({
++  [STEP.START]: { place: HOME, corner: true, targets: ['[data-next-action] .svn-button--primary', '[data-next-row="phone-modeling-lab"]'] },
++  [STEP.SUPPORT]: { place: QUESTION, targets: ['[data-hint-control]', '[data-question-tools]'] },
++  [STEP.HINT]: { place: QUESTION, near: TASK, targets: ['.mathmaster-hint-panel button'] },
++  [STEP.ANSWER]: { place: QUESTION, near: TASK, targets: ['.math-tool-workspace math-field'] },
++  [STEP.AGAIN]: { place: QUESTION, near: TASK, targets: ['.math-tool-workspace math-field'] },
++  [STEP.FEEDBACK]: { place: QUESTION, near: TASK, targets: ['.sv-top [data-student-up="question"]', '.mathmaster-unified-nav-back'] },
++  [STEP.PROGRESS]: { place: HOME, corner: true, targets: ['[data-place="grades"]'] },
++  [STEP.GRADES]: { place: GRADES, corner: true, targets: [] },
++});
++
++export const FIRST_FIVE_WORDS = Object.freeze({
++  open: 'See what a student sees',
++  openNote: 'About five minutes, as a made-up student. Nothing is saved.',
++  bar: (name) => `Demo: ${name} is made up. Nothing you do here is saved.`,
++  leave: 'Back to the demo',
++  signIn: {
++    title: 'Sign in as a student',
++    body: (student) => `${student.firstName} ${student.lastName} is a made-up student in ${student.teacherName}’s class, ${student.className}.`,
++    note: 'A real student signs in with their own account. This one needs no password.',
++    button: (student) => `Continue as ${student.firstName}`,
++  },
++  skip: 'Leave the guide',
++  count: (at, of) => `Step ${at} of ${of}`,
++  steps: {
++    [STEP.START]: { title: 'What to do next comes first', body: 'One question is left in this lesson. Open it to finish.' },
++    [STEP.SUPPORT]: { title: 'Help is beside the work', body: 'Press Hint before you answer.' },
++    [STEP.HINT]: { title: 'A hint, never the answer', body: 'Press Show a hint. It does not lower the grade, and the teacher can see it was used.' },
++    [STEP.ANSWER]: { title: 'Now answer it', body: 'Type the cost for 4 GB and press Submit. A wrong try is fine: there are three.' },
++    [STEP.AGAIN]: { title: 'A wrong try is not the end', body: 'The page says what to look at, and there are tries left. Try again.' },
++    [STEP.FEEDBACK]: { title: 'The student knows straight away', body: 'The answer is marked at once. Go back to Home to see what changed.' },
++    [STEP.PROGRESS]: { title: 'The lesson is finished', body: 'It has left the list, and the grade has moved. Press Grades.' },
++    [STEP.GRADES]: { title: 'The student’s own progress', body: 'Every grade, and what it is made of. A student sees only their own.', next: 'Finish' },
++  },
++  missed: { title: 'The question is closed', body: 'The tries are used, and the page shows how it is done. Go back to Home.' },
++  unfinished: { title: 'This is their progress', body: 'Home always shows where the student stands. Press Grades.' },
++  end: {
++    title: 'That is a student’s first five minutes',
++    body: 'A student sees what to do next, help beside the work, feedback at once and their own progress.',
++    again: 'Start again',
++    look: 'Look around on your own',
++  },
++  notHere: { title: 'Not in this short demo', body: 'This part needs a student’s own account. Home, Assignments and Grades all work here.', button: 'Back to Home' },
++});
++
++/** Where the guide starts: nothing used, nothing answered. */
++export const FIRST_FIVE_START = Object.freeze({ supportOpened: false, supportUsed: false, answered: null, finished: false });
++
++/** What the visitor did, added to what they had done. `answered`: 'right', 'again' (tries left) or 'closed'. */
++export const firstFiveAfter = (done, event) => {
++  if (event.kind === FIRST_FIVE_EVENT.SUPPORT_OPENED) return { ...done, supportOpened: event.open };
++  if (event.kind === FIRST_FIVE_EVENT.SUPPORT_USED) return { ...done, supportUsed: true };
++  if (event.kind === FIRST_FIVE_EVENT.ANSWERED) return { ...done, answered: event.isCorrect ? 'right' : event.remainingAttempts > 0 ? 'again' : 'closed' };
++  if (event.kind === FIRST_FIVE_EVENT.NEXT) return { ...done, finished: true };
++  return done;
++};
++
++/** The step to show in this place after what the visitor has done, or null for none. */
++export const firstFiveStep = (place, done) => {
++  if (done.finished) return STEP.END;
++  const over = done.answered === 'right' || done.answered === 'closed';
++  if (place === HOME) return over ? STEP.PROGRESS : STEP.START;
++  if (place === QUESTION) {
++    if (over) return STEP.FEEDBACK;
++    if (done.answered === 'again') return STEP.AGAIN;
++    if (done.supportUsed) return STEP.ANSWER;
++    return done.supportOpened ? STEP.HINT : STEP.SUPPORT;
++  }
++  if (place === GRADES) return over ? STEP.GRADES : null;
++  return null;
++};
++
++/** What the guide says there: { step, title, body, next, at, of }, or null (no step, or the end card's). */
++export const firstFiveGuide = (place, done) => {
++  const step = place === SIGN_IN ? null : firstFiveStep(place, done);
++  if (!step || step === STEP.END) return null;
++  const words = (step === STEP.FEEDBACK && done.answered === 'closed' && FIRST_FIVE_WORDS.missed)
++    || (step === STEP.PROGRESS && done.answered === 'closed' && FIRST_FIVE_WORDS.unfinished)
++    || FIRST_FIVE_WORDS.steps[step];
++  const counted = { [STEP.AGAIN]: STEP.ANSWER, [STEP.HINT]: STEP.SUPPORT }[step] || step;
++  const at = FIRST_FIVE_ORDER.indexOf(counted) + 1;
++  return { step, title: words.title, body: words.body, next: words.next || null, at, of: FIRST_FIVE_ORDER.length };
++};
+diff --git a/src/demo/firstFive/firstFiveStudent.js b/src/demo/firstFive/firstFiveStudent.js
+new file mode 100644
+index 000000000..a2f49b367
+--- /dev/null
++++ b/src/demo/firstFive/firstFiveStudent.js
+@@ -0,0 +1,135 @@
++/*
++ * THE MADE-UP STUDENT OF THE GUIDED FIRST FIVE MINUTES.
++ *
++ * Demo Experience's own lessons (demoExperienceData.js), dated from now, and a
++ * made-up record of answers, put through the models a real student's screens
++ * read (the dashboard, the Grade Center). So Home and Grades show what those
++ * models say, and nothing here works out a grade.
++ *
++ * Everything is held in memory by the page that asked for it. The student has
++ * no id a screen is ever given (FIRST_FIVE_ID_GIVEN is null), so the screens
++ * that ask a server about "the signed-in student" have nobody to ask about.
++ */
++import demoAssignmentBank from '../demoAssignmentBank.json' with { type: 'json' };
++import {
++  assignmentIsForStudent, getAssignmentLifecycle, getDOLState, getIncludedQuestionIndices,
++  getSectionAccessState, getWarmupState, prerequisiteAccess, questionIsIncluded,
++} from '../../assignmentLifecycle.js';
++import { matchesSmartView } from '../../assignmentSmartViews.js';
++import { emptyQuestionRecord, normalizeQuestionRecord, recordQuestionAttempt } from '../../attemptPolicy.js';
++import { buildStudentGradeCenter } from '../../platform/student/studentGradeCenterModel.js';
++import { buildStudentDashboardModel, resolveNextAction } from '../../studentDashboardModel.js';
++
++/** Who the visitor is shown. Every name is invented. */
++export const FIRST_FIVE_STUDENT = Object.freeze({
++  demoKey: 'demo-first-five',
++  madeUp: true,
++  firstName: 'Alex',
++  lastName: 'Quillmere',
++  className: 'Algebra I – Standard',
++  period: '2',
++  course: 'algebra1',
++  teacherName: 'Avery Daniels',
++});
++
++/** The path draws this student and nobody else: a signed-in student's record is refused. */
++export const isFirstFiveStudent = (student) => student?.madeUp === true && student?.demoKey === FIRST_FIVE_STUDENT.demoKey && !student?.id;
++
++/** What every screen is told the student's id is: none, so no screen reads or saves anything about one. */
++export const FIRST_FIVE_ID_GIVEN = null;
++
++export const FIRST_FIVE_LESSON_ID = 'phone-modeling-lab';
++// Its last question. One is left, so one right answer finishes the lesson and Home and Grades both go up. A lesson
++// not started would count its other questions as nothing yet, and the first right answer would lower the grade.
++export const FIRST_FIVE_QUESTION = 4;
++export const FIRST_FIVE_ATTEMPTS = 3;
++
++const CLASS_ID = 'demo-first-five-class';
++const DAY_MS = 24 * 3600e3;
++
++// Each lesson of the week: when it is due, in days from today, and what the student has done of it.
++const RIGHT = 'right';
++const MISSED = 'missed';
++const WEEK = Object.freeze([
++  { id: FIRST_FIVE_LESSON_ID, due: 1, done: [RIGHT, RIGHT, RIGHT, RIGHT] },
++  { id: 'equations-classwork', due: 5, done: [] },
++  { id: 'systems-quiz', due: -3, done: [RIGHT, RIGHT, MISSED, RIGHT, RIGHT] },
++  { id: 'college-readiness', due: -6, done: [RIGHT, RIGHT, RIGHT, RIGHT, RIGHT] },
++  { id: 'linear-warmup', due: -9, done: [RIGHT, MISSED, RIGHT, RIGHT, RIGHT] },
++]);
++
++/** The end of a school day about `days` from now, on the visitor's own clock: a weekend moves it further off. */
++const endOfDay = (nowValue, days) => {
++  const date = new Date(nowValue + days * DAY_MS);
++  while ([0, 6].includes(date.getDay())) date.setDate(date.getDate() + (days < 0 ? -1 : 1));
++  date.setHours(23, 59, 0, 0);
++  return date.toISOString();
++};
++
++const lessonFor = ({ id, due }, nowValue) => {
++  const lesson = demoAssignmentBank.find((entry) => entry.id === id);
++  if (!lesson) throw new Error(`The demo has no lesson "${id}".`);
++  // The lesson that waits keeps its plainest question for last: anyone in the room can answer it.
++  const [first, ...rest] = lesson.questions;
++  const questions = id === FIRST_FIVE_LESSON_ID ? [...rest, first] : lesson.questions;
++  return {
++    schemaVersion: 5,
++    id: lesson.id,
++    title: lesson.title,
++    assignedClassIds: [CLASS_ID],
++    releaseAt: endOfDay(nowValue, due - 14),
++    dueAt: endOfDay(nowValue, due),
++    dueDate: endOfDay(nowValue, due),
++    lateDueAt: endOfDay(nowValue, due + 2),
++    lateDueDate: endOfDay(nowValue, due + 2),
++    sections: [{ id: 'classwork', role: 'classwork', questions: questions.map((question) => ({ ...question, activityRole: 'classwork' })) }],
++  };
++};
++
++/** One answer, recorded by the attempt rules every question uses. */
++export const recordFirstFiveAnswer = ({ record, isCorrect, ...answer }) => recordQuestionAttempt({ ...answer, record: record || emptyQuestionRecord(), isCorrect, maximumAttempts: FIRST_FIVE_ATTEMPTS });
++
++const recordOf = (outcome) => {
++  let record = emptyQuestionRecord();
++  for (let turn = 0; turn < (outcome === RIGHT ? 1 : FIRST_FIVE_ATTEMPTS); turn += 1) {
++    record = recordFirstFiveAnswer({ record, isCorrect: outcome === RIGHT, questionDetails: 'Answer', responseKey: `demo-${turn}` }).record;
++  }
++  return record;
++};
++
++/** The week as it stands when the path opens: { assignments, tracker }. */
++export const createFirstFiveWork = (nowValue = Date.now()) => ({
++  assignments: WEEK.map((lesson) => lessonFor(lesson, nowValue)),
++  tracker: Object.fromEntries(WEEK.filter(({ done }) => done.length)
++    .map(({ id, done }) => [id, Object.fromEntries(done.map((outcome, index) => [index, recordOf(outcome)]))])),
++});
++
++export const firstFiveLesson = (work) => work.assignments.find((entry) => entry.id === FIRST_FIVE_LESSON_ID);
++export const firstFiveQuestions = (assignment) => assignment.sections.flatMap((section) => section.questions);
++export const firstFiveRecord = (work, assignmentId, questionIndex) => normalizeQuestionRecord(work.tracker?.[assignmentId]?.[questionIndex]);
++export const withFirstFiveRecord = (work, assignmentId, questionIndex, record) => ({
++  ...work, tracker: { ...work.tracker, [assignmentId]: { ...work.tracker?.[assignmentId], [questionIndex]: record } },
++});
++
++const PROVIDERS = Object.freeze({
++  assignmentIsForStudent, getAssignmentLifecycle, prerequisiteAccess, getDOLState, getWarmupState,
++  getIncludedQuestionIndices, normalizeQuestionRecord, questionIsIncluded, matchesSmartView, getSectionAccessState,
++  calculateGrade: () => 0,
++  assignmentHasHeldTeacherFeedback: () => false,
++});
++
++/** What Home, Assignments and Grades are handed, from the models a real student's are. */
++export const firstFiveScreens = (work, nowValue = Date.now()) => {
++  const who = { classId: CLASS_ID };
++  const { assignments, tracker } = work;
++  const dashboard = buildStudentDashboardModel({ assignments, ...who, nowValue, tracker, providers: PROVIDERS });
++  const gradeCenter = buildStudentGradeCenter({ assignments, ...who, nowValue, tracker, courseLabel: FIRST_FIVE_STUDENT.className });
++  const todayByAssignment = Object.fromEntries((dashboard.allEntries || []).map((entry) => [entry.assignment.id, entry]));
++  return {
++    dashboard,
++    gradeCenter,
++    todayByAssignment,
++    nextAction: resolveNextAction({ dashboard }),
++    weeklyPath: { required: 3, completed: 2, daysLeft: 2 },
++  };
++};
+diff --git a/tests/browser/demoStudentFirstFive.mjs b/tests/browser/demoStudentFirstFive.mjs
+new file mode 100644
+index 000000000..39e205558
+--- /dev/null
++++ b/tests/browser/demoStudentFirstFive.mjs
+@@ -0,0 +1,214 @@
++/*
++ * A STUDENT'S GUIDED FIRST FIVE MINUTES, FROM DEMO EXPERIENCE TO ITS END
++ * (src/components/demo/firstFive/), with its switch on
++ * (demoStudentFirstFive.vite.config.mjs; the app's own stays false).
++ *
++ * On a laptop and a phone, the path a visitor takes, and what the guide says:
++ *   path      sign-in, Home, the hint, a wrong try, a right one, Home again
++ *             with a better grade, Grades, the end, and back to the demo;
++ *   guide     each step rings what to press or says why not, its card is over
++ *             neither that nor the question's Submit, and nothing scrolls
++ *             sideways;
++ *   leaving   "Leave the guide" and Escape end the guide and leave the screens;
++ *             "Back to the demo" gives the teacher's page back, with focus on
++ *             the button it was opened from;
++ *   nothing   the school's records and this device's storage are the same,
++ *             letter for letter, after the whole path as before it;
++ *   student   a student who signs in, with the switch on, meets none of it;
++ *   a11y      axe-core (WCAG 2 A and AA) finds nothing in the path's own parts.
++ *
++ *   node tests/browser/demoStudentFirstFive.mjs [--shots=<dir>]
++ *
++ * It starts its own harness on port 5292 and stops it at the end, or uses the
++ * one FIRST_FIVE_HARNESS_ORIGIN names. Exit code 1 on any finding.
++ */
++import { spawn } from 'node:child_process';
++import { mkdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const PORT = 5292;
++const ORIGIN = process.env.FIRST_FIVE_HARNESS_ORIGIN || `http://127.0.0.1:${PORT}`;
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html`;
++const SHOTS = process.argv.find((entry) => entry.startsWith('--shots='))?.slice(8) || null;
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
++
++if (!process.env.FIRST_FIVE_HARNESS_ORIGIN) {
++  const server = spawn('npx', ['vite', '--config', 'tests/browser/demoStudentFirstFive.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
++  process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
++  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
++  let up = false;
++  for (let attempt = 0; attempt < 240 && !up; attempt += 1) {
++    try { up = (await fetch(PAGE)).ok; } catch { /* not up yet */ }
++    if (!up) await wait(500);
++  }
++  if (!up) { console.error(`the harness did not start on ${ORIGIN}`); process.exit(1); }
++}
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const axeSource = readFileSync(path.join(repo, 'node_modules/axe-core/axe.min.js'), 'utf8');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launch.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail && !ok ? `: ${detail}` : ''}`);
++  if (!ok) failures.push(label);
++};
++
++const seen = (page, selector) => page.locator(selector).locator('visible=true').first();
++const press = (page, name) => page.locator('.dff-page').getByRole('button', { name }).locator('visible=true').first();
++// Everything a visit could leave behind or ask for: this device's storage, the made-up school's records among it, and
++// what the school's database and server were asked. The harness's own "still here" beat is off (presenceBeat=manual), so
++// nothing has to be left out.
++const kept = (page) => page.evaluate(async () => {
++  const { clientWrites, callables, reads, queries, subscriptions } = window.__mmHarnessStore.stats();
++  const stores = [localStorage, sessionStorage].map((store) => Object.entries(store).sort());
++  const databases = (await indexedDB.databases()).map(({ name }) => name).sort();
++  return JSON.stringify([stores, databases, document.cookie, { clientWrites, callables, reads, queries, subscriptions }]);
++});
++const openDemo = async (page) => {
++  await page.goto(`${PAGE}?reset=1&presenceBeat=manual`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.getByText('IN SESSION NOW').waitFor({ timeout: 60000 });
++  const item = page.locator('nav, aside').getByRole('button', { name: /Demo Experience/ }).first();
++  if (!(await item.isVisible())) await page.getByRole('button', { name: /menu/i }).first().click();
++  await item.click();
++  await page.getByRole('button', { name: 'See what a student sees' }).waitFor();
++};
++
++for (const [size, viewport, mobile] of [['laptop', { width: 1366, height: 768 }, false], ['phone', { width: 390, height: 844 }, true]]) {
++  const context = await newSchoolContext(browser, { viewport, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce', deviceScaleFactor: SHOTS ? 2 : 1 });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20000);
++  page.on('pageerror', (error) => check(false, `${size}: no page error`, error.message));
++  const shot = (name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${size}-${name}.png`) }) : null);
++  const says = (label, ok, detail) => check(ok, `${size}: ${label}`, detail);
++
++  // The guide at one step: shown, over nothing it points at, over no Submit, and nothing sideways.
++  const step = async (name, { ring = true } = {}) => {
++    await page.locator(`[data-first-five-guide="${name}"]`).waitFor();
++    await wait(400);
++    const look = await page.evaluate(() => {
++      const of = (selector) => {
++        const box = [...document.querySelectorAll(selector)].map((element) => element.getBoundingClientRect()).find((entry) => entry.width && entry.height);
++        return box ? { left: box.left, top: box.top, right: box.right, bottom: box.bottom } : null;
++      };
++      return {
++        card: of('.dff-guide'), ring: of('.dff-ring'),
++        submit: of('.mathmaster-desktop-action-bar, .portrait-action-bar'),
++        wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
++        view: { width: document.documentElement.clientWidth, height: window.innerHeight },
++      };
++    });
++    const meets = (a, b) => Boolean(a && b) && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
++    const { card, view } = look;
++    if (ring) says(`${name}: what to press is ringed`, Boolean(look.ring));
++    // The ring stands 5px outside what it rings.
++    const target = look.ring && { left: look.ring.left + 5, top: look.ring.top + 5, right: look.ring.right - 5, bottom: look.ring.bottom - 5 };
++    says(`${name}: the card is not over it`, !meets(card, target), JSON.stringify(look));
++    if (!['support'].includes(name)) says(`${name}: nor over Submit`, !meets(card, look.submit), JSON.stringify(look));
++    says(`${name}: the card is all on the screen`, card.left >= 0 && card.top >= 0 && card.right <= view.width && card.bottom <= view.height, JSON.stringify(look));
++    says(`${name}: nothing sideways`, look.wide <= 0, `${look.wide}px`);
++    await shot(name);
++  };
++  const accessible = async (label, within) => {
++    await page.evaluate(axeSource);
++    const found = await page.evaluate((include) => window.axe.run({ include: [include] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }).then(({ violations }) => violations.map((entry) => `${entry.id} ${entry.nodes[0].target}`)), within);
++    says(`${label}: axe finds nothing`, found.length === 0, found.join('; '));
++  };
++
++  await openDemo(page);
++  await shot('entry');
++  await wait(1500);
++  const before = await kept(page);
++  await page.getByRole('button', { name: 'See what a student sees' }).click();
++  await press(page, /^Continue as /).waitFor();
++  says('the sign-in says the student is made up, and asks for no password', /made-up/.test(await page.locator('.dff-page').innerText()) && await page.locator('.dff-page input').count() === 0);
++  says('the teacher\'s page is covered', !(await page.locator('#root').isVisible()));
++  await accessible('sign-in', '.dff-page');
++  await shot('sign-in');
++  await press(page, /^Continue as /).click();
++
++  await step('start');
++  const grade = async () => parseInt(await seen(page, '[data-next-home-grade]').innerText(), 10);
++  const gradeBefore = await grade();
++  await accessible('the guide', '.dff-guide');
++  await seen(page, '[data-next-action] .svn-button--primary, [data-next-row="phone-modeling-lab"]').click();
++
++  await seen(page, '[data-hint-control]').waitFor();
++  await step('support');
++  await seen(page, '[data-hint-control]').click();
++  await step('hint');
++  await seen(page, '.mathmaster-hint-panel button').click();
++  await step('answer', { ring: !mobile });
++  const field = seen(page, '.math-tool-workspace math-field');
++  const submit = page.getByRole('button', { name: /^Submit/ }).locator('visible=true').first();
++  const type = async (value) => { await field.click(); await page.keyboard.press('Control+A'); await page.keyboard.type(value); await submit.click(); };
++  await type('29');
++  await step('again', { ring: !mobile });
++  says('a wrong try says how many are left', /2 tries left/.test(await page.locator('.mathmaster-question-stage').innerText()));
++  await type('45');
++  await step('feedback');
++  says('a right answer is said to be right', /Correct!/.test(await page.locator('.mathmaster-question-stage').innerText()));
++  await seen(page, '.sv-top [data-student-up="question"], .mathmaster-unified-nav-back').click();
++
++  await step('progress');
++  says('the lesson has left Home, and the grade is better', await page.locator('[data-next-row="phone-modeling-lab"]').count() === 0 && await grade() > gradeBefore, `${gradeBefore} to ${await grade()}`);
++  await seen(page, '[data-place="grades"]').click();
++  await page.getByRole('heading', { name: 'My Grades' }).waitFor();
++  await step('grades', { ring: false });
++  await press(page, 'Finish').click();
++  const end = page.getByRole('dialog');
++  await end.waitFor();
++  await accessible('the end', '.dff-scrim');
++  await shot('end');
++
++  // Round again, and out by each way.
++  await end.getByRole('button', { name: 'Start again' }).click();
++  await press(page, /^Continue as /).click();
++  await step('start');
++  says('starting again starts from the same grade', await grade() === gradeBefore);
++  await press(page, 'Leave the guide').click();
++  says('Leave the guide ends the guide and leaves the screen', await page.locator('[data-first-five-guide]').count() === 0 && await page.locator('[data-student-next="home"]').isVisible());
++  // A place the path does not hold says so, with a way back.
++  if (!mobile) {
++    await seen(page, '[data-place="rewards"]').click();
++    await press(page, 'Back to Home').click();
++    await seen(page, '[data-place="assignments"]').click();
++    await page.locator('[data-student-next="assignments"]').waitFor();
++    says('Assignments works too', (await page.locator('[data-student-next="assignments"]').innerText()).includes('Solving Equations Classwork'));
++    await seen(page, '[data-place="home"]').click();
++  }
++  await press(page, 'Back to the demo').click();
++  const opener = page.getByRole('button', { name: 'See what a student sees' });
++  await opener.waitFor();
++  await wait(200);
++  says('Back to the demo gives the teacher\'s page back, with focus where it was', await opener.evaluate((element) => document.activeElement === element) && await page.locator('.dff-page').count() === 0);
++  says('and nothing of the student\'s view is left on the page', await page.evaluate(() => !Object.keys(document.documentElement.dataset).some((key) => /^(student|question|firstFive)/.test(key))), await page.evaluate(() => JSON.stringify(document.documentElement.dataset)));
++  await page.keyboard.press('Enter');
++  await press(page, /^Continue as /).click();
++  await page.locator('[data-first-five-guide="start"]').waitFor();
++  await page.keyboard.press('Escape');
++  await page.locator('[data-first-five-guide]').waitFor({ state: 'detached' });
++  says('Escape ends the guide', await page.locator('[data-student-next="home"]').isVisible());
++  await press(page, 'Back to the demo').click();
++  await opener.waitFor();
++  const after = await kept(page);
++  says('nothing was saved: the school and this device are as they were', after === before, `${before.length} letters before, ${after.length} after`);
++
++  // A real student's page, with the switch on: the school's own made-up student, signed in as a student is.
++  await page.goto(`${PAGE}?reset=1&as=student&studentId=910002`, { waitUntil: 'domcontentloaded', timeout: 180000 });
++  await page.locator('[data-authenticated-student-shell]').waitFor({ timeout: 60000 });
++  await wait(1000);
++  const student = await page.evaluate(() => ({ parts: document.querySelectorAll('[data-first-five], [data-first-five-guide], [data-first-five-entry], .dff-page').length, words: document.body.innerText, files: performance.getEntriesByType('resource').filter(({ name }) => /firstFive\/|DemoStudentFirstFive/.test(name)).length }));
++  says('a student who signs in meets none of it, and fetches none of it', student.parts === 0 && student.files === 0 && !/See what a student sees|Leave the guide/.test(student.words), JSON.stringify({ parts: student.parts, files: student.files }));
++  await context.close();
++}
++
++await browser.close();
++console.log(failures.length ? `\n${failures.length} failed` : '\nall passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/demoStudentFirstFive.vite.config.mjs b/tests/browser/demoStudentFirstFive.vite.config.mjs
+new file mode 100644
+index 000000000..c1ad7d8b4
+--- /dev/null
++++ b/tests/browser/demoStudentFirstFive.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The teacher-workflow harness (teacherWorkflow/vite.config.mjs, the real app
++ * with in-memory fakes) with a student's guided first five minutes switched
++ * ON, for tests/browser/demoStudentFirstFive.mjs. Test only: the app's own
++ * vite.config.js defines the constant from
++ * src/demo/firstFive/demoStudentFirstFiveSwitch.js, which stays false
++ * (tests/platform/demoStudentFirstFive.test.mjs).
++ *
++ *   npx vite --config tests/browser/demoStudentFirstFive.vite.config.mjs --host 127.0.0.1 --port 5292 --strictPort
++ */
++import base from './teacherWorkflow/vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__DEMO_STUDENT_FIRST_FIVE__': 'true' },
++  // Its own dependency cache, so it never invalidates the plain harness's when both run.
++  cacheDir: `${base.cacheDir}-first-five`,
++};
+diff --git a/tests/platform/demoStudentFirstFive.test.mjs b/tests/platform/demoStudentFirstFive.test.mjs
+new file mode 100644
+index 000000000..b14b9dc0c
+--- /dev/null
++++ b/tests/platform/demoStudentFirstFive.test.mjs
+@@ -0,0 +1,216 @@
++// A STUDENT'S GUIDED FIRST FIVE MINUTES, IN DEMO EXPERIENCE
++// (src/demo/firstFive/, src/components/demo/firstFive/; switched by
++// DEMO_STUDENT_FIRST_FIVE).
++//
++// - it is off as shipped, and no student screen can reach it;
++// - it draws the made-up student and nobody else;
++// - what Home and Grades say comes from the real models: a lesson waits, a
++//   right answer finishes it and the grade goes up;
++// - the guide follows what the visitor did, and covers neither what it points
++//   at nor a question's Submit.
++// The path in a real browser: tests/browser/demoStudentFirstFive.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { installMinimalDom } from './helpers/minimalDom.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++import { DEMO_STUDENT_FIRST_FIVE } from '../../src/demo/firstFive/demoStudentFirstFiveSwitch.js';
++import {
++  FIRST_FIVE_ID_GIVEN, FIRST_FIVE_LESSON_ID, FIRST_FIVE_QUESTION, FIRST_FIVE_STUDENT,
++  createFirstFiveWork, firstFiveLesson, firstFiveQuestions, firstFiveRecord, firstFiveScreens, isFirstFiveStudent, recordFirstFiveAnswer, withFirstFiveRecord,
++} from '../../src/demo/firstFive/firstFiveStudent.js';
++import {
++  FIRST_FIVE_EVENT as EVENT, FIRST_FIVE_ORDER, FIRST_FIVE_PLACE as PLACE, FIRST_FIVE_START, FIRST_FIVE_STEP as STEP, FIRST_FIVE_STEPS,
++  firstFiveAfter, firstFiveGuide, firstFiveStep,
++} from '../../src/demo/firstFive/firstFiveSteps.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => readFileSync(path.join(root, file), 'utf8');
++const sources = readdirSync(path.join(root, 'src'), { recursive: true }).map((file) => `src/${file.split(path.sep).join('/')}`).filter((file) => /\.(js|jsx|mjs)$/.test(file));
++const isOurs = (file) => /\/firstFive\//.test(file);
++// A Wednesday morning, so no date below falls on a weekend by chance.
++const NOW = new Date(2026, 9, 28, 9, 0, 0).getTime();
++
++let server; let restoreDom;
++test.before(async () => {
++  const { createServer } = await import('vite');
++  server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  restoreDom = installMinimalDom({});
++});
++test.after(async () => { restoreDom?.(); await server?.close(); });
++
++/* ------------------------------------------------------------------ Who can ever see it */
++
++test('it is off as shipped', () => {
++  assert.equal(DEMO_STUDENT_FIRST_FIVE, false, 'turning it on is the owner\'s decision, asked by the integrator');
++});
++
++test('only Demo Experience opens it, behind the switch: no student screen, no shell and no route names it', () => {
++  const naming = sources.filter((file) => !isOurs(file) && /firstFive\/|DemoFirstFive|FIRST_FIVE/.test(executableSource(read(file))));
++  assert.deepEqual(naming.filter((file) => file !== 'src/components/demo/DemoExperience.jsx'), []);
++  const demo = executableSource(read('src/components/demo/DemoExperience.jsx'));
++  // Fetched and drawn inside the fold, or the build carries it with the switch off and a student's first load grows.
++  if (naming.length) {
++    const count = (pattern) => (demo.match(pattern) || []).length;
++    // Two at most: the demo's own page and the last card of the teacher's guide, which are never on screen together.
++    const drawn = count(/<DemoFirstFiveEntry\b/g);
++    assert.ok(drawn >= 1 && drawn <= 2, `the way in is drawn in ${drawn} places`);
++    assert.equal(count(/globalThis\.__DEMO_STUDENT_FIRST_FIVE__ && <Suspense fallback=\{null\}><DemoFirstFiveEntry \/>/g), drawn, 'and each is asked for by the switch');
++    assert.equal(count(/firstFive\//g), 1, 'one import');
++    assert.equal(count(/= globalThis\.__DEMO_STUDENT_FIRST_FIVE__ \? lazy\(\(\) => import\('\.\/firstFive\/DemoFirstFiveEntry\.jsx'\)\) : null;/g), 1, 'and that one is folded');
++  }
++  const config = read('vite.config.js');
++  assert.match(config, /^import \{ DEMO_STUDENT_FIRST_FIVE \} from '\.\/src\/demo\/firstFive\/demoStudentFirstFiveSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__DEMO_STUDENT_FIRST_FIVE__': JSON\.stringify\(DEMO_STUDENT_FIRST_FIVE\),$/m);
++  // Demo Experience itself is a tab of the teacher workspace and of nothing else (it may draw itself, in its own file).
++  const itself = 'src/components/demo/DemoExperience.jsx';
++  const others = (pattern) => sources.filter((file) => file !== itself && pattern.test(executableSource(read(file))));
++  assert.deepEqual(others(/<DemoExperience\b/), ['src/app/teacher/TeacherWorkspace.jsx']);
++  assert.deepEqual(others(/DemoExperience\.jsx['"]/), ['src/app/lazyScreens.js'], 'and it is loaded in one place');
++});
++
++test('it draws the made-up student and nobody else', async () => {
++  const { default: Page } = await server.ssrLoadModule('/src/components/demo/firstFive/DemoStudentFirstFive.jsx');
++  assert.ok(Page({ student: FIRST_FIVE_STUDENT, onClose() {} }), 'the made-up student has the path');
++  const signedIn = { id: '910002', firstName: 'Alex', lastName: 'Quillmere', role: 'student', classId: 'class-1' };
++  for (const student of [null, {}, signedIn, { ...signedIn, madeUp: true }, { ...FIRST_FIVE_STUDENT, id: '910002' }, { ...FIRST_FIVE_STUDENT, madeUp: false }]) {
++    assert.equal(isFirstFiveStudent(student), false, JSON.stringify(student));
++    assert.equal(Page({ student, onClose() {} }), null, `nothing is drawn for ${JSON.stringify(student)}`);
++  }
++});
++
++test('the screens are given no student id and no place to keep a draft, and nothing here asks a server or a device', () => {
++  assert.equal(FIRST_FIVE_ID_GIVEN, null);
++  const ours = sources.filter(isOurs);
++  assert.equal(ours.length, 7, 'every file of the path is read here');
++  for (const file of ours) {
++    const source = executableSource(read(file));
++    assert.doesNotMatch(source, /firebase|firestore|httpsCallable|\bfetch\(|localStorage|sessionStorage|indexedDB|services\//, file);
++    assert.doesNotMatch(source, /import[^\n]*(secureExam|TestCycle|assessment\/)/i, `${file} has nothing to do with the secure Test`);
++  }
++  assert.match(executableSource(read('src/components/demo/firstFive/FirstFiveQuestion.jsx')), /draftKey=\{null\}/);
++});
++
++/* ------------------------------------------------------------------ What the student's screens say */
++
++const answer = (work, right) => {
++  const record = work.tracker[FIRST_FIVE_LESSON_ID]?.[FIRST_FIVE_QUESTION];
++  const outcome = recordFirstFiveAnswer({ record, isCorrect: right, questionDetails: 'Answer', responseKey: `${right} ${record?.attemptCount || 0}` });
++  return { work: withFirstFiveRecord(work, FIRST_FIVE_LESSON_ID, FIRST_FIVE_QUESTION, outcome.record), result: outcome.result };
++};
++
++test('Home opens with one lesson to finish, at its last question', () => {
++  const work = createFirstFiveWork(NOW);
++  const { nextAction, gradeCenter, dashboard } = firstFiveScreens(work, NOW);
++  assert.equal(nextAction.kind, 'resume');
++  assert.deepEqual([nextAction.assignment.id, nextAction.questionIndex], [FIRST_FIVE_LESSON_ID, FIRST_FIVE_QUESTION]);
++  assert.equal(firstFiveQuestions(firstFiveLesson(work)).length, FIRST_FIVE_QUESTION + 1);
++  assert.match(firstFiveQuestions(firstFiveLesson(work))[FIRST_FIVE_QUESTION].prompt, /4 GB/, 'the plain question the guide names');
++  assert.deepEqual(firstFiveQuestions(firstFiveLesson(work))[FIRST_FIVE_QUESTION].acceptedAnswers, ['45']);
++  assert.equal(dashboard.lateOrMissingCount || 0, 0, 'nothing is late or missing');
++  assert.ok(gradeCenter.currentSummary.score > 0);
++});
++
++test('a right answer finishes the lesson and the grade goes up', () => {
++  const before = createFirstFiveWork(NOW);
++  const { work, result } = answer(before, true);
++  assert.equal(result.isCorrect, true);
++  const now = firstFiveScreens(work, NOW);
++  assert.notEqual(now.nextAction.assignment?.id, FIRST_FIVE_LESSON_ID, 'it is no longer what to do next');
++  assert.ok(now.gradeCenter.currentSummary.score > firstFiveScreens(before, NOW).gradeCenter.currentSummary.score);
++  assert.equal(before.tracker[FIRST_FIVE_LESSON_ID][FIRST_FIVE_QUESTION], undefined, 'starting again starts from the same work');
++});
++
++test('a wrong answer leaves tries, and the third closes the question', () => {
++  let state = { work: createFirstFiveWork(NOW) };
++  for (const left of [2, 1, 0]) {
++    state = answer(state.work, false);
++    assert.equal(state.result.remainingAttempts, left);
++  }
++  assert.equal(firstFiveRecord(state.work, FIRST_FIVE_LESSON_ID, FIRST_FIVE_QUESTION).status, 'expired');
++});
++
++test('on any day of the week, what is due is due on a school day ahead and what is done was due before', () => {
++  for (let day = 0; day < 7; day += 1) {
++    const today = NOW + day * 24 * 3600e3;
++    const { assignments, tracker } = createFirstFiveWork(today);
++    assignments.forEach(({ id, dueAt }) => {
++      const due = new Date(dueAt);
++      assert.ok(![0, 6].includes(due.getDay()), `${id} is due on a weekend`);
++      const finished = Object.keys(tracker[id] || {}).length === 5;
++      assert.equal(due.getTime() < today, finished, `${id}, opened on day ${new Date(today).getDay()}`);
++    });
++  }
++});
++
++/* ------------------------------------------------------------------ The guide */
++
++test('the guide follows the visitor from Home to the end', () => {
++  let done = FIRST_FIVE_START;
++  const does = (event) => { done = firstFiveAfter(done, event); };
++  const seen = [];
++  const at = (place) => seen.push(firstFiveStep(place, done));
++  at(PLACE.HOME);
++  at(PLACE.QUESTION);
++  does({ kind: EVENT.SUPPORT_OPENED, open: true }); at(PLACE.QUESTION);
++  does({ kind: EVENT.SUPPORT_USED }); at(PLACE.QUESTION);
++  does({ kind: EVENT.ANSWERED, isCorrect: false, remainingAttempts: 2 }); at(PLACE.QUESTION);
++  does({ kind: EVENT.ANSWERED, isCorrect: true, remainingAttempts: 1 }); at(PLACE.QUESTION);
++  at(PLACE.HOME);
++  at(PLACE.GRADES);
++  does({ kind: EVENT.NEXT }); at(PLACE.GRADES);
++  assert.deepEqual(seen, [STEP.START, STEP.SUPPORT, STEP.HINT, STEP.ANSWER, STEP.AGAIN, STEP.FEEDBACK, STEP.PROGRESS, STEP.GRADES, STEP.END]);
++});
++
++test('a visitor who goes their own way is not told something untrue', () => {
++  // Answered without the hint: the hint is not asked for again.
++  const right = firstFiveAfter(FIRST_FIVE_START, { kind: EVENT.ANSWERED, isCorrect: true, remainingAttempts: 2 });
++  assert.equal(firstFiveStep(PLACE.QUESTION, right), STEP.FEEDBACK);
++  // The hint closed unread: Hint is pointed at again.
++  const shut = firstFiveAfter(firstFiveAfter(FIRST_FIVE_START, { kind: EVENT.SUPPORT_OPENED, open: true }), { kind: EVENT.SUPPORT_OPENED, open: false });
++  assert.equal(firstFiveStep(PLACE.QUESTION, shut), STEP.SUPPORT);
++  // Out of tries: the lesson is not called finished with a better grade.
++  const closed = firstFiveAfter(FIRST_FIVE_START, { kind: EVENT.ANSWERED, isCorrect: false, remainingAttempts: 0 });
++  assert.notEqual(firstFiveGuide(PLACE.HOME, closed).body, firstFiveGuide(PLACE.HOME, right).body);
++  assert.notEqual(firstFiveGuide(PLACE.QUESTION, closed).title, firstFiveGuide(PLACE.QUESTION, right).title);
++  // Nothing to point at on the places the path does not visit, nor in Grades before anything was answered.
++  assert.equal(firstFiveGuide(PLACE.ASSIGNMENTS, right), null);
++  assert.equal(firstFiveGuide(PLACE.OTHER, right), null);
++  assert.equal(firstFiveGuide(PLACE.GRADES, FIRST_FIVE_START), null);
++});
++
++test('the count goes 1 to 6, and a hint or a second try is not a step more', () => {
++  const opened = { ...FIRST_FIVE_START, supportOpened: true };
++  assert.deepEqual([firstFiveGuide(PLACE.QUESTION, FIRST_FIVE_START).at, firstFiveGuide(PLACE.QUESTION, opened).at], [2, 2]);
++  assert.deepEqual([firstFiveGuide(PLACE.QUESTION, { ...opened, supportUsed: true }).at, firstFiveGuide(PLACE.QUESTION, { ...opened, answered: 'again' }).at], [3, 3]);
++  assert.equal(firstFiveGuide(PLACE.GRADES, { ...opened, answered: 'right' }).at, FIRST_FIVE_ORDER.length);
++  Object.values(STEP).filter((step) => step !== STEP.END).forEach((step) => assert.ok(FIRST_FIVE_STEPS[step], `${step} has a place`));
++});
++
++test('the card covers neither what it points at nor the question\'s Submit', async () => {
++  const { placeGuideCard } = await server.ssrLoadModule('/src/components/demo/firstFive/FirstFiveGuide.jsx');
++  const box = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
++  const meets = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
++  const card = { width: 276, height: 170 };
++  const laptop = { width: 1366, height: 768 };
++  const at = (args) => { const spot = placeGuideCard({ card, view: laptop, ...args }); return { ...spot, ...box(spot.left, spot.top, card.width, card.height) }; };
++
++  const task = box(122, 195, 280, 120);
++  const field = box(540, 600, 480, 70);
++  const under = at({ target: field, near: task, keep: box(1150, 195, 190, 330) });
++  assert.deepEqual([under.left, under.top], [122, task.bottom + 12], 'under the task, where that is a column');
++
++  // A phone or tablet: the task is as wide as the page, and Submit is a bar along the bottom.
++  const bar = box(0, 700, 1366, 68);
++  const wide = at({ target: null, near: box(0, 120, 1366, 90), keep: bar });
++  assert.equal(meets(wide, bar), false);
++  // Something to press in the corner itself.
++  const cornered = box(1200, 690, 120, 50);
++  const lifted = at({ target: cornered, corner: true });
++  assert.equal(meets(lifted, cornered), false);
++  assert.ok(lifted.left >= 0 && lifted.right <= laptop.width && lifted.top >= 0 && lifted.bottom <= laptop.height);
++  // A corner step keeps its corner while it is free.
++  assert.deepEqual([at({ target: box(850, 160, 110, 45), corner: true }).left], [1366 - 276 - 12]);
++});
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index c781b71cf..7faeebd41 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -75,7 +75,8 @@ test('today\'s files reach the frame in two folded places only', () => {
+ test('no file of today\'s imports the frame but the workspace: a second importer renames a shared file of the build', () => {
+   const importers = sourceFiles('src').filter((file) => !file.startsWith(NEXT) && /(studentQuestionSlot|questionFrameStore|questionFrameModel|StudentQuestionFrame|studentQuestion\.css)/.test(
+     raw(file).split('\n').filter((line) => /\bfrom '|import\(|^import '/.test(line)).join('\n')));
+-  assert.deepEqual(importers, [WORKSPACE]);
++  // And Demo Experience's guided path of a made-up student, which is in no build while its switch is off (demoStudentFirstFive.test.mjs).
++  assert.deepEqual(importers, [WORKSPACE, 'src/components/demo/firstFive/FirstFiveQuestion.jsx']);
+ });
+ 
+ test('the slot and its store leave nothing behind with the switch off', () => {

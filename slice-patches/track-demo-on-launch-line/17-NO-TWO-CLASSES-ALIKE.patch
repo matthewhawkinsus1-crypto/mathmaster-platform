@@ -1,0 +1,132 @@
+diff --git a/tests/browser/teacherWorkflow/demoDistrict.js b/tests/browser/teacherWorkflow/demoDistrict.js
+index 56b69c16b8fb2488218431acbe3a6097a155b735..bd246d22b4988b3d055509fc0fb1b62cd497b26e 100644
+--- a/tests/browser/teacherWorkflow/demoDistrict.js
++++ b/tests/browser/teacherWorkflow/demoDistrict.js
+@@ -69,14 +69,14 @@ export const DEMO_STAFF = Object.freeze([
+  * differ, as classes do, so no two rows of a report read the same.
+  */
+ export const DEMO_DISTRICT_CLASSES = Object.freeze([
+-  { classId: 'c-whistlemoor-p2', school: 'Quillfen', period: 'Period 2', course: 'algebra1', teacher: at('mwhistlemoor'), size: 21, level: 0.0, effort: 0.9 },
++  { classId: 'c-whistlemoor-p2', school: 'Quillfen', period: 'Period 2', course: 'algebra1', teacher: at('mwhistlemoor'), size: 21, level: -0.15, effort: 0.9 },
+   { classId: 'c-whistlemoor-p6', school: 'Quillfen', period: 'Period 6', course: 'algebra1', teacher: at('mwhistlemoor'), size: 18, level: -0.55, effort: 0.87 },
+-  { classId: 'c-ravenquay-p1', school: 'Quillfen', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('pravenquay'), size: 20, level: 0.5, effort: 0.95 },
+-  { classId: 'c-ravenquay-p4', school: 'Quillfen', period: 'Period 4', course: 'algebra2', teacher: at('pravenquay'), size: 19, level: 0.15, effort: 0.88 },
++  { classId: 'c-ravenquay-p1', school: 'Quillfen', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('pravenquay'), size: 20, level: 0.4, effort: 0.95 },
++  { classId: 'c-ravenquay-p4', school: 'Quillfen', period: 'Period 4', course: 'algebra2', teacher: at('pravenquay'), size: 19, level: 0.08, effort: 0.88 },
+   { classId: 'c-estermoss-p2', school: 'Tarnwick', period: 'Period 2', course: 'algebra1', teacher: at('jestermoss'), size: 22, level: 0.35, effort: 0.93 },
+-  { classId: 'c-estermoss-p5', school: 'Tarnwick', period: 'Period 5', course: 'algebra1', teacher: at('jestermoss'), size: 17, level: -0.25, effort: 0.88 },
+-  { classId: 'c-fernmoor-p4', school: 'Tarnwick', period: 'Period 4', course: 'algebra2', teacher: at('hfernmoor'), size: 20, level: -0.4, effort: 0.88 },
+-  { classId: 'c-lindenfold-p1', school: 'Ostermere', period: 'Period 1', course: 'algebra1', honors: true, teacher: at('tlindenfold'), size: 19, level: 0.8, effort: 0.95 },
++  { classId: 'c-estermoss-p5', school: 'Tarnwick', period: 'Period 5', course: 'algebra1', teacher: at('jestermoss'), size: 17, level: -0.45, effort: 0.88 },
++  { classId: 'c-fernmoor-p4', school: 'Tarnwick', period: 'Period 4', course: 'algebra2', teacher: at('hfernmoor'), size: 20, level: -0.35, effort: 0.88 },
++  { classId: 'c-lindenfold-p1', school: 'Ostermere', period: 'Period 1', course: 'algebra1', honors: true, teacher: at('tlindenfold'), size: 19, level: 0.85, effort: 0.95 },
+   { classId: 'c-oakenquill-p4', school: 'Ostermere', period: 'Period 4', course: 'algebra2', teacher: at('aoakenquill'), size: 18, level: 0.2, effort: 0.91 },
+ ]);
+ 
+@@ -90,7 +90,7 @@ export const DEMO_TEACHER_CLASSES = Object.freeze({
+   // The Lab shares Period 3 on the teacher's page, for a test. Here it has a period of its own.
+   'c-lab-p3': { name: 'Quillfen · Algebra II Lab, Period 7', period: 'Period 7', level: -0.5, effort: 0.92 },
+   'c-alg1-p1': { name: 'Quillfen · Algebra I, Period 1', level: 0.05, effort: 0.9 },
+-  'c-alg1-p5': { name: 'Quillfen · Algebra I, Period 5', level: -0.05, effort: 0.88 },
++  'c-alg1-p5': { name: 'Quillfen · Algebra I, Period 5', level: -0.15, effort: 0.88 },
+ });
+ 
+ /** Students added to three of those classes, which are small on the teacher's page: a class has more. */
+diff --git a/tests/platform/demoSchoolAdministrator.test.mjs b/tests/platform/demoSchoolAdministrator.test.mjs
+index a0f67523b72db6dda4ead41bc82103d5db6ad676..e7612332ee83ca0afc4e230699e671c6caa4068f 100644
+--- a/tests/platform/demoSchoolAdministrator.test.mjs
++++ b/tests/platform/demoSchoolAdministrator.test.mjs
+@@ -3,7 +3,7 @@
+ //
+ // The page (`&demo=1&as=administrator`) is built here in node as the browser builds it, at 11:00 on Wednesday
+ // 20 January 2027. The rendered screens are driven by demoAdministratorJourneys.mjs.
+-import test from 'node:test';
++import test, { mock } from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -32,6 +32,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ const lessonFile = (file) => compileLesson(fs.readFileSync(path.join(root, file), 'utf8'));
+ const NOW = Date.parse('2027-01-20T17:00:00Z');
+ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) }) };
++// A score weighs each answer by its age on the computer's clock (src/masteryEngine.js), so scores are worked out with that
++// clock held at NOW: the answer is the same at any hour, on any day.
++const atNow = (work, now = NOW) => {
++  mock.timers.enable({ apis: ['Date'], now });
++  try { return work(); } finally { mock.timers.reset(); }
++};
+ const district = await demoDistrictData();
+ const base = {
+   balance: compileLesson(TWO_STEP_LESSON), staar: staarLessonSections(), practice: compileLesson(TWO_STEP_PRACTICE),
+@@ -104,7 +110,7 @@ test('every name is made up, each student\'s once, and none is the real district
+ test('no two classes do alike, and none is at the floor or the ceiling', () => {
+   const assignments = teksDashboardAssignments(documents('assignments'));
+   const middle = classes.map((entry) => {
+-    const scores = students.filter((student) => student.classId === entry.id).map((student) => buildStudentMasteryProfile({ student, assignments }).overall.score).sort((a, b) => a - b);
++    const scores = students.filter((student) => student.classId === entry.id).map((student) => atNow(() => buildStudentMasteryProfile({ student, assignments }).overall.score)).sort((a, b) => a - b);
+     assert.ok(scores[0] > 25, `${entry.name}: ${scores[0]}`);
+     return scores[Math.floor(scores.length / 2)];
+   });
+@@ -113,6 +119,27 @@ test('no two classes do alike, and none is at the floor or the ceiling', () => {
+   assert.ok(Math.max(...middle) < 97, middle.join(' '));
+ });
+ 
++// The page is built at the moment it is opened: what is due by that hour is done, and older answers weigh less. So an
++// hour or a date can bring two classes together (30 December 2026: three were alike by day, and two more in the evening).
++// Held at morning, afternoon and evening in Texas, on three days of the school year, with the clock held there.
++test('no two classes do alike at any hour, across the school year', () => {
++  ['2026-10-26', '2026-12-29', '2027-04-13'].flatMap((day) => ['03:07', '17:00', '21:07'].map((hour) => `${day}T${hour}:00Z`)).forEach((moment) => {
++    const now = Date.parse(moment);
++    const middle = atNow(() => {
++      const page = Object.entries(build(now)).filter(([key]) => /^(grades|assignments)\/[^/]+$/.test(key)).map(([key, data]) => ({ kind: key.split('/')[0], id: key.split('/')[1], ...data }));
++      const assignments = teksDashboardAssignments(page.filter(({ kind }) => kind === 'assignments'));
++      return classes.map(({ id }) => {
++        const scores = page.filter(({ kind, classId }) => kind === 'grades' && classId === id).map((student) => buildStudentMasteryProfile({ student, assignments }).overall.score).sort((a, b) => a - b);
++        return scores[Math.floor(scores.length / 2)];
++      }).sort((a, b) => a - b);
++    }, now);
++    assert.ok(middle.every(Number.isFinite), moment);
++    assert.equal(new Set(middle).size, classes.length, `${moment}: ${middle.join(' ')}`);
++    // Room between them, so that no answer turning old closes it.
++    middle.slice(1).forEach((score, index) => assert.ok(score - middle[index] >= 0.5, `${moment}: ${middle.join(' ')}`));
++  });
++});
++
+ test('eight weeks of lessons on school days, and nothing done after the page opened', () => {
+   const days = new Set(documents('assignments').map((entry) => entry.dol?.instructionDate).filter(Boolean));
+   assert.ok(days.size >= 8, [...days].join(' '));
+diff --git a/tests/platform/demoSchoolFilled.test.mjs b/tests/platform/demoSchoolFilled.test.mjs
+index fbd2e7da68bb6a0d7c4cf5c822f86e6f38c79bb8..8abc6aaacad1d1f7cacc3c9ccfaa2838af06919b 100644
+--- a/tests/platform/demoSchoolFilled.test.mjs
++++ b/tests/platform/demoSchoolFilled.test.mjs
+@@ -3,7 +3,7 @@
+ // The administrator's page of the demo school (`&demo=1&as=administrator`), built here in node as the browser builds it,
+ // at 11:00 on Wednesday 20 January 2027. What is held: each screen a visitor is shown has something believable in it.
+ // demoSchoolAdministrator.test.mjs holds what the page is; this holds how full it is.
+-import test from 'node:test';
++import test, { mock } from 'node:test';
+ import assert from 'node:assert/strict';
+ import fs from 'node:fs';
+ import path from 'node:path';
+@@ -19,6 +19,12 @@ const { teksDashboardAssignments } = await import('../../src/platform/mastery/te
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const NOW = Date.parse('2027-01-20T17:00:00Z');
+ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) }) };
++// A score weighs each answer by its age on the computer's clock (src/masteryEngine.js), so scores are worked out with that
++// clock held at NOW: the answer is the same at any hour, on any day.
++const atNow = (work) => {
++  mock.timers.enable({ apis: ['Date'], now: NOW });
++  try { return work(); } finally { mock.timers.reset(); }
++};
+ const fixture = buildWholeDemoSchool({ now: NOW, Timestamp });
+ 
+ const documents = (collection) => Object.entries(fixture).filter(([key]) => key.startsWith(`${collection}/`) && key.split('/').length === 2)
+@@ -27,7 +33,7 @@ const students = documents('grades');
+ const classes = documents('classes').filter((entry) => entry.status === 'active');
+ const membersOf = (classId) => students.filter((student) => student.classId === classId);
+ const lessons = teksDashboardAssignments(documents('assignments'));
+-const scoreOf = (student) => buildStudentMasteryProfile({ student, assignments: lessons }).overall.score;
++const scoreOf = (student) => atNow(() => buildStudentMasteryProfile({ student, assignments: lessons }).overall.score);
+ const noticed = (how) => { const { classId, place } = DEMO_ATTENTION.find((entry) => entry.how === how); return membersOf(classId)[place]; };
+ 
+ test('every surname is an invented one, but for the four the script calls by name', () => {

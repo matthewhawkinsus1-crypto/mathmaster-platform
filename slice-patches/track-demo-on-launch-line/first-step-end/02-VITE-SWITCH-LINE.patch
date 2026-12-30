@@ -1,0 +1,21 @@
+diff --git a/vite.config.js b/vite.config.js
+index c1473b81b..51aff2aec 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -17,6 +17,7 @@ import { CURRENT_DISTRICT_ID } from './functions/shared/districtProfileData.mjs'
+ import { SCREENS_FOLLOW_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { CURRENT_DISTRICT_ID as SCREENS_DISTRICT } from './functions/shared/districtProfileData.mjs'
+ import { COURSE_CALCULATOR_RULE } from './src/platform/policies/courseCalculatorSwitch.js'
++import { DEMO_FRONT } from './src/platform/demo/demoFrontSwitch.js'
+ import { NEW_STUDENT_VIEW } from './src/platform/student/newStudentViewSwitch.js'
+ import { SHOW_MAINTENANCE } from './src/platform/maintenance/maintenanceSwitch.js'
+ import { PATH_DATA_DISPLAYS } from './functions/shared/dataDisplaySwitch.mjs'
+@@ -99,6 +100,8 @@ export default defineConfig(() => {
+       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as
+       // shipped: folded out. On, it is the list itself: the browser asks no server and fetches no file for it.
+       'globalThis.__PACING_CALENDARS__': JSON.stringify(PACING_BY_DISTRICT ? DISTRICT_CALENDAR_SETS : false),
++      // Demo Experience in front, with a teacher's guided five minutes (src/platform/demo/demoFrontSwitch.js), OFF as shipped.
++      'globalThis.__DEMO_FRONT__': JSON.stringify(DEMO_FRONT),
+       // A plot drawn as question material (functions/shared/dataDisplaySwitch.mjs).
+       'globalThis.__PATH_DATA_DISPLAYS__': JSON.stringify(PATH_DATA_DISPLAYS),
+       // Points placed on a number line (functions/shared/placePointSwitch.mjs).

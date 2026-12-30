@@ -1,0 +1,381 @@
+diff --git a/scripts/demo-school.mjs b/scripts/demo-school.mjs
+index 11cde43bc50d24d2aa3943ce9f23fde992581739..b2f03588ccc64f8ba9e61fdab48dd9026d6dd219 100644
+--- a/scripts/demo-school.mjs
++++ b/scripts/demo-school.mjs
+@@ -49,6 +49,9 @@ const HARNESS_PAGE = '/tests/browser/teacherWorkflow/index.html';
+ export const DEMO_SCHOOL_PATH = `${HARNESS_PAGE}?reset=1&fullClass=1&demo=1&questions=systems`;
+ /** The same school, signed in as its administrator. */
+ export const DEMO_ADMINISTRATOR_PATH = `${DEMO_SCHOOL_PATH}&as=administrator`;
++/** The whole school again, as one of its teachers, and as Devon Hale, one of that teacher's students. */
++export const DEMO_FULL_TEACHER_PATH = `${DEMO_SCHOOL_PATH}&school=full`;
++export const DEMO_FULL_STUDENT_PATH = `${DEMO_FULL_TEACHER_PATH}&as=student&studentId=910029`;
+ const opensAt = administrator ? DEMO_ADMINISTRATOR_PATH : DEMO_SCHOOL_PATH;
+ // A switch that is off in the app is on here only when asked for by name.
+ const switches = yourSchool ? { define: { 'globalThis.__YOUR_SCHOOL__': 'true' } } : {};
+@@ -81,7 +84,11 @@ const announce = () => {
+   } else {
+     console.log(`Open: http://127.0.0.1:${port}${opensAt}`);
+   }
+-  if (administrator) console.log('Signed in as the made-up administrator. The first opening takes about half a minute.');
++  if (administrator) {
++    console.log('Signed in as the made-up administrator. The first opening takes about half a minute.');
++    console.log(`The same school as a teacher (attendance, calls home and support plans are hers): ${DEMO_FULL_TEACHER_PATH}`);
++    console.log(`The same school as a student: ${DEMO_FULL_STUDENT_PATH}`);
++  }
+   if (yourSchool) console.log('"Your school" is switched ON here. It is OFF in what is shipped: say so if you show it.');
+   console.log(`(Opening ${production ? 'it' : 'the address'} again starts the school fresh. Stop with Ctrl+C.)`);
+   console.log('');
+diff --git a/tests/browser/teacherWorkflow/demoDistrict.js b/tests/browser/teacherWorkflow/demoDistrict.js
+index da71bb884e2b523ffe5b397c9516ec288b736867..c178bc8e42f5ff995bfa4b4e335083bf03abb8b8 100644
+--- a/tests/browser/teacherWorkflow/demoDistrict.js
++++ b/tests/browser/teacherWorkflow/demoDistrict.js
+@@ -14,8 +14,8 @@
+  * school can show is the class's name, which an administrator types, so each
+  * name here starts with one.
+  *
+- * Only this page has any of it. The teacher's and the student's pages of the
+- * demo school, and every other page of the harness, are unchanged. Nothing
++ * Only this page has any of it, and `&school=full` (DEMO_DISTRICT_PAGE). The teacher's and the student's pages of the
++ * demo school without it, and every other page of the harness, are unchanged. Nothing
+  * here reaches a Firebase project.
+  */
+ import { DEMO_SCHOOL, DEMO_TEACHER } from './demoSchool.js';
+@@ -27,6 +27,13 @@ const params = typeof window !== 'undefined' && window.location
+ /** Whether this page is the demo school, signed in as its administrator. */
+ export const DEMO_ADMINISTRATOR_PAGE = DEMO_SCHOOL && params.get('as') === 'administrator';
+ 
++/**
++ * Whether this page is of the whole district: the administrator's always is; `&school=full` opens the same school as Elena
++ * Navarro, its teacher (no `as`), or as one of its students (`&as=student&studentId=…`). A teacher's own records
++ * (attendance, calls home, conduct) show only to that teacher, so a teacher's screens are shown there.
++ */
++export const DEMO_DISTRICT_PAGE = DEMO_ADMINISTRATOR_PAGE || (DEMO_SCHOOL && params.get('school') === 'full');
++
+ const at = (name) => `${name}@demo.mathmasterlearning.org`;
+ 
+ /** The invented administrator. They teach no class. */
+diff --git a/tests/browser/teacherWorkflow/demoDistrictSeed.js b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+index 2c9a4d62694b58741af87e3c4c1d6a5cc49c0ca8..76ae24dfa4f55c683068b3a39515d9994d819b2d 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictSeed.js
++++ b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+@@ -39,6 +39,7 @@ import { weightedQuestionTotals } from '../../../src/platform/grading/questionWe
+ import { schoolYearNonInstructionalRanges } from '../../../src/curriculum/calendars/schoolYear2026-2027.js';
+ import { toCanonicalKey, toDisplayCode } from '../../../src/utils/teksUtils.js';
+ import { DEMO_ASSIGNMENTS, DEMO_LAST_NAMES } from './demoSchool.js';
++import { addDailyRecords } from './demoDistrictSupports.js';
+ import { MORE_CLASS_WORK, addBalanceWork } from './demoSchoolSeed.js';
+ import {
+   DEMO_ADDED_STUDENTS, DEMO_ADMINISTRATOR, DEMO_ATTENTION, DEMO_DISTRICT_CLASSES, DEMO_MORE_PERIODS, DEMO_STAFF, DEMO_TEACHER_CLASSES, DISTRICT_FIRST, districtClassName,
+@@ -77,6 +78,12 @@ export const teachingDays = (now, count) => {
+   if (days.length < count) fail('the school year has too few weeks');
+   return days;
+ };
++/** The last `count` days of school before `now`, the newest first. */
++const schoolDays = (now, count) => {
++  const days = [];
++  for (let day = now - DAY; days.length < count; day -= DAY) if (inSchool(day)) days.push(day);
++  return days;
++};
+ const clock = (ms, time) => zonedTimeOnDate(ms, time, SCHOOL_TIME_ZONE);
+ 
+ // ------------------------------------------------------------------- people
+@@ -403,6 +410,14 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+   });
+ 
+   exportFinishedGrades({ fixture, now, Timestamp });
++  // Attendance, calls home, support plans: the days before today, and last week's lesson of each course.
++  const days = schoolDays(now, 15);
++  const lastWeeks = (course) => {
++    const { id } = lessons.filter((lesson) => lesson.course === course).at(-2);
++    const back = days.findIndex((day) => keyOf(day) === fixture[`assignments/${id}`].dol.instructionDate);
++    return { id, back: back < 0 ? days.length - 1 : back };
++  };
++  addDailyRecords({ fixture, now, days, lessons: { algebra1: lastWeeks('algebra1'), algebra2: lastWeeks('algebra2') }, noticedStudents, Timestamp, chanceFor, clock, keyOf });
+   goLive({ fixture, now, lesson: lessons.find((lesson) => lesson.today && lesson.course === 'algebra2') });
+ 
+   // My Math Path: this week and the five school weeks before it.
+diff --git a/tests/browser/teacherWorkflow/demoDistrictSupports.js b/tests/browser/teacherWorkflow/demoDistrictSupports.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2585c1b8ca8288fd5868d00d84921a124f52c1de
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoDistrictSupports.js
+@@ -0,0 +1,171 @@
++/*
++ * THE DEMO DISTRICT'S DAILY RECORDS: attendance, conduct, calls home, support plans and pacing (Q691). demoDistrictSeed.js
++ * adds them when the classes and their work are in.
++ *
++ * WHOSE THEY ARE. In the product each is the record of the teacher who made it, and a list asks for the signed-in
++ * teacher's own. So Elena Navarro's page (`&demo=1&school=full`) shows them; the administrator's own lists stay empty, as
++ * an administrator's are.
++ *
++ * Every record is made by the platform's own builder (buildAttendanceHistoryEvent, normalizeViolationInput,
++ * buildRevisionDocument, buildStudentEvidenceEvent …). Who was late, and what was said on the telephone, is made up.
++ *
++ * Node and browser. All invented. Nothing here reaches a Firebase project.
++ */
++import { buildAttendanceHistoryEvent } from '../../../src/platform/attendance/attendanceHistory.js';
++import { CONTACT_CATEGORIES, CONTACT_METHODS } from '../../../src/platform/teacher/parentContactCenter.js';
++import { disciplineDateKey, normalizeViolationInput } from '../../../functions/shared/disciplineTracker.mjs';
++import { buildRevisionDocument, buildSupportProjection, normalizeSupportRevisionInput } from '../../../functions/shared/supportProfileModel.mjs';
++import { buildServiceLogEntry, buildStaffEvidenceEvent, buildStudentEvidenceEvent, engagementDocId, epochMinuteOf, utcDayOf } from '../../../functions/shared/supportEvidenceModel.mjs';
++
++const MINUTE = 60_000;
++const DAY = 86_400_000;
++const fail = (message) => { throw new Error(`Demo district records: ${message}`); };
++
++const ATTENDANCE_DAYS = 5;
++
++/** Attendance for the last five days of school, every student of every class. One student has been out for three of them. */
++const addAttendance = ({ fixture, days, classes, membersOf, chanceFor, clock, keyOf, slipping }) => {
++  classes.forEach((entry) => membersOf(entry.classId).forEach((student) => {
++    const next = chanceFor(`attendance ${student.id}`);
++    days.slice(0, ATTENDANCE_DAYS).forEach((day, back) => {
++      const roll = next();
++      const mark = student.id === slipping ? ['unexcused', 'unexcused', 'present', 'unexcused', 'late'][back]
++        : roll < 0.022 ? 'excused' : roll < 0.036 ? 'unexcused' : roll < 0.07 ? 'late' : 'present';
++      const markedAt = clock(day, '09:10') + back * MINUTE;
++      const event = buildAttendanceHistoryEvent({
++        student, mark, classId: entry.classId, classPeriod: entry.period, dateKey: keyOf(day), actorEmail: entry.teacherOfRecord, nowValue: markedAt,
++      });
++      fixture[`studentSupportEvents/roll-${student.id}-${keyOf(day)}`] = {
++        ...event, schemaVersion: 1, originClassId: entry.classId, originTeacherEmail: entry.teacherOfRecord, createdByEmail: entry.teacherOfRecord,
++        authorizedTeacherEmails: [entry.teacherOfRecord], createdAt: new Date(markedAt).toISOString(),
++      };
++    });
++  }));
++};
++
++// By class: [place in the class, days of school ago, what]. A class has a few in two weeks, not a page of them.
++const CONDUCT = [[3, 1, 'tardy'], [3, 3, 'tardy'], [3, 6, 'tardy'], [8, 2, 'deviceCollected'], [14, 4, 'tardy'], [6, 5, 'dressCode']];
++const addConduct = ({ fixture, days, classes, membersOf, clock }) => {
++  classes.forEach((entry, order) => {
++    // One class has a student who is often late; the others two or three taps in all.
++    (order === 0 ? CONDUCT : CONDUCT.slice(3)).forEach(([place, ago, type], index) => {
++      const student = membersOf(entry.classId)[place];
++      if (!student || !days[ago - 1]) return;
++      const at = clock(days[ago - 1], '11:04') + index * MINUTE;
++      fixture[`disciplineIncidents/${entry.classId}_demo-${index}`] = {
++        classId: entry.classId, classPeriod: entry.period, classLabel: entry.name, studentId: student.id, ...normalizeViolationInput({ type }),
++        occurredAtMs: at, dateKey: disciplineDateKey(at), teacherOfRecord: entry.teacherOfRecord, recordedByEmail: entry.teacherOfRecord, recordedByUid: 'demo-teacher',
++        source: 'teacher', form: { state: 'submitted', attempts: 1, submittedAtMs: at + 40 * MINUTE },
++      };
++    });
++  });
++};
++
++/** What was said at home. `who`: a student a teacher should notice, or a place in the class. */
++const CALLS = [
++  { who: 'slipping', ago: 1, method: 'phone', category: 'missingWork', notes: 'Three lessons not started since the break. Asked what has changed at home.', outcome: 'Parent will check the assignment list tonight.', followUpIn: 2 },
++  { who: 'stuck', ago: 2, method: 'conference', category: 'academics', notes: 'Does nearly all of the work and gets most of it wrong. Agreed to start each day on two-step equations.', outcome: 'Tutoring on Tuesdays and Thursdays.', followUpIn: 6 },
++  { who: 4, ago: 3, method: 'email', category: 'positiveContact', notes: 'Helped two classmates through the division lesson.', outcome: 'Parent replied with thanks.' },
++  { who: 11, ago: 5, method: 'phone', category: 'attendance', notes: 'Late three times in two weeks. The bus route changed.', outcome: 'New pick-up time agreed.' },
++  { who: 7, ago: 8, method: 'text', category: 'missingWork', notes: 'Practice from last week still open until Friday.', outcome: 'Finished the next day.' },
++  { who: 2, ago: 12, method: 'email', category: 'positiveContact', notes: 'Best exit ticket of the unit.', outcome: 'No reply needed.' },
++];
++const known = (list, id) => (list.includes(id) ? id : fail(`no "${id}" in ${list.join(', ')}`));
++const addCalls = ({ fixture, days, classes, membersOf, noticedStudents, clock, keyOf, now, studentOf }) => {
++  const teachers = [...new Set(classes.map(({ teacherOfRecord }) => teacherOfRecord))];
++  teachers.forEach((email, order) => {
++    const own = classes.filter(({ teacherOfRecord }) => teacherOfRecord === email);
++    // The first teacher's are all of them; the others have the good news and one more.
++    (order === 0 ? CALLS : CALLS.slice(2, 4)).forEach((call, index) => {
++      const id = typeof call.who === 'string' ? [...noticedStudents].find(([, how]) => how === call.who)?.[0] : membersOf(own[index % own.length].classId)[call.who]?.id;
++      const student = studentOf(id) || fail(`nobody for call ${index} of ${email}`);
++      const at = clock(days[call.ago - 1], '15:50') + index * 7 * MINUTE;
++      fixture[`parentContactLogs/demo-${order}-${index}`] = {
++        schemaVersion: 1, recordType: 'contact', parentContactId: null, studentId: student.id, studentName: student.displayName, classId: student.classId, classPeriod: student.classPeriod,
++        occurredAt: new Date(at).toISOString(), method: known(CONTACT_METHODS, call.method), category: known(CONTACT_CATEGORIES, call.category), notes: call.notes, outcome: call.outcome,
++        followUpDate: call.followUpIn ? keyOf(now + call.followUpIn * DAY) : null, createdByEmail: email, originTeacherEmail: email, originClassId: student.classId, authorizedTeacherEmails: [email],
++        createdAt: new Date(at).toISOString(),
++      };
++    });
++  });
++};
++
++/** A plan with its dates, the tools used on last week's lesson, and the minutes of support this week. */
++const addSupportPlan = ({ fixture, now, days, student, entry, lesson, at, clock, keyOf, planned }) => {
++  const base = `grades/${student.id}`;
++  const author = entry.teacherOfRecord;
++  Object.keys(fixture).filter((path) => path.startsWith(`${base}/support`)).forEach((path) => { delete fixture[path]; });
++  const revision = (effective, label, extraTime) => normalizeSupportRevisionInput({
++    effectiveStart: keyOf(effective), sourceLabel: label, sourceNote: planned.note, inclusionStatus: planned.inclusion === true,
++    accommodations: [...planned.accommodations.map((id) => ({ id })), ...(extraTime ? [{ id: 'extra-time', params: { dueDateExtension: { mode: 'school-days', value: 1 } } }] : [])],
++    modifications: [], serviceExpectations: planned.minutes ? [{ serviceType: 'inclusion-support', minutesPerWeek: planned.minutes }] : [],
++  }).revision;
++  const recorded = [now - 80 * DAY, now - 21 * DAY];
++  const revisions = [revision(recorded[0], `${planned.kind} annual review`, false), revision(recorded[1], `${planned.kind} meeting`, true)].map((entry_, index) => ({
++    ...buildRevisionDocument({ revision: entry_, studentId: student.id, classId: entry.classId, revisionNumber: index + 1, ...(index ? { supersedesRevisionId: 'rev-1' } : {}), createdByEmail: author }), createdAt: at(recorded[index]),
++  }));
++  revisions.forEach((document, index) => { fixture[`${base}/supportProfileRevisions/rev-${index + 1}`] = document; });
++  fixture[base].profile = buildSupportProjection({
++    revisions: revisions.map((document, index) => ({ ...document, id: `rev-${index + 1}`, revisionId: `rev-${index + 1}`, createdAtMs: recorded[index] })), todayKey: keyOf(now), updatedAt: new Date(recorded[1]).toISOString(),
++  });
++  const taught = clock(days[lesson.back], '11:10');
++  const used = (supportId, eventType, minutes, questionIndex = 1) => ({
++    ...buildStudentEvidenceEvent({ studentId: student.id, classId: entry.classId, assignmentId: lesson.id, activityRole: 'classwork', questionIndex, supportId, eventType, profileRevisionId: 'rev-2', assignedTeacherEmail: author }).payload, occurredAt: at(taught + minutes * MINUTE),
++  });
++  planned.accommodations.filter((id) => ['text-to-speech', 'calculator'].includes(id)).forEach((id) => {
++    fixture[`${base}/supportEvidence/avail__${lesson.id}__rev-2__${id}`] = used(id, 'available', 1);
++    [4, 11].forEach((minutes, index) => { fixture[`${base}/supportEvidence/demo-${id}-${index}`] = used(id, 'used', minutes, index + 1); });
++  });
++  fixture[`${base}/supportEvidence/avail__${lesson.id}__rev-2__extra-time`] = used('extra-time', 'provided', 1);
++  if (planned.accommodations.includes('check-for-understanding')) {
++    fixture[`${base}/supportEvidence/demo-check`] = {
++      ...buildStaffEvidenceEvent({ studentId: student.id, classId: entry.classId, assignmentId: lesson.id, supportId: 'check-for-understanding', actorEmail: author, profileRevisionId: 'rev-2' }).payload,
++      occurredAt: at(taught + 15 * MINUTE), note: 'Said the next step in their own words before writing it.', noteAddedAt: at(taught + 17 * MINUTE),
++    };
++  }
++  const first = epochMinuteOf(taught + 2 * MINUTE);
++  fixture[`${base}/engagementMinutes/${engagementDocId(lesson.id, utcDayOf(taught + 2 * MINUTE))}`] = {
++    schemaVersion: 1, studentId: student.id, assignmentId: lesson.id, utcDay: utcDayOf(taught + 2 * MINUTE), minutes: Array.from({ length: 27 }, (_, index) => first + index), lastRecordedAt: at(taught + 30 * MINUTE),
++  };
++  if (!planned.minutes) return;
++  [[1, 0.3], [3, 0.4], [6, 0.45]].forEach(([ago, part], index) => {
++    fixture[`${base}/supportServiceLog/demo-${index + 1}`] = {
++      ...buildServiceLogEntry({ studentId: student.id, classId: entry.classId, dateKey: keyOf(days[ago - 1]), minutes: Math.round(planned.minutes * part), serviceType: 'inclusion-support', providerRole: 'inclusion-teacher', providerLabel: 'Inclusion teacher', topic: 'This week\'s lesson', createdByEmail: author }).payload,
++      createdAt: at(clock(days[ago - 1], '15:20')),
++    };
++  });
++};
++
++/** Elena Navarro's three students with a full plan: by class, and the place in it. */
++export const DEMO_SUPPORT_PLANS = Object.freeze([
++  { classId: 'c-alg2-p3', place: 1, kind: 'IEP', note: 'Reading and working memory.', inclusion: true, minutes: 100, accommodations: ['text-to-speech', 'calculator', 'check-for-understanding'] },
++  { classId: 'c-alg1-p5', place: 9, kind: 'IEP', note: 'Number facts and multi-step directions.', inclusion: true, minutes: 90, accommodations: ['calculator', 'check-for-understanding'] },
++  { classId: 'c-alg1-p1', place: 14, kind: 'Section 504', note: 'Attention.', inclusion: false, minutes: 0, accommodations: ['text-to-speech', 'check-for-understanding'] },
++]);
++
++/** Where each class is in its course, as its teacher set it on Curriculum Pacing: no two courses at the same part. */
++const addPacing = ({ fixture, classes }) => {
++  fixture['settings/classPacing'] = {
++    byClass: Object.fromEntries(classes.map(({ classId, course, courseLevel }) => [classId, {
++      pacingFramework: 'provisional', pacingVariant: null, currentWindow: (course === 'algebra1' ? 5 : 4) + (courseLevel === 'honors' ? 1 : 0), windowCount: 8, accelerationRadius: 1,
++    }])),
++  };
++};
++
++/** `days`: days of school, the newest first. `lessons`: this course's lesson of last week, by course: { id, back }, `back` its place in `days`. */
++export const addDailyRecords = ({ fixture, now, days, lessons, noticedStudents, Timestamp, chanceFor, clock, keyOf }) => {
++  const list = (collection, key) => Object.entries(fixture).filter(([path]) => path.startsWith(`${collection}/`) && path.split('/').length === 2).map(([path, data]) => ({ ...data, [key]: path.split('/')[1] }));
++  const classes = list('classes', 'classId').filter(({ status }) => status === 'active');
++  const everyone = list('grades', 'id');
++  const membersOf = (classId) => everyone.filter((student) => student.classId === classId);
++  const shared = { fixture, now, days, classes, membersOf, noticedStudents, chanceFor, clock, keyOf, studentOf: (id) => everyone.find((student) => student.id === id), at: (ms) => Timestamp.fromMillis(ms) };
++  addAttendance({ ...shared, slipping: [...noticedStudents].find(([, how]) => how === 'slipping')?.[0] });
++  addConduct(shared);
++  addCalls(shared);
++  DEMO_SUPPORT_PLANS.forEach((planned) => {
++    const entry = classes.find(({ classId }) => classId === planned.classId);
++    addSupportPlan({ ...shared, planned, entry, student: membersOf(planned.classId)[planned.place], lesson: lessons[entry.course] });
++  });
++  addPacing(shared);
++  return fixture;
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFirestore.js b/tests/browser/teacherWorkflow/fakeFirestore.js
+index 9b34cbeefd448bf84916d904cd1253833a58d347..74c0d836b53ac28ece3bd7ad3cc3ef36f7c6441c 100644
+--- a/tests/browser/teacherWorkflow/fakeFirestore.js
++++ b/tests/browser/teacherWorkflow/fakeFirestore.js
+@@ -23,7 +23,7 @@
+  */
+ import { buildTeacherWorkflowFixture, stampFixtureDistrict } from './fixture.js';
+ import { giveItsOwnSettings } from './demoSchool.js';
+-import { DEMO_ADMINISTRATOR_PAGE } from './demoDistrict.js';
++import { DEMO_DISTRICT_PAGE } from './demoDistrict.js';
+ 
+ const STORAGE_KEY = 'mm-teacher-workflow-harness-db-v1';
+ 
+@@ -234,7 +234,7 @@ export const recordHarnessCallable = (name, responseBytes = null) => {
+ // app's, and gradeExportPerfProbe.mjs times the app.
+ // The demo school's administrator too: that district is larger than the browser stores, and it must not take the
+ // place of the teacher's school in a browser that has both open.
+-const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale' || DEMO_ADMINISTRATOR_PAGE;
++const volatile = new URLSearchParams(window.location.search).get('gradeExport') === 'scale' || DEMO_DISTRICT_PAGE;
+ const persist = () => {
+   if (volatile) return;
+   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...store.entries()].map(([path, data]) => [path, serialize(data)]))); } catch { /* quota: harness only */ }
+@@ -272,12 +272,12 @@ const demoSchoolPage = new URLSearchParams(window.location.search).get('demo') =
+   ? await import('./demoSchoolPage.js')
+   : null;
+ 
+-const demoDistrictPage = DEMO_ADMINISTRATOR_PAGE ? await import('./demoDistrictPage.js') : null;
++const demoDistrictPage = DEMO_DISTRICT_PAGE ? await import('./demoDistrictPage.js') : null;
+ 
+ const loadOrSeed = () => {
+   const params = new URLSearchParams(window.location.search);
+   // A district is bigger than the browser's storage: the administrator's page is made fresh each time it opens.
+-  const saved = params.get('reset') || DEMO_ADMINISTRATOR_PAGE ? null : localStorage.getItem(STORAGE_KEY);
++  const saved = params.get('reset') || DEMO_DISTRICT_PAGE ? null : localStorage.getItem(STORAGE_KEY);
+   store.clear();
+   fingerprints.clear();
+   versions.clear();
+diff --git a/tests/browser/teacherWorkflow/fakeSchoolIdentity.js b/tests/browser/teacherWorkflow/fakeSchoolIdentity.js
+index 54f0735b3614ade38139b07d723a14ce8e09a964..11fc6557676094685618069420b8215862e76754 100644
+--- a/tests/browser/teacherWorkflow/fakeSchoolIdentity.js
++++ b/tests/browser/teacherWorkflow/fakeSchoolIdentity.js
+@@ -1,7 +1,7 @@
+ // In place of src/platform/admin/schoolIdentity.js: the demo school (`&demo=1`) has a name, invented,
+ // and says it is a demo. Every other page of the harness has none, as a real school has none today.
+-import { DEMO_ADMINISTRATOR_PAGE, DEMO_SCHOOLS } from './demoDistrict.js';
++import { DEMO_DISTRICT_PAGE, DEMO_SCHOOLS } from './demoDistrict.js';
+ 
+ const DEMO = new URLSearchParams(window.location.search).get('demo') === '1';
+ 
+-export const schoolIdentity = () => (DEMO ? { name: DEMO_ADMINISTRATOR_PAGE ? DEMO_SCHOOLS.Quillfen : 'Bluebonnet Ridge High School', demo: true } : { name: null, demo: false });
++export const schoolIdentity = () => (DEMO ? { name: DEMO_DISTRICT_PAGE ? DEMO_SCHOOLS.Quillfen : 'Bluebonnet Ridge High School', demo: true } : { name: null, demo: false });
+diff --git a/tests/platform/demoSchoolFilled.test.mjs b/tests/platform/demoSchoolFilled.test.mjs
+index e2c989397a3fdc031ae4c70c592c0595b7ffcad7..5a85bd24b3c7e2c547e5445faf49bee7856ce4cb 100644
+--- a/tests/platform/demoSchoolFilled.test.mjs
++++ b/tests/platform/demoSchoolFilled.test.mjs
+@@ -90,3 +90,52 @@ test('finished lessons are exported by their own teacher, all but the newest of
+   });
+   assert.ok(DEMO_STAFF.length >= 8);
+ });
++
++test('attendance is taken: every student of every class, five days of school, most of them there', async () => {
++  const { effectiveAttendanceForClassDay } = await import('../../functions/shared/attendanceDay.mjs');
++  const events = documents('studentSupportEvents');
++  const days = [...new Set(events.filter(({ kind }) => kind === 'attendanceHistory').map(({ dateKey }) => dateKey))].sort();
++  assert.equal(days.length, 5);
++  assert.ok(days.every((day) => day < '2027-01-20' && ![0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay()) && day !== '2027-01-18'), days.join(' '));
++  classes.forEach((entry) => days.forEach((dateKey) => {
++    const found = effectiveAttendanceForClassDay({ supportEvents: events, classId: entry.id, classPeriod: entry.period, dateKey });
++    assert.equal(found.size ?? Object.keys(found).length, membersOf(entry.id).length, `${entry.name} ${dateKey}`);
++  }));
++  const there = events.filter(({ evidence }) => ['present', 'late'].includes(evidence?.mark)).length / events.length;
++  assert.ok(there > 0.93 && there < 0.985, String(there));
++  assert.equal(events.filter(({ studentId, evidence }) => studentId === noticed('slipping').id && evidence.mark === 'unexcused').length, 3);
++  // A teacher's list holds their newest 750: none has more, and each record is its own teacher's.
++  classes.forEach(({ teacherOfRecord }) => assert.ok(events.filter(({ authorizedTeacherEmails }) => authorizedTeacherEmails.includes(teacherOfRecord)).length <= 750, teacherOfRecord));
++});
++
++test('calls home, conduct and support plans, each its own teacher\'s, with the two students among them', () => {
++  const calls = documents('parentContactLogs');
++  const taught = new Map(classes.map(({ id, teacherOfRecord }) => [id, teacherOfRecord]));
++  [...calls.map(({ classId, createdByEmail }) => [classId, createdByEmail]), ...documents('disciplineIncidents').map(({ classId, teacherOfRecord }) => [classId, teacherOfRecord])]
++    .forEach(([classId, email]) => assert.equal(taught.get(classId), email));
++  new Set(taught.values()).forEach((email) => assert.ok(calls.some(({ createdByEmail }) => createdByEmail === email), email));
++  ['slipping', 'stuck'].forEach((how) => assert.ok(calls.some(({ studentId, followUpDate }) => studentId === noticed(how).id && followUpDate > '2027-01-20'), how));
++  assert.ok(calls.some(({ category }) => category === 'positiveContact'), 'good news too');
++  calls.forEach(({ studentId, studentName }) => assert.equal(fixture[`grades/${studentId}`].displayName, studentName));
++  const plans = students.filter(({ id }) => fixture[`grades/${id}/supportProfileRevisions/rev-2`]);
++  assert.equal(plans.length, 3);
++  const words = JSON.stringify(Object.entries(fixture).filter(([key]) => /\/support/.test(key)));
++  assert.doesNotMatch(words, /synthetic|harness/i);
++  plans.forEach(({ id }) => {
++    const used = Object.entries(fixture).filter(([key]) => key.startsWith(`grades/${id}/supportEvidence/`)).map(([, data]) => data);
++    assert.ok(used.length >= 4, id);
++    used.forEach(({ assignmentId }) => assert.ok(fixture[`assignments/${assignmentId}`], 'on a lesson that is there'));
++  });
++  assert.ok(plans.some(({ id }) => id === noticed('stuck').id));
++});
++
++test('each class has a place in its course, in the district\'s own settings', () => {
++  const { byClass } = fixture['districts/mathmaster-demo/settings/classPacing'];
++  classes.forEach(({ id, name }) => assert.ok(byClass[id].currentWindow > 1 && byClass[id].currentWindow < byClass[id].windowCount, name));
++});
++
++test('the whole school opens for its administrator, its teacher and its students, and only when asked for', () => {
++  const source = (file) => fs.readFileSync(path.join(root, 'tests/browser/teacherWorkflow', file), 'utf8');
++  assert.match(source('demoDistrict.js'), /DEMO_DISTRICT_PAGE = DEMO_ADMINISTRATOR_PAGE \|\| \(DEMO_SCHOOL && params\.get\('school'\) === 'full'\);/);
++  assert.match(source('fakeFirestore.js'), /DEMO_DISTRICT_PAGE \? await import\('\.\/demoDistrictPage\.js'\) : null/);
++});

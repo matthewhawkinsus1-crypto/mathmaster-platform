@@ -1,0 +1,206 @@
+diff --git a/scripts/demo-school.mjs b/scripts/demo-school.mjs
+index b2f03588ccc64f8ba9e61fdab48dd9026d6dd219..022b0fdae7846f6c84c079e2fb30a3f0f203f22b 100644
+--- a/scripts/demo-school.mjs
++++ b/scripts/demo-school.mjs
+@@ -15,8 +15,7 @@
+  *
+  *   npm run demo:administrator           the same school signed in as its (made-up)
+  *                                        administrator, with more schools, teachers
+- *                                        and weeks (--administrator; demoDistrict.js,
+- *                                        docs/plans/2026-12-27-administrator-walk-through.md)
++ *                                        and weeks (--administrator; demoDistrict.js)
+  *   … -- --your-school                   with Administration's "Your school" tab, which
+  *                                        is switched OFF in what is shipped
+  *
+diff --git a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
+index d71f9d1d9eddcf5b5d63b00d0ab4f3df543d9b4f..4f901f4fe945fffd6cfd2ed27fd704e497bf63da 100644
+--- a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
+@@ -1,5 +1,4 @@
+-// THE DEMO SCHOOL'S ADMINISTRATOR: EVERY SCREEN OF THE WALK, DRIVEN
+-// (docs/plans/2026-12-27-administrator-walk-through.md).
++// THE DEMO SCHOOL'S ADMINISTRATOR, ITS TEACHER AND A STUDENT: EVERY SCREEN OF THE WALK, DRIVEN.
+ //
+ //   npm run demo:administrator &
+ //   npm run test:demo-administrator
+@@ -28,7 +27,7 @@ const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&fullCla
+ const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
+ if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+ const REAL = Object.values(DISTRICT_PROFILE_DATA).flatMap((profile) => [profile?.name, profile?.shortName]).filter(Boolean).map((name) => String(name).toLowerCase());
+-const CLASS = districtClassName(DEMO_DISTRICT_CLASSES.find(({ classId }) => classId === 'c-estrada-p2'));
++const CLASS = districtClassName(DEMO_DISTRICT_CLASSES.find(({ classId }) => classId === 'c-estermoss-p2'));
+ 
+ const launchOptions = { args: ['--no-sandbox'] };
+ if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
+@@ -136,12 +135,12 @@ await step('No reset tab', async () => {}, { never: [/Pre-production reset/] });
+ await step('Give a teacher access', async () => {
+   await tab('Accounts & sign-in');
+   const email = page.locator('input[type="email"]').first();
+-  await email.fill('gfontaine@demo.mathmasterlearning.org');
++  await email.fill('glanternquay@demo.mathmasterlearning.org');
+   await email.press('Enter');
+-  await page.getByText('gfontaine@demo.mathmasterlearning.org').first().waitFor({ timeout: 20000 });
+-}, { says: ['gfontaine@demo.mathmasterlearning.org'] });
++  await page.getByText('glanternquay@demo.mathmasterlearning.org').first().waitFor({ timeout: 20000 });
++}, { says: ['glanternquay@demo.mathmasterlearning.org'] });
+ await step('…and it is in the record of changes', async () => {
+-  const event = await page.evaluate(() => window.__mmHarnessStore.paths('adminAuditLog/').map((entry) => window.__mmHarnessStore.get(entry)).find(({ target }) => target === 'gfontaine@demo.mathmasterlearning.org'));
++  const event = await page.evaluate(() => window.__mmHarnessStore.paths('adminAuditLog/').map((entry) => window.__mmHarnessStore.get(entry)).find(({ target }) => target === 'glanternquay@demo.mathmasterlearning.org'));
+   if (event?.action !== 'teacher_access_granted' || event.actorEmail !== DEMO_ADMINISTRATOR.email) failures.push(`the audit log has ${JSON.stringify(event)}`);
+ });
+ 
+diff --git a/tests/browser/teacherWorkflow/demoDistrict.js b/tests/browser/teacherWorkflow/demoDistrict.js
+index c178bc8e42f5ff995bfa4b4e335083bf03abb8b8..56b69c16b8fb2488218431acbe3a6097a155b735 100644
+--- a/tests/browser/teacherWorkflow/demoDistrict.js
++++ b/tests/browser/teacherWorkflow/demoDistrict.js
+@@ -1,6 +1,5 @@
+ /*
+  * THE DEMO SCHOOL'S ADMINISTRATOR: `&demo=1&as=administrator`
+- * (docs/plans/2026-12-27-administrator-walk-through.md).
+  *
+  * The demo school (demoSchool.js) has one teacher. An administrator sees
+  * every teacher, so this page's school is wider: Elena Navarro's classes as
+@@ -37,7 +36,7 @@ export const DEMO_DISTRICT_PAGE = DEMO_ADMINISTRATOR_PAGE || (DEMO_SCHOOL && par
+ const at = (name) => `${name}@demo.mathmasterlearning.org`;
+ 
+ /** The invented administrator. They teach no class. */
+-export const DEMO_ADMINISTRATOR = Object.freeze({ name: 'Renata Solis', email: at('rsolis'), uid: 'demo-administrator' });
++export const DEMO_ADMINISTRATOR = Object.freeze({ name: 'Renata Solsticemere', email: at('rsolsticemere'), uid: 'demo-administrator' });
+ 
+ /**
+  * The invented schools, by the short name a class's name starts with. The three names were searched for (27 December 2026)
+@@ -49,16 +48,19 @@ export const DEMO_SCHOOLS = Object.freeze({
+   Ostermere: 'Ostermere Early College',
+ });
+ 
+-/** The teachers. `daysAgo`: their last sign-in; null, an account not used yet. */
++/**
++ * The teachers. Every surname but Elena Navarro's is an invented one, looked for as the students' were (demoSchool.js
++ * DEMO_LAST_NAMES) and no student's. `daysAgo`: their last sign-in; null, an account not used yet.
++ */
+ export const DEMO_STAFF = Object.freeze([
+   { ...DEMO_TEACHER, school: 'Quillfen', daysAgo: 0, repairer: true },
+-  { name: 'Marcus Whitfield', email: at('mwhitfield'), school: 'Quillfen', daysAgo: 0 },
+-  { name: 'Priya Raman', email: at('praman'), school: 'Quillfen', daysAgo: 1, repairer: true },
+-  { name: 'Joaquin Estrada', email: at('jestrada'), school: 'Tarnwick', daysAgo: 0 },
+-  { name: 'Hannah Kowalczyk', email: at('hkowalczyk'), school: 'Tarnwick', daysAgo: 2 },
+-  { name: 'Tobias Lindqvist', email: at('tlindqvist'), school: 'Ostermere', daysAgo: 1 },
+-  { name: 'Amara Okafor', email: at('aokafor'), school: 'Ostermere', daysAgo: 0 },
+-  { name: 'Dale Prescott', email: at('dprescott'), school: 'Tarnwick', daysAgo: null },
++  { name: 'Marcus Whistlemoor', email: at('mwhistlemoor'), school: 'Quillfen', daysAgo: 0 },
++  { name: 'Priya Ravenquay', email: at('pravenquay'), school: 'Quillfen', daysAgo: 1, repairer: true },
++  { name: 'Joaquin Estermoss', email: at('jestermoss'), school: 'Tarnwick', daysAgo: 0 },
++  { name: 'Hannah Fernmoor', email: at('hfernmoor'), school: 'Tarnwick', daysAgo: 2 },
++  { name: 'Tobias Lindenfold', email: at('tlindenfold'), school: 'Ostermere', daysAgo: 1 },
++  { name: 'Amara Oakenquill', email: at('aoakenquill'), school: 'Ostermere', daysAgo: 0 },
++  { name: 'Dale Pepperstow', email: at('dpepperstow'), school: 'Tarnwick', daysAgo: null },
+ ]);
+ 
+ /**
+@@ -67,15 +69,15 @@ export const DEMO_STAFF = Object.freeze([
+  * differ, as classes do, so no two rows of a report read the same.
+  */
+ export const DEMO_DISTRICT_CLASSES = Object.freeze([
+-  { classId: 'c-whitfield-p2', school: 'Quillfen', period: 'Period 2', course: 'algebra1', teacher: at('mwhitfield'), size: 21, level: 0.0, effort: 0.9 },
+-  { classId: 'c-whitfield-p6', school: 'Quillfen', period: 'Period 6', course: 'algebra1', teacher: at('mwhitfield'), size: 18, level: -0.55, effort: 0.87 },
+-  { classId: 'c-raman-p1', school: 'Quillfen', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('praman'), size: 20, level: 0.5, effort: 0.95 },
+-  { classId: 'c-raman-p4', school: 'Quillfen', period: 'Period 4', course: 'algebra2', teacher: at('praman'), size: 19, level: 0.15, effort: 0.88 },
+-  { classId: 'c-estrada-p2', school: 'Tarnwick', period: 'Period 2', course: 'algebra1', teacher: at('jestrada'), size: 22, level: 0.35, effort: 0.93 },
+-  { classId: 'c-estrada-p5', school: 'Tarnwick', period: 'Period 5', course: 'algebra1', teacher: at('jestrada'), size: 17, level: -0.25, effort: 0.88 },
+-  { classId: 'c-kowalczyk-p4', school: 'Tarnwick', period: 'Period 4', course: 'algebra2', teacher: at('hkowalczyk'), size: 20, level: -0.4, effort: 0.88 },
+-  { classId: 'c-lindqvist-p1', school: 'Ostermere', period: 'Period 1', course: 'algebra1', honors: true, teacher: at('tlindqvist'), size: 19, level: 0.8, effort: 0.95 },
+-  { classId: 'c-okafor-p4', school: 'Ostermere', period: 'Period 4', course: 'algebra2', teacher: at('aokafor'), size: 18, level: 0.2, effort: 0.91 },
++  { classId: 'c-whistlemoor-p2', school: 'Quillfen', period: 'Period 2', course: 'algebra1', teacher: at('mwhistlemoor'), size: 21, level: 0.0, effort: 0.9 },
++  { classId: 'c-whistlemoor-p6', school: 'Quillfen', period: 'Period 6', course: 'algebra1', teacher: at('mwhistlemoor'), size: 18, level: -0.55, effort: 0.87 },
++  { classId: 'c-ravenquay-p1', school: 'Quillfen', period: 'Period 1', course: 'algebra2', honors: true, teacher: at('pravenquay'), size: 20, level: 0.5, effort: 0.95 },
++  { classId: 'c-ravenquay-p4', school: 'Quillfen', period: 'Period 4', course: 'algebra2', teacher: at('pravenquay'), size: 19, level: 0.15, effort: 0.88 },
++  { classId: 'c-estermoss-p2', school: 'Tarnwick', period: 'Period 2', course: 'algebra1', teacher: at('jestermoss'), size: 22, level: 0.35, effort: 0.93 },
++  { classId: 'c-estermoss-p5', school: 'Tarnwick', period: 'Period 5', course: 'algebra1', teacher: at('jestermoss'), size: 17, level: -0.25, effort: 0.88 },
++  { classId: 'c-fernmoor-p4', school: 'Tarnwick', period: 'Period 4', course: 'algebra2', teacher: at('hfernmoor'), size: 20, level: -0.4, effort: 0.88 },
++  { classId: 'c-lindenfold-p1', school: 'Ostermere', period: 'Period 1', course: 'algebra1', honors: true, teacher: at('tlindenfold'), size: 19, level: 0.8, effort: 0.95 },
++  { classId: 'c-oakenquill-p4', school: 'Ostermere', period: 'Period 4', course: 'algebra2', teacher: at('aoakenquill'), size: 18, level: 0.2, effort: 0.91 },
+ ]);
+ 
+ const COURSE = { algebra1: 'Algebra I', algebra2: 'Algebra II' };
+diff --git a/tests/browser/teacherWorkflow/demoDistrictSeed.js b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+index d822602e206152ee928148fd257005a688cc7012..0429b916f3739be4ab12b3b9064b738efb5fb90f 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictSeed.js
++++ b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+@@ -244,10 +244,10 @@ const addAccounts = ({ fixture, now, Timestamp }) => {
+   const teacher = (place) => DEMO_STAFF[place].email;
+   [
+     [0.1, 'student_class_assigned', someone(3)], [0.9, 'teacher_access_granted', teacher(7)], [1.1, 'student_name_set', someone(9), teacher(3)],
+-    [2.2, 'student_account_created', someone(5)], [2.21, 'student_account_created', someone(6)], [3.1, 'class_updated', 'c-okafor-p4'],
++    [2.2, 'student_account_created', someone(5)], [2.21, 'student_account_created', someone(6)], [3.1, 'class_updated', 'c-oakenquill-p4'],
+     [5.3, 'student_district_id_set', someone(12), teacher(1)], [6.2, 'student_account_deactivated', someone(14)], [8.4, 'assignment_repairer_granted', teacher(2)],
+-    [9.3, 'student_account_reactivated', someone(14)], [12.2, 'class_archived', 'c-prescott-p7'], [15.1, 'student_class_assigned', someone(17)],
+-    [19.4, 'class_created', 'c-lindqvist-p1'], [19.5, 'class_created', 'c-okafor-p4'], [22.6, 'teacher_access_granted', teacher(6)], [22.7, 'teacher_access_granted', teacher(5)],
++    [9.3, 'student_account_reactivated', someone(14)], [12.2, 'class_archived', 'c-pepperstow-p7'], [15.1, 'student_class_assigned', someone(17)],
++    [19.4, 'class_created', 'c-lindenfold-p1'], [19.5, 'class_created', 'c-oakenquill-p4'], [22.6, 'teacher_access_granted', teacher(6)], [22.7, 'teacher_access_granted', teacher(5)],
+   ].forEach(([daysAgo, action, target, actor = DEMO_ADMINISTRATOR.email], index) => {
+     fixture[`adminAuditLog/demo-${String(index + 1).padStart(2, '0')}`] = { action, target, actorEmail: actor, actorUid: actor === DEMO_ADMINISTRATOR.email ? DEMO_ADMINISTRATOR.uid : 'demo-teacher', details: {}, createdAt: stamp(now - daysAgo * DAY - 20 * MINUTE) };
+   });
+@@ -360,7 +360,7 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+   // Last, so that every id above is what it was: the script's own numbers rest on them.
+   const added = ['c-alg1-p1', 'c-lab-p3'].map((classId) => addStudents({ fixture, classId, classRecord: fixture[`classes/${classId}`], count: DEMO_ADDED_STUDENTS[classId], serial, names }));
+   addBalanceWork({ fixture, now, studentIds: added[0], work: MORE_CLASS_WORK, questions: fixture[`assignments/${DEMO_ASSIGNMENTS.balance}`].sections.flatMap((section) => section.questions) });
+-  fixture['classes/c-prescott-p7'] = { name: 'Tarnwick · Algebra I, Period 7', period: 'Period 7', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: DEMO_STAFF[7].email, status: 'archived' };
++  fixture['classes/c-pepperstow-p7'] = { name: 'Tarnwick · Algebra I, Period 7', period: 'Period 7', course: 'algebra1', courseLevel: 'standard', teacherOfRecord: DEMO_STAFF[7].email, status: 'archived' };
+ 
+   const plans = { ...DEMO_TEACHER_CLASSES, ...Object.fromEntries(DEMO_DISTRICT_CLASSES.map((entry) => [entry.classId, entry])) };
+   const noticedStudents = new Map(DEMO_ATTENTION.map(({ classId, place, how }) => [
+diff --git a/tests/platform/demoSchoolAdministrator.test.mjs b/tests/platform/demoSchoolAdministrator.test.mjs
+index 798f3333ca1f72480ba994e3ea0f6731b8b902e1..a0f67523b72db6dda4ead41bc82103d5db6ad676 100644
+--- a/tests/platform/demoSchoolAdministrator.test.mjs
++++ b/tests/platform/demoSchoolAdministrator.test.mjs
+@@ -1,5 +1,5 @@
+ // THE DEMO SCHOOL'S ADMINISTRATOR SEES MADE-UP PEOPLE AND WORK THE PRODUCT WOULD HAVE RECORDED
+-// (docs/plans/2026-12-27-administrator-walk-through.md; tests/browser/teacherWorkflow/demoDistrict.js).
++// (tests/browser/teacherWorkflow/demoDistrict.js).
+ //
+ // The page (`&demo=1&as=administrator`) is built here in node as the browser builds it, at 11:00 on Wednesday
+ // 20 January 2027. The rendered screens are driven by demoAdministratorJourneys.mjs.
+@@ -59,6 +59,10 @@ test('only the administrator\'s address is the administrator\'s page', async ()
+   assert.equal(DEMO_ADMINISTRATOR_PAGE, true);
+   const source = fs.readFileSync(path.join(root, 'tests/browser/teacherWorkflow/demoDistrict.js'), 'utf8');
+   assert.match(source, /DEMO_ADMINISTRATOR_PAGE = DEMO_SCHOOL && params\.get\('as'\) === 'administrator'/);
++  // The live project's name, which decides whether Administration offers a reset, is taken on this page alone.
++  const app = fs.readFileSync(path.join(root, 'tests/browser/teacherWorkflow/fakeApp.js'), 'utf8');
++  assert.match(app, /^if \(DEMO_ADMINISTRATOR_PAGE\) app\.options\.projectId = LIVE_FIREBASE_PROJECT_ID;$/m);
++  assert.equal(app.match(/LIVE_FIREBASE_PROJECT_ID;/g).length, 1);
+   // An ordinary production build of the harness compiles none of the district.
+   const plugin = demoDistrictPlugin();
+   plugin.configResolved({ command: 'build' });
+diff --git a/tests/platform/demoSchoolFilled.test.mjs b/tests/platform/demoSchoolFilled.test.mjs
+index 7a5e2bde2a08b190564cbed4f3dd1ae3aebb9204..fbd2e7da68bb6a0d7c4cf5c822f86e6f38c79bb8 100644
+--- a/tests/platform/demoSchoolFilled.test.mjs
++++ b/tests/platform/demoSchoolFilled.test.mjs
+@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
+ const harness = '../browser/teacherWorkflow';
+ const { buildWholeDemoSchool } = await import(`${harness}/demoDistrictNode.mjs`);
+ const { DEMO_LAST_NAMES, NAMED_IN_THE_SCRIPT } = await import(`${harness}/demoSchool.js`);
+-const { DEMO_ATTENTION, DEMO_STAFF } = await import(`${harness}/demoDistrict.js`);
++const { DEMO_ADMINISTRATOR, DEMO_ATTENTION, DEMO_STAFF } = await import(`${harness}/demoDistrict.js`);
+ const { buildStudentMasteryProfile } = await import('../../src/masteryEngine.js');
+ const { teksDashboardAssignments } = await import('../../src/platform/mastery/teksDashboardAssignments.js');
+ 
+@@ -36,6 +36,19 @@ test('every surname is an invented one, but for the four the script calls by nam
+   students.forEach((student) => assert.equal(student.displayName, `${student.firstName} ${student.lastName}`));
+ });
+ 
++test('every surname on the staff is an invented one too, but Elena Navarro\'s, and no student has it', () => {
++  const surnameOf = (name) => name.split(' ').at(-1);
++  // Looked for in the 162,254 surnames of the 2010 United States census, and none is there (29 December 2026).
++  const invented = ['Whistlemoor', 'Ravenquay', 'Estermoss', 'Fernmoor', 'Lindenfold', 'Oakenquill', 'Pepperstow', 'Solsticemere'];
++  const staff = [...DEMO_STAFF, DEMO_ADMINISTRATOR];
++  assert.deepEqual(staff.filter(({ name }) => name !== 'Elena Navarro').map(({ name }) => surnameOf(name)).sort(), [...invented].sort());
++  staff.forEach(({ name, email }) => {
++    assert.ok(!students.some(({ lastName }) => lastName === surnameOf(name)), name);
++    assert.equal(email, `${name[0]}${surnameOf(name)}@demo.mathmasterlearning.org`.toLowerCase());
++  });
++  classes.filter(({ teacherOfRecord }) => teacherOfRecord !== DEMO_STAFF[0].email).forEach(({ id, teacherOfRecord }) => assert.equal(id.split('-')[1], teacherOfRecord.slice(1).split('@')[0]));
++});
++
+ test('classes of a sensible size, with strong, middling and struggling students and some work missing', () => {
+   const all = [];
+   classes.forEach((entry) => {

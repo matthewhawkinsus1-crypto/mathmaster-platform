@@ -1,0 +1,217 @@
+diff --git a/tests/browser/teacherWorkflow/demoDistrictNode.mjs b/tests/browser/teacherWorkflow/demoDistrictNode.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..896ac9129060361145ae847563af0204c31715e4
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoDistrictNode.mjs
+@@ -0,0 +1,33 @@
++/*
++ * THE WHOLE DEMO SCHOOL, BUILT IN NODE as fakeFirestore.js builds it in the page (`&school=full`, or its administrator's):
++ * for the tests that read its records (tests/platform/demoSchoolFilled.test.mjs, tests/rules/demoSchoolKeptApart.test.mjs).
++ * It reads files, so no page imports it. It names the page itself, before the modules that ask which page this is load.
++ */
++import fs from 'node:fs';
++
++const SEARCH = '?reset=1&fullClass=1&demo=1&questions=systems&as=administrator';
++globalThis.window ||= { location: { search: SEARCH } };
++const { giveItsOwnSettings } = await import('./demoSchool.js');
++const { buildTeacherWorkflowFixture, stampFixtureDistrict } = await import('./fixture.js');
++const { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await import('./demoSchoolLessons.js');
++const { lessonSectionsFor: staarLessonSections } = await import('./staarLesson.js');
++const { addDemoSchoolScenario } = await import('./demoSchoolSeed.js');
++const { addDemoDistrict } = await import('./demoDistrictSeed.js');
++const { compiledDistrictLessons } = await import('./demoDistrictLessons.mjs');
++
++const root = new URL('../../../', import.meta.url);
++const lessonFile = (file) => compileLesson(fs.readFileSync(new URL(file, root), 'utf8'));
++
++/** Every record, by its path. `Timestamp`: the kind of stored time the reader wants. */
++export const buildWholeDemoSchool = ({ now, Timestamp }) => {
++  const params = new URLSearchParams(SEARCH);
++  const fixture = buildTeacherWorkflowFixture({ now, Timestamp, params });
++  addDemoSchoolScenario({ fixture, now, sections: {
++    balance: compileLesson(TWO_STEP_LESSON), staar: staarLessonSections(), practice: compileLesson(TWO_STEP_PRACTICE),
++    threeBy3: lessonFile('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'),
++    solving: lessonFile('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'),
++    remainder: lessonFile('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'),
++  } });
++  addDemoDistrict({ fixture, now, Timestamp, lessons: compiledDistrictLessons() });
++  return stampFixtureDistrict(giveItsOwnSettings(fixture), params);
++};
+diff --git a/tests/platform/demoSchoolFilled.test.mjs b/tests/platform/demoSchoolFilled.test.mjs
+index 6d048d4d6d393be2cf691df2ffc5fffdc104cbf1..7a5e2bde2a08b190564cbed4f3dd1ae3aebb9204 100644
+--- a/tests/platform/demoSchoolFilled.test.mjs
++++ b/tests/platform/demoSchoolFilled.test.mjs
+@@ -9,32 +9,17 @@ import fs from 'node:fs';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ 
+-globalThis.window = { location: { search: '?reset=1&fullClass=1&demo=1&questions=systems&as=administrator' } };
+ const harness = '../browser/teacherWorkflow';
+-const { DEMO_LAST_NAMES, NAMED_IN_THE_SCRIPT, giveItsOwnSettings } = await import(`${harness}/demoSchool.js`);
++const { buildWholeDemoSchool } = await import(`${harness}/demoDistrictNode.mjs`);
++const { DEMO_LAST_NAMES, NAMED_IN_THE_SCRIPT } = await import(`${harness}/demoSchool.js`);
+ const { DEMO_ATTENTION, DEMO_STAFF } = await import(`${harness}/demoDistrict.js`);
+-const { buildTeacherWorkflowFixture, stampFixtureDistrict } = await import(`${harness}/fixture.js`);
+-const { TWO_STEP_LESSON, TWO_STEP_PRACTICE, compileLesson } = await import(`${harness}/demoSchoolLessons.js`);
+-const { lessonSectionsFor: staarLessonSections } = await import(`${harness}/staarLesson.js`);
+-const { addDemoSchoolScenario } = await import(`${harness}/demoSchoolSeed.js`);
+-const { addDemoDistrict } = await import(`${harness}/demoDistrictSeed.js`);
+-const { compiledDistrictLessons } = await import(`${harness}/demoDistrictLessons.mjs`);
+ const { buildStudentMasteryProfile } = await import('../../src/masteryEngine.js');
+ const { teksDashboardAssignments } = await import('../../src/platform/mastery/teksDashboardAssignments.js');
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+-const lessonFile = (file) => compileLesson(fs.readFileSync(path.join(root, file), 'utf8'));
+ const NOW = Date.parse('2027-01-20T17:00:00Z');
+ const Timestamp = { fromMillis: (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) }) };
+-const fixture = buildTeacherWorkflowFixture({ now: NOW, Timestamp, params: new URLSearchParams(window.location.search) });
+-addDemoSchoolScenario({ fixture, now: NOW, sections: {
+-  balance: compileLesson(TWO_STEP_LESSON), staar: staarLessonSections(), practice: compileLesson(TWO_STEP_PRACTICE),
+-  threeBy3: lessonFile('docs/assignments/Algebra_II_Honors_3x3_Systems_Day1_V5_FINAL.json'),
+-  solving: lessonFile('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'),
+-  remainder: lessonFile('teacher-import-jsons/algebra2-polynomials-radicals/2_Remainder_and_Factor_Theorems.json'),
+-} });
+-addDemoDistrict({ fixture, now: NOW, Timestamp, lessons: compiledDistrictLessons() });
+-stampFixtureDistrict(giveItsOwnSettings(fixture));
++const fixture = buildWholeDemoSchool({ now: NOW, Timestamp });
+ 
+ const documents = (collection) => Object.entries(fixture).filter(([key]) => key.startsWith(`${collection}/`) && key.split('/').length === 2)
+   .map(([key, data]) => ({ id: key.split('/')[1], ...data }));
+diff --git a/tests/rules/demoSchoolKeptApart.test.mjs b/tests/rules/demoSchoolKeptApart.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..685969618560b6f970388f8d4434d4da85c6405a
+--- /dev/null
++++ b/tests/rules/demoSchoolKeptApart.test.mjs
+@@ -0,0 +1,132 @@
++// THE MADE-UP SCHOOL'S RECORDS, UNDER THE DISTRICT RULES (Q691): nothing of it crosses a district's line, either way.
++//
++// The records are the demo school's own (tests/browser/teacherWorkflow/demoDistrictNode.mjs), written into the Firestore
++// emulator with the rules' district switch ON, as it is on the live project. Then, through the real rules
++// (`npm run test:rules`):
++//   - its administrator, its teacher and its student read what is theirs, by the lists their screens ask for;
++//   - the same people signed in to another district, and another district's own people, are refused every one;
++//   - the demo's people are refused the other district's records;
++//   - a record may not be written with another district's label.
++// All invented. Own projectId: rules suites run in parallel against one emulator.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { Timestamp, collection, doc, getDoc, getDocs, limit, orderBy, query, setDoc, setLogLevel, updateDoc, where, writeBatch } from 'firebase/firestore';
++
++import { buildWholeDemoSchool } from '../browser/teacherWorkflow/demoDistrictNode.mjs';
++import { recordParentContact } from '../../src/platform/teacher/parentContactStore.js';
++import { DEMO_DISTRICT_ID } from '../../scripts/lib/districtRecordWriter.mjs';
++
++const { DEMO_ADMINISTRATOR, DEMO_STAFF } = await import('../browser/teacherWorkflow/demoDistrict.js');
++const [TEACHER] = DEMO_STAFF;
++const CLASS = 'c-alg1-p1';
++const DEVON = '910029';
++const ELSEWHERE = 'district-elsewhere';
++const NOW = Date.parse('2027-01-20T17:00:00Z');
++// Of a large collection a few records are enough: they are all made the same way, and the platform test reads every label.
++const EACH = 25;
++
++let env;
++let school;
++let kept;
++before(async () => {
++  setLogLevel('silent');
++  school = buildWholeDemoSchool({ now: NOW, Timestamp });
++  const counts = new Map();
++  kept = Object.entries(school).filter(([path]) => {
++    const segments = path.split('/');
++    if (['classes', 'assignments'].includes(segments[0]) || path.includes(DEVON) || segments[0] === 'districts') return true;
++    const kind = segments.length === 2 ? segments[0] : `${segments[0]}/${segments[2]}`;
++    counts.set(kind, (counts.get(kind) || 0) + 1);
++    return counts.get(kind) <= EACH;
++  });
++  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++  env = await initializeTestEnvironment({ projectId: 'mathmaster-demo-school-kept-apart', firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host, port: Number(port) } });
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: true, sharedSettingsDistrict: ELSEWHERE });
++    for (let from = 0; from < kept.length; from += 60) {
++      const batch = writeBatch(db);
++      kept.slice(from, from + 60).forEach(([path, data]) => batch.set(doc(db, path), JSON.parse(JSON.stringify(data))));
++      await batch.commit();
++    }
++    // Another district's class, lesson and student, whose teacher has an address of their own.
++    await setDoc(doc(db, 'classes/elsewhere-class'), { ...school[`classes/${CLASS}`], district: ELSEWHERE, teacherOfRecord: 'teacher@elsewhere.example' });
++    await setDoc(doc(db, 'grades/elsewhere-student'), { ...JSON.parse(JSON.stringify(school[`grades/${DEVON}`])), classId: 'elsewhere-class', district: ELSEWHERE, assignedTeacherEmail: 'teacher@elsewhere.example' });
++    await setDoc(doc(db, 'assignments/elsewhere-lesson'), { title: 'Elsewhere', district: ELSEWHERE, assignedClassIds: ['elsewhere-class'] });
++  });
++});
++after(async () => { await env?.cleanup(); });
++
++const signedIn = (uid, claims, district) => env.authenticatedContext(uid, { ...claims, district }).firestore();
++const administrator = (district = DEMO_DISTRICT_ID) => signedIn('demo-administrator', { role: 'teacher', email: DEMO_ADMINISTRATOR.email, rootAdmin: true, admin: true }, district);
++const teacher = (district = DEMO_DISTRICT_ID) => signedIn('demo-teacher', { role: 'teacher', email: TEACHER.email }, district);
++const student = (district = DEMO_DISTRICT_ID) => signedIn('demo-student', { role: 'student', studentId: DEVON }, district);
++const stranger = () => signedIn('elsewhere-teacher', { role: 'teacher', email: 'teacher@elsewhere.example' }, ELSEWHERE);
++const by = (district) => where('district', '==', district);
++
++const lists = {
++  'the administrator\'s classes': (db, district) => query(collection(db, 'classes'), by(district)),
++  'the administrator\'s lessons': (db, district) => query(collection(db, 'assignments'), by(district)),
++  'the administrator\'s students': (db, district) => query(collection(db, 'grades'), by(district), limit(50)),
++};
++
++test('its own people read it, by the lists their screens ask for', async () => {
++  for (const [name, build] of Object.entries(lists)) {
++    const found = await assertSucceeds(getDocs(build(administrator(), DEMO_DISTRICT_ID)));
++    assert.ok(found.size >= 10, `${name}: ${found.size}`);
++    assert.ok(found.docs.every((entry) => entry.data().district === DEMO_DISTRICT_ID), name);
++  }
++  const mine = await assertSucceeds(getDocs(query(collection(teacher(), 'grades'), where('assignedTeacherEmail', '==', TEACHER.email), by(DEMO_DISTRICT_ID))));
++  assert.ok(mine.size > 5);
++  const calls = await assertSucceeds(getDocs(query(collection(teacher(), 'parentContactLogs'), where('authorizedTeacherEmails', 'array-contains', TEACHER.email), orderBy('occurredAt', 'desc'), limit(50))));
++  assert.ok(calls.size >= 6);
++  await assertSucceeds(getDoc(doc(teacher(), `districts/${DEMO_DISTRICT_ID}/settings/classPacing`)));
++  assert.equal((await assertSucceeds(getDoc(doc(student(), `grades/${DEVON}`)))).data().displayName, 'Devon Hale');
++});
++
++// Every collection a signed-in person of the demo may open one record of: the same record must be shut to the others.
++test('whatever its own people can open, the same sign-in in another district and another district\'s teacher cannot', async () => {
++  const opened = new Set();
++  const first = new Map();
++  kept.forEach(([path]) => {
++    const segments = path.split('/');
++    const kind = segments.length === 2 ? segments[0] : `${segments[0]}/${segments[2]}`;
++    // Pacing coverage counts what ships with the platform: no district's.
++    if (kind === 'pathCoverage' || kind === 'settings') return;
++    if (!first.has(kind) || path.includes(DEVON)) first.set(kind, path);
++  });
++  const can = (db, path) => getDoc(doc(db, path)).then(() => true, () => false);
++  for (const [kind, path] of first) {
++    if ((await Promise.all([administrator(), teacher(), student()].map((db) => can(db, path)))).some(Boolean)) opened.add(kind);
++    const others = await Promise.all([administrator(ELSEWHERE), teacher(ELSEWHERE), student(ELSEWHERE), stranger()].map((db) => can(db, path)));
++    assert.deepEqual(others, [false, false, false, false], `${path} was opened from another district`);
++  }
++  ['classes', 'assignments', 'grades', 'studentSupportEvents', 'parentContactLogs', 'liveChallengeClassMemory', 'districts/settings'].forEach((kind) => assert.ok(opened.has(kind), `nobody of the demo opens ${kind}: ${[...opened].join(' ')}`));
++});
++
++test('the demo\'s people are refused the other district\'s records, one by one and in lists', async () => {
++  for (const db of [administrator(), teacher(), student()]) {
++    for (const path of ['classes/elsewhere-class', 'grades/elsewhere-student', 'assignments/elsewhere-lesson']) await assertFails(getDoc(doc(db, path)));
++  }
++  await assertFails(getDocs(lists['the administrator\'s students'](administrator(), ELSEWHERE)));
++  await assertFails(getDocs(query(collection(administrator(), 'grades'), limit(5))));
++});
++
++test('the demo\'s teacher saves under the demo\'s label and under no other', async () => {
++  // The app's own write (parentContactStore.js), with the label it takes from the sign-in, and with another.
++  globalThis.__BROWSER_CARRIES_DISTRICT__ = true;
++  const contact = { ...Object.entries(school).find(([entry]) => entry.startsWith('parentContactLogs/demo-0'))[1], studentId: DEVON, studentName: 'Devon Hale', classId: CLASS, classPeriod: 'Period 1', occurredAt: new Date(NOW).toISOString() };
++  const writeAs = (district) => {
++    const db = teacher();
++    db.callerDistrictReady = async () => {};
++    db.withCallerDistrict = (record) => ({ ...record, district });
++    return recordParentContact({ db, teacherEmail: TEACHER.email, contact });
++  };
++  try {
++    await assertSucceeds(writeAs(DEMO_DISTRICT_ID));
++    await assertFails(writeAs(ELSEWHERE));
++  } finally { delete globalThis.__BROWSER_CARRIES_DISTRICT__; }
++  await assertFails(updateDoc(doc(teacher(), `assignments/${Object.keys(school).find((entry) => entry.startsWith('assignments/')).slice(12)}`), { district: ELSEWHERE }));
++});

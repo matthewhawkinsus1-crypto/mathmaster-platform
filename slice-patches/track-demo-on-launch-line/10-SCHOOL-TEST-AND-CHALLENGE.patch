@@ -1,0 +1,846 @@
+diff --git a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
+index 5423a3065..d71f9d1d9 100644
+--- a/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
++++ b/tests/browser/teacherWorkflow/demoAdministratorJourneys.mjs
+@@ -4,6 +4,7 @@
+ //   npm run demo:administrator &
+ //   npm run test:demo-administrator
+ //
++//   ONLY=teacher|student|administrator   walks that part alone, so that the three can be walked side by side
+ //   SHOTS=<folder>   also takes the walk-through's screenshots, 1366 wide
+ //   (TEACHER_HARNESS_ORIGIN, PLAYWRIGHT_MODULE and CHROMIUM_PATH as demoSchoolJourneys.mjs has them.)
+ //
+@@ -65,7 +66,10 @@ const settled = async () => {
+   return before;
+ };
+ /** Open a screen, check it, and (`shot`) take its picture. `says`: what must be there; `never`: what must not. */
++const ONLY = process.env.ONLY || '';
++const partOf = (name) => (/^Teacher: /.test(name) ? 'teacher' : /^Student: /.test(name) ? 'student' : 'administrator');
+ const step = async (name, action, { says = [], never = [], shot = null, at = null } = {}) => {
++  if (ONLY && partOf(name) !== ONLY) return;
+   try {
+     await action();
+     const text = await settled();
+@@ -118,10 +122,10 @@ await step('Path content coverage', async () => { await press('Administration');
+   says: ['My Math Path content coverage', /49/], shot: '09-coverage', at: () => page.getByText(/49/).last(),
+ });
+ await step('Accounts: teachers', async () => { await tab('Accounts & sign-in'); await page.getByText(DEMO_ADMINISTRATOR.email).nth(1).waitFor({ timeout: 30000 }); }, {
+-  says: ['240 students on the roster', ...DEMO_STAFF.map(({ email }) => email), /Not signed in|not signed in|never|Never/], shot: '10-teachers',
++  says: ['254 students on the roster', ...DEMO_STAFF.map(({ email }) => email), /Not signed in|not signed in|never|Never/], shot: '10-teachers',
+   at: () => page.getByRole('heading', { name: /Teacher accounts|Teachers/ }).first(),
+ });
+-await step('Accounts: students', () => page.getByPlaceholder(/Search by student ID/).fill('Adeyemi'), { says: ['Adeyemi, Amina', 'Adeyemi, Omar'], shot: '11-student-accounts' });
++await step('Accounts: students', () => page.getByPlaceholder(/Search by student ID/).fill('Quaverley'), { says: [/Quaverley, \w+[\s\S]*Quaverley, \w+/], shot: '11-student-accounts' });
+ 
+ // -------------------------------------------- the administrator's other screens
+ await step('Classes & rosters', () => tab('Classes & rosters'), { says: ['Failures, last 14 days', /Roster migration check|Maintenance/, CLASS], shot: '12-classes-and-rosters' });
+@@ -147,6 +151,48 @@ await step('…and it is in the record of changes', async () => {
+ await step('Analytics (left out of the walk)', async () => { await press('Teacher View'); await rail('Analytics'); }, { says: [/Establishing baseline|Not enough work yet/], shot: '14-analytics-left-out' });
+ await step('Demand & Complexity (left out of the walk)', async () => { await rail('TEKS & Mastery'); await tab('Demand & Complexity'); }, { says: ['Never asked of this class'], shot: '15-demand-left-out' });
+ 
++// ------------------------------------ the same school as its teacher, and as two of her students
++// What a teacher keeps shows only to her (demoDistrict.js, DEMO_DISTRICT_PAGE): each screen has to have something in it.
++const FULL = PAGE.replace('&as=administrator', '&school=full');
++await step('Teacher: Home', () => page.goto(FULL, { waitUntil: 'load', timeout: 180000 }).then(() => page.locator('nav button').filter({ hasText: /Library/ }).first().waitFor({ timeout: 180000 })), { says: ['4 classes today', 'IN SESSION NOW'], never: [/13 classes/] });
++await step('Teacher: Students', () => rail('Students'), { says: ['Orchardby, Logan', 'Lumenfield, Rashad', 'Hale, Devon'], never: [/Tarnwick/] });
++await step('Teacher: Weekly Path', () => rail('Weekly Path'), { says: [/ [1-4] [0-4] /], never: [/No students/] });
++await step('Teacher: Action Center', () => rail('Action Center'), { says: ['Retest', 'Returned after absence', 'Parent follow-up', 'Prepare grade export'] });
++await step('Teacher: Attendance History', async () => {
++  await rail('Attendance History');
++  await page.locator('main select').first().selectOption({ label: 'Quillfen · Algebra II, Period 3' });
++}, { says: ['Orchardby', /Present|Late/], never: [/Not marked[\s\S]*Not marked[\s\S]*Not marked[\s\S]*Not marked/] });
++await step('Teacher: Parent Contacts', () => rail('Parent Contacts'), { says: ['Logan Orchardby · 1 contact', 'Rashad Lumenfield · 1 contact'], never: [/No contacts recorded yet/] });
++await step('Teacher: Discipline Tracker', () => rail('Discipline Tracker'), { says: ['1 repeat offender'] });
++await step('Teacher: Grades', () => rail('Grades'), { says: ['Gradebook and Evidence', 'Unit Test: Polynomials'] });
++await step('Teacher: Grade Export', () => rail('Grade Export'), { says: [/exported 1 time/, 'Not exported'] });
++await step('Teacher: Tests', () => rail('Secure Exams'), { says: ['Unit Test: Equations and Growth Patterns', /Passed · \d\d/, /In corrections · \d/, /Complete · \d/, 'In progress', 'Not started'], never: [/No secure exam sessions yet/] });
++await step('Teacher: Live Challenge, the class\'s last game', async () => {
++  await rail('Live Challenge');
++  await settled();
++  const choose = async (words) => {
++    const lists = page.locator('main select');
++    for (let index = 0; index < await lists.count(); index += 1) {
++      const options = await lists.nth(index).locator('option').allInnerTexts();
++      const found = options.findIndex((option) => option.includes(words));
++      if (found >= 0) { await lists.nth(index).selectOption({ index: found }); return; }
++    }
++    throw new Error(`no list offers ${words}`);
++  };
++  await choose('Quillfen · Algebra II, Period 3');
++  await page.waitForTimeout(500);
++  await choose('Graph Feature Rush');
++}, { says: [/last played this on \w+ \d+/, /\d\d% accuracy/, 'weakest'] });
++const student = (id) => page.goto(`${FULL}&as=student&studentId=${id}`, { waitUntil: 'load', timeout: 180000 });
++const place = (name) => page.locator('nav button, nav a, [role=tab]').filter({ hasText: name }).first().click({ timeout: 20000 });
++await step('Student: Home', () => student('910029').then(() => page.getByText('Welcome, Devon Hale').first().waitFor({ timeout: 120000 })), { says: ['Devon Hale', 'Class Points'] });
++await step('Student: Assignments', () => place('Assignments'), { says: ['My Assignments', /Completed · \d/] });
++await step('Student: Grades', () => place('Grades'), { says: [/\d\d% Current MathMaster grade/, 'Unit Test: Equations and Growth Patterns'] });
++await step('Student: My Rewards', () => place('My Rewards'), { says: [/[1-9]\d*\s?points Earned [1-9]/] });
++await step('Student: My Math Path', () => place('My Math Path'), { says: [/of 4 done/] });
++await step('Student: Tests & Exams', () => place('Tests & Exams'), { says: ['Unit Test: Equations and Growth Patterns', 'Digital SAT Math: practice test'], never: [/Nothing here yet/] });
++await step('Student: a Test opened', () => page.getByRole('button', { name: /results/i }).first().click({ timeout: 20000 }), { says: [/\d0%/] });
++
+ await browser.close();
+ if (failures.length) {
+   console.error(`The administrator's walk is not ready:\n  ${failures.join('\n  ')}\npassed: ${passed.join(', ')}`);
+diff --git a/tests/browser/teacherWorkflow/demoDistrictChallenge.js b/tests/browser/teacherWorkflow/demoDistrictChallenge.js
+new file mode 100644
+index 000000000..50e63d135
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoDistrictChallenge.js
+@@ -0,0 +1,91 @@
++/*
++ * A LIVE CHALLENGE, PLAYED LAST WEEK BY EACH OF ELENA NAVARRO'S FULL CLASSES (Q691).
++ *
++ * Who was quick and who was right is made up by the district's fixed rule. The rest is the platform's own: the report is
++ * buildRushReport's, what the class did "last time" is buildClassMemory's, and what each student earned is
++ * evaluateMatchAwards'. A teacher meets it on Live Challenge (choose the class and Graph Feature Rush) and in a student's
++ * rewards; the Class Points a match paid are in the student's account.
++ *
++ * Node and browser. All invented. Nothing here reaches a Firebase project.
++ */
++import { buildRushReport } from '../../../functions/shared/graphFeatureRush.mjs';
++import { getRushPreset } from '../../../functions/shared/graphFeatureRushConfig.mjs';
++import { RUSH_MODE_ID } from '../../../functions/shared/graphFeatureRushRules.mjs';
++import { CLASS_MEMORY_COLLECTION, buildClassMemory, classMemoryId } from '../../../functions/shared/liveChallengeClassMemory.mjs';
++import { REWARD_KIND, evaluateMatchAwards } from '../../../functions/shared/liveChallengeRewardRules.mjs';
++
++const MINUTE = 60_000;
++/** The class, the game's preset, and how many days of school ago. */
++export const DEMO_CHALLENGES = Object.freeze([
++  { classId: 'c-alg2-p3', preset: 'algebra2Mixed', ago: 3, roomId: 'DEMO3' },
++  { classId: 'c-alg1-p1', preset: 'algebra1Quick', ago: 4, roomId: 'DEMO1' },
++  { classId: 'c-alg1-p5', preset: 'algebra1Quick', ago: 6, roomId: 'DEMO5' },
++]);
++
++const bucket = (rows, key, { completed, attempts, hits }) => {
++  const row = rows[key] || { questions: 0, completed: 0, attempts: 0, hits: 0 };
++  rows[key] = { questions: row.questions + 1, completed: row.completed + completed, attempts: row.attempts + attempts, hits: row.hits + hits };
++};
++
++/** One student's game: the graphs they reached, each with a feature to find, in up to two tries. */
++const playGame = ({ student, preset, rounds, next, share }) => {
++  const summary = { questions: 0, completed: 0, skipped: 0, attempts: 0, hits: 0, byFeature: {}, byFamily: {} };
++  const outcomes = [];
++  for (let round = 0; round < rounds; round += 1) {
++    const graphs = 3 + Math.floor(next() * 3);
++    let right = 0;
++    for (let graph = 0; graph < graphs; graph += 1) {
++      const place = Math.floor(next() * preset.features.length);
++      const chance = share(student.ability * 0.9 + 1.35 - place * 0.22);
++      const first = next() < chance;
++      const second = !first && next() < chance;
++      const played = { completed: first || second ? 1 : 0, attempts: first ? 1 : 2, hits: first || second ? 1 : 0 };
++      right += played.completed;
++      summary.questions += 1; summary.completed += played.completed; summary.attempts += played.attempts; summary.hits += played.hits;
++      bucket(summary.byFeature, preset.features[place], played);
++      bucket(summary.byFamily, preset.families[Math.floor(next() * preset.families.length)], played);
++    }
++    outcomes.push({ roundIndex: round, isCorrect: right / graphs >= 0.7 });
++  }
++  return { summary, outcomes, score: summary.completed * 400 + Math.floor(next() * 300) };
++};
++
++export const addChallenges = ({ fixture, days, clock, classes, studentsOf, Timestamp, chanceFor, share, always }) => DEMO_CHALLENGES.forEach(({ classId, preset: presetId, ago, roomId }) => {
++  const entry = classes.find((one) => one.classId === classId);
++  const preset = getRushPreset(presetId);
++  const finalizedAtMs = clock(days[ago - 1], '11:30');
++  const rounds = preset.roundCount;
++  const played = studentsOf(classId).map((student) => {
++    const next = chanceFor(`challenge ${roomId} ${student.id}`);
++    // Not everyone was there, or took part. The student the script opens (`always`) did.
++    return next() < 0.12 && student.id !== always ? { student, joined: false } : { student, joined: true, ...playGame({ student, preset, rounds, next, share }) };
++  });
++  const ranked = played.filter(({ joined }) => joined).sort((a, b) => b.score - a.score || (a.student.id < b.student.id ? -1 : 1));
++  const standings = [...ranked, ...played.filter(({ joined }) => !joined)].map(({ student, joined, summary, outcomes, score }, index) => ({
++    studentId: student.id, alias: `${student.grade.firstName} ${student.grade.lastName[0]}.`, joined, ...(joined ? {
++      rank: index + 1, score, joinedAtRound: 0, answeredRounds: outcomes.map(({ roundIndex }) => roundIndex), roundOutcomes: outcomes, questionSetSummary: summary,
++    } : { rank: null, score: 0 }),
++  }));
++  const result = {
++    roomId, status: 'finished', modeId: RUSH_MODE_ID, title: 'Graph Feature Rush', classId, className: entry.name, classPeriod: entry.period, teacherEmail: entry.teacherOfRecord, studentIds: standings.map(({ studentId }) => studentId), standings,
++    playedCount: ranked.length, scheduledRoundCount: rounds, playedRoundCount: rounds, roomRoundCount: rounds, roundSeconds: preset.roundSeconds, scoringStrategyId: preset.scoringStrategyId, rewardPolicy: null, finalizedAtMs, effects: { rewards: 'done' },
++  };
++  const report = buildRushReport(result);
++  const room = { graphFeatureRush: { config: { presetId, families: [...preset.families], features: [...preset.features], difficulty: preset.difficulty, offScreen: false } }, roundCount: rounds, roundSeconds: preset.roundSeconds };
++  const memory = buildClassMemory({ result, room, report });
++  if (!memory) throw new Error(`Demo district challenge: ${roomId} left no memory`);
++  fixture[`${CLASS_MEMORY_COLLECTION}/${classMemoryId(classId, 'graphFeatureRush')}`] = structuredClone(memory);
++  fixture[`liveChallengeMatchResults/${roomId}`] = result;
++  fixture[`liveChallengeReports/${roomId}`] = structuredClone(report);
++  // Paid: each award as the job keeps it once delivered, and the points in the account.
++  const awards = evaluateMatchAwards({ matchResult: result }).map((award) => ({ ...award, id: `${roomId}-${award.studentId}-${award.ruleId}`, achievementCode: award.ruleId, processed: true, outcome: 'awarded', attempts: 1 }));
++  fixture[`liveChallengeAchievementJobs/${roomId}`] = { roomId, classId, scheduledRoundCount: rounds, awardsCount: awards.length, status: 'completed', awards: structuredClone(awards), studentIds: [...new Set(awards.map(({ studentId }) => studentId))] };
++  const points = Map.groupBy(awards.filter(({ reward }) => reward?.kind === REWARD_KIND.CLASS_POINTS), ({ studentId }) => studentId);
++  points.forEach((mine, studentId) => {
++    const earned = mine.reduce((sum, { reward }) => sum + reward.amount, 0);
++    fixture[`classPointAccounts/${studentId.length}:${studentId}:${classId}`] = { studentId, classId, balance: earned, lifetimeEarned: earned, lifetimeSpent: 0, updatedAt: Timestamp.fromMillis(finalizedAtMs + MINUTE) };
++    mine.forEach(({ reward, reasonLabel, ruleId }) => {
++      fixture[`classPointTransactions/${roomId}-${studentId}-${ruleId}`] = { studentId, classId, amount: reward.amount, reasonCode: 'liveChallengeAchievement', reasonLabel, sourceType: 'liveChallengeAchievement', isReversal: false, reversalOf: null, roomId, ruleId, awardedBy: 'system', createdAt: Timestamp.fromMillis(finalizedAtMs + MINUTE) };
++    });
++  });
++});
+diff --git a/tests/browser/teacherWorkflow/demoDistrictSeed.js b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+index 76ae24dfa..d822602e2 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictSeed.js
++++ b/tests/browser/teacherWorkflow/demoDistrictSeed.js
+@@ -40,6 +40,8 @@ import { schoolYearNonInstructionalRanges } from '../../../src/curriculum/calend
+ import { toCanonicalKey, toDisplayCode } from '../../../src/utils/teksUtils.js';
+ import { DEMO_ASSIGNMENTS, DEMO_LAST_NAMES } from './demoSchool.js';
+ import { addDailyRecords } from './demoDistrictSupports.js';
++import { DEMO_TESTS, addPracticeTests, takeTest, testAssignment } from './demoDistrictTest.js';
++import { addChallenges } from './demoDistrictChallenge.js';
+ import { MORE_CLASS_WORK, addBalanceWork } from './demoSchoolSeed.js';
+ import {
+   DEMO_ADDED_STUDENTS, DEMO_ADMINISTRATOR, DEMO_ATTENTION, DEMO_DISTRICT_CLASSES, DEMO_MORE_PERIODS, DEMO_STAFF, DEMO_TEACHER_CLASSES, DISTRICT_FIRST, districtClassName,
+@@ -47,6 +49,8 @@ import {
+ 
+ const MINUTE = 60_000;
+ const DAY = 86_400_000;
++/** Devon Hale, whom the script opens (docs/plans/2026-12-12-demo-school.md). */
++const DEVON = '910029';
+ const fail = (message) => { throw new Error(`Demo district seed: ${message}`); };
+ 
+ // ------------------------------------------------------------------- chance
+@@ -376,12 +380,14 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+ 
+   // The lessons, one a week, set for every class of the course.
+   const today = fixture['settings/classSchedule'].modifiedSchedules?.[keyOf(now)];
++  const courses = new Map();
+   ['algebra1', 'algebra2'].forEach((course) => {
+     const mine = lessons.filter((lesson) => lesson.course === course);
+     // The newest is today's, whatever day the page is opened: the school is in session then.
+     const days = [now, ...teachingDays(now - 4 * DAY, mine.length - 1)].reverse();
+     const classIds = Object.keys(plans).filter((classId) => fixture[`classes/${classId}`].course === course);
+     const members = students.filter((student) => student.course === course);
++    courses.set(course, { shape, classIds, classPeriods: [...new Set(classIds.map((classId) => fixture[`classes/${classId}`].period))] });
+     mine.forEach((lesson, week) => {
+       const day = days[week];
+       const oldest = week < Math.ceil(mine.length / 3);
+@@ -409,7 +415,6 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+     });
+   });
+ 
+-  exportFinishedGrades({ fixture, now, Timestamp });
+   // Attendance, calls home, support plans: the days before today, and last week's lesson of each course.
+   const days = schoolDays(now, 15);
+   const lastWeeks = (course) => {
+@@ -417,7 +422,26 @@ export const addDemoDistrict = ({ fixture, now, lessons, coverage = {}, Timestam
+     const back = days.findIndex((day) => keyOf(day) === fixture[`assignments/${id}`].dol.instructionDate);
+     return { id, back: back < 0 ? days.length - 1 : back };
+   };
+-  addDailyRecords({ fixture, now, days, lessons: { algebra1: lastWeeks('algebra1'), algebra2: lastWeeks('algebra2') }, noticedStudents, Timestamp, chanceFor, clock, keyOf });
++  addDailyRecords({ fixture, now, days, bells: today?.periods, lessons: { algebra1: lastWeeks('algebra1'), algebra2: lastWeeks('algebra2') }, noticedStudents, Timestamp, chanceFor, clock, keyOf });
++  // The unit Test, a practice test or two, and last week's game.
++  const studentsOf = (classId) => students.filter(({ grade }) => grade.classId === classId);
++  DEMO_TESTS.forEach((test) => {
++    const { shape: like, classIds, ...set } = courses.get(test.course);
++    const testDays = { review: days[7], test: clock(days[5], '10:00'), released: clock(days[4], '16:00'), corrected: clock(days[2], '18:00'), retest: clock(days[1], '10:00') };
++    const assignment = { ...testAssignment({ test, lessons, shape: like, classIds, ...set, days: testDays, now, iso: (ms) => new Date(ms).toISOString() }), id: test.id };
++    const { id: _id, ...document } = assignment;
++    fixture[`assignments/${test.id}`] = document;
++    const entries = assignment.sections.flatMap((section) => section.questions.map((question) => ({ question, role: section.role })));
++    students.filter(({ course }) => course === test.course).forEach((student) => {
++      const next = chanceFor(`test ${test.id} ${student.id}`);
++      // Everyone does the Review: the Test does not open without it.
++      doLesson({ grade: student.grade, id: student.id, lesson: { hard: -0.1 }, assignment, entries, day: testDays.review, now, next, ability: student.ability, effort: 1, start: clock(testDays.review, '16:30') });
++      takeTest({ fixture, assignment, student, away: student.slips || next() < 0.02, days: testDays, next, share });
++    });
++  });
++  addPracticeTests({ fixture, now, students: studentsOf('c-alg2-p3').map(({ id, grade }) => ({ id, ...grade })), named: { id: DEVON, ...fixture[`grades/${DEVON}`] } });
++  addChallenges({ fixture, days, clock, classes: Object.entries(plans).map(([classId]) => ({ classId, ...fixture[`classes/${classId}`] })), studentsOf, Timestamp, chanceFor, share, always: DEVON });
++  exportFinishedGrades({ fixture, now, Timestamp });
+   goLive({ fixture, now, lesson: lessons.find((lesson) => lesson.today && lesson.course === 'algebra2') });
+ 
+   // My Math Path: this week and the five school weeks before it.
+diff --git a/tests/browser/teacherWorkflow/demoDistrictSupports.js b/tests/browser/teacherWorkflow/demoDistrictSupports.js
+index 2585c1b8c..37b716733 100644
+--- a/tests/browser/teacherWorkflow/demoDistrictSupports.js
++++ b/tests/browser/teacherWorkflow/demoDistrictSupports.js
+@@ -23,22 +23,38 @@ const fail = (message) => { throw new Error(`Demo district records: ${message}`)
+ 
+ const ATTENDANCE_DAYS = 5;
+ 
+-/** Attendance for the last five days of school, every student of every class. One student has been out for three of them. */
+-const addAttendance = ({ fixture, days, classes, membersOf, chanceFor, clock, keyOf, slipping }) => {
++/**
++ * Attendance for the last five days of school, every student of every class, and today's for a class that has begun. One
++ * student has been out for three of the five. Whoever is at work in the room now is present.
++ */
++const addAttendance = ({ fixture, now, days, bells, classes, membersOf, chanceFor, clock, keyOf, slipping }) => {
++  const take = ({ entry, student, day, mark, markedAt }) => {
++    const event = buildAttendanceHistoryEvent({
++      student, mark, classId: entry.classId, classPeriod: entry.period, dateKey: keyOf(day), actorEmail: entry.teacherOfRecord, nowValue: markedAt,
++    });
++    fixture[`studentSupportEvents/roll-${student.id}-${keyOf(day)}`] = {
++      ...event, schemaVersion: 1, originClassId: entry.classId, originTeacherEmail: entry.teacherOfRecord, createdByEmail: entry.teacherOfRecord,
++      authorizedTeacherEmails: [entry.teacherOfRecord], createdAt: new Date(markedAt).toISOString(),
++    };
++  };
++  classes.forEach((entry) => {
++    // A class with students at work has begun, whatever zone this browser's bells are in.
++    const working = membersOf(entry.classId).some(({ id }) => fixture[`presence/${id}`]);
++    const started = working ? now : bells?.[entry.period]?.start ? clock(now, bells[entry.period].start) : Infinity;
++    if (started > now) return;
++    membersOf(entry.classId).forEach((student) => {
++      const roll = chanceFor(`attendance today ${student.id}`)();
++      const mark = fixture[`presence/${student.id}`] ? 'present' : student.id === slipping || roll < 0.04 ? 'absent' : roll < 0.09 ? 'late' : 'present';
++      take({ entry, student, day: now, mark, markedAt: Math.min(now, started + 3 * MINUTE) });
++    });
++  });
+   classes.forEach((entry) => membersOf(entry.classId).forEach((student) => {
+     const next = chanceFor(`attendance ${student.id}`);
+     days.slice(0, ATTENDANCE_DAYS).forEach((day, back) => {
+       const roll = next();
+       const mark = student.id === slipping ? ['unexcused', 'unexcused', 'present', 'unexcused', 'late'][back]
+         : roll < 0.022 ? 'excused' : roll < 0.036 ? 'unexcused' : roll < 0.07 ? 'late' : 'present';
+-      const markedAt = clock(day, '09:10') + back * MINUTE;
+-      const event = buildAttendanceHistoryEvent({
+-        student, mark, classId: entry.classId, classPeriod: entry.period, dateKey: keyOf(day), actorEmail: entry.teacherOfRecord, nowValue: markedAt,
+-      });
+-      fixture[`studentSupportEvents/roll-${student.id}-${keyOf(day)}`] = {
+-        ...event, schemaVersion: 1, originClassId: entry.classId, originTeacherEmail: entry.teacherOfRecord, createdByEmail: entry.teacherOfRecord,
+-        authorizedTeacherEmails: [entry.teacherOfRecord], createdAt: new Date(markedAt).toISOString(),
+-      };
++      take({ entry, student, day, mark, markedAt: clock(day, '09:10') + back * MINUTE });
+     });
+   }));
+ };
+@@ -153,12 +169,12 @@ const addPacing = ({ fixture, classes }) => {
+ };
+ 
+ /** `days`: days of school, the newest first. `lessons`: this course's lesson of last week, by course: { id, back }, `back` its place in `days`. */
+-export const addDailyRecords = ({ fixture, now, days, lessons, noticedStudents, Timestamp, chanceFor, clock, keyOf }) => {
++export const addDailyRecords = ({ fixture, now, days, bells, lessons, noticedStudents, Timestamp, chanceFor, clock, keyOf }) => {
+   const list = (collection, key) => Object.entries(fixture).filter(([path]) => path.startsWith(`${collection}/`) && path.split('/').length === 2).map(([path, data]) => ({ ...data, [key]: path.split('/')[1] }));
+   const classes = list('classes', 'classId').filter(({ status }) => status === 'active');
+   const everyone = list('grades', 'id');
+   const membersOf = (classId) => everyone.filter((student) => student.classId === classId);
+-  const shared = { fixture, now, days, classes, membersOf, noticedStudents, chanceFor, clock, keyOf, studentOf: (id) => everyone.find((student) => student.id === id), at: (ms) => Timestamp.fromMillis(ms) };
++  const shared = { fixture, now, days, bells, classes, membersOf, noticedStudents, chanceFor, clock, keyOf, studentOf: (id) => everyone.find((student) => student.id === id), at: (ms) => Timestamp.fromMillis(ms) };
+   addAttendance({ ...shared, slipping: [...noticedStudents].find(([, how]) => how === 'slipping')?.[0] });
+   addConduct(shared);
+   addCalls(shared);
+diff --git a/tests/browser/teacherWorkflow/demoDistrictTest.js b/tests/browser/teacherWorkflow/demoDistrictTest.js
+new file mode 100644
+index 000000000..f2c177ae3
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/demoDistrictTest.js
+@@ -0,0 +1,252 @@
++/*
++ * A TEST, GIVEN AND MOSTLY OVER, IN EACH COURSE OF THE DEMO DISTRICT; and six practice tests (Q691).
++ *
++ * Every class of a course took its unit Test a few days ago. Most passed. Those who did not are doing their corrections,
++ * or have taken the Retest; a few were away. Scores are made up by the district's fixed rule (demoDistrictSeed.js). What a
++ * score leads to is not: the record is written by applyTestReleased and applyRetestReleased, the stage is
++ * resolveTestCycleStage's and the grade recordGradeState's, as listTeacherTestCycleRecords (functions/testCycleFunctions.js)
++ * works them out. A student who took it can open it: the ten questions, their own answers and the worked solutions.
++ *
++ * Node and browser. All invented. Nothing here reaches a Firebase project.
++ */
++import { applyRetestReleased, applyTestReleased, normalizeTestCycleRecord, recordGradeState, testCycleGradeBreakdown, testCycleRecordId } from '../../../functions/shared/testCycleRecord.mjs';
++import { TEST_CYCLE_STAGE, buildTestCyclePhaseStatus, resolveTestCycleStage } from '../../../functions/shared/testCycleStages.mjs';
++import { describeTestCycleGradePolicy } from '../../../functions/shared/testCycleGrade.mjs';
++import { normalizeTestCyclePolicy } from '../../../functions/shared/testCyclePolicy.mjs';
++import { normalizeQuestionRecord } from '../../../functions/shared/attemptPolicy.mjs';
++
++const DAY = 86_400_000;
++const MINUTE = 60_000;
++const QUESTIONS = 10;
++const PASSING = 70;
++const POLICY = Object.freeze({ mode: 'testCycle', passingScore: PASSING, review: { required: true } });
++
++/** `from`: the lessons whose classwork makes the Review; `skills`: what a student who did not pass corrects. */
++export const DEMO_TESTS = Object.freeze([
++  { id: 'Rr7tL2mXc5ZbV8nQw1Js', course: 'algebra1', title: 'Unit Test: Equations and Growth Patterns', from: ['Multi-Step Equations, Part 1', 'Growth Patterns, Part 1'],
++    skills: [['texas:A.5A', 'Solving linear equations'], ['texas:A.12C', 'Terms of a sequence from its rule'], ['texas:A.12D', 'The rule for a sequence']] },
++  { id: 'Ss8vK4nYd6AcW9pRx2Kt', course: 'algebra2', title: 'Unit Test: Polynomials', from: ['Finding Polynomial Factors, Part 1', 'Polynomial Division and Zeros, Part 1'],
++    skills: [['texas:A2.7E', 'Factoring polynomials'], ['texas:A2.7C', 'Dividing polynomials'], ['texas:A2.7D', 'Factors and zeros']] },
++]);
++export const isDemoTest = (assignmentId) => DEMO_TESTS.some(({ id }) => id === assignmentId);
++const RECORDS = 'testCycleRecords';
++
++/** The Test's assignment: its Review, from lessons the class has done, and its policy. */
++export const testAssignment = ({ test, lessons, shape, classIds, classPeriods, days, now, iso }) => {
++  const questions = test.from.flatMap((title) => (lessons.find((lesson) => lesson.title === title)?.sections || []).filter(({ role }) => role === 'classwork').flatMap((section) => section.questions))
++    .map((question, index) => ({ ...question, questionId: `${question.questionId}-review`, activityRole: 'review', storageIndex: index }));
++  if (questions.length < 4) throw new Error(`Demo district test: ${test.title} has a Review of ${questions.length}`);
++  const { warmup: _warmup, dol: _dol, generationSeats: _seats, toolPolicy: _tools, ...rest } = shape;
++  return {
++    ...rest, title: test.title, folder: test.course === 'algebra1' ? 'Algebra I' : 'Algebra II', assignedClassIds: classIds, assignedClassPeriods: classPeriods, assessmentPolicy: { ...POLICY },
++    testBlueprint: { blueprintId: `${test.id}-blueprint`, version: 1, title: test.title, courseId: test.course, stage: 'test', timeLimitSeconds: 2700, calculatorMode: 'questionSpecific', targets: [] },
++    sections: [{ id: 'review', role: 'review', title: 'Review', feedbackMode: 'immediate', hintsAllowed: true, attemptsAllowed: 3, questions }],
++    releaseAt: iso(days.review), createdAt: iso(days.review - DAY), dueAt: iso(now + 3 * DAY), lateDueAt: iso(now + 6 * DAY), gradingPeriod: { id: 'mp2', label: '2nd Marking Period', order: 2 },
++  };
++};
++
++const stageOf = (record, progress) => resolveTestCycleStage({ policy: normalizeTestCyclePolicy(POLICY), record, reviewProgress: progress });
++const progressOf = (assignment, grade) => {
++  const tracker = grade?.gradesByAssignment?.[assignment.id] || {};
++  const total = assignment.sections[0].questions.length;
++  const records = Object.values(tracker).map(normalizeQuestionRecord);
++  const correct = records.filter(({ status }) => status === 'correct').length;
++  return { tracker, total, attempted: records.length, complete: records.length === total, correct };
++};
++
++/** One student's Test, from how they do in class. `away`: was not there. Writes the record and the grade the gradebook reads. */
++export const takeTest = ({ fixture, assignment, student, away, days, next, share }) => {
++  const path = `${RECORDS}/${testCycleRecordId(assignment.id, student.id)}`;
++  const progress = progressOf(assignment, student.grade);
++  const correct = Math.max(3, Array.from({ length: QUESTIONS }, () => next() < share(student.ability * 1.15 + 1.1)).filter(Boolean).length);
++  const score = Math.round((correct / QUESTIONS) * 100);
++  const session = (stage) => ({ examSessionId: `demo-${stage}-${assignment.id.slice(0, 4)}-${student.id}`, state: 'submitted', attempt: 1, totalQuestions: QUESTIONS, answeredQuestions: QUESTIONS });
++  let record = normalizeTestCycleRecord({
++    assignmentId: assignment.id, studentId: student.id, classId: student.grade.classId, review: { complete: true }, ...(away ? {} : { test: { ...session('test'), submittedAt: days.test + 40 * MINUTE } }),
++  });
++  if (!away) {
++    record = applyTestReleased(record, { rawScore: score, answeredQuestions: QUESTIONS, totalQuestions: QUESTIONS, releasedAt: days.released, policy: POLICY });
++    if (score < PASSING) {
++      const done = next() < student.effort * 0.75 ? 3 : Math.floor(next() * 3);
++      record = { ...record, corrections: { ...record.corrections, planId: `demo-plan-${student.id}`, total: 3, completedTargets: done, complete: done === 3, ...(done === 3 ? { completedAt: days.corrected } : {}) } };
++      if (done === 3 && next() < 0.7) {
++        record = { ...record, retest: { ...record.retest, ...session('retest'), submittedAt: days.retest + 35 * MINUTE } };
++        record = applyRetestReleased(record, { rawScore: Math.min(95, score + 10 * (1 + Math.floor(next() * 3))), answeredQuestions: QUESTIONS, totalQuestions: QUESTIONS, releasedAt: days.retest + 90 * MINUTE, policy: POLICY });
++      }
++    }
++  }
++  const grade = recordGradeState(record, POLICY);
++  const stage = stageOf(record, progress)?.stage || null;
++  fixture[path] = { ...record, recordedGrade: grade.recordedGrade, stage };
++  student.grade.testCycleGrades = {
++    ...student.grade.testCycleGrades,
++    [assignment.id]: {
++      recordedGrade: grade.recordedGrade, originalTestGrade: grade.originalTestGrade, rawRetestGrade: grade.rawRetestGrade, retestCappedContribution: grade.retestCappedContribution, maxRecordedGrade: grade.maxRecordedGrade,
++      passingScore: grade.passingScore, gradeReplacement: grade.gradeReplacement || null, recordedGradeSource: grade.recordedGradeSource, retestCapApplied: grade.retestCapApplied, reason: grade.reason, stage, stageChangedAt: days.released,
++      reviewComplete: true, testState: record.test.state, retestState: record.retest.state, correctionsTotal: record.corrections.total || 0, correctionsCompleted: record.corrections.completedTargets || 0,
++      blueprintId: assignment.testBlueprint.blueprintId, updatedAt: days.released,
++    },
++  };
++};
++
++// teacherRowBucket (functions/testCycleFunctions.js).
++const BUCKET = {
++  [TEST_CYCLE_STAGE.AWAITING_RELEASE]: 'awaitingRelease', [TEST_CYCLE_STAGE.PASSED]: 'passed', [TEST_CYCLE_STAGE.CORRECTIONS]: 'inCorrections', [TEST_CYCLE_STAGE.RETEST]: 'retestOpen',
++  [TEST_CYCLE_STAGE.RETEST_READY]: 'retestOpen', [TEST_CYCLE_STAGE.RETEST_SUBMITTED]: 'retestAwaitingRelease', [TEST_CYCLE_STAGE.COMPLETE]: 'complete', [TEST_CYCLE_STAGE.RETEST_CLOSED]: 'retestClosed',
++};
++const bucketOf = (state, record, progress) => BUCKET[state?.stage]
++  || (state?.stage === TEST_CYCLE_STAGE.TEST ? (record.test.state === 'inProgress' ? 'testing' : 'readyForTest') : progress.attempted > 0 ? 'inReview' : 'notStarted');
++
++const read = (store, assignmentId) => ({ id: assignmentId, ...store.get(`assignments/${assignmentId}`) });
++
++/** What listTeacherTestCycleRecords answers. `mayRead`: whether the signed-in teacher has this student. */
++export const listDemoTest = ({ store, assignmentId, mayRead = () => true }) => {
++  const assignment = read(store, assignmentId);
++  const policy = normalizeTestCyclePolicy(assignment.assessmentPolicy);
++  const rows = store.paths('grades/').filter((path) => path.split('/').length === 2).map((path) => ({ id: path.split('/')[1], ...store.get(path) }))
++    .filter((student) => assignment.assignedClassIds.includes(student.classId) && mayRead(student)).map((student) => {
++      const record = normalizeTestCycleRecord(store.get(`${RECORDS}/${testCycleRecordId(assignmentId, student.id)}`) || { assignmentId, studentId: student.id });
++      const grade = recordGradeState(record, policy);
++      const progress = progressOf(assignment, student);
++      const state = stageOf(record, progress);
++      return {
++        studentId: student.id, studentName: student.displayName, classId: student.classId, hasRecord: true, stage: state?.stage || null, statusLabel: state?.statusLabel || null, bucket: bucketOf(state, record, progress), attention: null,
++        individuallyAssigned: false, sitsWithClassId: null, missedTest: false, canEnterNow: state?.canEnter === true, windowClosed: null, schedule: null,
++        review: {
++          attempted: progress.attempted, total: progress.total, complete: record.review.complete === true, earnedPoints: progress.correct, possiblePoints: progress.total,
++          percent: Math.round((progress.correct / progress.total) * 100), correct: progress.correct, status: 'complete', lastSavedAt: null, lastSavedLabel: null,
++        },
++        test: { ...record.test }, retest: { ...record.retest }, originalTestGrade: grade.originalTestGrade, rawRetestGrade: grade.rawRetestGrade, retestCappedContribution: grade.retestCappedContribution, maxRecordedGrade: grade.maxRecordedGrade,
++        recordedGrade: grade.recordedGrade, recordedGradeSource: grade.recordedGradeSource, gradeReason: grade.reason, retestWithoutOriginal: false, gradeAdjustment: null, ruleRecordedGrade: grade.recordedGrade, reducedItems: null,
++        corrections: record.corrections, teacherControls: record.teacherControls, history: record.history,
++      };
++    });
++  const described = describeTestCycleGradePolicy(policy);
++  const summary = {};
++  rows.forEach(({ bucket }) => { summary[bucket] = (summary[bucket] || 0) + 1; });
++  const answers = { released: true, explicit: false, stillTesting: 0, stillTestingIds: [], confirmKeys: [], stillTestingMoved: 0, heldFor: 0 };
++  return {
++    success: true, assignmentId, rows, summary,
++    policy: {
++      passingScore: policy.passingScore, maxRecordedGrade: policy.retest.maxRecordedGrade, gradeReplacement: policy.retest.gradeReplacement, reviewRequired: policy.review.required, correctionsRequiredForRetest: policy.corrections.requiredForRetest,
++      external: false, externalSource: null, reviewMinimumMastery: null, ruleLabel: described.ruleLabel, summary: described.teacherSummary, example: described.example, locks: {},
++    },
++    delivery: { timed: true, timeLimitMinutes: 45, calculatorMode: 'questionSpecific', questionCount: QUESTIONS }, testQuestions: [], availability: { open: true, reason: 'open', opensAt: null }, testSchedule: null,
++    audience: { classIds: assignment.assignedClassIds, individualStudentIds: [], studentCount: rows.length, history: [] }, operations: [],
++    readyToRelease: { test: rows.filter(({ test }) => test.state === 'submitted').length, retest: rows.filter(({ retest }) => retest.state === 'submitted').length }, answersRelease: { test: answers, retest: answers },
++  };
++};
++
++/** What getStudentTestCycle answers a student: their one card. */
++export const demoTestCard = ({ store, assignmentId, studentId }) => {
++  const assignment = read(store, assignmentId);
++  const policy = normalizeTestCyclePolicy(assignment.assessmentPolicy);
++  const progress = progressOf(assignment, store.get(`grades/${studentId}`));
++  const record = normalizeTestCycleRecord(store.get(`${RECORDS}/${testCycleRecordId(assignmentId, studentId)}`) || { assignmentId, studentId });
++  const state = stageOf(record, progress);
++  const opened = record.test.state === 'released' ? record.test.examSessionId : null;
++  const { skills } = DEMO_TESTS.find(({ id }) => id === assignmentId);
++  const reviewProgress = { attempted: progress.attempted, total: progress.total, complete: record.review.complete || progress.complete };
++  return {
++    success: true, assignmentId, title: assignment.title, stage: state.stage, secure: state.secure, hintsAllowed: state.hintsAllowed, canEnter: state.canEnter, actionLabel: state.actionLabel, statusLabel: state.statusLabel, detail: state.detail,
++    phases: buildTestCyclePhaseStatus({ state, record }), examSessionId: null, reviewExamSessionId: opened, testReviewExamSessionId: opened, testAnswersHeld: false, grade: testCycleGradeBreakdown(record, policy),
++    corrections: state.stage === TEST_CYCLE_STAGE.CORRECTIONS ? {
++      planId: record.corrections.planId, secure: false, hintsAllowed: true, gradeImpact: 'none', complete: false,
++      targets: skills.map(([alignmentKey, label], index) => {
++        const complete = index < record.corrections.completedTargets;
++        return { correctionId: `demo-correction-${index + 1}`, order: index + 1, label, alignmentKey, diagnosis: 'standard', missed: 2, requiredCorrectResponses: 2, correctResponses: complete ? 2 : 0, complete };
++      }),
++    } : null,
++    availability: { open: true, reason: 'open', opensAt: null }, schedule: null, dueAt: assignment.dueAt, reviewProgress,
++    policy: { passingScore: policy.passingScore, maxRecordedGrade: policy.retest.maxRecordedGrade, summary: 'If you retest, your retest can raise your grade up to 70%. It can never lower it.', external: false },
++    delivery: { timed: true, timeLimitMinutes: 45, calculatorMode: 'questionSpecific', questionCount: QUESTIONS }, testSkills: [], reviewBySkill: [],
++  };
++};
++
++// ---------------------------------------------------------- practice tests
++const PRACTICE = [
++  ['digitalSAT', 'Digital SAT Math: practice test', 'submitted', 10, 8], ['act', 'ACT Math: practice test', 'submitted', 10, 6], ['tsia2', 'TSIA2 Math: practice test', 'submitted', 10, 7],
++  ['digitalSAT', 'Digital SAT Math: practice test', 'submitted', 10, 5], ['act', 'ACT Math: practice test', 'in_progress', 6, 0], ['digitalSAT', 'Digital SAT Math: practice test', 'not_started', 0, 0],
++];
++/** A practice test of `named`, the student the script opens, handed in; and six of one class: four handed in, one under way, one not started. */
++export const addPracticeTests = ({ fixture, now, students, named }) => [...PRACTICE, ['digitalSAT', 'Digital SAT Math: practice test', 'submitted', 10, 7]].forEach(([examType, title, status, answered, right], index) => {
++  const student = index === PRACTICE.length ? named : students[(index * 5 + 3) % students.length];
++  const startedAt = status === 'not_started' ? null : status === 'in_progress' ? now - 9 * MINUTE : now - (index + 2) * DAY;
++  fixture[`examSessions/demo-practice-${index + 1}`] = {
++    examSessionId: `demo-practice-${index + 1}`, studentId: student.id, studentName: student.displayName, classId: student.classId, examType, title, status, requiredQuestions: 10, violationCount: 0, startedAt, createdAt: (startedAt || now) - 20 * MINUTE,
++    submittedAt: status === 'submitted' ? startedAt + 14 * MINUTE : null, timeLimitSeconds: 960, addedTimeSeconds: 0, calculatorMode: 'full', accommodationsConfirmed: false, feedbackReleased: status === 'submitted', releasePolicy: 'automatic',
++    summary: { completedQuestions: answered, correctQuestions: right }, expiresAt: status === 'in_progress' ? now + 7 * MINUTE : null, clockPaused: false, timed: true, hasOpenQuestion: status === 'in_progress', answeredQuestions: answered,
++    integrityLockThreshold: 3, scorePercent: status === 'submitted' ? right * 10 : null, navigation: { version: 1, total: 10, issued: answered, cursor: answered, items: [], modules: null, upgradedFromLinear: false },
++  };
++});
++/** What listProctorExamSessions answers. */
++export const listDemoSessions = ({ store, examType = '', mayRead = () => true }) => ({
++  sessions: store.paths('examSessions/').map((path) => store.get(path)).filter((session) => (!examType || session.examType === examType) && mayRead(store.get(`grades/${session.studentId}`) || {})),
++});
++// Ten questions of MathMaster's own: [standard, prompt, answer, a wrong answer, how to].
++const PRACTICE_QUESTIONS = [
++  ['texas:A.5A', 'Solve $6x - 5 = 31$ for $x$.', '6', '4', 'Add 5 to both sides, then divide by 6.'], ['texas:A.3C', 'What is the $y$-intercept of $y = 4x - 9$?', '-9', '4', 'It is the value of $y$ when $x = 0$.'],
++  ['texas:A.12B', 'If $f(x) = x^2 + 2x$, what is $f(5)$?', '35', '20', 'Put 5 in for each $x$: $25 + 10$.'], ['texas:A.3B', 'A line goes through $(2, 3)$ and $(6, 11)$. What is its slope?', '2', '8', 'Divide the change in $y$, 8, by the change in $x$, 4.'],
++  ['texas:A.5C', '$x + y = 14$ and $x - y = 4$. What is $x$?', '9', '5', 'Add the two equations: $2x = 18$.'], ['texas:A.11B', 'Write $2^3 \\cdot 2^4$ as a power of 2. What is the exponent?', '7', '12', 'Multiplying powers of one base adds the exponents.'],
++  ['texas:A.5A', 'Solve $3(x - 2) = 2x + 7$ for $x$.', '13', '9', 'Multiply out the parentheses first: $3x - 6 = 2x + 7$.'], ['texas:A.9C', 'A town of 500 people doubles every 10 years. How many people live there after 30 years?', '4000', '1500', 'It doubles three times.'],
++  ['texas:A.8A', 'What is the larger solution of $x^2 - 7x + 10 = 0$?', '5', '2', 'It factors as $(x - 2)(x - 5) = 0$.'], ['texas:A.2C', 'A taxi costs $4 and then $3 a mile. How many dollars is a ride of 7 miles?', '25', '49', 'Add the 4 once: $4 + 3 \\cdot 7$.'],
++];
++// The unit Tests' ten, the same way; written for them, with numbers of their own.
++const TEST_QUESTIONS = {
++  algebra1: [
++    ['texas:A.5A', 'Solve $7x + 3 = 45$ for $x$.', '6', '7', 'Take 3 from both sides, then divide by 7.'], ['texas:A.5A', 'Solve $5x - 8 = 2x + 13$ for $x$.', '7', '3', 'Get the $x$ terms on one side: $3x = 21$.'],
++    ['texas:A.5A', 'Solve $4(x - 3) = 20$ for $x$.', '8', '2', 'Divide both sides by 4 first: $x - 3 = 5$.'], ['texas:A.5A', 'Solve $-2x + 11 = 3$ for $x$.', '4', '-4', 'Take 11 from both sides: $-2x = -8$.'],
++    ['texas:A.12C', 'A pattern starts at 6. Each number is 5 more than the one before. What is the fourth number?', '21', '26', 'Add 5 three times, not four.'], ['texas:A.12C', '$a_1 = 3$ and $a_n = 2a_{n-1}$. What is $a_4$?', '24', '9', 'Double three times: 6, 12, 24.'],
++    ['texas:A.12D', 'The pattern 4, 12, 36 has the rule $a_n = 4 \\cdot r^{n-1}$. What number is $r$?', '3', '8', 'Divide a number by the one before it.'], ['texas:A.12D', 'The pattern 10, 7, 4 has the rule $a_n = 10 + d(n - 1)$. What number is $d$?', '-3', '3', 'Each number is 3 less than the one before.'],
++    ['texas:A.5A', 'One gym costs $30 to join and $12 a month. Another costs $18 a month and nothing to join. After how many months have they cost the same?', '5', '3', 'Write $30 + 12m = 18m$, then take $12m$ from both sides.'], ['texas:A.9C', 'Savings of $400 grow by 50% each year. How many dollars are there after 2 years?', '900', '800', 'Multiply by 1.5 twice.'],
++  ],
++  algebra2: [
++    ['texas:A2.7E', '$x^2 - 9 = (x - 3)(x + k)$. What number is $k$?', '3', '9', 'A difference of two squares.'], ['texas:A2.7E', '$x^2 + 8x + 15 = (x + 3)(x + k)$. What number is $k$?', '5', '12', 'The two numbers multiply to 15 and add to 8.'],
++    ['texas:A2.7E', '$x^3 + 27 = (x + 3)(x^2 - 3x + k)$. What number is $k$?', '9', '6', 'The last terms multiply to 27.'], ['texas:A2.7E', '$6x^3 + 18x^2 = 6x^2(x + k)$. What number is $k$?', '3', '12', 'Divide $18x^2$ by $6x^2$.'],
++    ['texas:A2.7C', '$(x^2 + 7x + 10) \\div (x + 2) = x + k$. What number is $k$?', '5', '9', 'The last terms multiply to 10.'], ['texas:A2.7C', 'What is the remainder when $x^2 + 3x + 1$ is divided by $x - 2$?', '11', '-1', 'Put 2 in for $x$, not −2.'],
++    ['texas:A2.7D', '$x - 4$ is a factor of $x^2 - kx + 12$. What number is $k$?', '7', '3', 'Put 4 in for $x$ and make the whole 0.'], ['texas:A2.7D', 'What is the larger zero of $x^2 - 5x - 14$?', '7', '2', 'It factors as $(x - 7)(x + 2)$.'],
++    ['texas:A2.7C', 'What is the remainder when $x^3 - 2x^2 + 4$ is divided by $x - 1$?', '3', '1', 'Put 1 in for $x$.'], ['texas:A2.7D', 'What is the sum of the zeros of $(x - 1)(x + 4)(x - 6)$?', '3', '-3', 'The zeros are 1, −4 and 6.'],
++  ],
++};
++
++const reviewOf = ({ session, questions, right, miss, scoreBasis }) => {
++  // The harder questions are the later ones, and the misses are among them; which ones first, by student.
++  const missed = new Set([8, 6, 9, 4, 7, 2, 5, 3, 1, 0].map((_, index, order) => order[(index + (index < 5 ? miss : 0)) % (index < 5 ? 5 : 10)]).slice(0, questions.length - right));
++  return {
++    session, answeredQuestions: questions.length, plannedQuestions: questions.length, correctQuestions: right, scorePercent: right * 10, earnedPoints: right, possiblePoints: questions.length, weighted: false, scoreBasis,
++    items: questions.map(([alignmentKey, prompt, answer, wrong, how], position) => ({
++      questionInstanceId: `${session.examSessionId}-${position + 1}`, position, alignmentKeys: [alignmentKey], targetId: null, planWeight: 1, assessmentDomainId: null, unanswered: false, pathToolId: null, questionType: 'response',
++      grading: { score: missed.has(position) ? 0 : 1, isCorrect: !missed.has(position) }, responsePayload: { responses: { answer: missed.has(position) ? wrong : answer } },
++      questionSnapshot: { prompt, responseFields: [{ id: 'answer', label: 'Answer', inputProfile: 'number' }], choices: [] },
++      solution: { answers: [{ fieldId: 'answer', label: 'Answer', display: answer }], review: { headline: how, reasoning: [], commonError: null, connection: null, answerSummary: null } },
++    })),
++  };
++};
++
++const testSession = (assignment, record, studentId) => ({
++  examSessionId: record.test.examSessionId, studentId, examType: 'courseTest', courseTest: true, assignmentId: assignment.id, title: assignment.title, status: 'submitted', requiredQuestions: QUESTIONS, violationCount: 0, startedAt: record.test.submittedAt - 34 * MINUTE,
++  createdAt: record.test.submittedAt - DAY, submittedAt: record.test.submittedAt, timeLimitSeconds: 2700, addedTimeSeconds: 0, calculatorMode: 'questionSpecific', accommodationsConfirmed: false, feedbackReleased: true, releasePolicy: 'teacher',
++  summary: { completedQuestions: QUESTIONS }, expiresAt: null, clockPaused: false, timed: true, hasOpenQuestion: false, answeredQuestions: QUESTIONS, integrityLockThreshold: 3, navigation: { version: 1, total: QUESTIONS, issued: QUESTIONS, cursor: QUESTIONS, items: [], modules: null, upgradedFromLinear: false },
++});
++const testsOf = (store, studentId) => DEMO_TESTS.flatMap((test) => {
++  const stored = store.get(`${RECORDS}/${testCycleRecordId(test.id, studentId)}`);
++  return stored?.test?.state === 'released' ? [{ test, record: normalizeTestCycleRecord(stored), assignment: read(store, test.id) }] : [];
++});
++
++/** What listStudentSecureExamSessions answers a student: their own, the newest first, with no score on the list. */
++export const listStudentSessions = ({ store, studentId }) => ({
++  sessions: [...testsOf(store, studentId).map(({ assignment, record }) => testSession(assignment, record, studentId)), ...listDemoSessions({ store }).sessions.filter((session) => session.studentId === studentId).map(({ scorePercent: _score, ...session }) => session)]
++    .sort((a, b) => b.createdAt - a.createdAt),
++});
++
++/** What getStudentSecureExamReview answers for one handed in: the student's own answers and the worked solutions. */
++export const demoStudentReview = ({ store, examSessionId, studentId }) => {
++  const taken = testsOf(store, studentId).find(({ record }) => record.test.examSessionId === examSessionId);
++  if (taken) {
++    return { review: reviewOf({ session: testSession(taken.assignment, taken.record, studentId), questions: TEST_QUESTIONS[taken.test.course], right: Math.round(taken.record.test.rawScore / 10), miss: Number(studentId.slice(-1)) % 5, scoreBasis: 'plannedWeighted' }) };
++  }
++  const stored = store.get(`examSessions/${examSessionId}`);
++  if (!stored || stored.studentId !== studentId || !stored.feedbackReleased) throw new Error('Your teacher has not released feedback for this exam yet.');
++  const { scorePercent: _score, ...session } = stored;
++  return { review: reviewOf({ session, questions: PRACTICE_QUESTIONS, right: stored.summary.correctQuestions, miss: 0, scoreBasis: 'planned' }) };
++};
+diff --git a/tests/browser/teacherWorkflow/fakeFunctions.js b/tests/browser/teacherWorkflow/fakeFunctions.js
+index 0a86ebe11..3cd78245f 100644
+--- a/tests/browser/teacherWorkflow/fakeFunctions.js
++++ b/tests/browser/teacherWorkflow/fakeFunctions.js
+@@ -1836,6 +1836,9 @@ const handlers = {
+ // A new district's administrator adding its people (fakeDistrictSetup.js); nothing without `&emptyDistrict=1`.
+ Object.assign(handlers, districtSetupCallables);
+ if (DEMO_ADMINISTRATOR_PAGE) Object.assign(handlers, administratorHandlers);
++// The demo school's students (`&demo=1`): the numbered passes of open practice. Every Path session there is a week's own,
++// and the server counts none of those (loadCoursePathPassProgress, functions/mathPathFunctions.js), so none is counted.
++if (DEMO_SCHOOL) handlers.getMyMathPathSkillProgress = () => { requireStudent(); return { success: true, byTeksCode: {} }; };
+ Object.entries(adminScreenHandlers).forEach(([name, handler]) => { if (!handlers[name]) handlers[name] = handler; });
+ 
+ export const getFunctions = () => ({ region: 'harness' });
+diff --git a/tests/browser/teacherWorkflow/fakeSecureExamService.js b/tests/browser/teacherWorkflow/fakeSecureExamService.js
+index 86b1b8c65..8f2189738 100644
+--- a/tests/browser/teacherWorkflow/fakeSecureExamService.js
++++ b/tests/browser/teacherWorkflow/fakeSecureExamService.js
+@@ -10,8 +10,13 @@
+ import {
+   getStudentSecureExamReview as realGetStudentSecureExamReview,
+   listStudentSecureExamSessions as realListStudentSecureExamSessions,
++  startSecureExamSession as realStartSecureExamSession,
+ } from '../../../src/services/secureExamService.js';
++import { listProctorExamSessions as realListProctorExamSessions } from '../../../src/services/secureExamService.js';
+ import { harnessStore } from './fakeFirestore.js';
++import { DEMO_TEACHER } from './demoSchool.js';
++import { DEMO_ADMINISTRATOR_PAGE, DEMO_DISTRICT_PAGE } from './demoDistrict.js';
++import { demoStudentReview, listDemoSessions, listStudentSessions } from './demoDistrictTest.js';
+ import {
+   INNER_SCREENS_TEST_SESSION_ID,
+   innerScreensPracticeTests,
+@@ -22,12 +27,26 @@ import {
+ export * from '../../../src/services/secureExamService.js';
+ 
+ const scenario = () => innerScreensSeeded(harnessStore);
++// What a student's practice tests cannot do in the made-up school: be started.
++export const startSecureExamSession = (...args) => (DEMO_DISTRICT_PAGE
++  ? Promise.reject(new Error('This practice test cannot be started in the made-up school.')) : realStartSecureExamSession(...args));
+ const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
+ 
+-export const listStudentSecureExamSessions = (...args) => (scenario()
++const signedInStudent = () => (typeof window !== 'undefined' ? window.__mmHarnessAuth?.currentStudentId?.() || null : null);
++
++export const listStudentSecureExamSessions = (...args) => (DEMO_DISTRICT_PAGE
++  ? answer(listStudentSessions({ store: harnessStore, studentId: signedInStudent() }))
++  : scenario()
+   ? answer(innerScreensPracticeTests())
+   : realListStudentSecureExamSessions(...args));
+ 
+-export const getStudentSecureExamReview = (args = {}) => (scenario() && args.examSessionId === INNER_SCREENS_TEST_SESSION_ID
++export const getStudentSecureExamReview = (args = {}) => (DEMO_DISTRICT_PAGE
++  ? answer().then(() => demoStudentReview({ store: harnessStore, examSessionId: args.examSessionId, studentId: signedInStudent() }))
++  : scenario() && args.examSessionId === INNER_SCREENS_TEST_SESSION_ID
+   ? answer(innerScreensTestReview())
+   : realGetStudentSecureExamReview(args));
++
++/** The demo school's practice tests (demoDistrictTest.js), for the teacher's monitor on `&school=full` and the administrator's. */
++export const listProctorExamSessions = (args = {}) => (DEMO_DISTRICT_PAGE
++  ? answer(listDemoSessions({ store: harnessStore, examType: args.examType || '', mayRead: (student) => DEMO_ADMINISTRATOR_PAGE || student.assignedTeacherEmail === DEMO_TEACHER.email }))
++  : realListProctorExamSessions(args));
+diff --git a/tests/browser/teacherWorkflow/fakeTestCycleService.js b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+index 3f02dba16..02c67f802 100644
+--- a/tests/browser/teacherWorkflow/fakeTestCycleService.js
++++ b/tests/browser/teacherWorkflow/fakeTestCycleService.js
+@@ -13,7 +13,11 @@ import {
+   previewTestCycleSecureItems as realPreviewTestCycleSecureItems,
+   submitTestCycleCorrectionResponse as realSubmitTestCycleCorrectionResponse,
+ } from '../../../src/services/testCycleService.js';
++import * as real from '../../../src/services/testCycleService.js';
+ import { harnessStore } from './fakeFirestore.js';
++import { DEMO_TEACHER } from './demoSchool.js';
++import { DEMO_ADMINISTRATOR_PAGE, DEMO_DISTRICT_PAGE } from './demoDistrict.js';
++import { demoTestCard, isDemoTest, listDemoTest } from './demoDistrictTest.js';
+ import {
+   INNER_SCREENS_TEST_CYCLE_ID,
+   INNER_SCREENS_TEST_CYCLE_TITLE,
+@@ -29,7 +33,9 @@ const scenarioCycle = (assignmentId) => assignmentId === INNER_SCREENS_TEST_CYCL
+ const signedInStudent = () => (typeof window !== 'undefined' ? window.__mmHarnessAuth?.currentStudentId?.() || null : null);
+ const answer = (value) => new Promise((resolve) => { setTimeout(() => resolve(value), 40); });
+ 
+-export const getStudentTestCycle = (args = {}) => (scenarioCycle(args.assignmentId)
++export const getStudentTestCycle = (args = {}) => (demoTest(args)
++  ? answer(demoTestCard({ store: harnessStore, assignmentId: args.assignmentId, studentId: signedInStudent() }))
++  : scenarioCycle(args.assignmentId)
+   ? answer(innerScreensCard({ studentId: signedInStudent(), testSessionId: harnessStore.get('harness/openTest')?.examSessionId || null }))
+   : realGetStudentTestCycle(args));
+ 
+@@ -47,3 +53,20 @@ export const submitTestCycleCorrectionResponse = (args = {}) => (scenarioCycle(a
+ export const previewTestCycleSecureItems = (args = {}) => (scenarioCycle(args.assignmentId)
+   ? answer(previewTestCycleItems({ stage: args.stage, draw: args.draw, title: INNER_SCREENS_TEST_CYCLE_TITLE }))
+   : realPreviewTestCycleSecureItems(args));
++
++/*
++ * THE DEMO SCHOOL'S UNIT TESTS (demoDistrictTest.js; `&school=full` and its administrator's page): the teacher's table, the
++ * checks before a Test and the student's card are answered from the page's own records, whichever way the page was built.
++ * Changing one is not set up there, and is refused in plain words.
++ */
++const demoTest = (args) => DEMO_DISTRICT_PAGE && isDemoTest(args?.assignmentId);
++const demoRefusal = () => Promise.reject(new Error('This cannot be changed in the made-up school. In your own school it is saved at once.'));
++const mayRead = (student) => DEMO_ADMINISTRATOR_PAGE || student.assignedTeacherEmail === DEMO_TEACHER.email;
++export const listTeacherTestCycleRecords = (args = {}) => (demoTest(args) ? answer(listDemoTest({ store: harnessStore, assignmentId: args.assignmentId, mayRead })) : real.listTeacherTestCycleRecords(args));
++export const preflightTestCycleAssignment = (args = {}) => (demoTest(args)
++  ? answer({ success: true, preflight: { errors: [], warnings: [], checks: [], blocked: false } }) : real.preflightTestCycleAssignment(args));
++export const {
++  assignTestCycleSessions, getTeacherTestCyclePlans, teacherTestCycleAction, releaseTestCycleResults, releaseTestCycleAnswers, updateTestCyclePolicy, updateTestCycleAudience, updateTestCycleAvailability,
++  adjustTestCycleGrade, setTestCycleReducedItems, runTestCycleBulkAction,
++} = Object.fromEntries(['assignTestCycleSessions', 'getTeacherTestCyclePlans', 'teacherTestCycleAction', 'releaseTestCycleResults', 'releaseTestCycleAnswers', 'updateTestCyclePolicy', 'updateTestCycleAudience', 'updateTestCycleAvailability',
++  'adjustTestCycleGrade', 'setTestCycleReducedItems', 'runTestCycleBulkAction'].map((name) => [name, (args = {}) => (demoTest(args) ? demoRefusal() : real[name](args))]));
+diff --git a/tests/platform/demoSchoolAdministrator.test.mjs b/tests/platform/demoSchoolAdministrator.test.mjs
+index 568cd555f..798f3333c 100644
+--- a/tests/platform/demoSchoolAdministrator.test.mjs
++++ b/tests/platform/demoSchoolAdministrator.test.mjs
+@@ -120,11 +120,13 @@ test('eight weeks of lessons on school days, and nothing done after the page ope
+   assert.ok(Math.max(...moments.filter(Number.isFinite)) <= NOW);
+ });
+ 
+-test('only MathMaster\'s own lessons', () => {
++test('only MathMaster\'s own lessons', async () => {
+   const titles = documents('assignments').map(({ title }) => title);
+   assert.ok(titles.length >= 16);
+   const own = new Set(OWN_LESSONS.map((lesson) => lesson.assignment.title));
+-  titles.filter((title) => title !== 'Two-Step Equations on the Balance').forEach((title) => assert.ok(own.has(title.replace(/, Part [34]$/, ', Honors')) || own.has(title.replace(/, Part \d$/, '')), title));
++  // The two unit Tests' Reviews are questions of these lessons (demoSchoolFilled.test.mjs).
++  const { DEMO_TESTS } = await import(`${harness}/demoDistrictTest.js`);
++  titles.filter((title) => title !== 'Two-Step Equations on the Balance' && !DEMO_TESTS.some((one) => one.title === title)).forEach((title) => assert.ok(own.has(title.replace(/, Part [34]$/, ', Honors')) || own.has(title.replace(/, Part \d$/, '')), title));
+   const ids = new Set(documents('assignments').map(({ id }) => id));
+   students.forEach((student) => Object.keys(student.gradesByAssignment || {}).forEach((id) => assert.ok(ids.has(id), `${student.id} has work on ${id}`)));
+   const all = JSON.stringify(Object.fromEntries(Object.entries(fixture).filter(([key]) => !key.startsWith('pathCoverage/'))));
+diff --git a/tests/platform/demoSchoolFilled.test.mjs b/tests/platform/demoSchoolFilled.test.mjs
+index 5a85bd24b..6d048d4d6 100644
+--- a/tests/platform/demoSchoolFilled.test.mjs
++++ b/tests/platform/demoSchoolFilled.test.mjs
+@@ -91,12 +91,18 @@ test('finished lessons are exported by their own teacher, all but the newest of
+   assert.ok(DEMO_STAFF.length >= 8);
+ });
+ 
+-test('attendance is taken: every student of every class, five days of school, most of them there', async () => {
++test('attendance is taken: every student of every class, five days of school and today for the classes that have met, most of them there', async () => {
+   const { effectiveAttendanceForClassDay } = await import('../../functions/shared/attendanceDay.mjs');
+   const events = documents('studentSupportEvents');
+   const days = [...new Set(events.filter(({ kind }) => kind === 'attendanceHistory').map(({ dateKey }) => dateKey))].sort();
++  const today = '2027-01-20';
++  assert.equal(days.pop(), today);
+   assert.equal(days.length, 5);
+-  assert.ok(days.every((day) => day < '2027-01-20' && ![0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay()) && day !== '2027-01-18'), days.join(' '));
++  const metToday = new Set(events.filter(({ dateKey }) => dateKey === today).map(({ classId }) => classId));
++  assert.ok(metToday.has('c-alg2-p3') && metToday.size < classes.length, 'the class that is meeting, and not this afternoon\'s');
++  // Whoever is at work in the room now is not marked absent.
++  documents('presence').forEach(({ id }) => assert.ok(!events.some(({ studentId, dateKey, evidence }) => studentId === id && dateKey === today && evidence.mark !== 'present'), id));
++  assert.ok(days.every((day) => day < today && ![0, 6].includes(new Date(`${day}T12:00:00Z`).getUTCDay()) && day !== '2027-01-18'), days.join(' '));
+   classes.forEach((entry) => days.forEach((dateKey) => {
+     const found = effectiveAttendanceForClassDay({ supportEvents: events, classId: entry.id, classPeriod: entry.period, dateKey });
+     assert.equal(found.size ?? Object.keys(found).length, membersOf(entry.id).length, `${entry.name} ${dateKey}`);
+@@ -139,3 +145,110 @@ test('the whole school opens for its administrator, its teacher and its students
+   assert.match(source('demoDistrict.js'), /DEMO_DISTRICT_PAGE = DEMO_ADMINISTRATOR_PAGE \|\| \(DEMO_SCHOOL && params\.get\('school'\) === 'full'\);/);
+   assert.match(source('fakeFirestore.js'), /DEMO_DISTRICT_PAGE \? await import\('\.\/demoDistrictPage\.js'\) : null/);
+ });
++
++const { DEMO_TESTS, demoTestCard, listDemoSessions, listDemoTest } = await import(`${harness}/demoDistrictTest.js`);
++const { DEMO_CHALLENGES } = await import(`${harness}/demoDistrictChallenge.js`);
++// The page's store, as fakeFirestore.js gives it to the stand-ins.
++const store = { get: (key) => fixture[key], paths: (prefix) => Object.keys(fixture).filter((key) => key.startsWith(prefix)) };
++
++test('a unit Test taken in each course: most passed, some correcting, some retested, nobody above the cap', () => {
++  DEMO_TESTS.forEach(({ id, course, title }) => {
++    const taking = classes.filter((entry) => entry.course === course);
++    const listed = listDemoTest({ store, assignmentId: id });
++    assert.equal(listed.rows.length, taking.reduce((sum, entry) => sum + membersOf(entry.id).length, 0), title);
++    const part = (bucket) => (listed.summary[bucket] || 0) / listed.rows.length;
++    assert.ok(part('passed') > 0.6 && part('passed') < 0.85, `${title}: ${JSON.stringify(listed.summary)}`);
++    ['inCorrections', 'complete', 'readyForTest'].forEach((bucket) => assert.ok(listed.summary[bucket] > 0, `${title}: nobody ${bucket}`));
++    listed.rows.forEach((row) => {
++      if (row.originalTestGrade === null) { assert.equal(row.recordedGrade, null); return; }
++      // The platform's rule: a Retest raises a grade to 70 at most, and never lowers one.
++      if (row.rawRetestGrade !== null) assert.equal(row.recordedGrade, Math.max(row.originalTestGrade, Math.min(70, row.rawRetestGrade)));
++      else assert.equal(row.recordedGrade, row.originalTestGrade);
++      // The gradebook's copy says the same.
++      assert.equal(fixture[`grades/${row.studentId}`].testCycleGrades[id].recordedGrade, row.recordedGrade);
++      assert.equal(row.stage, fixture[`grades/${row.studentId}`].testCycleGrades[id].stage);
++    });
++    const middle = listed.rows.map((row) => row.recordedGrade).filter((grade) => grade !== null).sort((a, b) => a - b);
++    assert.ok(middle[Math.floor(middle.length / 2)] >= 70 && middle[Math.floor(middle.length / 2)] <= 88, title);
++    // Every question of its Review is one of MathMaster's own, on a lesson the class has had.
++    const own = JSON.stringify(documents('assignments').filter((entry) => !DEMO_TESTS.some((one) => one.id === entry.id)));
++    fixture[`assignments/${id}`].sections[0].questions.forEach(({ questionId }) => assert.ok(own.includes(`"${questionId.replace(/-review$/, '')}"`), questionId));
++  });
++  assert.equal(listDemoTest({ store, assignmentId: DEMO_TESTS[1].id }).rows.find(({ studentId }) => studentId === noticed('slipping').id).originalTestGrade, null);
++});
++
++test('a student\'s own card says where they are in the Test, and a teacher\'s table holds only their own students', () => {
++  const [{ id }] = DEMO_TESTS;
++  const rows = listDemoTest({ store, assignmentId: id }).rows;
++  ['passed', 'inCorrections', 'complete'].forEach((bucket) => {
++    const row = rows.find((entry) => entry.bucket === bucket);
++    const card = demoTestCard({ store, assignmentId: id, studentId: row.studentId });
++    assert.equal(card.stage, row.stage);
++    assert.equal(Boolean(card.corrections), bucket === 'inCorrections');
++    if (card.corrections) assert.equal(card.corrections.targets.filter(({ complete }) => complete).length, row.corrections.completedTargets);
++  });
++  const hers = listDemoTest({ store, assignmentId: id, mayRead: (student) => student.assignedTeacherEmail === DEMO_STAFF[0].email }).rows;
++  assert.ok(hers.length > 30 && hers.length < rows.length);
++  assert.ok(hers.every(({ classId }) => fixture[`classes/${classId}`].teacherOfRecord === DEMO_STAFF[0].email));
++});
++
++test('practice tests handed in, under way and waiting', () => {
++  const { sessions } = listDemoSessions({ store });
++  assert.deepEqual(['submitted', 'in_progress', 'not_started'].map((status) => sessions.filter((session) => session.status === status).length), [5, 1, 1]);
++  assert.equal(listDemoSessions({ store, examType: 'act' }).sessions.length, 2);
++  sessions.forEach(({ studentId, studentName }) => assert.equal(fixture[`grades/${studentId}`].displayName, studentName));
++});
++
++test('the student the script opens has a practice test to open, with their own answers and the solutions', async () => {
++  const { demoStudentReview, listStudentSessions } = await import(`${harness}/demoDistrictTest.js`);
++  const devon = students.find(({ displayName }) => displayName === 'Devon Hale');
++  const { sessions } = listStudentSessions({ store, studentId: devon.id });
++  assert.deepEqual(sessions.map(({ examType }) => examType).sort(), ['courseTest', 'digitalSAT']);
++  const session = sessions.find(({ examType }) => examType === 'digitalSAT');
++  assert.equal(session.status, 'submitted');
++  assert.ok(!('scorePercent' in session), 'a student\'s list holds no score');
++  const { review } = demoStudentReview({ store, examSessionId: session.examSessionId, studentId: devon.id });
++  assert.equal(review.items.length, 10);
++  assert.equal(review.items.filter(({ grading }) => grading.isCorrect).length, review.correctQuestions);
++  assert.equal(review.scorePercent, review.correctQuestions * 10);
++  review.items.forEach(({ grading, responsePayload, solution }) => assert.equal(responsePayload.responses.answer === solution.answers[0].display, grading.isCorrect));
++  assert.throws(() => demoStudentReview({ store, examSessionId: session.examSessionId, studentId: '910001' }), /released/);
++  assert.ok(fixture[`classPointAccounts/6:${devon.id}:c-alg1-p1`].balance > 0, 'and points from the game');
++});
++
++test('everyone who took the Test can open it: ten questions, as many right as their score says, and nobody else\'s', async () => {
++  const { demoStudentReview, listStudentSessions } = await import(`${harness}/demoDistrictTest.js`);
++  DEMO_TESTS.forEach(({ id }) => listDemoTest({ store, assignmentId: id }).rows.forEach((row) => {
++    const taken = listStudentSessions({ store, studentId: row.studentId }).sessions.filter(({ examType }) => examType === 'courseTest');
++    if (row.originalTestGrade === null) { assert.equal(taken.length, 0); return; }
++    assert.equal(taken.length, 1);
++    const { review } = demoStudentReview({ store, examSessionId: taken[0].examSessionId, studentId: row.studentId });
++    assert.equal(review.scorePercent, row.originalTestGrade);
++    assert.equal(review.items.length, 10);
++    assert.equal(review.items.filter(({ grading }) => grading.isCorrect).length * 10, row.originalTestGrade, row.studentName);
++    assert.equal(demoTestCard({ store, assignmentId: id, studentId: row.studentId }).testReviewExamSessionId, taken[0].examSessionId);
++    assert.throws(() => demoStudentReview({ store, examSessionId: taken[0].examSessionId, studentId: 'someone-else' }), /released/);
++  }));
++});
++
++test('a Live Challenge played by each full class: a report, what to try next, and what each student earned', async () => {
++  const { classMemoryId } = await import('../../functions/shared/liveChallengeClassMemory.mjs');
++  const { explainStudentChallengeRewards } = await import('../../functions/shared/rewardDiagnostics.mjs');
++  DEMO_CHALLENGES.forEach(({ classId, roomId }) => {
++    const memory = fixture[`liveChallengeClassMemory/${classMemoryId(classId, 'graphFeatureRush')}`];
++    assert.ok(memory.results.accuracyPercent > 55 && memory.results.accuracyPercent < 85, `${classId}: ${memory.results.accuracyPercent}`);
++    assert.ok(memory.results.players >= membersOf(classId).length * 0.75 && memory.results.weakest);
++    const matchResult = fixture[`liveChallengeMatchResults/${roomId}`];
++    assert.deepEqual([...matchResult.studentIds].sort(), membersOf(classId).map(({ id }) => id).sort());
++    const job = fixture[`liveChallengeAchievementJobs/${roomId}`];
++    const first = matchResult.standings[0];
++    const told = explainStudentChallengeRewards({ matchResult, job, studentId: first.studentId });
++    assert.equal(told.placement, '1st place');
++    assert.ok(told.earnedCount > 0 && told.rules.filter(({ met }) => met).every(({ delivery }) => delivery.state === 'delivered'));
++    // The points in each account are the points its transactions paid.
++    membersOf(classId).forEach(({ id }) => {
++      const paid = documents('classPointTransactions').filter((entry) => entry.studentId === id && entry.classId === classId).reduce((sum, { amount }) => sum + amount, 0);
++      assert.equal(fixture[`classPointAccounts/${id.length}:${id}:${classId}`]?.balance ?? 0, paid, id);
++    });
++  });
++});
