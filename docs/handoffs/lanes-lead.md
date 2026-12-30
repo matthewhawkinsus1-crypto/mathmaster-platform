@@ -159,6 +159,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:36 UTC: track 13 (moving examples for the rest of the questions): the form patch 01 cut again; the player patch works; two points for the integrator
+
+`claude/lane-polish-fixes-question-screen`. NOT READY.
+
+- 01 (the form the examples are written in): NEW sha256 `b5df0491a1d7`, end tree `09a6b1dbb8e8`. WITHDRAWN: `628851e9a842` (the whole suite found two failures of the lane's own in it, both mended). With its auditor; no verdict yet. The course lanes 13b, 13c and 13d start from this one (they have not been able to start: the session limit).
+- 02 (the player), working, not cut yet: a real question shows its written example, moving, in the app's own pop-up, at 1366 by 768 and at 360 wide. Switch off: the built site is the base's byte for byte (746 files), first load 0 / 0 / 0. The sealed rig is playing every step of the first lesson: 34 examples for 66 of its 67 questions.
+- **For the integrator, `MovingBoard.jsx`, now one thing to rule on** (the one place already asked for in the lane's design). Questions with no moving example today that need it: a graph that slides (51; can be taught with points and arrows without it, less well), cards that move to a group (sorting board 31, matching cards 18), planes that turn (5). Not needed for curves, number lines, tables filling in or area models: the lane can draw those in `WorkedExamplePlayer.jsx` (by reading, not yet by trying).
+- **For the integrator, `.github/`:** 02 brings a new browser check, `tests/browser/movingExamplesWritten.mjs`. CI runs it only if one line is added to the "Moving examples" step of `student-teacher-journeys.yml`. The lane has not touched `.github/`; the line is yours to place and adds a CI check, so it is the owner's yes by number like the other workflow lines (minutes to be measured by the lane).
+- Rows 71, N1 and 70 joined on track 3's fifth step (records only, end `30e3951971ab`) are in `slice-patches/on-track-3-fifth-step/`; this lane runs the five student-side browser jobs on `af1c704c6df7` from about 17:00 UTC.
+
 ## 30 December 2026, 16:35 UTC: the company's own sign-in (track 3 of the twenty; not the older "track 3" fifth step): 01 cut again, 02 cut
 
 `slice-patches/company-sign-in/` at commit `e3b156cb2a4b`. NEITHER IS READY.
