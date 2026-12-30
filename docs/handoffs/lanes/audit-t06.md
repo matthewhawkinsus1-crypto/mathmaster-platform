@@ -13,7 +13,7 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 ## Sixth cut, `66c10da5f863` (30 December 2026). THESE ARE THE CURRENT VERDICTS
 
 **TAKE, with nothing owed by the lane. My own whole unit suite on the end tree `0ab49328edc7` has ended green (20:05 UTC): 27,767 tests, `tests/tools` among them; 27,765 passed,
-0 failed, 2 skipped by a file that is the base's own.** The lane's 25,602 are the same tests without `tests/tools`. Nine emulator suites are still running here.
+0 failed, 2 skipped by a file that is the base's own.** The lane's 25,602 are the same tests without `tests/tools`. Nine emulator suites on the same tree are green too (below).
 
 | In this order | sha256: base / trial | Tree after: base / trial, rebuilt and equal | Verdict |
 | --- | --- | --- | --- |
@@ -34,7 +34,10 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 
 **Before the switch may go on** (nothing here turns it on): the list in `docs/plans/switch-ledger/notes/own-closed-days.md`. No browser is told its calendar yet, and only `saveClass` loads one.
 
-**Not run:** CI's browser jobs; Firefox and WebKit; the whole suite over the trial or on the trees in between; a district administrator's tab in a browser. **Running here:** nine emulator suites.
+**Not run:** CI's browser jobs; Firefox and WebKit; the whole suite over the trial or on the trees in between; a district administrator's tab in a browser. The planner's emulator suites other than the nine below are the lane's to run.
+
+**Emulator suites on `0ab49328edc7`, all green:** the whole rules suite 616; student-first-sign-in 39; district-jobs 29; record-district 16; secure-exam-auto-finalize 11;
+district-settings-read 11; lesson-import 6; callable-isolation 5; warmup-reopen 1.
 **Not built, so not audited:** anything per school, and the bell times.
 
 ## While the sixth cut was made (30 December 2026)
