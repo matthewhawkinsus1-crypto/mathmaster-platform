@@ -14,13 +14,16 @@ Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a3
 | 8 | `8-SAVED-WORDS-WHEN-CLOSED.patch` | From the question frame lane: in full screen, the save line of a closed section leaves off "You may keep working." | `f90c897d1bd894d36ff07f6ed7875dedad24c5d105f7788bf598b1b85a13a965` | `99bb62ec6e67c3f6111b5495eebec3dd22209ff8` |
 | 9 | `9-CALCULATOR-PLACE-LATER.patch` | From the question frame lane: 325 bytes out of a student's first download with the switch on | `00a2a6faf38d41655f6704e3b5614ed11e2d2497a52827a07e7b5a4bbc02ffa9` | `2e8d49129485d79ba2dccb725eb65b8b3edf8a15` |
 | 10 | `10-RECORDS-IF-TAKEN-TOGETHER.patch` | No code. Ledger records for all nine in ONE pull request. Leave it out if they go one by one | `cf0eec58a5dd49af8c401ac8b486e88769110b213982a451966da26d51afa6e8` | `f287cf8a34a63ccce5392640cae47e8c39a99299` |
+| 11 | `11-CALCULATOR-BEFORE-THE-FRAME.patch` | From the question frame lane: on a slow connection, a graphing calculator opened early goes beside the work, not over Submit | `f252dfcfc223529432526b675f8e40dad80e6c80f608a45c372b2fe9e17f09a4` | `89dbba56f59160b0e408494416c53b48c90f885a` |
 | apart | `NOT-APPLIED-SWITCH-ON.patch` | **Not to be applied without the owner's own yes** | `1c242f9be8314fd43ee1a6eb1f430c64d0034b6ce76029beba0bdaaed400f2e5` | `2aedf9a78c0437132314b40fff079790197721ad` |
 | apart | `NOT-APPLIED-FOR-EVERY-STUDENT.patch` | **Not to be applied without the owner's own yes.** On top of the one above | `c229755e9fa6eb86476f51d61136e39c45bae52cea8c110fc9f366396c0b7b77` | `ac2621a44088c123c90eac5ec8b9d20848ddeaf6` |
-| apart | `WAITS-N20-CALCULATOR-SHORT-SCREEN.patch` | **Waits for the owner, N20.** On the tree after 10 | `a0afddc0765bec4ccb20ce16f45a620fb3cb14f585e564a9f301bc8da8b1b6c1` | `483e49899e2fb0257f2a98949db2ee946a696478` |
+| apart | `WAITS-N20-CALCULATOR-SHORT-SCREEN.patch` | **Waits for the owner, N20.** On the tree after 10 or 11 | `a0afddc0765bec4ccb20ce16f45a620fb3cb14f585e564a9f301bc8da8b1b6c1` | `483e49899e2fb0257f2a98949db2ee946a696478` |
 
-**What a user sees change:** nothing, with 1 to 10. With the switch on, a student sees the new view on a device where it was asked for (`?studentView=new`); every other student keeps today's screens.
+**What a user sees change:** nothing, with 1 to 11. With the switch on, a student sees the new view on a device where it was asked for (`?studentView=new`); every other student keeps today's screens.
 
-**8 and 9** are `49-05-K` and `50-05-L` of `claude/lane-student-view-question-frame`, the same files, renamed. Audit eight: TAKE for both, in this order after 7.
+**8 and 9** are `49-05-K` and `50-05-L` of `claude/lane-student-view-question-frame`, the same files, renamed. Audit eight: TAKE for both, in this order after 7. **11** is `51-05-M` of the same lane, TAKE too: this form (`f252dfcfc223`) is for one pull request with 1 to 10. In a pull request of its own, take `694da5cd24e7` from that lane's branch at `13717b344d91`; the code is the same.
+
+**The trees of the three apart are on 10.** On 11 they apply too: `f23d630592eb`, then `f99323fe0858`; the calculator `2666900515fe`.
 
 **The trial line:** 1 to 10 also apply unchanged on tree `f8b8b1179028` (`slice-patches/launch-trial-other-side/`, 01 to 17). Tree after them: `46fea6cba6cb25e727d0af59ec08913ea24f43ed`.
 
@@ -96,7 +99,7 @@ Answered: late answers on Home, patch 6, **yes, Q723**.
 
 ## Checks
 
-All on the final set, tree after 10, unless said.
+All on the tree after 10, unless said. 11 came later: its build with the switch off is compared again, and its browser and platform runs are queued.
 
 - **Off means off:** the built files are the same as the line's, all of them, and the same on the trial line. (One build record outside the shipped files, `.vite/manifest.json`, holds the folder a build was made in.) Patches 1 to 7 were each checked this way too.
 - **Ledger** 0 for each patch from the one before, and for 1 to 10 from the line. **Lint** 0 errors. **Theme colors:** nothing of this set.
