@@ -92,6 +92,10 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Unfinished answer, 9 to 11 (`e81512ab480d`, `618f7ab85d36`, `900ee448a17e`), end tree `daa6068dd7eb` | **TAKE, switch off** | One thing owed before the switch goes on: more ways to write "none". One test to change at the join with ROW-555. |
+| Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. |
+| The two joined, third cut (`ab6c52f641a0`, `e1fefba53e56`), end tree `c1e41449b1b6` | **TAKE, switches off** | Only a line number in the ledger differs, beside the new patches under it. |
+| Brackets hint, third cut (`e87e82feb6d8`), tree `8fe34b842d23`, held for its words | **TAKE** once the words are agreed | Silent for `1+2n` too. |
 | Unfinished answer, recut (7 `acdbe6014dbb`, 8 `0e4ab19534c5`), end tree `ad3237045ec0` | **TAKE, switch off** | Done as asked. It still meets ROW-556 at one line, as its README says. |
 | The two joined, recut (`650430515d2e`, `62d040ec5ea1`), end tree `87d184381ba2` | **TAKE, switches off** | Done as asked. On the course set's full suite being clean. |
 | Brackets hint, recut (`2b27cb036cb4`), tree `368e747e4113`, still held for its words | **TAKE** once the words are agreed | Nothing owed. No switch: students see it as soon as it is live. |
@@ -1399,6 +1403,25 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Unfinished answer 9 to 11, course patches 29 and 30, and the join (30 December): all TAKE
+
+At `644117023`. Every earlier patch is the same file. Every sha256 and tree is as stated, and the ledger exits 0 over each set.
+
+- **9, the excluded values.** With the switch on, the box reads `x = 2`, `x ≠ 2`, `±2`, "2 and -2", fractions and a pasted minus sign. An entry it cannot read is asked for again, and is not right where nothing is handed back.
+- **10, a Test and a Live Challenge.** The three marks a tool adds to its work are sent only where an unfinished answer is handed back. A Test and a Live Challenge get the work they always got.
+- **Switches off:** the build of the joined tree is the base's but for its date and commit.
+- **Faults:** five planted in 9 and 10, five red. No test name is removed; 49 are added over the set.
+- **Tests:** 3,126 near and tool tests on the joined tree, all pass.
+
+**Owed before the switch goes on: more ways to write "none".** "nothing", "no restrictions", "no excluded values", "none excluded", "not applicable", "NA", "N.A.", "D.N.E." and `Ø` (a letter many keyboards have, for `∅`) are right today where nothing is excluded. With the switch on they are asked for again, which costs nothing; but on a Test, and at the close, they are marked wrong. Read them as "none". `+/-2`, "2 & -2" and `[2, -2]` are worth reading as well.
+
+**At the join with ROW-555** (after-release patch 3). The branch lists that patch but does not hold its code, so a merge with the branch says nothing about it. I joined the two:
+
+- Git joins the code without a conflict but leaves `parseNumericAnswer` imported twice, and the file then does not load. The README names this line. The ledger record does conflict.
+- **Not in the README:** patch 9's test "switch off, as shipped: no mark changes" goes red, because it describes the box from before ROW-555. It must follow ROW-555's reading there. The other 57 tests I ran on that join pass.
+
+**Not run:** the whole suite (the lane's, still going), the browser checks, and the emulator again: no submit code changed since my run.
 
 ## Unfinished answer, the join and the brackets hint, recut (30 December): all TAKE
 
