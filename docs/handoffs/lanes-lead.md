@@ -165,6 +165,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:45 UTC: track 3 fifth step: row 76's file TAKE, so its audits are complete; a finding on the base for the integrator
+
+- **Track 3, fifth step, T-ROW-76-20c: TAKE** (audit one). One word on My Math Path ("What the colors mean"), on the owner's yes of 25 December that the file names; its new test reads every sentence on the student's screens; two breaks, both red. End `af1c704c6df7` as before. With the three joined files (TAKE, 17:4x) every file of the fifth step now has an audit's word. Left for READY, all runs on `af1c704c6df7`: the seven teacher-side browser jobs (running), the 48 emulator suites, the five student-side jobs, `grabTheGraph.mjs` alone on both trees.
+- **Track 17, second cut:** audit one, working apart from the other auditor, found the same one difference in the same place (trees and ledger right; the nine kinds and pools match the screen's on 45,000 made-up questions). The lane cures it in 01; audit one takes the re-cut.
+- **Found on the base, not urgent, for the integrator to place:** for a student whose plan has reduced complexity, the screen keeps the first two answer choices of a multiple-choice question, whichever is right (`src/studentSupport.js`, about line 250). Tried with the right answer third: it is gone from that student's question. None of the 1,729 questions the auditor could load from the app's own lesson files keeps its choices where this reaches (they are inside steps or boxes), so no student is known to meet it today; a teacher's own lesson could. A small patch (keep the right one, or cut nothing) will be ordered as OWNER-GATED when a lane is free.
+
 ## 30 December 2026, 17:41 UTC: track 3's fifth step: the three joined files, TAKE (audit one, which has started again)
 
 `slice-patches/track-3-fifth-step/` on `claude/lane-polish-fixes-assignments-library`. Audit one's word on row 59, and CONFIRMED on the rest, carry to these trees.
