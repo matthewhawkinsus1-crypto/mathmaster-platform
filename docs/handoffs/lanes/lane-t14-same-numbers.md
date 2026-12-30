@@ -1,6 +1,6 @@
 # Track 14: more questions for "Watch it"
 
-Branch `claude/lane-t14-same-numbers`. Base `ad2e1ba374aa` with the integrator's trial 02 to 60: tree `49ded93b210f`. Auditor: `claude/lane-audit-t14`.
+Branch `claude/lane-t14-same-numbers`. Base `ad2e1ba374aa` with the integrator's trial 02 to 60: tree `49ded93b210f`. Auditor: the exams auditor, by the lanes lead's word (the first could not be started).
 
 ## Where it stands (30 December 2026)
 
@@ -32,7 +32,7 @@ Three pieces are cut and with the auditor. None is READY. In `slice-patches/lane
 
 **What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. No page error, nothing scrolls sideways.
 
-**Not finished:** two of CI's browser jobs, the ones with `workedExamplePlayer` and `afterLastMiss` (running). **Not run:** CI's other browser jobs and the emulator suites.
+**Not finished:** two of CI's browser jobs, the ones with `workedExamplePlayer` and `afterLastMiss` (running). **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
 
 ## Questions for the owner
 
