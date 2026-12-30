@@ -4,25 +4,26 @@
 
 | Patch, in `slice-patches/lane-reduced-choices/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE` | `00a7f415b877af2dd38896b6da5a9a0eb9b85113375f5cc3bedc863bb85dc1ca` | `544efecc0c01` | `741378df108a` | whole suite under way; with its auditor (audit two) |
-| `2-JOIN-WITH-TRACK-17` | `d169af2479a6b910567ce5d2c609133083fc1ffbe2d6c639addd9729ff04d637` | `83b13403f812` | `a71673eb066d` | with its auditor; its own whole suite is owed |
+| `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE` | `a8e07025a43a47535b748dd0db71d7f0ab996c8313e37cd1c331fb9591155106` | `544efecc0c01` | `202ab3e94079` | TAKE WITH CHANGES; both changes made, back with audit two |
+| `2-JOIN-WITH-TRACK-17` | `61e48a4400e458abe6a1065c8eced41a57bb74e39d16cb4e149a651c5da6c2e7` | `c0c3e2158f27` | `d5df85618dce` | the same |
 
-It replaces the first cut (`3b3a8e386027`, withdrawn): the switch and the rule are now one file in `functions/shared`, by the lanes lead's ruling, so the screen and track 17's server module can call one copy.
+It replaces the first cut (`3b3a8e386027`, withdrawn; so are `00a7f415b877` and `d169af2479a6`, which the audit read): the switch and the rule are now one file in `functions/shared`, by the lanes lead's ruling, so the screen and track 17's server module can call one copy.
 
 What it does, who meets the fault today and what a student part-way sees: [README](../../../slice-patches/lane-reduced-choices/README.md).
 
 ## Run and not run
 
-- The new test: 7 of its first 10 parts were red before the cure; 12 of 12 after. All 17 breaks turn it red.
+- The new test: 7 of its first 10 parts were red before the cure; 12 of 12 after. The audit's four cases were red too before the rule was mended. All 19 breaks of the rule and the 4 of the screen's lines turn it red.
 - `switchLedger.test.mjs`, the support record tests and the graders' support test: 46 of 46 with the new one.
-- Two exact builds, off: byte for byte the same. First load, on: +18 / +564 / +564 bytes.
+- Two exact builds, off: byte for byte the same. First load, on: +18 / +585 / +585 bytes.
 - The switch ledger, in one step from `9c9f13f819e7`: my four hunks are boxed. The base itself is not at 0 (two hunks with no box and four records gone, all in `pathReleaseManifest.generated.js`), and mine differs from it only by my own.
 - The full lint passes.
-- The join: track 17's tests of its module pass 35 of 35 with the switch off and with it on. Without the join, 1 is red off and 4 on. With the ledger test and this lane's own, 65 of 65.
+- The join: track 17's tests of its module pass 35 of 35 with the switch off and with it on. Without the join, 1 is red off and 4 on. 
+- **On screen:** one number line in the real question screen on the sealed rig (its start ended in "proved"), with the switch off and on, with and without the plan. No page error.
 
-**In work:** the whole suite, `tests/platform` and `tests/tools`, with both `npm ci` fresh.
+**In work:** the whole suite, `tests/platform` and `tests/tools`, on patch 1's tree and then on the join's, with both `npm ci` fresh.
 
-**Not run:** the browser jobs, the emulator suites. No screen was looked at.
+**Not run:** the browser jobs, the emulator suites.
 
 ## Question for the owner
 

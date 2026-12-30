@@ -12,12 +12,12 @@ index 2d0ea026d..de5d5f5a0 100644
  
 diff --git a/docs/plans/switch-ledger/functions/shared/reducedChoices.mjs.json b/docs/plans/switch-ledger/functions/shared/reducedChoices.mjs.json
 new file mode 100644
-index 000000000..1e4224f6d
+index 000000000..2c8d6ed92
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/reducedChoices.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9d70c85d18911e10","at":"+1,62 (added)","box":"b","what":"the switch REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, off as shipped, and its rule; no server module loads it"}
++{"key":"1556ffb05f711305","at":"+1,66 (added)","box":"b","what":"the switch REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, off as shipped, and its rule; no server module loads it"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md b/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md
 new file mode 100644
@@ -44,10 +44,10 @@ index 000000000..629515569
 +]
 diff --git a/functions/shared/reducedChoices.mjs b/functions/shared/reducedChoices.mjs
 new file mode 100644
-index 000000000..8057be192
+index 000000000..31fcdbc21
 --- /dev/null
 +++ b/functions/shared/reducedChoices.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,66 @@
 +/*
 + * FEWER ANSWER CHOICES KEEP THE RIGHT ONE: THE SWITCH AND THE RULE, ONE COPY
 + * FOR THE SCREEN AND THE SERVER.
@@ -78,8 +78,10 @@ index 000000000..8057be192
 + * to be cut (the switch above, off as shipped).
 + *
 + * The right one is told as the platform tells it elsewhere: by a choice's id
-+ * or its text, never by a place in the list. No key, a key that names no
-+ * choice (a place is one) or more than one: null, so the right one is there.
++ * or its text, never by a place in the list. Every name a choice goes by is
++ * read, so a key that is one choice's value and another's label names two. No
++ * key, a key that names no choice (a place is one) or more than one, or choices
++ * marked right or wrong themselves: null, so the right one is there.
 + * A question's numbers may not be drawn yet: '{{ans}}' then names '{{ans}}'.
 + * A number line is marked by its `target` alone (src/NumberLine.jsx). A version
 + * not picked yet may bring a key of its own, so a pool is left whole.
@@ -92,18 +94,20 @@ index 000000000..8057be192
 +export const rightChoiceAndOneOther = (question) => {
 +  const choices = Array.isArray(question?.choices) ? question.choices : [];
 +  if (choices.length < 3 || question.variants?.length) return null;
-+  const textOf = (choice) => plainChoice(choice && typeof choice === 'object' ? choice.label ?? choice.text ?? choice.value : choice);
++  if (choices.some((choice) => choice?.isCorrect != null || choice?.correct != null)) return null;
++  const namesOf = (choice) => (choice && typeof choice === 'object'
++    ? [choice.id, choice.value, choice.label, choice.text, choice.latex]
++    : [choice]).map(plainChoice);
 +  const boxes = [question.answerFields, question.responseFields].flatMap((list) => (Array.isArray(list) ? list : []))
 +    .filter((box) => box && !box.options?.length && !box.choices?.length);
 +  const keys = (question.type === 'numberLine' && question.target != null
 +    ? [question.target]
 +    : [question, ...boxes].flatMap((holder) => [
 +      holder.answer, holder.correctAnswer, holder.expectedAnswer, holder.expected, holder.correctChoice, holder.correctChoiceId,
-+      holder.acceptedAnswers, holder.accepted,
++      holder.acceptedAnswers, holder.accepted, holder.correctAnswers, holder.correctChoices, holder.answers,
 +    ]).flat()).map(plainChoice);
 +  const places = choices.map((unused, place) => place);
-+  const right = places.filter((place) => keys.some((key) => (
-+    sameChoice(key, textOf(choices[place])) || (choices[place]?.id != null && plainChoice(choices[place].id) === key))));
++  const right = places.filter((place) => keys.some((key) => namesOf(choices[place]).some((name) => sameChoice(key, name))));
 +  if (right.length !== 1) return null;
 +  const others = places.filter((place) => place !== right[0]);
 +  const mark = [...JSON.stringify(choices)].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)) % 99991, 7);
@@ -145,10 +149,10 @@ index 2acd2bb9b..271888533 100644
    if (normalized.modifications.includes('prefill-first-step')) {
 diff --git a/tests/platform/reducedChoicesKeepTheRightOne.test.mjs b/tests/platform/reducedChoicesKeepTheRightOne.test.mjs
 new file mode 100644
-index 000000000..30eab35bd
+index 000000000..d93c26481
 --- /dev/null
 +++ b/tests/platform/reducedChoicesKeepTheRightOne.test.mjs
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,149 @@
 +/*
 + * A STUDENT WITH REDUCED COMPLEXITY IS NEVER LEFT WITHOUT THE RIGHT CHOICE.
 + *
@@ -252,6 +256,12 @@ index 000000000..30eab35bd
 +  whole({ answer: ['3', '4'] }, 'more than one right choice');
 +  whole({ choices: ['4', '5', '4', '6'] }, 'the right text twice');
 +  whole({ choices: [{ id: '1', label: '2' }, { id: '2', label: '1' }, { id: '3', label: '9' }], answer: '2' }, 'one choice\'s id is another\'s text');
++  whole({ choices: [{ value: 1, label: '3' }, { value: 2, label: '5' }, { value: 3, label: '4' }, { value: 4, label: '6' }], answer: 3 }, 'one choice\'s value is another\'s label');
++  whole({ choices: [{ label: 'A', text: 'B' }, { label: 'B', text: 'C' }, { label: 'C', text: 'A' }], answer: 'B' }, 'one choice\'s text is another\'s label');
++  whole({ correctAnswers: ['4', '6'] }, 'a second right answer beside the first');
++  for (const mark of ['isCorrect', 'correct']) {
++    whole({ choices: ['3', '5', '4', '6'].map((label) => ({ label, [mark]: label === '5' })), answer: undefined, answerFields: [{ id: 'x', answer: '4' }] }, `choices that carry ${mark} themselves, and a box whose key is another choice`);
++  }
 +  whole({ choices: ['{{a}}', '{{b}}', '{{ans}}'], answer: '{{ans|term}}', generator: undefined }, 'a key written another way');
 +  whole({ answerFields: [{ id: 'x', answer: '4', options: ['4', '9'] }], answer: undefined }, 'a box with choices of its own');
 +  whole({ variants: [{ prompt: 'one' }, { prompt: 'two', answer: '6' }] }, 'a version that is not picked yet may have its own key');

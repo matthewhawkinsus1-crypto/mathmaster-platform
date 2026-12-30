@@ -39,7 +39,7 @@ index 206c35fb5..bddeddefb 100644
    return next;
  };
 diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
-index 22ad65d4d..a3954aae9 100644
+index 22ad65d4d..d421f3134 100644
 --- a/tests/platform/shownQuestionVersion.test.mjs
 +++ b/tests/platform/shownQuestionVersion.test.mjs
 @@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
@@ -55,7 +55,7 @@ index 22ad65d4d..a3954aae9 100644
        const made = shownVersionFor({ question, assignmentId: 'lesson-1', studentId: `s${student}`, questionIndex: 0, variantIndex, reducedComplexity: true });
        assert.deepEqual(content(made.question), content(generateQuestion(question, `lesson-1|s${student}|0|variant:${variantIndex}`, { modifications: ['reduce-complexity'] })));
 -      assert.deepEqual(made.question.choices, ['one', 'two']);
-+      assert.equal(made.question.choices.length, (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ ?? REDUCED_CHOICES_KEEP_THE_RIGHT_ONE) ? 4 : 2);
++      assert.deepEqual(made.question.choices, (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ ?? REDUCED_CHOICES_KEEP_THE_RIGHT_ONE) ? ['one', 'two', 'three', 'four'] : ['one', 'two']);
      }
    }
  });
