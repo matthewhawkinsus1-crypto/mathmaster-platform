@@ -1,4 +1,4 @@
-From 9503b4f11246e16dbc7b64d20e6b10703becf7b5 Mon Sep 17 00:00:00 2001
+From db6d25e484f66bcbdc5216c994897793790bffff Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 15:56:28 +0000
 Subject: [PATCH] On a phone a teacher may choose full screen, or a laptop's
@@ -9,6 +9,7 @@ zoom. Only by a press, never for a student or a secure Test.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
 ---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../switch-ledger/notes/phone-view-choices.md |   9 ++
  .../teacher/next/TeacherTopBar.jsx.json       |   5 +-
  .../phoneView/PhoneViewChoices.jsx.json       |   3 +
@@ -21,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
  .../teacherWorkflow/phoneView.vite.config.mjs |  14 ++
  .../teacherWorkflow/phoneViewChoices.mjs      | 141 ++++++++++++++++++
  tests/platform/phoneViewChoices.test.mjs      |  74 +++++++++
- 12 files changed, 394 insertions(+), 3 deletions(-)
+ 13 files changed, 395 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/phone-view-choices.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json
@@ -33,6 +34,18 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
  create mode 100644 tests/browser/teacherWorkflow/phoneViewChoices.mjs
  create mode 100644 tests/platform/phoneViewChoices.test.mjs
 
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f29..20c3f79a3 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -209,6 +209,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
++| `PHONE_VIEW_CHOICES` | `src/platform/teacher/phoneView/phoneViewSwitch.js` (the build defines `globalThis.__PHONE_VIEW_CHOICES__` from it, `vite.config.js`) | off | `true`: in the new teacher view, on a phone, the account menu has "Full screen" and "Desktop view", each only by a press and remembered on that phone; "Phone view" leaves the second. Never for a student or in a secure Test. +0 on every first load | `phoneViewChoices.test.mjs` ("the switch is off as shipped"); off, the built files are the ones without it, byte for byte |
+ 
+ ## Outside functions/ and src/
+ 
 diff --git a/docs/plans/switch-ledger/notes/phone-view-choices.md b/docs/plans/switch-ledger/notes/phone-view-choices.md
 new file mode 100644
 index 000000000..871412efe

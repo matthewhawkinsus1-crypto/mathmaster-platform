@@ -4,8 +4,10 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 
 | File | sha256 | Tree after it |
 | --- | --- | --- |
-| `01-PHONE-VIEW-CHOICES.patch` | `30e74b0a6bb95d07b6fe40fe052bf0800682ffcff606c656cdb4b899a12425ae` | `b28feaccff3e529a2943cff048e54c029b648290` |
-| `02-VITE-SWITCH-LINE.patch`: `vite.config.js`, one import, one comment, one define | `6845a9ee3d1448aeeea7662ae8c3034e3b51ef3ddf1c3da0db8b387a19d28727` | `a1908e55cea6e6cbd764c638b5711013c71fe29b` |
+| `01-PHONE-VIEW-CHOICES.patch` | `91c0128f95782b2bd1058ed19daff0a244a2e73556e0e87bc7077c5166fb12f0` | `292cc54b6f682ad37cea43f6c28004ba1bdcf3ee` |
+| `02-VITE-SWITCH-LINE.patch`: `vite.config.js`, one import, one comment, one define | `17a254e19e42b1b72e064a865fb358cac0d2daf60e7a9a469792dad623fc9412` | `06684b7f2be9efd92489f4b08d889c95be6fa91e` |
+
+**Withdrawn, 16:36 UTC: `30e74b0a6bb9` and `6845a9ee3d14`** (end `a1908e55cea6`). They lacked the switch's row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, and `switchLedger.test.mjs` was red for it. The new cut adds that one line and nothing else. Both files also apply on the newer tip `3c48a26ae`: tree `c8b5d1d44329`.
 
 **The switch:** `PHONE_VIEW_CHOICES`, `src/platform/teacher/phoneView/phoneViewSwitch.js`, off. **OWNER-GATED:** FS1, FS2, DV1 to DV5 and BOTH on `docs/handoffs/lanes/track-9-full-screen.md`. Built on the recommendations.
 
@@ -23,8 +25,8 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 **Run on `a1908e55cea6`**
 - `tests/platform/phoneViewChoices.test.mjs`, 6 of 6; nine breaks, each red.
 - `tests/browser/teacherWorkflow/phoneViewChoices.mjs`, sealed rig, proved: 37 of 37, at 390, 360 and 844 by 390, an iPhone by its name, another phone, a tablet, a laptop. Five breaks, each red. The breaks were made on an earlier cut whose only difference is where the rows are written in the top bar.
-- Switch ledger from the base: 0 after each file.
-- Whole unit suite, tools, lint, and the job `teacher-new-view`: running.
+- On `06684b7f2be9`: `switchLedger.test.mjs` and every other test that reads the page of switches, with the unit test, 20 of 20. Switch ledger from the base: 0.
+- Whole unit suite (on `a1908e55cea6`, where the missing row is its one red so far), tools, lint, and the job `teacher-new-view` (on `06684b7f2be9`): running.
 
 **Not run:** WebKit, Firefox and any real phone: neither engine is in this container. The check is not in CI yet; its step will come as a WORKFLOW file. Not tried together with track 8's layout.
 
