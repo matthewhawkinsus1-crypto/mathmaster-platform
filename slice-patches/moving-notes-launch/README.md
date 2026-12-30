@@ -125,7 +125,7 @@ unless `CLASSWORK_NOTES` is on too.
 counted by blank.
 
 **Checked:** new tests 11 of 11; browser check 20 of 20 on laptop and phone sizes; the made-up school from a student's phone to the teacher's page, finished and
-half done; the two-district emulator suite 5 of 5 (on the cut before this one). I broke the code 15 ways, audit four's ten among them, and each turned a test red. **Not tried:** a real server, a real class, a real phone. Whole suites: not run yet on this patch.
+half done; the two-district emulator suite 5 of 5 (on the cut before this one). I broke the code 15 ways, audit four's ten among them, and each turned a test red. **Not tried:** a real server, a real class, a real phone. Whole suites: see the end of this page.
 
 Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`clips/who-finished-phone.jpg`](clips/who-finished-phone.jpg).
 
@@ -140,13 +140,28 @@ The owner's yes to Q726, built and off with the rest.
 Checked in a browser by submitting a real try three ways: nothing watched, watched at the start, watched from the question. Only the third is marked, and the check
 fails when I take the mark out. It also adds the small test audit four suggested: an example that does not move is never played. Off, the built files are identical.
 
+## Finish the example (`04-FINISH-THE-EXAMPLE.patch`, on top of 03)
+
+**Built, off behind its own switch `NOTES_EXAMPLES`.** Off, every built file is the same as the base's, byte for byte. Pictures: `clips/finish-example-teacher.jpg`, `clips/finish-example-phone.jpg`.
+
+- **Teacher:** in Pre-Flight, types an equation. MathMaster works out the steps, and the teacher ticks what students fill in: the amount in a step, or the new line after it. Four is the most. Three are ticked to start in an equation such as 5x + 3 = 2x - 9. Up to four examples, and twelve cards in all.
+- **What it takes today:** equations in x, whole numbers, at most one x term and one number on each side, one answer: x + 4 = 9, 2x + 4 = -8, 5x + 3 = 2x - 9. **Refused:** parentheses, fractions, decimals, other letters, powers, inequalities, and like terms still to be added (2x + 3x = 10). The teacher is told this in one paragraph, what they typed stays in the box, and nothing is saved.
+- **Student:** a note card with the worked equation, a line for each step. They type into the blank. 3x = -12, 3x=-12 and -12 = 3x all count; another step's line does not. Half a line is told "This blank is a whole line", and is not a miss. After two misses, Show me.
+- **Never a problem on the assignment,** either way round: refused in Pre-Flight, and checked again when the card is drawn and counted. If a problem is later changed to the same equation, the card goes, and Pre-Flight says so. This is its own check, stricter than the one examples use: it also finds the equation inside a sentence, and does not mistake x + 4 = 9 for 2x + 4 = 9. **Its limit:** it reads the numbers written in the lesson. A question that gives each student different numbers can still, rarely, give one student the same equation.
+- **"Who finished"** counts these blanks the same way. The server compares and solves nothing.
+- **No grade, attempt or mastery,** and no new collection, rule, index or callable. With `NOTES_PROGRESS` on too, turning this on needs the server's release first.
+
+Checked: 12 new tests, one of which works more than 300 equations through and checks every line has the same answer. A real browser, laptop and phone size, by keyboard for the main steps: 62 of 62. I broke the code 13 ways; 12 turned a test red, and the 13th was a line not needed, now removed. The "Watch it" and "who finished" browser checks still pass.
+**Not tried:** a real phone, a real screen reader, Safari or Firefox, a real server or class, and the whole Pre-Flight window with this switch on (its notes panel was driven by itself).
+
 ## Files, hashes and trees
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
 | `01-WATCH-IT.patch` | the base | `59dae7994b94d98613e6b03a670f4ccd14f9a4ba42121f9cf96e87ea34892b15` | `56e9fc2199d9f76f74aba2ac641375731d75147f` |
-| `02-WHO-FINISHED` | `01-WATCH-IT` | `bbdb8ca62b9781f1c8dac7ce8b38a49fbaec8a1ffea48d73abc33e5711f51472` | `10215963f9835d71f0afe7ae44368c117605a0aa` |
-| `03-WATCH-COUNTS-AS-HELP.patch` | `02-WHO-FINISHED` | `d650b38f5285c84923f46819da95b9a85a4e6ad82ec7f755933d947a43afb524` | `018e9efaddb568010ef9931b5f104e024edac85e` |
+| `02-WHO-FINISHED` | `01-WATCH-IT` | `107d06674b2c83202615bf4d6facd4f79ee4ed80b7c43fd76e276a5e4ec83c8e` | `7b70a7d324720d8c6bf0123b495e9e40ee56c9c6` |
+| `03-WATCH-COUNTS-AS-HELP.patch` | `02-WHO-FINISHED` | `d650b38f5285c84923f46819da95b9a85a4e6ad82ec7f755933d947a43afb524` | `7eef9bc3788b370b1e6e3fb214fd174282085f53` |
+| `04-FINISH-THE-EXAMPLE.patch` | `03-WATCH-COUNTS-AS-HELP` | `b563f6824dc402210f7249c7e75b24fec68114ecff05807deadfedb91f19c069` | `d652da11376b91f83251962ca51a768cc5852b7e` |
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
@@ -154,8 +169,9 @@ fails when I take the mark out. It also adds the small test audit four suggested
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 
-**Whole suites:** the fourth cut of `01-WATCH-IT` ran whole: 25,429 passed and 1 failed (the names mended in the fifth cut); tools 2,165 of 2,165. Running now: `02-WHO-FINISHED`.
-Still to run: `01` as it is now, `03`, and each switch-on.
+**Whole suites:** the fourth cut of `01-WATCH-IT` ran whole: 25,429 passed and 1 failed (the names mended in the fifth cut); tools 2,165 of 2,165. 
+A run of `02-WHO-FINISHED` was stopped about 10,500 tests in, with 1 failure: a test counts the callers of the class check exactly, and `02` adds one. This cut changes that count from 2 to 3, still exact. **The code is the same as the cut audit four read; only that test changed.**
+Running now, whole: `04` (which holds all four), then `02`. Still to run: `01` as it is now, `03`, and each switch-on.
 
 ## For the owner: seven choices
 

@@ -1,6 +1,6 @@
 # Two designs, before any code (Q729)
 
-Neither is built. Each would ship behind its own switch, off.
+The first is built, off: `04-FINISH-THE-EXAMPLE.patch`, described in the README. The second is not built.
 
 ## 1. Finish-the-example cards
 
