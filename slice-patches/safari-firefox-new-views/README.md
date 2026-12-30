@@ -51,11 +51,13 @@ At step 3 the open hint pushes the answer box under the window's edge and nothin
 
 ## 10 and 11, two small ones from Firefox's wider letters
 
-Each alone on the trial list `0dfd339e0660`, ledger 0. Both seen in real Firefox 155 by the Firefox half (its rows 7 and 8). OWNER-GATED: not yet asked. **Neither has been run in a browser yet, nor audited.**
+Each alone on the trial list `0dfd339e0660`, ledger 0. Both seen in real Firefox 155 by the Firefox half (its rows 7 and 8). OWNER-GATED: not yet asked. Not audited yet.
+
+**By the Firefox half, both on, CI's fonts, Chromium and Firefox 155.** 10: the keypad's driver red at both sizes in both browsers without it, green with it; at 390 the key takes two lines and is 44 px high like its neighbours. **In today's student view at 390 the key is cut in Chromium too, so students can meet this now.** 11: at 1366, 1280, 1241, 1200 and 1024 "Ctrl K" is on one line in both; before, it broke at three of them in Firefox and at two in Chromium; no further tab goes out of sight. (10's sum has changed since: its note's words only.)
 
 | File | sha256 | Tree alone | What |
 |---|---|---|---|
-| `10-OWNER-GATED-WAY-OUT-KEY-WHOLE.patch` | `5b40effbf31b701f12ac3ee73a1da8662e03a8b8e24c344a2e3fbde7f832ed85` | `dd334897bf55` | The arrow of the keypad's "move out →" is cut at 390. The words may take two lines; where one is enough nothing changes. Unit test red without it; the keypad's driver has a check in wider letters more |
+| `10-OWNER-GATED-WAY-OUT-KEY-WHOLE.patch` | `f4caf632551bd4396f7997facc62bfc6b56f3fd3c59b7406247e17b22ce1f58f` | `890d8297aa45` | The arrow of the keypad's "move out →" is cut at 390, in today's view too. The words may take two lines; where one is enough nothing changes. Unit test red without it; the keypad's driver has a check in wider letters more |
 | `11-OWNER-GATED-CTRL-K-ONE-LINE.patch` | `70f781714ae18629aee9e8627b1aa9877ed5ded2bcaa42fbbd911d74e243e42c` | `7745e8b4882a` | "Ctrl K" in the new teacher view's Find is not broken in two. Unit test red without it. The last tab of Setup stays out of sight there: that row scrolls, and is left |
 
 ## 8, asked for by the lanes lead: a check of CI's asks nobody outside (test only)

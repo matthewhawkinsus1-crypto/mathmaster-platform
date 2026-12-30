@@ -1,10 +1,10 @@
 diff --git a/docs/plans/switch-ledger/notes/keypad-way-out-key-whole.md b/docs/plans/switch-ledger/notes/keypad-way-out-key-whole.md
 new file mode 100644
-index 000000000..c1e4a837c
+index 000000000..cddbfda60
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/keypad-way-out-key-whole.md
 @@ -0,0 +1 @@
-+In Firefox on a 390 wide screen the arrow of the keypad's 'move out' key was cut off: its letters are wider there. The words may take two lines now. Where they fit on one, as in Chromium, nothing changes. Not yet asked of the owner.
++On a 390 wide phone the arrow of the keypad's 'move out' key was cut off, in today's student view in Chromium and in the new one in Firefox. The words may take two lines now, in a key of the same height. Where they fit on one line nothing changes. Not yet asked of the owner.
 diff --git a/docs/plans/switch-ledger/src/MathInput.jsx.json b/docs/plans/switch-ledger/src/MathInput.jsx.json
 index f05fa36bf..042a95b5d 100644
 --- a/docs/plans/switch-ledger/src/MathInput.jsx.json

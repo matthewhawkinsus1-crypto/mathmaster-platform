@@ -4,6 +4,13 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 21:13 UTC: 8 has the audit's TAKE; 9, 10 and 11 work in both browsers
+
+- **8** (test only): TAKE on main. CI's student job with it still runs here.
+- **9** (guided demo, off): works in Chromium and Firefox; cut again to scroll less, being run once more.
+- **10** (the keypad's "move out →", OWNER-GATED): works. **The key is cut in today's student view at 390 in Chromium too**, so it is a live fault, small.
+- **11** ("Ctrl K" on one line, OWNER-GATED): works, five widths.
+
 ## 2026-12-30, 20:57 UTC: the Firefox half's walk is done; patch 9 cut, not yet run
 
 418 screens in each browser in CI's fonts, old and new views, Administration, both sizes, the new views also dark and at 200% text: no page error only Firefox has, nothing sideways, no missing words. Two small rows more, from Firefox's wider letters: the arrow of the keypad's "move out →" is cut at 390, and in the new teacher view's Setup at 1366 the last tab is out of sight and "Ctrl K" takes two lines. To be looked at. Patch 9, the guided demo: README.
