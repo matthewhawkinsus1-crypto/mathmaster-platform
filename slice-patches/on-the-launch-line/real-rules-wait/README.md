@@ -11,4 +11,12 @@ When the server answers a lesson draft's save "already exists", Firestore's libr
 | after 61 and the held patch, in either order | `d6c4623c2b86` |
 | main `23f5bdcca` | `af33c21acf84` |
 
-Lint 0. Six platform tests, three of them new, and each fails when its rule is taken out. **Not ready yet:** its browser runs are going, and the audit has not read it.
+Lint 0. Six platform tests, three of them new, and each fails when its rule is taken out.
+
+**Audit nine: TAKE**, on condition of the two results below, which came out as asked.
+
+| In the browser, after 61 | Result |
+|---|---|
+| The first save sent twice, so the server answers 409, and the draft is then saved | 4 of 4 runs green, two 409s in each (without the mend: 3 of 8 red) |
+| The same, and the draft is never saved | red, on the already-exists line |
+| `real-rules-browser` and `district-switches-browser` with the first cut of the switch on too | both green |

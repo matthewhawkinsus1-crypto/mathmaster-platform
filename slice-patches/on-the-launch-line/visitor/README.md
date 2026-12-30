@@ -34,7 +34,7 @@ On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 
 
 | Patch | Where | Sum | Tree after 57v | Tree after 61 |
 |---|---|---|---|---|
-| `1-CLASSIC-CHOICE-IS-SAVED` | the third step, once audit nine takes it and its browser runs are clean | `3c05e50c219d` | `f9c56be1122c` | `17803196a948` |
+| `1-CLASSIC-CHOICE-IS-SAVED` | the end of the third step. **Ready** | `3c05e50c219d` | `f9c56be1122c` | `17803196a948` |
 | `2-HELD-new-view-is-the-standard` | its own last step, released later on the owner's own yes | `4d8191449905` | `173ab1466bab` | `97494664016d` |
 
 **1** saves "Classic view" as a choice. Until now, going back to Classic deleted the saved choice and left no mark. Nothing a teacher sees changes. **2** makes the new view the standard: a teacher who never chose starts on it, and Classic is one press away.
@@ -60,6 +60,12 @@ One browser profile per teacher, carried through the releases in Chromium:
 | not released yet | | |
 
 Ten school days, two school weeks, is this lane's proposal; the owner may set another number when he gives his yes to patch 2. The date does not show who is covered: nothing counts how many teachers went back, and a teacher who was already on Classic gets no mark by waiting. The wait covers the teachers who try the new view and go back during it.
+
+**Audit nine: TAKE on both, nothing owed.** Patch 1's four CI jobs pass on `f9c56be1122c` (3, 11, 28 and 31 steps, 0 failed). No full run.
+
+On the list as it is at `694dccb80`, all unchanged: patch 1 after 57w, tree `14fc499c7c49`; the whole list with patch 1, `2a7109caeeec`; then patch 2, `a8311173cc26`. Ledger 0 on each, lint 0, 1,242 related tests pass at the end.
+
+Patch 1's ledger record says "the owner's yes to be asked with Q770". Q770 was asked and answered "patch first"; Q769 is the 61 bytes of patch 2. The number is right and the words are older than the answer.
 
 Ledger 0 for both on both ends, lint 0, and after 61 the related tests pass (1,234 with patch 1; 1,236 with both). Patch 2 ends on the same `src` and `tests` as `c9a5531b3c55`, which audit nine took, but for a two-line comment.
 
