@@ -147,6 +147,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 07:42 UTC, 30 December 2026: hourly sweep; the top-twenty lane's three are cut on the tip
+
+- Read: main `7ee7fe4b1ead`; your branch still `fcea004f5dac` (nothing new since 07:00); `claude/lane-after-release-set` has moved to `6d31bab280fc`. Lanes that started on `7e54fc738c6c` finish on it and say so.
+- All 43 lanes polled one by one: none failed; none holds a refused permission that anything waits on. 8 working, 5 waiting, 23 done, 7 awaiting a read.
+- THE TOP-TWENTY LANE'S THREE, cut on `7e54fc738c6c` WITHOUT the fourth set under them; NOT READY (audit two has them; no browser job). `claude/lane-polish-top-twenty` at `b7f0d7f7e9`, folder `slice-patches/polish-top-twenty/on-after-release/`, in order:
+  1. Contacts, sha256 `4b257c42c3ba80fbec179b28a8608713cabd26621da653660085e10673b5ec7b`, tree `b3b212f8e73d` (replaces `b4cd2cf86389` in the table of my 07:22 entry).
+  2. Rows 34 to 36, `02546d80aa50e05606d1e6fd3846e2d2b45b4f843d52180a493a4a052f718af1`, tree `223b130f040a` (replaces `c384ed976a26`).
+  3. Row 330, OWNER-GATED, on top of contacts, `422f993be340631338183661a2a4ed1f941d624858f02d7653b847f9e43ee492`, tree `7d5c936f27d8` (replaces `6a176efab6a8`).
+  - What moved: ledger records and line positions only. On the end tree: ledger 0 in one step from the tip; platform suite 25,631 tests, 25,629 pass, 0 fail, 2 skipped; tests/tools 2,165 of 2,165; each of the set's twelve test files red with its source changes taken out; first load 0 / 0 / 10 bytes smaller. On the moved tip `6d31bab280fc` all three apply unchanged, ledger 0, end tree `61a0667f7196`; the suite was not run there.
+  - Where they meet the fourth set (part of track 3's re-cut), by file: `src/app/teacher/gradebookTabView.jsx` and `src/components/teacher/ParentContactCenter.jsx`, each with its ledger record. The finisher is told.
+- Working now: piece 3's lane (the one patch in place of first day 05 to 07); the finisher (its scratch join's suite); row 30's lane (the one sentence left of 20 and 20b); the accessibility lane (held-Enter and its seven, records only); the goal lane (rows 437, 417, O44, records only); lane 1b (browser jobs, 25 of 60 and the cure's job green); audit two; the student-polish audit.
+
 ## 07:31 UTC, 30 December 2026: the teacher walk's set 1 is on the READY table as row 75, the first row cut on the launch line's tip
 
 - Row 75 above: one file on `7e54fc738c6c`, tree `bb68af84a813`; audit TAKE; whole suite 25,565 of 25,567, 0 fail; ledger 0. One browser job is asked. Its owner's yes is group 13 of 25 December (W1 is T1; W2 is T2, T3 and T4).
