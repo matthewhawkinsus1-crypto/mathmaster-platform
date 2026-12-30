@@ -1,18 +1,22 @@
 # Audit, track 15, the exams: SAT hints
 
-30 December 2026. The lane's commit `71d8e90c9` on `claude/lane-t15-hints-exams`. Base `3c48a26ae7e4`, tree `b2ba46937cc0`.
+30 December 2026. The lane's second cut, `751333b2a` on `claude/lane-t15-hints-exams`. Base `3c48a26ae7e4`, tree `b2ba46937cc0`.
 
 ## Verdicts
 
 | Patch | sha256 | Tree after, rebuilt here | Verdict |
 | --- | --- | --- | --- |
 | 1, first 40 | `31b07f99d04f` | `642c8ea2e6ed` | **TAKE** |
-| 2, next 41 | `76337ace6516` | `e6ce148666b9` | **TAKE WITH CHANGES**: two hints |
-| 3, next 43 | `2c4b3e6a7929` | `9d43ee2e7a90` | **TAKE WITH CHANGES**: five hints |
-| 4, last 42 | `15563884508b` | `38dcf19f2b92` | **TAKE WITH CHANGES**: two hints |
-| 5, six tables | `36fe213820b9` | `9d1c36a5b2d2` | **TAKE WITH CHANGES**: one line in the README |
+| 2, next 41 | `99e70f2be95a` | `57c03f63d360` | **TAKE** |
+| 3, next 43 | `ef1a45465c8a` | `0b6018fdda48` | **TAKE WITH CHANGES**: one recorded hint, below |
+| 4, last 42 | `9070b7d54642` | `d04f6aaed3b0` | **TAKE**, on a mended patch 3 |
+| 5, six tables | `d229e1ef90fc` | `8ca3348a23a5` | **TAKE**, on a mended patch 3 |
 
-Every tree is the lane's. **The 46 new hints hold.** The nine to change are among the 120 the lane kept.
+**One thing is owed.** `practiceLikeThisPolynomials.test.mjs` is red from patch 3 on, and green on the base. Its record, `tests/platform/fixtures/module2SupportSurfaces.json`, still holds the old hint of `dol2r-pr-11` in two rows. Put the new hint there. Every other field of the four lessons it records is as before, so the test itself stays as it is.
+
+The nine hints and the README line asked for below are done. Between the two cuts only those nine hints moved, with their versions, digests, one lesson's version number and the `NOT_AGAIN` list.
+
+The two "Change" sections below are the first reading, of `71d8e90c9`.
 
 ## Change 1: nine hints
 
@@ -60,12 +64,18 @@ The mended `rebuild.mjs` (`aa029d5e5`) refuses patch 5, with the four or on top 
 
 - **By hand, before a hint or a key was opened:** two draws of each of the 166 families. All 332 answers agree with the keys. For one I had the reduced fraction, and the server takes it too.
 - Then each hint was read against its question. Things the hints take for granted were tried on 400 draws, for 18 families: which way a change goes, that a limit is a whole number, that a constant is never 0, and others. Only the three above fail. The rest I judged by reading the question's fixed wording.
-- **The banks:** both copies are the same. Patches 1 to 4 change only `supportHints` and `familyVersion`, in 18, 8, 10 and 10 families, each one version up. Patch 5 changes only the prompt and version of six. Each new prompt is the old one with `\hline` taken out.
+- **The banks:** both copies are the same. Patches 1 to 4 change only `supportHints` and `familyVersion`, in 18, 10, 15 and 12 families, each one version up. Patch 5 changes only the prompt and version of six. Each new prompt is the old one with `\hline` taken out.
 - **Drafts:** they agree with the bank wherever these patches touch them. 20 other draft prompts differ from the bank, and did on the base too.
 - **Assignments:** the server's own function gives the same table for all six, before and after.
 - **My breaks:** nine. Eight turn a test red, each for its own reason: answer in a hint, copied hint, too long, no hint, a second hint, an old hint back, `\hline` back, an unknown command. The ninth, "Divide the mass by the volume", stays green, as expected: only a reader catches it.
-- **`rebuild.mjs` on patches 1 to 4:** 46 families, 92 records, release `course-path-v2-65a44afd38ab611f`, ledger 0. All as the lane says.
-- **The pinned digests:** 83 values move, and every one belongs to a family these patches change. None is added or taken away.
+- **`rebuild.mjs` on patches 1 to 4:** 55 families, 110 records on the second cut, release `course-path-v2-65a44afd38ab611f`, ledger 0. All as the lane says. With patch 5 boxed as the README says, still 0.
+- **The pinned digests** (counted on the first cut): 83 values move, and every one belongs to a family these patches change. None is added or taken away.
 - Lint: no error.
 
-**Still running here:** 521 near test files on the rebuilt tree, and the sealed rig with the new hints and tables at phone and laptop size. The verdicts wait on them.
+- **521 near test files** on the second cut, rebuilt: 6,086 tests, 6,085 pass, none skipped. The one red is above.
+- **Sealed rig, "proved".** All 55 hints and the six tables, at phone (390) and laptop (1366) width, in a copy of the student's hint box: nothing too wide, no stray marks, no page error. MathLive marks an error in all six old tables and in none of the six new ones.
+- No file under `src/` changes, and the release files do not move.
+
+## Not run
+
+The whole unit suite (the lane is running it), the build, the first-load figures, the browser jobs, the emulator suites, and a signed-in student going to a second miss.
