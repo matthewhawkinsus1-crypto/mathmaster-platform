@@ -30,9 +30,9 @@ On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 
 
 **After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `c9a5531b3c55`: tree `0969360d22a0` after 57v, `fe20bba3803d` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. Outside `docs` it is the audited `7f9f89c876b2` and three lines of test setup, no line of the app.
 
-Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turned two real-rules journeys red, `late-sign-in-answer` and `student-first-sign-in`. Both let the emulator choose the staff's account ids, so the harness did not open Classic for them, and in the new view "Log out" is inside the account menu. Their staff now have the ids the harness knows. `d05b72e99a96`, and `89892752d5c9` on track 3's end, are not to be used.
+Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turned two real-rules journeys red, `late-sign-in-answer` and `student-first-sign-in`. Both let the emulator choose the staff's account ids, so the harness did not open Classic for them, and in the new view "Log out" is inside the account menu. Their staff now have the ids the harness knows. `d05b72e99a96` is not to be used.
 
-**What is left: the audit's word on those three lines.** On this cut, after 61: all eight real-rules journeys pass, lint 0, ledger 0 on both ends. The four CI jobs (`teacher-new-view` 3 steps, `teacher` 11, `polish-screens` 28, `polish-screens-2` 31) and 1,236 related tests passed on the cut before, whose app code is the same. No full run. First load: sign-in and student Home the same bytes; teacher Home 2,375,039 to 2,375,100 as written (+61) and 748,107 to 748,141 as downloaded (+34), all in the file that keeps the choice. Two test names go, renamed because the default they name is the other one now.
+**Audit nine: TAKE on this sum, nothing owed. Ready for the list; its release waits for the owner's own yes.** On this cut, after 61: all eight real-rules journeys pass, lint 0, ledger 0 on both ends. The four CI jobs (`teacher-new-view` 3 steps, `teacher` 11, `polish-screens` 28, `polish-screens-2` 31) and 1,236 related tests passed on the cut before, whose app code is the same. No full run. First load: sign-in and student Home the same bytes; teacher Home 2,375,039 to 2,375,100 as written (+61) and 748,107 to 748,141 as downloaded (+34), all in the file that keeps the choice. Two test names go, renamed because the default they name is the other one now.
 
 **The 409 is not this patch's.** `real-rules-browser` went red once on a lesson draft answered "already exists".
 
@@ -57,7 +57,7 @@ Made while track 3 was to go first. The five files apply unchanged, `git apply -
 
 On `9273dc6bcb06`: switch ledger 0 over the whole set, lint 0, 948 near platform tests pass, first load the same bytes before and after (432,161 / 132,934; 1,997,687 / 622,094; 2,367,175 / 745,933). `polish-screens` and `teacher-new-view` passed there before the runs were stopped.
 
-The held patch cut for this end, `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, is not to be used: see above. It is cut again if this order comes back.
+The held patch cut for this end, `89892752d5c9`, lacks the three lines above. The audit withdrew its take, and the file is deleted here. It is cut again if this order comes back.
 
 ## What each does
 
