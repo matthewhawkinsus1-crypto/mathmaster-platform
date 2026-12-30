@@ -6,7 +6,7 @@
 
 | | On `main` today | With the patches |
 | --- | --- | --- |
-| **1. A Recovery or Warm-Up score and step credit** (Q755) | After a Recovery or a Live Challenge Warm-Up, a question can keep its own higher step credit. The part's grade reads too high, the same in all four places. | The recorded score stands. |
+| **1. A Recovery or Warm-Up score and step credit** (Q755) | For some students, a Warm-Up or DOL grade reads too high after a Recovery or a Live Challenge Warm-Up. | The recorded score stands in all four places. |
 | **2. A teacher's lowered grade and step credit** (Q754) | The teacher gives a question less than its step credit, or a zero for Classwork. Classroom gets the teacher's grade. The gradebook, the student's Grades page and TEAMS keep the step credit. | The teacher's grade stands in all four places. |
 
 The student's steps stay stored, and still show as their work.
@@ -15,15 +15,7 @@ The student's steps stay stored, and still show as their work.
 
 ## The numbers
 
-**1.** Two Warm-Up questions, one worth 90 by its steps and one worth 0, so 45 to start. All four places:
-
-| What happens | Before | After |
-| --- | --- | --- |
-| Recovery of 100, limit 70 | 80 | 70 |
-| Recovery of 30, which should not help | 68 | 45 |
-| Live Challenge, 5 of 10 | 70 | 50 |
-
-This happens only to a record stored in two halves: every record saved once `splitGradeRecords` is on, and before that a record already split, or one of a student whose grades document is nearly full. A record stored whole reads right. A record can also be split long after its Recovery, and that alone sends nothing to Classroom, so Classroom may still hold the right grade while the other three read too high (read in `functions/lib/classroomTrackerChange.js`, not run). The integrator is finding out whether the setting is on.
+**1.** The grade that shows is the part's one recorded score: a Recovery limited to 70 shows 70. A record that reads right today does not change.
 
 **2.** Three Classwork questions, one answered and worth 60 by its steps:
 
@@ -85,7 +77,7 @@ The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.pat
 | both | 45 | 0 |
 
 - Both together also pass 45 of 45 on the launch line's base.
-- They cover the same work stored both ways, question values, a question taken out, a plan with fewer questions, a passed due date, zeros and raises, a Recovery or a Challenge over a teacher's grade, and 120 made-up lessons.
+- They cover question values, a question taken out, a plan with fewer questions, a passed due date, zeros and raises, a Recovery or a Challenge over a teacher's grade, and 120 made-up lessons.
 - Related tests on `main` with the pair: 5,133 run, none failed, 2 skipped.
 - **Patch 3 has its own test,** `newDolQuestionStepCredit.test.mjs`: 4 of 11 fail without it, none with it. Related tests on the launch line's base with all three: 937 run, none failed.
 - **The whole run on all three is not finished.**
