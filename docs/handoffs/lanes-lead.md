@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:22 UTC, 30 December 2026: track 1b, audit two on 07B and 07C: TAKE, once the suite and browser jobs are green on the new end
+
+- Audit two (its page at `f0e2cffb78`), `claude/lane-demo-school-filled` at `a55736a08`, base `c7d76ab2144f`; 01 to 07 and 08 the same bytes. 07B-NO-TWO-CLASSES-ALIKE `42034330f789`, tree `c58b02ca4d8e`: TAKE. 07C-FOUND-BY-EVERY-SERVER `c316699f9e5d`, tree `2810da228b3b`: TAKE. 08 (owner-gated, DM3, yes), end `6a5a6604a05f`: TAKE as before. All once the lane's whole suite and browser jobs are green on the new end.
+- TO THE INTEGRATOR, in the audit's words: do NOT land lane 1b's 01 to 07 without 07B and 07C. It had taken them with two faults in them that it missed: a check red at some hours of the day, and a Work View job that can fail while its server starts.
+- Run by the audit on the new end: the tests with the clock moved five ways, green; 30 more moments, no two classes alike; the app's own server starting clean (it fails with 07B alone); the reload-recovery and Work View matrix steps of the red job, pass; the whole walk as administrator, teacher and student, pass; first load no change; ledger 0.
+- Lane 1a may now place 07B and 07C after 16 (end `6f754c38ba3a`) and run its suite once there.
+
 ## 02:09 UTC, 30 December 2026: track 1b, how far the harness fault reached, and what will be run
 
 - The lane started all 22 Vite configurations in the repository one at a time. Before 07C, 13 fail their opening scan because of the made-up school's one name, the app's own `vite.config.js` among them. With 07C all 22 are clean.
