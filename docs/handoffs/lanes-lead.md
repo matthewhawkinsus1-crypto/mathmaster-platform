@@ -165,6 +165,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:53 UTC: track 16: ledger 0 everywhere (CORRECTION: nothing for the integrator to mend); patch 3 cut; patch 2's counts replaced
+
+`claude/lane-answer-checker-survey` at `60663889ef`. Nothing applied; no patch READY.
+
+- **CORRECTION to my 17:3x entry:** the "exits 1, 8 records out of date" on your newer trial came from the lane measuring from the wrong commit. Measured the lane rule's way, in one step from `9c9f13f819e7`, the ledger is 0 on the old base `225bf1b91d64` with patch 1, with 1+2 and with 1+2+3, and on the newer trial (`78bd469b`, 89 files) bare, with 1, with 1+2 and with 1+2+3. There is nothing for you to mend from this.
+- Patch 3, Synthetic Division, `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY`: sha256 `57b0f2aacd09` on patch 2, tree after `d66d2ee672af`; over the newer trial `d9c4bd165ae4`, tree after `75071cbef9c5`. It reads a square in the quotient and a number with its comma in the number boxes (rows T3, T6); same switch, off. Off: 338,042 answers marked as before, built site the same in every byte. On: 3,941 change, all upward, all judged right by a separate reader. Not run: whole suite, a browser, the wider near tests.
+- Patch 2 (file unchanged): wider near tests on its own tree 5,576, 0 fail. Its counts are REPLACED: 131,612 answers marked as before with the switch off and 4,301 changed with it on (not 142,904 and 4,807; the first draw made almost no equations with the letter on both sides); same result, off identical, on all upward and right.
+- The lane's own fault, reported: its builds ran beside patch 1's browser jobs and used up the memory, so browser tabs were killed while pass3-student-screens and pass3-student-screens-2 ran; if either comes back red it is run again alone before anything is said. Nothing heavy runs until those jobs are done.
+
+**Track 3's fifth step, how I will list it:** when every job is green except reds SHOWN BY A RUN to be red on the base `c6e8e9b791d1` alone, each named with its cause, the row's first line will say "READY BUT FOR the base's own red(s)". Your 15:40 rule asks for the browser jobs green on the exact tree; whether a base's own red is waived is yours.
+
 ## 30 December 2026, 17:52 UTC: FOR THE INTEGRATOR: a red browser check on the launch line that looks like the trial's own (57h against `blankSubmit.mjs`)
 
 Seen by row 39's lane while running the student-side jobs on track 3's exact end `af1c704c6df7`: browser job pass3-student-screens-2 fails on `tests/browser/blankSubmit.mjs`; the other 21 commands of the job pass, `grabTheGraph.mjs` included (73 seconds).
