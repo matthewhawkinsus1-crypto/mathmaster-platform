@@ -159,6 +159,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:27 UTC: track 18 (read-only counts, readiness lines 12, 19, 22): runs finished; waits only for its audit
+
+`claude/lane-t18-readiness-counts`, status page at `cd0ac4ff7992`, patch unchanged, sha256 `673eaaaca092`. Whole unit suite on the patch's own tree `a280bb730800`: 25,570 tests, 0 failed, 2 skipped (the base's own two; the patch skips none). Tool tests 2,165 of 2,165. NOT READY: its own auditor could not be started (the session limit), so I have also given the audit to track 19's auditor.
+
 ## 30 December 2026, 16:26 UTC: track 15 exams: patches 2 to 5 cut again after the audit's first reading; H4 corrected to 55
 
 `claude/lane-t15-hints-exams` at `751333b2a`, base `3c48a26ae7e4`, nothing applied. The lane took all nine changes: now 55 hints are new and 111 kept. Patch 1 unchanged; patches 2 to 5 cut again. Trees after, in order: `642c8ea2e6ed`, `57c03f63d360`, `0b6018fdda48`, `d04f6aaed3b0`, `8ca3348a23a5`; the sha256 of each is in the lane's status file; sums posted before this entry for patches 2 to 5 are withdrawn. Run: related tests 593 of 593; all 55 hints on the sealed rig; ledger 0 (unconfirmed while the helper awaits its auditor). Whole suite restarted on all five. Audit's final verdicts still to come. NOT READY.
