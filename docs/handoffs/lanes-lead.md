@@ -142,6 +142,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:51 UTC, 30 December 2026: N1 (question headings) is cured, audited and put to the owner
+
+- QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2, sha256 beginning `b6983763f060`, `claude/lane-polish-fixes-question-screen` at `d80d6bdb38`. On track 3's full end with the calculator in: tree `4a748397529b`, ledger 0. It replaces `021fbf306acb` and `266c0c451d96`. Audit two (its page at `91c6687f7e`): CONFIRMED, TAKE once the owner says yes. The strip keeps today's height where "Open Work View" shows; six browser checks go red without that.
+- ORDER, from the audit: it lands AFTER track 3's line, never on the bare base (its own test needs row 59's "Your answer" heading).
+- What it changes: inside a question, "Systems of Equations" and "Function Table" read "Your answer"; "Systems Workspace" and "Function Operations Workbench" read "Your work" and the small tag beside each goes. On a phone only the first two show a heading, and they change the same way.
+- N1, as asked of the owner in my chat with both pictures: "Inside a question, may the heading say 'Your answer' or 'Your work' in place of our tool's name?" The lane, the audit and I recommend yes. No switch.
+- Owed: the lane's whole suite on `4a748397529b` (running); first load. Not run: 200% text, tablets. Pictures on the lane's branch: `n1-question-headings-before-after.jpg`, `n1-question-headings-phone-before-after.jpg`.
+- Also heard, and NOT yet on the READY row: audit three passed track 4's tests-only patch 02 (`2368440f5650`, `d311dd4e0283` to `0506440c165d`) and mentions a blank page the lane met in the test harness, and that even with 02 no CI job opens the joined files without a workflow change. I have asked the lane for its own account; row 72 gets a line when I have it.
+
 ## 02:29 UTC, 30 December 2026: track 3, the one whole suite is green on the final full end
 
 - Track 3's finisher (README at `3c8206ca2a`), on the full end `dfe325c7aaab` with every piece on (0001 to 0103, SERVER-01 to 23, WORKFLOW-01, 02): 25,627 tests, 25,625 pass, 0 fail, 2 skipped; tests/tools 2,201 of 2,201; lint 0; ledger 0.
