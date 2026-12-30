@@ -209,3 +209,7 @@ A patch that adds a switch must also add that switch's row to `docs/plans/2026-1
 ## A NEW FILE THE WEEKLY PLANNER IMPORTS (30 December 2026, 17:10 UTC)
 
 If your patch adds a file that the weekly My Math Path planner imports (directly or through another file), the server's copy of the planner will not load unless `scripts/sync-functions-weekly-planner.mjs` copies it too. This acts with every switch off. The check is already in the suite: `weeklyPathShortWeek`. Run it on your patch's own tree before saying a piece is cut, and never call a piece ready for audit before the WHOLE unit suite has finished once on its tree. Track 6's piece A was caught by its auditor's whole suite after the lane's own had never finished.
+
+## "THE WHOLE SUITE" MEANS tests/platform AND tests/tools (30 December 2026, 17:50 UTC)
+
+`npm run test:platform` does not run `tests/tools`, which CI runs. A whole suite reported as about 25,570 tests has left those 2,165 out. Before READY run both and report both counts: about 25,570 in tests/platform (2 skipped that need the emulator) and 2,165 in tests/tools.
