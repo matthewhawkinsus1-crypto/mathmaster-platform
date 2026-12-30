@@ -64,6 +64,10 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 add bytes to the first loads, asked as Q737; its 9, 10 and two counts, Q738. Tried after 32: 1 to 8 join, with both sides kept in
 `TransformationsLab.jsx` (two imports) and its ledger record; tree `c965e90e0821`.
 
+**Ready, waiting for the integrator's word, not on the list:** the new student view's groups 5 to 9, off (`claude/lane-polish-fixes` at `85b2832933`,
+`slice-patches/new-student-view/`, 1 to 11 with 1 from `on-the-trial-line/`; audit six TAKE). Tried after 33: all eleven apply; tree `a44b416b39e3`.
+From `9c9f13f81` one joined ledger record is owed, in `StudentNextAssignment.jsx`; this lane writes it.
+
 **Left out:** first day 05 to 07 as first cut (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; 33 replaces them); track 3 (cut again after 33);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
 the integrator's to place). Row 35's `6f25abf7efde` and `566ca184d98d` are on this line already.
