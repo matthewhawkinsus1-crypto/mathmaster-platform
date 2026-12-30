@@ -2,6 +2,34 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 08:21 UTC: row 55, the first-hour fifteen on the release line: CONFIRMED, TAKE
+
+**Covers:** `slice-patches/row-55-on-6d31bab2/`, `claude/lane-review-teacher-first-hour` at `0fa315f31`, fifteen files in name order, all as `SHA256SUMS` says, on `6d31bab280fc` (tree `a5b906d7033a`). End tree **`ed8a2649e983`, the lane's.** Ledger 0 in one step.
+
+**Seven are files I took, byte for byte:** 02, 03, 04, 05, 08, 12, 15. **Three moved in ledger records only:** 01 `c01237572d03`, 06 `d7c350a2a125`, 10 `38e36aeff226`.
+
+**Five re-cut in code, read again. Each CONFIRMED.** I compared every added and removed line with the cut I took:
+
+| File | sha256 | What differs |
+|---|---|---|
+| 07 `password-reset-no-connection` | `76fcc439c923` | the import line, which now also brings the base's `isPinRequired` |
+| 09 `sign-in-storage-refused` | `70837128e33a` | no line of code or test; the place only |
+| 11 `bell-times-not-in-use` | `5759e347f924` | no line of the app; its test's stand-in follows the district's own save, and still refuses |
+| 13 `administrator-words-three-sentences` | `6a0317fdd1bb` | one line fewer: the button, which the base now does itself |
+| 14 `student-record-opens-on-lessons` | `209c73e80028` | no line; the place only |
+
+The older cuts of 07 and 09 carried notes that said "waits for the owner"; they are not in these. The lane's list names the owner's yes for each of the fifteen; I have not looked each one up. No sentence a person reads differs from the cuts I took.
+
+**Because the sign-in screen is new on this base** (set-up codes), I drove it at 1366 by 768. With all storage refused, or `localStorage` alone, the page says the sign-in is not kept and offers no choice; with `sessionStorage` alone refused, or nothing, the choice is there. A teacher signs in by password in all four. "Reset password" says "No connection" only when there is none, and the one same sentence for a known and an unknown address. The student's full record opens on "Latest lessons" in both teacher views. Journey N and the colleague's class journeys pass; with the base's button given back to everyone, journey N goes red, so it does guard that line.
+
+**Built, not only served:** 09 must act before the app reads storage. In the built site it does, and it still does with track 4's joined files put on top.
+
+**Tests:** 11,128 of 11,128 near tests in 968 files, none skipped. First load by my measure: 138,273 / 663,035 / 789,202 before, 137,529 / 662,253 / 788,481 after: 744, 782 and 721 bytes less. The lane says 760, 785 and 725; both are less.
+
+**The lane's:** the whole unit suite, running. **Not run by me:** that, `tests/tools` beyond the near ones, the emulator suites, CI's other browser jobs, a real sign-in.
+
+**For whoever places track 4's `01b` on this line:** it does not apply here. `vite.config.js` now has a `rolldownOptions` of its own, for the goals files. A second `rolldownOptions` beside it would silently undo one of the two. They must be one: `rolldownOptions: { output: { codeSplitting: firstLoad.codeSplitting }, treeshake: … }`. I built it so, and the site opens.
+
 ## 30 December 2026, 05:48 UTC: track 4, patches 02, 03 and 02w: nothing more owed
 
 `claude/track-lightweight` at `7ea4e1e64`, base `c7d76ab2144f`. The files are the bytes I took in the entries below: `02` `2368440f5650`, `03` `eb2c59e98655`, `02w` `c2d626d6b960`, on `01c` `4dcbc1ef23ad` and `01b` `5068f4ac7e55`. **Each TAKE stands.**
