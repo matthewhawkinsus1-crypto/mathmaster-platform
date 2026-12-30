@@ -7,7 +7,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 ## 2026-12-30, 21:13 UTC: 8 has the audit's TAKE; 9, 10 and 11 work in both browsers
 
 - **8** (test only): TAKE on main. CI's student job with it still runs here.
-- **9** (guided demo, off): works in Chromium and Firefox; cut again to scroll less, being run once more.
+- **9** (guided demo, off): works in Chromium and Firefox; cut again to scroll less (`7c265ef5a5e9`), 178 of 178 in both; with the audit.
 - **10** (the keypad's "move out →", OWNER-GATED): works. **The key is cut in today's student view at 390 in Chromium too**, so it is a live fault, small.
 - **11** ("Ctrl K" on one line, OWNER-GATED): works, five widths.
 
