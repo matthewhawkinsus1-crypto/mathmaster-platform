@@ -143,6 +143,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:06 UTC, 30 December 2026: track 1b, the whole suite is green on its new end at the normal clock; the shifted-clock run is pending
+
+- Lane 1b, on `6a5a6604a05f`, normal clock: platform 25,366 pass, 0 fail, 2 skipped; tests/tools 2,165 pass, 0 fail; the access rules suite green; 18 routine checks exit 0, the ledger among them; first load 0 / 0 / 0 against the base; its demo walk 36 of 36 steps. On the joined tree `6f754c38ba3a` the demo tests are 45 of 45 at all six clock times.
+- PENDING, not a pass and not yet a fault: the second whole-suite run with the clock shifted to 23:50 UTC 29 Dec shows reds in five files, none a file the lane changes (`classroomCheckpointScans`, `teamsExtensionAdapter`, `canonicalRecordReconciliation`, `stepAlgebraOperationEdit`, `ciPlan`). The lane's reading, not yet a proof: its own clock-shifting tool is at fault (four of those files set the time themselves; `ciPlan` starts a child process that never gets the shifted clock). It has mended the tool and will re-run every red file on its tree AND on the untouched base `c7d76ab2144f`, and send the comparison.
+- Browser jobs on `6a5a6604a05f`: 2 of 60 done, both pass; the other 58 follow that run.
+- Track 1 stays NOT READY until the comparison and the browser jobs are in.
+
 ## 03:53 UTC, 30 December 2026: hourly sweep
 
 - Read: main `7ee7fe4b1ead` (R5 merged 03:20 UTC; your page says main stands still until R5's release is closed). The integrator's branch is at `3271c733dd82` (Q700, the spelling on student screens and four teacher-side sentences, 42 places, to ship with the launch releases; R5 merged; Q701). `claude/lane-after-release-set` has moved to `c24eba13a39c`. Nothing addressed to me; my questions stand, and I add none.
