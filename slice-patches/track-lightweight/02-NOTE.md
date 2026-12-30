@@ -38,4 +38,8 @@ The ten findings are the base's own (a Submit draws the question 5 or 6 times, b
 
 ## Still to come
 
-`student-runtime-4` and the whole suite on `0506440c165d`: RUNNING, no result yet. Audit three's word.
+`student-runtime-4` and the whole suite on `0506440c165d`: RUNNING, no result yet.
+
+## Audit three: TAKE, 30 December 2026
+
+On `0506440c165d`. It saw the blank page with everything joined and none with this form, and found no top-level `await` in `src/`, `functions/shared/` or any built app file, so its TAKE on 01 stands. Its suggestion, not a condition and not done: a short platform test that keeps it so.
