@@ -1,0 +1,164 @@
+From 2f9b1f618ebd47f426e128d1d96c57355ee2a328 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 13:16:37 +0000
+Subject: [PATCH] The excluded-values box reads what a student types
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functionOperationsMath.mjs.json           |  5 +++
+ .../notes/excluded-values-box.md              |  7 ++++
+ .../functionOperationsMath.mjs                | 15 ++++----
+ tests/platform/excludedValuesEntries.test.mjs | 36 +++++++++++++++++++
+ tests/platform/typedListFractions.test.mjs    |  3 +-
+ ...unctionOperationsLabSharedGrading.test.mjs |  9 ++---
+ 6 files changed, 64 insertions(+), 11 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/excluded-values-box.md
+ create mode 100644 tests/platform/excludedValuesEntries.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+index a797b957dd754c7af5de2859671a5e756f1d2063..f1c52ecb841e2849cb67e307779d689792f85af6 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+@@ -2,9 +2,14 @@
+ {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"20728fc1ceaaa493","at":"+466,6","box":"d","what":"a comment: how each piece of the list is read"},
++{"key":"3c5c78000dfb54ec","at":"+469,5","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
++{"key":"49432a2ea945cbd9","at":"+475","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+ {"key":"55f5a90c5018550a","at":"+486","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
+ {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"9fd1f45448429c65","at":"+3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"d0a2216d2793c824","at":"+484","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
++{"key":"d28bd3b663625509","at":"+477","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
++{"key":"de5e5b721226796b","at":"+465","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
+ {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"fca798c68909d09d","at":"+473,10","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/excluded-values-box.md b/docs/plans/switch-ledger/notes/excluded-values-box.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad0202379c8fee5fa1c9202ec5c7f44e9cde913f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/excluded-values-box.md
+@@ -0,0 +1,7 @@
++# The excluded-values box reads what a student types
++
++Function Operations Lab. Box **a**, for the owner's yes (Q758): it has no switch, so it changes marks when it ships.
++
++The whole entry is read. "none", "N/A" and "no restrictions" say that nothing is excluded, as a blank does. Work already marked is not marked again.
++
++Held by `tests/platform/excludedValuesEntries.test.mjs`. The browser and the server share the grader, so Functions deploy with or before Hosting.
+diff --git a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+index 1142ee3b7f5d3c5cec5ffcc36db95278afe85eea..c34121fbbaaa6cc98283dc9e08963baad46135ef 100644
+--- a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
++++ b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
+@@ -462,23 +462,26 @@ export const functionOperationAnswerMatches = (operation, submitted, expected, {
+  * to read as "x = 0 is excluded" — marking the instructed blank wrong when
+  * there are no exclusions, and right when 0 happened to be the one exclusion.
+  * A stray trailing comma ("2, -5,") read as an extra 0 the same way. Blank
+- * pieces are dropped, exactly as other unreadable pieces already were.
++ * pieces are dropped.
+  *
+  * A fraction or a mixed number is a number too (polish row 555): "1/2" was
+  * dropped like a word, so the exclusion 1/3 had no entry that was right, and
+- * "1, 1/2" was right where only 1 is excluded. A piece with a slash that is no
+- * number ("3/0") is never dropped: the answer is null, which matches nothing,
+- * not even "there are none". Words with a slash ("N/A") are dropped as before.
++ * "1, 1/2" was right where only 1 is excluded.
++ *
++ * The whole entry is read. The words for none ("none", "N/A", "no
++ * restrictions") are no value, as a blank is. With any other piece that is no
++ * number the answer is null, which matches nothing, not even "there are none".
+  */
++const NONE_EXCLUDED = /^(?:there (?:are|is) )?(?:none|no|nothing|n\/?a|dne|∅|\{\s*\}|no (?:excluded )?(?:x-?)?(?:values?|restrictions?|exclusions?))[.!]?$/i;
+ export const parseExcludedValues = (submitted) => {
++  if (NONE_EXCLUDED.test(String(submitted ?? '').trim())) return [];
+   const pieces = String(submitted ?? '')
+     .replace(/[−–—]/g, '-')
+     .split(',')
+     .map((value) => value.trim())
+     .filter((value) => value !== '');
+   const values = pieces.map(parseNumericAnswer);
+-  if (pieces.some((piece, index) => values[index] === null && /\d/.test(piece) && piece.includes('/'))) return null;
+-  return values.filter((value) => value !== null);
++  return values.includes(null) ? null : values;
+ };
+ 
+ export const restrictionsMatch = (submitted, expectedValues = []) => {
+diff --git a/tests/platform/excludedValuesEntries.test.mjs b/tests/platform/excludedValuesEntries.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..48037b9e03765d400a6a277cfb40911206fc031b
+--- /dev/null
++++ b/tests/platform/excludedValuesEntries.test.mjs
+@@ -0,0 +1,36 @@
++/*
++ * THE EXCLUDED-VALUES BOX READS WHAT A STUDENT TYPES (Function Operations
++ * Lab): the whole entry is read, for every question and on every screen.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { gradeToolWork } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const quotient = (excluded) => ({
++  type: 'functionOperationsLab', operations: ['quotient'], f: { type: 'linear', m: 1, b: 7 },
++  g: excluded.length === 2 ? { type: 'polynomial', coefficients: [1, -(excluded[0] + excluded[1]), excluded[0] * excluded[1]] }
++    : excluded.length ? { type: 'linear', m: 1, b: -excluded[0] } : { type: 'quadratic', a: 1, h: 0, k: 4 },
++});
++const right = (typed, excluded) => gradeToolWork({ toolId: 'functionOperationsLab', question: quotient(excluded), work: { responses: { quotient: '' }, restrictions: typed } })
++  .parts.find(({ id }) => id === 'quotient-restrictions').isCorrect;
++
++test('numbers are the values, in any order', () => {
++  for (const [entry, values] of [['2', [2]], [' 2 ', [2]], ['2,', [2]], ['2, 2', [2]], ['2, -5', [2, -5]], ['-5,2', [2, -5]], ['−5, 2', [2, -5]], ['1/2', [0.5]], ['1 1/2', [1.5]]]) {
++    assert.equal(right(entry, values), true, entry);
++    assert.equal(right(entry, [9]), false, `${entry} where 9 is excluded`);
++    assert.equal(right(entry, []), false, `${entry} where nothing is excluded`);
++  }
++});
++
++test('an empty box and the words for none say that nothing is excluded', () => {
++  for (const entry of ['', '  ', 'none', 'None.', 'NONE', 'no', 'nothing', 'N/A', 'n/a', 'na', 'DNE', '∅', '{}', '{ }', 'no values', 'No restrictions', 'no excluded values', 'no x-values', 'there are none', 'There are no excluded values.']) {
++    assert.equal(right(entry, []), true, entry);
++    assert.equal(right(entry, [2]), false, `${entry} where 2 is excluded`);
++  }
++});
++
++test('the whole entry is read', () => {
++  for (const entry of ['2, five', '2, x', '2, abc', '2, x=5', '2, none', 'none, 2', 'abc', '?', 'x', 'x=7', 'all real numbers', 'not sure', '3/0', '2, 3/0']) {
++    for (const values of [[], [2], [2, -5]]) assert.equal(right(entry, values), false, `${entry} where ${values.join(' and ') || 'nothing'} is excluded`);
++  }
++});
+diff --git a/tests/platform/typedListFractions.test.mjs b/tests/platform/typedListFractions.test.mjs
+index 024fd0fbfe7ee9814a0a1de289530ce31beb1fcf..f4188027b611f987fc6735e51776de7020ad731a 100644
+--- a/tests/platform/typedListFractions.test.mjs
++++ b/tests/platform/typedListFractions.test.mjs
+@@ -98,6 +98,7 @@ test('what the three readers read before, they still read', () => {
+   assert.deepEqual(parseNumericList('3, -1; 3'), [-1, 3]);
+   assert.deepEqual(parseNumericList('None'), []);
+   assert.equal(parseNumericList('3, x'), null);
+-  assert.deepEqual(parseExcludedValues('2, x, -5,'), [2, -5]);
++  assert.deepEqual(parseExcludedValues('2, -5,'), [2, -5]);
++  assert.equal(parseExcludedValues('2, x, -5,'), null, 'the whole entry is read: excludedValuesEntries.test.mjs');
+   assert.deepEqual(parseExcludedValues(''), []);
+ });
+diff --git a/tests/tools/functionOperationsLabSharedGrading.test.mjs b/tests/tools/functionOperationsLabSharedGrading.test.mjs
+index 37b3f6103b7288e5d67497c4a3ca6c4d78cd05b5..42f295ada410ce3e5b38993c8c42ca6c06af4f60 100644
+--- a/tests/tools/functionOperationsLabSharedGrading.test.mjs
++++ b/tests/tools/functionOperationsLabSharedGrading.test.mjs
+@@ -187,10 +187,11 @@ test('default operations: partial credit is the mean of operation shares, half a
+   assert.deepEqual(failedIds(restrictionWrong), ['quotient-restrictions']);
+   assert.equal(restrictionWrong.score, 0.875);
+ 
+-  // A piece that is no number is ignored, as it always was. "-1/2" is one: it
+-  // used to be ignored too, so an extra exclusion passed (polish row 555).
+-  const unreadablePiece = assertLegacyParity(BASIC, { ...BASIC_KEY, restrictions: '2, x' }, 'unreadable piece');
+-  assert.deepEqual(failedIds(unreadablePiece), []);
++  // The whole entry is read (excludedValuesEntries.test.mjs), so a piece that
++  // is no number is wrong, and "-1/2" is one more value (polish row 555).
++  const wordBeside = grade(BASIC, { ...BASIC_KEY, restrictions: '2, x' });
++  assert.deepEqual(failedIds(wordBeside), ['quotient-restrictions']);
++  assert.equal(wordBeside.score, 0.875);
+   const extraFraction = grade(BASIC, { ...BASIC_KEY, restrictions: '2, -1/2' });
+   assert.deepEqual(failedIds(extraFraction), ['quotient-restrictions']);
+   assert.equal(extraFraction.score, 0.875);
+-- 
+2.43.0
+
