@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the whole trial,** line `3c48a26ae7` with its trial files 02 to 61 (tree `c6e8e9b791d1`)**:** top twenty, row 85, branch `claude/lane-polish-top-twenty` at `18f0496f28`**:** contacts 1d `d8d4c6695f00…`, tree `b412328a94cf`; its joined record 1d2 `58430efc9469…`, tree `4cfea409787b`; row 36 2d `6d58f8786d12…`, tree `5125a5546da3`; row 330 3d `209e40e54bd4…`, tree `265c8cc9e82f` | **1d with 1d2 and 2d: CONFIRMED, TAKE,** once the whole suite and browser jobs are green. **3d CONFIRMED;** it still waits for the owner's yes. The one byte is the measuring tool's |
+| **On track 3's fifth step** (tree `af1c704c6df7`, on the same trial)**:** question screen lane, `slice-patches/on-track-3-fifth-step/`, branch at `07519a4fd0`**:** row 71 `37158ee7e9c3…`, tree `6a490fe8008c`; N1 `13222b0daad9…`, tree `fe1fcc63165a`; row 70 `8686f47e2879…`, tree `30e3951971ab` | **CONFIRMED: records only,** all three. For a line without row 30's eleven |
 | **On step 2's end with row 30's eleven** (tree `076285297981`)**:** question screen lane, row 71 joined, `1-ONE-TRY-SAID-ONCE-AFTER-ROW-30.patch` `b735e7efd1dc…`, tree `a8022ff8b7dd`; then N1 `b6983763f060…`, tree `8201816e5f1a`, and row 70 `fee2977d5754…`, tree `6cbcf63772a7`, both unchanged; branch `claude/lane-polish-fixes-question-screen` at `f025e7adea` | **CONFIRMED: records only.** Use it only where row 30's eleven are; without them, `4d40862a4e17`. Never both |
 | **On the launch line `55d8256278` with its trial folder, 02 to 33b** (tree `0843f23d9c94`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `4268d6827f`**:** contacts, nothing more fetched, `1c-contacts-nothing-more-fetched.patch` `0377d93df2eb…`, tree `fdffdbf18a89`; rows 34 to 36 `02546d80aa50…`, unchanged, tree `3062b61d13a8`; row 330 `6e55f503cf42…`, tree `20714e5a2195` | **1c TAKE,** once the lane's whole suite and browser jobs are green; replaces `b0ef3841748b`. **Row 330's file CONFIRMED,** records only; it still waits for the owner's yes |
 | **On the launch line `af75ff2df5c7` with its trial folder:** track 1, the demo, 7 to 14, 17 and 18 of `slice-patches/track-demo-on-launch-line/` (track 1b's ten), branch `claude/track-demo` at `115431802`; both steps, tree `65ccb558d583`; the first step alone, tree `bdfa8dcedba4`. New bytes: 7 `7264706dccf9…` and 10 `2ee44d5fa138…` | **CONFIRMED: TAKE,** once the whole suite and browser jobs are green on this end. No added or removed line of 7 or 10 differs from the cuts I took; the other eight are the same bytes. 7 to 17 not without 18 |
@@ -528,6 +530,39 @@ Ledger 0 after each patch on both, and 0 in one step from `9c9f13f819e7`.
 **My condition on row 70.** The lane reports all seven browser jobs passed on `51e32a0ee956`, one on its second run: `grabTheGraph.mjs` timed out on opening pages, and did the same once on the line without these patches. It reports one red in the whole suite, `firstLoadChunks.test.mjs`, which is track 3's and since mended; it passes here on this end. On those reports my condition is met. That browser check comes and goes and is not explained: CI's own run on the merge must be green.
 
 **Not run by me:** a browser, the whole suite, emulators, tests/tools. I applied row 30's eleven and did not audit them.
+
+### Row 85 on the whole trial: CONFIRMED, TAKE for contacts and row 36
+
+**COVERS** branch `claude/lane-polish-top-twenty` at `18f0496f28`, `slice-patches/polish-top-twenty/on-whole-trial/`: 1d `d8d4c6695f0054f364f534dc4486ecec7e4ab541bd3fb97e85c0efc467a868f1`, 1d2 `58430efc94696dc69e6a5adbb783715bae79dd85db9feb441115d7cde5f2d43a`, 2d `6d58f8786d12350be0c21dccdfe1cfc7382d1058f91f6629b627ee1d9b4db8b3`, 3d `209e40e54bd481b096d07bfb946562968eb6588400cde27f13256f0a065350d8`. Base: `3c48a26ae7` with `launch-trial-other-side/` 02 to 61, the pair 26 and 27 kept off, tree `c6e8e9b791d1`. Applied from scratch: `b412328a94cf`, `4cfea409787b`, `5125a5546da3`, `265c8cc9e82f`. All are the lane's trees.
+
+**What moved from 1c.** The same files. The join in `ParentContactCenter.jsx` keeps both sides whole: the visitor set's title, and contacts' way of showing what was written. The form no longer fetches the notice for itself; the workspace hands it in, the same one it had, from the same place.
+
+**Is the notice still given in every case it was? Yes.** The condition and the words are the same, and the form is drawn in one place only, which hands the notice in. Six faults of mine, each red: not handed in; never given; given to another account on the same page; given while the form is in sight; not given for a refusal; not given for any other failure.
+
+**The two edited tests** are the lane's own, on nothing of the line's. What they expect is the same; one new test holds that the workspace hands the notice in.
+
+**The one byte on student Home is the tool's.** On the trial's own tree, with none of this in it, I changed one word of the Contacts screen five times, each word of the same length: two gave 0 and three gave +1, by the order in which the build lists two files named `QuestionEngine`. With these patches: 0 / +1 / −24. With file names masked, no file of student Home differs.
+
+**Ledger.** From `9c9f13f819e7`: 0 on the trial, 1 after 1d alone, 0 after 1d2, 2d and 3d. So 1d and 1d2 land together. One line of the lane's page to put right: 1d2 measured from 1d alone is 1, not 0. That is what a joined record does here, and harms nothing.
+
+**2d** is the medal half of `02546d80aa50`, line for line. **3d:** source and test lines are 3c's.
+
+Tests near the files, on the end tree: 344 files, 4,175 pass, 0 fail, none skipped.
+
+**Not run by me:** a browser, the whole suite, emulators, tests/tools. I did not measure again that the trial's 58 does the work of rows 34 and 35; that is the lane's.
+
+### Rows 71, N1 and 70 on track 3's fifth step: CONFIRMED, records only
+
+**COVERS** branch `claude/lane-polish-fixes-question-screen` at `07519a4fd0`, `slice-patches/on-track-3-fifth-step/`: `37158ee7e9c32d8bf49127f5d8a34313dc31e8f78d662510589208d9ba17e277`, `13222b0daad98e5e3fda78de8171a34e244c5d2ee44bfce69fdcd1e1e44acc23`, `8686f47e287918ede14e9685d92c4265fc3afb435c73deb633a1df0915e498d8`. Base: the trial above with `slice-patches/track-3-fifth-step/` from `claude/lane-polish-fixes-assignments-library`, tree `af1c704c6df7`, rebuilt here. After each: `6a490fe8008c`, `fe1fcc63165a`, `30e3951971ab`, the lane's trees. Ledger 0 for each, and 0 from `9c9f13f819e7`.
+
+- Against the cuts I took: no added or removed line of source, test or note differs. In the ledger one record of N1 stands beside a neighbour; its key, box and words are the same.
+- Tests near the files, on the end tree: 447 files, 4,845 pass, 0 fail, none skipped.
+
+**Not run by me:** a browser, first load, the whole suite, emulators, tests/tools. Track 3's fifth step I applied and did not audit.
+
+### A note on how I read the ledger
+
+A loop of mine printed the wrong exit code for one patch at a time in two of today's sections: contacts 1c, and track 1b's ten on the launch line. I ran each again. What those sections say stands: 0 for each of contacts 1c's three, and 0 from `9c9f13f819e7` after each of track 1's eighteen, on both bases. Measured each from the one before it, three of track 1's that are not mine to read (6, 15 and 16) are 1, on both bases.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
