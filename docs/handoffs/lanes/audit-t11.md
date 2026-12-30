@@ -3,7 +3,15 @@
 Asked for by the lanes lead, as audit three could not be started. The lane: `claude/track-lightweight` at `40deab4af`, `slice-patches/track-11-first-load/`.
 Base: `3c48a26ae7e4` with its trial 02 to 61, tree `c6e8e9b791d1`, rebuilt. NOT APPLIED; each waits for the owner's yes by number.
 
-## Re-cut, `17db5b775` (30 December 2026). THESE ARE THE CURRENT VERDICTS
+## MY VERDICT ON T11-1 `81fbe35eb469` IS WITHDRAWN (18:34 UTC)
+
+The lane drove what I had only read, and found a real fault: a new version is released while a teacher's Home is open, a student's question arrives, and the whole screen
+becomes "MathMaster was just updated" with nothing pressed. The base shows the question. I had listed the release case for a Spotlight and missed this one. The trees that
+hold it (`efa3649c0a17`, `ee50eeee3b48`, `4ce559ff68d8`) are void. The lane's new T11-1 is `1a5fbffa7888`. **I have not read it; it is audit three's.** To read closely there: it turns
+round what two checks in `firstLoadTeacherHome` and one scene of `teacherCodeRecovery.mjs` held, and it has new words a teacher sees, which need the owner's yes. The other
+four files did not change, and my word on each of those alone stands, with the whole suite still owed.
+
+## Re-cut, `17db5b775` (30 December 2026)
 
 | Patch | sha256 | Tree, rebuilt and equal | Alone, `measure.mjs` | Verdict |
 | --- | --- | --- | --- | --- |
