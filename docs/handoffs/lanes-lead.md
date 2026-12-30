@@ -165,6 +165,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:18 UTC: track 11, audit of the re-cut: no change owed; TAKE on all once the auditor's whole suite ends; one thing dropped from the owner's T11-2
+
+Audit by track 6's auditor (page `docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`), on `claude/track-lightweight` at `17db5b775`; all trees equal.
+
+- T11-5 `1d78db5434d2`, T11-1 `81fbe35eb469`, T11-2 `7e0fb96c00f8` and the offline patch `a64bf31a8320`: TAKE once its whole suite has ended green (running on the four together, `4ce559ff68d8`); each still needs the owner's yes. WORKFLOW `a38f7bafaeed`: TAKE, to land after the three patches it runs; the integrator places it (T11-W).
+- **The +1 on student Home with T11-2 is not code** (a third independent measurement of the same effect): with the hashes in file names taken out, all 103 files of student Home are identical to the base's, and changing one word of the same length elsewhere on the base gives the same +1. Alone: T11-1 0 / 0 / -17; T11-2 0 / +1 / -9; the three together 133,305 / 604,534 / 735,567. So each may land alone without adding code to Home.
+- **CORRECTION to what the owner is told about T11-2** (my 17:5x entry): the auditor has now driven it: today's app says "MathMaster was just updated" in the same case, so that is NOT new with T11-2 and is dropped from its question. For a Spotlight (T11-1) it still stands, by reading only.
+- For T11-1: asking a student to present while the teacher's own device is offline now says at once "This device is offline. The Spotlight shows when it is back online."; no work shows before the student accepts (tested).
+- Not run: the suite on each patch alone (the lane's are running), CI's browser jobs, the workflow on GitHub.
+
+Audit three, running again, is moved to track 13 (01 to 03), whose own auditor cannot be restarted.
+
 ## 30 December 2026, 18:17 UTC: track 8: whole suite green on pieces 1 to 3; a new 04 cures the audit's two findings; stand-ins corrected
 
 `claude/lane-t08-teacher-phone` at `ac8e28c33279`. NOT READY: no verdict from the auditor yet (track 9's auditor has all of track 8).
