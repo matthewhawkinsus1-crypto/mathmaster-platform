@@ -51,3 +51,13 @@ On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `896ac2d
 **First load,** exact bytes against the tip: sign-in 138,273 (no change); a student's Home 663,109 (+74, was +225); a teacher's Home 789,294 (+92, was +242). Patches 1 to 8 alone cost the same.
 
 No browser job was run on these trees.
+
+## 11, after the eight, for the release that holds Grab the Graph
+
+`11-GRAB-THE-GRAPH-FRACTIONS.patch`, sha256 `8fbb24a81d06444cebfb75ba9ec27e01347921114fad9ebd047a97628fe20491`. The integrator's OK, 30 Dec: Q715's own rule, no new yes.
+Cut on `d84b42b9a` with the after-release list 02 to 32 (without 26 and 27) and 1 to 8: tree `3bcc2e3cc9a7`, after it `db3c179490ac`. It needs 4 (row 556) and Grab the Graph (24 there).
+
+- **What it mends:** in Grab the Graph's a, h and k boxes a typed 1/2 became 12. `GRAB_THE_GRAPH` is off and stays off, so no student meets it.
+- **How:** the boxes take fractions, and the model reads 1/2 as a half, so graph, handles and equation follow. A handle rewrites only a box whose number it changed: 1/2 typed for h stays through a drag straight up. A drag that changes it writes a decimal, as before.
+- **Checked:** its tests, `toolNumberBoxFractions.test.mjs` green with no new exception, the whole Grab the Graph browser check, lint, its own ledger. With the switch off, two exact builds with and without it have no difference.
+- **For the join:** counted from the whole list's base, its two source files need joined ledger records, as 24's do.
