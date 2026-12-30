@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-30, 08:54 UTC: the three audits are asked
+
+**The lead, 08:51 UTC:** recorded on its board, not READY yet; write to the three audits now with the lines they must read as new and the trees; the fit on `b094128cc` goes with the report when the suite and the browser jobs are in. **Sent** to audit one (row 59's part, and every file with new lines), audit two (0060 to 0081) and the student-screen polish audit (0083 to 0103, SERVER-21 and 23). No verdict yet.
+
 ## 2026-12-30, 08:53 UTC: the line also applies on the launch line's next tip
 
 **The lead, 08:42 UTC:** the launch line is at `b094128cc`, its trial folder runs to 32; do not restart, check that the cut applies there, name that base and end. **Done:** base `96a469fee9ce`, full end `828eee887aad`, ledger 0. One file is changed there, 0088, by one ledger record (`on-b094128cc/`). The change outside the ledger is the same on both. No clash with row 48. No test has run on that end; the whole suite is running on `03906f8da25b`.
