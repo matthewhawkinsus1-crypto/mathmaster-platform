@@ -32,6 +32,8 @@ Under it: `claude/lane-after-release-set` at `55d8256278`, the trial folder's fi
 
 File names are not held still here, so a figure moves by up to about 250 bytes with no change of content (sign-in on `1b`). `1b` also fetched `parentContactCenter.js`. What is left is the follow-up list's own file, about 955 bytes, fetched while the page is idle.
 
+**Tried: that file only for a teacher who has a follow-up waiting. Not taken.** Asked for as soon as the support history on the page lists a student, it costs +27 student Home and +351 teacher Home in the first load, and two existing tests go red (one wants the fetch-ahead lines as they are, one the workspace's list of inputs). Asked for only when the list is drawn, it costs a wait the teacher sees when To Review opens, and offline a sentence in place of the list. So `1c` stands, with +1,021 (usual view) and +1,103 (new view) fetched after opening.
+
 **Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; `switchLedger.test.mjs` 14 of 14; near tests 2,154 of 2,154. The whole suite and the browser jobs come after audit two's read.
 
 ---
