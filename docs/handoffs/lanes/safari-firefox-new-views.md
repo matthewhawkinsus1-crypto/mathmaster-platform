@@ -2,6 +2,26 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 15:38 UTC: TRACK 10 opened; the rig checked on the launch line, and mended for one ready row
+
+Base: `225bf1b91d64` (tree `73912a073639`) on `claude/lane-after-release-set`. Auditor: the session the lanes lead named.
+
+**The rig as it was, `8590bdb9345e`, on the bare tip:** school made, 15 of 15 ok, "proved", with `SCHOOL=1 DRIVERS=1`.
+
+**With row 79 (the made-up school) on top it refused to start with `SCHOOL=1`:** that row makes the demo school's build keep the app's own Firebase settings as unused text, and the rig starts nothing whose build holds them. The stand-ins there call nobody; the refusal is right all the same. The rig's demo school is now built with made-up settings in their place: one new file, `schoolFirebaseApp.js`, and `school.vite.config.mjs`. The guard, the seal, the page block and `prove.mjs` are untouched.
+
+| Checkout | Result |
+|---|---|
+| the tip, `SCHOOL=1` | 15 of 15 ok, "proved"; the demo school draws as a teacher and as a student, no page error |
+| the walk tree below, `SCHOOL=1 DRIVERS=1` | "proved" |
+| the tip with the settings planted in the app | refused, as it must be |
+
+Without `SCHOOL=1` nothing changes. `PREVIEW=1` runs the preview's own build, not the rig's: with row 79 on, it will still refuse.
+
+**Engines here: Chromium only.** Firefox and WebKit are not in this container, and I may not install them. Nothing below is a Safari or Firefox result.
+
+**The walk tree** (`223c3cfe13e9`, never to be landed): the trial list, all 84 files from 02 on, in order; then rows 81, 82, 78 and 77 whole; row 79, its 18 files, two of them placed by hand in `vite.config.js`; row 83, 116 of 132 files. Ledger records were left out, as a walk needs none. **Not on it:** row 85; of row 83, 0029, 0052, 0095, SERVER-01, WORKFLOW-04 and Gate Rider's files, which no longer meet the trial's newest files.
+
 ## 2026-12-29, 21:14 UTC: THE SHARED RIG STARTS ON THE NEW BASE
 
 `docs/handoffs/lanes/safari-firefox-walk/rig/` is now on this branch: the rig at `308fa23a5`, with the student walk lane's cure `RIG-MADE-UP-ADMINISTRATOR.patch` (`18a5faafce7c`, the student polish audit's TAKE of 25 December) and nothing else. One new file, `administrator.cjs`; `seed.mjs` and `inside.sh` changed; every other file is byte for byte `308fa23a5`, the seal, the page block, the guards, the proxy and `prove.mjs` among them.
