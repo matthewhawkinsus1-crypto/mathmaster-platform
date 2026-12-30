@@ -2,7 +2,7 @@
 
 Branch `claude/lane-t07-setup-codes`. Base `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when it was cut.
 
-**Now: READY.** The auditor says TAKE, nothing owed. Every job CI would run for these files has been run here, none red. 02 and 03 still wait for the integrator's go-ahead on three files.
+**Now: READY.** The auditor says TAKE, nothing owed. Every job CI would run for these files has been run here. All pass but one: the switch ledger job is red on the untouched base too, for the same 4 and 8 hunks, none of them from these patches. 02 and 03 still wait for the integrator's go-ahead on three files.
 
 ## The pieces
 
@@ -31,7 +31,7 @@ On `56161b74e29a`, unless it says otherwise. The end tree `3475e12cbd14` differs
 | CI's 8 browser jobs for these files (17 commands), on the shared sealed rig `8590bdb9345e`, on the end tree `3475e12cbd14` | 8 of 8, each proved sealed first |
 | Security rules 616, Live Challenge finish 897, and the other 26 suites of CI's list | All pass. The first try was thrown away: a run of mine had emptied the server packages it needs |
 | Lint | Exit 0 |
-| Switch ledger against main | Every hunk of these patches has a box. The base itself has 4 without a box and 8 gone, the same after. |
+| Switch ledger against main | **Exit 1, and exit 1 on the untouched base.** Every hunk of these patches has a box. The base itself has 4 without a box and 8 gone, the same after. |
 
 **Deliberate breaks:** 23 on the first cut, 2 of them unseen until tests were added. 6 on this cut's new lines: 5 red, and the sixth showed a read that was not needed, now removed. The auditor's own break of the count is red now. Of the auditor's 28 breaks of this cut 27 were red; the last, a refusal that was not counted, is red with the added lines.
 
