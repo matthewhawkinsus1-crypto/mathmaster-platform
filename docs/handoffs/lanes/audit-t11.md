@@ -3,6 +3,32 @@
 Asked for by the lanes lead, as audit three could not be started. The lane: `claude/track-lightweight` at `40deab4af`, `slice-patches/track-11-first-load/`.
 Base: `3c48a26ae7e4` with its trial 02 to 61, tree `c6e8e9b791d1`, rebuilt. NOT APPLIED; each waits for the owner's yes by number.
 
+## Re-cut, `17db5b775` (30 December 2026). THESE ARE THE CURRENT VERDICTS
+
+| Patch | sha256 | Tree, rebuilt and equal | Alone, `measure.mjs` | Verdict |
+| --- | --- | --- | --- | --- |
+| T11-5 | `1d78db5434d2`, unchanged | `bdb8bceded33` | 515 / 24,507 / 22,985 less | TAKE once the whole suite has ended green |
+| T11-1 | `81fbe35eb469` | `efa3649c0a17` | 0 / 0 / 17 less | the same |
+| T11-2 | `7e0fb96c00f8` | `a69504ff5553` | 0 / 1 more / 9 less | TAKE WITH ONE CHANGE, a test (below); then the same |
+| Offline message | `a64bf31a8320`, unchanged | `4b5ff7d88ae1` | 0 / 1 / 1 more | the same |
+| Workflow | `a38f7bafaeed` | `ece8c5bc1ef0` on the four | | TAKE, after the three it runs; the integrator places it |
+
+The three together `ee50eeee3b48`, the four `4ce559ff68d8`, both equal. Three together: 133,305 / 604,534 / 735,567, as the lane says.
+
+- **The 1 byte more is not code.** With the names' hashes taken out, all 103 files of student Home are the same, letter for letter, as the base's. One word of the same
+  length changed on the base, in a file Home does not load, gives the same 1.
+- **What moved.** T11-1: the Spotlight's view is drawn, as nothing, from the moment a student is asked; it shows no work until they accept (tested, and red without the
+  check). A teacher whose device is offline is told at once that it shows once back online: the app's own words, earlier than today, so part of the owner's yes.
+  T11-2: the code that asks ahead is no longer on Home at all.
+- Both drivers pass on the sealed rig. My breaks of the new cuts: 11 of 12 red; the one that stayed green is the change below. Lint 0 and ledger 0. The workflow's 51 near tests pass; GitHub has not run it.
+- **I TAKE BACK HALF OF POINT 2 BELOW.** I have now driven it: when a new version is released during a visit, opening Assignments for the first time says "MathMaster was
+  just updated" on TODAY'S app too, so T11-2 changes nothing there. For a Spotlight (T11-1) it still stands, by reading only.
+- **The change, T11-2:** asking ahead finds the sidebar's buttons by their `title`. Take `title={label}` out of `TeacherSidebar.jsx` and no unit test goes red, though
+  every teacher would then wait the full time. The browser driver would see it, but CI runs that only with the workflow file. A unit test should hold it.
+- **Running:** the whole unit suite on the four, `4ce559ff68d8`. The run on the old set was stopped after 2 of its 8 parts, both green.
+
+# The first cut, `40deab4af`
+
 | Patch | sha256 | Tree, rebuilt and equal | Verdict |
 | --- | --- | --- | --- |
 | T11-5, the answer-keeping code comes with the question | `1d78db5434d2` | `bdb8bceded33` | TAKE once the whole suite has ended green. Correct its time figure (1) |
