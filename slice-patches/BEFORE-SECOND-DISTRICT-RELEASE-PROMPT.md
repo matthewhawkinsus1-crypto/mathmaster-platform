@@ -18,7 +18,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 
 | | |
 |---|---|
-| Live before it | `<R7_COMMIT>`: R7 |
+| Live before it | `23f5bdcca7c9688419a0d0801bdf166149317472`: R7 |
 | The commit to release | `<SMALL_COMMIT>` |
 | Its tree | starts `c739a4bbffc5`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `<SMALL_PULL_REQUESTS>` |
@@ -65,7 +65,7 @@ Expect a path for `node`, Node 22, and **nothing** from `env`. **`gcloud` is not
 export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-small"
 export CHECKOUT="$HOME/mathmaster-platform"
-export OLD='<R7_COMMIT>'
+export OLD='23f5bdcca7c9688419a0d0801bdf166149317472'
 export NEW='<SMALL_COMMIT>'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
@@ -89,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-small/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c739a4bbffc5`; the log shows exactly `<SMALL_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `<R7_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c739a4bbffc5`; the log shows exactly `<SMALL_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `23f5bdcca7c9688419a0d0801bdf166149317472`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -192,7 +192,7 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
 
-**The way back:** on a new yes, a release of `<R7_COMMIT>` through the integrator. The server then lists late answers as before. **This set comes off before R7.** Once a second district has a record it stays on. No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
+**The way back:** on a new yes, a release of `23f5bdcca7c9688419a0d0801bdf166149317472` through the integrator. The server then lists late answers as before. **This set comes off before R7.** Once a second district has a record it stays on. No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
 ## When may the next step start?
 

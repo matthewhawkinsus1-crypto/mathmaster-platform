@@ -34,7 +34,7 @@ M90 marks the wrong choice in every version that a student can get. M91 does too
 |---|---|
 | When | between two releases, when the one before says yes to all its points and the next has not begun. Never during a release. Not while the course questions are being published |
 | Does it need R6 or the rules' switch? | no |
-| The mend of M90 and M91 is in the program that runs | `<ASVAB_MEND_COMMIT>` |
+| The mend of M90 and M91 is in the program that runs | `69f365799b5a62b3e82e8e063197869fed484847` |
 | The yes for SAT / ACT / TSIA2 | `<NUMBER_SAT>` |
 | The yes for ASVAB | `<NUMBER_ASVAB>` |
 
@@ -103,7 +103,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 Expect: nothing from `status`; Hosting and Functions both run the commit of HEAD. STOP otherwise. **For the ASVAB button also**, with the commit of the table above (STOP if it says no):
 
 ```
-. ~/mathmaster-prep-refresh/names.sh && git merge-base --is-ancestor <ASVAB_MEND_COMMIT> HEAD && echo "the mend is in" || echo "no"
+. ~/mathmaster-prep-refresh/names.sh && git merge-base --is-ancestor 69f365799b5a62b3e82e8e063197869fed484847 HEAD && echo "the mend is in" || echo "no"
 ```
 
 ## 2. What is stored now, and what each button would do (reads only)

@@ -21,7 +21,7 @@
 |---|---|
 | The release | `course-path-v2-e92b856a1bb2b5d6`, 1,178 questions: grade 6 241, grade 7 218, grade 8 234, Algebra I 245, Algebra II 240 |
 | Where it comes from | R7's release puts it on the server and in the website. **That does not publish it:** it needs this button. Until then students keep the questions of `course-path-v2-65a44afd38ab611f` |
-| The release before this one | R7, closed. The website and the functions both run `<R7_COMMIT>` |
+| The release before this one | R7, closed. The website and the functions both run `23f5bdcca7c9688419a0d0801bdf166149317472` |
 | When | between two releases, when the one before it says yes to all its points and the next has not begun. Never during a release |
 | The owner's yes | `<NUMBER>` |
 
@@ -80,7 +80,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-path-publish-2/names.sh && grep -c "\"releaseId\": \"$RELEASE\"" functions-path-admin/release/coursePathReleaseV2.manifest.json
 ```
 
-Expect: nothing from `status`; HEAD is `<R7_COMMIT>`, and Hosting and Functions both run it; `1`. STOP otherwise.
+Expect: nothing from `status`; HEAD is `23f5bdcca7c9688419a0d0801bdf166149317472`, and Hosting and Functions both run it; `1`. STOP otherwise.
 
 ## 2. What is published now, and what the button would do (reads only)
 

@@ -1,6 +1,6 @@
 # R7, the districts are read from their own records: the prompt for the owner's terminal
 
-**It is not ready to paste.** Only the commit to release is still missing. The integrator fills it in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 30 December**, after the merge. The integrator gives it to the owner.
 
 **This page is not a yes.** It releases R7, the switch `knownDistrictsFromRecords`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -19,7 +19,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | | |
 |---|---|
 | Live before it | `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`: R5 |
-| The commit to release | `<R7_COMMIT>` |
+| The commit to release | `23f5bdcca7c9688419a0d0801bdf166149317472` |
 | Its tree | starts `c367b14effcb`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `1035` (the four question mends) and `1036` (R7) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment); and from the question mends `asvab_`, `grade6_` and `grade7_pathQuestionBank_seed.json` in `functions/seeds/pathQuestionBank/`, and `functions-path-admin/release/coursePathReleaseV2.manifest.json` |
@@ -29,7 +29,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 
 Measured on 28 December on the last-three-switches lane's commit `e9cc70b5e780`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
-Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **Tried again on 30 December on the files as they will be merged, 1035 and R7 on R5:** the same answers, also with the district ended; 287 definitions identical, and the changed files are those of the table. The merged tree differs from the one tried in four files of notes under `docs/plans/switch-ledger/`, nothing else. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **Tried again on 30 December on a trial merge of 1035 and R7 on R5:** the same answers, also with the district ended; 287 definitions identical, and the changed files are those of the table. The merged tree differs from the one tried in four files of notes under `docs/plans/switch-ledger/`, nothing else. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -47,6 +47,20 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
 - My computer stays on, awake and online.
+
+## Before step 1: is `main` green? (reads only)
+
+```
+cd ~/mathmaster-platform && git fetch origin && git rev-parse origin/main
+cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'23f5bdcca7c9688419a0d0801bdf166149317472'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
+```
+
+Expect: `23f5bdcca7c9688419a0d0801bdf166149317472`, then `MAIN GATE: passed`. Go on only then.
+
+- `running` or `missing`: the checks of `main` are not finished. They take about 45 minutes. Do not start step 1; ask again later with the same command.
+- `failed`: STOP and tell the integrator, who puts it right. Never an override.
+- `unknown`: GitHub did not answer. Once more after five minutes; then STOP.
+- Another commit on the first line: `main` has moved. STOP and tell the integrator.
 
 ## 1. Look (reads only)
 
@@ -66,7 +80,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r7"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='7ee7fe4b1eadfd8e52806f0e8027277406610ac8'
-export NEW='<R7_COMMIT>'
+export NEW='23f5bdcca7c9688419a0d0801bdf166149317472'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
@@ -84,12 +98,13 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r7/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
 . ~/mathmaster-r7/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|OWN_SETTINGS|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
 . ~/mathmaster-r7/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
+. ~/mathmaster-r7/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
 . ~/mathmaster-r7/names.sh && npx firebase login:list
 . ~/mathmaster-r7/names.sh && node scripts/release-firebase.mjs --whats-live
 . ~/mathmaster-r7/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c367b14effcb`; the log shows exactly two, `1035` and then `1036`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `c367b14effcb`; the log shows exactly two, `1035` and then `1036`. `Provenance OK`, exit 0. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
