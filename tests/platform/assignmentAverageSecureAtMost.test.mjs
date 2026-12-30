@@ -9,6 +9,8 @@
 // What is held, over 600 made-up students with both records in every mix and
 // every reader of the better of the two (fixtures/masteryTwoRecordStudents.mjs):
 //   - OFF: byte for byte what main gives (the digest, made on main bbd2fce5a);
+//     made again on 30 December 2026 for "practice" with a "c" (Q700): three sentences,
+//     and over all 600 students every changed letter is that "s" to "c";
 //   - ON: every reader says Mastered exactly when the evidence does; a skill
 //     that was Mastered from the average alone is Secure; nothing else moves.
 import test, { afterEach } from 'node:test';
@@ -18,7 +20,7 @@ import { harderRightCount } from '../../functions/shared/masteryRule.mjs';
 import { CODES, loadTwoRecordReaders, makeStudent, readersSay, twoRecordDigest, twoRecordStudents } from './fixtures/masteryTwoRecordStudents.mjs';
 import { teksSkillId } from '../../src/platform/path/skillGraph.js';
 
-const MAIN = '85063411808c352fe9db6a835a06c1b7c4644fb497ad922983d1865eb81eef58';
+const MAIN = 'aa0321fe07a10a1b8681f58a702be74fe9526b1ddc88598c66178952089d93c8';
 const readers = await loadTwoRecordReaders((path) => import(`../../${path}`));
 const STUDENTS = twoRecordStudents();
 
