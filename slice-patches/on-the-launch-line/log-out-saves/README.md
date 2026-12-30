@@ -11,6 +11,8 @@ Log Out in a lesson sent the last draft but signed out without waiting, so an an
 | `LOG-OUT-SAVES-THE-LAST-DRAFT-on-main.patch` | `d4ea2038a651` | main `23f5bdcca7c9` | `70e957d622c1` |
 | `LOG-OUT-SAVES-THE-LAST-DRAFT-for-step-3.patch` | `f542f9c7bbf0` | the third step's end, `313c3a765a16` (list at `afc3f8d44`) | `06c626807dc2`; after 61, `a3bc42248c7e` |
 
+On the list as it is at `eb49e40c0`, one tests-only patch more, it goes on unchanged: `9272dd36de06`; after 61, `479b064191a2`; ledger 0.
+
 One or the other, never both: the same change in `src/`, joined by hand only in the workflow file and one ledger file. The held new-view switch (`4d8191449905`) still goes on after it.
 
 ## In a real browser, with the real rules
