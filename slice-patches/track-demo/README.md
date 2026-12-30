@@ -92,6 +92,8 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
+**With 16 on it, `662a74952250`:** ledger from the base in one step 0. The app built with both switches off is the same, byte for byte, as after 15, so the first load is too. Sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 117 of 117. The demo track's nine platform test files, 65 tests, with the clock set to six times: green at four, and at two near midnight UTC one test red, the one 17 is for. Lane 1c ran the whole suite there: 25,433 pass, 2 skipped, 1 fail, the same test.
+
 **On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite: 25,435 tests, 25,433 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165.** In the browser, sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 115 of 115. CI's four browser jobs that open a screen of 1 to 3, by `ci.mjs`: 4 of 4 green, no alarm.
 
 **On the third cut:**
@@ -114,7 +116,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, tests only, is awaited. Then: ledger, first load, the whole suite at an ordinary hour, `demoSchoolAdministrator.test.mjs` alone with the clock at an hour that was red, lane 1c's check and the guide's walk.
+- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, tests only, is awaited. Then: ledger, the whole suite at an ordinary hour, and `demoSchoolAdministrator.test.mjs` with the clock at the red times. 17 is tests only, so the browser runs and the first load above stand.
 - **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c, and the same here with the clock set: red at 23:50 and 00:05 UTC, green at 23:42, 00:20 and 12:00). The whole suite above ran when it was green. 17 mends it in the test.
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
