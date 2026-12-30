@@ -18,6 +18,10 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - **B `b272307df6de` (tree `8ef29b58cf17`) and D `790cec182f5d` (tree `4edb637849a0`; over the trial `2b7c090fc55b`, `a3867a04db19`):** trees
   equal. The store and D's own code are as in the cut before, so changes 3 to 9 still stand; my emulator cases fail as before.
 
+- **D cannot be READY** until the integrator says yes to its change of `functions/accountsFunctions.js` (`saveClass`); the lanes lead has asked. The
+  screens' menus do not need that change, so it can be a patch of its own.
+- Owed by me before any READY: the whole unit suite to its end, and the changed site on the sealed rig. Both are queued for A.
+
 ## Verdicts on `080029f80f7e` (30 December 2026)
 
 | Piece | sha256 | Tree after, rebuilt and equal | Verdict |
