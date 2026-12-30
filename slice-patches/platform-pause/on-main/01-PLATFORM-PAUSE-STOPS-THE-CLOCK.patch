@@ -1,0 +1,812 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/secureExam.js.json b/docs/plans/switch-ledger/functions/lib/secureExam.js.json
+new file mode 100644
+index 000000000..7851886ee
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/secureExam.js.json
+@@ -0,0 +1,12 @@
++[
++{"key":"10f3685dc6f30212","at":"+329","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"16e91c2d5425a52e","at":"+108","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"31f9f3c1d62b078f","at":"+210","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"498b2a400329965f","at":"+112","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"60f16ee51467b7e9","at":"+110","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"c175e7897f2b4270","at":"+117,12","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"c318e4b56043e8f0","at":"+203,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"cf0973d0b58b634a","at":"+101,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"d0f74dd5eb89bc34","at":"+131,3","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"d283a6b0f6149079","at":"+98","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."}
++]
+diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+index f2af15dc4..a0c9f1f96 100644
+--- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
+@@ -6,6 +6,7 @@
+ {"key":"0a755cc483af6882","at":"+3900,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"155e7b07130e9c23","at":"+1182,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+@@ -24,6 +25,7 @@
+ {"key":"363877bdcd5302d9#2","at":"+5507,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"3c836f75da5eefc4","at":"+5130,6","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"432e0688979f15b0","at":"+3921,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
++{"key":"45c2be00b813cddb","at":"+1152,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"47aa151356952011","at":"+5418","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"47aa151356952011#2","at":"+5506","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"4d31989a96a3d930","at":"+1312,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+@@ -35,18 +37,21 @@
+ {"key":"53893b2f3b84b6d5","at":"+2354","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"556f65189d921d7a","at":"+4435,13","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"56ad0d7c4b475f2c","at":"+2347,4","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"5d0976ab274a93fc","at":"+1065,9","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"5d5b88b37d4c8a5b","at":"+5825","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6010d88d1c8c96ee","at":"+1979,3","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"63ffe9ea1acc8526","at":"+1974,2","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6ae0c39779319022","at":"+5195","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"6e2fa5687ecd6567","at":"+1990,0","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"6fe1b0c016f4f540","at":"+5171","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"70f3f597deb53aae","at":"+1075,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"78b8c205b2754ab0","at":"+858,2","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
+ {"key":"7a341470fb9344cb","at":"+5116,4","box":"a","what":"a Test's teacher keeps a student the administrator added only when that student came from another teacher's class that day (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"7f55db682fd16cd1","at":"+3913,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"837985f58cfa4eca","at":"+1983,7","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"8d5734a78cbec7d2","at":"+3715,3","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+ {"key":"8f0240db41624829","at":"+4469,8","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"9016402c32b90374","at":"+1491,5","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"923229a2cea55378","at":"+1408","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"92ba9fc39b6abd5e","at":"+5789","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"9598b6979259a09c","at":"+6013,2","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the item analysis keeps such a class while one district is known; with no listing district the same read as before"},
+@@ -62,6 +67,7 @@
+ {"key":"ae5b0b7504f0e889","at":"+2043,17","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"aedca23239934c78","at":"+2039,3","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"aefef8a72f2878a3","at":"+5877,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"b119263667f4c83f","at":"+1084,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"b3c3a639ac132f07","at":"+3304,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"b5bd7251ff98344a","at":"+5641","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"b779564ba59c53f7","at":"+577,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
+@@ -70,6 +76,7 @@
+ {"key":"bd9f1de8e2b0f4ed","at":"+3254","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"c61cb0b48356cfa2","at":"+5712","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
++{"key":"c914454a56fae1e2","at":"+1063,0","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+ {"key":"d0336a706fef6106","at":"+1706","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
+ {"key":"d438e54e4009f304","at":"+5738,3","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+index 175d58086..2c64f0019 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
+@@ -3,6 +3,8 @@
+ {"key":"1f9240cc70e92730","at":"+1092","box":"a","what":"NEEDS THE OWNER'S YES. F13: the \"Test submitted\" heading takes focus (WCAG 2.4.3)"},
+ {"key":"2312a284f22f401d","at":"+1146","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"2d11ae4d974131f5","at":"+1130","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"372596a53cbfb125","at":"+842,7","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"39c3cedfc1c27e33","at":"+1446","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"39efdebd683dd652","at":"+567","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"3f243bdc21664467","at":"+801","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"43b3300ba94caebe","at":"+879,8","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+index 31518283a..e8e41338a 100644
+--- a/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureExamNavigationModel.js.json
+@@ -2,10 +2,13 @@
+ {"key":"10a2eae3691dba46","at":"+590","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"1b4cda962170be95","at":"+558","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"2e28925a103ad8cc","at":"+363,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
++{"key":"2e6c8087e8d29388","at":"+283","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"31dd5d3b58d76b57","at":"+430","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"38814e08df0bc446","at":"+526","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"5798da567570f947","at":"+578,4","box":"a","what":"the finished screen says when the last answer may be missing; the owner said yes, O24 (retry-a-failed-save)"},
+ {"key":"7a3bb62fc1e07401","at":"+628","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"8c02dda00ee9ca34","at":"+427,9","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
++{"key":"a65cb4dc3d41960c","at":"+280,2","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"c037a05f49bd779a","at":"+374,3","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"c2332504039ba23a","at":"+610,7","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+ {"key":"d04e450c12d0aa87","at":"+658","box":"a","what":"owner's yes to Q322, 23 December: a paused test says it is paused and that its timer is stopped, and does not offer Resume (notes/paused-test-says-so.md)"},
+diff --git a/docs/plans/switch-ledger/src/services/secureExamService.js.json b/docs/plans/switch-ledger/src/services/secureExamService.js.json
+index a447d7b00..f3ca2c269 100644
+--- a/docs/plans/switch-ledger/src/services/secureExamService.js.json
++++ b/docs/plans/switch-ledger/src/services/secureExamService.js.json
+@@ -5,6 +5,8 @@
+ {"key":"7496a3a7ae3bd9b2","at":"+456","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"94c7ab73a08993f1","at":"+472","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"964516ecdf6d6b03","at":"+466,2","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
++{"key":"97ffe064d9cfe0ab","at":"+548","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
++{"key":"c0c1b194b34f6a8a","at":"+538,4","box":"a","what":"Q789 (owner, 30 December 2026): a Test the platform pauses has its clock stopped, and the platform never turns it in while it is paused."},
+ {"key":"edfd924e6cd48711","at":"+426","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"},
+ {"key":"f831c74df2fbc146","at":"+402","box":"d","what":"a Test save that failed or hung is tried again, and the student is told (retry-a-failed-save)"}
+ ]
+diff --git a/functions/lib/secureExam.js b/functions/lib/secureExam.js
+index 3d2a7653d..0121ad367 100644
+--- a/functions/lib/secureExam.js
++++ b/functions/lib/secureExam.js
+@@ -95,28 +95,42 @@ function timeLimitSecondsOf(session) {
+ }
+ 
+ /*
+- * A TEACHER'S PAUSE STOPS THE CLOCK.
++ * A PAUSE STOPS THE CLOCK, WHOEVER MADE IT.
+  *
+  * A course Test the teacher has paused or archived (the "assignment" hold),
+- * or any test a proctor has paused (the "proctor" hold), does not spend the
++ * any test a proctor has paused (the "proctor" hold), or one the platform
++ * paused at the integrity limit (the "integrity" hold, Q789), does not spend the
+  * student's time. `teacherPause.since` is when the current pause began (null
+  * while the clock runs) and `pausedSeconds` is the paused time already over.
+  * The deadline is the time limit, plus added time, plus every paused second:
+  * while a hold is on, the deadline moves with the clock, and on resume it
+  * stands extended by the time paused, plus the few seconds a paused screen
+- * takes to see the resume (RESUME_GRACE_SECONDS). An integrity lock is not a
+- * teacher's pause, and the clock runs through it as before.
++ * takes to see the resume (RESUME_GRACE_SECONDS).
+  */
+-const PAUSE_HOLDS = new Set(['assignment', 'proctor']);
++const PAUSE_HOLDS = new Set(['assignment', 'proctor', 'integrity']);
+ 
+-function pauseHoldsOf(session) {
++function storedPauseHolds(session) {
+   const holds = session?.teacherPause?.holds;
+   return Array.isArray(holds) ? holds.filter((hold) => PAUSE_HOLDS.has(hold)) : [];
+ }
+ 
++/** When the platform paused a test before that pause stored its hold (a test paused while Q789 was released). */
++function unheldIntegrityLockSince(session) {
++  if (session?.status !== 'locked_integrity' || storedPauseHolds(session).includes('integrity')) return null;
++  const lockedAt = Number(session.lockedAt);
++  return Number.isFinite(lockedAt) && lockedAt > 0 ? lockedAt : null;
++}
++
++function pauseHoldsOf(session) {
++  const holds = storedPauseHolds(session);
++  return unheldIntegrityLockSince(session) === null ? holds : [...holds, 'integrity'];
++}
++
+ function clockPausedSince(session) {
+   const since = Number(session?.teacherPause?.since);
+-  return pauseHoldsOf(session).length && Number.isFinite(since) && since > 0 ? since : null;
++  const stored = storedPauseHolds(session).length && Number.isFinite(since) && since > 0 ? since : null;
++  const unheld = unheldIntegrityLockSince(session);
++  return stored !== null && unheld !== null ? Math.min(stored, unheld) : stored ?? unheld;
+ }
+ 
+ function pausedSecondsOf(session) {
+@@ -186,13 +200,14 @@ function isExpired(session, now = Date.now()) {
+  *
+  * The hint is null — the finalizer never looks — when nothing should finish on
+  * its own: an untimed test, one not started or already finished, one a proctor
+- * has paused (the proctor holds it and can add time or submit it), and one
+- * whose clock a teacher's pause stopped with time left. A pause that began
++ * or the platform has paused (it waits for the teacher, who can let the student
++ * back in, add time or submit it), and one whose clock a teacher's pause
++ * stopped with time left. A pause that began
+  * after the deadline keeps the test expired (deadlineFor), so it keeps the
+  * deadline it had when the pause began.
+  */
+ const AUTO_FINALIZE_GRACE_MS = 2 * 60 * 1000;
+-const AUTO_FINALIZE_STATES = new Set(['in_progress', 'locked_integrity']);
++const AUTO_FINALIZE_STATES = new Set(['in_progress']);
+ 
+ /** When the deadline was, ignoring a pause under way (the clock at the pause). */
+ function deadlineBeforePause(session) {
+@@ -311,7 +326,7 @@ function publicSession(session = {}, { teacher = false } = {}) {
+       ...(teacher ? { correctQuestions: Number(summary?.correctQuestions || 0) } : {}),
+     },
+     expiresAt,
+-    // A teacher's pause: the clock is stopped, at this much time left.
++    // A pause: the clock is stopped, at this much time left.
+     clockPaused,
+     ...(clockPaused && expiresAt !== null ? { pausedRemainingSeconds: Math.max(0, Math.round((expiresAt - now) / 1000)) } : {}),
+     // Said outright so no screen has to infer "untimed" from a null, which is
+diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
+index 800c8c58a..b0335344a 100644
+--- a/functions/testCycleFunctions.js
++++ b/functions/testCycleFunctions.js
+@@ -1070,10 +1070,19 @@ exports.recordSecureExamIntegrityEvent = onCall(withCallerDistrict("recordSecure
+     if (existingEvent.exists) return { success: true, duplicate: true, status: session.status, violationCount: Number(session.violationCount || 0), lockThreshold: threshold };
+     if (secureExam.TERMINAL_STATES.has(session.status)) throw new HttpsError("failed-precondition", "This exam is already submitted.");
+     const count = Number(session.violationCount || 0) + 1;
+-    const status = count >= threshold && session.status === "in_progress" ? "locked_integrity" : session.status;
+     const now = Date.now();
++    // The pause stops the clock until the teacher lets the student back in, and nothing is turned in meanwhile
++    // (secureExam.withPauseHold). A test whose time is already up is not paused: it ends as any other.
++    const pauses = count >= threshold && session.status === "in_progress" && !secureExam.isExpired(session, now);
++    const status = pauses ? "locked_integrity" : session.status;
++    let next = { ...session, violationCount: count, status, updatedAt: now };
++    if (pauses) {
++      next = { ...next, lockReason: "Integrity event threshold reached; proctor review required.", lockedAt: now, ...secureExam.withPauseHold(session, "integrity", now) };
++      next.autoFinalizeAt = secureExam.autoFinalizeAtFor(next, now);
++    }
+     transaction.set(eventRef, districtStamp(eventRef, { eventId, examSessionId, studentId, type, details, receivedAt: now }, { stored: existingEvent }));
+-    transaction.set(sessionRef, districtStamp(sessionRef, { ...session, violationCount: count, status, lockReason: status === "locked_integrity" ? "Integrity event threshold reached; proctor review required." : session.lockReason || null, lockedAt: status === "locked_integrity" ? now : session.lockedAt || null, updatedAt: now }, { stored: sessionSnapshot }));
++    transaction.set(sessionRef, districtStamp(sessionRef, next, { stored: sessionSnapshot }));
++    const { clockPaused, expiresAt, pausedRemainingSeconds } = secureExam.publicSession(next);
+     return {
+       success: true,
+       status,
+@@ -1081,6 +1090,8 @@ exports.recordSecureExamIntegrityEvent = onCall(withCallerDistrict("recordSecure
+       lockThreshold: threshold,
+       // One more event will pause the test: the screen warns now.
+       warning: status === "in_progress" && count === threshold - 1,
++      // The screen stops its timer at once, where the server stopped it.
++      ...(pauses ? { clockPaused, expiresAt, ...(pausedRemainingSeconds === undefined ? {} : { pausedRemainingSeconds }) } : {}),
+     };
+   });
+ }));
+@@ -1148,7 +1159,8 @@ exports.finalizeSecureExam = onCall(withCallerDistrict("finalizeSecureExam", asy
+      */
+     if (session.status === "not_started") throw new HttpsError("failed-precondition", "Start the exam before submitting it.");
+     if (reason === "timeExpired" && !secureExam.isExpired(session)) throw new HttpsError("failed-precondition", "The server-side exam deadline has not been reached.");
+-    if (reason !== "timeExpired" && secureExam.LOCKED_STATES.has(session.status)) throw new HttpsError("failed-precondition", "A locked exam must be resolved by the proctor.");
++    // The platform's own pause waits for the teacher, whatever the clock says.
++    if ((reason !== "timeExpired" || session.status === "locked_integrity") && secureExam.LOCKED_STATES.has(session.status)) throw new HttpsError("failed-precondition", "A locked exam must be resolved by the proctor.");
+     const updated = await finalizeSecureSessionInTransaction(transaction, ref, session, {
+       status: reason === "timeExpired" ? "time_expired" : "submitted",
+       now: Date.now(),
+@@ -1177,8 +1189,8 @@ exports.finalizeSecureExam = onCall(withCallerDistrict("finalizeSecureExam", asy
+  * Never early: the session is read in a transaction and finished only when
+  * `secureExam.autoFinalizeDue` says its time is up by the rule every call uses
+  * and the grace has passed. A student still working, one with extended time
+- * left, a test a teacher's pause stopped, and one a proctor paused are not
+- * finished; a stale hint is written back true instead.
++ * left, a test a teacher's pause stopped, and one a proctor or the platform
++ * paused are not finished; a stale hint is written back true instead.
+  *
+  * Exactly once: the transaction sees a session submitted meanwhile (by the
+  * student, a proctor or a reset) and writes nothing to it, and Firestore re-runs
+@@ -1491,8 +1503,11 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
+       throw new HttpsError("failed-precondition", "This exam is untimed; there is no time limit to extend.");
+     }
+     let updated = { ...session, updatedAt: now, lastProctorActionBy: teacherUid };
+-    // A proctor's pause stops the clock until the unlock (secureExam.withPauseHold).
+-    if (action === "unlock") updated = { ...updated, status: "in_progress", lockReason: null, unlockedAt: now, ...secureExam.withoutPauseHold(session, "proctor", now) };
++    // A proctor's pause stops the clock until the unlock (secureExam.withPauseHold), as the platform's own does.
++    if (action === "unlock") {
++      const hold = session.status === "locked_integrity" ? "integrity" : "proctor";
++      updated = { ...updated, status: "in_progress", lockReason: null, unlockedAt: now, ...secureExam.withoutPauseHold(session, hold, now) };
++    }
+     if (action === "lock") updated = { ...updated, status: "locked_proctor", lockReason: "Locked by proctor.", lockedAt: now, ...secureExam.withPauseHold(session, "proctor", now) };
+     if (action === "extendTime") {
+       const minutes = Math.max(1, Math.min(120, Math.round(Number(request.data?.minutes) || 5)));
+diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
+index e10ad844d..97da7c92b 100644
+--- a/src/components/assessment/SecureExamContainer.jsx
++++ b/src/components/assessment/SecureExamContainer.jsx
+@@ -839,7 +839,13 @@ export const SecureExamContainer = ({
+       onEvent: async (event) => {
+         const result = await recordSecureExamIntegrityEvent(event);
+         if (result.status && result.status !== EXAM_RUNTIME_STATES.IN_PROGRESS) {
+-          setSession((current) => ({ ...current, status: result.status, violationCount: result.violationCount }));
++          setSession((current) => ({
++            ...current,
++            status: result.status,
++            violationCount: result.violationCount,
++            // Stopped where the server stopped it; the paused poll reads it again.
++            ...(result.clockPaused ? { clockPaused: true, expiresAt: result.expiresAt, pausedRemainingSeconds: result.pausedRemainingSeconds } : {}),
++          }));
+           return;
+         }
+         setSession((current) => (current ? {
+@@ -1437,7 +1443,7 @@ export const SecureExamContainer = ({
+           ) : (
+             <>
+               <h1 id="secure-pause-title" style={pauseTitle}>Your test is paused</h1>
+-              <p id="secure-pause-detail" style={{ lineHeight: 1.55, color: '#e8eaed' }}>{integrityPauseText(threshold)}</p>
++              <p id="secure-pause-detail" style={{ lineHeight: 1.55, color: '#e8eaed' }}>{integrityPauseText(threshold, { timeStopped: session.timed === true && session.clockPaused === true })}</p>
+             </>
+           )}
+           <p style={{ color: '#bdc1c6', fontSize: 'calc(14 * var(--mm-px))' }}>This screen continues on its own when your teacher lets you back in.</p>
+diff --git a/src/platform/assessment/secureExamNavigationModel.js b/src/platform/assessment/secureExamNavigationModel.js
+index cdb21ee9c..ebfd73284 100644
+--- a/src/platform/assessment/secureExamNavigationModel.js
++++ b/src/platform/assessment/secureExamNavigationModel.js
+@@ -277,10 +277,10 @@ export function withReviewFlag(session, questionInstanceId, flagged) {
+  */
+ export const INTEGRITY_WARNING_TEXT = 'One more time leaving the test window, or trying to copy, paste or right-click, will pause the test for your teacher.';
+ 
+-/** Why an integrity pause happened, and what to do about it. */
+-export function integrityPauseText(lockThreshold = DEFAULT_INTEGRITY_LOCK_THRESHOLD) {
++/** Why an integrity pause happened, and what to do about it. `timeStopped`: the server stopped the clock of a timed test. */
++export function integrityPauseText(lockThreshold = DEFAULT_INTEGRITY_LOCK_THRESHOLD, { timeStopped = false } = {}) {
+   const threshold = wholeNumber(lockThreshold) || DEFAULT_INTEGRITY_LOCK_THRESHOLD;
+-  return `The test paused because you left the test window or tried to copy, paste or right-click ${plural(threshold, 'time')} in all. Your answers are saved. Raise your hand — your teacher can let you continue.`;
++  return `The test paused because you left the test window or tried to copy, paste or right-click ${plural(threshold, 'time')} in all. Your answers are saved${timeStopped ? ' and your time is stopped' : ''}. Raise your hand — your teacher can let you continue.`;
+ }
+ 
+ function integrityRule(lockThreshold) {
+@@ -427,7 +427,7 @@ export function startScreenTime({ session = null, delivery = null, courseTest =
+   if (status && status !== SESSION_STATUS.NOT_STARTED && !TERMINAL.has(status)) {
+     const allowance = timeAllowance(session);
+     const deadline = Number(session?.expiresAt);
+-    // A teacher's pause stops the clock, and the server sends what is left on it. An integrity pause does not.
++    // A pause stops the clock, and the server says so and sends what is left on it.
+     const stopped = session?.clockPaused === true;
+     const pause = pauseKind(status, stopped);
+     const kept = Number(session?.pausedRemainingSeconds);
+diff --git a/src/services/secureExamService.js b/src/services/secureExamService.js
+index eaee525dd..bb10181ed 100644
+--- a/src/services/secureExamService.js
++++ b/src/services/secureExamService.js
+@@ -535,13 +535,17 @@ export const recordSecureExamIntegrityEvent = async ({ examSessionId, eventId, t
+     if (TERMINAL.has(session.status)) throw mockError('failed-precondition', 'This exam is already submitted.');
+     session.integrityEventIds.push(eventId);
+     session.violationCount += 1;
+-    if (session.violationCount >= MOCK_INTEGRITY_LOCK_THRESHOLD && session.status === 'in_progress') session.status = 'locked_integrity';
++    const deadline = mockDeadline(session);
++    const pauses = session.violationCount >= MOCK_INTEGRITY_LOCK_THRESHOLD && session.status === 'in_progress' && !(deadline && Date.now() >= deadline);
++    if (pauses) { session.status = 'locked_integrity'; session.pausedSince = Date.now(); }
++    const { clockPaused, expiresAt, pausedRemainingSeconds } = publicMockSession(session);
+     return {
+       success: true,
+       status: session.status,
+       violationCount: session.violationCount,
+       lockThreshold: MOCK_INTEGRITY_LOCK_THRESHOLD,
+       warning: session.status === 'in_progress' && session.violationCount === MOCK_INTEGRITY_LOCK_THRESHOLD - 1,
++      ...(pauses ? { clockPaused, expiresAt, ...(pausedRemainingSeconds === undefined ? {} : { pausedRemainingSeconds }) } : {}),
+     };
+   }
+   return call('recordSecureExamIntegrityEvent', { examSessionId, eventId, type, details });
+diff --git a/tests/browser/secureExamNavigation.mjs b/tests/browser/secureExamNavigation.mjs
+index 65a1ca7ea..60495ea4b 100644
+--- a/tests/browser/secureExamNavigation.mjs
++++ b/tests/browser/secureExamNavigation.mjs
+@@ -683,9 +683,15 @@ const courseJourney = async (context, device) => {
+   check(/Your test is paused/.test(text) && /left the test window or tried to copy, paste or right-click 3 times in all/.test(text) && /Raise your hand/.test(text), label('integrity pause has its own words'));
+   check(!/Your teacher paused the test/.test(text), label('an integrity pause is not called the teacher\'s'));
+   await titleFits(page, '[data-secure-pause] h1', label('integrity pause'));
++  check(/Your answers are saved and your time is stopped\. Raise your hand/.test(text), label('and says the time is stopped (Q789)'));
+   await shot(page, device, 'course-05-integrity-pause');
++  const integrityPausedAt = secondsIn(await timerName());
++  await page.waitForTimeout(8000);
++  check(secondsIn(await timerName()) === integrityPausedAt, label('the clock stops while the platform has the test paused'));
+   await page.evaluate(() => window.__secureHarness.proctor('unlock'));
+   await page.waitForSelector('[data-secure-pause]', { state: 'detached', timeout: 12000 });
++  const integrityResumedLeft = secondsIn(await timerName());
++  check(integrityResumedLeft !== null && integrityPausedAt - integrityResumedLeft <= 6, label('the time the platform paused is not taken from the student'), `${integrityPausedAt} → ${integrityResumedLeft}`);
+   await page.waitForSelector('[data-secure-navigator-toggle]');
+   check(await headerPosition(page) === 'Question 2 of 5', label('integrity resume reopens the same question'));
+ 
+@@ -1046,6 +1052,28 @@ const timeoutJourney = async (context, device) => {
+   await shot(page, device, 'timeout-01-finished');
+   check(errors.length === 0, label('no console errors'), errors.slice(0, 3).join(' | '));
+   await page.close();
++  await pausedPastItsTime(context, device);
++};
++
++// The same short Test, paused by the platform and left past the moment its time would have run out (Q789).
++const pausedPastItsTime = async (context, device) => {
++  const { page, errors } = await openPage(context, 'timeout', device);
++  const label = (name) => `${device.id} paused past its time ${name}`;
++  await page.getByRole('button', { name: 'Start Test' }).click();
++  await page.waitForSelector('[data-secure-navigator-toggle]');
++  for (let event = 0; event < 3; event += 1) {
++    await page.evaluate(() => document.dispatchEvent(new Event('paste', { cancelable: true, bubbles: true })));
++    await wait(100);
++  }
++  await page.waitForSelector('[data-secure-pause="integrity"]', { timeout: 8000 });
++  await wait(12000);
++  const held = await page.evaluate(() => window.__secureHarness.session());
++  check(held.status === 'locked_integrity' && await page.locator('[data-secure-pause="integrity"]').count() === 1, label('it is still waiting for the teacher, not turned in'), held.status);
++  await page.evaluate(() => window.__secureHarness.proctor('unlock'));
++  const resumed = await page.waitForSelector('[data-secure-pause]', { state: 'detached', timeout: 12000 }).then(() => true).catch(() => false);
++  check(resumed && await page.locator('[data-secure-finished="time_expired"]').waitFor({ timeout: 20000 }).then(() => true).catch(() => false), label('let back in, the student has the rest of the time, and then it ends as any other'));
++  check(errors.length === 0, label('no console errors'), errors.slice(0, 3).join(' | '));
++  await page.close();
+ };
+ 
+ /* ------------- back to questions, focus, reading while paused ------------- */
+diff --git a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+index 06355cdba..4f1d93e30 100644
+--- a/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
++++ b/tests/integration/secureExamAutoFinalize/secureExamAutoFinalize.test.mjs
+@@ -29,6 +29,8 @@
+  *     exactly as the student's submit wrote it;
+  *   - a proctor's pause and a teacher's pause that stopped the clock with time
+  *     left are left alone;
++ *   - one the platform paused at the integrity limit loses no time, is never
++ *     turned in while it waits for the teacher;
+  *   - a session started before the hint existed is derived: finished when its
+  *     time is up, hinted when it is not;
+  *   - follow-ups (the record sync) that did not finish are finished next run.
+@@ -72,8 +74,10 @@ const GRACE = secureExam.AUTO_FINALIZE_GRACE_MS;
+ const PRACTICE_CLASS = 'af-practice-class';
+ const COURSE_CLASS = 'af-course-class';
+ const HOLD_CLASS = 'af-hold-class';
++const LOCK_CLASS = 'af-lock-class';
+ const COURSE_ASSIGNMENT_ID = 'af_course_test_cycle';
+ const HOLD_ASSIGNMENT_ID = 'af_hold_test_cycle';
++const LOCK_ASSIGNMENT_ID = 'af_lock_test_cycle';
+ 
+ const LEFT = 'AF_TIME_LEFT';
+ const EXPIRED = 'AF_EXPIRED';
+@@ -85,8 +89,11 @@ const LEGACY = 'AF_LEGACY';
+ const COURSE = 'AF_COURSE';
+ const HOLD = 'AF_HOLD';
+ const REPLACED = 'AF_REPLACED';
+-const PRACTICE_STUDENTS = [LEFT, EXPIRED, EXTRA, STALE, RACE, PROCTOR, LEGACY];
+-const ALL = [...PRACTICE_STUDENTS, COURSE, HOLD, REPLACED];
++const LOCKED = 'AF_PLATFORM_PAUSE';
++const LOCKED_EXTRA = 'AF_PLATFORM_PAUSE_EXTRA_TIME';
++const LOCKED_COURSE = 'AF_PLATFORM_PAUSE_COURSE';
++const PRACTICE_STUDENTS = [LEFT, EXPIRED, EXTRA, STALE, RACE, PROCTOR, LEGACY, LOCKED, LOCKED_EXTRA];
++const ALL = [...PRACTICE_STUDENTS, COURSE, HOLD, REPLACED, LOCKED_COURSE];
+ const created = [];
+ 
+ const student = (studentId, data) => studentRequest(studentId, data);
+@@ -144,37 +151,39 @@ before(async () => {
+     const { id, ...fields } = family;
+     return db.collection('pathQuestionBank').doc(id).set(fields);
+   }));
+-  await Promise.all([[PRACTICE_CLASS, 'Period 2'], [COURSE_CLASS, 'Period 3'], [HOLD_CLASS, 'Period 4']].map(([classId, period]) => (
++  await Promise.all([[PRACTICE_CLASS, 'Period 2'], [COURSE_CLASS, 'Period 3'], [HOLD_CLASS, 'Period 4'], [LOCK_CLASS, 'Period 5']].map(([classId, period]) => (
+     db.collection('classes').doc(classId).set({
+       // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+       [DISTRICT_FIELD]: resolveDistrictProfile().id,
+       name: `Auto-finalize ${period}`, course: 'algebra1', courseLevel: 'standard', period, teacherOfRecord: TEACHER_EMAIL, status: 'active',
+     })
+   )));
+-  const classOf = (studentId) => (studentId === COURSE ? COURSE_CLASS : [HOLD, REPLACED].includes(studentId) ? HOLD_CLASS : PRACTICE_CLASS);
+-  const assignmentOf = (studentId) => (studentId === COURSE ? COURSE_ASSIGNMENT_ID : HOLD_ASSIGNMENT_ID);
++  const classOf = (studentId) => (studentId === COURSE ? COURSE_CLASS : studentId === LOCKED_COURSE ? LOCK_CLASS : [HOLD, REPLACED].includes(studentId) ? HOLD_CLASS : PRACTICE_CLASS);
++  const assignmentOf = (studentId) => (studentId === COURSE ? COURSE_ASSIGNMENT_ID : studentId === LOCKED_COURSE ? LOCK_ASSIGNMENT_ID : HOLD_ASSIGNMENT_ID);
+   await Promise.all(ALL.map((studentId) => db.collection('grades').doc(studentId).set({
+     displayName: studentId, classId: classOf(studentId), classPeriod: 'Period 2',
+     assignedTeacherEmail: TEACHER_EMAIL, status: 'active',
+     // The course students have done their Review.
+-    gradesByAssignment: [COURSE, HOLD, REPLACED].includes(studentId)
++    gradesByAssignment: [COURSE, HOLD, REPLACED, LOCKED_COURSE].includes(studentId)
+       ? { [assignmentOf(studentId)]: { 0: { status: 'correct' }, 1: { status: 'correct' } } }
+       : {},
+-    ...(studentId === EXTRA
++    ...([EXTRA, LOCKED_EXTRA].includes(studentId)
+       ? { profile: { programEligibility: { section504: true }, accommodations: { extendedTimeMultiplier: 1.5 } } }
+       : {}),
+   })));
+   await db.collection('assignments').doc(COURSE_ASSIGNMENT_ID).set({ ...certAssignment({ classIds: [COURSE_CLASS] }), id: COURSE_ASSIGNMENT_ID });
+   await db.collection('assignments').doc(HOLD_ASSIGNMENT_ID).set({ ...certAssignment({ classIds: [HOLD_CLASS] }), id: HOLD_ASSIGNMENT_ID });
++  await db.collection('assignments').doc(LOCK_ASSIGNMENT_ID).set({ ...certAssignment({ classIds: [LOCK_CLASS] }), id: LOCK_ASSIGNMENT_ID });
+ });
+ 
+ after(async () => {
+   await Promise.allSettled([
+     ...certFamilies().map((family) => db.collection('pathQuestionBank').doc(family.id).delete()),
+-    ...[COURSE_ASSIGNMENT_ID, HOLD_ASSIGNMENT_ID].map((id) => db.collection('assignments').doc(id).delete()),
+-    ...[PRACTICE_CLASS, COURSE_CLASS, HOLD_CLASS].map((id) => db.collection('classes').doc(id).delete()),
++    ...[COURSE_ASSIGNMENT_ID, HOLD_ASSIGNMENT_ID, LOCK_ASSIGNMENT_ID].map((id) => db.collection('assignments').doc(id).delete()),
++    ...[PRACTICE_CLASS, COURSE_CLASS, HOLD_CLASS, LOCK_CLASS].map((id) => db.collection('classes').doc(id).delete()),
+     ...ALL.map((studentId) => db.collection('grades').doc(studentId).delete()),
+     recordRef(COURSE_ASSIGNMENT_ID, COURSE).delete(),
++    recordRef(LOCK_ASSIGNMENT_ID, LOCKED_COURSE).delete(),
+     recordRef(HOLD_ASSIGNMENT_ID, HOLD).delete(),
+     recordRef(HOLD_ASSIGNMENT_ID, REPLACED).delete(),
+     ...created.map((id) => sessionRef(id).delete()),
+@@ -518,3 +527,99 @@ test('a session started before the hint existed is derived: finished when its ti
+   await runFinalizer();
+   assert.ok((await updateTimeOf(db.collection('platformMigrations').doc(SWEEP_DOC_ID))).isEqual(doneAt), 'and stays complete');
+ });
++
++/* --- the platform's own pause (Q789) -------------------------------------- */
++
++const event = (studentId, examSessionId, eventId) => fns.recordSecureExamIntegrityEvent.run(student(studentId, { examSessionId, eventId, type: 'window_blur' }));
++const pausedByPlatform = async (studentId, examSessionId, name = 'first') => {
++  for (const at of [1, 2]) await event(studentId, examSessionId, `${name}-${at}`); // eslint-disable-line no-await-in-loop
++  return event(studentId, examSessionId, `${name}-3`);
++};
++const timeUp = (studentId, examSessionId) => fns.finalizeSecureExam.run(student(studentId, { examSessionId, reason: 'timeExpired' })).then(() => null, (error) => error);
++const HOURS = 60 * 60 * 1000;
++
++for (const [studentId, examType, count, limit] of [[LOCKED, 'act', 2, null], [LOCKED_EXTRA, 'digitalSAT', 4, 11 * 60]]) {
++  test(`paused by the platform${limit ? ', with extended time' : ''}: no time is lost, and nothing is turned in`, async () => {
++    const examSessionId = await startPractice(studentId, examType, count);
++    const { first } = await openTwo(studentId, examSessionId);
++    if (limit) assert.equal((await readSession(examSessionId)).timeLimitSeconds, limit);
++    await elapse(examSessionId, 60 * 1000);
++    const left = await untilDeadline(examSessionId);
++    const answer = await pausedByPlatform(studentId, examSessionId);
++    assert.deepEqual([answer.status, answer.clockPaused], ['locked_integrity', true]);
++    assert.ok(Math.abs(answer.pausedRemainingSeconds * 1000 - left) < 3000, 'the screen is told where the clock stopped');
++    assert.equal((await readSession(examSessionId)).autoFinalizeAt, null);
++
++    // Five hours go by; the schedule runs, is made to look, and the paused page itself says the time is up.
++    await elapse(examSessionId, 5 * HOURS);
++    await runFinalizer();
++    await lookNow(examSessionId);
++    await runFinalizer();
++    assert.equal((await timeUp(studentId, examSessionId))?.code, 'failed-precondition');
++    const held = await readSession(examSessionId);
++    assert.deepEqual([held.status, held.autoFinalizeAt, Object.keys(held.responses || {}).length], ['locked_integrity', null, 0], 'still waiting for the teacher, nothing graded');
++    assert.ok(Math.abs(await untilDeadline(examSessionId) - left) < 3000, 'with the time it had');
++
++    await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'unlock' }));
++    const resumed = await readSession(examSessionId);
++    assert.equal(resumed.status, 'in_progress');
++    const back = await untilDeadline(examSessionId);
++    assert.ok(back > left - 1000 && back < left + 8000, `all of the time is there on the return (${left} then ${back})`);
++    assert.equal(resumed.autoFinalizeAt, secureExam.deadlineFor(resumed) + GRACE);
++
++    // The teacher can still turn it in, and it is graded on what was saved.
++    await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'forceSubmit' }));
++    const done = await readSession(examSessionId);
++    assert.deepEqual([done.status, done.responses[first].grading.isCorrect], ['force_submitted', true]);
++  });
++}
++
++test('a test paused by the platform before the pause held the clock gets its time back, and is not turned in', async () => {
++  const examSessionId = await startPractice(LOCKED);
++  await elapse(examSessionId, 60 * 1000);
++  const left = await untilDeadline(examSessionId);
++  // As it was stored then: the status and the moment, no hold, and the finalizer's hint still on it.
++  await sessionRef(examSessionId).set({ status: 'locked_integrity', violationCount: 3, lockedAt: Date.now() - 2 * HOURS, startedAt: (await readSession(examSessionId)).startedAt - 2 * HOURS, autoFinalizeAt: Date.now() - HOURS }, { merge: true });
++  await runFinalizer();
++  assert.equal((await readSession(examSessionId)).status, 'locked_integrity');
++  assert.equal((await timeUp(LOCKED, examSessionId))?.code, 'failed-precondition');
++  // An event that was still on its way does not move the moment it was paused.
++  await event(LOCKED, examSessionId, 'late');
++  await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'unlock' }));
++  assert.ok(Math.abs(await untilDeadline(examSessionId) - left) < 8000);
++});
++
++test('a test paused by the platform after its time was up, before this rule, still waits for the teacher', async () => {
++  const examSessionId = await startPractice(LOCKED);
++  await elapse(examSessionId, (await untilDeadline(examSessionId)) + HOURS);
++  await sessionRef(examSessionId).set({ status: 'locked_integrity', violationCount: 3, lockedAt: Date.now() - 60 * 1000 }, { merge: true });
++  assert.equal(secureExam.isExpired(await readSession(examSessionId)), true);
++  await runFinalizer();
++  assert.equal((await timeUp(LOCKED, examSessionId))?.code, 'failed-precondition');
++  assert.equal((await readSession(examSessionId)).status, 'locked_integrity');
++});
++
++test('a test whose time is already up is not paused: it ends as any other', async () => {
++  const examSessionId = await startPractice(LOCKED);
++  await elapse(examSessionId, (await untilDeadline(examSessionId)) + 1000);
++  const answer = await pausedByPlatform(LOCKED, examSessionId);
++  assert.deepEqual([answer.status, 'clockPaused' in answer], ['in_progress', false]);
++  assert.equal(await timeUp(LOCKED, examSessionId), null);
++  assert.equal((await readSession(examSessionId)).status, 'time_expired');
++});
++
++test('a course Test paused by the platform stays under way on the student\'s record until the teacher decides', async () => {
++  await fns.assignTestCycleSessions.run(teacherRequest({ assignmentId: LOCK_ASSIGNMENT_ID, classId: LOCK_CLASS }));
++  const examSessionId = (await readRecord(LOCK_ASSIGNMENT_ID, LOCKED_COURSE)).test.examSessionId;
++  created.push(examSessionId);
++  await fns.startSecureExamSession.run(student(LOCKED_COURSE, { examSessionId }));
++  await issue(LOCKED_COURSE, examSessionId, 0);
++  await pausedByPlatform(LOCKED_COURSE, examSessionId);
++  await elapse(examSessionId, 5 * HOURS);
++  await lookNow(examSessionId);
++  await runFinalizer();
++  assert.equal((await readSession(examSessionId)).status, 'locked_integrity');
++  assert.equal((await readRecord(LOCK_ASSIGNMENT_ID, LOCKED_COURSE)).test.state, 'inProgress');
++  const { rows } = await fns.listTeacherTestCycleRecords.run(teacherRequest({ assignmentId: LOCK_ASSIGNMENT_ID }));
++  assert.deepEqual(rows.find((row) => row.studentId === LOCKED_COURSE).attention, { kind: 'locked', stage: 'test', examSessionId, lockedBy: 'integrity', violationCount: 3 });
++});
+diff --git a/tests/integration/secureExamNavigation.test.mjs b/tests/integration/secureExamNavigation.test.mjs
+index 9e8dc2c67..249a6b704 100644
+--- a/tests/integration/secureExamNavigation.test.mjs
++++ b/tests/integration/secureExamNavigation.test.mjs
+@@ -890,16 +890,19 @@ test("a teacher's pause stops the clock: a pause spanning the original deadline
+     const unlocked = await readSession(examSessionId);
+     assert.ok(Math.abs(unlocked.pausedSeconds - (16 * 60 + 10)) <= 5, `five more minutes banked (${unlocked.pausedSeconds})`);
+ 
+-    // An integrity lock is not a teacher's pause: the clock keeps running through it.
++    // The platform's own pause stops the clock too (Q789).
+     for (const eventId of ['clock-e1', 'clock-e2', 'clock-e3']) {
+       // eslint-disable-next-line no-await-in-loop
+       await fns.recordSecureExamIntegrityEvent.run(student(CLOCK_STUDENT, { examSessionId, eventId, type: 'tab_switch' }));
+     }
+     const integrity = await readSession(examSessionId);
+     assert.equal(integrity.status, 'locked_integrity');
+-    assert.deepEqual(integrity.teacherPause.holds, [], 'no hold for an integrity lock');
++    assert.deepEqual(integrity.teacherPause.holds, ['integrity'], 'the clock is held');
++    await sessionRef.set({ teacherPause: { since: Date.now() - 7 * 60 * 1000, holds: ['integrity'] } }, { merge: true });
+     await fns.proctorExamAction.run(teacherRequest({ examSessionId, action: 'unlock' }));
+-    assert.equal((await readSession(examSessionId)).pausedSeconds, unlocked.pausedSeconds, 'and nothing banked for it');
++    const letIn = await readSession(examSessionId);
++    assert.ok(Math.abs(letIn.pausedSeconds - (23 * 60 + 15)) <= 5, `seven more minutes banked (${letIn.pausedSeconds})`);
++    assert.deepEqual(letIn.teacherPause.holds, []);
+ 
+     // Then the extended deadline passes: graded on the last draft saved in time.
+     await sessionRef.set({ startedAt: unlocked.startedAt - 30 * 60 * 1000 }, { merge: true });
+diff --git a/tests/platform/secureExamAutoFinalize.test.mjs b/tests/platform/secureExamAutoFinalize.test.mjs
+index e8e471630..0294c0e46 100644
+--- a/tests/platform/secureExamAutoFinalize.test.mjs
++++ b/tests/platform/secureExamAutoFinalize.test.mjs
+@@ -39,10 +39,16 @@ test('the hint is the deadline every call uses, plus the grace, and the finalize
+   assert.equal(secureExam.autoFinalizeDue(session, deadline), false, 'time up, within the grace');
+   assert.equal(secureExam.autoFinalizeDue(session, deadline + GRACE - 1), false, 'the last moment of the grace');
+   assert.equal(secureExam.autoFinalizeDue(session, deadline + GRACE), true, 'the grace is over');
+-  // An integrity lock is not a pause: the clock runs through it, and so does the finalizer.
+-  const integrity = { ...session, status: 'locked_integrity' };
+-  assert.equal(secureExam.autoFinalizeAtFor(integrity, started), deadline + GRACE);
+-  assert.equal(secureExam.autoFinalizeDue(integrity, deadline + GRACE), true);
++  // The platform's own pause waits for the teacher (Q789): never the finalizer's, with its hold or without one.
++  for (const integrity of [
++    { ...session, status: 'locked_integrity', lockedAt: started + MINUTE, teacherPause: { since: started + MINUTE, holds: ['integrity'] } },
++    { ...session, status: 'locked_integrity', lockedAt: started + MINUTE },
++    { ...session, status: 'locked_integrity', lockedAt: deadline + MINUTE },
++    { ...session, status: 'locked_integrity' },
++  ]) {
++    assert.equal(secureExam.autoFinalizeAtFor(integrity, started + MINUTE), null);
++    assert.equal(secureExam.autoFinalizeDue(integrity, deadline + 600 * MINUTE), false);
++  }
+ });
+ 
+ test('extended time and added time are time left', () => {
+diff --git a/tests/platform/secureExamNavigationModel.test.mjs b/tests/platform/secureExamNavigationModel.test.mjs
+index 3a1bd8490..4f2c91ca4 100644
+--- a/tests/platform/secureExamNavigationModel.test.mjs
++++ b/tests/platform/secureExamNavigationModel.test.mjs
+@@ -309,7 +309,7 @@ test('the start rules describe moving around, and none of the one-way rules or j
+   }
+ });
+ 
+-test('a paused test: a teacher\'s pause stops the timer and says so; an integrity pause does not stop it (polish walk row 520)', () => {
++test('a paused test: the timer is stopped and the screen says so, for a teacher\'s pause and for the platform\'s (polish walk row 520; Q789)', () => {
+   const now = Date.UTC(2026, 9, 7, 14, 0, 0);
+   const base = { timed: true, timeLimitSeconds: 1800, expiresAt: now + 30 * 60000 };
+   const words = (session) => startScreenRules({ allowance: startScreenTime({ session, now }) }).join('\n');
+@@ -321,10 +321,13 @@ test('a paused test: a teacher\'s pause stops the timer and says so; an integrit
+   assert.equal(words({ ...base, status: 'in_progress', clockPaused: true, pausedRemainingSeconds: 500 }), teacher);
+   assert.equal(studentSessionStatus({ status: 'in_progress', clockPaused: true }).label, 'Paused by your teacher');
+   assert.equal(studentSessionStatus({ status: 'in_progress', clockPaused: false }).label, 'In progress');
+-  // The server's clock runs through an integrity pause, so its words stay.
+-  const integrity = words({ ...base, status: 'locked_integrity', clockPaused: false });
++  // The platform's own pause: its own words, and the clock stopped with the time the server says is left.
++  const integrity = words({ ...base, status: 'locked_integrity', clockPaused: true, pausedRemainingSeconds: 500 });
+   assert.match(integrity, /^This test is paused\. Your answers are saved\. Raise your hand/);
+-  assert.match(integrity, /has kept running: about 30 minutes are left\./);
++  assert.match(integrity, /Your timer is stopped: about 9 minutes are left\. It starts again when your teacher continues the test\./);
++  assert.doesNotMatch(integrity, /kept running/);
++  // The words follow what the server says of its clock, never the kind of pause.
++  assert.match(words({ ...base, status: 'locked_integrity', clockPaused: false }), /has kept running: about 30 minutes are left\./);
+   // An untimed one has no timer to speak of; one that is not paused has no pause line.
+   assert.match(words({ status: 'locked_proctor', clockPaused: true, timed: false, timeLimitSeconds: null }), /paused this test.*\nThis practice test is not timed\./);
+   assert.doesNotMatch(words({ ...base, status: 'in_progress' }), /paused this test|is stopped/);
+@@ -398,6 +401,7 @@ test('integrity messages name everything that counts toward the pause', () => {
+   }
+   assert.equal(INTEGRITY_WARNING_TEXT, 'One more time leaving the test window, or trying to copy, paste or right-click, will pause the test for your teacher.');
+   assert.equal(integrityPauseText(3), 'The test paused because you left the test window or tried to copy, paste or right-click 3 times in all. Your answers are saved. Raise your hand — your teacher can let you continue.');
++  assert.equal(integrityPauseText(3, { timeStopped: true }), 'The test paused because you left the test window or tried to copy, paste or right-click 3 times in all. Your answers are saved and your time is stopped. Raise your hand — your teacher can let you continue.');
+   assert.match(integrityPauseText(5), /5 times in all/);
+   assert.match(integrityPauseText(), /3 times in all/, 'the default limit');
+   assert.match(rules, /after 3 times in all, the test pauses/);
+diff --git a/tests/platform/secureExamNavigationWiring.test.mjs b/tests/platform/secureExamNavigationWiring.test.mjs
+index 080db45f9..dcb5496a9 100644
+--- a/tests/platform/secureExamNavigationWiring.test.mjs
++++ b/tests/platform/secureExamNavigationWiring.test.mjs
+@@ -223,7 +223,7 @@ test('a pause covers everything, takes focus, leaves nothing to type into, and r
+   assert.match(teacher, /\{session\.timed \? 'Your answers are saved and your time is stopped\.' : 'Your answers are saved\.'\} Wait here — it will continue when your teacher resumes it\./);
+   const integrity = overlay.slice(overlay.indexOf(') : (', overlay.indexOf("{pause === 'teacher' ? (")));
+   assert.match(integrity, /<h1 id="secure-pause-title" style=\{pauseTitle\}>Your test is paused<\/h1>/);
+-  assert.match(integrity, /\{integrityPauseText\(threshold\)\}/);
++  assert.match(integrity, /\{integrityPauseText\(threshold, \{ timeStopped: session\.timed === true && session\.clockPaused === true \}\)\}/);
+   assert.doesNotMatch(integrity, /Wait here/);
+   // A title that wraps on a phone has a line height of its own, and on the
+   // dark pause screen the screen's own light colour rather than the page's
+diff --git a/tests/platform/secureExamPauseClock.test.mjs b/tests/platform/secureExamPauseClock.test.mjs
+index 9721bf2d5..7e92f5ec5 100644
+--- a/tests/platform/secureExamPauseClock.test.mjs
++++ b/tests/platform/secureExamPauseClock.test.mjs
+@@ -7,13 +7,12 @@ import { classifySecureExamError, pauseKind } from '../../src/platform/assessmen
+ import { functionsBackendSource, topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
+ 
+ /*
+- * A TEACHER'S PAUSE STOPS THE CLOCK (follow-up to PR #461).
++ * A PAUSE STOPS THE CLOCK, WHOEVER MADE IT (follow-up to PR #461; Q789).
+  *
+- * A Test the teacher has paused or archived, or any test a proctor has paused,
+- * does not spend the student's time: the deadline moves with the clock while
++ * A Test the teacher has paused or archived, any test a proctor has paused, or
++ * one the platform paused at the integrity limit, does not spend the student's time: the deadline moves with the clock while
+  * the pause is on, and on resume it stands extended by the time paused and
+- * the seconds the paused screen takes to see it (TS09). An integrity lock is not a teacher's pause; the clock runs through
+- * it as before. The emulator suite drives the real callables
++ * the seconds the paused screen takes to see it (TS09). The emulator suite drives the real callables
+  * (tests/integration/secureExamNavigation.test.mjs).
+  */
+ 
+@@ -57,7 +56,7 @@ test('two holds stop the clock once; it runs again only when both are lifted', (
+   // Holds already on, or never on, change nothing; an unknown hold is not a pause.
+   assert.deepEqual(secureExam.withPauseHold(proctor, 'proctor', started + 9 * MINUTE), {});
+   assert.deepEqual(secureExam.withoutPauseHold(session, 'proctor', started + 9 * MINUTE), {});
+-  assert.deepEqual(secureExam.withPauseHold(session, 'integrity', started), {});
++  assert.deepEqual(secureExam.withPauseHold(session, 'something else', started), {});
+ });
+ 
+ test('a pause that begins after the deadline does not bring the test back', () => {
+@@ -125,7 +124,7 @@ test('a proctor pause and an assessment pause both hold the clock on the server;
+   const functionsIndex = functionsBackendSource();
+   const proctor = topLevelDeclaration(functionsIndex, 'exports.proctorExamAction');
+   assert.match(proctor, /if \(action === "lock"\) updated = \{ \.\.\.updated, status: "locked_proctor", lockReason: "Locked by proctor\.", lockedAt: now, \.\.\.secureExam\.withPauseHold\(session, "proctor", now\) \};/);
+-  assert.match(proctor, /if \(action === "unlock"\) updated = \{ \.\.\.updated, status: "in_progress", lockReason: null, unlockedAt: now, \.\.\.secureExam\.withoutPauseHold\(session, "proctor", now\) \};/);
++  assert.match(proctor, /const hold = session\.status === "locked_integrity" \? "integrity" : "proctor";\s+updated = \{ \.\.\.updated, status: "in_progress", lockReason: null, unlockedAt: now, \.\.\.secureExam\.withoutPauseHold\(session, hold, now\) \};/);
+   const lifecycle = topLevelDeclaration(functionsIndex, 'exports.manageAssignmentLifecycle');
+   assert.equal(lifecycle.match(/await holdCourseTestClocks\(db, ref\.id\);/g)?.length, 2, 'archive/unarchive and unpublish/publish both settle the holds');
+   // Each hold follows the assignment as its own transaction reads it, not a
+@@ -155,3 +154,62 @@ test('a test finished while held is not reported as paused', () => {
+   }
+   assert.equal(secureExam.publicSession({ ...held, status: 'locked_proctor' }).clockPaused, true, 'a locked test still is');
+ });
++
++/* --- the platform's own pause (Q789) -------------------------------------- */
++
++const paused = (at, more = {}) => {
++  const before = { ...session, violationCount: 3, ...more };
++  return { ...before, status: 'locked_integrity', lockedAt: at, ...secureExam.withPauseHold(before, 'integrity', at) };
++};
++
++test('the platform\'s pause stops the clock as a teacher\'s does, extended and added time included', () => {
++  for (const [name, more, minutes] of [
++    ['the test\'s own time', {}, 10],
++    ['extended time', { baseTimeLimitSeconds: 600, timeLimitSeconds: 900, extendedTimeMultiplier: 1.5 }, 15],
++    ['double time', { baseTimeLimitSeconds: 600, timeLimitSeconds: 1200, extendedTimeMultiplier: 2 }, 20],
++    ['extended time and added time', { baseTimeLimitSeconds: 600, timeLimitSeconds: 900, extendedTimeMultiplier: 1.5, addedTimeSeconds: 300 }, 20],
++    ['a pause before this one', { pausedSeconds: 120 }, 12],
++  ]) {
++    const locked = paused(started + 4 * MINUTE, more);
++    for (const minute of [5, 60, 6000]) {
++      const now = started + minute * MINUTE;
++      assert.equal(secureExam.deadlineFor(locked, now) - now, (minutes - 4) * MINUTE, `${name}: the same time left at minute ${minute}`);
++      assert.equal(secureExam.isExpired(locked, now), false, name);
++    }
++    const resumed = { ...locked, status: 'in_progress', ...secureExam.withoutPauseHold(locked, 'integrity', started + 60 * MINUTE) };
++    assert.equal(secureExam.deadlineFor(resumed) - (started + 60 * MINUTE), (minutes - 4) * MINUTE + secureExam.RESUME_GRACE_SECONDS * 1000, `${name}: all of it is there on the return`);
++    assert.equal(resumed.timeLimitSeconds, locked.timeLimitSeconds, 'the time paused is not multiplied, nor the limit changed');
++  }
++});
++
++test('a test the platform paused before its pause stored a hold is stopped from the moment it was paused', () => {
++  const unheld = { ...session, status: 'locked_integrity', violationCount: 3, lockedAt: started + 4 * MINUTE };
++  assert.deepEqual(secureExam.pauseHoldsOf(unheld), ['integrity']);
++  const now = started + 90 * MINUTE;
++  assert.equal(secureExam.deadlineFor(unheld, now) - now, 6 * MINUTE);
++  assert.equal(secureExam.publicSession({ ...unheld, startedAt: Date.now() - 90 * MINUTE, lockedAt: Date.now() - 86 * MINUTE }).pausedRemainingSeconds, 6 * 60);
++  const resumed = { ...unheld, status: 'in_progress', ...secureExam.withoutPauseHold(unheld, 'integrity', now) };
++  assert.equal(secureExam.deadlineFor(resumed, now) - now, 6 * MINUTE + secureExam.RESUME_GRACE_SECONDS * 1000);
++  assert.deepEqual(secureExam.pauseHoldsOf(resumed), [], 'once resumed, the old moment means nothing');
++  // Stored beside a teacher's pause of the assessment: stopped from whichever came first.
++  for (const [teacherAt, lockedAt] of [[3, 2], [2, 3]]) {
++    const both = { ...unheld, lockedAt: started + lockedAt * MINUTE, teacherPause: { since: started + teacherAt * MINUTE, holds: ['assignment'] } };
++    assert.equal(secureExam.clockPausedSince(both), started + 2 * MINUTE);
++  }
++  // Paused after its time was already up: still over, as with a teacher's pause.
++  assert.equal(secureExam.isExpired({ ...unheld, lockedAt: started + 11 * MINUTE }, now), true);
++});
++
++test('the teacher pausing the assessment as well: one clock, running again when both are lifted, in either order', () => {
++  for (const unheld of [false, true]) {
++    const locked = unheld ? { ...session, status: 'locked_integrity', lockedAt: started + 2 * MINUTE } : paused(started + 2 * MINUTE);
++    const both = { ...locked, ...secureExam.withPauseHold(locked, 'assignment', started + 3 * MINUTE) };
++    assert.equal(secureExam.clockPausedSince(both), started + 2 * MINUTE);
++    const letIn = { ...both, status: 'in_progress', ...secureExam.withoutPauseHold(both, 'integrity', started + 5 * MINUTE) };
++    assert.deepEqual([secureExam.pauseHoldsOf(letIn), secureExam.clockPausedSince(letIn)], [['assignment'], started + 2 * MINUTE], 'still stopped');
++    const running = { ...letIn, ...secureExam.withoutPauseHold(letIn, 'assignment', started + 8 * MINUTE) };
++    assert.equal(running.pausedSeconds, 6 * 60 + secureExam.RESUME_GRACE_SECONDS);
++    const opened = { ...both, ...secureExam.withoutPauseHold(both, 'assignment', started + 5 * MINUTE) };
++    assert.deepEqual([secureExam.pauseHoldsOf(opened), secureExam.clockPausedSince(opened)], [['integrity'], started + 2 * MINUTE], 'the assessment opening again does not let the student in');
++  }
++});
+diff --git a/tests/platform/secureExamSandboxContract.test.mjs b/tests/platform/secureExamSandboxContract.test.mjs
+index 4723fd64e..a9459c20f 100644
+--- a/tests/platform/secureExamSandboxContract.test.mjs
++++ b/tests/platform/secureExamSandboxContract.test.mjs
+@@ -105,12 +105,17 @@ test('a Digital SAT practice test: issue by position, skip, mark, module close,
+   assert.deepEqual(await event(1), { success: true, status: 'in_progress', violationCount: 1, lockThreshold: 3, warning: false });
+   assert.equal((await event(2)).warning, true);
+   assert.equal((await event(2)).duplicate, true, 'the same event is counted once');
+-  assert.deepEqual(await event(3), { success: true, status: 'locked_integrity', violationCount: 3, lockThreshold: 3, warning: false });
++  const last = await event(3);
++  assert.deepEqual([last.status, last.violationCount, last.lockThreshold, last.warning, last.clockPaused], ['locked_integrity', 3, 3, false, true]);
++  assert.ok(last.pausedRemainingSeconds > 0 && last.expiresAt > Date.now(), 'and where the clock stopped');
++  assert.equal((await refusal(service.finalizeSecureExam({ examSessionId: id, reason: 'timeExpired' }))).code, 'functions/failed-precondition');
+   const paused = await refusal(service.issueSecureExamQuestion({ examSessionId: id, position: 3 }));
+   assert.deepEqual([paused.code, paused.details.status], ['functions/failed-precondition', 'locked_integrity']);
+   assert.equal((await refusal(service.finalizeSecureExam({ examSessionId: id }))).message, 'A locked exam must be resolved by the proctor.');
+   assert.equal((await service.startSecureExamSession({ examSessionId: id })).session.status, 'locked_integrity', 'start returns a paused session unchanged');
+   await service.proctorExamAction({ examSessionId: id, action: 'unlock' });
++  const back = (await service.startSecureExamSession({ examSessionId: id })).session;
++  assert.deepEqual([back.status, back.clockPaused], ['in_progress', false], 'let back in with a running clock');
+ 
+   const finished = (await service.finalizeSecureExam({ examSessionId: id, reason: 'studentSubmit' })).session;
+   assert.deepEqual([finished.status, finished.feedbackReleased, finished.answeredQuestions], ['submitted', true, 1]);
