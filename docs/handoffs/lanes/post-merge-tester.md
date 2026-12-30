@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 53: main `23f5bdcca` (#1036: R7)
+
+Contains #1036 (R7): `knownDistrictsFromRecords` on. Previous round: `69f365799`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI on this commit is green. The walk runs no scheduled job. With R7, a scheduled job's run fails while the current district has no active, valid record, so the live record must be there before this is released (the readiness report's district-record and jobs lines); not checked here.
+
 ## Round 52: main `69f365799` (#1035: question mends 01 to 04)
 
 Contains #1035: practice question banks (ASVAB, grade 6, grade 7), their author scripts and the path release manifest. Previous round: `7ee7fe4b1`.
