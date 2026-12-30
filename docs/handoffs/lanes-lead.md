@@ -157,6 +157,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:59 UTC, 30 December 2026: PF1's patch has a new hash (test file only); audit three's word carries
+
+- Use this, not `a9a93ab5b7ff`: `slice-patches/track-sleek-look-on-launch-line/after-the-line-OWNER-GATED/REVIEW-SAYS-WHAT-THE-LESSON-HAS.patch` on `claude/lane-polish-fixes-assignments-library` at `652aa52064`, sha256 `a07ede58eb2d`, base `9273dc6bcb06`, end `ac7296069056`. Only its test file changed (19 lines added): it now catches three breaks the audit had got through. The page is unchanged. Audit three: CONFIRMED, TAKE once the owner says yes to PF1 (its page `80f8ef2044`). Still OWNER-GATED and not listed.
+
 ## 14:55 UTC, 30 December 2026: PF1 (the review page before a lesson is given): the cut has its audit; the question's words made exact
 
 - The cut, OWNER-GATED, not listed: `claude/lane-polish-fixes-assignments-library` at `a9a93ab5b7ff`, on track 3's full end `9273dc6bcb06`, end `9ee1b95def0a`. Audit three: CONFIRMED, TAKE once the owner says yes to PF1 (its page `3beee7a547`); it drove the page before and after with a full lesson, one with no planned times and a quiz alone, in the current district and a made-up one without the tools; only the changes on the PF1 list appear. Near tests 1,246, 0 fail; first load 0 / -1 / -1; ledger 0. It has NO SWITCH: a yes shows it to every teacher at the release that carries it. Not run on this base: whole suite, browser jobs, emulators. The pictures are of the older cut.
