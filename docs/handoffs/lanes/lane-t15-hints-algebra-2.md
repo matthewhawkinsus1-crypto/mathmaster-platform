@@ -99,10 +99,10 @@ By reading, 30 December 2026.
 - Limit: Read aloud and Translate on a tool question sit inside `QuestionEngine.jsx` and would not reach this hint.
 - Order: the two READY rows first, then this.
 
-**Cut:** `slice-patches/lane-t15-tool-hint/`, owner-gated, not applied, `225bf1b91d64` -> tree `ad32044236ca`. What was
+**Cut:** `slice-patches/lane-t15-tool-hint/`, owner-gated, not applied, `225bf1b91d64` -> tree `1f860ff1ff55` (sha256 `5216d3ec26e2`; the first cut, `a6bc82a5064f`, is withdrawn). What was
 checked, what is still running and what was not run: its README. Not yet audited.
 
 **The four hint patches: the auditor says TAKE.** Ten more emulator suites passed on their end tree with none failed: path
 choice report 5, challenge finish 897, Live Challenge launch 11, line graph launch 4, test-cycle certification 41, secure exam
 auto-finalize 11, secure exam navigation 26, demo people writer 27, canonical persistence 35, grade authority 14. The
-Firestore rules suite was stopped by a time limit and is running again.
+Firestore rules suite was stopped by a time limit, was run again from the start, and passed: 616.
