@@ -254,7 +254,7 @@ Five patches (the fifth is tests only) in [`slice-patches/on-the-launch-line/vis
 
 **For the owner, Q739 (not answered yet):** may these words and looks ship? Recommended: yes.
 
-**For the track 3 lane** (`claude/lane-polish-fixes-assignments-library`; a message to its session could not be delivered): proposed, track 3 goes first. `visitor/after-track-3/` is cut on its full end `aa114ec44e07`. Its button "Add it on the Sync tab" on each unlinked class's card becomes one card for all of them, so patch C changes its journey `unlinked` to ask the same of that card. If track 3 is cut again, these are too.
+**For the track 3 lane** (`claude/lane-polish-fixes-assignments-library`; a message to its session could not be delivered): the integrator ruled on 30 December that track 3 goes first. `visitor/after-track-3/` is cut on its full end `aa114ec44e07`. Its button "Add it on the Sync tab" on each unlinked class's card becomes one card for all of them, so patch C changes its journey `unlinked` to ask the same of that card. If track 3 is cut again, these are too.
 
 Two polish rows from audit nine, not done here: keyboard focus falls to the page body after "Link a class on the Sync tab", and Families still says "canonical student ID" (track 3 has that line's new words).
 
