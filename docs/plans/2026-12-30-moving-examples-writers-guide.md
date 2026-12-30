@@ -1,7 +1,7 @@
 # Moving examples: the writer's guide
 
 **Date:** 30 December 2026. **For:** the lanes that write moving examples, and their auditors. **Base:** `225bf1b91d` (the launch line's tip) with its trial, 02 to 60.
-**Status:** the form and its checker are built, with a first two plans: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch` on `claude/lane-polish-fixes-question-screen`. **Start from that patch.** It is not audited yet, and not on any line. The switch, `MOVING_EXPLANATIONS`, is off.
+**Status:** the form and its checker are built, with a first two plans: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch` on `claude/lane-polish-fixes-question-screen`. **Start from that patch.** Its audit's changes are in it; it is not on any line yet. The switch, `MOVING_EXPLANATIONS`, is off.
 
 A **plan** is plain data: one problem like the student's, with other numbers, and the steps that solve it. You write no drawing code. The program builds the picture from the plan, and refuses a plan it cannot build.
 
@@ -83,7 +83,7 @@ Track 14 keeps every `questionId` and changes no question's numbers (its answer,
 - **See it on a screen,** on the sealed rig: `tests/browser/movingExamplesWritten.mjs --lessons=<folder> --unit=<unit> --shots`, with the switch on in its own server. It plays every step of every plan on a laptop and a phone.
 - `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. It is proved to fail on a false step, a wrong answer, and a student's answer shown.
 - **The switch ledger:** `node scripts/switch-ledger.mjs --base <your base> --write-pending` makes one record for each new plan file. Its box is `b`, and its note is `notes/moving-examples-plans.md`.
-- **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
+- **Send one lesson at a time:** one patch, cut as one plain change (one commit, its ledger record in it), its sha256, its tree, how many questions it covers, and which it leaves out and why.
 
 ## 7. The split
 

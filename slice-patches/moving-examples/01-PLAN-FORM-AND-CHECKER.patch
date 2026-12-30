@@ -1,8 +1,8 @@
-From 0ec21f1981bd3e4b9e3a297b095b4c55bbc04791 Mon Sep 17 00:00:00 2001
+From 98dbb1079a15d0a90fa4bf7680eede7ab9d14150 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 16:34:15 +0000
-Subject: [PATCH 1/2] Moving examples: the plan form, its checker, and a first
- two plans
+Date: Wed, 30 Dec 2026 19:19:57 +0000
+Subject: [PATCH] Moving examples: the plan form, its checker, and a first two
+ plans
 
 A plan is data: a problem like the student's, its steps, its answer. The
 form turns one into the example the player already plays, and picks, from a
@@ -12,16 +12,20 @@ the app imports it yet, so the built site is unchanged.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- ...026-12-30-moving-examples-writers-guide.md | 102 +++++++
+ ...026-12-30-moving-examples-writers-guide.md | 102 ++++++
  .../notes/moving-examples-plans.md            |   8 +
- scripts/check-moving-examples.mjs             |  50 ++++
+ .../algebra1/module3-t1-l1.js.json            |   3 +
+ .../movingExamples/planForm.js.json           |   3 +
+ scripts/check-moving-examples.mjs             |  50 +++
  .../movingExamples/algebra1/module3-t1-l1.js  |  39 +++
- .../workedExample/movingExamples/planForm.js  | 189 ++++++++++++
- .../platform/helpers/movingExamplesCheck.mjs  | 282 ++++++++++++++++++
- tests/platform/movingExamplesPlans.test.mjs   | 135 +++++++++
- 7 files changed, 805 insertions(+)
+ .../workedExample/movingExamples/planForm.js  | 195 ++++++++++++
+ .../platform/helpers/movingExamplesCheck.mjs  | 298 ++++++++++++++++++
+ tests/platform/movingExamplesPlans.test.mjs   | 152 +++++++++
+ 9 files changed, 850 insertions(+)
  create mode 100644 docs/plans/2026-12-30-moving-examples-writers-guide.md
  create mode 100644 docs/plans/switch-ledger/notes/moving-examples-plans.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
  create mode 100644 scripts/check-moving-examples.mjs
  create mode 100644 src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
  create mode 100644 src/platform/supports/workedExample/movingExamples/planForm.js
@@ -150,6 +154,24 @@ index 0000000000..cfa9dbc72a
 +- `movingExamples/<course>/<unit>.js` are plans: data only, one file for each lesson and its Honors copy.
 +- Nothing in the app imports either yet, so they are in no build, whatever the switch says. The patch that wires them in keeps them behind the switch.
 +- How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+new file mode 100644
+index 0000000000..b6814383d1
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"9606f074d0fdf6b5","at":"+1,39 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +export default {"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+new file mode 100644
+index 0000000000..8479d89eaa
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7d4edd021af8bee7","at":"+1,195 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++]
 diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
 new file mode 100644
 index 0000000000..af8f82296c
@@ -253,10 +275,10 @@ index 0000000000..ab3df0994b
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
 new file mode 100644
-index 0000000000..282033a257
+index 0000000000..b40aacc589
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,195 @@
 +/*
 + * A WRITTEN MOVING EXAMPLE, FROM ITS PLAN (docs/plans/2026-12-30-moving-examples-writers-guide.md).
 + *
@@ -268,7 +290,7 @@ index 0000000000..282033a257
 + * move by Step Algebra's own engine, a check by putting the value in, a plane's
 + * lines and shading from their equations. Nothing imports this yet.
 + */
-+import { evaluate } from '../../../math/mathjs.js';
++import { compile } from '../../../math/mathjs.js';
 +import { latexToExpression, letterRunsAsProducts } from '../../../../../functions/shared/algebra/latexToExpression.mjs';
 +import { replayStepAlgebra } from '../stepAlgebraReplay.js';
 +import { withPlaneStages } from '../movingStage.js';
@@ -296,12 +318,16 @@ index 0000000000..282033a257
 +  return { sides: pieces.filter((_, index) => index % 2 === 0).map((side) => oneText(side.trim())), signs: pieces.filter((_, index) => index % 2).map((sign) => SIGNS[sign]) };
 +});
 +
++// Read once: the checker asks for one side's value at hundreds of places.
++const read = new Map();
++const made = (expression) => { if (!read.has(expression)) read.set(expression, compile(expression)); return read.get(expression); };
++
 +/** A side's value with its letters given. NaN where it has none. */
 +export const valueOf = (expression, values = {}, functions = {}) => {
 +  const scope = { ...values };
 +  Object.entries(functions).forEach(([name, rule]) => { scope[name] = (input) => valueOf(oneText(rule), { ...values, x: input }, functions); });
 +  try {
-+    const value = evaluate(expression, scope);
++    const value = made(expression).evaluate(scope);
 +    return typeof value === 'number' ? value : typeof value === 'object' && value && 'toNumber' in value ? value.toNumber() : NaN;
 +  } catch { return NaN; }
 +};
@@ -309,9 +335,11 @@ index 0000000000..282033a257
 +/* ------------------------------------------------------------- the picture */
 +
 +const near = (value) => (Math.abs(value - Math.round(value)) < 1e-9 ? Math.round(value) : value);
-+const shown = (value) => {
++// A problem written with decimals is checked in decimals: 6.5, not 13/2.
++const shown = (value, inDecimals = false) => {
 +  const whole = near(value);
 +  if (Number.isInteger(whole)) return String(whole);
++  if (inDecimals && Math.abs(value - Number(value.toFixed(4))) < 1e-9) return String(Number(value.toFixed(4)));
 +  for (let under = 2; under <= 60; under += 1) {
 +    const over = near(value * under);
 +    if (Number.isInteger(over)) return `${over < 0 ? '-' : ''}\\frac{${Math.abs(over)}}{${under}}`;
@@ -329,7 +357,7 @@ index 0000000000..282033a257
 +  const numbers = Object.fromEntries(Object.entries(values).map(([name, latex]) => [name, valueOf(oneText(latex))]));
 +  return list(start).map((relation) => {
 +    const applied = putIn(relation, values);
-+    const after = applied.split(SIGN).map((piece, index) => (index % 2 ? piece : shown(valueOf(oneText(piece.trim()), numbers)))).join(' ');
++    const after = applied.split(SIGN).map((piece, index) => (index % 2 ? piece : shown(valueOf(oneText(piece.trim()), numbers), /\d\.\d/.test(relation)))).join(' ');
 +    return { applied, after };
 +  });
 +};
@@ -448,10 +476,10 @@ index 0000000000..282033a257
 +};
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
 new file mode 100644
-index 0000000000..3508b54ef5
+index 0000000000..0c188eb050
 --- /dev/null
 +++ b/tests/platform/helpers/movingExamplesCheck.mjs
-@@ -0,0 +1,282 @@
+@@ -0,0 +1,298 @@
 +/*
 + * IS A WRITTEN MOVING EXAMPLE TRUE, AND DOES IT KEEP THE STUDENT'S ANSWER?
 + * One place for both, so the test, the writer's script and the auditor's sheet
@@ -475,7 +503,7 @@ index 0000000000..3508b54ef5
 +let LESSONS = null;
 +export const readLessonsFrom = (folder) => { LESSONS = fileURLToPath(folder); };
 +const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
-+const close = (a, b) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
++const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 +
 +/* ------------------------------------------------------------ is it true? */
 +
@@ -486,21 +514,37 @@ index 0000000000..3508b54ef5
 +}));
 +const lettersIn = (lines, functions = {}) => [...new Set(lines.flatMap(({ sides }) => sides).join(' ').replace(/\b(sqrt|abs|nthRoot|cbrt|pi|log|ln)\b/g, ' ').match(/[A-Za-z]/g) || [])].filter((name) => !(name in functions)).sort();
 +
-+// Where two sides cross, found by walking and halving, so a wrong root between the walking places is still met.
-+const WALK = Array.from({ length: 481 }, (_, index) => -60 + index / 4);
++// Where two sides meet, found by walking and halving, so a wrong root between the walking places is still met: a quarter
++// apart near zero, then farther and farther out to a million, because larger numbers are asked of writers.
++const FAR = Array.from({ length: 168 }, (_, index) => 60 * 1.06 ** (index + 1));
++const WALK = [...FAR.map((x) => -x).reverse(), ...Array.from({ length: 481 }, (_, index) => -60 + index / 4), ...FAR];
++// The plain number a search ended beside, where it is one: 1.1 and 2/3, not 1.0999999912.
++const plain = (x, gap) => [1e6, ...Array.from({ length: 60 }, (_, index) => index + 1)].map((under) => Math.round(x * under) / under).find((near) => Math.abs(near - x) < 1e-6 && Math.abs(gap(near)) <= Math.abs(gap(x)) + 1e-15) ?? x;
 +const crossings = ({ sides }, letter, others, functions) => sides.slice(1).flatMap((side, index) => {
 +  const gap = (x) => valueOf(`(${sides[index]})-(${side})`, { ...others, [letter]: x }, functions);
++  const gaps = WALK.map(gap);
 +  return WALK.slice(1).flatMap((right, place) => {
 +    let [low, high] = [WALK[place], right];
-+    let [atLow, atHigh] = [gap(low), gap(high)];
++    let atLow = gaps[place];
 +    if (atLow === 0) return [low];
-+    if (!(atLow * atHigh < 0)) return [];
-+    for (let turn = 0; turn < 70; turn += 1) {
-+      const middle = (low + high) / 2; const at = gap(middle);
-+      if (at === 0) return [middle];
-+      if (at * atLow < 0) { high = middle; atHigh = at; } else { low = middle; atLow = at; }
++    if (atLow * gaps[place + 1] < 0) {
++      for (let turn = 0; turn < 70; turn += 1) {
++        const middle = (low + high) / 2; const at = gap(middle);
++        if (at === 0) return [middle];
++        if (at * atLow < 0) high = middle; else { low = middle; atLow = at; }
++      }
++      return [low, (low + high) / 2, high];
 +    }
-+    return [low, (low + high) / 2, high];
++    // Touching without crossing, as a square does: the lowest place between the neighbors, if it comes down to nothing.
++    const after = WALK[place + 2];
++    if (after === undefined || !(Math.abs(gaps[place + 1]) <= Math.abs(atLow) && Math.abs(gaps[place + 1]) <= Math.abs(gaps[place + 2]))) return [];
++    high = after;
++    for (let turn = 0; turn < 120; turn += 1) {
++      const third = (high - low) / 3;
++      if (Math.abs(gap(low + third)) <= Math.abs(gap(high - third))) high -= third; else low += third;
++    }
++    const lowest = plain((low + high) / 2, gap);
++    return Math.abs(gap(lowest)) < 1e-9 ? [lowest] : [];
 +  });
 +});
 +const FIXED = [[1.5, -2.25, 3], [-4, 2.5, 0.75], [7, 1, -3.5]];
@@ -736,10 +780,10 @@ index 0000000000..3508b54ef5
 +};
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
 new file mode 100644
-index 0000000000..b129777216
+index 0000000000..89c9342a67
 --- /dev/null
 +++ b/tests/platform/movingExamplesPlans.test.mjs
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,152 @@
 +/*
 + * EVERY WRITTEN MOVING EXAMPLE IS TRUE, ENDS ON ITS ANSWER, AND KEEPS THE STUDENT'S
 + * (docs/plans/2026-12-30-moving-examples-writers-guide.md).
@@ -858,6 +902,12 @@ index 0000000000..b129777216
 +  assert.equal(coveredBy(its, plan.covers[0]).file, found.file);
 +});
 +
++test('a problem in decimals is checked in decimals, and any other in fractions', () => {
++  const after = (start, x) => buildMovingExample({ id: 'check', problem: 'p', start, answer: `x = ${x}`, steps: [{ check: { put: { x } }, say: 's' }] }).steps[0].board.after;
++  assert.equal(after('0.5x + 4 = x + 1.5', '5'), '6.5 = 6.5');
++  assert.equal(after('\\frac{1}{2}x + 4 = x + \\frac{3}{2}', '5'), '\\frac{13}{2} = \\frac{13}{2}');
++});
++
 +test('lines and values are compared by what they mean', () => {
 +  assert.equal(sameSolutions('2x = 6', 'x = 3'), true);
 +  assert.equal(sameSolutions('7x = 1', 'x = \\frac{1}{7}'), true);
@@ -869,47 +919,23 @@ index 0000000000..b129777216
 +  assert.equal(sameSolutions('x^{2} = 9', 'x = 3 \\text{ or } x = -3'), true);
 +  assert.equal(sameSolutions('2x + y = 5', 'y = -2x + 5'), true);
 +  assert.equal(sameSolutions('2x + y = 5', 'y = 2x + 5'), false);
++  // Beyond 60, where the first walk ended, and a square, which touches and does not cross (track 13's audit).
++  assert.equal(sameSolutions('2x + 10 = 150', 'x = 70'), true);
++  assert.equal(sameSolutions('2x + 10 = 150', 'x = 80'), false);
++  assert.equal(sameSolutions('x < 70', 'x < 80'), false);
++  assert.equal(sameSolutions('x + y = 500', 'x + y = 400'), false);
++  assert.equal(sameSolutions('(x - 1.1)^{2} = 0', '(x - 1.3)^{2} = 0'), false);
++  assert.equal(sameSolutions('(x - 1.1)^{2} = 0', 'x = 1.1'), true);
++  assert.equal(sameSolutions('9x^{2} - 12x + 4 = 0', 'x = \\frac{2}{3}'), true);
++  assert.equal(sameSolutions('0.05x = 1250', 'x = 25000'), true);
++  assert.equal(sameSolutions('0.05x = 1250', 'x = 2500'), false);
++  assert.equal(sameSolutions('x + 5 = x + 6', '5 = 6'), true, 'none, far out too');
 +  assert.equal(sameValue('\\sqrt{50}', '5\\sqrt{2}'), true);
 +  assert.equal(sameValue('x^{2} \\cdot x^{3}', 'x^{5}'), true);
 +  assert.equal(sameValue('x^{2} \\cdot x^{3}', 'x^{6}'), false);
 +  assert.equal(sameValue('(x + 2)^{2}', 'x^{2} + 4'), false);
 +  assert.equal(sameValue('\\frac{x^{2} - 9}{x - 3}', 'x + 3'), true, 'except where the first has no value');
 +});
--- 
-2.43.0
-
-
-From 454693970d7fc6576c0370892aed6d2941e4a17d Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 16:34:53 +0000
-Subject: [PATCH 2/2] Ledger: moving examples' plan form, box b
-
-Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
----
- .../movingExamples/algebra1/module3-t1-l1.js.json              | 3 +++
- .../supports/workedExample/movingExamples/planForm.js.json     | 3 +++
- 2 files changed, 6 insertions(+)
- create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
-new file mode 100644
-index 0000000000..b6814383d1
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"9606f074d0fdf6b5","at":"+1,39 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +export default {"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-new file mode 100644
-index 0000000000..83fb253fd0
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"13a40b4bb66c1319","at":"+1,189 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from '../../../math/mathjs.js';"}
-+]
 -- 
 2.43.0
 

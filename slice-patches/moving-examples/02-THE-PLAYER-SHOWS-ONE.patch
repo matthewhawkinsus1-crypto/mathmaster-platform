@@ -1,8 +1,7 @@
-From 2abc4d1c4be643ffdd2c6be12629c5f302902934 Mon Sep 17 00:00:00 2001
+From 0378710dc2b96f27b0ebb2059207dbc78c6ca4c0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 17:05:32 +0000
-Subject: [PATCH 1/2] Moving examples: a question shows the example written for
- it
+Date: Wed, 30 Dec 2026 19:23:43 +0000
+Subject: [PATCH] Moving examples: a question shows the example written for it
 
 Behind MOVING_EXPLANATIONS, off as shipped. When a question is met, the
 player looks for an example written for it, loads that one lesson's file, and
@@ -14,18 +13,20 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  ...026-12-30-moving-examples-writers-guide.md |  29 ++-
  .../notes/moving-examples-plans.md            |   2 +-
- .../switch-ledger/src/QuestionEngine.jsx.json |   9 +
- .../WorkedExamplePlayer.jsx.json              |   3 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   5 +
+ .../WorkedExamplePlayer.jsx.json              |   1 +
+ .../workedExample/examplePlayer.js.json       |   4 +
  .../algebra1/module3-t1-l1.js.json            |   2 +-
  .../movingExamples/catalogue.js.json          |   3 +
  .../movingExamples/loadWritten.js.json        |   3 +
  .../movingExamples/planForm.js.json           |   2 +-
  .../movingExamples/questionMark.js.json       |   3 +
- .../movingExamples/useWrittenExample.js.json  |   3 +
+ .../movingExamples/useWrittenExamples.js.json |   3 +
+ .../movingExamples/writtenExamples.js.json    |   3 +
  .../movingExamples/writtenWords.js.json       |   3 +
  scripts/build-moving-catalogue.mjs            |  38 ++++
  scripts/lib/movingExampleUnits.mjs            |  42 ++++
- src/QuestionEngine.jsx                        |  11 +-
+ src/QuestionEngine.jsx                        |  10 +-
  .../workedExample/WorkedExamplePlayer.jsx     |   2 +
  .../supports/workedExample/examplePlayer.js   |   9 +
  .../movingExamples/algebra1/module3-t1-l1.js  |   4 +-
@@ -37,16 +38,18 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../movingExamples/writtenExamples.js         |  44 ++++
  .../movingExamples/writtenWords.js            |  13 ++
  tests/browser/movingExamplesWritten.html      |   8 +
- tests/browser/movingExamplesWritten.mjs       | 203 ++++++++++++++++++
+ tests/browser/movingExamplesWritten.mjs       | 209 ++++++++++++++++++
  tests/browser/movingExamplesWrittenMain.jsx   |  68 ++++++
  .../platform/helpers/movingExamplesCheck.mjs  |  25 ++-
- .../movingExamplesInThePlayer.test.mjs        | 145 +++++++++++++
+ .../movingExamplesInThePlayer.test.mjs        | 145 ++++++++++++
  tests/platform/movingExamplesPlans.test.mjs   |  20 +-
- 30 files changed, 822 insertions(+), 26 deletions(-)
+ 32 files changed, 828 insertions(+), 26 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/catalogue.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/questionMark.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json
  create mode 100644 scripts/build-moving-catalogue.mjs
  create mode 100644 scripts/lib/movingExampleUnits.mjs
@@ -147,80 +150,61 @@ index cfa9dbc72a..295964b99b 100644
 +- `useWrittenExamples.js`, `loadWritten.js`, `questionMark.js` and `catalogue.js` find a question its plans; `writtenExamples.js` hands one to `examplePlayer.js`; `writtenWords.js` gives it its Spanish. `QuestionEngine.jsx`, `examplePlayer.js` and `WorkedExamplePlayer.jsx` use them only where the build defines the switch as true.
  - How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 6115bce458..0e3de1de78 100644
+index 6115bce458..d9af88bfd7 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -20,27 +20,34 @@
- {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -5,6 +5,7 @@
+ {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
++{"key":"112635e0a657545a","at":"+2480,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;"},
+ {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+@@ -21,9 +22,11 @@
  {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
-+{"key":"4ece9dca8f4f0213","at":"+2452","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    if (!similarExample) return;"},
  {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
++{"key":"4fea69bcc05d8e18","at":"+138,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;"},
  {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
  {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
-+{"key":"527bdd767baa6c75","at":"+332,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExample : null;"},
  {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"5d3dd0396c6fd14e","at":"+2381,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({ stored: question, question: processedQuestion, offered: exampleRule.offered, open: similarOpen });"},
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
  {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
-+{"key":"77a7a7ca56640a58","at":"+2487","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  }, [exampleOpensNow]);"},
  {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
- {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"7e572f008022125b","at":"+2810","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: a teacher's preview of a tool question that lacks its numbers is labelled \"Example only\" above the tool, on every setting. Nothing is added to a student's screen. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
- {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
-+{"key":"8708c3e0230fa87e","at":"+2394,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({ stored: question, question: processedQuestion, today: similarExample, offered: exampleRule.offered, assign"},
- {"key":"8fb92da713287867","at":"+3160","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
- {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
-+{"key":"91eaa755c7529354","at":"+2481","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    if (!exampleOpensNow) return;"},
- {"key":"922eceacfc596fb6","at":"+199,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
- {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
- {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
- {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
-+{"key":"a095881030589f09","at":"+2773","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  const similarOffered = Boolean(similarExample && !similarOpen && !locked);"},
-+{"key":"a2dda5e3b57d8582","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExample } from './platform/supports/workedExample/movingExamples/useWrittenExample.js';"},
- {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"b174aff79154315b","at":"+1059,18","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool or graph question lacks its numbers reads \"This question is not ready\" and nothing is mounted to answer. Off, or unread, it opens as before, after one settings read (up to 4 seconds); a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
-@@ -52,6 +59,7 @@
- {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
- {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
- {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"d5d8742a37ad54f4","at":"+3632","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -          avoidPrompts={similarExample ? [similarExample.prompt] : []}"},
- {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
- {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
- {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
-@@ -63,6 +71,7 @@
+@@ -63,7 +66,9 @@
  {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
-+{"key":"f8a2c6e4e001655c","at":"+2492,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    () => (exampleOpenedByItself && workedExampleContext?.fadeTurn === true ? fadedExample(similarExample) : similarExample),"},
++{"key":"f44f1470fbaef2f6","at":"+2394","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
  {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
++{"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
  {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
  {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
-index 79021640cf..860b3982b8 100644
+index 79021640cf..847bfc90b9 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
-@@ -7,12 +7,15 @@
+@@ -3,6 +3,7 @@
+ {"key":"1a2e27236086f400","at":"+32","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
+ {"key":"2a7761489921fa4a","at":"+136","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"374ce4d03a070a6b","at":"+579,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +        {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}"},
+ {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
  {"key":"4c5873d49e372df8","at":"+553","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.why ? ("},
  {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
- {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
-+{"key":"7769888b02e70c98","at":"+33","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenWordsFor } from './movingExamples/writtenWords.js';"},
- {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
- {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
- {"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-+{"key":"a5b47df50b855648","at":"+581,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +        {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? writtenWords(example, at, translation) : null)}"},
- {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
- {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
- {"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
-+{"key":"e9e80891594e5cc1","at":"+414","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const writtenWords = globalThis.__MOVING_EXPLANATIONS__ ? writtenWordsFor : null;"},
- {"key":"ff8805a7ab0ee614","at":"+281","box":"b","what":"MOVING_EXPLANATIONS: -        <g key={`p${index}`} data-example-plane-point=\"\">"},
- {"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
- ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+new file mode 100644
+index 0000000000..3b37b9d472
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"e121478579fdb00a","at":"+430,8","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__) {"},
++{"key":"e62c7993d9abf017","at":"+68","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenExampleFor } from './movingExamples/writtenExamples.js';"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
 index b6814383d1..8db6977ea5 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
@@ -241,21 +225,21 @@ index 0000000000..5df3f54c71
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
 new file mode 100644
-index 0000000000..7a32c19e44
+index 0000000000..633b50ee8e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"911aa06e3647f0ad","at":"+1,23 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import catalogue from './catalogue.js';"}
++{"key":"795f3cef376b1b05","at":"+1,23 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import catalogue from './catalogue.js';"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-index 83fb253fd0..e7ef8e2d46 100644
+index 8479d89eaa..02568f29c0 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"13a40b4bb66c1319","at":"+1,189 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from '../../../math/mathjs.js';"}
-+{"key":"2b80bf1838e8c4b0","at":"+1,210 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { evaluate } from '../../../math/mathjs.js';"}
+-{"key":"7d4edd021af8bee7","at":"+1,195 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"89a30e603e4cbd5e","at":"+1,219 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/questionMark.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/questionMark.js.json
 new file mode 100644
@@ -266,23 +250,32 @@ index 0000000000..0d82d36147
 +[
 +{"key":"f8d4d78ec12f717c","at":"+1,16 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export const questionMark = (question) => {"}
 +]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json
 new file mode 100644
-index 0000000000..a9869c2d57
+index 0000000000..179e39dae9
 --- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b2d86dfd4d25cc89","at":"+1,65 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useEffect, useMemo, useState } from 'react';"}
++{"key":"70024461be7622e7","at":"+1,40 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useEffect, useRef, useState } from 'react';"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+new file mode 100644
+index 0000000000..4243f232d0
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a6e2a81465e4fd0e","at":"+1,44 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json
 new file mode 100644
-index 0000000000..04ec8c16f3
+index 0000000000..400bdac8b2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0234a230c8150bd7","at":"+1,13 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export const writtenWordsFor = (example, at, translation) => {"}
++{"key":"274deef3057d9174","at":"+1,13 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export const writtenWordsFor = (example, at, translation) => {"}
 +]
 diff --git a/scripts/build-moving-catalogue.mjs b/scripts/build-moving-catalogue.mjs
 new file mode 100644
@@ -377,7 +370,7 @@ index 0000000000..855ddda756
 +  'algebra2-honors/thanksgiving': ['thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json'],
 +});
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 6ce148ce77..b7e4a1b714 100644
+index 6ce148ce77..6534d2a8d7 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -31,6 +31,7 @@ import { buildQuestionHints, diagnosisHint, hintLadderView, hintRelease } from '
@@ -388,17 +381,16 @@ index 6ce148ce77..b7e4a1b714 100644
  import { EXAMPLE_OPENED_ANNOUNCEMENT, exampleOpensByItself, exampleSectionRule, fadedExample, lessonExampleContext, workedExampleFor } from './platform/supports/workedExample/examplePlayer.js';
  import { focusAfterYourTurn } from './platform/supports/workedExample/yourTurnFocus.js';
  import { spotTheMistakeFor } from './platform/supports/workedExample/spotTheMistake.js';
-@@ -328,6 +329,9 @@ const questionAsShown = (question) => {
-   return stableStringify([shown, familyDelivery?.fingerprint]);
- };
- 
+@@ -134,6 +135,8 @@ const VISUALLY_HIDDEN = Object.freeze({ position: 'absolute', width: 1, height:
+ // Asks exampleOpensByItself every condition but the example's own fade, which
+ // only the played example knows (a Step Algebra example played when wanted).
+ const EXAMPLE_THAT_HANDS_OVER = Object.freeze({ handOverAfter: 1 });
 +// Off as shipped: the build folds this to nothing, and useWrittenExamples.js with it.
 +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;
-+
- function QuestionEngineBody({
-   question,
-   onGrade,
-@@ -2375,6 +2379,9 @@ function QuestionEngineBody({
+ // A tool of the bar, drawn in its More menu (declutter).
+ const FOLDED_TOOL_STYLE = { padding: '9px 14px', borderRadius: '999px', border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 'bold', cursor: 'pointer' };
+ const HINT_OFFER_BUTTON_STYLE = Object.freeze({ marginLeft: 6, minHeight: 36, padding: '6px 12px', borderRadius: 999, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' });
+@@ -2375,6 +2378,9 @@ function QuestionEngineBody({
      locked,
    });
    const playStepAlgebraExample = similarOpen || locked || exampleMayOpenByItself || exampleReplayFor === processedQuestion;
@@ -408,7 +400,7 @@ index 6ce148ce77..b7e4a1b714 100644
    const similarExample = useMemo(
      () => (exampleRule.offered ? workedExampleFor(processedQuestion, {
        seed: Number(record.variantIndex) || 0,
-@@ -2385,7 +2392,7 @@ function QuestionEngineBody({
+@@ -2385,7 +2391,7 @@ function QuestionEngineBody({
        subSkills: exampleRule.subSkills,
        playStepAlgebra: playStepAlgebraExample,
      }) : null),
@@ -417,7 +409,7 @@ index 6ce148ce77..b7e4a1b714 100644
    );
    // SPOT THE MISTAKE (WE-F): after an example, wherever the section shows one
    // (so never on a DOL, quiz or test), built from this question's own common
-@@ -2471,6 +2478,8 @@ function QuestionEngineBody({
+@@ -2471,6 +2477,8 @@ function QuestionEngineBody({
    });
    useEffect(() => {
      if (!exampleOpensNow) return;
@@ -561,7 +553,7 @@ index 0000000000..b8c2c9f3d3
 +
 +export { movingExampleFor };
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
-index 282033a257..23988726fb 100644
+index b40aacc589..82aa4765b4 100644
 --- a/src/platform/supports/workedExample/movingExamples/planForm.js
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
 @@ -7,12 +7,13 @@
@@ -571,7 +563,7 @@ index 282033a257..23988726fb 100644
 - * lines and shading from their equations. Nothing imports this yet.
 + * lines and shading from their equations. Loaded on demand (loadWritten.js).
   */
- import { evaluate } from '../../../math/mathjs.js';
+ import { compile } from '../../../math/mathjs.js';
  import { latexToExpression, letterRunsAsProducts } from '../../../../../functions/shared/algebra/latexToExpression.mjs';
  import { replayStepAlgebra } from '../stepAlgebraReplay.js';
  import { withPlaneStages } from '../movingStage.js';
@@ -579,7 +571,7 @@ index 282033a257..23988726fb 100644
  import { authoredExampleLeak } from '../authoredExampleGuard.js';
  import { similarExampleIsSafe } from '../similarProblem.js';
  
-@@ -60,11 +61,24 @@ const shown = (value) => {
+@@ -66,11 +67,24 @@ const shown = (value, inDecimals = false) => {
    return Number(value.toFixed(4)) === value ? String(value) : fail(`a value that is not exact: ${value}`);
  };
  
@@ -608,7 +600,7 @@ index 282033a257..23988726fb 100644
  
  const checkLines = (start, values) => {
    const numbers = Object.fromEntries(Object.entries(values).map(([name, latex]) => [name, valueOf(oneText(latex))]));
-@@ -124,7 +138,7 @@ const lineStep = (step, from) => {
+@@ -130,7 +144,7 @@ const lineStep = (step, from) => {
  /**
   * The example a plan makes, as examplePlayer.js hands one over, or an error
   * that says which step cannot be made:
@@ -617,7 +609,7 @@ index 282033a257..23988726fb 100644
   */
  export const buildMovingExample = (plan) => {
    let now = plan.start ?? null;
-@@ -133,6 +147,7 @@ export const buildMovingExample = (plan) => {
+@@ -139,6 +153,7 @@ export const buildMovingExample = (plan) => {
    // The tiles are played together, by the engine, from the line they start on to the solved one.
    let played = null;
    let tile = 0;
@@ -625,7 +617,7 @@ index 282033a257..23988726fb 100644
    const steps = plan.steps.map((step, index) => {
      const at = (what) => fail(`${plan.id}, step ${index + 1}: ${what}`);
      let made;
-@@ -157,12 +172,21 @@ export const buildMovingExample = (plan) => {
+@@ -163,12 +178,21 @@ export const buildMovingExample = (plan) => {
      now = made.after;
      // Read whole by a screen reader: the words, then the line they lead to.
      const result = made.plane ? '' : ` ${list(made.result ?? made.after).map((latex) => `$${latex}$`).join(', ')}.`;
@@ -801,10 +793,10 @@ index 0000000000..1f53827bb2
 +</html>
 diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
 new file mode 100644
-index 0000000000..f9684d9807
+index 0000000000..8dc38d7caf
 --- /dev/null
 +++ b/tests/browser/movingExamplesWritten.mjs
-@@ -0,0 +1,203 @@
+@@ -0,0 +1,209 @@
 +// THE WRITTEN MOVING EXAMPLES, ON A STUDENT'S SCREEN (docs/plans/2026-12-30-moving-examples-writers-guide.md).
 +//
 +//   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
@@ -963,16 +955,22 @@ index 0000000000..f9684d9807
 +  await context.close();
 +}
 +{
-+  // The lesson's file comes after three seconds: today's example is shown, and it does not change while it is read.
-+  const { page, context } = await open(LAPTOP, { ...query, role: 'practice' }, { before: (made) => made.route('**/movingExamples/catalogue.js*', async (route) => { await new Promise((done) => { setTimeout(done, 3000); }); await route.continue(); }) });
-+  await page.waitForTimeout(300);
-+  if (await offered(page)) {
++  // The lesson's file comes after five seconds. The question has given up waiting by then (PATIENCE_MS, 1.5 seconds), so
++  // today's example is on offer; opened, it does not change when the file comes.
++  const { page, context } = await open(LAPTOP, { ...query, role: 'practice' }, { before: (made) => made.route('**/movingExamples/catalogue.js*', async (route) => { await new Promise((done) => { setTimeout(done, 5000); }); await route.continue(); }) });
++  await page.waitForTimeout(1900);
++  const there = await offered(page);
++  check(there, 'a file that comes late: today\'s example is offered when the question stops waiting', there ? 'offered' : 'nothing offered');
++  if (there) {
++    const came = page.waitForResponse(/catalogue\.js/, { timeout: 15000 });
 +    await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click();
 +    await player(page).first().waitFor();
 +    const early = await sourceNow(page);
-+    await page.waitForTimeout(4000);
-+    check(early !== 'written' && await sourceNow(page) === early, 'a file that comes late changes nothing under the student\'s eyes', `${early}, then ${await sourceNow(page)}`);
-+  } else check(true, 'a file that comes late: nothing was offered before it came', 'none');
++    await came;
++    await page.waitForTimeout(1500);
++    const later = await sourceNow(page);
++    check(early !== 'written' && later === early, 'and once it is open, the file that comes changes nothing under the student\'s eyes', `${early}, then ${later}`);
++  }
 +  await context.close();
 +}
 +{
@@ -1083,7 +1081,7 @@ index 0000000000..2124e66b1e
 +
 +createRoot(document.getElementById('root')).render(<Harness />);
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
-index 3508b54ef5..cb70d906e8 100644
+index 0c188eb050..6319bbc526 100644
 --- a/tests/platform/helpers/movingExamplesCheck.mjs
 +++ b/tests/platform/helpers/movingExamplesCheck.mjs
 @@ -6,9 +6,13 @@
@@ -1100,7 +1098,7 @@ index 3508b54ef5..cb70d906e8 100644
  import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
  
  // As a build with the switch on: a move is then handed over in parts, for the picture (stepAlgebraReplay.js reads it when it plays).
-@@ -172,6 +176,15 @@ export const wordFaults = (plan) => {
+@@ -188,6 +192,15 @@ export const wordFaults = (plan) => {
        if (/\b(simply|just|obviously|clearly|easy)\b|—/i.test(step[name] || '')) faults.push(`${at}: plain words, please: ${step[name]}`);
      });
    });
@@ -1116,7 +1114,7 @@ index 3508b54ef5..cb70d906e8 100644
    return faults;
  };
  
-@@ -194,6 +207,15 @@ export const lessonQuestions = (file, viewer = 'made-up-viewer-1') => {
+@@ -210,6 +223,15 @@ export const lessonQuestions = (file, viewer = 'made-up-viewer-1') => {
    }
    return lessons.get(key);
  };
@@ -1132,7 +1130,7 @@ index 3508b54ef5..cb70d906e8 100644
  export const lessonFiles = () => readdirSync(LESSONS, { recursive: true }).filter((name) => name.endsWith('.json')).sort();
  
  const spelled = (value) => bare(value).toLowerCase().replace(/[*.]$/g, '').replace(/\*/g, '');
-@@ -236,7 +258,8 @@ export const safetyFaults = (unit, plans) => {
+@@ -252,7 +274,8 @@ export const safetyFaults = (unit, plans) => {
      const first = find('made-up-viewer-1');
      const pool = built.filter(({ plan }) => plan.covers.includes(cover));
      if (!first || !pool.length) return [];
@@ -1294,7 +1292,7 @@ index 0000000000..fe9ee80fd1
 +  assert.match(executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx')), /globalThis\.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback \? example\?\.wordsFor\?\.\(at, translation\) : null/);
 +});
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
-index b129777216..4f637b0a45 100644
+index 89c9342a67..d768095799 100644
 --- a/tests/platform/movingExamplesPlans.test.mjs
 +++ b/tests/platform/movingExamplesPlans.test.mjs
 @@ -33,10 +33,12 @@ test('every step of every plan moves, in few enough beats', async () => {
@@ -1358,194 +1356,9 @@ index b129777216..4f637b0a45 100644
 +  assert.equal(boardOf('0.3(2x + 10) + 0.1x = 0.5(x + 8)', '2x = 6').before, '\\begin{array}{l}0.3(2x + 10) + 0.1x\\\\\\quad = 0.5(x + 8)\\end{array}');
 +});
 +
- test('lines and values are compared by what they mean', () => {
-   assert.equal(sameSolutions('2x = 6', 'x = 3'), true);
-   assert.equal(sameSolutions('7x = 1', 'x = \\frac{1}{7}'), true);
--- 
-2.43.0
-
-
-From 272152d20c8817a7f42ced8b24a6a257f9812c0d Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 17:05:53 +0000
-Subject: [PATCH 2/2] Ledger: written moving examples in the player, box b
-
-Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
----
- .../switch-ledger/src/QuestionEngine.jsx.json      | 14 +++++---------
- .../workedExample/WorkedExamplePlayer.jsx.json     |  4 +---
- .../supports/workedExample/examplePlayer.js.json   |  4 ++++
- .../movingExamples/loadWritten.js.json             |  2 +-
- .../workedExample/movingExamples/planForm.js.json  |  2 +-
- .../movingExamples/useWrittenExample.js.json       |  3 ---
- .../movingExamples/useWrittenExamples.js.json      |  3 +++
- .../movingExamples/writtenExamples.js.json         |  3 +++
- .../movingExamples/writtenWords.js.json            |  2 +-
- 9 files changed, 19 insertions(+), 18 deletions(-)
- create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
- delete mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json
- create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
-
-diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 0e3de1de78..f029398767 100644
---- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-+++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-@@ -5,6 +5,7 @@
- {"key":"0853b4e6eae8d2d0","at":"+3267,9","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"0c8bf20423f336ca","at":"+2085","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
- {"key":"0e72846ee462904c","at":"+1166,5","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
-+{"key":"112635e0a657545a","at":"+2481,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__ && similarExample.onlyAsked) return;"},
- {"key":"122a0c8a275b6482","at":"+4154","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
- {"key":"19be1ece0cc775e4","at":"+4069","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
- {"key":"1df9e3ed4f1f5ddd","at":"+4238,3","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
-@@ -20,34 +21,28 @@
- {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
- {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
--{"key":"4ece9dca8f4f0213","at":"+2452","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    if (!similarExample) return;"},
- {"key":"4f9743f718303142","at":"+550,8","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
- {"key":"50c211cb09fd42aa","at":"+4378","box":"b","what":"Classwork notes: +          {classworkNotesCards}"},
- {"key":"51e723aa2b8389a1","at":"+94,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
--{"key":"527bdd767baa6c75","at":"+332,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExample : null;"},
- {"key":"56bd8245b0b18832","at":"+3401,21","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
-+{"key":"5d3dd0396c6fd14e","at":"+2382,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({ stored: question, question: processedQuestion, offered: exampleRule.offered, open: similarOpen });"},
- {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
- {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
--{"key":"77a7a7ca56640a58","at":"+2487","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  }, [exampleOpensNow]);"},
- {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"7a54755d7964c282","at":"+3663","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
- {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"7e572f008022125b","at":"+2810","box":"d","what":"TOOL-SAMPLE-NEVER-GRADED: a teacher's preview of a tool question that lacks its numbers is labelled \"Example only\" above the tool, on every setting. Nothing is added to a student's screen. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
- {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
--{"key":"8708c3e0230fa87e","at":"+2394,4","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +  const written = useWritten?.({ stored: question, question: processedQuestion, today: similarExample, offered: exampleRule.offered, assign"},
- {"key":"8fb92da713287867","at":"+3160","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
- {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
- {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
--{"key":"91eaa755c7529354","at":"+2481","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    if (!exampleOpensNow) return;"},
- {"key":"922eceacfc596fb6","at":"+199,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
- {"key":"948c4dada222b89b","at":"+3334","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
- {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
- {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
--{"key":"a095881030589f09","at":"+2773","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -  const similarOffered = Boolean(similarExample && !similarOpen && !locked);"},
--{"key":"a2dda5e3b57d8582","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExample } from './platform/supports/workedExample/movingExamples/useWrittenExample.js';"},
- {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
- {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
- {"key":"b174aff79154315b","at":"+1059,18","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool or graph question lacks its numbers reads \"This question is not ready\" and nothing is mounted to answer. Off, or unread, it opens as before, after one settings read (up to 4 seconds); a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
-@@ -57,9 +52,9 @@
- {"key":"bc0f5b5c166d4f95","at":"+320,7","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
- {"key":"c420ef06e86a4d23","at":"+3687","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
- {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
-+{"key":"c983f3734000114c","at":"+332,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const useWritten = globalThis.__MOVING_EXPLANATIONS__ ? useWrittenExamples : null;"},
- {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
- {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
--{"key":"d5d8742a37ad54f4","at":"+3632","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -          avoidPrompts={similarExample ? [similarExample.prompt] : []}"},
- {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
- {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
- {"key":"db41f903e2c57a05","at":"+3628,2","box":"a","what":"no tilted Correct over the student's answer, for the owner's yes (notes/no-stamp-over-answer.md)"},
-@@ -71,8 +66,9 @@
- {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
- {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
--{"key":"f8a2c6e4e001655c","at":"+2492,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    () => (exampleOpenedByItself && workedExampleContext?.fadeTurn === true ? fadedExample(similarExample) : similarExample),"},
-+{"key":"f44f1470fbaef2f6","at":"+2395","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
- {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
-+{"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
- {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
- {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
-index 860b3982b8..847bfc90b9 100644
---- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
-@@ -3,19 +3,17 @@
- {"key":"1a2e27236086f400","at":"+32","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
- {"key":"25e14421c5fa6216","at":"+32","box":"b","what":"MOVING_EXPLANATIONS: +import { MovingBoard, MovingControls, MovingPlay, useMovingExample } from './MovingBoard.jsx';"},
- {"key":"2a7761489921fa4a","at":"+136","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
-+{"key":"374ce4d03a070a6b","at":"+579,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +        {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? example?.wordsFor?.(at, translation) : null)}"},
- {"key":"3e8fdbc646c85171","at":"+589,10","box":"b","what":"MOVING_EXPLANATIONS: +      {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
- {"key":"4c5873d49e372df8","at":"+553","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.why ? ("},
- {"key":"598e54748d7e4781","at":"+409,3","box":"b","what":"MOVING_EXPLANATIONS: +const useMoving = globalThis.__MOVING_EXPLANATIONS__ ? useMovingExample : () => null;"},
- {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
--{"key":"7769888b02e70c98","at":"+33","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenWordsFor } from './movingExamples/writtenWords.js';"},
- {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
- {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
- {"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
--{"key":"a5b47df50b855648","at":"+581,2","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +        {...(globalThis.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback ? writtenWords(example, at, translation) : null)}"},
- {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
- {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
- {"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
--{"key":"e9e80891594e5cc1","at":"+414","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const writtenWords = globalThis.__MOVING_EXPLANATIONS__ ? writtenWordsFor : null;"},
- {"key":"ff8805a7ab0ee614","at":"+281","box":"b","what":"MOVING_EXPLANATIONS: -        <g key={`p${index}`} data-example-plane-point=\"\">"},
- {"key":"ffa9e26b7882334d","at":"+87,4","box":"b","what":"MOVING_EXPLANATIONS: + * ITS STEPS MOVE (MovingBoard.jsx), where the build says so"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
-new file mode 100644
-index 0000000000..3b37b9d472
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
-@@ -0,0 +1,4 @@
-+[
-+{"key":"e121478579fdb00a","at":"+430,8","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +    if (globalThis.__MOVING_EXPLANATIONS__) {"},
-+{"key":"e62c7993d9abf017","at":"+68","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { writtenExampleFor } from './movingExamples/writtenExamples.js';"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
-index 7a32c19e44..633b50ee8e 100644
---- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
-@@ -1,3 +1,3 @@
- [
--{"key":"911aa06e3647f0ad","at":"+1,23 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import catalogue from './catalogue.js';"}
-+{"key":"795f3cef376b1b05","at":"+1,23 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import catalogue from './catalogue.js';"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-index e7ef8e2d46..d2f89f2b88 100644
---- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-@@ -1,3 +1,3 @@
- [
--{"key":"2b80bf1838e8c4b0","at":"+1,210 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { evaluate } from '../../../math/mathjs.js';"}
-+{"key":"0e8a770a0a7a17e6","at":"+1,213 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { evaluate } from '../../../math/mathjs.js';"}
- ]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json
-deleted file mode 100644
-index a9869c2d57..0000000000
---- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExample.js.json
-+++ /dev/null
-@@ -1,3 +0,0 @@
--[
--{"key":"b2d86dfd4d25cc89","at":"+1,65 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useEffect, useMemo, useState } from 'react';"}
--]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json
-new file mode 100644
-index 0000000000..179e39dae9
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/useWrittenExamples.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"70024461be7622e7","at":"+1,40 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useEffect, useRef, useState } from 'react';"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
-new file mode 100644
-index 0000000000..4243f232d0
---- /dev/null
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenExamples.js.json
-@@ -0,0 +1,3 @@
-+[
-+{"key":"a6e2a81465e4fd0e","at":"+1,44 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { lastBeatOf } from '../movingPlan.js';"}
-+]
-diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json
-index 04ec8c16f3..400bdac8b2 100644
---- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json
-+++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/writtenWords.js.json
-@@ -1,3 +1,3 @@
- [
--{"key":"0234a230c8150bd7","at":"+1,13 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export const writtenWordsFor = (example, at, translation) => {"}
-+{"key":"274deef3057d9174","at":"+1,13 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export const writtenWordsFor = (example, at, translation) => {"}
- ]
+ test('a problem in decimals is checked in decimals, and any other in fractions', () => {
+   const after = (start, x) => buildMovingExample({ id: 'check', problem: 'p', start, answer: `x = ${x}`, steps: [{ check: { put: { x } }, say: 's' }] }).steps[0].board.after;
+   assert.equal(after('0.5x + 4 = x + 1.5', '5'), '6.5 = 6.5');
 -- 
 2.43.0
 
