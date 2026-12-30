@@ -1,0 +1,49 @@
+diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+index 78d61604d7113129e3c43e73bc9688faeb3fd53f..8c5d5e7d3644edd18d74a992ba4c4b4173fd2e8e 100644
+--- a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
++++ b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+@@ -1,7 +1,6 @@
+ [
+-{"key":"3698bf7d70124d48","at":"+25","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."},
+ {"key":"5143b187a42f4b9c","at":"+40","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+ {"key":"8a848b70230cc856","at":"+50,2","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+-{"key":"e51ed6f0876fb48e","at":"+23,6","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
++{"key":"e61a0709aa708ac6","at":"+23,6","box":"a","what":"Live Challenge's sentence for a round that earned nothing, and a formula's closing marks: two fixes to today's screens in one place. The owner's yes: Q745."},
+ {"key":"f775b68c4fcf923e","at":"+60","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+index cc64f048dd66d3bde739da79e7f0daf0b5a2809e..8898de44c8d82804468e5ff7a1763eee7134f150 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -1,12 +1,10 @@
+ [
+ {"key":"3dd4dbc0e5e71484","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. F24: \"Challenge complete\" is a heading and takes focus if it was lost (WCAG 2.4.3)"},
+ {"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"},
+-{"key":"65e50645d5fcb79c","at":"+3","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
++{"key":"5d41952b18e6bc2b","at":"+161,3","box":"a","what":"Live Challenge's sentence for a round that earned nothing, and a formula's closing marks: two fixes to today's screens in one place. The owner's yes: Q745."},
+ {"key":"6ac4baa925730793","at":"+195","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
++{"key":"8b0f87b7ee14a9c3","at":"+3","box":"a","what":"Live Challenge's sentence for a round that earned nothing, and a formula's closing marks: two fixes to today's screens in one place. The owner's yes: Q745."},
+ {"key":"90aa5e0cb5b813a8","at":"+259","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
+-{"key":"b71565c87406c53a","at":"+161","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
+ {"key":"c8a586bfc74c7a19","at":"+175","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
+-{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"d2482f9d02aee8a8","at":"+161,3","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
+-{"key":"def27e61b14143b1","at":"+3","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."}
++{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+index 5682c7e3d26b005d1478a1461c27533d7b92883b..175e975bea9760178bfa2e57117e43e3ce9d891e 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+@@ -1,9 +1,7 @@
+ [
+-{"key":"004dafaf859a8578","at":"+414","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
+-{"key":"0f7d26457c56330d","at":"+415","box":"a","what":"A player who alone answered a Live Challenge round is not told a place. The owner's yes: Q745."},
++{"key":"12b6a313ce5a8734","at":"+407,8","box":"a","what":"Live Challenge's sentence for a round that earned nothing, and a formula's closing marks: two fixes to today's screens in one place. The owner's yes: Q745."},
+ {"key":"20f370b252c4fcd9","at":"+404","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+-{"key":"5285989ef37ecdcf","at":"+410","box":"a","what":"A player who alone answered a Live Challenge round is not told a place. The owner's yes: Q745."},
+-{"key":"78583a4f7df626a6","at":"+404,8","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
++{"key":"73c11fb6738dc914","at":"+417,2","box":"a","what":"Live Challenge's sentence for a round that earned nothing, and a formula's closing marks: two fixes to today's screens in one place. The owner's yes: Q745."},
+ {"key":"a1a39d9f08881e0c","at":"+408","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+ {"key":"f7b71b838ced0018","at":"+184,3","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."}
+ ]

@@ -1,0 +1,204 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-one-full-screen-button.md b/docs/plans/switch-ledger/notes/new-view-one-full-screen-button.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a847532dd9914d91ac83e1801cb45e73ca0d710e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-one-full-screen-button.md
+@@ -0,0 +1,9 @@
++# The new student view: an open question has one full-screen button
++
++Box **b**: files of the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today. The owner's yes: Q743, 30 December 2026.
++
++An open question on a laptop had two full-screen buttons that did the same: one in the top bar's corner and one at the end of the question's strip. The corner's stays. The strip's is drawn only where the top bar is not: in full screen, as "Exit full screen", and in a short window. A phone's is in its Tools sheet, as before.
++
++The corner's button does all the strip's did: where a browser refuses full screen, the question still gets the whole window. Pressed from the keyboard, focus goes to "Exit full screen", and back to the corner on the way out.
++
++**Held by:** `tests/browser/newStudentViewQuestion.mjs`, which CI runs. **Changed there:** the presses that named the strip's button now name the one on the screen, and "focus stays on the full screen button" is now two checks, one for each way.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index 0d9ae343a64d3b3bf4dcb2a919fb4c0189a6958a..44c0cf5ad51b565946ef92d8880280f6156c2363 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -18,6 +18,7 @@
+ {"key":"87c5bb91bcf330b1","at":"+49,2","box":"b","what":"The frame stops for any secure exam (the shell sends its id, not `true`). In the new view's later file: off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewSecureTest.mjs"},
+ {"key":"8935e27a7447790e","at":"+161,58","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"95259e5201111a7c","at":"+54,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"9c5a497d6eb05fc4","at":"+277,3","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
+ {"key":"a4a41f0558c3c627","at":"+101,6","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a6d90ac656d7c714","at":"+91,2","box":"b","what":"Slice 5: the top bar's Up place is the open question's own way out while a question frame is drawn (questionFrameStore.js), and as before otherwise. A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/browser/newStudentViewQuestion.mjs"},
+ {"key":"a907267bd2979257","at":"+93,17","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index 6504c525da8aa41827a0eff29e69a4c6e9727c1e..0685ff5d209d94bc74cf41f2cd6ba55d91c5f3ba 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,9 +1,14 @@
+ [
+ {"key":"1851e68b257cec05","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"286357067827f465","at":"+233","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
+ {"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"3ef3ad62c04ef497","at":"+312","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
++{"key":"43315a64a5204ff5","at":"+79,2","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
+ {"key":"87e9dfd9a51c7e7e","at":"+266","box":"b","what":"05-M: a graphing calculator opened before the question frame's file came goes beside the work when the frame arrives, not over Submit and the tools; one the student has moved stays. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
+ {"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"9654c27b83800a11","at":"+27","box":"b","what":"05-L and 05-M, one import line: where the calculator opens in the question frame, and the placing of one opened before the frame's file came. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
+ {"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"b0dadb50c7edbe3f","at":"+200","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."}
++{"key":"a4df7e58ff28f322","at":"+236,7","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
++{"key":"b0dadb50c7edbe3f","at":"+200","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."},
++{"key":"b4553ac3d1c7de21","at":"+234,0","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index e554ce5faeed5d9670b70199f2c0438b44f5aa83..e920316f4aac8f4304834fe8cdb130f903983e7c 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"063ea129772aba60","at":"+132,9","box":"b","what":"A sheet only the new student view loads, whose switch is off."},
+ {"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"67f2d41779a4941c","at":"+57,2","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
+ {"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 990c19f85ead7bfd52391e09700290fa9c7e1b79..f9db9391c989930942734d623aa70f583955226a 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -274,8 +274,9 @@ export default function StudentFrameChrome({ frame = null }) {
+       h(StudentLiveChip, { live: section, showTime: view.support.countdownTime, compact: view.phone, onOpen: openLive }),
+       view.save && h('span', { className: 'sv-saved', role: 'status', 'data-save-tone': view.save.tone }, view.save.tone === 'saved' ? '✓ Saved' : view.save.text),
+       !view.phone && view.support.pointsChip && who && h(StudentFramePoints, { points: who.points }),
+-      // On a phone full screen is in the question's Tools sheet (slice 5).
+-      !view.phone && fullScreen.offered && h(StudentFullScreenButton, { on: fullScreen.on, onToggle: fullScreen.toggle }),
++      // On a phone full screen is in the question's Tools sheet (slice 5). With a question open the press is the question's: a
++      // browser that refuses full screen still gives it the whole window.
++      !view.phone && fullScreen.offered && h(StudentFullScreenButton, question?.full ? { on: question.full.on, onToggle: question.full.toggle } : { on: fullScreen.on, onToggle: fullScreen.toggle }),
+       // On a phone the account is in More; its button is on Home, as the pictures draw it.
+       who && (!view.phone || view.where.level === LEVEL.HOME) && h(StudentFrameAccount, {
+         name: who.name, context: who.context, onLogout: logOut, logoutRisk: account.logoutRisk,
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index 9a8a3c1148405f00e20ba99d1d7e2f751f49e2f4..aa539abbffb00240c6f00565daa36530d0b533bf 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -76,6 +76,8 @@ function useFullScreen(studentId) {
+   return { on: on || filled, toggle };
+ }
+ 
++const drawn = (element) => element.getClientRects().length > 0;
++
+ function FullScreenButton({ full, className = '', onPressed = null }) {
+   if (!full) return null;
+   return (
+@@ -228,10 +230,16 @@ export default function StudentQuestionFrame({ host, touched }) {
+     const frame = requestAnimationFrame(aim);
+     return () => cancelAnimationFrame(frame);
+   }, [aimAgain]);
++  const wasFull = useRef(full.on);
+   useLayoutEffect(() => {
+-    if (!full.on) return undefined;
+     const { dataset } = document.documentElement;
+-    dataset.questionFull = '';
++    if (full.on) dataset.questionFull = '';
++    // One full-screen button at a time: the top bar's, and in full screen, which hides that bar, the strip's
++    // (studentQuestion.css). The one that was pressed is gone, so focus goes to the other.
++    if (wasFull.current !== full.on && document.activeElement?.matches('[data-student-full-screen]') && !drawn(document.activeElement)) {
++      [...document.querySelectorAll('[data-student-full-screen]')].find(drawn)?.focus({ preventScroll: true });
++    }
++    wasFull.current = full.on;
+     return () => { delete dataset.questionFull; };
+   }, [full.on]);
+ 
+@@ -301,7 +309,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+   // The strip's More: what the lesson's header and the frame's bars say, where they are not drawn.
+   const [panel, setPanel] = useState(null);
+   useLayoutEffect(() => { setPanel(host.statusOpen ? document.getElementById('mathmaster-assignment-status-panel') : null); }, [host.statusOpen]);
+-  // The full-screen button ends the strip. The strip is the workspace's own <nav>, so the button is put in its row.
++  // The full-screen button ends the strip where the top bar, which has its own, is not drawn. The strip is the workspace's own <nav>, so the button is put in its row.
+   const [strip, setStrip] = useState(null);
+   useLayoutEffect(() => { setStrip(document.querySelector('.mathmaster-assignment-unified-top')); }, []);
+ 
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 587c61dfa8981b9c9d4f3f759beee9f94a3fcb63..bd4d974d2b2676f5b7016169bbc2a2a2a510a9b3 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -54,6 +54,8 @@ html[data-question-layout='columns'] .mathmaster-assignment-screen { padding: 12
+ html[data-question-layout='columns'] .mathmaster-assignment-shell { max-width: none !important; }
+ html[data-question-layout='columns'] .mathmaster-assignment-unified-nav { margin-bottom: 12px; }
+ html[data-question-layout='columns'] .mathmaster-assignment-unified-top { justify-content: flex-start; }
++/* One full-screen button: the top bar's. The strip's is drawn where that bar is not: in full screen, and in a short window. */
++@media (min-height: 31.25em) { html:not([data-question-full]):has(.sv-top [data-student-full-screen]) .sv-q-full--strip { display: none; } }
+ /* In full screen this is the only row: a long status takes a second line, and "Exit full screen" stays in the window, at the right. */
+ html[data-question-full][data-question-layout='columns'] .mathmaster-assignment-unified-top { flex-wrap: wrap; row-gap: 4px; }
+ html[data-question-full][data-question-layout='columns'] .sv-q-full--strip { margin-left: auto; }
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index 14302b1a8dc89a97bc9cfe01f2412c3baa40aece..ef7681a786732befce0d4c969b471fba4bdfae4b 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -133,6 +133,8 @@ const openQuestion = async (where, { device = LAPTOP, view = 'studentView=new',
+   return { page, errors, close: () => context.close() };
+ };
+ 
++// The full-screen button while it is not on: the top bar's on a laptop, the strip's or the Tools sheet's where that bar is not drawn.
++const FULL_SCREEN = '[data-student-full-screen="off"], [data-question-full-screen="off"]';
+ const active = (page) => page.evaluate(() => {
+   const element = document.activeElement;
+   return element?.getAttribute('aria-label') || element?.textContent?.trim().slice(0, 60) || element?.tagName;
+@@ -161,7 +163,7 @@ const press = async (page, name, key = 'Enter', options = {}) => {
+ // Before anything else on the page, and backwards: full Chromium refuses full screen once Tab has run off the end of
+ // the page. And held, so that a check of the page in full screen never passes on a page that is not.
+ const toFullScreen = async (page, label) => {
+-  await press(page, /Full screen$/, 'Enter', { key: 'Shift+Tab' });
++  await press(page, FULL_SCREEN, 'Enter', { key: 'Shift+Tab' });
+   await page.waitForFunction(() => document.fullscreenElement, null, { timeout: 5_000 }).catch(() => {});
+   check(await page.evaluate(() => Boolean(document.fullscreenElement)), label);
+ };
+@@ -480,7 +482,7 @@ const frame = () => [
+     const { page, errors, close } = await openQuestion('classwork/1');
+     const state = () => page.evaluate(() => ({ full: Boolean(document.fullscreenElement), saved: Object.entries(localStorage).filter(([key]) => key.startsWith('mathmaster:studentView:fullScreen:')).map(([, value]) => value).join() }));
+     const back = () => page.locator('.mathmaster-unified-nav-back').filter({ visible: true }).first();
+-    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
++    await page.locator(FULL_SCREEN).filter({ visible: true }).first().click();
+     await page.waitForTimeout(800);
+     const chosen = await state();
+     await back().click();
+@@ -672,6 +674,7 @@ const frame = () => [
+     check(columns[0].right <= columns[1].left && columns[1].right <= columns[2].left && columns.every((box) => box.top < 260), 'frame: the task, the work and the tools are side by side', JSON.stringify(columns));
+     check(await sideways(page) <= 0, 'frame: the laptop page does not scroll sideways');
+     await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
++    check(await page.locator(FULL_SCREEN).filter({ visible: true }).count() === 1 && await page.locator('.sv-top [data-student-full-screen]').isVisible(), 'frame: the laptop has one full screen button, the top bar\'s');
+     let ways = await visibleWaysOut(page);
+     check(ways.length === 1 && /sv-up/.test(ways[0]), 'frame: at the top of the page the one way out is the top bar\'s', ways.join());
+     await page.evaluate(() => window.scrollTo(0, 400)); await page.waitForTimeout(400);
+@@ -697,14 +700,15 @@ const frame = () => [
+     // Backwards from the work: a headless browser refuses full screen once Tab has run off the end of the page (it
+     // has no controls of its own for Tab to pass through), so the question is opened again with focus in the work.
+     await page.reload(); await page.waitForSelector('html[data-question-layout]'); await page.waitForTimeout(2000);
+-    await press(page, '[data-question-full-screen="off"]', 'Enter', { key: 'Shift+Tab' });
++    await press(page, FULL_SCREEN, 'Enter', { key: 'Shift+Tab' });
+     await page.waitForTimeout(700);
+     check(await page.evaluate(() => Boolean(document.fullscreenElement) && 'questionFull' in document.documentElement.dataset) && !await opened(page, '.sv-rail') && !await opened(page, '.sv-top'), 'frame: full screen leaves the strip and the question');
+     check((await visibleWaysOut(page)).length === 1, 'frame: full screen has one way out');
+     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'full-laptop.png') });
+-    check(/Exit full screen/.test(await active(page)), 'frame: focus stays on the full screen button', await active(page));
++    check(/Exit full screen/.test(await active(page)) && await page.locator('[data-student-full-screen]').filter({ visible: true }).count() === 1, 'frame: focus goes to "Exit full screen", the one button there', await active(page));
+     await page.keyboard.press('Enter');
+     await page.waitForTimeout(700);
++    check(await page.evaluate(() => document.activeElement.matches('.sv-top [data-student-full-screen="off"]')), 'frame: and back to the top bar\'s button', await active(page));
+     // A browser that refuses: the question still gets the window, and focus is not lost.
+     await page.evaluate(() => { document.documentElement.requestFullscreen = () => Promise.reject(new TypeError('not granted')); });
+     await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+@@ -846,7 +850,7 @@ const frame = () => [
+         window.__mmHarnessStore.update('assignments/a-today', { sectionAccess: { classwork: { overridesByClassId: { [classId]: { state: 'closed', changedAt: new Date().toISOString() } } } } });
+       }).observe(document, { subtree: true, childList: true, characterData: true });
+     }) });
+-    await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
++    await page.locator(FULL_SCREEN).filter({ visible: true }).first().click();
+     await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
+     // The save waits until the closed section has been drawn, however slow the machine.
+     await page.evaluate(() => { window.__closeOnDraft = window.__mmHarnessStore.get('grades/910004').classId; window.__mmHarnessStore.holdWrites(true); });
+@@ -865,7 +869,7 @@ const frame = () => [
+     // The longest real one, a reopened lesson's (myTeamsGrades.js, describeReopenedWork), written into the chip.
+     await Promise.all([[1366, '910005'], [1200, '910005'], [1200, '910004']].map(async ([width, student]) => {
+       const { page, close } = await openQuestion('classwork/1', { device: { viewport: { width, height: 768 } }, student });
+-      await page.locator('[data-question-full-screen="off"]').filter({ visible: true }).first().click();
++      await page.locator(FULL_SCREEN).filter({ visible: true }).first().click();
+       await page.locator('html[data-question-full]').waitFor({ state: 'attached', timeout: 10_000 });
+       const seen = await page.evaluate(() => {
+         const way = () => [...document.querySelectorAll('[data-question-full-screen="on"]')].find((entry) => entry.checkVisibility()).getBoundingClientRect();

@@ -1,0 +1,86 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-scratchpad-shows-the-question.md b/docs/plans/switch-ledger/notes/walk-scratchpad-shows-the-question.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..edc11c59a7bae1fe366123dc0f61e8fe4f1230ff
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-scratchpad-shows-the-question.md
+@@ -0,0 +1,9 @@
++# The Scratchpad's card shows the question, not the answer boxes (polish walk row 247)
++
++Box **a**: a visible change with no switch. The owner's yes: Q745, 30 December 2026.
++
++Where: a question with answer boxes or a matching question, Scratchpad, the card "Current question". It read "… Find its slope and its y-intercept. Responses: Slope=, y-intercept=". The words from "Responses:" on, which repeat what has been typed so far, are left out. On a phone the card also stuck out past the right edge of the paper; it now stays on it. The drawing, and what is saved, do not change.
++
++**Not every tool is cured.** Only what follows "Response:", "Responses:" or "Matches:" is left out. A tool whose details end another way ("Points:" on a graph, for one) still shows them on the card, as today.
++
++**Held by:** `tests/platform/scratchpadShowsTheQuestion.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json b/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..04e37f7c05411157ee1af425f7876b1da623839b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/ScratchpadOverlay.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"47c838b91a8b256f","at":"+498","box":"a","what":"The Scratchpad's card shows the question, not the answer boxes (polish walk row 247). The owner's yes: Q745."},
++{"key":"c52fb95a812d8824","at":"+119,2","box":"a","what":"The Scratchpad's card shows the question, not the answer boxes (polish walk row 247). The owner's yes: Q745."}
++]
+diff --git a/src/ScratchpadOverlay.jsx b/src/ScratchpadOverlay.jsx
+index 7c1ea2fa0d661bfce372c16b5fda5205f18f6418..07284238c388447065a361a3edb2a2d92d185bd8 100644
+--- a/src/ScratchpadOverlay.jsx
++++ b/src/ScratchpadOverlay.jsx
+@@ -116,7 +116,8 @@ export default function ScratchpadOverlay({
+   }, [open]);
+ 
+   const compactQuestion = useMemo(
+-    () => String(questionDetails || 'Use this space to show your work.').slice(0, 700),
++    // A grader's details end with what has been typed so far ("… Responses: Slope=, y-intercept="): the card is the question.
++    () => String(questionDetails || 'Use this space to show your work.').replace(/^([\s\S]*\S) (?:Responses?|Matches): [\s\S]*$/, '$1').slice(0, 700),
+     [questionDetails],
+   );
+ 
+@@ -494,6 +495,7 @@ export default function ScratchpadOverlay({
+             top: '26px',
+             left: '26px',
+             zIndex: 3,
++            boxSizing: 'border-box',
+             maxWidth: 'min(520px, calc(100% - 52px))',
+             padding: '10px 13px',
+             borderRadius: '10px',
+diff --git a/tests/platform/scratchpadShowsTheQuestion.test.mjs b/tests/platform/scratchpadShowsTheQuestion.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd8aa67b271a1348995cce06710a78329a0fff5b
+--- /dev/null
++++ b/tests/platform/scratchpadShowsTheQuestion.test.mjs
+@@ -0,0 +1,33 @@
++// THE SCRATCHPAD'S "CURRENT QUESTION" CARD IS THE QUESTION (polish walk row 247).
++//
++// A grader's questionDetails end with what the student has typed so far, so the card read "Find its slope and its
++// y-intercept. Responses: Slope=, y-intercept=". The card leaves that tail out, whatever the grader, and on a phone it
++// stays on the paper (its padding is inside its greatest width).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++
++test('the card shows the question without the answers typed so far, and is no wider than the paper', async () => {
++  const loader = await createServer({ configFile: false, root: path.resolve(here, '../..'), server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' }, resolve: { alias: [{ find: /^.*mathliveRuntime\.js$/, replacement: path.join(here, 'helpers/emptyModule.mjs') }] } });
++  try {
++    const { default: ScratchpadOverlay } = await loader.ssrLoadModule('/src/ScratchpadOverlay.jsx');
++    const page = (questionDetails) => renderToStaticMarkup(React.createElement(ScratchpadOverlay, { open: true, questionDetails, onSave() {}, onClose() {} }));
++    const card = (questionDetails) => page(questionDetails).split('Current question</strong>')[1].split('<canvas')[0].replace(/<[^>]+>/g, '').trim();
++    assert.equal(card('Find its slope and its y-intercept. Responses: Slope=, y-intercept='), 'Find its slope and its y-intercept.');
++    assert.equal(card('Enter the pair. Response: blank.'), 'Enter the pair.');
++    assert.equal(card('Match each scenario to a graph. Matches: {}'), 'Match each scenario to a graph.');
++    // Only the tail goes: a question that uses the word keeps it.
++    assert.equal(card('A survey had two groups. Responses: 40 yes, 60 no. What percent said yes? Response: blank.'), 'A survey had two groups. Responses: 40 yes, 60 no. What percent said yes?');
++    assert.equal(card('Solve for x.'), 'Solve for x.');
++    assert.equal(card(''), 'Use this space to show your work.');
++    assert.match(page('Solve for x.'), /box-sizing:border-box;max-width:min\(520px, calc\(100% - 52px\)\)/);
++  } finally {
++    await loader.close();
++  }
++});

@@ -1,0 +1,142 @@
+diff --git a/docs/plans/switch-ledger/notes/no-countdown-is-kept.md b/docs/plans/switch-ledger/notes/no-countdown-is-kept.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..84df0f5a722a1a3d5478a1a75285e98258e0aedf
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/no-countdown-is-kept.md
+@@ -0,0 +1,7 @@
++# A student whose plan hides countdown clocks has none at the end of class
++
++The owner's yes: Q745, 30 December 2026.
++
++The strip in the last five minutes of class counted down to the bell by the second for that student too. It now says "The bell is soon." Box (d). Every other student sees and reads the same as today; the strip's two gap settings are written as one, which draws the same. Not changed: a timed test's header, a Live Challenge, and the exit ticket's card, whose sentence is in the student walk lane's patch 10.
++
++The first load does not grow: by content, main `f92c3c2183ee`, sign-in 0, student Home 2 bytes less, teacher Home 2 bytes less. The room comes from `DOLCountdown.jsx`, which loses a line that read a Date the way the last lines read it anyway, and an empty default style. Every clock draws the same. Box (c).
+diff --git a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+index d8f17f4c004ccd7d7985f9f3ae4ffc1c569d58a0..89ba4c33a568f7619a7257133ee9211eb63462bd 100644
+--- a/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/studentShellViews.jsx.json
+@@ -7,9 +7,11 @@
+ {"key":"41d3497ba6fdca6f","at":"+179,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"4f243e2df422bc01","at":"+214,18","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"50fab67aa565c60f","at":"+350,3","box":"a","what":"A teacher’s request to share an answer stays in view (polish walk row 231); waits for the owner's yes; notes/spotlight-request-stays-in-view.md"},
++{"key":"54bb15c0ba53aa9e","at":"+63","box":"a","what":"A student whose plan hides countdown clocks has none at the end of class. The owner's yes: Q745."},
+ {"key":"97a57d1202bf9f31","at":"+236,6","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"a4ea074f1b25667b","at":"+357,8","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; the student shell's role=alert notice, only with QUERIES_ASK_BY_DISTRICT on and never in a teacher's preview"},
+ {"key":"b467142e56a947ab","at":"+191","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
++{"key":"c5267fb6ce9019f9","at":"+75","box":"a","what":"A student whose plan hides countdown clocks has none at the end of class. The owner's yes: Q745."},
+ {"key":"ddfe746343632558","at":"+187,3","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"ed6d48d53d3726d2","at":"+198","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"fcd8a98e542cfced","at":"+26","box":"a","what":"A teacher’s request to share an answer stays in view (polish walk row 231); waits for the owner's yes; notes/spotlight-request-stays-in-view.md"},
+diff --git a/docs/plans/switch-ledger/src/components/student/DOLCountdown.jsx.json b/docs/plans/switch-ledger/src/components/student/DOLCountdown.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..58204c6a101e8e6486eab1e44069e1edf3ecc2ea
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/DOLCountdown.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"2ca47c1eee821238","at":"+4,0","box":"a","what":"A student whose plan hides countdown clocks has none at the end of class. The owner's yes: Q745."},
++{"key":"58eaad62e042238d","at":"+19","box":"a","what":"A student whose plan hides countdown clocks has none at the end of class. The owner's yes: Q745."}
++]
+diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
+index b6115fa1fe8aeae53082865b6dd94f608881bffc..bcb17c4f90c14a2f90050255e05b433f7cb807d3 100644
+--- a/src/app/student/studentShellViews.jsx
++++ b/src/app/student/studentShellViews.jsx
+@@ -60,7 +60,7 @@ export function createStudentShellViews(
+       <div
+         data-pack-up-notice={workLine.kind}
+         style={{
+-          display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', columnGap: 10, rowGap: 2,
++          display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'center', gap: '2px 10px',
+           // The theme's warning pair, readable in both themes (the old banner put
+           // --mm-text-strong on a fixed yellow: light on yellow in dark mode).
+           background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', borderBottom: '3px solid #f9ab00',
+@@ -72,7 +72,7 @@ export function createStudentShellViews(
+           {workLine.sentence}
+         </strong>
+         <span style={{ fontWeight: 700 }}>
+-          Pack up and return your device. The bell is in <DOLCountdown endsAt={packUp.endsAt} />.
++          Pack up and return your device. The bell is {getStudentSupportPresentation(user.profile).hideCountdowns ? 'soon' : <DOLCountdown prefix="in " endsAt={packUp.endsAt} />}.
+         </span>
+       </div>
+     );
+diff --git a/src/components/student/DOLCountdown.jsx b/src/components/student/DOLCountdown.jsx
+index 456ad7c446874994fe6233a92223d1c2f1a12874..fb6a4719de8f667bed94ba4d4c6082eab57091c3 100644
+--- a/src/components/student/DOLCountdown.jsx
++++ b/src/components/student/DOLCountdown.jsx
+@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
+ 
+ const toMillis = (value) => {
+   if (!value) return null;
+-  if (value instanceof Date) return value.getTime();
+   if (typeof value?.toMillis === 'function') return value.toMillis();
+   const parsed = new Date(value).getTime();
+   return Number.isNaN(parsed) ? null : parsed;
+@@ -17,7 +16,7 @@ const formatCountdown = (milliseconds) => {
+ 
+ // Isolated one-second clock so the entire MathMaster application does not have
+ // to re-render every second merely to make a DOL countdown feel like a timer.
+-export default function DOLCountdown({ endsAt, style = {}, prefix = '' }) {
++export default function DOLCountdown({ endsAt, style, prefix = '' }) {
+   const [tick, setTick] = useState(() => Date.now());
+   const endMs = toMillis(endsAt);
+ 
+diff --git a/tests/platform/noCountdownIsKept.test.mjs b/tests/platform/noCountdownIsKept.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4dd7a8c6c69b24f156568436b08c525a726666fa
+--- /dev/null
++++ b/tests/platform/noCountdownIsKept.test.mjs
+@@ -0,0 +1,54 @@
++// A STUDENT WHOSE PLAN HIDES COUNTDOWN CLOCKS IS SHOWN NONE.
++//
++// The strip that says to pack up counted down to the bell by the second for that student too, in the last five minutes
++// of every class. Every clock in the student's own screens is bound here to the plan. Not here: a timed test's header,
++// and a Live Challenge, whose clock is the game.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
++const read = (file) => executableSource(readFileSync(path.join(src, file), 'utf8'));
++
++test('the pack-up strip has the clock only for a student who is shown clocks', () => {
++  const strip = region(read('app/student/studentShellViews.jsx'), 'data-pack-up-notice', '</div>', 'the pack-up strip');
++  const [, hidden, shown] = strip.match(/The bell is \{getStudentSupportPresentation\(user\.profile\)\.hideCountdowns \? ('[^']*') : (<DOLCountdown[^>]*\/>)\}\./) || [];
++  assert.ok(hidden, 'the sentence asks the student\'s plan');
++  assert.doesNotMatch(hidden, /\d|minute|second/, 'and gives that student no time');
++  assert.equal(shown, '<DOLCountdown prefix="in " endsAt={packUp.endsAt} />', 'everyone else sees the clock they see today');
++});
++
++// Two small parts are handed their time; the last two tests follow it to the plan.
++const DRAWN_ELSEWHERE = [
++  ['app/student/next/StudentFrameParts.jsx', '      {timed && <>'],
++  ['components/student/next/StudentNextHome.jsx', 'const Left = ({ endsAt }) => (endsAt ? '],
++];
++
++test('no clock on the student\'s own screens is drawn without asking the plan', () => {
++  const clocks = ['app/student', 'components/student'].flatMap((folder) => readdirSync(path.join(src, folder), { recursive: true })
++    .filter((file) => file.endsWith('.jsx')).map((file) => `${folder}/${file.split(path.sep).join('/')}`))
++    .flatMap((file) => read(file).split('\n').filter((line) => /<DOLCountdown\b/.test(line)).map((line, _index, all) => ({ file, line, all: all.length })));
++  assert.ok(clocks.length >= 6, `${clocks.length} clocks`);
++  for (const { file, line } of clocks) {
++    const source = read(file); const at = source.indexOf(line.trim());
++    // The new view's live chip is told by its frame (`showTime`); the next test follows that to the plan.
++    if (DRAWN_ELSEWHERE.some(([name, start]) => name === file && line.startsWith(start))) continue;
++    assert.match(source.slice(Math.max(0, at - 400), at + line.length), /[hH]ideCountdowns|showCountdown/, `${file}: ${line.trim().slice(0, 80)}`);
++  }
++});
++
++test('the new view\'s live chip has its clock from the plan', () => {
++  assert.match(read('app/student/next/StudentFrameParts.jsx'), /const timed = showTime && /);
++  assert.match(read('app/student/next/StudentFrameChrome.js'), /h\(StudentLiveChip, \{[^}]*\bshowTime: view\.support\.countdownTime\b/);
++  assert.match(read('platform/student/nextView/studentFrameSupport.js'), /\bcountdownTime: support\.hideCountdowns !== true\b/);
++});
++
++test('the new Home has its clocks from the plan', () => {
++  const uses = read('components/student/next/StudentNextHome.jsx').split('\n').filter((line) => /<Left /.test(line));
++  assert.equal(uses.length, 3);
++  for (const line of uses) assert.match(line, /!hideCountdowns && <Left |action\.live\??\.endsAt && <>[^<]*<Left endsAt=\{action\.live\.endsAt\}/, line.trim().slice(0, 80));
++  assert.match(read('platform/student/nextView/studentNextHome.js'), /\bendsAt: hideCountdowns \? null : /);
++});

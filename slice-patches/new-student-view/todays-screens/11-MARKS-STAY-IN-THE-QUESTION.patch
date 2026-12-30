@@ -1,0 +1,115 @@
+diff --git a/docs/plans/switch-ledger/notes/walk-marks-stay-in-the-question.md b/docs/plans/switch-ledger/notes/walk-marks-stay-in-the-question.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..14d33678758942ce8e4a6f5109b5167751d5c9b4
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-marks-stay-in-the-question.md
+@@ -0,0 +1,7 @@
++# The full stop after a formula stays on its line in the question's own text too
++
++Box **a**: a visible change with no switch, on top of `walk-marks-stay-with-the-formula.md`. The owner said yes on 25 December 2026, 16:23 UTC, to "a full stop or colon stays with the formula before it, on every screen" (group 14, S14).
++
++Where: the question a student reads, in lessons and in a secure Test, drawn by `QuestionPrompt`. The rule is the one `MathText` has, from one place. No word changes, and an author's line breaks stay breaks. Printed worksheets are drawn by other code and are as they were.
++
++**Held by:** `tests/platform/mathTextKeepsItsMarks.test.mjs`; it fails without the change.
+diff --git a/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..380ea9927278d6d8c333a34fe47ac56f82e7ee41
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/QuestionPrompt.jsx.json
+@@ -0,0 +1,6 @@
++[
++{"key":"031b04e052596fac","at":"+5","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."},
++{"key":"3356720debe19714","at":"+64,3","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."},
++{"key":"50fc8e65b9b8d2c7","at":"+102,2","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."},
++{"key":"5ba3a4c89758a1b8","at":"+93","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+index 7427847e12d1bb1029c63c561681f9b06437434c..78d61604d7113129e3c43e73bc9688faeb3fd53f 100644
+--- a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
++++ b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"3698bf7d70124d48","at":"+25","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."},
+ {"key":"5143b187a42f4b9c","at":"+40","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+ {"key":"8a848b70230cc856","at":"+50,2","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+ {"key":"e51ed6f0876fb48e","at":"+23,6","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+diff --git a/src/QuestionPrompt.jsx b/src/QuestionPrompt.jsx
+index 5b7627d765d82424f69f6974594fd458385c5a24..58afb13d50ae3221f6570a7402faa0902f98c8e9 100644
+--- a/src/QuestionPrompt.jsx
++++ b/src/QuestionPrompt.jsx
+@@ -2,6 +2,7 @@ import MathDisplay from './MathDisplay';
+ import {
+   isMathSegment, normalizePlainMathTypography, splitMathSegments, splitProseFractionRuns, unwrapMathSegment,
+ } from './components/common/mathSegments.js';
++import { closingMarks } from './components/common/MathText.jsx';
+ import { studentSafePromptText } from './platform/content/studentFacingTextSafety.js';
+ import { proseLines, withoutOuterLineBreaks } from './components/common/promptLines.js';
+ 
+@@ -60,7 +61,9 @@ export default function QuestionPrompt({
+           {isTask ? 'Your task' : 'Your question'}
+         </div>
+       )}
+-      {segments.map((segment, index) => {
++      {segments.map((written, index) => {
++        // The full stop, comma or colon after a formula is drawn with it, on its line, as in MathText.
++        const segment = isMathSegment(written) ? written : written.slice(closingMarks(segments[index - 1], written).length);
+         if (!isMathSegment(segment)) {
+           // A raw mathematical fraction can appear in plain prose the author
+           // never wrapped in $…$ ("Simplify 2/3."). Stack it the same as
+@@ -87,7 +90,7 @@ export default function QuestionPrompt({
+           );
+         }
+ 
+-        return (
++        const formula = (
+           <MathDisplay
+             key={`${index}-${segment}`}
+             value={math.value}
+@@ -96,6 +99,8 @@ export default function QuestionPrompt({
+             style={{ margin: '0 0.16em' }}
+           />
+         );
++        const marks = closingMarks(written, segments[index + 1]);
++        return marks ? <span key={`${index}-${segment}`} style={{ whiteSpace: 'nowrap' }}>{formula}{marks}</span> : formula;
+       })}
+       {footer}
+     </div>
+diff --git a/src/components/common/MathText.jsx b/src/components/common/MathText.jsx
+index 11a8fc5403a53562fc87b74b59952093ef643878..bcc6e814683ccf7c98f5b632e823e0f464c8e5fa 100644
+--- a/src/components/common/MathText.jsx
++++ b/src/components/common/MathText.jsx
+@@ -22,7 +22,7 @@ import {
+ 
+ // Prose may break a line after a formula, so a full stop, comma or colon that closes it could start the next line alone.
+ // The marks stay with their formula.
+-const closingMarks = (formula, after) => (
++export const closingMarks = (formula, after) => (
+   isMathSegment(formula) && unwrapMathSegment(formula).inline && after && !isMathSegment(after) ? /^[.,;:!?)\]]*/.exec(after)[0] : ''
+ );
+ 
+diff --git a/tests/platform/mathTextKeepsItsMarks.test.mjs b/tests/platform/mathTextKeepsItsMarks.test.mjs
+index 26c78f3eee293dfabd6c8e21925e8d937892b618..ab806fc6dfb22e90917e1d19bf464f6e168d148b 100644
+--- a/tests/platform/mathTextKeepsItsMarks.test.mjs
++++ b/tests/platform/mathTextKeepsItsMarks.test.mjs
+@@ -16,6 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
+ test('marks that close a formula are kept on its line, once, and nothing else is', async () => {
+   const loader = await createServer({ configFile: false, root: path.resolve(here, '../..'), server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] }, esbuild: { jsx: 'automatic' }, resolve: { alias: [{ find: /^.*mathliveRuntime\.js$/, replacement: path.join(here, 'helpers/emptyModule.mjs') }] } });
+   try {
++    const { default: QuestionPrompt } = await loader.ssrLoadModule('/src/QuestionPrompt.jsx');
+     const { MathText } = await loader.ssrLoadModule('/src/components/common/MathText.jsx');
+     const draw = (text) => renderToStaticMarkup(React.createElement(MathText, null, text));
+     // What is kept together: each unbreakable piece's text after its formula. And what is left loose, in order.
+@@ -25,6 +26,13 @@ test('marks that close a formula are kept on its line, once, and nothing else is
+     assert.deepEqual(kept('Solve $x$ for me. Then $y$ and $z$'), [], 'a word after a formula may go to the next line');
+     assert.match(draw('Graph $y$: the line'), />:<\/span> the line<\/span>$/, 'the mark is written once');
+     assert.deepEqual(kept('It costs $5. Then stop.'), []);
++    // The question's own text is drawn by QuestionPrompt, which keeps the same rule, and its line breaks.
++    const question = (text) => renderToStaticMarkup(React.createElement(QuestionPrompt, { variant: 'plain' }, text));
++    const inQuestion = (text) => [...question(text).matchAll(/<span style="white-space:nowrap"><math-span.*?<\/math-span><span class="mm-math-spoken".*?<\/span>([^<]*)<\/span>/g)].map((match) => match[1]);
++    assert.deepEqual(inQuestion('Solve $2x = 8$. Enter $x$.'), ['.', '.']);
++    assert.deepEqual(inQuestion('Is $x$ or $y$ larger?'), []);
++    assert.match(question('Solve $2x = 8$. Enter it.'), />\.<\/span><span><span> Enter it\.<\/span>/, 'the mark is written once');
++    assert.match(question('Use $f$.\nThen graph.'), />\.<\/span><span><span><br\/>Then graph\./, 'a line break after the mark is still a break');
+   } finally {
+     await loader.close();
+   }

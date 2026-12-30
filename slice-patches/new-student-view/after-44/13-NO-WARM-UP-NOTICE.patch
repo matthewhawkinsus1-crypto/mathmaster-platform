@@ -1,0 +1,163 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c061a5ccea684d2cfcfec87ead4e70c4b104661
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
+@@ -0,0 +1,9 @@
++# The new student view: no Warm-Up notice over the page
++
++Box **b**: code that runs only in the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today. The owner's yes: Q743, 30 December 2026.
++
++While a Warm-Up is open, a notice came over the top of the page every two minutes. On a phone it hid the page's heading for some seconds. The new view's top bar already names the open Warm-Up, with its time and the way there, so the notice does not come.
++
++**It still comes where that bar is not drawn:** in a question of another lesson, on a phone, in a short window or in full screen. It goes when the student is back under the bar. The exit ticket's notice is as it was.
++
++**Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index aeca6ca8be1d3336b64df70dc1c0a34be2f72456..3bbe7701e24b03de6901e6627c3c3a9d5e8a276a 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -4,5 +4,6 @@
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
++{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"ef3306bfe2449326","at":"+72,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+index aee889ba0772df09b90199a00ae57172ee5de4c3..5498f50f3ae891f583272b480583a6beb65e2a49 100644
+--- a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
++++ b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+@@ -3,11 +3,13 @@
+ {"key":"06da045695e1e5cd","at":"+175","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"32d4ec2e17028d10","at":"+12","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"40a558ff23281cc5","at":"+81","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"4e7e7d7dbe04cefb","at":"+21","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"7826792958a80e0d","at":"+165","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"aef407fd30ee8452","at":"+71,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b29f0c0e0ea9222f","at":"+87","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b6c43bcf0e13f4b9","at":"+36,10","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"c0fbfe9290e56d14","at":"+154,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"df71738edf178264","at":"+159,5","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"fd5298a381e3fd47","at":"+79","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"fd5298a381e3fd47#2","at":"+163","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"}
+ ]
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index b1e239df712b0159749146f2df811faf5061d813..109b32cd4ad41ab6bf3f1c0fc57ffa73524cfcec 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -69,6 +69,16 @@ export function studentViewMayBeNext() {
+   return studentViewMayOpen();
+ }
+ 
++/**
++ * Whether the new view's top bar is what tells this student of an open Warm-Up: it is on the screen, or its code is still
++ * on its way. Not in a question on a phone, in a short window or in full screen, nor in a secure Test: no bar there.
++ */
++export function studentFrameSaysWarmup(studentId) {
++  if (!studentViewOptedIn(studentId)) return false;
++  const bar = document.querySelector('.sv-top');
++  return bar ? bar.getClientRects().length > 0 : !studentFrameIsHere();
++}
++
+ export class StudentFrameBoundary extends Component {
+   constructor(props) {
+     super(props);
+diff --git a/src/app/student/useTimedSectionReminders.js b/src/app/student/useTimedSectionReminders.js
+index 8f7e0bd19e3a81a80f506ae4ccc391d6d63c95f8..c9b21532a2a3cc65429bbf436093867e48b70335 100644
+--- a/src/app/student/useTimedSectionReminders.js
++++ b/src/app/student/useTimedSectionReminders.js
+@@ -18,6 +18,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
+ import { shouldShowDolOpenReminder } from '../../platform/student/dolReminder.js';
+ import { calculateDOLSectionScore } from './assignmentRuntimeHelpers.js';
++import { studentFrameSaysWarmup } from './next/studentFrameSlot.js';
+ 
+ export function useTimedSectionReminders({
+   toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+@@ -155,6 +156,11 @@ export function useTimedSectionReminders({
+         closeNotice(key);
+         return;
+       }
++      // The new student view's top bar says it, with the time and the way there.
++      if (globalThis.__NEW_STUDENT_VIEW__ && studentFrameSaysWarmup(user.id)) {
++        closeNotice(key);
++        return;
++      }
+       const lastReminderAt = Number(warmupOpenAnnouncedRef.current[key] || 0);
+       if (lastReminderAt && now - lastReminderAt < 120000) return;
+ 
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index b4ab8a0a5d47faa2ff3879f9192096b62e5c260f..57691b653cc961421e5e722b8396eb9e92423b44 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -358,6 +358,32 @@ const row = page.locator('[data-next-row]').first();
+       await context.close();
+     }
+   },
++  // The top bar says an open Warm-Up, so no notice of it is laid over the page. Where that bar is not drawn, another
++  // lesson's question on a phone, the notice still comes, and goes when the bar is back.
++  told: async () => {
++    const notices = (page) => page.locator('.mm-toast').filter({ hasText: 'Warm-Up' });
++    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) {
++      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...size });
++      let seen = 0;
++      const stay = async (ms) => { for (let at = 0; at < ms; at += 250) { seen += await notices(page).count(); await page.waitForTimeout(250); } };
++      await stay(3000);
++      await page.locator('[data-place="assignments"]:visible').first().click();
++      await stay(2000);
++      check(seen === 0 && await shown(page, '.sv-live, [data-next-live-bar]') > 0, `told ${name}: no Warm-Up notice over Home or Assignments, and the bar says it`, seen);
++      if (name === 'phone') {
++        await page.evaluate((path) => { window.history.pushState({}, '', path + window.location.search); window.dispatchEvent(new PopStateEvent('popstate')); }, '/assignments/a-today-2/classwork/1');
++        await page.waitForSelector('html[data-question-layout="phone"]', { timeout: 60000 });
++        await notices(page).waitFor({ timeout: 10000 }).catch(() => {});
++        check(await notices(page).count() === 1 && await shown(page, '.sv-top') === 0, 'told phone: in another lesson\'s question, with no top bar, the notice comes');
++        await page.goBack();
++        await page.waitForSelector('html:not([data-question-layout])', { timeout: 60000 });
++        await page.waitForTimeout(1500);
++        check(await notices(page).count() === 0, 'told phone: back under the top bar, it goes');
++      }
++      check(errors.length === 0, `told ${name}: no page error`, errors);
++      await context.close();
++    }
++  },
+   // On a phone the way to an open Warm-Up shows once: Home's own bar has it there, the chip everywhere else.
+   once: async () => {
+     const { context, page } = await openStudent({ studentId: PLAIN, params: WARM_UP_OPEN, ...PHONE, viewport: { width: 390, height: 844 } });
+diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
+index 30c61291f9de8c82c14847e17b188b4427424528..340ba9310f94368f75745430388548b255697024 100644
+--- a/tests/platform/studentFrameSlot.test.mjs
++++ b/tests/platform/studentFrameSlot.test.mjs
+@@ -92,7 +92,7 @@ const openSlot = async () => {
+   await act(async () => { answer.type('3x - 5 ='); });
+ 
+   return {
+-    localStorage, release, settle, root, caught, StudentFrameChrome, React,
++    localStorage, release, settle, root, caught, StudentFrameChrome, React, slot,
+     state: () => ({
+       field: container.querySelector('input'),
+       value: container.querySelector('input')?.value,
+@@ -177,3 +177,22 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
+     await page.close();
+   }
+ });
++
++test('the top bar tells of an open Warm-Up while it is on the screen, or on its way; without it the notice does', async () => {
++  const page = await openSlot();
++  try {
++    const { studentFrameSaysWarmup } = page.slot;
++    let bar = null;
++    const ask = document.querySelector;
++    document.querySelector = (selector) => (selector === '.sv-top' ? bar : ask.call(document, selector));
++    try {
++      assert.equal(studentFrameSaysWarmup('910004'), true, 'the bar\'s code is still on its way');
++      bar = { getClientRects: () => [{}] };
++      assert.equal(studentFrameSaysWarmup('910004'), true, 'drawn');
++      bar = { getClientRects: () => [] };
++      assert.equal(studentFrameSaysWarmup('910004'), false, 'hidden: a phone\'s question, a short window, full screen');
++      bar = { getClientRects: () => [{}] };
++      assert.equal(studentFrameSaysWarmup('910002'), false, 'a student in today\'s view');
++    } finally { document.querySelector = ask; }
++  } finally { await page.close(); }
++});
