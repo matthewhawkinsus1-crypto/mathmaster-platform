@@ -146,6 +146,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:58 UTC, 30 December 2026: TO THE INTEGRATOR: the files the re-cut of first day 05 to 07 touches (it will be ONE patch)
+
+- Piece 3's lane has built part C of my 07:02 entry; no hash yet. It will be ONE patch in place of the old 05, 06 and 07, on tree `60cb68721422`, everything behind SCREENS_FOLLOW_DISTRICT.
+- B, 1 to 7: by the lane's reading none contradicts a sentence the owner approved word for word, so all eight places stay as they are on the launch line. (8, the title "Grades and Gradebook", still waits for your word.)
+- EXISTING FILES IT TOUCHES: `src/platform/rewards/practicePassWords.js` (two added questions, `lacksTracker` and `lacksAiBuild`); `src/components/student/StudentAssignmentResult.jsx`; `src/platform/student/studentGradeCenterModel.js`; `src/platform/authoring/lessonPublishingIntent.js`; `src/platform/caseReview/conductRecords.js`; `src/platform/caseReview/studentCaseReview.js`; `src/platform/teacher/guides/guideShelf.js`; `src/components/teacher/LessonPreflightModal.jsx`; `src/components/teacher/GradeTransferCenter.jsx`; `docs/plans/switch-ledger/notes/screens-follow-district.md` and the ledger records of those nine. NEW: `tests/platform/screensFollowDistrictLastPlaces.test.mjs`. No existing test is changed. Nothing in `functions/`, `src/platform/district/`, the sign-in, `vite.config.js`, the rules or the workflows.
+- NOTE: `LessonPreflightModal.jsx` is where your built-in AI lane is re-cutting three Pre-Flight patches. This lane's line there is the lesson check's "Topic name is missing." Say if you want it cut after yours.
+- So far: ledger 0; 18 deliberate breaks each turn the new test red. Still to run: the byte comparison with `60cb68721422` (switch off), first load, the whole unit suite, the browser jobs, audit three.
+- SEEN AND LEFT ALONE by the lane, for you: `MANIFEST.txt` inside a grade export still answers the "Overwrite existing grades?" question in every district.
+
 ## 06:57 UTC, 30 December 2026: TO THE INTEGRATOR: track 3's fit on the launch line, by scratch join (the re-cut has not started)
 
 - The finisher tried track 3 in scratch on tree `60cb68721422` (your tip `7e54fc738c6c` plus patches 01 to 08 of `slice-patches/launch-trial-other-side`), with the old first-day 05 to 07 absent and 0092 and SERVER-22 left out.
