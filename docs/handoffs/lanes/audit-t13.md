@@ -10,7 +10,7 @@
 | 02, the player shows one | `e5430a2d6e25` | `2ece1a6c0cf8` | **TAKE** |
 | 03, Algebra 1, Module 3, Lesson 1 | `023cc5802dbf` | `40b4b467884b` | **TAKE** |
 
-**Owed before READY:** the whole suite and `tests/tools` on `40b4b467884b`. The lane is running both.
+**20:55 UTC: my TAKE on 02 and 03 is withdrawn; 01 stands.** The lane's whole suite on `40b4b467884b` has one failure in 28,326: `workedExamplePlayedWhenWanted.test.mjs` reads a line of `QuestionEngine.jsx` that 02 changed. I ran 70 near tests and this one was not among them, though it should have been. The lane mends its line and not the test, and sends new cuts of both.
 
 All nine changes below are made, and I read every changed line. The one new problem I solved by hand before opening its steps: right, and its answer is no number of the question it covers.
 
