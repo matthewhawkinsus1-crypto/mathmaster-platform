@@ -1,6 +1,10 @@
 # Fewer answer choices keep the right one
 
-**OWNER-GATED, behind a switch that is off. Not applied.** One patch, on `564ac79e69c6` (tree `544efecc0c01`). Tree after: `a3dd8169a65d`. Apply with `git apply --index`.
+**OWNER-GATED, behind a switch that is off. Not applied.** One patch, on `564ac79e69c6` (tree `544efecc0c01`). Tree after: `741378df108a`. Apply with `git apply --index`.
+
+**DO NOT TURN THE SWITCH ON until track 17's server module calls the shared rule** (`functions/shared/shownQuestionVersion.mjs`, its patches 01 and 12). Before that the server and the screen would hold different choices.
+
+The switch and the rule are one new file, `functions/shared/reducedChoices.mjs`, that the screen imports. No server module loads it yet.
 
 **The fault.** A student whose plan has reduced complexity gets a question's first two choices, whichever is right. "2+2?" with 3, 5, 4, 6 leaves 3 and 5.
 
@@ -43,6 +47,23 @@ Turn it on between lessons if that can be chosen.
 
 ## Off means off
 
-Two exact builds, base and patch, are byte for byte the same (`diff -r`, 744 files). So nothing is added to the first load.
+Two exact builds, base and patch, are byte for byte the same (`diff -r`). First-load bytes (sign-in / student Home / teacher Home), by `slice-patches/first-load-bytes/measure.mjs`:
 
-**Track 17** copies this cut in `12-OWN-NUMBER-TEMPLATES`. Its copy must follow before the switch is turned on, or the server and the screen will show different choices.
+| Build | Bytes | Against the base |
+| --- | --- | --- |
+| Base | 133,820 / 628,908 / 758,421 | |
+| Switch off | 133,820 / 628,908 / 758,421 | 0 / 0 / 0 |
+| Switch on | 133,838 / 629,472 / 758,985 | +18 / +564 / +564 |
+
+## The join with track 17, whichever lands second
+
+The patch stands alone on the line's tip. Track 17's module holds a copy of the line that cuts. Its join is an import and that line:
+
+```js
+import { REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, rightChoiceAndOneOther } from './reducedChoices.mjs';
+
+  if (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ ?? REDUCED_CHOICES_KEEP_THE_RIGHT_ONE) next.choices = rightChoiceAndOneOther(question) ?? next.choices;
+  else if (Array.isArray(next.choices) && next.choices.length > 2) next.choices = next.choices.slice(0, 2);
+```
+
+These are the screen's own two lines, so its word-for-word test compares them again. `question` is the question before the cut, with no numbers drawn. The lines in `vite.config.js` may need placing by hand.

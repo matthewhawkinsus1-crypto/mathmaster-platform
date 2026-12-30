@@ -4,15 +4,17 @@
 
 | Patch, in `slice-patches/lane-reduced-choices/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE` | `3b3a8e386027d0bfe30b848ca7ba3b306f51bbe1e3f645bde895ade009f46dbe` | `544efecc0c01` | `a3dd8169a65d` | whole suite under way; not audited |
+| `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE` | `00a7f415b877af2dd38896b6da5a9a0eb9b85113375f5cc3bedc863bb85dc1ca` | `544efecc0c01` | `741378df108a` | whole suite under way; with its auditor (audit two) |
+
+It replaces the first cut (`3b3a8e386027`, withdrawn): the switch and the rule are now one file in `functions/shared`, by the lanes lead's ruling, so the screen and track 17's server module can call one copy.
 
 What it does, who meets the fault today and what a student part-way sees: [README](../../../slice-patches/lane-reduced-choices/README.md).
 
 ## Run and not run
 
-- The new test: 7 of its first 10 parts were red before the cure; 11 of 11 after. All 16 breaks turn it red.
-- `switchLedger.test.mjs`, the support record tests and the graders' support test: 45 of 45 with the new one.
-- Two exact builds, off: byte for byte the same.
+- The new test: 7 of its first 10 parts were red before the cure; 12 of 12 after. All 17 breaks turn it red.
+- `switchLedger.test.mjs`, the support record tests and the graders' support test: 46 of 46 with the new one.
+- Two exact builds, off: byte for byte the same. First load, on: +18 / +564 / +564 bytes.
 - The switch ledger, in one step from `9c9f13f819e7`: my four hunks are boxed. The base itself is not at 0 (two hunks with no box and four records gone, all in `pathReleaseManifest.generated.js`), and mine differs from it only by my own.
 - The full lint passes.
 
