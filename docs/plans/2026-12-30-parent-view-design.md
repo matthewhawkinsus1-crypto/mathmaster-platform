@@ -22,7 +22,7 @@ A full design was written on 22 December and audited: `docs/plans/2026-12-22-par
 | A teacher's message settings (`familyOutreachSettings`) | The name they sign with, and their tutoring times | The server only |
 | The student's record (`grades`) | Name, number, class, work and grades. **No parent is named on it.** | The student, their teacher, administrators |
 
-**There is no parent account, and no family email, phone number or address.** A teacher types the email address each time. So nothing today can say who a child's parent is. The school has to tell us.
+**There is no parent account, and no family email, phone number or address.** For an email from MathMaster, a teacher types the address each time. A gradebook notice uses the address the gradebook already has. So nothing today can say who a child's parent is. The school has to tell us.
 
 ## The ten questions
 
@@ -43,7 +43,7 @@ Each can be answered yes or no. I recommend **yes** to every one. They are poste
 
 **Already settled by you:** the legal research (Q231), the words beside a student's goal (Q232), designing the sign-in (Q236), and keeping supports off the first sign-in and off the printed report (Q563).
 
-**Held for a second round:** the printed family report, a student's goals, when quizzes open to parents, My Math Path, Spanish, the later page about supports, and whether parent sign-ins are included in the price.
+**Held for a second round:** the printed family report, a student's goals, when quizzes open to parents, My Math Path, Spanish, a teacher's preview of what families see, the later page about supports, and whether parent sign-ins are included in the price.
 
 ## What a parent never sees
 
@@ -66,9 +66,9 @@ No switch, district or teacher can open these: another student; any ranking or c
 
 - **It is off, and every part is closed.** It assumes none of your ten answers. Each part a parent may read is opened by its own yes.
 - **The answer is no unless everything is yes:** the switch, the part, the district's choice, the parent's sign-in, the child, the district's word that they belong together, and the record itself.
-- **A sign-in with no role is a stranger,** and reads nothing.
-- **One "no" from the district wins** over any "yes", and for that one parent only. The child's other household is not affected.
-- **Only named fields leave.** Something added to a record later cannot slip through.
+- **A sign-in with no role is a stranger,** to this model, and is refused.
+- **One "no" from the district wins** over any "yes", even if it was typed a little differently, and for that one parent only. The child's other household is not affected.
+- **Only named fields leave.** Something added to a record later cannot slip through. Dates are the class's, never the child's own, because a later date would show extra time.
 - **Every refusal is the same answer,** so it says nothing about anyone.
 - **Nothing uses it.** No sign-in, server function, database rule, stored record or screen.
 
@@ -85,10 +85,11 @@ How families and districts are kept apart in the rest of the platform: **detail 
 | **The rules step above** | Question 10, and a go-ahead for the exact lines. **Every step that lets a parent sign in waits for it.** |
 | Parent records and the district's list | Questions 1, 6, 7 and 10 |
 | Sign-in | The rules step, questions 2, 8 and 10, and a trial of the emailed link with made-up accounts |
-| The look-only lesson | Questions 3 and 10 |
+| The look-only lesson | Questions 3 and 10. **Quizzes and exit tickets stay hidden** until you have answered when they open. |
 | The families page | Questions 3, 5 and 10 |
 | The district's list of students with no sign-in | Questions 9 and 10 |
 | Grades | Question 4, after the first sign-in works |
+| Due dates and missing work | Question 4, and whose date a parent sees. Until that is settled, the model has no part for them. |
 
 The earlier estimate for the whole sign-in is 55 to 87 working days for one person. It is a judgment, not a measurement, and I have not redone it.
 
