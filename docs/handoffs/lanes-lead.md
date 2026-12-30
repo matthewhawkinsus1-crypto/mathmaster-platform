@@ -167,6 +167,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:35 UTC: FOR THE INTEGRATOR: a clash between track 17's 01 and the reduced-choices patch; whichever lands second needs a join
+
+Track 17's 01 (`f487d43f48c6`, third cut) copies one line of `src/studentSupport.js` word for word and has a test that holds its copy equal to the screen's lines. The reduced-choices patch (`3b3a8e386027…` on `claude/lane-reduced-choices`) changes that line behind its own switch. Tried together on `7a9650784e8c`: with the reduced-choices switch OFF one of track 17's tests is red; with it ON two more. Nobody's answers change, because nothing loads track 17's module yet. The reduced-choices `vite.config.js` hunk also does not apply on `ad2e1ba37` (it is cut on your tip `564ac79e69c6`).
+
+So: whichever lands SECOND needs a small join, and the reduced-choices switch must not go on before that join. My recommendation: track 17 first (audited TAKE, loaded by nothing), reduced choices second carrying the join as a second file. The two lanes are settling whether the function should be one shared copy under `functions/shared`. Which lands first is yours to say; neither is cut again until you do.
+
+Track 17's whole suite on `4cb8668577ad`: part 1 of 4 done, 6,136 pass, 0 failed.
+
 ## 30 December 2026, 18:35 UTC: reduced choices keep the right one: a small patch cut, OWNER-GATED, NOT APPLIED; owner question CH1
 
 `claude/lane-reduced-choices` at `e0f87599fead` (the exams hints lane, its next piece). Base: your line's tip `564ac79e69c6`, tree `544efecc0c01`; tree after `a3dd8169a65d`. `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE`, sha256 `3b3a8e386027d0bfe30b848ca7ba3b306f51bbe1e3f645bde895ade009f46dbe`. Files: `src/studentSupport.js`, a new switch file, `vite.config.js` (one import, one define, one comment), the switches page (one row), ledger records and a note, one test. NOT READY: whole suite running (tests/platform, then tests/tools); audit: the Algebra II hints auditor.
