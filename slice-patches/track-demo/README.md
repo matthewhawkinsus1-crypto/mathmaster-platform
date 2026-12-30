@@ -44,9 +44,9 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 | # | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
 | 16 | `16-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, lane 1c's (`10d2cee23`) | `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa` | `662a749522501e3a3ed89bbbe9cc8fb4a595252b` |
-| 17 | lane 1b's, tests only: **not here yet** | | |
+| 17 | `17-NOT-YET-NO-TWO-CLASSES-ALIKE.patch`, lane 1b's `07B` (`9b4fe0c58`), under `tests/` only. **NOT TO BE TAKEN until audit two has read it** | `42034330f78931980dacd06b9f523466e2627c0697eb5f0f36f4d85285bd4202` | `8a9d7f814ae169bdac939e78861cb912f3b5c1e9` |
 
-**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (16 is on it; a 17th is coming). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
+**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (16 is on it; 17 waits for its audit). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
 
 | DM3 | DM4 | End tree |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, tests only, is awaited. Then: ledger, the whole suite at an ordinary hour, and `demoSchoolAdministrator.test.mjs` with the clock at the red times. 17 is tests only, so the browser runs and the first load above stand.
+- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, is here and waits for its audit's word. With 17 on, `8a9d7f814ae1`: ledger 0; `demoSchoolAdministrator.test.mjs` 10 of 10 with the clock at 23:50 and 00:05 UTC, at 23:55 in February, and at two ordinary times; **the whole suite is running there**, and counts if the audit takes these bytes. 17 also moves seven made-up classes' numbers apart; the class of 22 is the same.
 - **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c, and the same here with the clock set: red at 23:50 and 00:05 UTC, green at 23:42, 00:20 and 12:00). The whole suite above ran when it was green. 17 mends it in the test.
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
