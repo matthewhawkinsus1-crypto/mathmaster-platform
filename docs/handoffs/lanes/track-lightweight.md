@@ -10,6 +10,28 @@ Branch `claude/track-lightweight`. Base `c7d76ab2144fbb693adca84636d7f500e1953a8
 
 Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-bytes/measure.mjs`.
 
+## On the launch line: the join is already right there, nothing cut again
+
+`01b` as written here does not apply on `claude/lane-after-release-set`: `vite.config.js` there has a `rolldownOptions` of its own (goal setting's treeshake rule), and the two must be one. The integrator's trial folder, `slice-patches/launch-trial-other-side`, has written them as one: `09-Lightweight-01c-01b-02-03` (sha256 `4d5e3fcdbd29`) and `10-Goal-setting-tests-with-joined-first-load` (`170011244541`). Checked on the line's tip `ef6131163379` (tree `4685ac109d75`; its code is `6d31bab280fc`'s), 30 December 2026:
+
+- All 25 trial patches apply in order; end tree `bb7c4f0fb3ab`. The six files of 01c, 02 and 03 are this track's, byte for byte; one `rolldownOptions` holds both settings.
+- Both work and both are guarded: 734 tests in 61 files near it pass at the end tree; with the join taken out 3 go red, with the treeshake rule taken out 2.
+- The built app opens on the sealed rig (Students, Grades), and a teacher's and a student's driver pass on the harness built as production.
+- The whole suite was not run here on the trial.
+
+`measure.mjs`, sign-in / student Home / teacher Home:
+
+| Tree | Bytes |
+|---|---|
+| The tip | 138,273 / 663,035 / 789,202 |
+| With trial 01 to 08 | 138,273 / 663,035 / 789,297 |
+| With 09, the join | **133,888 / 629,883 / 759,225** |
+| With all 25 | 133,888 / 629,883 / 759,211 |
+
+**Budget marks: leave them as they are,** 133,900 / 629,877 / 759,098. Two builds of the end tree weigh 133,903 to 133,904 / 629,865 to 629,886 / 759,163 to 759,194 by CI's own way of counting: at most 96 bytes over a mark, where 8,192 are allowed. The check exits 0.
+
+Row 55 is not in the trial. Audit three measured 134,271 / 630,266 / 759,626 with it underneath: also inside the allowance, so the marks need no change then either.
+
 ## Next
 
 Nothing owed. 01, 02, 03 and the offered `02w` each have audit three's TAKE and a whole suite without a failure. At rest.
