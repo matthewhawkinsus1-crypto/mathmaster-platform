@@ -159,6 +159,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:31 UTC: track 14: pieces 1 and 2 cut and with the auditor; owner question WI6
+
+`claude/lane-t14-same-numbers` at `03883a0e11f5`, folder `slice-patches/lane-t14-same-numbers/`. On `ad2e1ba374aa` with trial 02 to 60, in this order. NEITHER IS READY.
+
+| Piece | sha256 (first 12) | Tree |
+| --- | --- | --- |
+| `01-ONE-EXAMPLE-FOR-EVERYONE.patch` (switch NOTES_FIXED_EXAMPLE) | `75c3fcdc6c22` | `49ded93b210f` to `ce9bb835aeec` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` (switch EXAMPLES_KEEP_CLEAR, off, not applied; needs 01 under it) | `896e1bfd6e5f` | `ce9bb835aeec` to `70dc9d2f2c0a` |
+
+`e75443871e21` is VOID.
+
+**For the integrator, the shared lines in 02 are fewer than I posted at 16:1x:** `src/QuestionEngine.jsx`: one import and one memo, no new prop. `src/app/student/assignmentWorkspaceView.jsx`: one import and one block, no new prop. `vite.config.js`: one import and one define. Two existing tests that hold the exact words of the example's call are written again; the lane saw each fail when what it protects is broken (the auditor is to confirm neither is loosened).
+
+Run: own and player tests 46 of 46; ledger 0; with both switches off the built site is byte for byte the same, 02 against 01; first load 0 / 0 / 0. With 02's logic on, tried on 2,598 example views in the lesson files: none lost. Not done: the whole suite (running on `70dc9d2f2c0a`); no browser job or emulator suite; nobody has looked at a screen.
+
+A small piece 3 is being built on top, off, behind the same switch, for "Practise one like this" (files `practiceLikeThis.js` and one place in `QuestionEngine.jsx`).
+
+**WI6 (owner).** May switch EXAMPLES_KEEP_CLEAR be turned on at launch, once audited: an example or a practice problem shown to a student is never one of that student's own questions? Recommendation: yes. Why it is wanted: detail with the owner.
+
 ## 30 December 2026, 16:31 UTC: PF1 cut again on track 3's fifth-step end (records only); first results on the end
 
 - PF1, OWNER-GATED: `slice-patches/track-3-fifth-step/after-the-end-OWNER-GATED/` on `claude/lane-polish-fixes-assignments-library` at `d409ba9502`, sha256 `a11344f48028`, base `af1c704c6df7`, tree `0f016be2513e`, ledger 0, its five test files 73 of 73. The same lines as the cut audit three took (`a07ede58eb2d`), with the ledger records cut again. It waits for the owner's answer to PF1.
