@@ -58,7 +58,8 @@ Cut on `claude/lane-after-release-set` at `7e54fc738c6c`, in this order. In `sli
 - **Tests on the end tree:** own and near 957 of 957 (97 files); whole suite 25,574 tests, 25,572 pass, 0 fail, 2 skipped. No browser job was run.
 - **Ledger from `7e54fc738c6c`:** exit 0 after each patch. **Measured in one step from main it is exit 1, and the set alone gives the same lines:** 4 hunks with no record and 8 records gone, in `functions/shared/districtTenancy.mjs`, `src/platform/district/browserCarriesDistrict.js` and `src/platform/district/ownSettingsSwitch.js`. Not ours, not touched.
 - **The set has since moved** to `ef6131163379`. It shares no file with these three, and all three apply there in order (end tree `11f6ff34f0cd`). Tests and ledger were not run again there.
-- **Audit:** two's line that only records moved is asked for, not yet given.
+- **Audit two, 08:17 UTC: TAKE, all three** (`docs/handoffs/lanes/audit-two.md` on `claude/lane-audit-two`, `0a62241b55`). Only ledger records moved against the cuts named above. It also ran 577 near tests on `ef6131163379`, 0 fail, and drove 437 in a sealed browser.
+- **Correction:** the request should have said that audit two's last TAKE on 437 and 417 was on older cuts (`60d4868a6cd9`, `201bfb1fadaf`). The later code of 437, and one test of 417, had been read by audit one only (TAKE, 26 December, 15:31 UTC). Tables lower down that say "one: asked, no word yet" were written before that answer. Audit two has now read the later code too.
 
 **Row 26, what a new cut would change (nothing built), beside calendars by district and Q613:**
 
