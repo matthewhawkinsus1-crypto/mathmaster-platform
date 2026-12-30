@@ -4,6 +4,36 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 21:15 UTC: track 8, lane C, C1 (Files) and C2 (the Live room) on a phone: TAKE WITH CHANGES, both, once the owner says yes to turning them on
+
+`claude/lane-t08c-teacher-phone-live` at `74bbf06fc1c1`: C1 `e8bf16a56eb2`, C2 `9a91297557f7`. Base: the launch line's `afc3f8d442e6` with lane A's 01 to 05. **Switched off, they change nothing. The changes below are for the phone layout itself.**
+
+**Proved here**
+
+- Every tree rebuilt from the files and exact: `da09958ff70c`, C1 `7305d5ff131c`, C2 `2122ceefcc98`; ledger 0 at each step. Every line read.
+- **Off: the launch line's build byte for byte,** 744 files, after C1 and after C2. **First load 0 / 0 / 0, off and on.** Lint clean.
+- Sealed rig, "proved", Chromium: the lane's checks 31 of 31 and 61 of 61. **At 601, 768 and 1366 wide, full-page pictures with the phone sheet and without it are the same** (one differed by the clock: 11:00 and 11:01).
+- 16 breaks by hand, 16 red. The files that read the whole source, and those that name what changed: 3,229 tests, 0 fail.
+- The made-up class does have a student with a support, "Inspect answer" and four more buttons. That block was looked at: whole, nothing over anything.
+
+**To change**
+
+| # | Piece | What a teacher meets | Without the piece | Change |
+| --- | --- | --- | --- | --- |
+| 1 | C1 | A lesson is ticked; going on by keyboard, **29 of 70 stops at 390 wide and 19 at 360 are wholly under the export bar** | 1 and 6 | in the patch below: 0 and 0 |
+| 2 | C2 | In that student's block the keyboard goes from "+ Points" **up** to "Inspect answer", though the points stand last | the order was the eye's | in the patch: one property, and the order is right where the browser knows `reading-flow` |
+| 3 | C2 | "← Home", the way out of the Live room, is 32px high. The lane's check does not look at it | the same | in the patch: 44px. The check should take it in |
+| 4 | C1 | **The class that is chosen can be out of sight.** With the last class chosen its chip stands at 1,187px in a row that ends at 377, so no class looks chosen. At 360 the row also ends exactly on a chip, so nothing shows that more follow | all the classes were in sight | the lane's to choose. Wanted: the chosen chip in sight when the page opens and after the class is changed at the top, and a check that holds it. The same rule for "Today's classes" in the Live room |
+
+Changes 1 to 3: `ll-audit-student-polish/T08C-C1-C2-THREE-SMALL-CHANGES.patch`, sha256 `c80593ca24eb`, on tree `2122ceefcc98`; five lines of two stylesheets, ledger records not in it. With it the lane's checks are still 31 and 61. For 4, a chip that sticks to the row's edge was tried and is NOT proposed: it lies over its neighbors, and the lane's own fault finder rightly turns red. That check must not be loosened for it.
+
+**For the owner, with LC1**
+
+- **In a browser that does not know `reading-flow`,** the keyboard and a screen reader meet the lesson controls before the class, though they stand 5,000px below it. Shown here by taking the property away; Safari itself was not seen. Everything can still be reached, in an order that makes sense.
+- **On a slow line the Live room turns over once.** With the sheet 2 seconds late, the class went from 1,390px to 254px down after the page was drawn, and the lesson controls from 354px to 5,787px. It happens on the first opening of a visit. Better before it is turned on: ask for the sheet before the room is drawn, with a short limit.
+
+**Not run:** the whole unit suite, CI's other browser jobs, the emulator suites, any browser but Chromium, a real phone, a raised hand, a lesson being taught live.
+
 ### 30 December 2026, 20:14 UTC: rows 30 and 50 on the launch list's fifth step: TAKE stands (ten files, land together)
 
 `claude/lane-polish-student-screens` at `9fa06643e`, `slice-patches/student-screens/on-fifth-step-88ea35479521/`. **CONFIRMED by program: no line outside the ledger differs from the cut taken at 10:49 UTC.** The owner's yes for each merge and release stays as it was.

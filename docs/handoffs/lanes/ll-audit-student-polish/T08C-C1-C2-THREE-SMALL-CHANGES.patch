@@ -1,0 +1,32 @@
+diff --git a/src/components/teacher/phone/filesPhone.css b/src/components/teacher/phone/filesPhone.css
+index 9a121d4798..522c224eab 100644
+--- a/src/components/teacher/phone/filesPhone.css
++++ b/src/components/teacher/phone/filesPhone.css
+@@ -30,4 +30,6 @@
+   /* The bar that exports what is ticked, above the places at the foot (teacherNext.css .tn-rail), which grow with the text. */
+   html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar { bottom: calc(50px + 23 * var(--mm-px) + env(safe-area-inset-bottom)); padding: 6px 10px; }
+   html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar > .tw-small { flex: 1 1 auto; }
++  /* While it shows, what the keyboard reaches stops above it. */
++  html[data-teacher-view='new']:has([aria-labelledby='grade-transfer-heading'] .tw-selection-bar) { scroll-padding-bottom: calc(180px + 63 * var(--mm-px) + env(safe-area-inset-bottom)); }
+ }
+diff --git a/src/components/teacher/phone/liveRoomPhone.css b/src/components/teacher/phone/liveRoomPhone.css
+index e1f8e32caf..36f4dfc36d 100644
+--- a/src/components/teacher/phone/liveRoomPhone.css
++++ b/src/components/teacher/phone/liveRoomPhone.css
+@@ -15,6 +15,7 @@
+   /* Today's classes are one row that slides. */
+   html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) > nav[aria-label="Today's classes"] { flex-wrap: nowrap; overflow-x: auto; padding: 2px; }
+   html[data-teacher-view='new'] .tn-home > div:has(> #home-live-class) > nav[aria-label="Today's classes"] > * { flex: 0 0 auto; max-width: none; }
++  html[data-teacher-view='new'] .tn-home:has(> div > #home-live-class) > .tw-row > .tw-btn { min-height: 44px !important; }
+ 
+   html[data-teacher-view='new'] #home-live-class [role='tabpanel'] > div:has(> [data-live-tile]),
+   html[data-teacher-view='new'] #home-live-class [role='tabpanel'] > div:has(> [data-not-started-line]) { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+@@ -23,7 +24,7 @@
+   html[data-teacher-view='new'] #home-live-class [data-not-started-line] > summary > span:first-child { flex: 1 1 auto !important; max-width: calc(100% - 30px); overflow-wrap: break-word !important; }
+ 
+   /* A student: the name and how it goes, the work, then the points and "Ask to Present" on one line. */
+-  html[data-teacher-view='new'] #home-live-class [data-live-tile] { flex-flow: row wrap !important; align-items: center; gap: 2px 8px !important; padding: 4px 12px 6px !important; }
++  html[data-teacher-view='new'] #home-live-class [data-live-tile] { reading-flow: flex-visual; flex-flow: row wrap !important; align-items: center; gap: 2px 8px !important; padding: 4px 12px 6px !important; }
+   html[data-teacher-view='new'] #home-live-class [data-live-tile] > * { flex: 1 1 100%; min-width: 0; margin-top: 2px !important; line-height: 1.4; }
+   html[data-teacher-view='new'] #home-live-class [data-live-tile] > button:first-child { flex-wrap: wrap; align-items: center !important; }
+   html[data-teacher-view='new'] #home-live-class [data-live-tile] > button:first-child > span:first-child { white-space: normal !important; overflow: visible !important; }
