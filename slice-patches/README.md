@@ -68,3 +68,7 @@ The choice outline and the lab graph with its test: files, trees, checks and the
 ## The Gradebook says what it found
 
 `gradebook-says/`: polish rows 644 and 645. Page: `docs/handoffs/lanes/gradebook-says-what-it-found.md`.
+
+## Three recuts on the launch line
+
+`on-c24eba13a/`: the Gradebook words, inspect a right answer, and Grab the Graph. They replace the older cuts here. Page: `docs/handoffs/lanes/three-recuts-on-the-launch-line.md`.
