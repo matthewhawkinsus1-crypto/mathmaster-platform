@@ -1,6 +1,6 @@
 # R7, the districts are read from their own records: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**It is not ready to paste.** Only the commit to release and its pull request's number are still missing. The integrator fills them in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 **This page is not a yes.** It releases R7, the switch `knownDistrictsFromRecords`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -25,7 +25,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment); and from the question mends `asvab_`, `grade6_` and `grade7_pathQuestionBank_seed.json` in `functions/seeds/pathQuestionBank/`, and `functions-path-admin/release/coursePathReleaseV2.manifest.json` |
 | Website, rules, index | one file of the website changes, `src/platform/path/pathReleaseManifest.generated.js`: the name of the course questions' release, of the same length as before. No rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | `Q732` for this release, with the readiness report READY from top to bottom (`Q731` was the merge). NOTED on line 10, and on 12, 19 or 22, is not NOT READY |
 
 Measured on 28 December on the last-three-switches lane's commit `e9cc70b5e780`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
@@ -144,7 +144,7 @@ Expect: only the changed files of the table; `Every function's definition is ide
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, release R7 (<NUMBER>), with the district's own record active and valid`
+`yes, release R7 (Q732), with the readiness report READY from top to bottom`
 
 ## 4. The release (this changes the live site)
 
