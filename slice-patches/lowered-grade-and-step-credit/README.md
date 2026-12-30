@@ -89,7 +89,7 @@ The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.pat
 - Related tests on `main` with the pair: 5,133 run, none failed, 2 skipped.
 - **Patch 3 has its own test,** `newDolQuestionStepCredit.test.mjs`: 4 of 11 fail without it, none with it. Related tests on the launch line's base with all three: 937 run, none failed.
 - **Audit four:** take patches 1 and 2, as a pair, once the whole run is clean. Take patch 3 and the count script too.
-- **The whole run on all three is not finished.**
+- **The whole run on all three is clean,** on main: 25,095 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **They can be placed.** The after-release list holds them as 57b, 57c and 57d.
 
 ## How many
 

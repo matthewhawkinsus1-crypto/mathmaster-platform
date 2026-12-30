@@ -1,6 +1,6 @@
 # Graded notes: the three settings, their names and their words
 
-**No code is written yet.** The names and words are agreed. The owner said yes on 30 December to the defaults (Q751, Q752, Q753), and asked that a teacher can change them and the built-in AI can change them for the teacher.
+**The names and words are agreed, and the three settings are written, off** (`after-release-list/08`). No grade uses them yet. The owner said yes on 30 December to the defaults (Q751, Q752, Q753), and asked that a teacher can change them and the built-in AI can change them for the teacher.
 
 **Not a setting:** notes that a student's plan fills in always earn full credit (Q734, Q764, the owner's words: "Always full credit"). No class setting and no AI proposal can change that.
 

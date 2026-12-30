@@ -178,7 +178,18 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 **`04` is clean** on the tree in the table: 25,459 passed, 0 failed, 2 skipped (the same two); tools 2,165 of 2,165. Audit four's TAKE waited only on this. **It can be placed, after 03.**
 **`ALL-THREE-ON` is clean** on the tree in the table: 25,447 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. Audit four's TAKE on it still waits for the owner's yes to turn things on. **It does not go on before that.** Its whole run was on 03, without 04.
 **`05` is new** (the owner's yes, Q749). It changes only words: choice 6 below. **Three of its four lines are in worked examples students have today, so they show as soon as it is released.** The fourth is in notes, which are off. No stored test value was changed: the test puts the two new sentences back to the old words and gets the same 922 examples. 1,110 related tests, none failed; both browser checks passed (notes; the worked-example player, 454 checks). It goes on after 57 of the after-release list too, tree `7c78d52d5d7add8064aa6994b499d6372614fe43`. No whole run, and audit four has not read it.
-**The four in `not-applied/` do not go on after `04` or `05`.** They were cut below 04. They must be cut again on the end of the list they will be released with, and that tree needs its own whole run.
+**The four in `not-applied/` are replaced.** They were cut below 04 and do not go on after it. Use the ones in `after-release-list/`.
+
+**`after-release-list/`: on the end of that list** (after its 60, tree `2772bcc7a2f4`, list at `225bf1b91`). In this order:
+
+| Patch | What it does | sha256 | Tree after it |
+| --- | --- | --- | --- |
+| `05-FOUR-SIMPLER-LINES.patch` (the one above, as it is) | words | `40e71ce6a1ca9ed82fd2eda5c4207999125d1e0ac95816bee383ab289d6f0e9f` | `11432871d072559b7bdc768fef0484deabf315fa` |
+| `06-MOVING-EXAMPLES-AND-NOTES-ON.patch` | turns on moving examples and notes (yes: Q747, Q748) | `4588f129f66029b9dce188795325ef387ac97df63825e6117e7c338a0ba9bf47` | `96ad3f49c2e7c7926045a0f771f449e00e441a4a` |
+| `07-WATCH-IT-ON.patch` | turns on "Watch it" (yes: Q765) | `764277b9b7ad15549971a476152db8e329758a4d672a1d72e9ec32fd2570990d` | `4c8ca9ab10d19f244e20b585b6657961ed19c85b` |
+| `08-GRADED-NOTES-1-THE-RECORD.patch` | graded notes, step 1 of 4: off, and no grade reads it | `0dd497fd3eef76f2602501db77cffea496a79c29fd92b101fae9452a24a345f9` | `15bbc397fdbe2a34fe244c7120db57240564812b` |
+
+"Who finished" and finish-the-example stay off. The whole run is going on the tree after 07. **06 and 07 are not to be placed before it is clean.** 08 is not finished work: it waits for its audit and for steps 2 to 4.
 **`MOVING-ON` is clean** on the tree in the table: 25,417 passed, 0 failed, 2 skipped; tools 2,165 of 2,165. **It does not go on before the owner's yes.**
 `NOTES-ON` and `BOTH-ON` have had no whole run that finished.
 

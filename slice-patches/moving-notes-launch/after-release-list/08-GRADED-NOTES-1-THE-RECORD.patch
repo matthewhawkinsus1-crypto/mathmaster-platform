@@ -1,0 +1,569 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 6bf4541ca..218542898 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -182,6 +182,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | on | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("on, and the build is told so; off, nothing is stored and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
++| `GRADED_NOTES` | `functions/shared/learningDesignSwitches.mjs` (notes graded for finishing, `functions/shared/gradedNotes.mjs`; the server asks `gradedNotesOn`, and the build defines `globalThis.__GRADED_NOTES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | so far only the record's name (`grades.gradedNotesByAssignment`, which no page may write) and, with `LESSON_RULES` on too, a teacher's three choices about it on the starting values page; nothing writes the record and no grade reads it | `gradedNotes.test.mjs` ("it ships off", "off, no teacher is offered a choice about it") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+index 3a1ccb5aa..23c552c06 100644
+--- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
+@@ -51,6 +51,7 @@
+ {"key":"d9aff902c5f36631","at":"+2317,2","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
+ {"key":"de6f2b17257ad43b","at":"+741","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"e0cafeefbc82b1e7","at":"+563","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
++{"key":"e6d51b6b4945cdba","at":"+2187","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"ead805c4cc966dda","at":"+1967,6","box":"a","what":"A live content upgrade and Repair from Library refuse the same: a question MathMaster cannot mark put into a DOL, a Quiz or a Test, or one it marks there turned into one it cannot. One already there that could not be marked may still be changed. The teacher sees Pre-Flight's words, and nothing is written. Owner: Yes to Q721."},
+ {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+diff --git a/docs/plans/switch-ledger/functions/lib/retroactiveAccommodation.js.json b/docs/plans/switch-ledger/functions/lib/retroactiveAccommodation.js.json
+index 5dba11252..3aaa21a03 100644
+--- a/docs/plans/switch-ledger/functions/lib/retroactiveAccommodation.js.json
++++ b/docs/plans/switch-ledger/functions/lib/retroactiveAccommodation.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"2dc58ce0a8645286","at":"+43,3","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"5d72f777e8aab176","at":"+131","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"8fcbb85fad765799","at":"+4","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/gradeDocumentAuthority.mjs.json b/docs/plans/switch-ledger/functions/shared/gradeDocumentAuthority.mjs.json
+new file mode 100644
+index 000000000..db28963c2
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/gradeDocumentAuthority.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b4e03724ec4683a5","at":"+74,2","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+new file mode 100644
+index 000000000..29efe3434
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/gradedNotes.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6b005e7ef072fe8b","at":"+1,48 (added)","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index e4d519661..b8ea1604e 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -2,6 +2,7 @@
+ {"key":"01628c66b6a513a5","at":"+57","box":"a","what":"Watch it on a note card, on: only with the owner's yes (Q765); notes/notes-watch-it.md"},
+ {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+ {"key":"163c95b84afb0f22","at":"+54,34","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"1e9b18dbe0f26aaf","at":"+127,12","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
+ {"key":"2ed9fed8a662ecd7","at":"+52","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+ {"key":"4885121dfc025d2f","at":"+35","box":"a","what":"Moving explanations and Classwork notes, on: the owner's yes (Q747, Q748); notes/moving-explanations.md, notes/classwork-notes.md"},
+diff --git a/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
+index 315265017..49af2cf23 100644
+--- a/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lessonRules.mjs.json
+@@ -1,4 +1,5 @@
+ [
+ {"key":"4f3c8cc14c9a7319","at":"+44,5","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+-{"key":"9327180e940dc92a","at":"+23","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
++{"key":"9327180e940dc92a","at":"+23","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"dcc738edf613f56a","at":"+50,4","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+index 382abef44..dea45a59c 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1686728b8846d521","at":"+158,2","box":"d","what":"An account merge moves a student's repair copies with the lesson's other work (notes/question-repair-on-the-server.md)"},
++{"key":"3e043a4407c7d2fb","at":"+96,2","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
+ {"key":"55622ee1c9c3c40b","at":"+768,9","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"},
+ {"key":"86dd22e549b8300a","at":"+154,2","box":"c","what":"combining accounts names the new collection, empty while HELD_RESULTS_WAIT is off"},
+diff --git a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
+index 7ac344002..e2fc3cf4b 100644
+--- a/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/teachingSettings.mjs.json
+@@ -1,9 +1,13 @@
+ [
+ {"key":"358792c115238194","at":"+53,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"3ebb1c5957c9ae07","at":"+26,2","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"5bbe541f85212316","at":"+26","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"7d9d3c815e7c4ba6","at":"+1,193 (added)","box":"b","what":"How a new lesson starts, behind TEACHING_SETTINGS, which is off; notes/teacher-settings-step-1.md"},
+ {"key":"9c069f38b93cab0f","at":"+104,16","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"a583db0b964be6c1","at":"+66,5","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
++{"key":"b363ffa4d5bb43e0","at":"+88,4","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"bbfa42ade0873bc5","at":"+10,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"bef03ceadf8597b7","at":"+62,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
++{"key":"de4bc1db866c11a0","at":"+130,6","box":"b","what":"Graded for finishing, step 1: behind GRADED_NOTES, which is off, or a name for a record nothing writes yet; notes/graded-notes.md"},
+ {"key":"e8572cae6bc99201","at":"+70,12","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
+new file mode 100644
+index 000000000..f3cb6be1a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/graded-notes.md
+@@ -0,0 +1,16 @@
++# Graded for finishing (lane: moving explanations and guided notes)
++
++A teacher may mark a lesson's notes "Graded for finishing". The owner's yes: Q734, Q751 to Q753 and Q764, 30 December 2026. The switch: `GRADED_NOTES`, **off as shipped**; it means nothing without `CLASSWORK_NOTES`.
++
++**This is step 1 of 4.** Nothing writes the record yet, and no grade reads it.
++
++- `functions/shared/gradedNotes.mjs` (new): one student's record for one lesson, `grades/{id}.gradedNotesByAssignment.{assignmentId}`. It only goes up.
++- `firestore.rules`, `gradeDocumentAuthority.mjs`: no page may write it. **The rules go live before the switch is on.** They act whatever the switch says. No page has ever written the field, so nothing a page does today is refused.
++- `studentAccountMerge.mjs`: it moves with its lesson when two accounts are joined.
++- `authoringFunctions.js`: it counts as student work, so the lesson cannot be deleted.
++- `retroactiveAccommodation.js`: it is part of the check that a grade has not moved since the teacher approved it. It is named there only when there is one, so a check stored before still matches.
++- `lessonRules.mjs`, `teachingSettings.mjs`: the teacher's three choices, for all classes or one, copied onto a lesson when it is given. Shown only with `GRADED_NOTES` and `LESSON_RULES` on. The three rules are in a lesson's stored copy as soon as `LESSON_RULES` is on, at their usual values.
++
++**Notes a student's plan fills in always earn full credit** (the owner's words: "Always full credit"). It is no setting, and the built-in AI cannot propose a change to it.
++
++Next: 2, both copies of the grade sum; 3, the server counts the notes; 4, the choice in Pre-Flight and what a student is told.
+diff --git a/firestore.rules b/firestore.rules
+index 3f643c16d..c3cc00bb2 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -541,17 +541,24 @@ service cloud.firestore {
+      * (writeWarmupCreditFromResult, Admin SDK). Recovery reads it to
+      * recognise a Warm-Up delivered as a Live Challenge, so it is pinned the
+      * same way; no client has ever written it.
++     *
++     * `gradedNotesByAssignment` is what finished Classwork notes are worth
++     * (functions/shared/gradedNotes.mjs): counted and written by the server
++     * from the student's saved notes, and part of the Classwork grade.
+      */
+     function serverRecoveryFieldsUnchanged() {
+       return request.resource.data.get('sectionRecoveryByAssignment', {})
+           == resource.data.get('sectionRecoveryByAssignment', {})
+         && request.resource.data.get('warmupChallengeByAssignment', {})
+-          == resource.data.get('warmupChallengeByAssignment', {});
++          == resource.data.get('warmupChallengeByAssignment', {})
++        && request.resource.data.get('gradedNotesByAssignment', {})
++          == resource.data.get('gradedNotesByAssignment', {});
+     }
+ 
+     function serverRecoveryFieldsAbsentOnCreate() {
+       return request.resource.data.get('sectionRecoveryByAssignment', {}) == {}
+-        && request.resource.data.get('warmupChallengeByAssignment', {}) == {};
++        && request.resource.data.get('warmupChallengeByAssignment', {}) == {}
++        && request.resource.data.get('gradedNotesByAssignment', {}) == {};
+     }
+ 
+     /*
+@@ -644,7 +651,8 @@ service cloud.firestore {
+         'status', 'profile', 'assignmentActivity',
+         'gradesByAssignment', 'classworkGradesByAssignment', 'dolGradesByAssignment', 'supportUsageByAssignment',
+         'classroomReleaseSignals', 'classroomSyncStatusByAssignment', 'classroomSectionSyncStatusByAssignment',
+-        'testCycleGrades', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment'
++        'testCycleGrades', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment',
++        'gradedNotesByAssignment'
+       ];
+     }
+ 
+diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
+index e248857fe..6804885b8 100644
+--- a/functions/authoringFunctions.js
++++ b/functions/authoringFunctions.js
+@@ -2195,6 +2195,7 @@ const ASSIGNMENT_EVIDENCE_GRADE_MAPS = Object.freeze([
+   "teacherGradeOverridesByAssignment",
+   "sectionRecoveryByAssignment",
+   "warmupChallengeByAssignment",
++  "gradedNotesByAssignment",
+ ]);
+ 
+ const ASSIGNMENT_EVIDENCE_SCAN_LIMIT = 400;
+diff --git a/functions/lib/retroactiveAccommodation.js b/functions/lib/retroactiveAccommodation.js
+index e73667b0d..b1592a973 100644
+--- a/functions/lib/retroactiveAccommodation.js
++++ b/functions/lib/retroactiveAccommodation.js
+@@ -41,7 +41,9 @@ async function fingerprintOf({ assignment, gradeData, practiceWaived, withoutTim
+   return digest(stableWorkloadValue({ assignment, profile, tracker: tracker || null,
+     overrides: gradeData.teacherGradeOverridesByAssignment?.[assignment.id] || null,
+     recovery: gradeData.sectionRecoveryByAssignment?.[assignment.id] || null,
+-    challenge: gradeData.warmupChallengeByAssignment?.[assignment.id] || null, practiceWaived }));
++    challenge: gradeData.warmupChallengeByAssignment?.[assignment.id] || null, practiceWaived,
++    // Named only when there is one: a digest stored before notes could be graded still matches.
++    ...(gradeData.gradedNotesByAssignment?.[assignment.id] ? { gradedNotes: gradeData.gradedNotesByAssignment[assignment.id] } : {}) }));
+ }
+ 
+ /** Every grade input as stored, each record's time on task included. */
+diff --git a/functions/shared/gradeDocumentAuthority.mjs b/functions/shared/gradeDocumentAuthority.mjs
+index 5b549c199..9ee03797f 100644
+--- a/functions/shared/gradeDocumentAuthority.mjs
++++ b/functions/shared/gradeDocumentAuthority.mjs
+@@ -71,6 +71,8 @@ export const SERVER_ONLY_GRADE_FIELDS = Object.freeze([
+   'teacherGradeOverridesByAssignment',
+   'sectionRecoveryByAssignment',
+   'warmupChallengeByAssignment',
++  // What finished Classwork notes are worth (gradedNotes.mjs).
++  'gradedNotesByAssignment',
+ ]);
+ 
+ /*
+diff --git a/functions/shared/gradedNotes.mjs b/functions/shared/gradedNotes.mjs
+new file mode 100644
+index 000000000..c33bfa89f
+--- /dev/null
++++ b/functions/shared/gradedNotes.mjs
+@@ -0,0 +1,48 @@
++/*
++ * GRADED NOTES: "GRADED FOR FINISHING" (GRADED_NOTES; the owner's yes: Q734,
++ * Q751 to Q753 and Q764, 30 December 2026).
++ *
++ * What the notes are worth is one small record beside the grade, never a
++ * question: mastery, My Math Path and difficulty read answers by question
++ * number, and must never meet it.
++ *
++ *   grades/{studentId}.gradedNotesByAssignment.{assignmentId}
++ *     = { filled, blanks, firstAt, updatedAt }
++ *
++ * THE SERVER WRITES IT, from the notes the student saved. firestore.rules
++ * refuses it to every page, a teacher's too (gradeDocumentAuthority.mjs).
++ *
++ * IT ONLY GOES UP. A card the teacher reworded is empty again, and a full
++ * backup can drop the notes: neither takes credit away. Show me does not lower
++ * it. Pure: no Firebase, no clock.
++ */
++import { gradedNotesOn } from './learningDesignSwitches.mjs';
++
++export const GRADED_NOTES_FIELD = 'gradedNotesByAssignment';
++
++const count = (value) => Number.isInteger(value) && value >= 0;
++
++/** One record as it may be used, or null: at least one blank, and never more filled than there are. */
++export const gradedNotesRecord = (value) => (value && typeof value === 'object' && !Array.isArray(value)
++  && count(value.filled) && count(value.blanks) && value.blanks > 0 && value.filled <= value.blanks ? value : null);
++
++/** How much of the notes is done, from 0 to 1. */
++export const gradedNotesCredit = (value) => {
++  const record = gradedNotesRecord(value);
++  return record ? record.filled / record.blanks : 0;
++};
++
++/**
++ * The record after a student's notes were counted again: the same object when
++ * there is nothing better to say, so the caller writes nothing. Notes with
++ * nothing filled in make no record.
++ */
++export const gradedNotesAfter = (stored, counted, at) => {
++  const next = gradedNotesRecord(counted);
++  if (!next || !next.filled || gradedNotesCredit(next) <= gradedNotesCredit(stored)) return stored ?? null;
++  return { filled: next.filled, blanks: next.blanks, firstAt: gradedNotesRecord(stored)?.firstAt || at, updatedAt: at };
++};
++
++/** One student's record for one assignment, or null; null for every student while the switch is off. */
++export const gradedNotesFor = (gradeData, assignmentId) => (gradedNotesOn()
++  ? gradedNotesRecord(gradeData?.[GRADED_NOTES_FIELD]?.[assignmentId]) : null);
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index 698ce9ba4..ee900e5f5 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -124,6 +124,18 @@ export const recordRightByDokOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? R
+ export const masteredNeedsHarderRightOn = () => (globalThis.__RECORD_RIGHT_BY_DOK__ ?? RECORD_RIGHT_BY_DOK) === true
+   && (globalThis.__MASTERED_NEEDS_HARDER_RIGHT__ ?? MASTERED_NEEDS_HARDER_RIGHT) === true;
+ 
++/*
++ * GRADED_NOTES: a teacher may mark a lesson's notes "Graded for finishing"
++ * (gradedNotes.mjs; the owner's Q734, Q751 to Q753, Q764). OFF as shipped, and
++ * it means nothing without CLASSWORK_NOTES. The server asks gradedNotesOn;
++ * vite.config.js defines globalThis.__GRADED_NOTES__ true only when both are
++ * on. Turning it on needs firestore.rules first, then the server's release,
++ * then the website's. It is not turned off again once a grade counts notes:
++ * that grade would change. tests/platform/gradedNotes.test.mjs holds it.
++ */
++export const GRADED_NOTES = false;
++export const gradedNotesOn = () => (globalThis.__GRADED_NOTES__ ?? (GRADED_NOTES && CLASSWORK_NOTES)) === true;
++
+ export const CALCULATOR_TECHNIQUE_TOOL = 'calculatorTechnique';
+ 
+ /** Is this question a calculator technique item, whatever else it says? */
+diff --git a/functions/shared/lessonRules.mjs b/functions/shared/lessonRules.mjs
+index 3596ffd97..ac90b65b9 100644
+--- a/functions/shared/lessonRules.mjs
++++ b/functions/shared/lessonRules.mjs
+@@ -47,6 +47,10 @@ export const LESSON_RULES_LIST = Object.freeze([
+   rule('recoveryExitTicketMost', 'S51', 90, between(50, 100)),
+   rule('classworkPracticeTries', 'S30', 'three', oneOf('three', 'unlimited')),
+   rule('latePassSections', 'S11', 'both', oneOf('both', 'classwork', 'practice')),
++  // What graded notes do in Classwork (gradedNotes.mjs). A plan's filled-in notes always earn full credit, so that is no rule.
++  rule('gradedNotesMost', 'S76', 10, between(1, 50)),
++  rule('gradedNotesUnfinished', 'S77', 'wait', oneOf('wait', 'now')),
++  rule('gradedNotesNextLesson', 'S78', false, oneOf(true, false)),
+ ]);
+ 
+ /** Today's rules: what every lesson without a copy has. */
+diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
+index 57525c643..d179f2db8 100644
+--- a/functions/shared/studentAccountMerge.mjs
++++ b/functions/shared/studentAccountMerge.mjs
+@@ -93,6 +93,8 @@ export const ASSIGNMENT_WORK_MAPS = Object.freeze([
+   // Section Recovery and a Live Challenge Warm-Up result rescore a section.
+   'sectionRecoveryByAssignment',
+   'warmupChallengeByAssignment',
++  // Finished Classwork notes, part of the Classwork grade (gradedNotes.mjs).
++  'gradedNotesByAssignment',
+   // The teacher's per-question and whole-assignment grade decisions.
+   'teacherGradeOverridesByAssignment',
+   // Accommodations used, and time on task.
+diff --git a/functions/shared/teachingSettings.mjs b/functions/shared/teachingSettings.mjs
+index 48711bf93..5a73d137c 100644
+--- a/functions/shared/teachingSettings.mjs
++++ b/functions/shared/teachingSettings.mjs
+@@ -23,7 +23,8 @@
+  *
+  * Pure: no Firebase, no clock.
+  */
+-import { classRulesOn, latePointsOn } from './teachingSettingsSwitch.mjs';
++import { gradedNotesOn } from './learningDesignSwitches.mjs';
++import { classRulesOn, latePointsOn, lessonRulesOn } from './teachingSettingsSwitch.mjs';
+ 
+ const SECTIONS = Object.freeze([
+   // role, name, on today, questions today, version today
+@@ -62,6 +63,11 @@ const pick = (id, inventory, group, name, sentence, today, options, touchesGrade
+ const RECOVERY = Object.freeze([choice(true, 'Students can earn one'), choice(false, 'Only after an excused absence')]);
+ const TRIES = Object.freeze([choice('three', '3 tries on each question'), choice('unlimited', 'As many tries as they need')]);
+ 
++// Graded notes' choices are rules on a lesson (lessonRules.mjs), so they need that switch too.
++const gradedNotesRulesOn = () => gradedNotesOn() && lessonRulesOn();
++const NOTES_LEFT = Object.freeze([choice('wait', 'Wait for the due date'), choice('now', 'Give the grade back now')]);
++const NOTES_NEXT = Object.freeze([choice(false, 'Do not count'), choice(true, 'Count as one question')]);
++
+ export const TEACHING_SETTING_GROUPS = Object.freeze([
+   Object.freeze({ id: 'dates', title: 'Dates', note: 'Tests keep their own dates: a lesson with a Test starts with MathMaster’s usual dates and minutes.' }),
+   Object.freeze({ id: 'sections', title: 'Sections and questions' }),
+@@ -79,6 +85,10 @@ export const TEACHING_SETTING_GROUPS = Object.freeze([
+     id: 'late', title: 'Points off for late work',
+     note: 'A lesson keeps the rules it was given with, so these cannot be changed on it. Extra time, an absence extension, a Late Pass and days school is closed never cost a student points. Warm-Ups, exit tickets and Tests are left out.',
+   })] : []),
++  ...(gradedNotesRulesOn() ? [Object.freeze({
++    id: 'gradedNotes', title: 'Graded notes',
++    note: 'These are for notes you mark Graded for finishing. A lesson keeps the rules it was given with, so a change starts with the next lesson you give.',
++  })] : []),
+ ]);
+ 
+ export const TEACHING_SETTINGS_LIST = Object.freeze([
+@@ -117,6 +127,12 @@ export const TEACHING_SETTINGS_LIST = Object.freeze([
+     number('lateLowestCredit', 'S4', 'late', 'The lowest late points can go', 'A late answer always keeps at least this percent of what it earned.', 0, { min: 0, max: 100, unit: 'percent', touchesGrade: true, zero: 'no lowest' }),
+     pick('lateDaysCounted', 'S5', 'late', 'Days that count as late', 'Which days are counted after the due date.', 'school', LATE_DAYS, true),
+   ] : []),
++  // Graded notes. The same ids and limits as lessonRules.mjs. Notes a student's plan fills in always earn full credit (Q764): never a choice here.
++  ...(gradedNotesRulesOn() ? [
++    number('gradedNotesMost', 'S76', 'gradedNotes', 'The most notes can count', 'All the notes together count as one Classwork question, but never more than this much of the Classwork grade.', 10, { min: 1, max: 50, unit: 'percent', touchesGrade: true }),
++    pick('gradedNotesUnfinished', 'S77', 'gradedNotes', 'When only the notes are left', 'What happens when a student has done every question but not the notes.', 'wait', NOTES_LEFT, true),
++    pick('gradedNotesNextLesson', 'S78', 'gradedNotes', 'Notes and the next lesson', 'Whether notes count as one more Classwork question when MathMaster decides if the next lesson opens.', false, NOTES_NEXT, false),
++  ] : []),
+ ]);
+ 
+ const BY_ID = new Map(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry]));
+diff --git a/tests/platform/gradedNotes.test.mjs b/tests/platform/gradedNotes.test.mjs
+new file mode 100644
+index 000000000..292a0dfef
+--- /dev/null
++++ b/tests/platform/gradedNotes.test.mjs
+@@ -0,0 +1,108 @@
++// GRADED FOR FINISHING (functions/shared/gradedNotes.mjs): the record, who may
++// write it, and the teacher's three choices. No grade reads the record yet.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++const switches = await import('../../functions/shared/learningDesignSwitches.mjs');
++const off = { ...await import('../../functions/shared/teachingSettings.mjs?off') };
++globalThis.__LESSON_RULES__ = true;
++const rulesOnly = { ...await import('../../functions/shared/teachingSettings.mjs?rulesOnly') };
++globalThis.__GRADED_NOTES__ = true;
++const settings = await import('../../functions/shared/teachingSettings.mjs');
++const { GRADED_NOTES_FIELD, gradedNotesAfter, gradedNotesCredit, gradedNotesFor, gradedNotesRecord } = await import('../../functions/shared/gradedNotes.mjs');
++const { LESSON_RULES_LIST, lessonRulesInForce } = await import('../../functions/shared/lessonRules.mjs');
++const authority = await import('../../functions/shared/gradeDocumentAuthority.mjs');
++const { ASSIGNMENT_WORK_MAPS } = await import('../../functions/shared/studentAccountMerge.mjs');
++const { gradeInputFingerprint } = createRequire(import.meta.url)('../../functions/lib/retroactiveAccommodation.js');
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const IDS = ['gradedNotesMost', 'gradedNotesUnfinished', 'gradedNotesNextLesson'];
++const FIRST = '2026-12-01T15:00:00.000Z';
++const LATER = '2026-12-02T15:00:00.000Z';
++
++test('it ships off, for the server and for the build, and needs the notes', async () => {
++  assert.equal(switches.GRADED_NOTES, false, "turning it on is the owner's decision");
++  assert.match(read('functions/shared/learningDesignSwitches.mjs'), /__GRADED_NOTES__ \?\? \(GRADED_NOTES && CLASSWORK_NOTES\)/);
++  const { default: config } = await import('../../vite.config.js');
++  assert.equal((await config({ command: 'build', mode: 'production' })).define['globalThis.__GRADED_NOTES__'], 'false');
++  assert.match(read('vite.config.js'), /'globalThis\.__GRADED_NOTES__': JSON\.stringify\(GRADED_NOTES && CLASSWORK_NOTES\)/);
++});
++
++test('off, no teacher is offered a choice about it, with or without the rules on a lesson, and no record is read', () => {
++  for (const list of [off, rulesOnly]) {
++    assert.equal(list.TEACHING_SETTINGS_LIST.some(({ id }) => IDS.includes(id)), false);
++    assert.equal(list.TEACHING_SETTING_GROUPS.some(({ id }) => id === 'gradedNotes'), false);
++  }
++  const data = { [GRADED_NOTES_FIELD]: { A1: { filled: 2, blanks: 4 } } };
++  assert.deepEqual(gradedNotesFor(data, 'A1'), { filled: 2, blanks: 4 });
++  globalThis.__GRADED_NOTES__ = false;
++  try { assert.equal(gradedNotesFor(data, 'A1'), null); } finally { globalThis.__GRADED_NOTES__ = true; }
++  assert.equal(gradedNotesFor(data, 'A2'), null);
++  assert.equal(gradedNotesFor(null, 'A1'), null);
++});
++
++test('the credit is the part filled in, and a record of another shape is worth nothing', () => {
++  assert.equal(gradedNotesCredit({ filled: 4, blanks: 4 }), 1);
++  assert.equal(gradedNotesCredit({ filled: 2, blanks: 4 }), 0.5);
++  for (const wrong of [null, 'x', [], {}, { filled: 5, blanks: 4 }, { filled: 0, blanks: 0 }, { filled: -1, blanks: 4 }, { filled: '4', blanks: 4 }, { filled: 1.5, blanks: 4 }]) {
++    assert.equal(gradedNotesRecord(wrong), null, JSON.stringify(wrong));
++    assert.equal(gradedNotesCredit(wrong), 0, JSON.stringify(wrong));
++  }
++});
++
++test('the record only goes up, and says when it began', () => {
++  const half = gradedNotesAfter(null, { filled: 2, blanks: 4 }, FIRST);
++  assert.deepEqual(half, { filled: 2, blanks: 4, firstAt: FIRST, updatedAt: FIRST });
++  // Nothing better is the same object: the caller writes nothing.
++  for (const counted of [{ filled: 2, blanks: 4 }, { filled: 0, blanks: 4 }, { filled: 1, blanks: 3 }, { filled: 0, blanks: 0 }, null]) {
++    assert.equal(gradedNotesAfter(half, counted, LATER), half, JSON.stringify(counted));
++  }
++  assert.deepEqual(gradedNotesAfter(half, { filled: 3, blanks: 4 }, LATER), { filled: 3, blanks: 4, firstAt: FIRST, updatedAt: LATER });
++  // A reworded card leaves fewer filled out of more: credit already earned stays. A larger part of fewer blanks is better.
++  assert.deepEqual(gradedNotesAfter(half, { filled: 2, blanks: 3 }, LATER), { filled: 2, blanks: 3, firstAt: FIRST, updatedAt: LATER });
++  assert.equal(gradedNotesAfter(null, { filled: 0, blanks: 4 }, FIRST), null, 'nothing filled in is no record');
++  assert.equal(gradedNotesAfter(undefined, { filled: 0, blanks: 4 }, FIRST), null);
++});
++
++test('no page may write it, it moves with the lesson when two accounts are joined, and it holds a lesson from being deleted', () => {
++  assert.ok(authority.SERVER_ONLY_GRADE_FIELDS.includes(GRADED_NOTES_FIELD));
++  assert.ok(authority.GRADE_FIELDS_EMPTY_ON_STUDENT_CREATE.includes(GRADED_NOTES_FIELD));
++  assert.ok(ASSIGNMENT_WORK_MAPS.includes(GRADED_NOTES_FIELD));
++  const authoring = read('functions/authoringFunctions.js');
++  const maps = authoring.slice(authoring.indexOf('const ASSIGNMENT_EVIDENCE_GRADE_MAPS'), authoring.indexOf('const ASSIGNMENT_EVIDENCE_SCAN_LIMIT'));
++  assert.match(maps, new RegExp(`"${GRADED_NOTES_FIELD}"`));
++});
++
++test('a grade a teacher approved is asked about again when the notes moved, and never because the notes exist', async () => {
++  const assignment = { id: 'A1' };
++  const plain = { gradesByAssignment: { A1: { 0: { status: 'correct' } } } };
++  const digest = (gradeData) => gradeInputFingerprint({ assignment, gradeData, practiceWaived: [] });
++  const before = await digest(plain);
++  assert.equal(await digest({ ...plain, [GRADED_NOTES_FIELD]: {} }), before);
++  assert.equal(await digest({ ...plain, [GRADED_NOTES_FIELD]: { A2: { filled: 1, blanks: 2 } } }), before, "another lesson's notes");
++  const half = await digest({ ...plain, [GRADED_NOTES_FIELD]: { A1: { filled: 1, blanks: 2 } } });
++  assert.notEqual(half, before);
++  assert.notEqual(await digest({ ...plain, [GRADED_NOTES_FIELD]: { A1: { filled: 2, blanks: 2 } } }), half);
++});
++
++test("the three choices: the owner's defaults, with the ids and limits the lesson copies by", () => {
++  const mine = settings.TEACHING_SETTINGS_LIST.filter((entry) => entry.group === 'gradedNotes');
++  assert.deepEqual(mine.map(({ id, inventory, today, touchesGrade }) => [id, inventory, today, touchesGrade]), [
++    ['gradedNotesMost', 'S76', 10, true], ['gradedNotesUnfinished', 'S77', 'wait', true], ['gradedNotesNextLesson', 'S78', false, false],
++  ]);
++  for (const { id, today, name, sentence } of mine) {
++    const rule = LESSON_RULES_LIST.find((entry) => entry.id === id);
++    assert.equal(rule.today, today);
++    for (const value of [0, 1, 10, 50, 51, 1.5, '10', 'wait', 'now', true, false, null]) assert.equal(settings.teachingSettingAllows(id, value), rule.allows(value), `${id}: ${value}`);
++    assert.match(sentence, /^[A-Z][^.]*\.$/, `${name}: one sentence`);
++  }
++  assert.equal(settings.TEACHING_SETTINGS_LIST.filter(({ group }) => group !== 'gradedNotes').length, rulesOnly.TEACHING_SETTINGS_LIST.length, 'and nothing else changed');
++  assert.equal(settings.teachingSettingWords('gradedNotesMost', 10), '10 percent');
++  assert.equal(lessonRulesInForce({ classValues: { gradedNotesMost: 5 }, teacherValues: { gradedNotesMost: 20, gradedNotesUnfinished: 'now' } }).gradedNotesMost, 5, 'the class first');
++});
++
++test("a plan's filled-in notes are no choice of anybody's (Q764)", () => {
++  assert.deepEqual(LESSON_RULES_LIST.filter(({ id }) => id.startsWith('gradedNotes')).map(({ id }) => id), IDS);
++  assert.doesNotMatch(JSON.stringify(settings.TEACHING_SETTINGS_LIST), /plan|accommodat/i);
++});
+diff --git a/tests/platform/lessonRules.test.mjs b/tests/platform/lessonRules.test.mjs
+index 19ace82e2..6d9777f47 100644
+--- a/tests/platform/lessonRules.test.mjs
++++ b/tests/platform/lessonRules.test.mjs
+@@ -84,7 +84,7 @@ test('OFF as shipped: the switch is false, every lesson has the very object of t
+ });
+ 
+ test("today's rules, in plain numbers, and each allowed by its own list", () => {
+-  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, recoveryOffered: true, recoveryWarmupMost: 85, recoveryExitTicketMost: 90, classworkPracticeTries: 'three', latePassSections: 'both' });
++  assert.deepEqual({ ...TODAY_RULES }, { latePointsEachDay: 0, lateLowestCredit: 0, lateDaysCounted: 'school', latePassDoes: 'reopen', latePassHours: 24, recoveryOffered: true, recoveryWarmupMost: 85, recoveryExitTicketMost: 90, classworkPracticeTries: 'three', latePassSections: 'both', gradedNotesMost: 10, gradedNotesUnfinished: 'wait', gradedNotesNextLesson: false });
+   LESSON_RULES_LIST.forEach(({ id, today, allows }) => { assert.ok(allows(today), id); assert.ok(!allows(String(today)) || typeof today === 'string', id); });
+ });
+ 
+diff --git a/tests/platform/studentWorkAnywhere.test.mjs b/tests/platform/studentWorkAnywhere.test.mjs
+index f5bea86eb..83f35a1fb 100644
+--- a/tests/platform/studentWorkAnywhere.test.mjs
++++ b/tests/platform/studentWorkAnywhere.test.mjs
+@@ -116,7 +116,7 @@ test('delete itself is refused for a moved student\'s work, and nothing is delet
+ });
+ 
+ test('each kind of work a moved student can have stops the delete', async () => {
+-  for (const kind of ['gradesByAssignment', 'dolGradesByAssignment', 'classworkGradesByAssignment', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment']) {
++  for (const kind of ['gradesByAssignment', 'dolGradesByAssignment', 'classworkGradesByAssignment', 'teacherGradeOverridesByAssignment', 'sectionRecoveryByAssignment', 'warmupChallengeByAssignment', 'gradedNotesByAssignment']) {
+     school({ moved: { classId: 'c9', [kind]: { [LESSON]: { 0: { answer: 'x = 2' } } } } }, mine);
+     await assert.rejects(lifecycle({ action: 'delete', confirmTitle: 'Lines' }), { code: 'failed-precondition' }, kind);
+     assert.deepEqual(deleted, [], kind);
+diff --git a/tests/rules/gradeAuthorityRules.test.mjs b/tests/rules/gradeAuthorityRules.test.mjs
+index 9632cddff..3b77b30d9 100644
+--- a/tests/rules/gradeAuthorityRules.test.mjs
++++ b/tests/rules/gradeAuthorityRules.test.mjs
+@@ -85,6 +85,7 @@ const serverRecordedState = () => ({
+   teacherGradeOverridesByAssignment: {},
+   sectionRecoveryByAssignment: {},
+   warmupChallengeByAssignment: {},
++  gradedNotesByAssignment: { [A]: { filled: 1, blanks: 4 } },
+   assignmentActivity: { [A]: { totalTimeSeconds: 600, onTimeSeconds: 600, lateSeconds: 0 } },
+ });
+ 
+@@ -251,6 +252,11 @@ test('2. a student cannot change a single Warm-Up, Classwork, DOL or Recovery co
+       update: { [`warmupChallengeByAssignment.${A}`]: { answered: 5, correct: 5, roundsAvailable: 5 } },
+       merge: { warmupChallengeByAssignment: { [A]: { correct: 5 } } },
+     },
++    {
++      label: 'claim finished notes',
++      update: { [`gradedNotesByAssignment.${A}`]: { filled: 4, blanks: 4 } },
++      merge: { gradedNotesByAssignment: { [A]: { filled: 4, blanks: 4 } } },
++    },
+     {
+       label: 'erase the modification flag the gradebook marks a grade with',
+       update: { [`supportUsageByAssignment.${A}`]: { modified: false, accommodations: [], modifications: [] } },
+diff --git a/tests/rules/securityRules.test.mjs b/tests/rules/securityRules.test.mjs
+index 511f26271..e4ab8cb05 100644
+--- a/tests/rules/securityRules.test.mjs
++++ b/tests/rules/securityRules.test.mjs
+@@ -1017,6 +1017,7 @@ test('no client can write a Practice-based Recovery record or the Live Challenge
+     await assertFails(updateDoc(doc(client(), 'grades/STUDENT_A'), { sectionRecoveryByAssignment: forgedRecovery }));
+     await assertFails(updateDoc(doc(client(), 'grades/STUDENT_A'), { 'sectionRecoveryByAssignment.assignment-1.dol.rawScore': 100 }));
+     await assertFails(updateDoc(doc(client(), 'grades/STUDENT_A'), { warmupChallengeByAssignment: {} }));
++    await assertFails(updateDoc(doc(client(), 'grades/STUDENT_A'), { gradedNotesByAssignment: { 'assignment-1': { filled: 4, blanks: 4 } } }));
+   }
+   // Removing a Recovery is no more allowed than rewriting it.
+   await assertFails(updateDoc(doc(studentA(), 'grades/STUDENT_A'), { sectionRecoveryByAssignment: {} }));
+@@ -1045,6 +1046,9 @@ test('no client can CREATE a grades row that already holds a Recovery record or
+   await assertFails(setDoc(doc(teacherA(), 'grades/STUDENT_NEW_R'), { ...roster, sectionRecoveryByAssignment: forgedRecovery }));
+   await assertFails(setDoc(doc(studentNew(), 'grades/STUDENT_NEW_R'), { ...ownRow, warmupChallengeByAssignment: { a: { correct: 5 } } }));
+ 
++  await assertFails(setDoc(doc(studentNew(), 'grades/STUDENT_NEW_R'), { ...ownRow, gradedNotesByAssignment: { a: { filled: 4, blanks: 4 } } }));
++  await assertFails(setDoc(doc(teacherA(), 'grades/STUDENT_NEW_R'), { ...roster, gradedNotesByAssignment: { a: { filled: 4, blanks: 4 } } }));
++
+   await assertSucceeds(setDoc(doc(studentNew(), 'grades/STUDENT_NEW_R'), ownRow));
+   await assertSucceeds(setDoc(doc(teacherA(), 'grades/STUDENT_NEW_R2'), { ...roster, sectionRecoveryByAssignment: {} }));
+ });
+diff --git a/vite.config.js b/vite.config.js
+index 4e9f5ef7e..1becdaac8 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -13,6 +13,7 @@ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_PROGRESS } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_EXAMPLES } from './functions/shared/learningDesignSwitches.mjs'
++import { GRADED_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -128,6 +129,8 @@ export default defineConfig(() => {
+       'globalThis.__NOTES_PROGRESS__': JSON.stringify(NOTES_PROGRESS && CLASSWORK_NOTES),
+       // "Finish the example" note cards (the same module), OFF as shipped: folded out. They need the notes.
+       'globalThis.__NOTES_EXAMPLES__': JSON.stringify(NOTES_EXAMPLES && CLASSWORK_NOTES),
++      // Notes graded for finishing (the same module), OFF as shipped: folded out. They need the notes.
++      'globalThis.__GRADED_NOTES__': JSON.stringify(GRADED_NOTES && CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), ON as shipped.
