@@ -160,6 +160,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:20 UTC: track 7: all three cut again on the audit's findings; owner question SC6 (it goes with SC5)
+
+`claude/lane-t07-setup-codes` at `3bda9468615a`, base `ad2e1ba374aa`. NOT READY.
+
+| Patch | sha256 (first 12) | Tree after | Withdrawn |
+| --- | --- | --- | --- |
+| 01 | `f2bc65c773f3` | `d907d1d862d9` | `6597ede55333` |
+| 02 (the cure on the base) | `21b3160bec77` | `4cd2dd47d926` | `9a2d831f51d0`, `acf0bd91ce3d` |
+| 03 | `cde40213eeb5` | `56161b74e29a` | `f9f7b9f7e3f9`, `ecd4c3d5432c` |
+
+**For the integrator:** if you noted 02's old sum, this is the new one; the go-ahead still needed is for the same three files (`functions/accountsFunctions.js`, `functions/classroomFunctions.js`, `functions/lib/auth.js`).
+
+Run: 530 of 530 in the unit files that touch these functions. The whole unit suite and 12 emulator suites are running on the end tree; no whole unit run has finished yet. The audit (track 4's auditor) reads this cut next.
+
+**SC5 and SC6 (owner), needed only before the set-up codes switch goes on in any district. They are two ways to settle one thing; a yes to SC6 makes SC5 unnecessary.**
+- SC5 (posted 16:59): in a district that uses set-up codes, may a student who already has a PIN need a new code from their teacher to connect Google, for as long as the current district has set-up codes off? Nothing changes on the current district's page.
+- SC6 (new, the lane's): when two districts choose differently, may the page where a student connects Google show the PIN box to everyone after a code is refused? It would change the current district's page a little; with it the student of SC5 needs no new code.
+- My recommendation: yes to SC5, and SC6 only if the owner prefers it, because SC5 leaves the current district's page exactly as it is today. (The lane recommends SC6.) Why the choice must be the same for everyone: detail with the owner.
+
 ## 30 December 2026, 17:18 UTC: track 11 (first load): all three cut, OWNER-GATED, NOT APPLIED; T11-4 WITHDRAWN; the three owner questions in their final words
 
 `slice-patches/track-11-first-load/` on `claude/track-lightweight`; its README has every figure. NOT READY: whole suite and tool tests running on the three together; CI's browser jobs not run; no audit yet (audit three cannot be started).
