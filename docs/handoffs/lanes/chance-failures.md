@@ -4,7 +4,20 @@ Lane of the lanes lead. Branch `claude/lane-chance-failures`. Audit: audit two. 
 
 ## Deliveries
 
-**THE BASE NOW (29 December, 19:04): main `9c66336b559e99ab2a5b130501ab909295211c06`** (tree `1ed10363a8a9`, R6). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `c1538dfc55babc186e189df10cdfdea35a88a00b`.**
+**THE BASE NOW (30 December, 02:54): main `98d633ee78cdef3d39b8515d76c349c177ccf8e8`** (tree `7df50e3edc6e`, #1033). Row 35, D3 to D8, applies unchanged, no new cut; every sha256 below stands. **End tree of the six: `ec72c773b2bb49ccac74dcafafd79c9e6b5dfbb7`.**
+
+| Patch | sha256 | Tree on main, alone |
+|---|---|---|
+| D3 | `ab985cbd55e3…` | `36ff6eb73a21` |
+| D4 | `bc55ca198373…` | `317cac821c05` |
+| D5 | `573448a2eeda…` | `86eaf9b5528c` |
+| D6 | `d20ac2f2205d…` | `49757970c55b` |
+| D7 | `58072d77b664…` | `e17d72f4e54e` |
+| D8 | `e2aec1a8308f…` | `9c1ac9b7d40d` |
+
+Ledger 0 in one step from main, measured on a commit. Near tests with the six in, after a fresh `npm ci` in `functions/` (#1033 changes its lockfile): 3,746 pass, 0 fail. #1033 changes no file of the six and none of the made-up school's. **Not run on this main:** the whole suite, any browser test. The six add five platform test files, so CI's four parts are dealt anew on the merge; #1033 raises each part's limit to 40 minutes.
+
+**The base before (29 December, 19:04): main `9c66336b559e99ab2a5b130501ab909295211c06`** (tree `1ed10363a8a9`, R6). Row 35, D3 to D8, applies unchanged; every sha256 below stands. **End tree of the six: `c1538dfc55babc186e189df10cdfdea35a88a00b`.**
 
 | Patch | sha256 | Tree on main, alone |
 |---|---|---|
