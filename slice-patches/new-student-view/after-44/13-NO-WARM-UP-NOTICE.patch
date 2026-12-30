@@ -15,12 +15,12 @@ index 0000000000000000000000000000000000000000..872c88e4c6d2a253ab9cbe6fdc56fcb6
 +**Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
 diff --git a/docs/plans/switch-ledger/src/app/shell/useSchoolClock.js.json b/docs/plans/switch-ledger/src/app/shell/useSchoolClock.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..d670b0555dbe6d7c7be6170ad0f88030572aec55
+index 0000000000000000000000000000000000000000..895d1c67b82563d29a1913b18659fb03375481a4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/shell/useSchoolClock.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"8730c9d2919d133f","at":"+16,3","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
++{"key":"59754ad750f5f2bc","at":"+16,3","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
 +{"key":"91f378a9ac7cbabd","at":"+11","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
@@ -87,7 +87,7 @@ index aee889ba0772df09b90199a00ae57172ee5de4c3..5498f50f3ae891f583272b480583a6be
  {"key":"fd5298a381e3fd47#2","at":"+163","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"}
  ]
 diff --git a/src/app/shell/useSchoolClock.js b/src/app/shell/useSchoolClock.js
-index d3368c7496417d2f1cd7654535dc6cbeb0be64f7..42de0f4ebfb05c0b7fad3a1480c90f68feacf473 100644
+index d3368c7496417d2f1cd7654535dc6cbeb0be64f7..efb0b7bd90303d17c163a774325ceacf289243b3 100644
 --- a/src/app/shell/useSchoolClock.js
 +++ b/src/app/shell/useSchoolClock.js
 @@ -8,11 +8,14 @@
@@ -102,7 +102,7 @@ index d3368c7496417d2f1cd7654535dc6cbeb0be64f7..42de0f4ebfb05c0b7fad3a1480c90f68
 -    return () => window.clearInterval(clock);
 +    // The new student view: when its top bar comes or goes, what is said in its place is asked again at once.
 +    const stop = globalThis.__NEW_STUDENT_VIEW__ ? onStudentTopBar(() => setNow(Date.now())) : null;
-+    return () => { window.clearInterval(clock); if (globalThis.__NEW_STUDENT_VIEW__) stop(); };
++    return globalThis.__NEW_STUDENT_VIEW__ ? () => { window.clearInterval(clock); stop(); } : () => window.clearInterval(clock);
    }, []);
  
    // The general dashboard clock can stay inexpensive at 30 seconds, while

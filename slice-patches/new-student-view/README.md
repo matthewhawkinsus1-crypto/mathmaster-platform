@@ -90,6 +90,8 @@ Not judged: "My answers" (the made-up school has no server for it, so it shows i
 
 ## Owner choices, with a recommendation
 
+**All seven are answered, 30 December, Q741 to Q745, as recommended below.** The pilot on chosen devices comes first; for every student stays a later yes. What was built for them: `SECOND-SET.md`.
+
 1. **Launch for every student** (`NOT-APPLIED-FOR-EVERY-STUDENT`, after the switch), with `?classic=1` as the way back. *Yes, but after a pilot on chosen devices.*
 2. **The iPhone Home Screen icon and its tip** (slice 7): not built, and would show with the switch off too. *Leave it out of launch.*
 3. **My Path, Tests, Rewards, Test Cycle and Live Challenge keep today's cards** inside the new frame. *Launch as they are.*
