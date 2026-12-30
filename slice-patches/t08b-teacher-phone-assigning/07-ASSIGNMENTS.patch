@@ -1,0 +1,255 @@
+From 3e2dbeec741d8f00546cc98cffdbe5b51ee45061 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:35:00 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 7: the Assignments list
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   4 +
+ .../teacher/phone/assignmentsPhone.css.json   |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ .../teacher/phone/assignmentsPhone.css        |  36 +++++
+ src/platform/teacher/phone/phoneLayouts.js    |   4 +-
+ .../teacherPhoneAssignmentsJourneys.mjs       | 141 ++++++++++++++++++
+ 6 files changed, 187 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json
+ create mode 100644 src/components/teacher/phone/assignmentsPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index 0ce55da2b..e9105ea50 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -7,3 +7,7 @@ page's code is changed. Off, the whole build is the base's, byte for byte.
+ ## Piece 1: "Assign to class" and "Dates & Classes"
+ 
+ The form that gives a lesson its classes and dates fills the phone instead of opening far down the list. The same boxes in the same order, the same save; its heading is the form's own name. What is behind it is hidden until it closes. "Save Dates" and "Cancel" stay at the foot, and a notice sits above them. Held by `tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs`.
++
++## Piece 2: the Assignments list
++
++A lesson's box, name and menu are on one line with its facts under them; "Folder" and "Show" sit side by side; what is done to the ticked lessons is a bar above the navigation, in reach from anywhere in the list. The same cards in the same order, no word added. Held by `tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json
+new file mode 100644
+index 000000000..ce5c94fe8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/assignmentsPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fb96fb0f4012a3bd","at":"+1,36 (added)","box":"b","what":"TEACHER-PHONE: The Assignments list's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index adf2b8e14..ab0e9268e 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fcb682e75f41a406","at":"+1,17 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"28fda01a5367dacc","at":"+1,17 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/assignmentsPhone.css b/src/components/teacher/phone/assignmentsPhone.css
+new file mode 100644
+index 000000000..4d1201905
+--- /dev/null
++++ b/src/components/teacher/phone/assignmentsPhone.css
+@@ -0,0 +1,36 @@
++/*
++ * THE ASSIGNMENTS LIST ON A PHONE: a lesson's box, name and menu on one line
++ * with its facts under them, and what is done to the ticked lessons at the
++ * foot, in reach from anywhere in the list. Loaded only behind
++ * TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same cards, in the same order,
++ * moved by this sheet alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] { padding: 4px 8px 8px !important; margin-bottom: 8px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child { display: grid !important; grid-template-columns: 28px minmax(0, 1fr) 44px; gap: 0 8px !important; align-items: start !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > input[type='checkbox'] { width: 28px !important; height: 28px !important; margin: 8px 0 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) > div:first-child { gap: 0 6px !important; }
++  /* The name has the line; the facts have the card's whole width under it. */
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) { display: contents; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) > div { grid-column: 1 / -1; text-align: left; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) > div:first-child { grid-column: 2; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > input[type='checkbox'], html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) > div:first-child, html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:last-child { grid-row: 1; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:last-child { grid-column: 3; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child .tw-link { flex: 1 1 100%; min-height: 44px !important; font-size: calc(16 * var(--mm-px)) !important; line-height: 1.25; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) > div:nth-child(2) { margin-top: 4px !important; line-height: 1.35 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-card] > div:first-child > div:nth-child(2) > div:first-child > :is(span, button) { margin-bottom: 2px; }
++  /* The groups that fold are the list's own headings: their cards take the width the frame took. */
++  html[data-teacher-view='new'] .mm-dashboard-content [data-assignment-group] > .tw-disclosure__body { padding: 0 4px 8px; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > [data-assignments-heading]) > div:has([data-assignments-heading]) { margin-top: 16px !important; gap: 8px !important; text-align: left; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > [data-assignments-heading]) > div:has([data-assignments-heading]) > .mm-search { flex: 1 1 100% !important; min-width: 0; max-width: 100% !important; box-sizing: border-box; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > [data-assignments-heading]) > label { display: flex !important; min-height: 44px; margin-bottom: 4px !important; text-align: left; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > [data-assignments-heading]) > label > input { flex: none; width: 28px; height: 28px; margin: 0; }
++  /* "Folder" and "Show" side by side; under each other with large text. */
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-filters { gap: 8px 10px; }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-filters label { flex: 1 1 calc(140 * var(--mm-px)); }
++  html[data-teacher-view='new'] .mm-dashboard-content .tn-filters select { min-width: 0; min-height: 44px !important; }
++  /* What is done to the ticked lessons, above the navigation. */
++  html[data-teacher-view='new'] .mm-dashboard-content .mm-bulkbar { position: fixed; inset: auto 0 calc(48px + env(safe-area-inset-bottom) + 22.5 * var(--mm-px)); z-index: 25; gap: 8px; margin: 0; padding: 8px 12px; border-radius: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content .mm-bulkbar :is(button, select) { min-height: 44px !important; max-width: 100%; }
++  html[data-teacher-view='new'] .mm-dashboard-content:has(.mm-bulkbar) { padding-bottom: calc(110px + 150 * var(--mm-px)) !important; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index df939074a..e742b251b 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -9,8 +9,8 @@ export const PHONE_LAYOUTS = {
+   students: () => import('../../../components/teacher/phone/studentsPhone.css'),
+   standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+-  // The form that gives a lesson its classes and dates, from the Library or from a lesson's own menu.
+-  assignments: () => import('../../../components/teacher/phone/assignPhone.css'),
++  // The list, and the form that gives a lesson its classes and dates (from the Library, or from a lesson's own menu).
++  assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
+new file mode 100644
+index 000000000..39a9d7e06
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
+@@ -0,0 +1,141 @@
++// THE ASSIGNMENTS LIST ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs
++//
++// At 390 and 360 wide: a lesson's box, name and menu are on one line and its facts under them, so at least three lessons
++// are seen at once; the same words and buttons as on a laptop; what is done to the ticked lessons is at the foot, in
++// reach from anywhere in the list, and covers neither the navigation nor the last lesson; no word is cut at 100 to 200%
++// text. At 601 wide, on a laptop and in the usual view: as it was. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const openList = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  if (view === 'new') {
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: 'Assignments', exact: true }).click();
++  } else await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Assignments"]').click();
++  const cards = page.locator('[data-assignment-card]');
++  await cards.nth(5).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(700);
++  return { context, page, cards };
++};
++/** Every word, box and button of the list's page, in order. */
++const said = (page) => page.locator('[data-assignment-card]').evaluateAll((all) => all.map((card) => [card.textContent.replace(/\s+/g, ' ').trim(), ...[...card.querySelectorAll('button, input')].map((control) => control.getAttribute('aria-label') || control.textContent.trim())]));
++const asItWas = (page) => page.locator('[data-assignment-card] > div').first().evaluate((row) => getComputedStyle(row).display === 'flex' && getComputedStyle(row.closest('article')).paddingTop === '18px');
++const faults = (page) => page.evaluate(() => {
++  const root = document.querySelector('[data-assignments-heading]').parentElement.parentElement;
++  const wide = document.documentElement.clientWidth;
++  const seen = (node) => node.checkVisibility() && node.getClientRects().length > 0;
++  const broken = []; const off = []; const over = [];
++  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (text.nextNode()) {
++    const { data, parentElement } = text.currentNode;
++    if (!seen(parentElement) || parentElement.closest('option, .mm-sr-only, .tw-sr-only')) continue;
++    for (const word of data.matchAll(/\S+/g)) {
++      const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++      const lines = [...range.getClientRects()].filter((box) => box.width);
++      if (new Set(lines.map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++      if (lines.some((box) => box.left < 0 || box.right > wide)) off.push(word[0]);
++    }
++  }
++  for (const control of root.querySelectorAll('button, input, select, summary')) if (seen(control)) { const box = control.getBoundingClientRect(); if (box.left < 0 || box.right > wide) off.push(control.textContent.trim() || control.type); }
++  for (const card of root.querySelectorAll('[data-assignment-card]')) {
++    const parts = [...card.firstElementChild.children].flatMap((part) => (part.tagName === 'DIV' && part.querySelector('.tw-link') ? [...part.children] : [part])).filter(seen).map((part) => part.getBoundingClientRect());
++    if (parts.some((a, i) => parts.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) over.push(card.querySelector('.tw-link').textContent);
++  }
++  return { broken: [...new Set(broken)], off: [...new Set(off)], over, page: document.documentElement.scrollWidth - wide };
++});
++/** The bar of what is done to the ticked lessons: is each part on the screen with nothing over it, and clear of the navigation? */
++const barFaults = (page) => page.evaluate(() => {
++  const bar = document.querySelector('.mm-bulkbar'); const nav = document.querySelector('nav[aria-label="Teacher places"]').getBoundingClientRect();
++  const hidden = [...bar.querySelectorAll('button, select, .mm-bulkbar__count')].filter((part) => { const box = part.getBoundingClientRect(); const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return box.top < 0 || box.bottom > innerHeight || !(part === top || part.contains(top) || top?.contains(part)); }).map((part) => part.textContent.trim().slice(0, 20));
++  const box = bar.getBoundingClientRect();
++  return { hidden, overNav: Math.round(box.bottom - nav.top) > 1, gap: Math.round(nav.top - box.bottom), tall: Math.round(box.height) };
++});
++
++const laptop = await openList(1366, 768);
++const known = await said(laptop.page);
++check(await asItWas(laptop.page), 'laptop: as it was');
++await laptop.context.close();
++
++const phone = async ([width, height, colorScheme]) => {
++  const { context, page, cards } = await openList(width, height, { colorScheme });
++  const shot = (name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/assignments-${width}-${name}.png` }) : null);
++  await shot('top');
++  check(JSON.stringify(await said(page)) === JSON.stringify(known), `${width}: the same lessons, words, boxes and buttons, in the same order, as on a laptop`);
++  const line = await cards.evaluateAll((all) => all.filter((card) => card.checkVisibility()).map((card) => {
++    const [box, name, menu, text] = [card.querySelector('input[type=checkbox]'), card.querySelector('.tw-link'), card.querySelector('[aria-haspopup="menu"]'), card].map((node) => node.getBoundingClientRect());
++    return { line: box.right <= name.left && name.right <= menu.left && box.top < name.bottom && menu.top < name.bottom, tall: text.height };
++  }));
++  check(line.every((card) => card.line), `${width}: a lesson's box, name and menu are on one line`);
++  const tall = line.reduce((sum, card) => sum + card.tall, 0) / line.length;
++  check(tall < (height - 170) / 3, `${width}: three lessons are seen at once`, `a lesson is ${Math.round(tall)}px`);
++  const small = await page.locator('[data-assignment-card] button, .tn-filters select, [data-assignment-card] input').evaluateAll((all) => all.filter((node) => node.checkVisibility() && node.getBoundingClientRect().height < (node.type === 'checkbox' || node.hasAttribute('data-recovery-can-be-added') ? 28 : 44)).map((node) => `${node.getAttribute('aria-label') || node.textContent.slice(0, 20)} ${node.getBoundingClientRect().height}`));
++  check(!small.length, `${width}: names, menus and filters are 44px or more, boxes 28px`, small.slice(0, 4).join());
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(250);
++    await shot(percent);
++    const read = await faults(page);
++    check(!read.broken.length && !read.off.length && !read.over.length && read.page <= 0, `${width}: at ${percent}% text no word is cut and nothing lies over anything`, JSON.stringify(read).slice(0, 300));
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  // Tick one far down the list: what can be done with it is there.
++  const far = cards.nth(6);
++  await far.scrollIntoViewIfNeeded();
++  await far.locator('input[type=checkbox]').tap();
++  await page.locator('.mm-bulkbar').waitFor();
++  check((await page.locator('.mm-bulkbar__count').innerText()) === '1 selected', `${width}: one lesson is ticked`);
++  await shot('picked');
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(250);
++    if (percent === 200) await shot('picked-200');
++    const bar = await barFaults(page);
++    check(!bar.hidden.length && !bar.overNav && bar.gap < 12 && bar.tall < height / 2, `${width}: at ${percent}% text what is done to the ticked lessons is at the foot, whole, over the navigation's top edge`, JSON.stringify(bar));
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; window.scrollTo(0, document.documentElement.scrollHeight); });
++  await page.waitForTimeout(300);
++  check(await page.evaluate(() => { const last = [...document.querySelectorAll('[data-assignment-group]')].at(-1).getBoundingClientRect(); return last.bottom <= document.querySelector('.mm-bulkbar').getBoundingClientRect().top; }), `${width}: the end of the list can be brought out from under it`);
++  await page.locator('.mm-bulkbar').getByRole('button', { name: 'Clear' }).tap();
++  check(await page.locator('.mm-bulkbar').count() === 0 && !await far.locator('input[type=checkbox]').isChecked(), `${width}: Clear unticks them and the bar goes`);
++  // The name opens the lesson; the menu opens its actions.
++  const title = await far.locator('.tw-link').innerText();
++  await far.locator('[aria-haspopup="menu"]').tap();
++  await page.getByRole('menuitem', { name: 'Move to Folder' }).tap();
++  const save = far.getByRole('button', { name: 'Save Folder' });
++  await save.waitFor();
++  const folder = await far.evaluate((card) => [...card.querySelectorAll('select, button')].filter((node) => node.closest('div') !== card.firstElementChild).map((node) => node.getBoundingClientRect()).every((box) => box.left >= 0 && box.right <= innerWidth));
++  check(folder, `${width}: "Move to Folder" fits its card`);
++  await far.getByRole('button', { name: 'Cancel' }).tap();
++  await far.locator('.tw-link').tap();
++  const hub = page.locator('[data-assignment-hub]');
++  await hub.waitFor();
++  check((await hub.innerText()).includes(title), `${width}: a tap on the name opens that lesson`);
++  await context.close();
++};
++await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
++const beside = async (width, height, view) => {
++  const at = await openList(width, height, { view });
++  await at.cards.nth(1).locator('input[type=checkbox]').check();
++  check(await asItWas(at.page) && await at.page.locator('.mm-bulkbar').evaluate((bar) => getComputedStyle(bar).position !== 'fixed'), `${width}, the ${view} view: as it was`);
++  await at.context.close();
++};
++await Promise.all([beside(601, 844, 'new'), beside(390, 844, 'usual')]);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe assignments list fits a phone.');
+-- 
+2.43.0
+

@@ -1,0 +1,237 @@
+From 92c9522161ba26f18a109fa95776080d2ce1677f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:42:59 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 8: the Library
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   4 +
+ .../teacher/phone/libraryPhone.css.json       |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ src/components/teacher/phone/libraryPhone.css |  32 +++++
+ src/platform/teacher/phone/phoneLayouts.js    |   1 +
+ .../teacherPhoneLibraryJourneys.mjs           | 130 ++++++++++++++++++
+ 6 files changed, 171 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/libraryPhone.css.json
+ create mode 100644 src/components/teacher/phone/libraryPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+index e9105ea50..5030c689c 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -11,3 +11,7 @@ The form that gives a lesson its classes and dates fills the phone instead of op
+ ## Piece 2: the Assignments list
+ 
+ A lesson's box, name and menu are on one line with its facts under them; "Folder" and "Show" sit side by side; what is done to the ticked lessons is a bar above the navigation, in reach from anywhere in the list. The same cards in the same order, no word added. Held by `tests/browser/teacherWorkflow/teacherPhoneAssignmentsJourneys.mjs`.
++
++## Piece 3: the Library
++
++A lesson is a short line with "Assign to class" beside its name; the folders take the screen's width, two to a line, and one line when folded; the filters stand in even columns; every button is 44px. No word added. Held by `tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/libraryPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/libraryPhone.css.json
+new file mode 100644
+index 000000000..061a5c0d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/libraryPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"2468b4d111e5b398","at":"+1,32 (added)","box":"b","what":"TEACHER-PHONE: The Library's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index ab0e9268e..f2bda4acd 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"28fda01a5367dacc","at":"+1,17 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"40a6d6cf87995cf0","at":"+1,18 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/libraryPhone.css b/src/components/teacher/phone/libraryPhone.css
+new file mode 100644
+index 000000000..143fa19b1
+--- /dev/null
++++ b/src/components/teacher/phone/libraryPhone.css
+@@ -0,0 +1,32 @@
++/*
++ * THE LIBRARY ON A PHONE: the folders two to a line and the width of the
++ * screen, closed to one line when folded, and a lesson as a short line that
++ * keeps "Assign to class" beside its name. Loaded only behind
++ * TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same page, moved by this sheet
++ * alone.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(1) { gap: 6px 10px !important; margin-bottom: 10px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(1) button { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(2) { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(104 * var(--mm-px))), 1fr)); gap: 6px !important; margin-bottom: 10px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(2) > input { grid-column: 1 / -1; box-sizing: border-box; min-width: 0; min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(2) > :is(select, button) { min-width: 0; min-height: 44px !important; padding: 4px 6px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) { gap: 10px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:last-child { flex: 1 1 100% !important; min-width: 0 !important; }
++  /* The folders. One whose own folders are open takes the whole line, so that they are not squeezed. */
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) { flex: 1 1 100% !important; box-sizing: border-box; min-width: 0 !important; padding: 6px 8px !important; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(145 * var(--mm-px))), 1fr)); gap: 0 6px; align-items: center; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > div:first-child, html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > p, html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > div:has(button[aria-label^='Collapse ']:not([aria-label='Collapse folders'])) { grid-column: 1 / -1; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > div:first-child { margin-bottom: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > button { min-height: 44px !important; margin-bottom: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) button { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > div:first-child button, html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) button[aria-label^='Folder actions for '] { min-width: 44px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) > div > div:first-child:has(> button) { padding: 0 0 0 4px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:has(button[aria-label='Collapse folders']) button[aria-label^='Folder actions for '] + div { top: 45px !important; }
++  /* Folded, the folders are one line, not a tall strip beside the list. */
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > button[aria-label='Expand folders'] { flex: 1 1 100% !important; width: auto !important; min-height: 44px !important; writing-mode: horizontal-tb !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:last-child > div[draggable] { padding: 6px 10px !important; margin-bottom: 6px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:last-child > div[draggable] > div > div:first-child > button { min-height: 32px !important; line-height: 1.3 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:last-child > div[draggable] > div > div:nth-child(2) { margin-top: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:last-child > div[draggable] > div > div:nth-child(3) { margin-top: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content div:has(> div > input[aria-label='Search title or folder']) > div:nth-child(3) > div:last-child > div[draggable] > button { min-height: 44px !important; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index e742b251b..cd4eeb478 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -11,6 +11,7 @@ export const PHONE_LAYOUTS = {
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+   // The list, and the form that gives a lesson its classes and dates (from the Library, or from a lesson's own menu).
+   assignments: () => Promise.all([import('../../../components/teacher/phone/assignmentsPhone.css'), import('../../../components/teacher/phone/assignPhone.css')]),
++  library: () => import('../../../components/teacher/phone/libraryPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs
+new file mode 100644
+index 000000000..d42253d76
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs
+@@ -0,0 +1,130 @@
++// THE LIBRARY ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneLibraryJourneys.mjs
++//
++// At 390 and 360 wide: a lesson is a short line, so more of the 95 are seen at once; the folders take the screen's
++// width, two to a line, and one line when folded; every button is 44px and a folder's menu is on the screen; the same
++// words and buttons as on a laptop; search, a filter and a folder still work; no word is cut at 100 to 200% text. At
++// 601 wide, on a laptop and in the usual view: as it was. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const openLibrary = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  if (view === 'new') {
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: 'Library', exact: true }).click();
++  } else await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Library"]').click();
++  const search = page.getByRole('textbox', { name: 'Search title or folder' });
++  await search.waitFor();
++  const root = page.locator('div').filter({ has: page.locator(':scope > div > input[aria-label="Search title or folder"]') }).last();
++  const lessons = root.locator('[draggable="true"]');
++  await lessons.nth(5).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(700);
++  return { context, page, root, lessons, search };
++};
++/** Every word, box and button of the page, in order. */
++const said = (root) => root.evaluate((node) => [node.textContent.replace(/\s+/g, ' ').trim(), ...[...node.querySelectorAll('button, input, select')].map((control) => control.getAttribute('aria-label') || control.textContent.trim())]);
++const asItWas = (root) => root.evaluate((node) => getComputedStyle(node.children[1]).display === 'flex' && Math.round(node.querySelector('button[aria-label="Collapse folders"]').closest('div').parentElement.parentElement.getBoundingClientRect().width) === 286 && getComputedStyle(node.querySelector('[draggable="true"]')).paddingTop === '10px');
++const faults = (area) => area.evaluate((root) => {
++  const wide = document.documentElement.clientWidth;
++  const seen = (node) => node.checkVisibility() && node.getClientRects().length > 0;
++  const broken = []; const off = []; const over = [];
++  const text = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (text.nextNode()) {
++    const { data, parentElement } = text.currentNode;
++    if (!seen(parentElement) || parentElement.closest('option, .mm-sr-only, .tw-sr-only')) continue;
++    for (const word of data.matchAll(/[^\s-]+-?/g)) {
++      const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++      const lines = [...range.getClientRects()].filter((box) => box.width);
++      if (new Set(lines.map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++      if (lines.some((box) => box.left < 0 || box.right > wide)) off.push(word[0]);
++    }
++  }
++  for (const control of root.querySelectorAll('button, input, select, summary')) if (seen(control)) { const box = control.getBoundingClientRect(); if (box.left < 0 || box.right > wide) off.push(control.textContent.trim() || control.type); }
++  const parts = [...root.children].flatMap((part, at) => (at < 2 ? [...part.children] : [...part.firstElementChild.children, ...part.lastElementChild.children])).filter(seen).map((part) => part.getBoundingClientRect());
++  if (parts.some((a, i) => parts.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) over.push('parts of the page');
++  return { broken: [...new Set(broken)], off: [...new Set(off)], over, page: document.documentElement.scrollWidth - wide };
++});
++const small = (root) => root.locator('button, select, input').evaluateAll((all) => all.filter((node) => node.checkVisibility() && (node.getBoundingClientRect().height < (node.closest('[draggable="true"]') && !/^Assign/.test(node.textContent) ? 32 : 44) || (/^Folder actions|folders$/.test(node.getAttribute('aria-label') || '') && node.getBoundingClientRect().width < 44))).map((node) => `${node.getAttribute('aria-label') || node.textContent.slice(0, 20)} ${node.getBoundingClientRect().height}`));
++
++const laptop = await openLibrary(1366, 768);
++const known = await said(laptop.root);
++check(await asItWas(laptop.root), 'laptop: as it was');
++await laptop.context.close();
++
++const phone = async ([width, height, colorScheme]) => {
++  const { context, page, root, lessons, search } = await openLibrary(width, height, { colorScheme });
++  const shot = (name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/library-${width}-${name}.png` }) : null);
++  await shot('top');
++  check(JSON.stringify(await said(root)) === JSON.stringify(known), `${width}: the same lessons, words and buttons, in the same order, as on a laptop`);
++  const tall = await lessons.evaluateAll((all) => all.reduce((sum, lesson) => sum + lesson.getBoundingClientRect().height, 0) / all.length);
++  check(tall < 74, `${width}: a lesson is a short line`, `${Math.round(tall)}px`);
++  const folders = await root.evaluate((node) => { const [all, none] = ['All (', 'Uncategorized ('].map((start) => [...node.querySelectorAll('button')].find((button) => button.textContent.startsWith(start)).getBoundingClientRect()); const pane = node.children[2].firstElementChild.getBoundingClientRect(); return { sideBySide: Math.abs(all.top - none.top) < 2, wide: Math.round(pane.width) === Math.round(node.getBoundingClientRect().width) }; });
++  check(folders.sideBySide && folders.wide, `${width}: the folders are two to a line and take the screen's width`, JSON.stringify(folders));
++  check(!(await small(root)).length, `${width}: every button and box is 44px or more, a lesson's name 32px`, (await small(root)).slice(0, 5).join());
++  // A folder inside a folder, made as a teacher makes it.
++  await root.getByRole('button', { name: '+ New' }).tap();
++  await page.getByRole('dialog').getByRole('textbox').fill('Algebra I/Module 1');
++  await page.getByRole('dialog').getByRole('button', { name: 'Create' }).tap();
++  await root.getByRole('button', { name: 'Expand Algebra I', exact: true }).tap();
++  await root.getByRole('button', { name: 'Module 1', exact: true }).waitFor();
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(250);
++    await shot(percent);
++    const read = await faults(root);
++    check(!read.broken.length && !read.off.length && !read.over.length && read.page <= 0, `${width}: at ${percent}% text no word is cut and nothing lies over anything`, JSON.stringify(read).slice(0, 300));
++    for (const name of ['Algebra I', 'Algebra II', 'Module 1']) {
++      const button = root.getByRole('button', { name: `Folder actions for ${name}`, exact: true });
++      await button.tap();
++      const lost = await button.evaluate((node) => { node.nextElementSibling.scrollIntoView({ block: 'center' }); return [...node.nextElementSibling.querySelectorAll('button')].filter((item) => { const box = item.getBoundingClientRect(); const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return box.left < 0 || box.right > innerWidth || !(item === top || item.contains(top)); }).map((item) => item.textContent); });
++      const own = await button.evaluate((node) => node.nextElementSibling.getBoundingClientRect().top >= node.getBoundingClientRect().bottom);
++      check(!lost.length && own, `${width}: at ${percent}% text the menu of ${name} is on the screen, under its button`, `${lost.join()} ${own}`);
++      await button.tap();
++    }
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; window.scrollTo(0, 0); });
++  await root.getByRole('button', { name: 'Collapse folders' }).tap();
++  const folded = await root.getByRole('button', { name: 'Expand folders' }).boundingBox();
++  const first = await lessons.first().boundingBox();
++  check(folded.height < 50 && folded.width > width - 30 && first.y > folded.y, `${width}: folded, the folders are one line above the lessons`, JSON.stringify(folded));
++  await shot('folded');
++  await root.getByRole('button', { name: 'Expand folders' }).tap();
++  await search.fill('quadratics');
++  await page.waitForTimeout(300);
++  const assign = root.getByRole('button', { name: 'Assign to class' }).first();
++  const row = await assign.evaluate((button) => { const [a, b] = [button, button.parentElement.querySelector('button[aria-label^="Open "]')].map((node) => node.getBoundingClientRect()); return a.left >= b.right && a.right <= innerWidth && a.top < b.bottom + 30; });
++  check(row && (await lessons.allInnerTexts()).every((text) => /quadratics/i.test(text)), `${width}: search still finds, and "Assign to class" is beside its lesson`);
++  await search.fill('');
++  await root.getByRole('button', { name: 'Algebra II', exact: true }).tap();
++  await page.waitForTimeout(300);
++  check((await lessons.allInnerTexts()).every((text) => text.includes('Algebra II')), `${width}: a folder shows its own lessons`);
++  await lessons.first().getByRole('button', { name: /^Open / }).tap();
++  await page.locator('[data-assignments-heading]').waitFor();
++  check(await page.locator('.tn-filters select').first().inputValue() === 'Algebra II', `${width}: a tap on a lesson opens Assignments on that folder`);
++  await context.close();
++};
++await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
++const beside = async (width, height, view) => {
++  const at = await openLibrary(width, height, { view });
++  check(await asItWas(at.root), `${width}, the ${view} view: as it was`);
++  await at.context.close();
++};
++await Promise.all([beside(601, 844, 'new'), beside(390, 844, 'usual')]);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nThe library fits a phone.');
+-- 
+2.43.0
+

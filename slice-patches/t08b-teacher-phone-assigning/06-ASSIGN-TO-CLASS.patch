@@ -1,0 +1,332 @@
+From 715a81747b4551b62107050aec676dec4eecc4b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:20:05 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 6: Assign to class and Dates
+ & Classes as a page of their own
+
+Claude-Session: https://claude.ai/code/session_01L3q7PRwFhquEKRxqzttr6m
+---
+ .../notes/teacher-phone-assigning.md          |   9 +
+ .../teacher/phone/assignPhone.css.json        |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ src/components/teacher/phone/assignPhone.css  |  37 +++
+ src/platform/teacher/phone/phoneLayouts.js    |   2 +
+ .../teacherPhoneAssignJourneys.mjs            | 214 ++++++++++++++++++
+ 6 files changed, 266 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json
+ create mode 100644 src/components/teacher/phone/assignPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-assigning.md b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+new file mode 100644
+index 000000000..0ce55da2b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-phone-assigning.md
+@@ -0,0 +1,9 @@
++# A phone's own layout: making and giving work
++
++Lane `claude/lane-t08b-teacher-phone-assigning`, after lane A's five pieces (`teacher-phone.md`). Every hunk is box **b**:
++behind `TEACHER_PHONE_LAYOUT` (`src/platform/teacher/phone/teacherPhoneSwitch.js`), which is off. Stylesheets alone; no
++page's code is changed. Off, the whole build is the base's, byte for byte.
++
++## Piece 1: "Assign to class" and "Dates & Classes"
++
++The form that gives a lesson its classes and dates fills the phone instead of opening far down the list. The same boxes in the same order, the same save; its heading is the form's own name. What is behind it is hidden until it closes. "Save Dates" and "Cancel" stay at the foot, and a notice sits above them. Held by `tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json
+new file mode 100644
+index 000000000..e88e47521
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/assignPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"433ac658c38e8cb5","at":"+1,37 (added)","box":"b","what":"TEACHER-PHONE: The dates and classes form's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-assigning.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index e23743462..adf2b8e14 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"be49cf61c9344744","at":"+1,15 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"fcb682e75f41a406","at":"+1,17 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/assignPhone.css b/src/components/teacher/phone/assignPhone.css
+new file mode 100644
+index 000000000..605af3b22
+--- /dev/null
++++ b/src/components/teacher/phone/assignPhone.css
+@@ -0,0 +1,37 @@
++/*
++ * "ASSIGN TO CLASS" AND "DATES & CLASSES" ON A PHONE: a page of its own in
++ * place of a form far down the list. Loaded only behind TEACHER_PHONE_LAYOUT
++ * (phoneLayouts.js). The same form, moved by this sheet alone: its boxes, its
++ * order, "Save Dates" and "Cancel" are the card's own, and its heading is the
++ * form's own name.
++ */
++@media (max-width: 600px) {
++  /* What is behind it is out of a thumb's, the keyboard's and a screen reader's reach until it closes. */
++  html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']) :is(.mm-dashboard-shell, .mm-skip-link) { visibility: hidden; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] {
++    visibility: visible; position: fixed; inset: 0; z-index: 60; box-sizing: border-box; height: 100dvh; margin: 0 !important; border: 0 !important;
++    padding: calc(12px + env(safe-area-inset-top)) 12px 0 !important; overflow: hidden auto; overscroll-behavior: contain; scroll-padding-bottom: calc(28px + 52 * var(--mm-px));
++    display: grid !important; grid-template: 'name name' auto 'due due' auto 'late late' auto 'dol dol' auto 'classes classes' 1fr 'save cancel' auto / 2fr 1fr; gap: 0 10px !important; align-items: start !important;
++    background: var(--mm-surface); color: var(--mm-text-strong); text-align: left;
++  }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']:focus-visible { outline-offset: -3px; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']::before { grid-area: name; padding: 4px 0 10px; font-size: calc(18 * var(--mm-px)); font-weight: 800; line-height: 1.3; content: attr(aria-label); content: attr(aria-label) / ''; }
++  /* A date and its name on one line; with large text the date goes under its name. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > label { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; padding: 4px 0; font-size: calc(15 * var(--mm-px)); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > label:nth-of-type(1) { grid-row: 2; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > label:nth-of-type(2) { grid-row: 3; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > label:nth-of-type(3) { grid-row: 4; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > label > input { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 44px !important; margin: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > div { grid-area: classes; align-content: flex-start; gap: 0 !important; margin-top: 8px; padding-bottom: 12px; border-top: 1px solid var(--mm-border); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > div > label { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 48px; padding: 4px 8px !important; border: 0 !important; border-bottom: 1px solid var(--mm-border) !important; border-radius: 0 !important; font-size: calc(15 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > div > label > input { flex: none; width: 24px; height: 24px; margin: 0; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > div > p { padding: 10px 0; }
++  /* Always at the foot, on a bar of their own. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > button { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2; min-height: 48px !important; margin: 10px 0 calc(10px + env(safe-area-inset-bottom)); padding: 8px !important; font-size: calc(15 * var(--mm-px)); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']::after { content: ''; grid-area: 6 / 1 / 7 / 3; align-self: stretch; position: sticky; bottom: 0; z-index: 1; margin: 0 -12px; border-top: 1px solid var(--mm-border); background: var(--mm-surface); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > button:nth-last-of-type(2) { grid-area: save; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > button:nth-last-of-type(1) { grid-area: cancel; }
++  /* A notice sits above the two buttons, and leaves room to bring the last class out from under it. */
++  html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']) .mm-toast-viewport { top: auto; bottom: calc(30px + env(safe-area-inset-bottom) + 48 * var(--mm-px)); }
++  html[data-teacher-view='new'] body:has(.mm-dashboard-content [role='group'][aria-label^='Dates and classes: ']):has(.mm-toast) .mm-dashboard-content [role='group'][aria-label^='Dates and classes: '] > div { padding-bottom: calc(230 * var(--mm-px)); }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 686b60f36..df939074a 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -9,6 +9,8 @@ export const PHONE_LAYOUTS = {
+   students: () => import('../../../components/teacher/phone/studentsPhone.css'),
+   standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
++  // The form that gives a lesson its classes and dates, from the Library or from a lesson's own menu.
++  assignments: () => import('../../../components/teacher/phone/assignPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
+new file mode 100644
+index 000000000..9e3153713
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
+@@ -0,0 +1,214 @@
++// "ASSIGN TO CLASS" AND "DATES & CLASSES" ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08b-teacher-phone-assigning.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneAssignJourneys.mjs
++//
++// At 390 and 360 wide: the form is a page of its own with the same boxes as on a laptop; "Save Dates" and "Cancel" are
++// always at the foot, with a notice up and a keyboard up too; nothing behind it can be pressed or tabbed to; no word is
++// cut at 100 to 200% text; it saves what it saves on a laptop. At 601 wide, on a laptop and in the usual view: the form
++// in its card, as it was. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&questions=real&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++const start = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20_000);
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  // The made-up Library lesson, with the course and answers the lesson review asks for.
++  await page.evaluate(() => {
++    const lesson = window.__mmHarnessStore.exportDoc('assignments/a-library');
++    window.__mmHarnessStore.importDoc('assignments/a-library', {
++      ...lesson, courseId: 'algebra2', standards: ['A2.6E'],
++      sections: lesson.sections.map((section) => ({ ...section, questions: section.questions.map((question) => (question.type === 'literal' ? { ...question, answer: question.acceptedAnswers[0] } : question)) })),
++    });
++  });
++  const show = async (tab) => {
++    if (view !== 'new') { await page.locator(`nav[aria-label="Teacher dashboard navigation"] button[title="${tab}"]`).click(); return; }
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="plan"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name: tab, exact: true }).click();
++  };
++  const form = page.getByRole('group', { name: /^Dates and classes: / });
++  return { context, page, show, form };
++};
++/** From the Library, as a teacher does it. */
++const assign = async (at) => {
++  await at.show('Library');
++  await at.page.getByRole('button', { name: 'Assign to class' }).first().click();
++  await at.form.waitFor();
++  await at.page.waitForTimeout(700);
++};
++/** From an assigned lesson's own menu. */
++const LESSON = 'Systems of Equations — Lesson 2: Substitution';
++const datesOf = async (at) => {
++  await at.show('Assignments');
++  await at.page.getByRole('button', { name: `More actions for ${LESSON}` }).first().click();
++  await at.page.getByRole('menuitem', { name: 'Dates & Classes' }).click();
++  await at.form.waitFor();
++  await at.page.waitForTimeout(700);
++};
++const boxes = (form) => form.evaluate((node) => ({
++  named: node.getAttribute('aria-label'),
++  fields: [...node.querySelectorAll('label')].map((label) => [label.innerText.replace(/\s+/g, ' ').trim(), label.querySelector('input').type, label.querySelector('input').type === 'checkbox' ? label.querySelector('input').checked : label.querySelector('input').value]),
++  buttons: [...node.querySelectorAll('button')].map((button) => button.innerText.trim()),
++}));
++const inCard = (form) => form.evaluate((node) => getComputedStyle(node).position === 'static' && getComputedStyle(node).display === 'flex' && getComputedStyle(document.querySelector('.mm-dashboard-content')).visibility === 'visible');
++/** What a thumb meets: the controls of the form that are not wholly on the screen, or that something lies over. */
++const outOfReach = (form, names) => form.evaluate((node, wanted) => [...node.querySelectorAll('input, button')].filter((control) => wanted.includes(control.innerText.trim() || control.type)).filter((control) => {
++  const box = (control.closest('label') || control).getBoundingClientRect();
++  const at = control.getBoundingClientRect();
++  const top = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
++  return box.left < 0 || box.right > innerWidth || box.top < 0 || box.bottom > innerHeight || !(control === top || control.contains(top));
++}).map((control) => control.innerText.trim() || control.closest('label').innerText.trim()), names);
++const faults = (form) => form.evaluate((node) => {
++  const wide = document.documentElement.clientWidth;
++  const broken = []; const off = [];
++  const text = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
++  while (text.nextNode()) {
++    const { data } = text.currentNode;
++    for (const word of data.matchAll(/\S+/g)) {
++      const range = document.createRange(); range.setStart(text.currentNode, word.index); range.setEnd(text.currentNode, word.index + word[0].length);
++      const lines = [...range.getClientRects()];
++      if (new Set(lines.map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++      if (lines.some((box) => box.left < 0 || box.right > wide)) off.push(word[0]);
++    }
++  }
++  for (const control of node.querySelectorAll('input, button')) { const box = control.getBoundingClientRect(); if (box.left < 0 || box.right > wide || control.scrollWidth > control.clientWidth + 1) off.push(control.type); }
++  const rows = [...node.children].flatMap((child) => (child.tagName === 'DIV' ? [...child.children] : [child])).filter((row) => row.tagName !== 'BUTTON').map((row) => row.getBoundingClientRect());
++  const over = rows.some((a, i) => rows.slice(i + 1).some((b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1 && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1));
++  return { broken, off, over, slides: node.scrollWidth - node.clientWidth, page: document.documentElement.scrollWidth - wide };
++});
++const reviewed = async (page) => {
++  const review = page.locator('[aria-label="Lesson pre-flight review"]');
++  await review.waitFor({ timeout: 20_000 });
++  const dates = await review.locator('input[type=datetime-local]').evaluateAll((inputs) => inputs.slice(0, 2).map((input) => input.value));
++  // On a phone the review shows its classes under their own step.
++  const step = review.getByRole('button', { name: 'Classes', exact: true });
++  if (!await review.getByRole('checkbox', { name: /Period 3/ }).count()) await step.click();
++  await review.getByRole('checkbox', { name: /Period 3/ }).first().waitFor();
++  const classes = await review.getByRole('checkbox', { name: /Period \d/ }).evaluateAll((inputs) => inputs.map((input) => `${input.closest('label').innerText.trim()}: ${input.checked}`));
++  return { dates, classes };
++};
++const stored = (page) => page.evaluate((title) => { const store = window.__mmHarnessStore; const key = store.paths('assignments/').find((entry) => store.exportDoc(entry)?.title === title); const { dueAt, lateDueAt, assignedClassIds } = store.exportDoc(key); return JSON.stringify({ dueAt, lateDueAt, assignedClassIds }); }, LESSON);
++const CONTROLS = ['datetime-local', 'date', 'Save Dates', 'Cancel'];
++const FOOT = ['Save Dates', 'Cancel'];
++
++const laptop = await start(1366, 768);
++await assign(laptop);
++const known = await boxes(laptop.form);
++check(await inCard(laptop.form), 'laptop: the form in its card, as it was');
++await laptop.form.getByRole('checkbox').nth(1).check();
++await laptop.form.getByRole('button', { name: 'Save Dates' }).click();
++const knownReview = await reviewed(laptop.page);
++check(knownReview.classes.filter((entry) => entry.endsWith('true')).length === 1, 'laptop: the review has the one class ticked', JSON.stringify(knownReview));
++await laptop.context.close();
++
++const phone = async ([width, height, colorScheme]) => {
++  const at = await start(width, height, { colorScheme });
++  const { page, form, context } = at;
++  await assign(at);
++  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/assign-${width}.png` });
++  check(JSON.stringify(await boxes(form)) === JSON.stringify(known), `${width}: the same name, boxes, dates and buttons as on a laptop`, JSON.stringify(await boxes(form)));
++  const filled = await form.evaluate((node) => { const box = node.getBoundingClientRect(); return [box.left, box.top, box.right - innerWidth, box.bottom - innerHeight].every((gap) => Math.abs(gap) < 1); });
++  check(filled, `${width}: the form is a page of its own`);
++  check((await form.evaluate((node) => getComputedStyle(node, '::before').content)).includes(known.named), `${width}: its heading is the form's own name`);
++  const notice = page.locator('.mm-toast');
++  check(await notice.count() === 1 && await notice.isVisible() && !(await outOfReach(form, CONTROLS)).length, `${width}: with the notice up, every date, Save and Cancel are on the screen and uncovered`, JSON.stringify(await outOfReach(form, CONTROLS)));
++  // Under a notice the last classes can still be brought into the open.
++  // Turned by hand, not by script: a page that cannot be scrolled can still be scrolled by script.
++  await page.mouse.move(width / 2, 300);
++  await page.mouse.wheel(0, 2000);
++  await page.waitForTimeout(400);
++  check(await form.evaluate((node) => { const box = [...node.querySelectorAll('input[type=checkbox]')].at(-1).getBoundingClientRect(); return document.elementFromPoint(box.left + 9, box.top + 9)?.type === 'checkbox'; }), `${width}: with the notice up, the last class can be ticked`);
++  await notice.getByRole('button').click();
++  await form.evaluate((node) => { node.scrollTop = 0; });
++  await page.waitForTimeout(200);
++  check(!(await outOfReach(form, [...CONTROLS, 'checkbox'])).length, `${width}: the notice closed, everything is on one screen`, JSON.stringify(await outOfReach(form, [...CONTROLS, 'checkbox'])));
++  check((await form.evaluate((node) => [...node.querySelectorAll('input, button')].map((control) => (control.type === 'checkbox' ? control.closest('label') : control).getBoundingClientRect()).filter((box) => box.height < 44 || box.width < 44).length)) === 0, `${width}: every box and button is 44px or more`);
++  // Nothing behind it: not for a thumb, not for the keyboard, not for a screen reader.
++  await form.evaluate((node) => node.focus());
++  const walk = [];
++  for (let i = 0; i < 60; i += 1) { await page.keyboard.press('Tab'); walk.push(await form.evaluate((node) => (node.contains(document.activeElement) ? '' : document.activeElement === document.body ? 'page' : document.activeElement.outerHTML.slice(0, 80)))); }
++  check(walk.filter(Boolean).every((place) => place === 'page') && walk.filter((place) => !place).length > 9, `${width}: Tab stays in the form`, walk.find((place) => place && place !== 'page'));
++  check(await page.getByRole('navigation', { name: 'Teacher places' }).count() === 0 && await page.getByRole('heading', { name: /^Assignments/ }).count() === 0, `${width}: a screen reader finds only the form`);
++  await page.setViewportSize({ width, height: 508 });
++  await page.waitForTimeout(200);
++  check(!(await outOfReach(form, FOOT)).length, `${width}: with a keyboard's height gone, Save and Cancel stay`);
++  await page.setViewportSize({ width, height });
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(200);
++    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/assign-${width}-${percent}.png` });
++    const read = await faults(form);
++    check(!read.broken.length && !read.off.length && !read.over && read.slides <= 0 && read.page <= 0, `${width}: at ${percent}% text no word is cut and nothing lies over anything`, JSON.stringify(read));
++    const lost = [];
++    for (const top of [0, 99_999]) { await form.evaluate((node, to) => { node.scrollTop = to; }, top); lost.push(...await outOfReach(form, FOOT)); }
++    check(!lost.length, `${width}: at ${percent}% text Save and Cancel are at the foot, at both ends of the form`, JSON.stringify(lost));
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.documentElement.dataset.iphone = ''; });
++  await page.waitForTimeout(200);
++  const iphone = await faults(form);
++  check(!iphone.broken.length && !iphone.off.length && !iphone.over && iphone.slides <= 0 && !(await outOfReach(form, FOOT)).length, `${width}: with an iPhone's larger boxes nothing is cut or covered`, JSON.stringify(iphone));
++  await page.evaluate(() => { delete document.documentElement.dataset.iphone; });
++  // No class ticked: it says so, stays open, and the words leave the buttons free.
++  await form.getByRole('button', { name: 'Save Dates' }).tap();
++  await page.getByText('Choose a class', { exact: true }).waitFor();
++  check(await form.count() === 1 && !(await outOfReach(form, CONTROLS)).length, `${width}: with no class ticked it says so, stays open, and covers no date or button`, JSON.stringify(await outOfReach(form, CONTROLS)));
++  await page.locator('.mm-toast').getByRole('button').first().click();
++  const row = await form.locator('label').filter({ has: page.locator('input[type=checkbox]') }).nth(1).boundingBox();
++  await page.touchscreen.tap(row.x + row.width - 20, row.y + row.height / 2);
++  check(await form.getByRole('checkbox').nth(1).isChecked(), `${width}: a tap anywhere on a class's row ticks it`);
++  await form.getByRole('button', { name: 'Save Dates' }).tap();
++  const review = await reviewed(page);
++  check(JSON.stringify(review) === JSON.stringify(knownReview) && await form.count() === 0, `${width}: Save opens the same review, with the same class and dates, as on a laptop`, JSON.stringify(review));
++  await context.close();
++};
++// The same form from an assigned lesson's menu: Cancel changes nothing, Save saves.
++const assigned = async ([width, height]) => {
++  const at = await start(width, height);
++  const { page, form, context } = at;
++  await at.show('Assignments');
++  const before = await stored(page);
++  await datesOf(at);
++  await page.keyboard.press('Tab');
++  check(await form.evaluate((node) => document.activeElement === node.querySelector('input')), `${width}: opened from a lesson's menu, Tab goes to its first box`);
++  const place = await page.evaluate(() => Math.round(scrollY));
++  await form.locator('input[type=datetime-local]').nth(0).fill('2026-12-18T20:15');
++  // A hand that scrolls the form does not move the list behind it.
++  await page.mouse.move(width / 2, 300);
++  await page.mouse.wheel(0, 900);
++  await page.waitForTimeout(400);
++  await form.getByRole('button', { name: 'Cancel' }).tap();
++  await page.waitForTimeout(400);
++  check(await form.count() === 0 && await stored(page) === before && Math.abs(await page.evaluate(() => Math.round(scrollY)) - place) < 3 && await page.getByRole('navigation', { name: 'Teacher places' }).count() === 1, `${width}: Cancel changes nothing and gives back the list where it was`);
++  check(await page.evaluate((title) => document.activeElement?.getAttribute('aria-label') === `More actions for ${title}`, LESSON), `${width}: and the keyboard is on that lesson's menu`);
++  await datesOf(at);
++  const value = await form.locator('input[type=datetime-local]').nth(0).inputValue();
++  await form.locator('input[type=datetime-local]').nth(0).fill(`${value.slice(0, 11)}${value.slice(11) === '20:15' ? '20:30' : '20:15'}`);
++  await form.getByRole('button', { name: 'Save Dates' }).tap();
++  await form.waitFor({ state: 'detached' });
++  const [was, now] = [JSON.parse(before), JSON.parse(await stored(page))];
++  check(was.dueAt !== now.dueAt && new Date(now.dueAt).getMinutes() % 15 === 0 && was.lateDueAt === now.lateDueAt && JSON.stringify(was.assignedClassIds) === JSON.stringify(now.assignedClassIds), `${width}: Save saves the new date and nothing else`, `${before} ${JSON.stringify(now)}`);
++  await context.close();
++};
++await Promise.all([phone([390, 844, 'light']), phone([360, 740, 'dark'])]);
++await assigned([390, 844]);
++const beside = async (width, height, view) => {
++  const at = await start(width, height, { view });
++  await assign(at);
++  check(await inCard(at.form), `${width}, the ${view} view: the form in its card, as it was`);
++  await at.context.close();
++};
++await Promise.all([beside(601, 844, 'new'), beside(390, 844, 'usual')]);
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nAssigning a lesson fits a phone.');
+-- 
+2.43.0
+
