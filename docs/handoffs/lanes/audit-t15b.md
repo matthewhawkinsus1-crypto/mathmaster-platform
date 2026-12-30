@@ -106,7 +106,39 @@ Asked by the lanes lead. What the files show:
 
 The lane does these 12 first, as a batch of their own, then the rest of the 71 and the three lesson questions, then reads the other 169 by hand. This audit covers what it changes.
 
+## Ledgers proved without the helper's word
+
+The lanes lead's rule: the repository's own `switch-ledger.mjs`, in one step from `9c9f13f819e7`, on the exact end tree, and a reading that only hints, versions and the release identity are boxed. The end trees were built here with my mended copy; the release holds its build time, so a tree built elsewhere differs in that line.
+
+| Cut | End tree without built files | With them, as proved | Ledger | Under `functions/` and `src/`, over its base |
+| --- | --- | --- | --- | --- |
+| Algebra II, `8d65b5eb5` | `6e2f0f974fa9` | `8a362d65c882` | 0 | the bank (143 families) and the release identity |
+| Algebra I, patches 1 and 2 | `a03d0ee31f2b` | `52c01e4b929e` | 0 | the bank (88 families) and the release identity |
+| SAT, patches 1 to 4, `4b26dd225` | `56d82838ac6c` | `7d52b87175f8` | 0 | the bank (55 families); the release holds no exam bank |
+
+A comparison of my own, with hints and versions left out, finds each bank equal to its base, and every changed family one version up. The SAT hints themselves have their own auditor; only the ledger was proved here.
+
+## Algebra I, second cut: NOT YET, the suite is owed. By reading, TAKE
+
+Asked by the lanes lead, because that course's auditor could not be started. `bc56231b8c16` and `299b1f388243` on `claude/lane-t15-hints`, base `ad2e1ba374aa`; trees rebuilt here: `d76c2e9a4910`, `a03d0ee31f2b`.
+
+The first audit's four changes:
+
+1. **The nine hints: made,** in the suggested words. Two more that it called "worth a look" were changed too. I worked these 11 and a sample of 16 others before opening their hints. All 27 are true and give nothing away, and my answers agree with the keys.
+2. **The eight red tests: mended.** Five digests and two version records moved, each for a family whose hint changed; the content is the base's with hints and versions left out. The nine files nearest, the ones that record versions among them: 141 of 141.
+3. **The fallback hint has its direct check again.** With that fallback taken away it goes red.
+4. **`rebuild.mjs`:** see the next section.
+
+Running here: the test files (168 and more) that read the bank, the drafts or the lesson. The whole suite is the lane's, in work.
+
+## The distribution question, `e5579611d9c7`: TAKE as content, OWNER-GATED
+
+Tree `a03d0ee31f2b` to `dc46d0947a52`, rebuilt here. One family, `5A_v2_distribution`; only its number ranges and its version change. Over 1,000 draws of each version: before, the constant was 0 in 65 and 87, and the number in front was 1 in 73 of the first; after, none. My own solution of every draw agrees with its key, before and after. Its new test is red in three of four when the old bank is put back; the fourth guards a fault that version never had. The ledger asks for six boxes, all expected: the version, three ranges and two of the release identity. They are the joiner's to write. The whole suite is owed.
+
 ## The ledger helper `rebuild.mjs`: NOT TRUSTED yet
+
+**Second round, `49576919947b` (`10c20bf32`):** the same faults planted again. It now stops 20 of the 22 with no box, and a clean patch still ends at 0. **Three things still get past,** and the lane has them: a line beginning `++` written by the release builder; an open box of someone else's on the base; and, planted new this round, a family's hints deleted or emptied in the bank and in its drafts together. The table below is the first round.
+
 
 Asked by the lanes lead, 30 December 2026. `1d471c27b1be` on `claude/lane-t15-hints` at `f18d26faf`. It should write a switch-ledger box only for hint and version changes in a bank, and for the release id, hash and time; anything else should stop it with no box.
 
