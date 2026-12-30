@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:29 UTC, 30 December 2026: track 3, the one whole suite is green on the final full end
+
+- Track 3's finisher (README at `3c8206ca2a`), on the full end `dfe325c7aaab` with every piece on (0001 to 0103, SERVER-01 to 23, WORKFLOW-01, 02): 25,627 tests, 25,625 pass, 0 fail, 2 skipped; tests/tools 2,201 of 2,201; lint 0; ledger 0.
+- First load on the full end: 138,273 / 662,936 / 787,230; on the website end `2d06479e6cf5`: 138,273 / 662,938 / 787,230. Against track 2's tree under the line: 0 / 104 smaller / 2,024 smaller.
+- NOT FINAL. Owed: the finisher's four browser jobs on `dfe325c7aaab` (running since 02:28 UTC); row 30's lane's student jobs (no report yet on `fc3d062eb302`).
+- RULED: the emulator suites are not asked again. They ran on `fb27995c347f` (52 of 52 with the base's cure); 0098 to 0103 change nothing under `functions/` or the rules.
+
 ## 02:25 UTC, 30 December 2026: track 1, all 18 patches placed; the line's end is `6f754c38ba3a`
 
 - `claude/track-demo`, end `6f754c38ba3a965c7ac5848e57e0af1a0d63463e` (replaces `2a98bc1cfdc7`, `662a74952250`, `8a9d7f814ae1`). Order: 1 to 3 lane 1a; 4 and 5 lane 1c; 6 the guide's button; 7 to 13 lane 1b's 01 to 07; 14 (DM3, yes) and 15 (DM4, yes); 16 lane 1c's sign-in names; 17 lane 1b's 07B; 18 lane 1b's 07C. Every patch has an audit word.
