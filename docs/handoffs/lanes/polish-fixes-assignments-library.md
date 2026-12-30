@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 13:06 UTC: track 3 is LISTED (row 83); the emulator suites are running; item 2 is found to have no owner's yes
+
+**The lead, 12:59 UTC, what binds:** track 3 is listed, row 83, with its two gaps stated. In this order: (1) the emulator suites CI would choose, on `9273dc6bcb06`, sealed, by name; (2) the whole suite and browser jobs there: do NOT start until the lead says, the integrator is asked whether it runs them on the joined line; (3) step 2's item 2 on that end, no new sentence without bringing the words, near tests, ledger, first load by measure and really fetched if anything loads late, audit three.
+
+**Running:** 48 suites, CI's own list: 40 plain, each in its own sealed network, then `real-rules-browser`'s eight in the shared rig.
+
+**Item 2, a correction sent to the lead:** its order calls the owner's yes "the MF item". MF1 and MF2 are Move to Folder's sentence and the bytes. The review page is not on the decisions page, and it has no switch. **OWNER-GATED.** For the owner: "On the review page before a lesson is given, may MathMaster ask only about parts the lesson has, and use plain words for the rest?" Recommended: yes. Pictures: `slice-patches/assignments-library/pictures/review-before-delivery.jpg`, `review-after-delivery.jpg`, `review-after-quiz-check.jpg`. In scratch the older cut applies on `9273dc6bcb06`, one ledger record joined; its five test files 71 of 71. Not delivered.
+
 ## 2026-12-30, 12:59 UTC: track 3 is ready for the lead's list: the second whole suite is green, and it stands on contacts 1c
 
 **`slice-patches/track-sleek-look-on-launch-line/`, on tip `b838b7303c45`:** base `e6e75cbc3c31`, website end `8981344148ba`, step 2's end `352d8af18ad0`, **full end `9273dc6bcb06`.** No file of the line changed for contacts 1c (`0377d93df2eb`).
