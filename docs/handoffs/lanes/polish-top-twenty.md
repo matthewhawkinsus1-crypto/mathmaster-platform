@@ -4,7 +4,9 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
-**30 December, 07:20 UTC: new work is cut from `claude/lane-after-release-set`, now `7e54fc738c6c`. Fit there, tried only, nothing cut, no test run:**
+**30 December, 07:41 UTC: contacts (`4b257c42c3ba`), rows 34 to 36 (`02546d80aa50`) and row 330 (`422f993be340`, OWNER-GATED) are cut on `claude/lane-after-release-set` at `7e54fc738c6c`.** Table, what ran and where they meet the fourth set: `slice-patches/polish-top-twenty/on-after-release/README.md`. Whole unit suite 0 fail. With audit two. NOT READY: no browser job until the lead says.
+
+The fit before that cut, tried at 06:52 UTC:
 
 | Row | Patch | Fit | Owner |
 | --- | --- | --- | --- |
@@ -15,7 +17,7 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 | 471 | `e592740dbfb2` | **withdrawn for that line:** the button there works for a student with no PIN | none needed |
 | 473 | `b99fb430ac58` | **withdrawn:** answered in Q591, on main in other words | answered |
 
-No browser job until the lead says. What follows is older.
+What follows is older.
 
 **28 December, 01:20 UTC: re-based on the fourth set's end tree `f80367512598` (main `e621c17f0d0d`).** Patches 1, 2 and 3 apply unchanged: trees `e938d05e01cd`, `04f5548b7d9f`, `55254b35837b`; ledger exit 0 in one step from main; own and near tests 1,667 of 1,667. Browser jobs on it wait for the lead's word, so none is READY on this main yet; patch 3 is OWNER-GATED. Table: `slice-patches/polish-top-twenty/on-fourth-set/README.md`.
 
