@@ -10,15 +10,28 @@
  * tests/platform/starterLesson.test.mjs holds that it passes review, that every
  * answer is right, and that what is saved has no empty field.
  */
-// What a question asks for first, then what else it uses. 7.11A solving a two-step equation; 7.11B checking a value in
-// one; 7.10A writing one from a story; A.5A, the course's own standard. A student's skills are read from these.
-const SOLVE = ['7.11A', 'A.5A'];
-const SOLVE_A_STORY = ['7.11A', '7.10A', 'A.5A'];
+// A student's skills are credited to the FIRST standard only (masteryEngine.js), so solving names the course's own, A.5A,
+// then grade 7's 7.11A, as the platform's two-step family does. The Warm-Up is grade 7 review: Algebra I has no standard
+// for 7.11B, checking a value, or 7.10A, writing an equation in one variable from a story.
+const SOLVE = ['A.5A', '7.11A'];
+const SOLVE_A_STORY = ['A.5A', '7.11A', '7.10A'];
 const CHECK = ['7.11B', '7.11A'];
 const WRITE = ['7.10A'];
 const question = (questionId, standards, dok, difficultyBand, rest) => ({
   questionId, standard: standards[0], alignments: standards.map((code, index) => ({ framework: 'teks', code, role: index ? 'secondary' : 'primary' })), dok, difficultyBand, ...rest,
 });
+// "Watch the signs": the right side is negative in every version. The numbers are the lesson's own, not the platform
+// family's, because that family gives a student with smaller numbers (reduce-complexity) ranges of its own in place of
+// the lesson's, and some of those have no negative. These are within the same limits already, for everyone.
+const NEGATIVE_RIGHT_SIDE = {
+  parameters: {
+    a: { type: 'int', min: 2, max: 6 },
+    b: { type: 'int', min: -8, max: 8, exclude: [0] },
+    x: { type: 'int', min: -6, max: 6, exclude: [0] },
+  },
+  derived: { c: 'a * x + b' },
+  constraints: ['c < 0'],
+};
 const family = (constraints) => ({ id: 'linear.twoStepEquation', version: 2, constraints });
 
 const UNDO_REVIEW = {
@@ -165,8 +178,13 @@ export const STARTER_LESSON = {
         }),
         question('starter-pr-2', SOLVE, 1, 3, {
           studentActions: ['solveStepByStep'],
-          prompt: 'Solve {{equation}}. Watch the signs.',
-          questionFamily: family({ distribute: false, solutionRange: [-9, 9], coefficientRange: [-6, 6], constantRange: [-12, 12] }),
+          prompt: 'Solve ${{a}}x {{b|signed}} = {{c}}$. Watch the signs.',
+          leftExpression: '{{a}}x {{b|signed}}',
+          rightExpression: '{{c}}',
+          // The hints, Back up and the worked solution read this one: a side that is one placeholder is filled as a number, not text.
+          equation: '{{a}}x {{b|signed}} = {{c}}',
+          questionFamily: { scope: 'assignment' },
+          generator: NEGATIVE_RIGHT_SIDE,
           hints: UNDO_HINTS,
           solutionReview: UNDO_REVIEW,
         }),
