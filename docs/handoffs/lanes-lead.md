@@ -159,6 +159,88 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:23 UTC, 30 December 2026: THE TWENTY TRACKS, FIRST HOUR: 43 questions for the owner, and 8 things for you to rule
+
+All lanes cut on `ad2e1ba374aa` (tree `e0e6a530627c`). Nothing is cut yet; these are first reports. I recommend YES to every owner question below.
+
+### FOR YOU TO RULE (the integrator)
+
+1. **Track 1: who holds X1, X2 and X3** of `docs/plans/2026-12-29-new-district-setup.md`: you, my track 2, or my track 1? My lane will not build them without your word.
+2. **Track 6: who owns school records and a class's `school` field**: track 1, track 2 or track 6? Its "per school" step waits. Also, outside its brief: the time zone is written as one zone in 43 files under `src` and `functions`. Does a lane of yours hold "a district in another time zone"? If not I open one.
+3. **Track 17, go-ahead by file** (an older rule of mine says grading code and `vite.config.js` need your written go-ahead by file): `functions/shared/submissionIngestion.mjs` (one argument added to one call in `buildIngestedAttempt`; your trial's 55 changes other places in it); `functions/shared/questionFamilyGrading.mjs` (one return line of `resolveServerGradingQuestion`; switch off, the same line as today); `functions/shared/learningDesignSwitches.mjs` (one new switch, false); `vite.config.js` (one define line for it); `src/problemGenerator.js` (switch on, it calls a shared module; off, its own lines); later the fraction and number-line files under `functions/shared/serverGrading/`. Until you say, the lane writes only a new file that nothing imports.
+4. **Track 7, go-ahead by file**: `functions/accountsFunctions.js` and `functions/classroomFunctions.js` (the six places the server reads the one platform-wide setting), plus a new `functions/lib/setupCodes.js`. Server only, switch `SETUP_CODES_BY_DISTRICT`, off. Until you say, the new file and tests only.
+5. **Track 19**: its emulator suite needs one step in `.github/workflows/full-platform-suite.yml`; it comes as a separate workflow patch for you to place. And where does "twelve" come from? The lane finds no source; if it is the maintenance check's count of rooms, say so and the script's total is made comparable with it.
+6. **Track 5: maintenance is ALREADY BUILT on your line**, off, on Q661 to Q669. My lane builds nothing twice: it adds tests (the whole database compared before and after a closing; each job held, then caught up) and makes the command name the jobs a closing skipped. Have you already asked the owner M4, M5 or M7 below?
+7. **Track 15: the premise is the other way round.** Grades 6 to 8 are the ones still waiting: 647 of their 693 My Math Path families share one general sentence; their own hints are written but not in (HINTS-GRADES-6-TO-8 on `claude/lane-content-fixes`, 649 families, a last cut owed with 15 reworded). The other courses got theirs in December; what is left there is repair: Algebra I 37 families and 6 lesson questions (this lane, started), Algebra II 71 and 3, the exams 131 (SAT 49, ACT 2, TSIA2 17, ASVAB 63). I open two more lanes (Algebra II; the exams), not one a course, and none for grades 6 to 8. Is the content fixes lane yours? Its last cut is what is owed.
+8. **Track 10: neither Firefox nor Safari's engine is in the new sessions' containers** (downloads are set off there). See owner question B1.
+
+### FOR THE OWNER (one line each; my recommendation is YES to all)
+
+**B1 (track 10).** May the track 10 lane and its auditor download the Firefox and Safari-engine test browsers, and the system libraries Safari's engine needs, into their own throwaway cloud containers? Without it nobody checks that track in the engines it is named for. Even then it is not a real iPad: one check on a real device stays owed.
+
+**Track 3, the company's own sign-in (C1 to C10).** Already decided and not asked: one account, only the owner holds it, view-only in a real district, one district at a time, a reason, a hardware key (Q685, Q686).
+- C1. Is a district's yes in its signed agreement enough, once, so that MathMaster does not ask again before each visit?
+- C2. If a district wants to say yes before each visit, should MathMaster stay out of it until that screen is built?
+- C3. Should every visit end by itself after two hours, and one opened student record after 30 minutes?
+- C4. During a visit, may MathMaster see students' names and classes without a further reason? (ID numbers and email addresses stay hidden.)
+- C5. Even when one student's record is opened with a reason, should support plans, discipline and family contacts stay hidden?
+- C6. Should the record of a visit say who came, when, why, when it ended and which student's record was opened, and be read by the district's administrators and not its teachers?
+- C7. May a district's administrator end a MathMaster visit at any moment with one button?
+- C8. Should these records be kept while the district is with MathMaster, then deleted with the rest 30 days after its contract ends?
+- C9. If a second person at the company ever needs this, must they have their own sign-in and key, never shared, and only on your yes by number?
+- C10. Should opening a new district, and replacing its only administrator after they leave, stay steps at your terminal?
+
+**Track 4, a parent's view (PV1 to PV10).** A full design exists already (`docs/plans/2026-12-22-parent-access-design.md` on `claude/lane-parent-access-design`, questions PA1 to PA24); Q231, Q232, Q236 and Q563 are settled; the lane builds on it. Nothing a parent could reach is built.
+- PV1. Should only the school district decide who is a child's parent, never a teacher, a student or us? (PA2)
+- PV2. Should each parent have their own sign-in, using the email the district has on file (a one-time link or Google), with a code shown in person at the school office if they have no email? (PA11, PA13)
+- PV3. Should the first parent sign-in show only the lessons and practice given to their child, to look at, with no grades yet? (PA10)
+- PV4. When grades, due dates and missing work are added later, should a parent see only what their child can already see, and never sooner? (PA3)
+- PV5. Should attendance, conduct, teachers' private notes, messages and test questions stay off the parent's screen, with the words "Ask the school"?
+- PV6. Should the parent view be off for every district until that district asks for it, and should the district be able to switch it, or any one parent, off at any time?
+- PV7. Should we keep a parent's name, email and sign-in dates only until 30 days after the school year ends or their last child leaves, then delete them, and never record which pages they opened? (An attorney should check the 30 days.)
+- PV8. Should no parent sign in until the separation between districts is fully switched on? (PA8)
+- PV9. Should the district's administrator, but not teachers, see which students have no parent sign-in? (PA18, PA19)
+- PV10. May the parent sign-in be built in steps, switched off, with turning it on a separate yes? (PA17)
+
+**Track 5, maintenance (M1 to M7).** Settled already: teachers are kept out too (Q665); no closing over a running timed Test; jobs wait.
+- M1. For a release, is the closing as you settled it in Q669 enough, with the full lock kept for purges and restores? (detail with the owner)
+- M2. Should you also have a button on the Administration page to close and open, with the same checks as the typed command?
+- M3. When there is a company administrator account, should it be let in while closed and be able to close and open? (Who that is stays your word alone.)
+- M4. Are these the right words on the closed screen: "MathMaster is closed for an update. It should be back by 12:30 AM. Leave this page open. Your work is still here, under this message, and the page opens again by itself."?
+- M5. Are these the right words before it: "MathMaster closes for an update at 10:30 PM, and should be back by 12:30 AM. Submit or save your work before then."?
+- M6. Should closing one district alone wait until a second district is really using MathMaster?
+- M7. May both switches go on in a release after 8 January, with one short practice closing on an evening before it is used for real?
+
+**Track 6, closed days, bell times, course list (CAL1 to CAL8).**
+- CAL1. May only a district's administrator (and you) change its closed days and course list, with teachers reading them?
+- CAL2. Should only a district's administrator change its bell times, while teachers still choose A Day or B Day?
+- CAL3. Build it for a whole district first, and for each school second?
+- CAL4. Should a school use its district's closed days, bell times and courses until it sets its own, and be able to add closed days but not open on a day the district is closed?
+- CAL5. If a day is closed after work was assigned, should the class's due date stay as the teacher set it, with the new closed day never counted as a late day or as one of a student's extra days? (Nobody gets less time.)
+- CAL6. Should a closed day be removable only while it is at least 14 days away, so no student loses time already promised?
+- CAL7. If a district leaves a course off its list, should it disappear from the menus for new classes and assignments, while classes and work that already use it stay as they are?
+- CAL8. Should a new district with no calendar yet have only weekends closed, with a line telling its administrator to add its days?
+
+**Track 7, set-up codes (SC1 to SC4).**
+- SC1. A new district starts with set-up codes OFF (its students use a class code) until they are turned on for it?
+- SC2. Only you, the platform's administrator, may turn them on or off for a district, not its teachers or its own administrators?
+- SC3. When they are turned off, codes already handed out stop working at once, and an unused one works again if they are turned back on before its last day (as today)?
+- SC4. Once districts can differ, may the first-time line on the sign-in page read "Enter the code your teacher gave you" for everyone, in place of "Enter your class code"? It changes one line the current district's students see.
+
+**Track 15, hints (H1).** May the finished grade 6 to 8 hints go in, once their last cut has passed its audit?
+
+**Track 17 (SV1, SV2).** "The server keeps a device's verdict." The lane's count: none of the 1,875 questions in today's 70 lesson files is concerned; the kinds concerned are in older, hand-written assignments.
+- SV1. For new answers to those questions only, should MathMaster's own mark be the one that counts when the two differ?
+- SV2. May we have a read-only count, run by you, of how many recent answers are concerned, by kind, with no names in it?
+
+### OTHER FIRST REPORTS, nothing asked
+
+- Track 18 has read what readiness lines 12, 19 and 22 count; its plain account is in its status file on `claude/lane-t18-readiness-counts`. Nothing it writes deletes a record; one part of line 22 is a setting, not a record, and no clean-up will touch it.
+- Track 19: one read-only script; what makes a lobby "old" is in its status file on `claude/lane-t19-lobby-records`.
+- Track 1: baseline green on your line (two-district-rehearsal 28 of 28, district-backfill 11 of 11, district-settings-copy 9 of 9, record-district 16 of 16); it walks on your whole trial with the three district switches on, in scratch only.
+- Auditors for tracks 2, 3, 4, 5, 6, 7, 9, 10, 13 and 19 report ready; each brought the sealed rig up on your line and it ended in "proved".
+- Design points reached me by message from the auditors of tracks 3, 4 and 7: detail with the owner. They are passed to the lanes by message.
+
 ## 15:21 UTC, 30 December 2026: the twenty tracks: what is open and running, and what is queued
 
 - OPEN AND RUNNING NOW, 28 sessions: eleven new track lanes (tracks 1, 4, 5, 6, 7, 8, 14, 15, 17, 18, 19), fifteen new auditors (tracks 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 18, 19), and my two design lanes re-briefed for tracks 2 and 3. The auditors' briefs are `docs/handoffs/lanes/twenty-tracks-auditors.md` on this branch.
