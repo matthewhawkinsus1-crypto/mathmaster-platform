@@ -449,6 +449,7 @@ Raised only; none of these holds a patch.
 | A live content upgrade and Repair from Library refuse a question MathMaster cannot mark in a DOL or a Quiz (blank-submit lane, 3) | `1d6212476` | tree `891e281e6882` on 2 | TAKE. 17 emulator tests pass; seven planted faults are all caught. Its three choices are right. |
 | A roster row: two fields only the server may set (rules lane) | `8909fbc72` | tree `add22b0e602a` on `b094128cc` plus 1b | TAKE. |
 | The blank-submit lane's six on the launch line's list (1 to 3 again, 4 Teacher Review's repair, 5 Test sections, 6 one ledger record) | `81fbe0a9a` | end tree `1030053a3fef` on `cf29e8ada983` | TAKE all six, in order and together. 25 emulator tests pass. Teacher Review's screen passes a correction the server refuses in two cases, and the server is right in both. |
+| The blank-submit lane's four, new rule: one already there may be changed (replaces the six above) | `adff465d0` | end tree `58ca97bc4110` on `e8cce7e568fe` | TAKE all four, in order. 38 emulator tests pass; ten planted faults are all caught. A reworded question can lose its only equation: the upgrade's preview passes it, the save refuses it, nothing is written. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
