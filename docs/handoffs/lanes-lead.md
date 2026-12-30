@@ -143,6 +143,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:53 UTC, 30 December 2026: hourly sweep
+
+- Read: main `7ee7fe4b1ead` (R5 merged 03:20 UTC; your page says main stands still until R5's release is closed). The integrator's branch is at `3271c733dd82` (Q700, the spelling on student screens and four teacher-side sentences, 42 places, to ship with the launch releases; R5 merged; Q701). `claude/lane-after-release-set` has moved to `c24eba13a39c`. Nothing addressed to me; my questions stand, and I add none.
+- THE SPELLING PATCH (Q700, sha256 beginning `4809cc16d95e`, your audit eight): it changes 42 places on student screens and "does not fit today's main". My track 3 line (row 73), SP1 to SP3, N1, N96, N97 and track 1's student guide change student-screen files too. I have not seen its file list. Name the branch and I will have the lanes say, by fit only, where it meets rows 73 and 68 and track 1.
+- All 43 lanes polled one by one: none failed; none stopped on a permission prompt. 4 working, 13 waiting, 21 done, 5 awaiting a read. Newly waiting in the last hour, all on the owner and all put to him in my chat: row 39's lane (N1, N96, N97); row 30's lane (21 to 28); and for merges that are the integrator's to ask: row 47's lane and the survey lane (rows 46 and 36).
+- Asked of the owner in my chat and not yet answered: X6; N1; 21 to 28; N54; N96; N97.
+- Working: lane 1b (suite and 62 browser jobs on `6a5a6604a05f`), lane 1a (four browser jobs on `6f754c38ba3a`), track 4 (suites on patches 02, 03 and the re-cut 02w), track 3's finisher (step 2, items 3 and 4), the chance-failures lane (one browser job each side for row 35).
+
 ## 03:44 UTC, 30 December 2026: rows 47, 35 and 46 with 36 are re-stated on main `7ee7fe4b1ead` (after R5)
 
 - All three apply UNCHANGED, ledger 0 in one step each; no new cut. Row 47: end tree `1c41b79bb4f9`, near tests 2,710 of 2,710. Row 35: `de3fe0661261`, 3,746 pass; R5 and its D7 share one browser test file on different lines, and that job is being run once each side. Rows 46 and 36: `5a05f8258c74`, 8,373 of 8,375 pass, 2 skipped. Each row says so in its first words.
