@@ -1179,7 +1179,7 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 
 ## 21 to 28 and row 50 on the launch list's fifth step (30 December, 19:50 UTC): CUT, CHECKS RUNNING
 
-**The forms to take: `slice-patches/student-screens/on-fifth-step-88ea35479521/`.** Base: track 3's end `88ea35479521`. End: `93ba2fa1faeb7da79677b1023c7c5f3d78c6d322`. Ledger from main `23f5bdcca`: 0. Only ledger records moved. The folder named in the section above is superseded.
+**The forms to take: `slice-patches/student-screens/on-fifth-step-88ea35479521/`.** Base: track 3's end `88ea35479521`. End: `93ba2fa1faeb7da79677b1023c7c5f3d78c6d322`. Ledger from main `23f5bdcca`: 0. Only ledger records moved. **The base has since moved by one test line: same files, end `f8e9426c878802090237b5e2963dc7db8f3e38d5` on `48cb80b8d047`, built site byte for byte the same.** Whole unit suite: no red but the base's own 15, which that line cures. Audit: TAKE stands (20:14 UTC). Browser jobs running. The folder named in the section above is superseded.
 
 ## Polish notes
 

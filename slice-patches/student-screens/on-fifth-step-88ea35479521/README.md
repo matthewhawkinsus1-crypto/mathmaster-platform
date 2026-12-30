@@ -3,9 +3,19 @@
 **Use this folder. It takes the place of `../on-launch-line-recut/`.**
 
 - **Base: track 3's end, tree `88ea35479521a0e6f0ad2609bb72b120786979a4`** (`claude/lane-polish-fixes-assignments-library` at `0ace1eeb76`, `slice-patches/track-3-fifth-step/`, without its owner-gated workflow files). Rebuilt here from the files, every tree exact. `20c` is in it already, as `T-ROW-76`; so are SP1 to SP3, as 0100 to 0102.
-- **End: `93ba2fa1faeb7da79677b1023c7c5f3d78c6d322`.** Plain `git am`, in name order. Land all ten together.
+- **End: `93ba2fa1faeb7da79677b1023c7c5f3d78c6d322`.** Plain `git am`, in name order. Land all ten together. **The base has moved by one test line since: use the trees of the next section.**
 - **The owner's yes:** Q710 (30 December, about 06:40 UTC); for each patch see the table in `../on-launch-line-recut/README.md`. Each merge and release is its own yes. No switch: students see each once it is released.
 - The finisher's four `workflow-OWNER-GATED` files still apply after these: `6b06d0a47580a7fd4a1e90bad351bb7b8d047446`.
+
+## THE BASE MOVED BY ONE TEST LINE (20:55 UTC): the trees to use
+
+The launch list's `53k` adds one line to `tests/platform/gradesIndexExemptions.test.mjs`. The fourth step's end is `d2941fbe7e47`, track 3's end on it is `48cb80b8d047bef11d339da80d3640375e9b9f7a`. **These ten files go on it unchanged. END: `f8e9426c878802090237b5e2963dc7db8f3e38d5`.** Ledger from main `23f5bdcca`: 0.
+
+Trees after 21, 22, 23, 24, 24b, 25, 26, 27, 28, 29: `f21055f406f3`, `2da003eee825`, `e43488c1a916`, `212cafc93e2a`, `462b3af669e0`, `e1e1514e11a9`, `799f6388cafb`, `67a8974567f5`, `b01620634540`, `f8e9426c8788`.
+
+**The built site is the same byte for byte** on `93ba2fa1faeb` and on `f8e9426c8788` (748 files, `diff -r`, the build's stamp fixed), and nothing in `functions/` differs. So what runs in a browser on the first stands for the second.
+
+## The files, with the trees on `88ea35479521`
 
 | Patch | sha256 | Tree after | What moved in this cut |
 | --- | --- | --- | --- |
@@ -25,4 +35,8 @@
 
 ## Ran
 
-Running: the whole unit suite, then the browser jobs. Results come here.
+- **Whole unit suite (19:37 to 20:40 UTC): 28,685 run, 15 failed, 2 skipped.** All 15 are in `gradesIndexExemptions.test.mjs`, and the same count is red on `ae1bfe9d3e2f`, without track 3 and without these. The base's `53k` cures them: on `f8e9426c8788` that file is 27 of 27. The suite ran on `e94a2cbb93fe`, a rehearsal of `93ba2fa1faeb` which differs from it only in two files of ledger records (`CalculatorPanel.jsx.json`, `toolCapabilities.js.json`); the 17 test files that name the ledger ran again on `93ba2fa1faeb`: none red. (Six of their tests were red in a checkout without `@anthropic-ai/sdk`, and pass with it, 30 of 30.)
+- **First load,** these ten on track 3's end: 0 / 0 / 0. Lint: exit 0.
+- **Student-polish audit, 20:14 UTC: its TAKE stands on this cut,** all ten together; nothing in the new base meets these lines.
+- **Browser jobs: running.** Six on `88ea35479521` first, for track 3; then thirteen on `93ba2fa1faeb`.
+- **Not run:** the emulator suites.
