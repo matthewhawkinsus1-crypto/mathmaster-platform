@@ -13,7 +13,11 @@ By track 1's auditor, standing in on the lanes lead's word of 30 December 2026. 
 | 4 STUDENT-LESSON-LIST-ONCE-PER-CHANGE | `cf6363604e89`; over the trial `f26b123a4426` | **TAKE** |
 | 5 TEACHER-HOME-LESSONS-ONCE-PER-CHANGE | `f68c3f97697f`; over the trial `d636d02c3d2d` | **TAKE** |
 
-**Owed before READY, by the lane:** its whole unit suite and CI's browser jobs on `a1a788f586fc`. I ran neither.
+**Owed before READY, by the lane:** CI's browser jobs on `a1a788f586fc`. I ran none.
+
+**Since then (19:35 UTC):** the lane reports its whole unit suite on `a1a788f586fc`: `tests/platform` 25,591 of 25,593 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. Its count, not seen by me. Its browser jobs are running.
+
+**File 6, CALENDAR-DAY-ON-A-US-CLOCK-TEST-ONLY** (`f268417e01a4`, commit `a1f20ee40`): **TAKE.** One new test file, no app code, for the gap named under "My own breaks" below. Tree `3ac1a7687de1` alone, `4f482cc32a7d` after the five. It passes with the machine on UTC, US Central and Tokyo time. Three breaks of mine, all red on a UTC machine: the day kept by local midnight, by the local date's words, and not compared at all. Ledger 0, lint 0. Files 1 to 5 are byte for byte as audited.
 
 No change is asked. The over-the-trial files of 4 and 5 have the same code and test lines as the others; only the ledger's rows differ.
 
