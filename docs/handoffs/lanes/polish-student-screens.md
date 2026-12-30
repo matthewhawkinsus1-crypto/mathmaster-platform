@@ -1125,7 +1125,7 @@ Tree `fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`, rebuilt here and exact. The own
 
 Not covered: the calculator, which goes on later. If it changes a student screen, these jobs speak only for the tree above.
 
-## Patches 21 to 28: what the owner has answered and what is still open (30 December, 03:20 UTC)
+## Patches 21 to 28: what the owner has answered and what is still open (30 December, 03:05 UTC)
 
 Read for this: the answers in `lanes-lead.md` and `owner-decisions.md`. **He said yes to the main part of 21 and 22 on 25 December (S8 and S4, group 14);** each does one thing his line did not say. I found no answer to the other six. None has a switch: a yes changes what students see once it lands and is released. The audit's word on all eight: TAKE once the owner says yes. Files: `slice-patches/student-screens/on-main-e621c17f/waits-for-the-owner/`. Pictures: under `slice-patches/student-screens/`, and 21's under `docs/handoffs/lanes/polish-student-screens/`.
 
