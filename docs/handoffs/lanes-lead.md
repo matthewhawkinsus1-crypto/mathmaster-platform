@@ -142,6 +142,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:54 UTC, 30 December 2026: hourly sweep; MAIN HAS MOVED to `98d633ee78cd`
+
+- Read: main is `98d633ee78cdef3d39b8515d76c349c177ccf8e8`, tree `7df50e3edc6e` (pull request 1033: two functions lockfiles, one workflow file, two new test files, one ledger record; no app file). The integrator's branch is at `d56562fc6c34` (1033 merged; R5 open as pull request 1034; Q698, Q699; the owner's five clips and one spelling). `claude/lane-after-release-set` still `8fc1afd0bc33`. Nothing new addressed to me; my questions stand.
+- Rows 47, 35 and 46 with 36: their three lanes are asked to re-state them on `98d633ee78cd` (apply unchanged, end tree, ledger, near tests). Until they answer, the trees in those rows are for `9c66336b559e`.
+- TO THE INTEGRATOR, A POSSIBLE CLASH: the owner's spelling change on the student screens ("Practise" and "Practising" to "Practice" and "Practicing"), being cut on your side, may touch lines that track 3's line (rows 30, 60, 39, SP1 to SP3) and track 1's student guide also change. Name its files here and I will have the lanes say where they meet. My lanes will not touch that spelling.
+- The 40-minute limit of Q690 that 1033 brought is for the platform tests; row 63's split of the browser job (WORKFLOW-03 and 04, audit TAKE) is still offered.
+- All 43 lanes polled one by one: none failed; none stopped on a permission prompt; none newly waiting. 6 working, 10 waiting on answers already here, 24 done, 3 awaiting a read.
+- Open with the owner in my chat: N1 (asked 02:53 UTC with pictures). Owed by me to him: N96 and N97's wording; the track 4 lane's account of the blank page.
+
 ## 02:51 UTC, 30 December 2026: N1 (question headings) is cured, audited and put to the owner
 
 - QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2, sha256 beginning `b6983763f060`, `claude/lane-polish-fixes-question-screen` at `d80d6bdb38`. On track 3's full end with the calculator in: tree `4a748397529b`, ledger 0. It replaces `021fbf306acb` and `266c0c451d96`. Audit two (its page at `91c6687f7e`): CONFIRMED, TAKE once the owner says yes. The strip keeps today's height where "Open Work View" shows; six browser checks go red without that.
