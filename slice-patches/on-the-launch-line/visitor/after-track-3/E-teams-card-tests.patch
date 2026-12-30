@@ -1,0 +1,50 @@
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index d0685d05a..82dee9f3b 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -941,6 +941,45 @@ const JOURNEYS = [
+     if (await cards.count() !== 2 || !(await cards.first().innerText()).includes(name)) throw new Error('the linked class has no card of its own');
+     await done('teams-one-linked');
+   }],
++  ['teams-unread', 'TEAMS: a class the server did not answer for is never called unlinked, and one just unlinked keeps its message', async (page, done) => {
++    const main = page.locator('.mm-dashboard-content');
++    const one = main.locator('[data-teams-not-linked]');
++    const card = main.locator('[data-teams-sync-panel] .tw-card').first();
++    // Left and opened again: the panel is new, and asks for what it does not have.
++    const openAgain = async () => {
++      await place(page, 'plan');
++      await main.locator('[data-teams-sync-panel]').waitFor({ state: 'detached', timeout: WAIT });
++      await place(page, 'teams');
++    };
++    await place(page, 'teams');
++    await card.getByLabel('TEAMS section(s)').waitFor({ timeout: WAIT });
++    const name = await card.locator('strong').first().innerText();
++    // The class is linked; the read that follows a save fails, and so does the next one, when the page is opened again.
++    await page.evaluate(() => { window.__mmHarness.failCallables = { getTeamsSyncState: 2 }; });
++    await card.getByLabel('TEAMS section(s)').fill('15001/05');
++    await card.getByRole('button', { name: 'Save sections' }).click();
++    await card.getByText('could not load').waitFor({ timeout: WAIT });
++    await openAgain();
++    await tab(page, 'Outlook');
++    await one.waitFor({ timeout: WAIT });
++    await card.getByText('Checking').waitFor({ timeout: WAIT });
++    await card.getByText('The TEAMS sync status could not load').waitFor({ timeout: WAIT });
++    if (!(await card.innerText()).includes(name)) throw new Error('the class with no answer has no card of its own');
++    const said = await one.innerText();
++    if (said.includes(name) || said.includes('None of these classes')) throw new Error(`${name} was not read, and is called unlinked: ${said}`);
++    await done('teams-unread');
++    // Read again, then unlinked on Sync: Outlook lists it with the others and still says what was done.
++    await openAgain();
++    await tab(page, 'Sync');
++    await card.getByText('Details and TEAMS sections').click();
++    await card.getByLabel('TEAMS section(s)').fill('');
++    await card.getByRole('button', { name: 'Save sections' }).click();
++    await page.getByRole('button', { name: 'Unlink', exact: true }).click();
++    await card.getByText('Unlinked from TEAMS').waitFor({ timeout: WAIT });
++    await tab(page, 'Outlook');
++    await one.getByText('None of these classes is linked to TEAMS yet').waitFor({ timeout: WAIT });
++    await card.getByText('Unlinked from TEAMS. Nothing more is synced for this class.').waitFor({ timeout: WAIT });
++  }],
+   ['administration', 'Administration in the new view: a light bar, tabs like the teacher\'s and text from the left; the classic view keeps its own', async (page, done) => {
+     const head = page.locator('.mm-admin header');
+     const looks = () => page.evaluate(() => {

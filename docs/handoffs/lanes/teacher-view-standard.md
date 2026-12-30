@@ -250,11 +250,13 @@ Other lanes already hold much of it, so this lane takes only the last column. Th
 
 ## 30 December 2026: what a visitor meets first
 
-Four patches in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-patches/on-the-launch-line/visitor/README.md), new view only, with audit nine. They touch `administrationView.jsx`, the TEAMS panel and card, four files in `components/teacher/next/`, and six screens' words.
+Five patches (the fifth is tests only) in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-patches/on-the-launch-line/visitor/README.md), new view only. Audit nine: A, B and C are TAKE; D's one change is made and is with the audit again. They touch `administrationView.jsx`, the TEAMS panel and card, four files in `components/teacher/next/`, and six screens' words.
 
 **For the owner, Q739 (not answered yet):** may these words and looks ship? Recommended: yes.
 
-**For the track 3 lane** (`claude/lane-polish-fixes-assignments-library`; a message to its session could not be delivered): proposed, track 3 goes first. `visitor/after-track-3/` is cut on its full end `aa114ec44e07`. Its button "Add it on the Sync tab" on each unlinked class's card becomes one card for all of them, so patch C changes its journey `unlinked` to ask the same of that card. If track 3 is cut again, these four are too.
+**For the track 3 lane** (`claude/lane-polish-fixes-assignments-library`; a message to its session could not be delivered): proposed, track 3 goes first. `visitor/after-track-3/` is cut on its full end `aa114ec44e07`. Its button "Add it on the Sync tab" on each unlinked class's card becomes one card for all of them, so patch C changes its journey `unlinked` to ask the same of that card. If track 3 is cut again, these are too.
+
+Two polish rows from audit nine, not done here: keyboard focus falls to the page body after "Link a class on the Sync tab", and Families still says "canonical student ID" (track 3 has that line's new words).
 
 Not done, and why: "Pre-production reset" is not moved, because the live school does not offer it. "Google Classroom Manager" keeps its name, because other messages send teachers to it.
 

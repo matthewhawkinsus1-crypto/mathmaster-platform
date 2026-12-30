@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationNewView.css.json b/docs/plans/switch-ledger/src/app/teacher/administrationNewView.css.json
 new file mode 100644
-index 000000000..e0abe35c8
+index 000000000..eda531d2f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/app/teacher/administrationNewView.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"9195ab10bc38a7c9","at":"+1,58 (added)","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: Administration has this view's light bar and tabs and starts at the left; no button does anything new"}
++{"key":"595a03d61c44f8cd","at":"+1,66 (added)","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: Administration has this view's light bar and tabs and starts at the left; no button does anything new"}
 +]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 index ac749793c..c419cec8f 100644
@@ -29,10 +29,10 @@ index ac749793c..c419cec8f 100644
  ]
 diff --git a/src/app/teacher/administrationNewView.css b/src/app/teacher/administrationNewView.css
 new file mode 100644
-index 000000000..80991f823
+index 000000000..09a1ba348
 --- /dev/null
 +++ b/src/app/teacher/administrationNewView.css
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,66 @@
 +/*
 + * ADMINISTRATION IN THE NEW TEACHER VIEW. Its frame is written inline for the classic view (./administrationView.jsx),
 + * which these rules leave alone: every one sits under html[data-teacher-view='new'], and answers an inline style with
@@ -91,6 +91,14 @@ index 000000000..80991f823
 +  html[data-teacher-view='new'] .mm-admin-tabs { padding: 0 8px !important; }
 +  html[data-teacher-view='new'] .mm-admin main { padding: 12px 12px 32px !important; }
 +}
++
++/* A contrast theme: the chosen tab and the pressed button keep the system's highlight (src/theme/forcedColors.css). */
++@media (forced-colors: active) {
++  html[data-teacher-view='new'] .mm-admin-tabs > [role='tab'][aria-selected='true'],
++  html[data-teacher-view='new'] .mm-admin__head [role='group'] button[aria-pressed='true'] {
++    background: Highlight !important; color: HighlightText !important;
++  }
++}
 diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
 index 8383e49ed..f4d4cb78b 100644
 --- a/src/app/teacher/administrationView.jsx
@@ -120,10 +128,10 @@ index 8383e49ed..f4d4cb78b 100644
              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><div role="group" aria-label={globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'District administrator workspace' : 'Root administrator workspace'} style={{ display: 'inline-flex', flexWrap: 'wrap', padding: 3, borderRadius: 9, background: '#3c4043', border: '1px solid #5f6368' }}><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('teacher')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: '#e8eaed', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontWeight: 900 }}>Administration</button></div>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? null : <button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }} style={{ padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Open Demo Experience</button>}<button onClick={handleLogout} style={{ padding: '9px 13px', background: 'transparent', color: '#f28b82', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8, fontWeight: 900 }}>Log Out</button></div>
            </header>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 2085da3b5..02fa2474a 100644
+index 2085da3b5..e7c7b2f24 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -845,6 +845,39 @@ const JOURNEYS = [
+@@ -845,6 +845,51 @@ const JOURNEYS = [
      if (await cards.count() !== 2 || !(await cards.first().innerText()).includes(name)) throw new Error('the linked class has no card of its own');
      await done('teams-one-linked');
    }],
@@ -151,6 +159,18 @@ index 2085da3b5..02fa2474a 100644
 +    }
 +    const centred = await page.locator('.mm-admin main :is(h2, h3, p)').evaluateAll((list) => list.filter((node) => getComputedStyle(node).textAlign === 'center').length);
 +    if (centred) throw new Error(`${centred} lines are centred`);
++    // In a contrast theme (Windows) the chosen tab and the pressed button are filled with the system's highlight.
++    await page.emulateMedia({ forcedColors: 'active' });
++    const filled = await page.evaluate(() => {
++      const probe = document.body.appendChild(document.createElement('i'));
++      probe.style.cssText = 'forced-color-adjust: none; background: Highlight; color: HighlightText';
++      const paint = (node) => { const { backgroundColor, color } = getComputedStyle(node); return `${backgroundColor} on ${color}`; };
++      const answer = [probe, ...document.querySelectorAll('.mm-admin-tabs [aria-selected="true"], .mm-admin__head [aria-pressed="true"]')].map(paint);
++      probe.remove();
++      return answer;
++    });
++    if (filled.length !== 3 || new Set(filled).size !== 1) throw new Error(`in a contrast theme the highlight, the chosen tab and the pressed button are ${filled.join(' | ')}`);
++    await page.emulateMedia({ forcedColors: 'none' });
 +    // The classic view, in the same school: its dark bar and its tab boxes.
 +    await page.getByRole('button', { name: 'Teacher View' }).click();
 +    await page.locator('summary[aria-label="Account menu"]').click();
