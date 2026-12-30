@@ -4,6 +4,225 @@ One writer: the lanes lead, `session_01L3q7PSFDwqr47go616HEWT`. Newest first. Th
 
 This session never merges, never opens a pull request, never pushes to `claude/district-platform-phase2`, never writes the lead page, the decisions page or the questions page, never deploys. It pushes only here and to the eight `claude/pr-…` branches of #850 to #857.
 
+## For the owner, in plain words
+
+Written at 22:56 UTC on 2026-12-30 for the integrator's sweep, as its note asked. One line a label: the question as he would be asked it, my recommendation, the numbers that matter, and the state of its piece. Drawn only from this board's own entries; where a label was worded more than once, the newest wording is used. "READY row N" is the row of that number in the table under "READY ON MAIN", next below. Nothing here is a yes: every answer is the owner's own, by number, to the integrator.
+
+**Struck, because the integrator's pages record his answer (read at `061a242a2`):** AC14 to AC22 (yes, Q846 to Q854), PH3 and PH7 to PH12 (yes, Q855 to Q861), the hints H2, the Algebra II range, the 55 SAT hints, H5, H6, H7, H10 and H-TOOL (yes, Q862 to Q869), B3 to B6, OFF-1, T11-5 and T11-1 (yes, Q870 to Q876), T11-2 (HELD, Q877). W1 and W2 were answered yes on 25 December (his button "Yes to group 13"). None of these is asked below.
+
+**One label renamed:** H4 was used for two things. H4 stays the label of the older hint question; the 55 SAT hints are **H4-SAT** from now on (answered yes; the number is on your page, among Q862 to Q869).
+
+### Calendar (CAL)
+
+- **CAL1.** "May only a district's administrator (and you) change its closed days and course list, with teachers reading them?" Recommended: yes. Numbers: none stated. Piece: READY row 99 (switched off; the page's words wait for this answer).
+- **CAL2.** "Should only a district's administrator change its bell times, while teachers still choose A Day or B Day?" Recommended: yes. Numbers: none stated. Piece: not built (row 99 says no bell times are built).
+- **CAL3.** "Build it for a whole district first, and for each school second?" Recommended: yes. Numbers: none stated. Piece: READY row 99 for the whole district; nothing per school is built.
+- **CAL4.** "Should a school use its district's closed days, bell times and courses until it sets its own, and be able to add closed days but not open on a day the district is closed?" Recommended: yes. Numbers: none stated. Piece: not built (nothing per school is built).
+- **CAL5.** "If a day is closed after work was assigned, should the class's due date stay as the teacher set it, with the new closed day never counted as a late day or as one of a student's extra days? (Nobody gets less time.)" Recommended: yes. Numbers: none stated. Piece: READY row 99 (the row lists CAL1 to CAL9).
+- **CAL6.** "Should a closed day be removable only while it is at least 14 days away, so no student loses time already promised?" Recommended: yes. Numbers: 14 days. Piece: READY row 99 (the page's words wait for this answer).
+- **CAL7.** "If a district leaves a course off its list, should it disappear from the menus for new classes and assignments, while classes and work that already use it stay as they are?" Recommended: yes. Numbers: none stated. Piece: READY row 99 (built to the recommendation).
+- **CAL8.** "Should a new district with no calendar yet have only weekends closed, with a line telling its administrator to add its days?" Recommended: yes. Numbers: none stated. Piece: READY row 99 (the page's words wait for this answer).
+- **CAL9.** "Is it all right that the calendar page says 'Your changes are saved. The calendar could not be shown again just now.' and, when the server gives no answer, 'This may not have been saved.'?" Recommended: yes. Numbers: none stated. Piece: READY row 99.
+- **CAL10.** "While a teacher's device has not yet received the district's closed days, is it all right that extensions wait, and the teacher reads 'Your district's closed days have not reached this device yet, so the new due date is not worked out. Check the connection, wait a minute, then try again.'?" Recommended: yes. Numbers: with the switch on, the first load grows by 190 / 714 / 902 bytes (sign-in / student Home / teacher Home); with it off, 0. Piece: not READY (the cut as pushed is withdrawn and being cut again).
+
+### Company sign-in (C)
+
+Already decided and not asked: one account, only the owner holds it, view-only in a real district, one district at a time, a reason, a hardware key.
+
+- **C1.** "Is a district's yes in its signed agreement enough, once, so that MathMaster does not ask again before each visit?" Recommended: yes. Numbers: none stated. Piece: not built (READY rows 92 and 94 are the first two pieces, switched off; everything after them waits for C1 to C10).
+- **C2.** "If a district wants to say yes before each visit, should MathMaster stay out of it until that screen is built?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **C3.** "Should every visit end by itself after two hours, and one opened student record after 30 minutes?" Recommended: yes. Numbers: two hours; 30 minutes. Piece: not built.
+- **C4.** "During a visit, may MathMaster see students' names and classes without a further reason? (ID numbers and email addresses stay hidden.)" Recommended: yes. Numbers: none stated. Piece: not built.
+- **C5.** "Even when one student's record is opened with a reason, should support plans, discipline and family contacts stay hidden?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **C6.** "Should the record of a visit say who came, when, why, when it ended and which student's record was opened, and be read by the district's administrators and not its teachers?" Recommended: yes. Numbers: none stated. Piece: READY row 92 keeps the line of each visit; who reads it is not built.
+- **C7.** "May a district's administrator end a MathMaster visit at any moment with one button?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **C8.** "Should these records be kept while the district is with MathMaster, then deleted with the rest 30 days after its contract ends?" Recommended: yes. Numbers: 30 days. Piece: not built.
+- **C9.** "If a second person at the company ever needs this, must they have their own sign-in and key, never shared, and only on your yes by number?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **C10.** "Should opening a new district, and replacing its only administrator after they leave, stay steps at your terminal?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **C11.** "May a company visit still be made to a suspended district (to help it come back), read-only and written in that district's log, as the design says?" Recommended: yes (the lane's). Numbers: none stated. Piece: READY row 92 (cut that way; a no is one word and a new cut).
+
+### Coordinator (CO)
+
+A coordinator here is a district's instructional coordinator, who sees class results and no student's name.
+
+- **CO1.** "May a coordinator see each class under a number, such as 'Algebra I, Period 3, Class 14', without the teacher's name or the name someone typed for the class?" (Cost: a coordinator asks their administrator which class is number 14.) Recommended: yes. Numbers: none stated. Piece: READY row 106 holds the role's first two pieces, switched off; the results and Library parts are not built and wait for CO1 to CO10.
+- **CO2.** "May a class with fewer than 10 students show no numbers at all, with every other count rounded to the nearest 5?" Recommended: yes. Numbers: fewer than 10 students; nearest 5. Piece: not built.
+- **CO3.** "May the server count each class at set times and keep only those counts, never a student, until 30 days after the district's contract ends?" (Cost: a new district sees nothing for about nine weeks.) Recommended: yes. Numbers: 30 days; about nine weeks. Piece: not built.
+- **CO4.** "At launch, may a coordinator see every class in their own district, with 'only some schools' added once classes record their school?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **CO5.** "May a district's own administrator appoint a coordinator and take the role away, without asking MathMaster?" Recommended: yes. Numbers: none stated. Piece: not READY (the piece that gives and takes the role is withdrawn and being cut again).
+- **CO6.** "In the Library, may a coordinator read only lessons no class is using, and add, change or delete only their own?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **CO7.** "May someone who both teaches and coordinates keep one sign-in and gain one extra page, while a coordinator who does not teach can never be given a class or act as a teacher?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **CO8.** "May class results stay off for a district until it asks for them, with its administrator able to stop them at any time?" Recommended: yes. Numbers: none stated. Piece: not built. (To confirm when asked: this lets a district's administrator stop something MathMaster turns on.)
+- **CO9.** "For now, may only coordinators see these results, on the screen only: no administrator, no MathMaster staff, no download and no print?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **CO10.** "May the coordinator's role be included for every district, not sold as an extra?" Recommended: yes. Numbers: none stated. Piece: not built.
+
+### Set-up codes (SC)
+
+- **SC1.** "A new district starts with set-up codes OFF (its students use a class code) until they are turned on for it?" Recommended: yes. Numbers: none stated. Piece: READY row 98 (its switch is off; two of its three files wait for the integrator's go-ahead).
+- **SC2.** "Only you, the platform's administrator, may turn them on or off for a district, not its teachers or its own administrators?" Recommended: yes. Numbers: none stated. Piece: READY row 98.
+- **SC3.** "When they are turned off, codes already handed out stop working at once, and an unused one works again if they are turned back on before its last day (as today)?" Recommended: yes. Numbers: none stated. Piece: READY row 98.
+- **SC4.** "Once districts can differ, may the first-time line on the sign-in page read 'Enter the code your teacher gave you' for everyone, in place of 'Enter your class code'? It changes one line the current district's students see." Recommended: yes. Numbers: one line. Piece: READY row 98.
+- **SC5.** "In a district that uses set-up codes, may a student who already has a PIN need a new code from their teacher to connect Google, for as long as the current district has set-up codes off? Nothing changes on the current district's page." Recommended: yes (the lanes lead's; the lane preferred SC6). Numbers: none stated. Piece: state unclear (row 98 now names only SC1 to SC4 and SC7).
+- **SC6.** "When two districts choose differently, may the page where a student connects Google show the PIN box to everyone after a code is refused? It would change the current district's page a little." Recommended: only if the owner prefers it to SC5 (the lane recommends it); a yes to SC6 makes SC5 unnecessary. Numbers: none stated. Piece: state unclear (row 98 now names only SC1 to SC4 and SC7).
+- **SC7.** "Once districts can differ, may the PIN box show to everyone after a code is refused, so a student who already has a PIN can use it?" Recommended: yes (the lane and its auditor). Numbers: none stated. Piece: not built.
+
+### Parent view (PV)
+
+- **PV1.** "Should only the school district decide who is a child's parent, never a teacher, a student or us?" Recommended: yes. Numbers: none stated. Piece: READY row 89 is a switched-off first piece that nothing loads; everything after it is not built and waits for PV1 to PV10.
+- **PV2.** "Should each parent have their own sign-in, using the email the district has on file (a one-time link or Google), with a code shown in person at the school office if they have no email?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV3.** "Should the first parent sign-in show only the lessons and practice given to their child, to look at, with no grades yet?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV4.** "When grades, due dates and missing work are added later, should a parent see only the class's due dates and what their child can already see, and never sooner?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV5.** "Should attendance, conduct, teachers' private notes, messages and test questions stay off the parent's screen, with the words 'Ask the school'?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV6.** "Should the parent view be off for every district until that district asks for it, and should the district be able to switch it, or any one parent, off at any time?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV7.** "Should we keep a parent's name, email and sign-in dates only until 30 days after the school year ends or their last child leaves, then delete them, and never record which pages they opened? (An attorney should check the 30 days.)" Recommended: yes. Numbers: 30 days. Piece: not built.
+- **PV8.** "Should no parent sign in until the separation between districts is fully switched on?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV9.** "Should the district's administrator, but not teachers, see which students have no parent sign-in?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **PV10.** "May the parent sign-in be built in steps, switched off, with turning it on a separate yes?" Recommended: yes. Numbers: none stated. Piece: READY row 89 is the first such step.
+
+### Maintenance (M)
+
+Settled already: teachers are kept out too; no closing over a running timed Test; jobs wait. Maintenance is already built, switched off.
+
+- **M1.** "For a release, is the closing as you settled it enough, with the full lock kept for purges and restores? (detail with the owner)" Recommended: yes. Numbers: none stated. Piece: READY row 90 (two patches on top of what is built; both switches off).
+- **M2.** "Should you also have a button on the Administration page to close and open, with the same checks as the typed command?" Recommended: yes. Numbers: none stated. Piece: not built (waits on this answer).
+- **M3.** "When there is a company administrator account, should it be let in while closed and be able to close and open? (Who that is stays your word alone.)" Recommended: yes. Numbers: none stated. Piece: not built (waits on this answer).
+- **M4.** "Are these the right words on the closed screen: 'MathMaster is closed for an update. It should be back by 12:30 AM. Leave this page open. Your work is still here, under this message, and the page opens again by itself.'?" Recommended: yes. Numbers: none stated. Piece: state unclear (the board asks the integrator whether this was already asked).
+- **M5.** "Are these the right words before it: 'MathMaster closes for an update at 10:30 PM, and should be back by 12:30 AM. Submit or save your work before then.'?" Recommended: yes. Numbers: none stated. Piece: state unclear (as M4).
+- **M6.** "Should closing one district alone wait until a second district is really using MathMaster?" Recommended: yes. Numbers: none stated. Piece: not built.
+- **M7.** "May both switches go on in a release after 8 January, with one short practice closing on an evening before it is used for real?" Recommended: yes. Numbers: none stated. Piece: READY row 90 (switches off; the board asks the integrator whether this was already asked).
+
+### Second district (ND, X)
+
+- **ND1.** "May the screens use a district's own words for its term and class period ('quarter', 'block') where they now say 'marking period' and 'Period'?" Recommended: yes, for new districts only. Numbers: none stated. Piece: state unclear.
+- **ND2.** "May a new district's administrator add students by pasting a list, not only one at a time?" Recommended: yes, once that screen has been walked in a new district. Numbers: none stated. Piece: state unclear.
+- **ND3.** "May the sign-in page stop naming Google Classroom, since a new district may not have it?" Recommended: yes. Numbers: none stated. Piece: state unclear (two wording patches are cut, switched off; no READY row names them).
+- **X1, X2, X3.** Not owner questions: they name server work in the new-district design, and the question about them (who holds them) is put to the integrator.
+
+### Phone and views (PH, FS, DV, FD, LC)
+
+A yes to a PH question is a yes to the design; turning it on is a separate decision. All pictures use made-up students.
+
+- **PH1.** "On a phone, may only the new teacher view get these phone layouts, leaving the usual view as it is?" Recommended: yes. Numbers: the usual view gives the first 303 of 844 pixels of every page to its heading and class box. Piece: READY row 104 (switched off).
+- **PH2.** "On a phone, may the Gradebook show each student as a block with all the scores in sight, instead of a table you slide sideways?" Recommended: yes. Numbers: today 7 of the 9 columns start off the screen; 30 students take 6.1 screens instead of 5.1. Piece: READY row 104.
+- **PH4.** "On a phone, may the Class grid show the class for one lesson at a time, with arrows to change the lesson, instead of a wide grid?" Recommended: yes. Numbers: today about 2 of 37 lessons can be seen at once. Piece: READY row 104.
+- **PH4a.** "On that page, may it say 'Lesson 2 of 37' and 'Open this lesson', with the arrows read aloud as 'Newer lesson' and 'Older lesson'?" (Needed only if PH4 is yes.) Recommended: yes. Numbers: none stated. Piece: READY row 104.
+- **PH5.** "On a phone, may the Students page show each student as a block with everything in sight, instead of a table you slide sideways?" Recommended: yes. Numbers: today 4 of the 6 columns are cut off or out of sight. Piece: READY row 104.
+- **PH6.** "On a phone, may Item Analysis and the list of live tests show as blocks, instead of tables you slide sideways?" Recommended: yes. Numbers: today 9 of Item Analysis's 11 columns are off the screen. Piece: READY row 104.
+- **FS1.** "On a phone, may a teacher's account menu have 'Full screen', used only when pressed and remembered on that phone?" Recommended: yes. Numbers: with the switch on, first load +0; after it, 378 bytes more for a teacher in the new view on every device and one more file of 2,307 bytes on a phone only (one cost for FS1 to FD1 together). Piece: READY row 97 (switched off).
+- **FS2.** "An iPhone does not let a website go full screen. May that row say there instead: 'For full screen on an iPhone, add MathMaster to your Home Screen'?" Recommended: yes. Numbers: none stated. Piece: READY row 97.
+- **FS3.** "May MathMaster open without the browser's bars, with its own name and icon, when someone opens it from a phone's home screen?" Recommended: yes, as a later piece. Numbers: none stated. Piece: not built (starts only on the owner's yes).
+- **DV1.** "On a phone, may a teacher's account menu have 'Desktop view', which shows the laptop's layout only when pressed, never by itself?" Recommended: yes. Numbers: none stated. Piece: READY row 97.
+- **DV2.** "May it copy a small laptop, not a large one, so words are a quarter larger?" Recommended: yes. Numbers: a quarter larger. Piece: READY row 97.
+- **DV3.** "While it is on, may a button 'Phone view' stay at the bottom of the screen, big enough for a finger, to leave it?" Recommended: yes. Numbers: none stated. Piece: READY row 97.
+- **DV4.** "May the phone remember Desktop view until the teacher leaves it?" Recommended: yes. Numbers: none stated. Piece: READY row 97.
+- **DV5.** "Should students have Desktop view too?" Recommended: no, for now. Numbers: none stated. Piece: not built.
+- **FD1.** "May both choices be missing during a secure Test, so nothing about a Test changes?" Recommended: yes. Numbers: none stated. Piece: READY row 97.
+- **LC1.** "On a phone, may the Live room show the class first and the lesson controls under it, as in the picture?" Recommended: yes, but the lanes lead recommends it waits for the re-cut. Numbers: today the class starts 1,390 pixels down. Piece: not READY (audit: take with changes; being cut again).
+- **LC2.** "On a phone, may Files with 'All classes' open with each class folded to one line, opened by a tap?" Recommended: yes. Numbers: none stated (no picture). Piece: not built.
+- **LC3.** "May Files look as in the picture on a phone?" Recommended: yes. Numbers: one class, 10.1 screens become 7.8; all classes, 52.6 become 41.6. Piece: not READY (audit: take with changes; being cut again).
+- **LC4.** "On a phone, may the Class page, Attendance, Conduct, Live Challenge, TEAMS, Setup and Families look as in the pictures? Nothing is reworded; lines are shorter and buttons bigger." Recommended: yes. Numbers: seven pages. Piece: not READY (all seven cut; the audit has read two).
+- **LC5.** No question yet: a small fix for two faults teachers meet today is being cut; its question comes with the patch.
+
+### Browsers (B)
+
+- **B1.** "Nobody has yet seen MathMaster in a real Safari. When the three Safari repairs are in, will you, or someone you choose, try them for about ten minutes on a real iPhone and a real Mac, with the demo school only?" Recommended: yes (a no is also safe: the repairs go in marked "not seen in Safari"). Numbers: three repairs; about ten minutes; 8 teacher screens and 8 student tools are concerned. Piece: not READY (the repairs' long browser runs are still going).
+- **B2.** "On a phone, the Tests page's live monitor shows only 'No sec…' when no Test is running; the rest is off the edge until the teacher slides the table. May the whole line 'No secure exam sessions yet.' show?" Recommended: yes. Numbers: first load did not grow; a laptop is pixel for pixel the same. Piece: not READY (audit: take; its long browser runs are still going).
+
+### First load (T11)
+
+- **T11-W.** "May CI also check, in the app as it is really built, that a student can never type before the answer-keeping code is there, and that late code arrives when a teacher needs it? It is a new job of its own of about six and a half minutes, beside the others, so no existing job gets longer." Recommended: yes, with the three patches it needs. Numbers: about six and a half minutes (measured 6 min 29 s on the rig; GitHub has not run it). Piece: not READY (audit: take; to land after the patches it runs).
+- **T11-2.** Answered: HELD (Q877). Not asked again as it stood. The lane now finds that what he asked for is what MathMaster already does today, and recommends closing the question; three measurements are owed before I put that to you.
+
+### Hints (H)
+
+- **H8.** The same thing as H-TOOL (the written hint on a My Math Path question answered in a tool, after the second miss), which he has answered yes (Q869). Not asked again. Numbers: 130 course families (35 in Algebra II, 66 in Algebra I, 29 in grades 6 to 8). Piece: audit take, suite green; its browser runs wait for the hints' one combined tree.
+- **H9.** "Should a third try count as 'helped by a hint' only when the student opened the hint?" Recommended: yes, as a later piece, after H-TOOL. Numbers: none stated. Piece: not built.
+
+### Reduced choices (CH)
+
+- **CH1.** "May a student with reduced complexity always keep the right answer choice and one other?" Recommended: yes. Numbers: with the switch on, 18 / 585 / 585 bytes more on the first load. Piece: READY row 102 (switched off, not applied; detail with the owner).
+- **CH2.** "The plan 'reduced complexity' asks for fewer choices, but choices inside a question's answer boxes and steps are not reduced at all today. Should they be?" Recommended: decide after CH1; it wants a teacher's eye first. Numbers: 732 lists in 392 questions, and 7 in steps. Piece: not built.
+
+### Checker and written forms (AC)
+
+- **AC1.** "Should a set of answers count without the curly set marks, and as 'x = -8 or x = -6'?" Recommended: yes. Numbers: 87 boxes written as "x = -8 or x = -6"; 87 questions without the set marks (the survey's counts). Piece: not READY (cut, switched off; audit: take once the owner says yes and the owed runs are green; to be answered with AC13).
+- **AC2.** "Should ±5 count for the set -5 and 5?" Recommended: yes. Numbers: 20 questions. Piece: not READY. (The board notes a school keyboard has no plus-or-minus key, so a yes helps only a student who finds the sign.)
+- **AC3.** "Should a point count without brackets, and as 'x = 6, y = 1'?" Recommended: yes. Numbers: 63 questions without brackets; 119 boxes as "x = 6, y = 1" (the survey's counts). Piece: not READY (as AC1).
+- **AC5.** "Should 'f(x) = 2x' count for 'y = 2x', unless the question tells the student to write y =?" Recommended: yes. Numbers: 132 questions. Piece: not built (two tool pieces wait for AC5 and AC6).
+- **AC6.** "When a question does not ask for an exact value or a fraction, should a decimal rounded correctly to 3 or more places count (0.333 for one third), but not 0.33?" Recommended: yes. Numbers: 23 questions. Piece: not built (as AC5).
+- **AC7.** "When a question says 'write as a decimal', 'as a fraction' or 'in simplest form', should another form be marked wrong?" Recommended: yes. Numbers: none stated for this label. Piece: state unclear.
+- **AC8.** "When a student types only 2x+3 where an equation is asked for, should My Math Path ask again without using a try, as lessons do?" Recommended: yes. Numbers: 230 boxes. Piece: state unclear.
+- **AC9.** "Should a question that says step by step, or names a method, be right only when the steps are recorded? (Answers already graded are left alone.)" Recommended: yes. Numbers: 124 step-by-step questions, 36 systems and 2 long divisions. Piece: state unclear.
+- **AC10.** "Should a sort's written reason be shown as 'your teacher will read this' and not as marked right?" Recommended: yes. Numbers: none stated for this label. Piece: state unclear.
+- **AC11.** "Should an equation multiplied or divided through by one number count (x²-x-12=0 for 2x²-2x-24=0) when the question names no form?" Recommended: yes for Algebra I and II; no for the grade 6 to 8 story equations, where the numbers in the story are the point. Numbers: none stated. Piece: state unclear.
+- **AC12.** "Should the same number or expression typed another correct way (x², 2,460, 3 1/2) count in every lesson tool?" Recommended: yes; most tools already accept them. Numbers: 98 more questions in the lesson tools. Piece: not READY (the tool pieces come one tool each, after the first patch).
+- **AC13.** "When a question says 'write it as a set' or 'as an ordered pair', should the right numbers written without the set or pair marks still be marked right? And is it the same on a Test?" Recommended: yes in lessons and My Math Path; no on Tests. Numbers: 38 of 61 set questions and 25 of 93 point questions ask for the form in words, and every Test question the patch changes. Piece: not READY (being cut again as "no on Tests", and to be written as one plain question for lessons, My Math Path and Tests apart).
+
+### Examples (WI, ME)
+
+- **WI1.** "For a question where each student has different numbers, may the note card play one example, the same for everyone, that is never any student's version?" Recommended: yes. Numbers: none stated. Piece: READY row 108 (switched off).
+- **WI2.** "If no such example can be found for a question, should the card simply have no 'Watch it' button?" Recommended: yes. Numbers: none stated. Piece: READY row 108.
+- **WI3.** "May 'Watch it' ever show a student their own numbers, stopping before the last step?" Recommended: no. Numbers: none stated. Piece: READY row 108.
+- **WI4.** "Where a lesson has its own still example, may the card play MathMaster's moving one instead?" Recommended: yes. Numbers: 12 questions. Piece: READY row 108.
+- **WI5.** "Should we next make the still examples move, starting with solving inequalities and systems?" Recommended: yes. Numbers: up to 615 questions. Piece: not built (row 108 lists WI1 to WI5 as not yet given).
+- **WI6.** "May the switch that keeps examples clear be turned on at launch, once audited: an example or a practice problem shown to a student is never one of that student's own questions?" Recommended: yes. Why it is wanted: detail with the owner. Numbers: none stated. Piece: not READY (its two pieces are being cut again).
+- **WI7.** "May a student be shown no worked example on a question, where the only one we have would give away one of their own other questions?" Recommended: yes, but the board says WI7 should wait for the next cut. Numbers: 11 of 3,238 example views in the auditor's run; at the worst one example in one lesson is not shown to 23 of 60 students. Piece: not READY.
+- **ME1.** "When moving examples are turned on, may the 34 new written examples come on with them, or do they wait for their audit, your own yes and a Spanish-speaking teacher's read?" Recommended: they wait. Numbers: 34 examples. Piece: not READY.
+
+### Server keeps a device's verdict (SV)
+
+- **SV1.** "For new answers to those questions only, should MathMaster's own mark be the one that counts when the two differ?" Recommended: yes. Numbers: none of the 1,875 questions in today's 70 lesson files is concerned; the kinds concerned are in older, hand-written assignments. Piece: READY row 101 (it changes nothing a person sees; what follows waits for SV1 and SV2).
+- **SV2.** "May we have a read-only count, run by you, of how many recent answers are concerned, by kind, with no names in it?" Recommended: yes. Numbers: none stated. Piece: READY row 101.
+- **SV3.** "May our automatic checks also test the new read-only count of stored attempts, about 15 seconds more in one job (about 8 minutes today)?" Recommended: yes. Numbers: about 15 seconds (measured 14.7, 14.7 and 14.9 in the lane's container, not on CI itself). Piece: READY row 101.
+- **The 12w line.** The same question as SV3: "May our automatic checks also test the new read-only count of stored attempts, about 15 seconds more in one job?" Recommended: yes. Numbers: about 15 seconds. Piece: READY row 101.
+
+### Readiness and records (R12, R19, LB1)
+
+- **R12.** "May line 12 stop counting accounts that were combined into another one?" Recommended: yes: nobody can sign in with them, and the line can never read READY while there is one. Numbers: none stated. Piece: READY row 100 (nothing run against anything real).
+- **R19.** "For line 19, where a student's record names a different teacher from their class's, may the class decide?" Recommended: yes, after looking at the count: that teacher stops seeing the student in their list and the class's teacher starts to. Numbers: none stated. Piece: READY row 100.
+- **LB1.** "May we cancel the old games that were never started, and leave the started ones until you have seen them listed?" (Asked only after the owner has run the read-only list and sent it.) Recommended: yes; nothing a student answered or earned is lost, only the open lobby. Numbers: none stated. Piece: READY row 86.
+
+### Workflows (WORKFLOW)
+
+- **WORKFLOW-01.** "May CI check that a student's Learning Profile fits a phone?" Recommended: yes. Numbers: under 2 minutes added, in one job. Piece: not READY (apart from the end; owner-gated).
+- **WORKFLOW-02.** "May CI check Gate Rider by mouse and by keyboard, switched on for the test only?" Recommended: yes, together with 03 and 04 (02 alone makes that job longer). Numbers: about 9 minutes added, in one job. Piece: not READY (apart from the end; owner-gated).
+- **WORKFLOW-03.** "May that job be split into two that run side by side, every check kept, so neither passes CI's 35 minutes, with the new job's name going on the list of required checks?" Recommended: yes. Numbers: no minutes added; one more machine. Piece: not READY (apart from the end; owner-gated).
+- **WORKFLOW-04.** "May the tests that hold 03 in place go in with it?" Recommended: yes. Numbers: no minutes added. Piece: not READY (apart from the end; owner-gated).
+- **WORKFLOW-05.** "May our automatic checks also open a written moving example on a laptop and a phone screen, each time that group of checks runs? It adds about one minute to one job." Recommended: yes. Numbers: about one minute (57 seconds at the lane). Piece: not READY (audit: take; the whole suite is owed).
+
+### Older rows (E, RC, P156, N71, N84, CT-L, PF1)
+
+- **E1.** "When students' grades or other class information could not be read, may the teacher's screens say so, for example 'Students' grades could not be read, so they are not shown here. Try again', instead of showing 0, 'none', or a wait that never ends?" Recommended: yes. Numbers: none stated. Piece: not READY (audited on an older base; needs a new cut).
+- **E2.** "May a student whose rewards or tests could not be read be told that, instead of '0 available' or 'Nothing here yet', and may a student in no class be told 'You are not in a class yet, so there is no work to show. Ask your teacher to add you to their class.'?" Recommended: yes. Numbers: none stated. Piece: not READY (needs a new cut; one patch with E3).
+- **E3.** "After signing in, if the account does not load, may the page offer 'Try again' before 'Return to sign in', and if loading takes over 12 seconds say 'MathMaster is still loading. Check the Wi-Fi. If this stays, reload the page.'?" Recommended: yes. Numbers: 12 seconds. Piece: not READY (with E2).
+- **E5.** "When a change is not saved, may the teacher's screens say what was not saved in plain words and go back to showing what is really stored, and may the new teacher view say 'No internet connection. What you see may be out of date, and a change is not saved until the connection is back.'?" Recommended: yes. Numbers: none stated. Piece: not READY (needs a new cut). Partly answered already for some screens.
+- **E6.** "When a school has no assignments yet, may the Library and the Gradebook say 'No assignments yet', instead of 'No assignments match this filter'?" Recommended: yes. Numbers: none stated. Piece: not READY (needs a new cut). Partly answered already for a new teacher's empty Library.
+- **RC1.** "May readiness line 12 stop counting accounts that were combined into another one, since nobody can sign in with them and they are in no class by design?" Recommended: yes. Numbers: none stated. Piece: READY row 100 (the same question is put there as R12).
+- **RC2.** "When a student's record names a different teacher from their class's, may the class decide? (That teacher stops seeing the student in their list, and the class's teacher starts to.)" Recommended: yes, after he has seen the count. Numbers: none stated. Piece: READY row 100 (the same question is put there as R19).
+- **P156.** "In Curriculum Pacing, when no district calendar is in use, may two sentences be shortened to 'Students still get work that fits what they know.' and 'MathMaster has split its skills evenly into parts, as an estimate.'?" Recommended: yes (partly overtaken: with the calendars switch on, an earlier approved sentence replaces the second one). Numbers: two sentences. Piece: not READY (needs a real new cut).
+- **N71.** "When a skill a teacher chose has no practice in MathMaster yet, may the week leave it out too, and Weekly Path tell the teacher: 'Left out of the week: Personal budgets (7.13B). You assigned or recommended this skill, but it has no practice yet. It comes back when practice is added.'?" Recommended: yes; land it with or after N84, or ask for the sentence without "or recommended". Numbers: none stated. Piece: not READY (needs a real new cut).
+- **N84.** "When a teacher recommends or hides a skill for a class in Curriculum Pacing, should students' weekly work follow it, from their next week on?" Recommended: yes. Numbers: none stated. Piece: not built (one further point is with the owner and is to be settled before any build).
+- **CT-L.** "May the contacts mend (row 48; detail with the owner) go in a launch release? With it, a teacher's page fetches one more small file after opening, the family follow-up rows: about 1 KB, 30 seconds after opening, not first load; first load itself is 27 bytes lighter." Recommended: yes. Numbers: about 1 KB (1,021 bytes in the usual view, 1,103 in the new view); first load 27 bytes lighter. Piece: READY row 85 (but for the integrator's call on one byte; to be re-stated on the newest end).
+- **PF1.** "On the review page before a lesson is given, may MathMaster ask only about parts the lesson has, and use plainer words in the places listed?" Recommended: yes. Numbers: first load 0 / -1 / -1 bytes; it has no switch, so a yes shows it to every teacher at the release that carries it. Piece: not READY (owner-gated and not listed; audit: take once the owner says yes).
+
+### Labels used for two things
+
+- **H4** is renamed as said at the top: the 55 SAT hints are H4-SAT.
+- **H8** is closed by the yes to H-TOOL.
+- **B1** was worded twice with different meanings: first as leave to download test browsers, now as a ten-minute try on a real iPhone and Mac. The newest entry says the new wording replaces the first, and offers the download question as a separate one if wanted.
+- **B1, B2** are also names of older checker patches lower on the board (B1 to B6), unrelated to the browser questions.
+- **FD1** is used twice: on 29 December for the first-day Home words (answered yes), and on 30 December for "both view choices missing during a secure Test" (open).
+- **ND1, ND2, ND3** are used twice: on 29 December for the new-district set-up design (ND1 and ND2 about the first and second administrator, folded into the company design's questions; ND3 answered yes), and on 30 December for the three second-district questions listed above (open).
+- **RC1, RC2** are the earlier labels for what row 100 now asks as **R12, R19**. One sweep entry also uses "RC1 and RC2" for the review page before a lesson is given, which elsewhere is **PF1**.
+- **SV3** and **the 12w line** are one question.
+- **SC5, SC6, SC7**: SC5 and SC6 are two ways to settle one thing; SC7 asks what SC6 asked in newer words, and row 98 now names only SC1 to SC4 and SC7.
+- **C1, C2, C3** (and C1 to C7) are also names of patch pieces in three lanes (the calendar, the checker, the phone pages), unrelated to the company sign-in questions. **C1 to C9** and **X1 to X4** are also names of server work in the new-district design.
+- **WORKFLOW-01** is also the name of a separate workflow file in row 97 (the phone-view walk), not the same as the Learning Profile check above.
+- **E1 to E6**: E5 and E6 are noted as partly answered already; E4 (not in this list) is asked first. Letters E and W also name sets and patches elsewhere on the board.
+- **PH2** carries two different figures: an earlier entry says 30 students take 7.4 screens against 5.1; the newest says 6.1 against 5.1. The newest is used above.
+- **AC4** is withdrawn (do not ask it); **AC13** sharpens AC1 and AC3 and is being reworded.
+- Still to come from the lanes, and added here when they arrive: the two refusal lines for AC19 and AC20 in his words, AC13 as one plain question ("no on Tests"), which AC covers W12, LC5's question, and the hints' landing order on the new question bank.
+
 ## READY ON MAIN
 
 Cut on main's tip as each row says, with the audit's word on that cut and `polish-screens` green on the end tree. Newest first. Figures are the lanes' and audits'; none rebuilt by me. No full platform suite on any (your rule 6). Last changed 18:38 UTC on 2026-12-25.
