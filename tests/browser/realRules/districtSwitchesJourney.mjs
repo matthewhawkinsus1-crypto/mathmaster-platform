@@ -238,6 +238,7 @@ try {
         say(false, `${who}: ran to its end`, String(error?.message || error).slice(0, 400));
       }
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${rules.key}-${who}.png` }).catch(() => {});
+      await page.realRules.settled();
       const { refusals, pageErrors, blocked } = page.realRules;
       say(refusals.length === 0, `${who}: nothing refused`, [...new Set(refusals)].slice(0, 5).join(' | '));
       say(pageErrors.length === 0 && blocked.length === 0, `${who}: no error on a page, and nothing asked for off this machine`, [...pageErrors, ...blocked].slice(0, 5).join(' | '));

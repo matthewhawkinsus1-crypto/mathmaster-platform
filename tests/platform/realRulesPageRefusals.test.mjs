@@ -27,6 +27,40 @@ test('a repeat that was never saved afterwards is still a refusal', () => {
   assert.equal(refusalsAfter(said('already-exists', commit(DRAFT)), repeat, saved, { ...repeat, before: false }), 1, 'refused again at the end');
 });
 
+test('a journey waits for the second save of a repeated draft, and judges after it', async () => {
+  const page = createPageRefusals();
+  page.answered(commit(DRAFT), 409);
+  page.logged(said('already-exists', commit(DRAFT)));
+  assert.equal(page.refusals.length, 1, 'judged at once it would count');
+  setTimeout(() => page.answered(commit(DRAFT), 200), 60);
+  await page.settled(5000, 10);
+  assert.equal(page.refusals.length, 0);
+});
+
+test('a draft that is never saved stays a refusal, when the wait has reached its limit', async () => {
+  for (const later of [null, 409, 403]) {
+    const page = createPageRefusals();
+    page.answered(commit(DRAFT), 409);
+    page.logged(said('already-exists', commit(DRAFT)));
+    if (later) setTimeout(() => page.answered(commit(DRAFT), later), 20);
+    const began = Date.now();
+    await page.settled(120, 10);
+    assert.ok(Date.now() - began >= 110, 'it waited to the limit');
+    assert.equal(page.refusals.length, 1, `answered ${later ?? 'nothing'} afterwards`);
+  }
+});
+
+test('the wait is for a repeated draft only: nothing else holds a journey up', async () => {
+  for (const [what, page] of [['a clean page', createPageRefusals()], ['a rule\'s refusal', createPageRefusals()], ['another record repeated', createPageRefusals()]]) {
+    if (what === 'a rule\'s refusal') { page.answered(commit(DRAFT), 403); page.logged(said('permission-denied', commit(DRAFT))); }
+    if (what === 'another record repeated') { page.answered(commit('grades/910002'), 409); page.logged(said('already-exists', commit('grades/910002'))); }
+    const began = Date.now();
+    await page.settled(3000, 10);
+    assert.ok(Date.now() - began < 1500, what);
+    assert.equal(page.refusals.length, what === 'a clean page' ? 0 : 1, what);
+  }
+});
+
 test('everything else is a refusal, saved afterwards or not', () => {
   const other = 'grades/910002';
   const answers = [repeat, saved, { body: commit(other), status: 200 }];
