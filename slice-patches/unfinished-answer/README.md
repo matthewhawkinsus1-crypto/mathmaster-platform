@@ -77,7 +77,7 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | Tool tests, patch 11 | 2,165 pass, none fail |
 | Every test that names a file these patches change, patch 13 | 2,750 pass, none fail |
 | Full platform suite, patch 13 | 25,613 tests: 25,610 pass, 2 skipped, 1 fails, the base's own (below) |
-| CI job `polish-screens`, patch 13 | running |
+| CI job `polish-screens`, patch 13 | all 59 checks pass |
 
 - **Before the switch goes on,** the server goes live first, and `UNFINISHED_ANSWER_ON_SINCE` needs its date and time.
 - **The base's own failure:** `recordsWithoutDistrict.test.mjs`, "every kind the server writes without a district", fails the same on `c24eba13a39c` and passes on the launch line's tip.

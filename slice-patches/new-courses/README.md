@@ -70,7 +70,7 @@ Everything not named here is the audited code, moved.
 | Full platform suite, patch 28 | 25,777 tests: 25,773 pass, 2 skipped, 2 fail: the worksheet's list, mended by 29, and the base's own `recordsWithoutDistrict.test.mjs` |
 | Tool tests (`tests/tools`), patch 30 | 2,165 pass, none fail |
 | Full platform suite, patch 30 | 25,777 tests: 25,774 pass, 2 skipped, 1 fails, the base's own `recordsWithoutDistrict.test.mjs` |
-| CI job `polish-screens`, patch 30 | running |
+| CI job `polish-screens`, patch 30 | all 59 checks pass |
 | Database emulator tests | not run: this container has no emulator |
 
 ## Waits for the owner
