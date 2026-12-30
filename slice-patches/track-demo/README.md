@@ -85,7 +85,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
-**On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite and `tests/tools`: running.**
+**On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite: 25,435 tests, 25,433 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165.**
 
 **On the third cut:**
 
@@ -107,8 +107,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- The whole suite on `2a98bc1cfdc7`: running. After it, the guide's walk and lane 1c's check once more there, because lane 1b's patches change the made-up school they run on.
-- DS1, the student guide's words: the owner has not read them yet. Before that switch is turned on.
+- On `2a98bc1cfdc7`, running now: the guide's walk and lane 1c's check once more, because lane 1b's patches change the made-up school they run on; then CI's four browser jobs that open a screen of 1 to 3.
+- Lane 1b's 27 browser jobs, on its own end tree.
+- DS1, the student guide's words: the owner said yes, with one point about the teacher's name on its sign-in card. If lane 1c sends a patch for it, the end moves and the suite is run again there.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 ## Before the switch is turned on
