@@ -26,7 +26,7 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 | What | Where | Result |
 | --- | --- | --- |
 | Own tests of pieces 2 and 3 | tree `ec52e79eb753` | 36 of 36 pass |
-| Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; pieces 2 and 3 just before one line was taken out as not needed | 3 of 3; 48 of 48 red, 5 of them only after a test was added or mended |
+| Breaks made on purpose in 01c, and in pieces 2 and 3 | 01c as it is; pieces 2 and 3 just before one line was taken out as not needed | 3 of 3; 46 of 46 red, some of them only after a test was added or mended |
 | Breaks made on purpose in 01b | tree `135d7059f56c` | 17 of 17 red |
 | Switch ledger, one step from `9c9f13f819e7` | trees `135d7059f56c`, `52720b9c1d95`, `fda87647695e` and `ec52e79eb753` | 0 each |
 | Built site, switches off, one fixed build stamp | the base tree and each of the five trees, 745 files each | all six the same, byte for byte; first load unchanged |
