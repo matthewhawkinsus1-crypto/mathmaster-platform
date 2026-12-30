@@ -11,6 +11,8 @@ Raised only; none of these holds a patch unless its row says so.
 
 | Screen | What a person sees | Why it reads unfinished | Who meets it |
 | --- | --- | --- | --- |
+| TEAMS → Outlook and the three other tool tabs, with the keyboard (patch C) | Pressing "Link a class on the Sync tab" opens Sync, but the keyboard's place is lost and Tab starts from the top of the page | The button goes away with its tab, and nothing takes the focus | A teacher who works by keyboard, before a class is linked |
+| Families → Contacts (patch A leaves it) | "All classes · records stay connected by canonical student ID." | The system's own words, right under the new title | Every teacher who opens Families |
 | Class → Attendance, with the keyboard | After every Present, Late or Absent, the keyboard's place is lost and Tab starts from the top of the page. The classic screen does the same | Marking a class of 30 means starting over 30 times. The buttons are switched off while they save, which drops the focus | Any teacher who works by keyboard |
 | Class → Attendance | One large message for each mark, three at a time, over the "Reason and earlier marks" of four students. A first mark is called "Attendance correction saved … any earned extension was reconciled" | Nothing was corrected, and the words are the system's own | Every teacher, every day |
 | Grading → Gradebook on an upright iPad (P10, still at P21) | Rows 81 px high; at 1366 wide the usual row is under 60 | The tidying stops at laptop size | A teacher on an iPad |
@@ -30,6 +32,25 @@ Raised only; none of these holds a patch unless its row says so.
 | Grades → Details, each question's card | "Question 1 · freeResponse · Grade ×1" | The program's own name for a kind of question | Every teacher who opens Details |
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
+
+## Four teacher view patches, what a visitor meets first: TAKE A, B and C; D TAKE WITH CHANGES
+
+All four change the new view only, and all wait for the owner's yes (Q739). Base: `6d31bab28` with the other side's list 01 to 32, without `18b`, tree `cf29e8ada983`. The four end trees match, and so do the two ends after 33b (`53587a6fc234`) and after 45 (`139a376b07cd`).
+
+| Patch | Sum | Tree after it | Verdict |
+|---|---|---|---|
+| A, plain words | `2d29fb314b5f` | `8f1062d89ca8` | TAKE |
+| B, which class | `ba94cc8aec64` | `57f5b9e8de76` | TAKE |
+| C, one TEAMS card | `8c27270393f7` | `e0604c411b09` | TAKE |
+| D, Administration's look | `cfbd5d523cff` | `2832e176e06f` | TAKE WITH CHANGES |
+
+- **Owed on D: the chosen tab is lost in Windows high-contrast mode.** The app fills a chosen tab or button with the system's highlight colour (`src/theme/forcedColors.css`). D's own colours override that, so the chosen Administration tab is marked only by the colour of its words. The "Administration" button beside "Teacher View" is the same. The classic Administration and the teacher's own tabs still show the fill.
+  - **Mend:** in D's style file, give those two the system's highlight colours under `@media (forced-colors: active)`. I tried this with the system's selected-item colours, and both were filled again in light and dark. It needs a check in the `administration` journey.
+- **C does what it says.** I made the server refuse one class: it kept its own card with the error, and the other three were in the one card. With all four refused, all four kept their cards. Sync showed every class. A class just unlinked kept its card and its message.
+- **Suggested on C, not holding it: two of its rules have no test.** I broke each in turn and every check still passed: "a class not read yet is not called unlinked", and "a card with a notice still draws". One journey where the server refuses one class would hold both.
+- **Classic view:** 13 screens drawn before and after the four are the same, pixel for pixel, in light.
+- **Ran:** the ledger after each patch and on both newer ends; lint; 1,831 related tests; the new view's 136 journeys; Administration's five tabs at three widths, light or dark, with no accessibility finding and nothing scrolling sideways. No test name removed. First load, compressed: 5 bytes less on sign-in and student Home, 11 less on teacher Home.
+- **Not run:** a full suite, any emulator, Firefox, Safari. I read how the `after-track-3/` cuts of A and C differ from these, but did not apply that folder.
 
 ## Live Challenge, three switches on, on `4be36a3b6`: TAKE WITH CHANGES, and it waits for the owner's yes
 
