@@ -16,4 +16,4 @@ The same parse over the built files, inside `scripts/check-first-load-budget.mjs
 
 ## Suite
 
-On `1e8ef2215cbe`: waits its turn behind 02's, no result yet. **Audit three: TAKE**, 30 December 2026.
+On `1e8ef2215cbe`: 25,339 tests (two more than 02, the new file), 25,337 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; lint, the Firebase build and the first-load budget exit 0. **Audit three: TAKE**, 30 December 2026.
