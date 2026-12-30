@@ -1,8 +1,19 @@
 # Track 15: hints for every course
 
-**Base:** `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. No patch is cut yet.
+**Base:** `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. Two Algebra I patches are cut, owner-gated and not applied.
 
 Guide: [the one-page writer's guide](../../plans/2026-12-30-hints-writers-guide.md). Check: `slice-patches/lane-t15-hints/check-hints.mjs`.
+
+## Cut: Algebra I
+
+| Patch, in `slice-patches/lane-t15-hints/` | sha256 | Tree before | Tree after | State |
+| --- | --- | --- | --- | --- |
+| `1-HINTS-ALGEBRA-1-PATH` | `875451aa6618bc9a27cf19906de7f041ca8cd5099229143c9628c1443a12ab75` | `e0e6a530627c` | `1cac5b68139c` | with the auditor |
+| `2-HINTS-ALGEBRA-1-LESSON-3` | `f640e4e72c750e67bbd0dc1e7f29a44c20066551fa47f29b2b75978762e2b175` | `1cac5b68139c` | `cbf2a4393a7e` | with the auditor |
+
+**The whole course was read, not a sample.** The first check flagged 37 of the 245 families, and all 37 have a new hint. I then read the other 208 by hand, every version: 48 (23%) needed one. 36 of those told the student the answer or the reason a box asks for, such as "Solid means include equality" where the student must correct > to ≥. Another 7 held a number that can equal the answer, and 5 did not help with a first move. This is my reading; the auditor has not judged it yet.
+
+So "nothing to look at" does not mean a course is fine. Algebra II and the 166 SAT families with three tries need the same full reading.
 
 ## What the count shows
 
@@ -15,16 +26,18 @@ My Math Path question families, every version, 30 draws each. One family can be 
 | Grade 6 | 241 | 0 | 220 | 3 | 1 | 2 | 15 |
 | Grade 7 | 218 | 0 | 210 | 2 | 0 | 0 | 6 |
 | Grade 8 | 234 | 0 | 217 | 4 | 0 | 2 | 11 |
-| Algebra I | 245 | 0 | 0 | 0 | 24 | 16 | 208 |
-| Algebra II | 240 | 0 | 0 | 0 | 44 | 28 | 169 |
+| Algebra I | 245 | 0 | 0 | 0 | 24 | 26 | 200 |
+| Algebra II | 240 | 0 | 0 | 0 | 44 | 30 | 168 |
 | ACT | 136 | 0 | 0 | 2 | 0 | 0 | 134 |
 | SAT | 664 | 0 | 0 | 21 | 26 | 5 | 615 |
 | TSIA2 | 200 | 0 | 0 | 0 | 14 | 3 | 183 |
 | ASVAB | 1,176 | 0 | 4 | 43 | 3 | 13 | 1,113 |
 
+The check also reads the points and values a graph asks for since the audit, which added 10 flags in Algebra I and 2 in Algebra II.
+
 A flag is not a proven leak: "undo the 6" is flagged when 6 is also the answer. "Nothing to look at" means the program found nothing. Nobody has judged there whether the hint is a good one.
 
-Lesson files, in the parts that offer hints (warm-up, classwork, practice):
+Lesson files, in the parts that offer hints (warm-up, classwork and practice, and 19 Algebra II questions in review sections):
 
 | Course | Questions | Written by the author | Built by the platform from the question's numbers | General only |
 | --- | --- | --- | --- | --- |
@@ -38,19 +51,30 @@ The repository has no lesson files for grades 6 to 8. These are the files here, 
 
 | Lane | Work | Files it alone writes |
 | --- | --- | --- |
-| Algebra I (this lane) | 37 families, 6 lesson questions | `drafts/algebra1.json`, `drafts/fidelity-v2/algebra1/`, both `algebra1_pathQuestionBank_seed.json`, `teacher-import-jsons/algebra1-module2-topic2/`, a new test `pathHintsAlgebra1.test.mjs` |
-| Algebra II | 71 families, 3 lesson questions | `drafts/algebra2.json`, `drafts/fidelity-v2/algebra2/`, both `algebra2_pathQuestionBank_seed.json`, `teacher-import-jsons/algebra2-honors-module1/`, a new test `pathHintsAlgebra2.test.mjs` |
-| Exams, one lane | 131 families: SAT 49, TSIA2 17, ASVAB 63, ACT 2 | the drafts and both bank copies of those four, a new test `pathHintsExams.test.mjs` |
+| Algebra I (this lane) | done: 85 families, 6 lesson questions | `drafts/algebra1.json`, `drafts/fidelity-v2/algebra1/`, both `algebra1_pathQuestionBank_seed.json`, `teacher-import-jsons/algebra1-module2-topic2/`, a new test `pathHintsAlgebra1.test.mjs` |
+| Algebra II (open: `claude/lane-t15-hints-algebra-2`) | 72 families flagged, then read the other 168; 3 lesson questions | `drafts/algebra2.json`, `drafts/fidelity-v2/algebra2/`, both `algebra2_pathQuestionBank_seed.json`, `teacher-import-jsons/algebra2-honors-module1/`, a new test `pathHintsAlgebra2.test.mjs` |
+| Exams, one lane, last | 131 families. First the 14 flagged SAT families that allow three tries. The other 117 allow one try, so My Math Path never shows their hint; it can show in an assignment | the drafts and both bank copies of those four, a new test `pathHintsExams.test.mjs` |
 | Grades 6 to 8 | no new lane; the content fixes lane makes its last cut | its own |
 
 **Files every lane's change rebuilds:** both `PATH_BANK_COVERAGE_MANIFEST.json`, `functions-path-admin/release/coursePathReleaseV2.manifest.json`, `src/platform/path/pathReleaseManifest.generated.js`, their switch-ledger records, and `long-explanations.txt`. No lane edits them by hand. Whoever joins the patches runs the build again.
 
-**Order.** PR-11 and PR-12 on `claude/lane-content-fixes` change the Algebra banks too. My Algebra I patch will be tried on top of PR-12.
+**Order.** PR-11 and PR-12 on `claude/lane-content-fixes` change the Algebra banks too. An earlier cut of patch 1 was tried on top of them: only one switch-ledger record clashed, and no family is changed by both.
 
 ## Run and not run
 
-Run: the count above. Not run: any suite, build or browser. Only documents and a read-only script are on this branch so far.
+Run on both patches together:
+
+- The new test `pathHintsAlgebra1.test.mjs`, 6 of 6. It was red on the base before the hints changed. Of 11 breaks, 10 turn it red. The other removes one of two readers that overlap, and the second still finds the answer.
+- `hintsThatFit.test.mjs`, 11 of 11. Three of its counts moved, because six questions now have hints; putting the answer in a lesson hint turns its new test red.
+- The switch ledger, in one step from the base: 0.
+- The writing check, and lint on the changed tests.
+- In the banks and drafts, only `supportHints` and `familyVersion` differ from the base.
+
+**In work:** the whole unit suite, on both patches.
+
+**Not run yet:** the full lint, the build, the first-load figures, and the browser jobs and emulator suites the planner chooses.
 
 ## Questions for the owner
 
-1. May the finished grade 6 to 8 hints go in, once their last cut has passed its audit? Recommendation: yes.
+1. (H1, posted) May the finished grade 6 to 8 hints go in, once their last cut has passed its audit? Recommendation: yes.
+2. May the new Algebra I hints go in, once their audit has passed? Recommendation: yes.

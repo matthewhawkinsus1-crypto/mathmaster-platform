@@ -1,0 +1,129 @@
+diff --git a/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json b/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json
+index fb73b09b5..e4349d5b8 100644
+--- a/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json
++++ b/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines.json
+@@ -781,6 +781,10 @@
+           "answer": "a",
+           "dok": 1,
+           "difficultyBand": 1,
++          "hints": [
++            "Compare the coordinates of G and H. Which one is the same at both points?",
++            "Every point on the line has to make the equation true. Try both points in one choice."
++          ],
+           "prompt": "Activity 3.2 — Line q passes through G(4, 4) and H(14, 4). Which equation describes line q? Select a choice to see it drawn."
+         },
+         {
+@@ -841,6 +845,10 @@
+           "answer": "a",
+           "dok": 1,
+           "difficultyBand": 1,
++          "hints": [
++            "Compare the coordinates of G and K. Does this line go across, or up and down?",
++            "Try both points in each equation. Which equation is true for both of them?"
++          ],
+           "prompt": "Line p passes through G(4, 4) and K(4, 12). Which equation describes line p? Select a choice to see it drawn."
+         },
+         {
+@@ -1428,6 +1436,10 @@
+           "answer": "a",
+           "dok": 2,
+           "difficultyBand": 3,
++          "hints": [
++            "Start with the slope of the given line. What slope does its perpendicular line need?",
++            "Keep only the choices with that slope. Then put the point into each one you kept."
++          ],
+           "prompt": "The graph shows y = −(1/2)x + 4 and the point (1, −1). Which line is perpendicular to y = −(1/2)x + 4 AND passes through (1, −1)? Select a choice to see it drawn, then decide."
+         },
+         {
+diff --git a/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json b/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json
+index 7e3e101ca..2d1e6e481 100644
+--- a/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json
++++ b/teacher-import-jsons/algebra1-module2-topic2/L3_Slopes_of_Perpendicular_Lines_and_Horizontal_Vertical_Lines_Honors.json
+@@ -781,6 +781,10 @@
+           "answer": "a",
+           "dok": 1,
+           "difficultyBand": 1,
++          "hints": [
++            "Compare the coordinates of G and H. Which one is the same at both points?",
++            "Every point on the line has to make the equation true. Try both points in one choice."
++          ],
+           "prompt": "Activity 3.2 — Line q passes through G(4, 4) and H(14, 4). Which equation describes line q? Select a choice to see it drawn."
+         },
+         {
+@@ -841,6 +845,10 @@
+           "answer": "a",
+           "dok": 1,
+           "difficultyBand": 1,
++          "hints": [
++            "Compare the coordinates of G and K. Does this line go across, or up and down?",
++            "Try both points in each equation. Which equation is true for both of them?"
++          ],
+           "prompt": "Line p passes through G(4, 4) and K(4, 12). Which equation describes line p? Select a choice to see it drawn."
+         },
+         {
+@@ -1428,6 +1436,10 @@
+           "answer": "a",
+           "dok": 2,
+           "difficultyBand": 3,
++          "hints": [
++            "Start with the slope of the given line. What slope does its perpendicular line need?",
++            "Keep only the choices with that slope. Then put the point into each one you kept."
++          ],
+           "prompt": "The graph shows y = −(1/2)x + 4 and the point (1, −1). Which line is perpendicular to y = −(1/2)x + 4 AND passes through (1, −1)? Select a choice to see it drawn, then decide."
+         },
+         {
+diff --git a/tests/platform/hintsThatFit.test.mjs b/tests/platform/hintsThatFit.test.mjs
+index c5dc94b76..e558417bc 100644
+--- a/tests/platform/hintsThatFit.test.mjs
++++ b/tests/platform/hintsThatFit.test.mjs
+@@ -249,8 +249,9 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
+   // docs/assignments/staar-answer-formats/), and the Algebra I DOL
+   // #5 STAAR Format Practice 96 (three on each of the 14 questions of the
+   // regular file and the 18 of its Honors file), and the 3×3 systems Day 1 lesson 8 (one on
+-  // each Classwork and Practice question but the first), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
+-  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 8);
++  // each Classwork and Practice question but the first), and 12 since track 15 (two on each of the
++  // three choose-the-line questions of Lesson 3 and of its Honors file), every one shown (none is in BASE_DROPPED, and nowDropped is unchanged).
++  assert.equal(total, 200 + 87 + 90 + 39 + 66 + 44 + 417 + 430 + 229 + 272 + 58 + 227 + 370 + 21 + 51 + 222 + 357 + 57 + 255 + 182 + 30 + 96 + 8 + 12);
+   assert.equal(BASE_DROPPED.length, 32);
+   // The Lesson 3 Honors file repeats the Regular lesson's questions (and their
+   // ids), so each hint that is shown now is listed once, not once per file.
+@@ -337,6 +338,17 @@ test('a slope described in words is a Pre-Flight warning — L3 Activity 3.1, an
+ 
+ /* ------------------------------------------------- HELP-23, the fallbacks */
+ 
++test('Lesson 3: its three choose-the-line questions have hints of their own, in both files, and none names the right line', () => {
++  const RIGHT = { 'l3-cw-6': /y\s*=\s*4|horizontal/i, 'l3-cw-7': /x\s*=\s*4|vertical/i, 'l3-pr-7': /2x|slope (?:is|of) 2|[−-]\s*3/i };
++  const asked = realQuestions().map(({ question }) => question).filter((question) => RIGHT[question.questionId]);
++  assert.equal(asked.length, 6, 'three in the Regular file and three in the Honors file');
++  asked.forEach((question) => {
++    const shown = buildQuestionHints(question);
++    assert.deepEqual(shown.map((hint) => hint.source), ['authored', 'authored'], question.questionId);
++    shown.forEach((hint) => assert.doesNotMatch(hint.text, RIGHT[question.questionId], hint.text));
++  });
++});
++
+ test('the fallback fits the kind of question, and names no method step the item measures', async () => {
+   const genericOnly = realQuestions()
+     .filter(({ role }) => getEffectiveActivityPolicy(role)?.hintsAllowed)
+@@ -347,8 +359,9 @@ test('the fallback fits the kind of question, and names no method step the item
+   // Seven have their own hints since the 2026-11-06 walkthrough: the District
+   // DOL 1 review's three sorts, its vertex choice and its two sequences, and the
+   // transformations bridge's |x| item. Seven more since 2026-12-22: the 3×3
+-  // systems Day 1 lesson's elimination and plane questions.
+-  assert.equal(genericOnly.length, 50 + 3 - 7 - 7, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 14 have their own hints now');
++  // systems Day 1 lesson's elimination and plane questions. The six graph-choice
++  // items of Lesson 3 and its Honors file since track 15: the test below.
++  assert.equal(genericOnly.length, 50 + 3 - 7 - 7 - 6, 'the report counted 50, the Lesson 3 Honors file repeats 3, and 20 have their own hints now');
+   const kinds = {};
+   genericOnly.forEach((question) => {
+     const kind = fallbackKind(question);
+@@ -358,7 +371,7 @@ test('the fallback fits the kind of question, and names no method step the item
+   // No systems, matrix, sort, graph or build item gets "keep the two sides equal" now.
+   // Less the walkthrough's seven: sorts 3, graph choice 1, general 2 (the
+   // sequences), choice 1 (the |x| item).
+-  assert.deepEqual(kinds, { sort: 7 - 3, graphChoice: 4 + 3 - 1, choice: 10 - 1, graph: 2, build: 5, systems: 20 - 7 });
++  assert.deepEqual(kinds, { sort: 7 - 3, choice: 10 - 1, graph: 2, build: 5, systems: 20 - 7 });
+   const systems = genericOnly.filter((question) => question.type === 'systemsWorkspace');
+   assert.equal(systems.length, 20 - 7);
+   systems.forEach((question) => assert.equal(fallbackKind(question), 'systems'));

@@ -4,7 +4,9 @@ For the lanes and auditors of track 15. The limits are the owner's ([WRITING_STA
 
 **The form.** Each question family has one hint written for it, in `supportHints`. If a family has several versions, each version has a hint that fits it. The hint names the first move, or asks the question that leads to it.
 
-**Why one hint, not three.** My Math Path shows the first hint after the second miss, and most questions allow three tries. The third miss closes the question, so a second hint would never be seen.
+**Why one hint, not three.** My Math Path shows the first hint after the second miss. With three tries, the third miss closes the question. Only a student with extra tries as a support would see a second hint, and one good hint serves them too. A second hint must be as safe as the first.
+
+**Where a hint is never seen.** A question answered only by picking a choice allows one try in My Math Path, so its hint is not shown there. That is all of ACT, TSIA2 and ASVAB, 498 of the 664 SAT families, 266 of the 693 in grades 6 to 8, and 6 in Algebra I. The same hint can still show where a teacher puts the question in an assignment. There it can be opened before any try, so it must be safe with no work done.
 
 **A lesson question may have up to three.** One is open from the start and one more opens after each try.
 
@@ -20,6 +22,8 @@ For the lanes and auditors of track 15. The limits are the owner's ([WRITING_STA
 
 **Never.**
 - The answer, a part of it, or the name of the right choice.
+- The reason a box asks for. When the question is "What is wrong with this work?", the hint asks the student to test the work. It does not say what is wrong.
+- A point to plot, on a graph question.
 - A number the student is meant to find. "Divide both sides by 4" is wrong when finding the 4 is the question.
 - A sentence that would fit any question ("Use the relationship shown").
 - "Rises", "add" or "to the right" when the drawn number can be negative.
@@ -27,14 +31,14 @@ For the lanes and auditors of track 15. The limits are the owner's ([WRITING_STA
 
 **Test that it cannot leak.**
 1. Read the hint beside at least three draws: `node slice-patches/lane-t15-hints/check-hints.mjs algebra1 --sheet <family id>`.
-2. Run the check for the course. It makes 30 draws of each version and compares the hint with each key.
+2. Run the check for the course. It makes 30 draws of each version and compares the hint with each key, including the points and values a graph asks for. It also finds 1/2 written as 0.5, and an equation written with other spaces.
 3. Read each flag yourself. "What is $x$ when $y$ is 0?" is flagged when 0 is also the answer, and may be fine. Reword it if you can. If you keep it, give the reason in the test.
-4. The check cannot see a hint that gives the answer in words ("up 3 for every 1" for a slope of 3). Only a reader can.
+4. The check cannot see an answer given in words: "four" for 4, "up 3 for every 1" for a slope of 3, or the reason a choice is right. Only a reader can, so read every family in the course, not only the flagged ones. In Algebra I, 48 of the 208 families with no flag needed a new hint.
 5. Add each family to the course's test, then break it: put the answer in one hint, copy one hint to four families, and make one too long. Each break must turn the test red.
 
-**What the auditor gets.** The `--sheet` output for every changed family: the drawn question, its boxes, the hint, and the key last. The auditor works the question by hand before reading the key, then answers three questions. Is the hint true for every number that can be drawn? Does it help with the first move? Could a student write the answer from the hint alone?
+**What the auditor gets.** The `--sheet` output for every changed family, in three lists: the drawn questions with their graphs and boxes, then the hints, then the keys. The auditor works each question by hand before reading on, then answers three questions. Is the hint true for every number that can be drawn? Does it help with the first move? Could a student write the answer from the hint alone?
 
-**What a change to a bank carries.** Change the draft and both copies of the bank (`seed/` and `functions/seeds/`). Raise `familyVersion` by one. Do not change a prompt, number, key or accepted answer.
+**What a change to a bank carries.** Change the drafts and both copies of the bank (`seed/` and `functions/seeds/`). Raise `familyVersion` by one. Do not change a prompt, number, key or accepted answer.
 
 **When a student sees it.** Never on merging. A bank hint arrives only when the question bank is published. A lesson hint arrives only when a teacher imports the file again. Both wait for the owner's yes.
 
