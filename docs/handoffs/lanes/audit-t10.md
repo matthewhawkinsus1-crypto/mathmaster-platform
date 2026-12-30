@@ -2,6 +2,19 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 19:08 UTC: patch 5, the new cut `023bc712fbe0`: TAKE on the owner's yes, once the owed runs are green
+
+This replaces the verdict below on `8e6ae5708368`, which is void. The lane had cut it again at 18:11 UTC, before my finding reached it. Tree on file 2 `c12198f5c595`, patches 1 to 5 in order `8b70ba2daaa6`: both rebuilt, both as the lane says.
+
+- **The iPad widths are cured.** The space follows the button and not a width. 84 window sizes from 1366 to 320 and back, both views: 12 px wherever the button has dropped, 0 wherever it is beside the title, none wrong. At 768: 12 in both views; 820: 12 in the new view, beside in the classic; 1024: 12 in the classic, beside in the new. The same when the page is opened at 768, with the text blown up on a laptop, and after going to "Message a family" and back. No page error.
+- **Laptop, 1366x768:** the same pixel for pixel in both views. In the classic view one menu button is drawn in two ways from load to load, on the base too.
+- Every changed line read. Ledger 0, lint of the two files 0, first load 0 / -1 / -1 (patches 1 to 5). 37 near test files, 335 of 335. Six breaks by hand, six red.
+- Chromium 159 only, sealed rig "proved".
+
+**Patches 1 to 3, in the lanes lead's words:** nothing to change in the code; the Firefox effect of 1 seen by the lane only, the Safari effect of 2 and 3 by nobody in a real Safari. Not READY on that alone.
+
+**Still running:** the whole unit suite, second try, on `69218a40c5cb`, that is with patch 5's OLD cut. Its result will stand for 1 to 4; for the new 5 there are the near tests above. Patch 6 was read by another auditor, not by me.
+
 ## 2026-12-30, 19:00 UTC: batch 1, five patches, read and driven. The whole unit suite is still running
 
 The lane's `7449dd1968fd`, `slice-patches/safari-firefox-new-views/`. All five sha256 match its SHA256SUMS. Base rebuilt from the files: `225bf1b91d64` and trial files 02 to 60 (84, without 26 and 27), tree `0dfd339e0660`.
