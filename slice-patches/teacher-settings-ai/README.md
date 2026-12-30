@@ -17,6 +17,8 @@ Steps 1 to 5 (the list, the page, the save, the record, Undo) were already built
 
 04 is the script that proves a real answer, and a name typed without its apostrophe ("oneil"). The server asks the AI just as before, from one place that the script uses too. 06 changes the script, its test and its page only, for what audit ten found: some students and their plan may be refused for either reason; a guess that MathMaster had to turn into a question is not marked right; and a person types SEND before anything goes.
 
+**01 and 02 lack one line, so `tests/platform/gradesIndexExemptions.test.mjs` is red (15) with them alone.** It keeps an exact list of the places that read a class's students, and this lane did not add its own. The launch lane's `53k-Grades-query-check-lists-53gs-call.patch` (`232ce06dcce9`) adds it. The query itself is right. Whoever cuts 01 or 02 again puts that line in.
+
 Take **one of 01 and 02, then 03**. 03 is the two things audit ten found owed on 01 and 02: in doubt a word is a student's name and nothing is sent, and a test that nothing a teacher typed is logged. The added and removed lines are the same but for one: the count of server functions is 261 in the first and 262 in the second, where the joined set adds one too. **Git joins that line without a conflict and gets it wrong**, so do not merge 01 onto the joined set.
 
 What it does, what is sent and what holds it: `docs/handoffs/lanes/teacher-settings-step-6.md`, in the patch.
