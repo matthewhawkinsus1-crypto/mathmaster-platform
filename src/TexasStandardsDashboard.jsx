@@ -27,6 +27,11 @@ import { teksDashboardAssignments } from './platform/mastery/teksDashboardAssign
 import { teksCourseForClasses, teksPathwayStart } from './platform/mastery/teksScreenCourse.js';
 import CognitiveDemandView from './components/teacher/CognitiveDemandView.jsx';
 import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+// The goals of a class, for its own teacher: only in a build with student goals on (globalThis.__STUDENT_GOALS__,
+// vite.config.js). Off, nothing below uses these three and the build drops them, so this file builds as it did.
+import GoalEvidencePage from './components/teacher/goals/GoalEvidencePage.jsx';
+import { classesOfTeacher } from './platform/teacher/goalEvidenceModel.js';
+import { signedInEmail } from './services/goalEvidenceService.js';
 
 const pct = (value) => `${Math.round(Number(value) || 0)}%`;
 const escapeCsv = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
@@ -352,6 +357,12 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
     ['pathway', 'TEKS Pathway'],
   ];
 
+  // Its own classes among the ones this screen was given, whoever is signed in: root is offered its own classes' goals
+  // and nobody else's (the server refuses the rest).
+  if (globalThis.__STUDENT_GOALS__ && view === 'goals') {
+    return <GoalEvidencePage classes={classesOfTeacher(classOptions, signedInEmail())} startAt={classId} onClose={() => setView('matrix')} />;
+  }
+
   return (
     <div data-screen="mastery" style={{ padding: '18px', border: '1px solid var(--mm-border-soft)', borderRadius: '12px', background: 'var(--mm-surface)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -383,7 +394,7 @@ export default function TexasStandardsDashboard({ allStudents = [], assignments 
 
       <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap', margin: '14px 0 10px' }}>
         {/* A little smaller than other chips: all six stay on one line on a school laptop (1366 wide). */}
-        {viewButtons.map(([key, label]) => (
+        {(globalThis.__STUDENT_GOALS__ && classesOfTeacher(classOptions, signedInEmail()).length ? [...viewButtons, ['goals', 'Goals']] : viewButtons).map(([key, label]) => (
           <button key={key} type="button" className="tw-chip" aria-pressed={view === key} onClick={() => setView(key)} style={{ padding: '0 9px', fontSize: 'calc(12 * var(--mm-px))' }}>{label}</button>
         ))}
         {/* The class bar above already names the one class shown: a list of one choice, under "All classes", said otherwise. */}

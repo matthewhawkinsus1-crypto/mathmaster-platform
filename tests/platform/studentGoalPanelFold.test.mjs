@@ -1,4 +1,5 @@
-// "MY GOAL" IS IN NO BUILD WITH GOALS OFF, AND IS NEVER A TEACHER'S TO DRAW (the goal-setting plan's slice E2).
+// THE GOALS SCREENS ARE IN NO BUILD WITH GOALS OFF (the student's "My goal" panel, the goal-setting plan's slice E2, and
+// the teacher's goal evidence page, slice E3), AND THE STUDENT'S IS NEVER A TEACHER'S TO DRAW.
 //
 // 1. ONE TRUE/FALSE. The build's constant (globalThis.__STUDENT_GOALS__), the later screens' copy of the switch
 //    (LATER_DISTRICT_SWITCHES.studentGoals) and the district profile are equal: the constant is read from the profile.
@@ -24,6 +25,7 @@ const read = (file) => readFileSync(new URL(file, root), 'utf8');
 const SLOT = 'src/components/student/goals/goalPanelSlot.js';
 const PROGRESS = 'src/components/student/MyMathPathProgress.jsx';
 const HOST = 'src/components/student/MyMathPathApp.jsx';
+const DASHBOARD = 'src/TexasStandardsDashboard.jsx';
 
 const walk = (node, visit, parents = []) => {
   if (!node || typeof node.type !== 'string') return;
@@ -50,18 +52,20 @@ test('one true/false: the build constant, the later screens\' copy and the distr
   assert.equal(inProfile, false, 'turning student goals on is the owner\'s decision, by number');
 });
 
-test('built with goals off, My Progress is exactly what it is without the panel; with goals on, the panel is in it', async () => {
+/** One screen built with the app's own settings, goals on or off: its code. */
+const built = async ({ entry, goals, plugins = [] }) => {
   const { default: config } = await import('../../vite.config.js');
   const app = await config({ command: 'build', mode: 'production' });
-  const built = async ({ goals, plugins = [] }) => {
-    const { output } = await build({
-      configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
-      define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
-      build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(PROGRESS, root)), formats: ['es'], fileName: 'progress' },
-        rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
-    }).then((result) => (Array.isArray(result) ? result[0] : result));
-    return output.map((file) => file.code || '').join('\n');
-  };
+  const { output } = await build({
+    configFile: false, root: fileURLToPath(root), logLevel: 'silent', resolve: app.resolve, plugins,
+    define: { ...app.define, 'globalThis.__STUDENT_GOALS__': JSON.stringify(goals) },
+    build: { write: false, minify: true, lib: { entry: fileURLToPath(new URL(entry, root)), formats: ['es'], fileName: 'screen' },
+      rolldownOptions: { ...app.build.rolldownOptions, external: (id) => /^(?:react|firebase)/.test(id) } },
+  }).then((result) => (Array.isArray(result) ? result[0] : result));
+  return output.map((file) => file.code || '').join('\n');
+};
+
+test('built with goals off, My Progress is exactly what it is without the panel; with goals on, the panel is in it', async () => {
   // Without the panel: the same screen with the slot's import and the fold's first half taken out of its source.
   const without = { name: 'no-goal-panel', enforce: 'pre', transform: (code, id) => {
     if (!id.endsWith(PROGRESS)) return null;
@@ -69,11 +73,42 @@ test('built with goals off, My Progress is exactly what it is without the panel;
     assert.doesNotMatch(plain.replace(/^\/\/.*$/gm, ''), /GoalPanel|STUDENT_GOALS|myGoal/, 'the panel is out of the source');
     return plain;
   } };
-  const off = await built({ goals: false });
-  assert.equal(off, await built({ goals: false, plugins: [without] }));
-  const on = await built({ goals: true });
+  const off = await built({ entry: PROGRESS, goals: false });
+  assert.equal(off, await built({ entry: PROGRESS, goals: false, plugins: [without] }));
+  const on = await built({ entry: PROGRESS, goals: true });
   assert.ok(on.includes('Set my goal') && on.includes('getMyGoal'), 'the panel and its calls');
   assert.doesNotMatch(off, /Set my goal|getMyGoal|feelStuck/);
+});
+
+test('built with goals off, the Standards dashboard is exactly what it is without the evidence page; with goals on, the page is in it', async () => {
+  const without = { name: 'no-goals-page', enforce: 'pre', transform: (code, id) => {
+    if (!id.endsWith(DASHBOARD)) return null;
+    const plain = code
+      .replace(/^import .*(?:GoalEvidencePage\.jsx|goalEvidenceModel\.js|goalEvidenceService\.js)';\n/gm, '')
+      .replace(/  if \(globalThis\.__STUDENT_GOALS__ && view === 'goals'\) \{\n[^\n]*\n  \}\n/, '')
+      .replace(/\(globalThis\.__STUDENT_GOALS__ && [^\n]*? : viewButtons\)\.map/, 'viewButtons.map');
+    assert.doesNotMatch(plain.replace(/^\s*\/\/.*$/gm, ''), /[gG]oal/, 'the page is out of the source');
+    return plain;
+  } };
+  const off = await built({ entry: DASHBOARD, goals: false });
+  assert.equal(off, await built({ entry: DASHBOARD, goals: false, plugins: [without] }));
+  const on = await built({ entry: DASHBOARD, goals: true });
+  assert.ok(on.includes('getGoalEvidenceReport') && on.includes('Print or save as PDF'), 'the page and its call');
+  assert.doesNotMatch(off, /getGoalEvidenceReport|goal-evidence|T-TESS/);
+});
+
+test('the dashboard reaches the page only inside a test of the constant, for the teacher\'s own classes', () => {
+  const source = read(DASHBOARD);
+  const uses = [];
+  walk(parse(DASHBOARD), (node, parents) => {
+    if (['Identifier', 'JSXIdentifier'].includes(node.type) && ['GoalEvidencePage', 'classesOfTeacher', 'signedInEmail'].includes(node.name) && !parents.some((parent) => parent.type === 'ImportDeclaration')) {
+      uses.push(node.name);
+      assert.ok(parents.some((parent) => ['IfStatement', 'ConditionalExpression'].includes(parent.type) && isSwitch(conditions(parent.test)[0])), `${node.name} is inside the fold`);
+    }
+  });
+  assert.deepEqual(uses.sort(), ['GoalEvidencePage', 'classesOfTeacher', 'classesOfTeacher', 'signedInEmail', 'signedInEmail']);
+  assert.match(source, /classes=\{classesOfTeacher\(classOptions, signedInEmail\(\)\)\}/, 'the page is handed those classes only');
+  assert.match(source, /__STUDENT_GOALS__ && classesOfTeacher\(classOptions, signedInEmail\(\)\)\.length \? \[\.\.\.viewButtons, \['goals', 'Goals'\]\] : viewButtons\)/, 'and the button is there only when there is one');
 });
 
 test('everything that reaches the panel is inside the fold', () => {
@@ -101,6 +136,9 @@ test('everything that reaches the panel is inside the fold', () => {
   for (const file of ['src/platform/student/studentGoalModel.js', 'src/services/studentGoalService.js', 'src/components/student/goals/MyGoalPanel.jsx', SLOT]) {
     assert.doesNotMatch(read(file).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, ''), /districtFeatureRefusal|masteryStatusRank|WEEK_TIME_ZONE/, file);
   }
+  assert.deepEqual(importers('GoalEvidencePage\\.jsx'), [DASHBOARD]);
+  assert.deepEqual(importers('goalEvidenceService\\.js'), [DASHBOARD, 'src/components/teacher/goals/GoalEvidencePage.jsx']);
+  assert.deepEqual(importers('goalEvidenceModel\\.js'), [DASHBOARD, 'src/components/teacher/goals/GoalEvidencePage.jsx']);
 });
 
 test('the host hands the panel its student only as the signed-in student: never read-only, never the simulator', () => {
