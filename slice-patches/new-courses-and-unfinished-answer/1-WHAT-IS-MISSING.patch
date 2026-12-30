@@ -1,6 +1,6 @@
-From b76000157a447dbcb284842274c8f9110f374959 Mon Sep 17 00:00:00 2001
+From fbedd1885a7853a17c428c4a49f82daa0046e609 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 10:51:39 +0000
+Date: Wed, 30 Dec 2026 11:48:11 +0000
 Subject: [PATCH] The Geometry and Precalculus tools say what is still missing,
  behind both switches
 
@@ -10,13 +10,13 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../unfinishedNewCourses.mjs.json             |   3 +
  .../serverGrading/unfinishedRules.mjs.json    |   2 +
  .../notes/unfinished-new-courses.md           |   5 +
- .../serverGrading/unfinishedNewCourses.mjs    |  70 ++++++++++
+ .../serverGrading/unfinishedNewCourses.mjs    |  70 +++++++++
  .../shared/serverGrading/unfinishedRules.mjs  |   4 +-
  .../unfinishedAnswer.vite.config.mjs          |   7 +-
  tests/browser/unfinishedAnswer.mjs            |  26 +++-
  tests/platform/unfinishedAnswerRules.test.mjs |   2 +-
- tests/platform/unfinishedNewCourses.test.mjs  | 132 ++++++++++++++++++
- 10 files changed, 246 insertions(+), 10 deletions(-)
+ tests/platform/unfinishedNewCourses.test.mjs  | 146 ++++++++++++++++++
+ 10 files changed, 260 insertions(+), 10 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/unfinished-new-courses.md
  create mode 100644 functions/shared/serverGrading/unfinishedNewCourses.mjs
@@ -277,10 +277,10 @@ index a7f56b5aa2e19e7d21c6174f00a682403521fed8..c7f3250ecd5ca73157e4f244edd030c6
    assert.doesNotMatch(screen, /^import .*unfinishedRules/m);
 diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..119b21177208351643dfd18d80ae3a49bf3db97c
+index 0000000000000000000000000000000000000000..5287c62b50ed1ed849abb886e957b2b41b10ee12
 --- /dev/null
 +++ b/tests/platform/unfinishedNewCourses.test.mjs
-@@ -0,0 +1,132 @@
+@@ -0,0 +1,146 @@
 +/*
 + * WHAT IS STILL MISSING FROM AN ANSWER in the Geometry and Precalculus tools
 + * (functions/shared/serverGrading/unfinishedNewCourses.mjs), with both switches
@@ -399,6 +399,20 @@ index 0000000000000000000000000000000000000000..119b21177208351643dfd18d80ae3a49
 +  assert.deepEqual(missing('proofBuilder', PROOF_ITEMS[write], { lines: [...lines, { statement: '', reason: '', from: [] }] }), []);
 +  assert.deepEqual(missing('proofBuilder', PROOF_ITEMS[write], { lines: lines.map((line) => ({ ...line, from: [] })) }), []);
 +  assert.deepEqual(missing('unitCircle', { mode: 'markAngles' }, { angles: [3] }), []);
++});
++
++test('a piece added and left empty never makes a right piecewise answer unfinished', () => {
++  const empties = [{ a: null, b: null }, { a: null, b: null, ray: false }, {}];
++  Object.entries(captured.pieceGraph).forEach(([item, { rawWork }]) => {
++    const question = PIECE_ITEMS[item];
++    const graded = (work) => { const { isComplete, isCorrect } = grading.gradeToolWork({ toolId: 'pieceGraph', question, work }); return { isComplete, isCorrect }; };
++    assert.deepEqual(graded(rawWork), { isComplete: true, isCorrect: true }, `${item} is right as sent`);
++    empties.forEach((empty) => [[...rawWork.pieces, empty], [empty, ...rawWork.pieces], [...rawWork.pieces, empty, empty]].forEach((pieces) => {
++      const work = { ...rawWork, pieces };
++      assert.deepEqual(missing('pieceGraph', question, work), [], `${item}: ${JSON.stringify(empty)}`);
++      assert.deepEqual(graded(work), { isComplete: true, isCorrect: true }, `${item} is still right: ${JSON.stringify(empty)}`);
++    }));
++  });
 +});
 +
 +test('the question as the server hands it out, with no answer in it, gets the same list', async () => {

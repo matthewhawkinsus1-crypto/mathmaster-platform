@@ -14,8 +14,8 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | 4 | Unfinished answer: one never submitted is marked as it stands at the close | `b4078782efe9f97c59524022c5518e510b6fd58c` | `c5a6d0a9aeec40b7dd9ac1aa0e792127cb48aee8` | `3cfb687cb4b72b0969aeaf7d1dc21f2d74a6e20133c97b30534c51e2707fffea` |
 | 5 | Unfinished answer: a second button submits it as it is and uses a try | `074c17d5b1efe8d3004b77ca9bd81e7181a65ec7` | `f47889de2869aa5606174f50bbdfeedc3e23db1f` | `879e2faec59c231ae301ca0d400b17525266dceaea69cf05ed065048b74fa716` |
 | 6 | Unfinished answer: what audits eight and ten asked for before the switch goes on | `5723caee7956c2234d7a2b5d206e782dc12539b8` | `306938b4f7114446ec0d27af2488fcb454b5709a` | `4f85061f39a2aa45d86edf58776a0bbf63e793e340018686a9508e9b12df8c0c` |
-| 7 | Unfinished answer: the owner's own words for what is missing | `17d6d839feec88e96e77db390700c7df170b9a85` | `7bfe90b4b547a1b135bbfb6650991a30ea84f1f8` | `8c07b30a16342f88cc704d659e9ccd5b2af309b9496fe16ec69539a7543440e1` |
-| 8 | Unfinished answer: the switch ledger counted over the whole set | `60da1bb9db277f2341c29ba18e264f42c508fb9f` | `bb179f00e9a9b03256cdc9959919f1c8f6dc243a` | `55732093775a4492f7740bd37c294177f076a46952fef124c9f478162cc1a963` |
+| 7 | Unfinished answer: the owner's own words for what is missing | `eb1a779d44c7562deaa5903e23c97f095bf228aa` | `a35ff395efc365cdd6e0d2c0dd1faded2d1a4e2d` | `acdbe6014dbb27a5ad414b4810fc86c7e7809b6892b76fc61a8913d5fe75cc38` |
+| 8 | Unfinished answer: the switch ledger counted over the whole set | `ea72b3cbf03dc76adc03e5613ed9693bace18bb6` | `ad3237045ec0972578164f8dd2a576c59a1e54d2` | `0e4ab19534c599413721df803af0d5a2f9bfde5425daba3fbaef2b92c43117a3` |
 
 ## Changed since the cut at `e514c56a3`
 
@@ -24,6 +24,8 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 - **6 (new):** the rest of what the audits asked for.
 - **7 (new):** the owner's seven messages.
 - **8:** the ledger count, 6 before.
+
+**Since the cut at `6d81dfd37`:** in 7, one test only. `tests/tools/intervalNumberLineSharedGrading.test.mjs` quotes the Number Line's live work, which 7 had changed for one end placed; it was red (audit ten), and now holds the line as it is and that the extra part is behind the switch. 8 is the same change on another commit.
 
 | Audit | Point | Where |
 |---|---|---|
@@ -53,8 +55,9 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | Lint | exit 0 |
 | Browser, `tests/browser/unfinishedAnswer.mjs`, patch 8 | 505 checks, all pass: 14 tools on a computer and a phone, three on a small phone, the Work View, and five of the owner's messages at all three sizes |
 | With row 46 (13 on the launch line's list) in as well | the 84 tests of blank and unfinished answers pass. One ledger record conflicts, `blankRules.mjs.json`: keep both sides |
-| Database emulator | run by audit ten on the first cut: 394 + 54 pass, switch off and on. Not run on this one |
-| Full platform suite, patch 8 | running, on a tree that differs from it by one line of the browser driver |
+| Database emulator | run by audit ten on the first cut: 394 + 54 pass, switch off and on, and the same on the cut at `6d81dfd37`, whose code is this one's |
+| Full platform suite, patch 8 | 25,605 tests: 25,602 pass, 2 skipped, 1 fails, the base's own (below). Run on a tree that differs from it by one line of the browser driver and the tool test above |
+| Tool tests (`tests/tools`, 163 files), patch 8 | 2,165 pass, none fail |
 | CI job `polish-screens`, patch 8 | to run |
 
 - **Before the switch goes on,** the server goes live first, and `UNFINISHED_ANSWER_ON_SINCE` needs its date and time.

@@ -1,6 +1,6 @@
-From 17d6d839feec88e96e77db390700c7df170b9a85 Mon Sep 17 00:00:00 2001
+From eb1a779d44c7562deaa5903e23c97f095bf228aa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 10:45:15 +0000
+Date: Wed, 30 Dec 2026 11:46:36 +0000
 Subject: [PATCH] Unfinished answer: the owner's own words for what is missing
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -24,7 +24,8 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  tests/platform/fixtures/finishedToolWork.mjs  |  8 +--
  tests/platform/unfinishedAnswerRules.test.mjs | 20 +++---
  .../platform/unfinishedAnswerScreen.test.mjs  | 66 +++++++++++++++++--
- 19 files changed, 198 insertions(+), 41 deletions(-)
+ .../intervalNumberLineSharedGrading.test.mjs  |  4 +-
+ 20 files changed, 201 insertions(+), 42 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
 index 7607a7d1e3a32a36b2015fabe430183c496b9780..2e9297e62ceb95ea5e93179f2c6bd3ee1fe0240b 100644
@@ -621,6 +622,21 @@ index 2e98cf338e4df42ad3168881ceaf0ede4f846e6b..3419d59ab83a517c99e83419be3737d9
  test('My Math Path and Corrections hand an unfinished answer back; no Live Challenge screen says it does', async () => {
    const saying = [];
    const walk = async (at) => {
+diff --git a/tests/tools/intervalNumberLineSharedGrading.test.mjs b/tests/tools/intervalNumberLineSharedGrading.test.mjs
+index cb60bcc6463661f4b9de9faf9f3d5ca03d1d1288..e74869b5b904b45370e0db4f296106357e77aa21 100644
+--- a/tests/tools/intervalNumberLineSharedGrading.test.mjs
++++ b/tests/tools/intervalNumberLineSharedGrading.test.mjs
+@@ -694,7 +694,9 @@ test('the component marks every Check through the shared grader and submits only
+ test('the component reports the same live work it submits, and only as the question itself', () => {
+   const source = componentCode();
+   assert.match(source, /^import useReportToolWork from '\.\.\/shared\/useReportToolWork\.js';$/m);
+-  assert.match(source, /const work = useMemo\(\(\) => \(\{ intervals: built, notation, inequality \}\), \[built, notation, inequality\]\);/);
++  // One end placed is said too, and only behind the unfinished answer's switch (off as shipped): off, the work is the three parts.
++  assert.match(source, /const oneEndPlaced = globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && pending != null && !built\.length;/);
++  assert.match(source, /const work = useMemo\(\s*\(\) => \(globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && oneEndPlaced \? \{ intervals: built, notation, inequality, oneEndPlaced \} : \{ intervals: built, notation, inequality \}\),\s*globalThis\.__UNFINISHED_ANSWER_USES_NO_TRY__ === true \? \[built, notation, inequality, oneEndPlaced\] : \[built, notation, inequality\],\s*\);/);
+   assert.match(source, /useReportToolWork\(work, \{ enabled: isIntervalNumberLineQuestion\(questionData\) \}\);/);
+   const gate = region(source, 'const isIntervalNumberLineQuestion', 'export default function', 'the reporting gate');
+   assert.match(gate, /questionData\?\.toolId === 'intervalNumberLine' \|\| questionData\?\.type === 'intervalNumberLine'/);
 -- 
 2.43.0
 
