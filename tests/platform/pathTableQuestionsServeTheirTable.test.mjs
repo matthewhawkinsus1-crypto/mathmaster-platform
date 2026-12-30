@@ -102,21 +102,23 @@ const ASVAB_WITH_A_PLACE = [
   'mm_asvab_mk_A_12E_rearrangement_that_keeps_the_constant_inside',
   'mm_asvab_mk_A_2C_equation_that_is_the_same_line',
 ];
-const COURSE_WITH_A_PLACE = ['mm_gen_6_6_4B_compare-unit-rates', 'mm_gen_7_7_11B_candidate-table'];
 
 test('no table points at the right choice: a new question with a fixed place turns this red, and no row is a safe guess', () => {
   const fixed = new Map();
   for (const name of banks) {
     for (const item of documentsOf(name)) {
       if (item.active === false) continue;
-      // Every version of the question together: versions with the right choice in
-      // different rows are how a question with fixed choices moves it.
+      // Versions together: having the right choice in different rows is how a
+      // question with fixed choices moves it. A version whose table does not
+      // list the choices says nothing about the others, so it is left out.
       const versions = versionsOf(item).filter((version) => authoredTable(version.stimulus));
-      const rows = new Set(versions.flatMap((version) => Array.from({ length: 24 }, (unused, seat) => rowOfTheKey(draw(version, `row-${seat}`)))));
-      if (rows.size === 1 && !rows.has(null)) fixed.set(item.id, [...rows][0]);
+      const rows = new Set(versions
+        .map((version) => Array.from({ length: 24 }, (unused, seat) => rowOfTheKey(draw(version, `row-${seat}`))))
+        .filter((places) => !places.includes(null)).flat());
+      if (rows.size === 1) fixed.set(item.id, [...rows][0]);
     }
   }
-  assert.deepEqual([...fixed.keys()].sort(), [...ASVAB_WITH_A_PLACE, ...COURSE_WITH_A_PLACE].sort());
+  assert.deepEqual([...fixed.keys()].sort(), ASVAB_WITH_A_PLACE);
   const places = ASVAB_WITH_A_PLACE.map((id) => fixed.get(id));
   assert.deepEqual([0, 1, 2, 3].map((row) => places.filter((place) => place === row).length), [3, 3, 3, 3], 'questions per row');
 });
@@ -136,4 +138,29 @@ test('the lines cross in each gap of the table, and the marked gap is the one th
     gaps[at] += 1;
   }
   assert.ok(Math.min(...Object.values(gaps)) >= 60, JSON.stringify(gaps));
+});
+
+test('grade 6 unit rates and the grade 7 candidate table: every row is right about as often, and the marked one is right', () => {
+  const RIGHT = {
+    'mm_gen_6_6_4B_compare-unit-rates': (row, question) => Number(row[2]) / Number(row[1])
+      === Math.min(...authoredTable(question.stimulus).rows.map((entry) => Number(entry[2]) / Number(entry[1]))),
+    'mm_gen_7_7_11B_candidate-table': (row, question) => {
+      const [, m, b, rhs] = /^Use the candidate table for \$(\d+)x([+-] \d+)?=(-?\d+)\$\. Which candidate makes the equation true\?$/.exec(question.prompt);
+      return Number(m) * Number(row[0]) + Number((b || '0').replace(' ', '')) === Number(rhs);
+    },
+  };
+  for (const [id, isRight] of Object.entries(RIGHT)) {
+    const item = banks.flatMap(documentsOf).find((entry) => entry.id === id);
+    const places = new Map();
+    for (let seat = 0; seat < 300; seat += 1) {
+      const question = draw(item, `place-${seat}`);
+      const { rows } = authoredTable(question.stimulus);
+      const right = rows.flatMap((row, at) => (isRight(row, question) ? [at] : []));
+      assert.deepEqual(right, [rowOfTheKey(question)], `${id}: ${question.prompt} ${JSON.stringify(rows)}`);
+      places.set(right[0], (places.get(right[0]) || 0) + 1);
+      assert.ok(question.solutionReview.answerSummary.includes(rows[right[0]][0]), 'the solution names it');
+    }
+    const size = authoredTable(draw(item, 'place-0').stimulus).rows.length;
+    assert.ok(places.size === size && Math.min(...places.values()) >= 240 / size, `${id}: ${JSON.stringify([...places])}`);
+  }
 });
