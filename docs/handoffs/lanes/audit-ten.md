@@ -92,6 +92,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Teacher settings, `06` the proof mended (`23bb1f1c2aa7`), trees `2a02602dff4d` and, on the line `745464a64f62`, `73740e7f840e` | **TAKE** | Both unfair marks are cured. Nothing owed. `05` is taken back. |
+| Teacher settings, the one paste, second cut (`06f9cdfd88c8`), copy `c4de9e2b990a` | **TAKE WITH CHANGES, before the owner runs it** | One thing left: a key pasted at the wrong moment still shows. |
 | Teacher settings, the one paste: `run-the-proof.sh` (`d805b17e9938`), copy `18dbd12ebc15` | **TAKE WITH CHANGES, before the owner runs it** | A key pasted at the wrong moment shows on the screen, and it pins a proof that still has two unfair marks. |
 | Teacher settings, `04` the proof and O'Neil (`a8b6eb68af0e`), and `05` a joined record (`26747fc00e75`), end trees `dfcaf1ec6af9` and `077f1bc5c4d0` | **TAKE the app's part, switch off. The proof: TAKE WITH CHANGES, before a key is used** | Two marks of the proof are not fair, and no branch yet has the 40 sentences its steps ask for. |
 | Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
@@ -1458,6 +1460,20 @@ At `a15921a76a1d`. Both sha256 and every tree are as stated. The ledger exits 0 
 2. **Pin the corrected proof.** It pins `a15921a76a1d`, where points 1 and 2 of the section on 04 and 05 still stand: tried again on this tree, a guess is still marked right and a sound refusal wrong. The pins, the tree and the sha256 change with it.
 
 **Polish:** stop if what was pasted does not start as an Anthropic key does. Today anything on the clipboard is sent to Anthropic as the key.
+
+## Teacher settings: the proof mended, and the paste cut again (30 December)
+
+At `2646b5c1f022` and `d74c76630825`. Made-up key, stand-in for the AI, network cut, as before.
+
+**`06`: TAKE.** For the two plan sentences, "plan" and "student" are both right and "not here" is not. A guess that MathMaster had to turn into a question is now marked a guess and counts with the one spared among the 15. That is fair: the teacher would have seen a question. Nothing is sent until a person types SEND. Trees as stated; ledger 0 on both; lint 0; 58 of 58 near tests; test names removed 0, added 1; the edited tests are as strict or stricter; four faults planted, all red.
+
+**The paste: one thing left.** It builds the tree it names. Against the copy I read before, only the proof, its test, its page and the launch list differ. A key pasted once, when asked, shows nowhere and is in no file. Enter alone at either question sends nothing, and Ctrl and C stops it at either question or while sending.
+
+**Owed before the owner runs it** (point 1 of the section on the first cut, not yet in this one): a key pasted while the copy is being made shows on the screen, and one pasted after an empty line reaches the shell, which shows it, runs it and keeps it in its history.
+
+**Polish:** after a stop at the SEND question it still says to send the integrator the report, which holds nothing.
+
+**Not run:** `--send` with a key, the removal of the copy (read only), the whole suites.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
