@@ -2,6 +2,14 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 09:53 UTC: track 3 on the launch line, one file cut again: TAKE
+
+0052-0-VITE-THREE-SETTINGS.patch, sha256 f0988dd44d8b1bbb3be009d0051048f9459e886605a7a6160a27689c3f89b3f1, in place of f0842d1f3b7a, slice-patches/track-sleek-look-on-launch-line/ on claude/lane-polish-fixes-assignments-library at db3265f19c. vite.config.js is as read before; it now also edits one test of the launch line, firstLoadChunks.
+
+- The lane's whole suite had one red there: the test counted one file group in every build. It now names the app's second group, holds the order, allows a harness none, and refuses a priority. As strict as before, and stricter on order.
+- My word of this morning on f0842d1f3b7a missed it: my nearest tests are chosen from changed files under src, functions and scripts, and vite.config.js is at the root. The choice now takes the root's build files too.
+- Trees rebuilt: on ef6131163379, full end 76475806cc95; on b094128cc, website end 3e585f64aa52, step 2 fcd18f39c50e, full end 04834baf7cde, ledger 0. firstLoadChunks and gradesDetailsWords, 17 of 17 there. The rest of the earlier word stands on these trees.
+
 ## 2026-12-30 09:23 UTC: track 3 cut again on the launch line: row 59 TAKE, Gate Rider and the other rows CONFIRMED
 
 slice-patches/track-sleek-look-on-launch-line/ on claude/lane-polish-fixes-assignments-library at e0056f813d. All 132 hashes of its SHA256SUMS are right.
