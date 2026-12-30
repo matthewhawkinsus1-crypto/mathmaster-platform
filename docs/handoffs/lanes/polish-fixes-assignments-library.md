@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-30, 07:55 UTC: the order under the re-cut is ruled; the fit on that base; rows 174, 198, 566 and 624 restated
+
+**The lead, 07:45 to 07:52 UTC, what binds.** Under this line, in this order: the launch line's tip; the WHOLE trial folder `slice-patches/launch-trial-other-side` as it stands at the start (name its last patch and tree), lightweight in it; piece 3's one patch; the contacts patch `4b257c42c3ba` and rows 34 to 36 `02546d80aa50`. Row 330 is tried on top and is not ours to carry. `vite.config.js` gets a three-way join by hand in 0052, kept as a VITE patch file of its own, and the test that was red there proves all three parts live. The goal-panel hunk is not carried. The fingerprint is pinned with its reason. The whole suite runs once on the end. The first-hour lane's button cure `052182002c60` must be in, by number. **Still needed to start: piece 3's firm end tree.**
+
+**The fit, scratch only:** tip `c8fe88c3a566`, trial 01 to 20 (`40fcd45846e7`), contacts, rows 34 to 36: base tree `81c419c954f7`. 135 commits, 114 join, 21 stop. New against the last list: 0081 (`QuestionEngine.jsx`), one more record in 0052 (`ParentContactCenter.jsx`) and one in SERVER-07 (`blankRules.mjs`), all ledger records only. No new code stop. The contacts patch itself stops there on one ledger record (`TeacherWorkspace.jsx`).
+
+**The button cure is this line's 0028:** its lines outside `docs/` are the same as `052182002c60`'s. It joins by itself.
+
+**For the owner. None is built, so there is no patch and no audit; none would have a switch. Not on the decisions page. All four faults are still on the tip.**
+
+| Row | The question | Recommended |
+| --- | --- | --- |
+| 174 | On Create and Assign, may one line under the title, "Already have a lesson file? Paste or upload it", jump to the file buttons, which today are below the whole planner? | yes |
+| 198 | After an upload, may "MathMaster repaired 35 authoring details automatically. Review the assignment in Preflight." become "MathMaster tidied how the file was written. Review the lesson before you use it.", and may "You no longer need to choose a second Classwork/Practice designation here." go? | yes |
+| 566 | In the Adaptive preview, may a question marked SAME FOR ALL say "Set to different numbers, but this question has only one version" in place of the bare word "personalized"? | yes |
+| 624 | May the request a teacher copies for the AI say which questions MathMaster refuses in an exit ticket, a Quiz or a Test? No screen changes. | yes |
+
 ## 2026-12-30, 06:58 UTC: the owner's yes to X6, item 4's sentence and the bytes; a re-cut on the launch line's tip is coming; the fit list is sent
 
 **The owner, on the integrator's page (`docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, Q705 to Q724):** "Yes to Q705 to Q724". Q706: track 3 goes into the launch releases once the join is clean and the suites pass. Q710: X6 yes (0019 to 0023 stay), MF1 yes (item 4's sentence), MF2 yes (the bytes). Each merge, release and switch is still its own yes.
