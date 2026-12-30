@@ -30,6 +30,12 @@ test('the weekly grades: only a Monday at 07:00, summer and winter', () => {
   assert.deepEqual(names('2027-06-14 06:30', '2027-06-14 07:30'), ['publishWeeklyPathGrades']);
 });
 
+test('the two nights the clocks change: each nightly job once, at its own time', () => {
+  const night = ['expireAskTeacherQuestions', 'purgeExpiredLessonImports', 'prunePlatformHealth', 'reduceStudentAnswerHistory'];
+  assert.deepEqual(names('2027-03-13 22:30', '2027-03-14 05:00'), night, 'an hour shorter');
+  assert.deepEqual(names('2027-11-06 22:30', '2027-11-07 05:00'), night, 'an hour longer');
+});
+
 test('how long it was really closed: from its time to its opening; never, if nobody looked again', () => {
   const closes = t('2027-01-14 03:00');
   const MIN = 60_000;
