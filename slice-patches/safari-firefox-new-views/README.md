@@ -42,3 +42,17 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 **CI's student-runtime, student, teacher and teacher-new-view jobs on 1 to 6** (`cf952325685c`, sealed): 4 of 4 pass.
 
 **Not run yet:** the whole unit suite with 6 and 7, `tests/tools`, CI's other browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
+
+## 8, asked for by the lanes lead: a check of CI's asks nobody outside (test only)
+
+`8-THE-PIN-CHECK-ASKS-NOBODY-OUTSIDE.patch`, sha256 `0dd73239d7f53b7c9f9aeca21628b7a07e8b021f692f6acfee6cfed345438246`. **One file for both:** on main `23f5bdcca7c9`, tree `e711c8bc2732`; on the integrator's posted end `ae1bfe9d3e2f`, tree `9101dae7abba`. NOT APPLIED; the integrator places it.
+
+`tests/browser/familyPinContainment.mjs` opens a Recovery in a page built with the app's own settings, and the app reads the student's saved answers as it opens. The driver now answers that read with a made-up record, none saved, and stops anything else that would leave the machine and counts it as a finding.
+
+| On the sealed rig, Chromium | Before | After |
+|---|---|---|
+| main: checks, and calls to the live project | 77 pass, calls blocked | 78 pass, none |
+| the end: the same | 77 pass, calls blocked | 78 pass, none |
+| main, with a saved question that no longer matches let through | | red, 5 findings |
+
+CI's own student job counted 3 blocked calls before, on patches 1 to 6; the same job with 8 on is running on both trees.

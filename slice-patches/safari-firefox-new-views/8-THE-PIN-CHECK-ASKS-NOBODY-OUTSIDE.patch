@@ -1,0 +1,53 @@
+diff --git a/tests/browser/familyPinContainment.mjs b/tests/browser/familyPinContainment.mjs
+index e162678e7..30034449b 100644
+--- a/tests/browser/familyPinContainment.mjs
++++ b/tests/browser/familyPinContainment.mjs
+@@ -10,6 +10,11 @@
+ // turn it into an app crash, and nothing is graded, spent, pinned or erased.
+ // `--slow` adds 6× CPU throttling (a Chromebook).
+ //
++// THE LIVE PROJECT IS NEVER ASKED. A Recovery reads the student's saved answers
++// as it opens, and this page is built with the app's own settings, so that read
++// is answered here with a made-up record: none saved yet. Any other request
++// that would leave this machine is stopped, and is a finding.
++//
+ // Exit code 1 on any finding.
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+@@ -25,8 +30,28 @@ const expect = (condition, text, detail = null) => (condition ? step(text) : fai
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+ 
++// What the app asks as a Recovery opens: a read of one record, and the end of
++// the transaction it was read in, which writes nothing.
++const NOW = '2026-10-01T15:00:00.000000Z';
++const madeUpAnswer = (request) => {
++  const { hostname, pathname } = new URL(request.url());
++  if (hostname !== 'firestore.googleapis.com' || request.method() !== 'POST') return null;
++  const asked = JSON.parse(request.postData() || '{}');
++  if (pathname.endsWith('/documents:batchGet')) return (asked.documents || []).map((missing) => ({ missing, readTime: NOW }));
++  if (pathname.endsWith('/documents:commit') && (asked.writes || []).every((write) => write.verify)) return { writeResults: (asked.writes || []).map(() => ({ updateTime: NOW })), commitTime: NOW };
++  return null;
++};
++const outside = [];
++const answerHere = async (route) => {
++  const answer = madeUpAnswer(route.request());
++  if (answer) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(answer) });
++  outside.push(`${route.request().method()} ${new URL(route.request().url()).hostname}${new URL(route.request().url()).pathname}`);
++  return route.abort();
++};
++
+ const open = async (query) => {
+   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
++  await context.route((url) => /^https?:$/.test(url.protocol) && url.origin !== new URL(ORIGIN).origin, answerHere);
+   const page = await context.newPage();
+   const pageErrors = [];
+   page.on('pageerror', (error) => pageErrors.push(error.message));
+@@ -227,6 +252,7 @@ for (const [name, run] of Object.entries(journeys)) {
+   }
+ }
+ await browser.close();
++expect(!outside.length, 'nothing was asked outside this machine', outside);
+ 
+ console.log(`\n${checks} checks passed, ${findings.length} finding${findings.length === 1 ? '' : 's'}${SLOW ? ' (6× CPU)' : ''}`);
+ process.exit(findings.length ? 1 : 0);

@@ -4,6 +4,14 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 21:05 UTC: the lead's two orders; the guided demo's cure; moving notes
+
+- **CI's student-runtime job, once, on the integrator's end `ae1bfe9d3e2f`:** PASS (988 s). Blocked calls to the live project: 2, one page, `toolFocusAndUndo.html?tool=representationMatch`.
+- **Patch 8, test only:** `familyPinContainment` asks nobody outside. README, last section.
+- **Guided demo, step 3 (off):** red in Chromium too, in a laptop window 660 high. The guide rings only what is in sight and never brought the answer box there. The cure brings it in once, on a laptop only; my first cut did it on a phone too, where the guide's card then lay over the formula, so it was taken back there. To be run again before it is cut.
+- **Moving notes, a graph example, 360x740:** 10 px of empty grid under the buttons, 6 of 6 steps, Chromium. The grid is as wide as its card with no limit to its height, and the heading takes three lines. No number or point is hidden. The files are on the ask-first list: with the lead.
+- The unit suite and CI's other jobs on all seven wait for patch 8's job.
+
 ## 2026-12-30, 20:34 UTC: CI's four browser jobs pass on 1 to 6
 
 Tree `cf952325685c`, CI's fonts, sealed: student-runtime (998 s), teacher (1,376 s), student, teacher-new-view: 4 of 4 pass. Next, one at a time: the lead's run on the integrator's end, the guided demo and moving notes, the unit suite and `tests/tools` on all seven, CI's other 85 browser jobs.
