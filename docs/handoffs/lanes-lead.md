@@ -141,6 +141,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:15 UTC, 30 December 2026: track 3, every piece is on the line (0001 to 0103); not final
+
+- `claude/lane-polish-fixes-assignments-library` at `678a226ec9`. 0103 is the calculator, last, the same bytes `a6b0c306aa29`.
+- Website end, 0001 to 0103: `2d06479e6cf5ccc2ed8ec800d22cd39608910b8d`, ledger 0. Full end with SERVER-01 to 23 and WORKFLOW-01, 02: `dfe325c7aaabf5d6fb39eb26e2d657da9f8cbb2e`, ledger 0. With row 63's WORKFLOW-03, 04: `df1de8b5c630b0a379253810dc23bb6fb6d9149b`. These replace `06fec44fb45e`, `fc3d062eb302` and `94d82861e6da`.
+- NOT FINAL: nothing has run on these ends. Queued on `dfe325c7aaab`, once, after row 63's timing: first load at both ends, lint, tests/tools, the whole platform suite, then four browser jobs (the finisher's three and keyboard-and-names, whose check 0103 changes). Rows 30 and 60's lanes re-run there only the jobs that open a calculator.
+
 ## 01:13 UTC, 30 December 2026: the calculator (CL1) has met the owner's condition and is released to track 3's finisher
 
 - Row 39's lane, on `998f821ecd609caa15ca06d12930c90c60112114` (track 3's earlier full end `fb27995c347f` plus `FOUR-FUNCTION-CALCULATOR-LOOK` `a6b0c306aa29…`), ledger 0, no server functions:
