@@ -45,6 +45,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/district-readiness.mjs': 'refuses',
   'scripts/export-district-data.mjs': 'refuses',
   'scripts/grant-late-passes.mjs': 'refuses',
+  'scripts/list-old-live-challenge-lobbies.mjs': 'refuses',
   'scripts/mark-district-ended.mjs': 'refuses',
   'scripts/migrate-integrity-override-notes.mjs': 'refuses',
   'scripts/pay-late-pass-bonus.mjs': 'refuses',
