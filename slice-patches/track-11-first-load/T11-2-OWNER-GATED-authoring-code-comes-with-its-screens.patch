@@ -424,6 +424,40 @@ index 000000000..6a25dd52d
 +}
 +if (failures.length) { console.error(`\n${failures.length} finding(s):\n- ${failures.join('\n- ')}`); process.exit(1); }
 +console.log('\nauthoring code with its screens: done.');
+diff --git a/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs b/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
+index 4f8a49709..22b6928a9 100644
+--- a/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
++++ b/tests/browser/teacherWorkflow/teacherCodeRecovery.mjs
+@@ -18,8 +18,8 @@
+ // blank screen, half a list, or the panel for a bug. The browser is given the
+ // HTML page for the chunk here, as Hosting would:
+ //
+-//   C1  the idle prefetch of the authoring code fails: nothing is shown, and
+-//       Home stays as it was
++//   C1  the authoring code, asked for as the pointer reaches Assignments and
++//       not by Home at rest, fails: nothing is shown, and Home stays as it was
+ //   C2  Assignments, which reads the authoring code as it draws: "MathMaster
+ //       was just updated"; once the new version is there, its button loads a
+ //       page that draws
+@@ -191,11 +191,13 @@ const scene = async (label, run) => {
+ // C1, C2: the authoring code's chunk is gone.
+ await scene('C1/C2', async () => {
+   const { context, page, asked } = await openTeacher({ fail: [AUTHORING_CODE] });
+-  // The workspace fetches it once the browser is idle (at the latest 5 s, at 1x CPU).
+-  const deadline = Date.now() + 30_000;
+-  while (!asked.length && Date.now() < deadline) await page.waitForTimeout(250);
+-  await page.waitForTimeout(1500);
+-  expect('C1 the idle prefetch asks for the authoring code once Home has drawn', asked.length > 0, 'no request for it within 30 s');
++  // What the workspace fetches once the browser is idle has been asked for by now (at the latest 5 s, at 1x CPU).
++  // The authoring code is not of it: the owner's answer Q____ (T11-2).
++  await page.waitForTimeout(6500);
++  expect('C1 Home at rest does not ask for the authoring code', asked.length === 0, `${asked.length} request(s)`);
++  await sidebar(page, 'Assignments').hover();
++  await untilAsked(page, asked);
++  expect('C1 Assignments reached for, the authoring code is asked for', asked.length > 0, 'no request for it within 30 s');
+   expect('C1 its failure shows nothing', (await panel(page).count()) === 0, await panel(page).first().innerText().catch(() => ''));
+   expect('C1 and Home stays', await homeHeading(page).isVisible(), 'Home\'s heading is gone');
+   await sidebar(page, 'Assignments').click();
 diff --git a/tests/platform/appShellSplit.test.mjs b/tests/platform/appShellSplit.test.mjs
 index 63c12e9fd..4c24bd426 100644
 --- a/tests/platform/appShellSplit.test.mjs

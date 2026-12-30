@@ -1,6 +1,6 @@
 # Track 11: owner-gated patches, NOT APPLIED
 
-**None of these may be applied before the owner's yes, by number.** Each names its question; the number goes where the patch says `Q____`. (Figures of an earlier cut, on an earlier base, are in this file's history; do not use its T11-1 `8441bbf00ff3` or `81fbe35eb469`, or its T11-2 `d89cbb1c6a32`.)
+**None of these may be applied before the owner's yes, by number.** Each names its question; the number goes where the patch says `Q____`. (Figures of an earlier cut, on an earlier base, are in this file's history; do not use its T11-1 `8441bbf00ff3` or `81fbe35eb469`, or its T11-2 `d89cbb1c6a32` or `7e0fb96c00f8`.)
 
 **Base of each:** `claude/lane-after-release-set` at `3c48a26ae7e4eaf10c8701c8b6968be041b7702d` with its trial 02 to 61, tree `c6e8e9b791d18888f6b1752fc6754a69767899de`. The joined first load is in it. `git apply --index`; together, in the order of the table (`--3way` for lines beside another's; no conflict). Switch ledger 0 in one step from `9c9f13f819e7` on each and together.
 
@@ -9,10 +9,10 @@
 | **The base** | | `c6e8e9b791d1` | **133,820 / 629,041 / 758,579** | **2,361,427 / 2,363,870** |
 | T11-5 answer-keeping | MOVE | `bdb8bceded33e77504807228f023ffa54549941f` | 133,305 / 604,534 / 735,594 | 2,363,570 / 2,366,405 (earlier base) |
 | T11-1 math | SAVING | `21be61b16b4b6fac279583b1f600ce0a40c29041` | 133,820 / 629,042 / 758,570 | 2,361,438 / 2,136,274 (the cut before; its code differs by a few lines) |
-| T11-2 authoring | SAVING | `a69504ff5553961311185f32c7dec89ea7deed56` | 133,820 / 629,042 / 758,570 | 2,361,436 / 1,345,673 |
-| **The three together** | | `e8adcdba8c8a14a14a754fa24fed9eb91e8e0f00` | **133,305 / 604,534 / 735,573** | **2,363,509 / 1,102,293** (the cut before) |
+| T11-2 authoring | SAVING | `ab0c095555c7df62927e516fbe83b20572a21231` | 133,820 / 629,042 / 758,570 | 2,361,436 / 1,345,673 |
+| **The three together** | | `ccd4ec2415f8dd1e579e7abda1aaecf87836729f` | **133,305 / 604,534 / 735,573** | **2,363,509 / 1,102,293** (the cut before) |
 | OFFLINE words | not about bytes | `4b5ff7d88ae19e622e7776adc26d56aa4cf7b9b4` | 1 more on each Home | |
-| All four | | `5e5629cadc0d86a02eb2c2188901c8ffc072ff4e` | | |
+| All four | | `93f22673939fbf53892861e5cd6eb1ce94e98b11` | | |
 
 **Each may land alone:** by itself none adds to Home. The 1 on student Home is not code: with T11-2 its 103 files are the same but for other files' names in them (the auditor found the same).
 
@@ -74,6 +74,7 @@
 - **When a new version is released while a teacher's Home is open,** the first opening of Assignments says "MathMaster was just updated". So does today's app (driven on both, by the auditor too): that screen's own file was never fetched ahead. **One thing is worse than today:** an assignment's details opened on Home, then "Review / edit setup": today it opens, with the patch the message comes, before any edit is made. By reading, "Edit questions" there does the same, as its editor opens and before Save (my drive of it did not open the editor on either build, so it shows nothing).
 - **Offline from Home:** Assignments says "Check that this device is connected to the internet", as today.
 - `tests/platform/authoringCodeComesWithItsScreens.test.mjs`, written first; ten breaks, each red. Four existing tests (`appShellSplit`, `firstLoadTeacherHome`, `firstLoadTeacherWorkspace`, `firstLoadTeacherHeadroom`) change the line that said the code is fetched on every visit. In the built app: `authoringCodeComesWithItsScreens.mjs`.
+- **An existing CI check changes too,** scene C1 of `teacherCodeRecovery.mjs` (audit three found it red with the cut before, `7e0fb96c00f8`, which I had not run it on). It held that the authoring code is fetched at rest and that its failure shows nothing. Now: it is not asked for at rest, it is as the pointer reaches Assignments, and its failure still shows nothing and leaves Home as it was. C1 to C4 pass; C1 goes red on today's app, and when nothing asks ahead. Nothing in `src` changed, so the bytes above stand.
 
 ## T11-4, "Recommended skills" a moment later: timed, and not worth asking
 
@@ -95,8 +96,8 @@ A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other
 
 ## WORKFLOW, not applied: CI runs the three checks in the built app
 
-`WORKFLOW-NOT-APPLIED-ci-runs-the-three-later-code-checks.patch`, on the three together; end tree `ca52e1960f85ee7b31280019c2a8d46134b29035`. It needs all three. One new job, `later-code`, in `student-teacher-journeys.yml`: builds the app as production does and runs the three. On the rig, with the T11-1 before this one: 3 of 3 pass, 178, 84 and 119 seconds, **six and a half minutes for the job**, side by side with the others. T11-1's check now has one more scene, about 15 seconds. The 792 tests that name a workflow or the CI plan pass. GitHub has not run it.
+`WORKFLOW-NOT-APPLIED-ci-runs-the-three-later-code-checks.patch`, on the three together; end tree `30dd491ef9140f2d61292541ba416a954c3c9f2f`. It needs all three. One new job, `later-code`, in `student-teacher-journeys.yml`: builds the app as production does and runs the three. On the rig, with the T11-1 before this one: 3 of 3 pass, 178, 84 and 119 seconds, **six and a half minutes for the job**, side by side with the others. T11-1's check now has one more scene, about 15 seconds. The 792 tests that name a workflow or the CI plan pass. GitHub has not run it.
 
 ## Run, and not run yet
 
-**The three together, `e8adcdba8c8a`: green.** Whole unit suite 26,152 tests, 26,150 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174; lint, the production build and the first-load budget exit 0. (`npm ci` not run again: the locks are the same.) RUNNING, no result yet: the same on each patch alone. Not run: CI's browser jobs, but for the new one above and C5 to C7. Audited (`docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`): each TAKE once a whole suite ends green, the workflow TAKE after the three. **The new T11-1 is not audited yet.**
+**The three together, `e8adcdba8c8a` (as now, but for that one browser script): green.** Whole unit suite 26,152 tests, 26,150 pass, 0 fail, 2 skipped; `tests/tools` 2,174 of 2,174; lint, the production build and the first-load budget exit 0. (`npm ci` not run again: the locks are the same.) The 1,002 unit tests in files that name the teacher's browser checks pass on the tree as it is now. RUNNING or waiting, no result yet: the same on each patch alone, and CI's own browser jobs for the teacher's and the student's screens on the four together. Of CI's 76 browser jobs for these files the others are not run and not queued: accessibility but for the teacher sweeps and the new teacher view, themes, large text, work view, and most of the student gates. Audit: track 6's auditor read the first two cuts; audit three is reading these, and its verdict is owed.
