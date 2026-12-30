@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 21:59 UTC. Track 16, unworked answers: re-cut on the lead's rulings.** `slice-patches/unworked-answers/`, six files now.
+  - **01b is new:** the two lines of a test of `main` that follow 01 are in a file of their own. The two land as one step, on the owner's yes (AC19).
+  - **02 fires only where a solved inequality is asked for in words:** 28 questions, not 44. **04 is new, content:** four lesson labels say which letter to solve for; with it, 32.
+  - **Running:** the whole suite on 00 to 02 over the integrator's new end. Nothing goes back to audit as ready before it is green.
 - **2026-12-30 21:46 UTC. Track 16, unworked answers: 00, 01 and 02 cut again on audit two's findings.** It took 00 and 02 with changes and said "not yet" to 01: right answers were refused in a few cases. All its points are in, each with a test, and no existing test had to be loosened for them.
   - **Counts now:** of 100,643 answers none change under either rule. 01 changes 8 questions, 02 changes 44. 00 no longer changes the file that audit two measured in the first load; the measure is to be run again.
   - **Running:** the whole suite on 00 to 02 over the integrator's new end. **Next:** the decimal and simplest-form settings.

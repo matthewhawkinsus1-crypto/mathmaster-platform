@@ -1,0 +1,62 @@
+diff --git a/docs/plans/switch-ledger/notes/four-labels-say-solved.md b/docs/plans/switch-ledger/notes/four-labels-say-solved.md
+new file mode 100644
+index 0000000000..3cc5f64caa
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/four-labels-say-solved.md
+@@ -0,0 +1,8 @@
++# Four lesson labels say "solved for"
++
++**What changes.** Four answer boxes in three lessons are keyed with a solved inequality, but their labels ask only for "an inequality for" or "the miles for
++which". An inequality still to be solved answers those words, so the solved-inequality rule leaves the boxes alone. The labels now say which letter it is to
++be solved for, and the rule then covers them.
++
++**Not applied, and what it needs.** The owner's yes, and then a re-import of the lessons, which is a yes of its own. A lesson already given to a class keeps
++its questions until then.
+diff --git a/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json b/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json
+index ef8d1b8bc9..6d2809784f 100644
+--- a/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json
++++ b/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities.json
+@@ -535,7 +535,7 @@
+             },
+             {
+               "id": "ineq",
+-              "label": "An inequality for the number of boxes, b, in this region",
++              "label": "An inequality for the number of boxes, b, in this region, solved for b",
+               "answer": "b<=420",
+               "acceptedAnswers": [
+                 "0<=b<=420"
+@@ -692,7 +692,7 @@
+             },
+             {
+               "id": "ineq",
+-              "label": "An inequality for the number of boxes, b, in this region",
++              "label": "An inequality for the number of boxes, b, in this region, solved for b",
+               "answer": "b>420",
+               "inputProfile": "inequality",
+               "acceptedAnswers": [
+diff --git a/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json b/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json
+index 22b3888d6d..f305c31e3a 100644
+--- a/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json
+@@ -648,7 +648,7 @@
+             },
+             {
+               "id": "more",
+-              "label": "An inequality for the numbers of items b for which candles earn MORE than popcorn",
++              "label": "An inequality for the numbers of items b for which candles earn MORE than popcorn, solved for b",
+               "answer": "b > 20",
+               "inputProfile": "inequality",
+               "acceptedAnswers": [
+diff --git a/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json b/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json
+index 807819ad3e..ef7f5dcebb 100644
+--- a/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json
++++ b/teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing_Honors.json
+@@ -2282,7 +2282,7 @@
+           "responses": [
+             {
+               "id": "cheaper",
+-              "label": "The miles x for which Company A costs less than Company B",
++              "label": "The miles x for which Company A costs less than Company B, as an inequality solved for x",
+               "answer": "x > 100",
+               "inputProfile": "inequality"
+             },

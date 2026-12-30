@@ -1,95 +1,95 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
-index 178e7fcaea..693072c8d1 100644
+index 178e7fcaea..74e314a791 100644
 --- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 @@ -9,7 +9,10 @@
  {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
-+{"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"8d6e288bf7ec961c","at":"+909,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"8d6e288bf7ec961c","at":"+909,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
-+{"key":"a81fef137d4a8a32","at":"+890","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"a81fef137d4a8a32","at":"+890","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
 diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
-index ff5c9c84f5..c70a49715c 100644
+index ff5c9c84f5..135be5a326 100644
 --- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
 @@ -4,7 +4,9 @@
  {"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
  {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"bc26fac97fe38646","at":"+31","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"bc26fac97fe38646","at":"+31","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
 -{"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
 +{"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
-+{"key":"ecbea7aebb066c8e","at":"+359,3","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"ecbea7aebb066c8e","at":"+359,3","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
 new file mode 100644
-index 0000000000..cc56021021
+index 0000000000..358e3d971e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/givenTypedBack.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"5aa4dc2e7aaa87ab","at":"+1,91 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"5aa4dc2e7aaa87ab","at":"+1,91 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
 new file mode 100644
-index 0000000000..124c3501c2
+index 0000000000..8584144cd2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/givenTypedBackPolicy.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"7798ad1d923351e7","at":"+1,105 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"7798ad1d923351e7","at":"+1,105 (added)","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
-index 85969655c6..e7cf74e482 100644
+index 85969655c6..f9ce18f394 100644
 --- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
 @@ -4,8 +4,12 @@
  {"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
  {"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
-+{"key":"86aee83d14b031fc","at":"+133,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"93a5d342f1f6af77","at":"+79,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"86aee83d14b031fc","at":"+133,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"93a5d342f1f6af77","at":"+79,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
-+{"key":"c6573bf4a764c37a","at":"+45,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"c6573bf4a764c37a","at":"+45,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 -{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
 +{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
-+{"key":"f9db2966c61a06fd","at":"+244","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"f9db2966c61a06fd","at":"+244","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
-index 9e702eff7a..e6eb3a4df3 100644
+index 9e702eff7a..6d7dd132ff 100644
 --- a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
 @@ -1,7 +1,8 @@
  [
 -{"key":"8d16a4c44221e7c5","at":"+13","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
-+{"key":"0792c191c422bbd3","at":"+13,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"0792c191c422bbd3","at":"+13,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"c25e1d1656601ffe","at":"+451,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
  {"key":"c8061d991b1a4795","at":"+534","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
-+{"key":"ed8a24e2b9c093b1","at":"+135","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"ed8a24e2b9c093b1","at":"+135","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"f4821b117c34ad41","at":"+845,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
  {"key":"fcc7f0ca2966dd17","at":"+536","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
 new file mode 100644
-index 0000000000..78d8f3374c
+index 0000000000..1445092540
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"264c2b6591b1ae1f","at":"+61","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"2d35fb85482cd7e5","at":"+688","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"bd9c63da9ae9d20f","at":"+259","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"c01f53fa6721b250","at":"+380","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"ee44a3bee3771698","at":"+270","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"264c2b6591b1ae1f","at":"+61","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"2d35fb85482cd7e5","at":"+688","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"bd9c63da9ae9d20f","at":"+259","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"c01f53fa6721b250","at":"+380","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"ee44a3bee3771698","at":"+270","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/the-question-typed-back.md b/docs/plans/switch-ledger/notes/the-question-typed-back.md
 new file mode 100644
@@ -109,7 +109,7 @@ index 0000000000..7d44855945
 +**Where.** `functions/shared/givenTypedBack.mjs` (reading), `functions/shared/givenTypedBackPolicy.mjs` (which mathematics is a given), and one call
 +beside the improper-fraction rule in each grader. Proof: `tests/platform/givenTypedBack.test.mjs`; counts with the patch.
 diff --git a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
-index a517a95503..aa8a0c0359 100644
+index a517a95503..c197b4332c 100644
 --- a/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
 +++ b/docs/plans/switch-ledger/src/LiteralGrader.jsx.json
 @@ -1,4 +1,5 @@
@@ -117,22 +117,22 @@ index a517a95503..aa8a0c0359 100644
  {"key":"31b2a2303d27e911","at":"+48,6","box":"a","what":"The formula box is drawn only when the question has a formula (waits for the owner's yes) (notes/no-empty-formula-box.md)"},
 -{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"}
 +{"key":"4f4c9c2fc44a321d","at":"+58,5","box":"a","what":"On an equation question the variable stands beside its answer box, for the owner's yes (notes/label-beside-its-box.md)"},
-+{"key":"f379fc7ad95bd413","at":"+22","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"f379fc7ad95bd413","at":"+22","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
-index 9ee3f1ac0c..97c0002371 100644
+index 9ee3f1ac0c..181e295b45 100644
 --- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 +++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 @@ -1,6 +1,9 @@
  [
  {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
-+{"key":"1dc1313790fb40f7","at":"+187,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"4849ceb85563b8ad","at":"+503","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"1dc1313790fb40f7","at":"+187,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"4849ceb85563b8ad","at":"+503","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
  {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
 -{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
 +{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
-+{"key":"f749fad369d45af9","at":"+40,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"f749fad369d45af9","at":"+40,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
  ]
 diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
 index f2ba59833d..c4fbf8ce81 100644
@@ -707,30 +707,6 @@ index 0fb7642e54..24450994b8 100644
    ['a scenario that has a translation is read on neither side', 'Write the line.', 'Escribe la recta.', 'Use slope-intercept form.', 'Usa la forma pendiente-intersección.', 'y=-3x+5', ['3x+y=5', 'y=-3x+5'], [true, true]],
    ['a question with a heading and no prompt of its own', undefined, 'Escribe la ecuación de la recta.', null, null, 'y=-3x+5', ['3x+y=5', 'y=-3x+5']],
  ];
-diff --git a/tests/platform/lessonAnswerCheck.test.mjs b/tests/platform/lessonAnswerCheck.test.mjs
-index 12f3fd2a60..7c5bd54d34 100644
---- a/tests/platform/lessonAnswerCheck.test.mjs
-+++ b/tests/platform/lessonAnswerCheck.test.mjs
-@@ -488,7 +488,8 @@ test('boxes that state their own problem: arithmetic left to do needs a look', (
-     ['Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', '1/2 + 1/3 =', '1/2+1/3'], ['Evaluate $\\frac{3}{4} + 1$.', '3/4 + 1 =', '1+3/4'], ['Simplify $\\frac{x}{2} + \\frac{x}{3}$.', 'x/2 + x/3 =', 'x/3+x/2'],
-     ['Evaluate $(\\frac{1}{2})(\\frac{1}{3})$.', '(1/2)(1/3) =', '(1/3)(1/2)'], ['Evaluate $2(-3)$.', '2(−3) =', '2(-3)'], ['Simplify $x - (-3)$.', 'x − (−3) =', 'x-(-3)'],
-   ]) says(asks(prompt, [box(label, key)]), 'needsYourLook');
--  says(asks('Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', [box('1/2 + 1/3 =', '5/6')]), 'needsYourLook', undefined, /takes 1\/2 \+ 1\/3 itself/);
-+  // The box no longer takes the problem typed back (givenTypedBackPolicy.mjs), so there is nothing to warn of: it was a look before.
-+  says(asks('Evaluate $\\frac{1}{2} + \\frac{1}{3}$.', [box('1/2 + 1/3 =', '5/6')]), 'checked');
- });
- 
- test('boxes that state their own problem: what else the question says about the answer', () => {
-@@ -504,7 +505,8 @@ test('boxes that state their own problem: what else the question says about the
-   says({ ...plain, sectionTitle: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
-   says({ ...plain, instructions: 'Opposites' }, 'needsYourLook', undefined, /words may ask for something more/);
-   says(asks('Simplify $\\sqrt[3]{x^2}$. Write the answer as a radical.', [box('∛(x²) =', 'x^(2/3)')]), 'needsYourLook', undefined, /words may ask for something more/);
--  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'needsYourLook', undefined, /takes 10⁰ itself/);
-+  says(asks('Evaluate $10^0$.', [box('10⁰ =', '1')]), 'checked');
-+  says(asks('Evaluate $10^0$.', [box('10⁰ =', '10^0')]), 'needsYourLook');
- });
- 
- test('a lesson: every question is listed, in order, and counted; and the lesson is not changed', () => {
 diff --git a/tests/platform/responseInspectorReasons.test.mjs b/tests/platform/responseInspectorReasons.test.mjs
 index e3ea4834d8..39885b6a45 100644
 --- a/tests/platform/responseInspectorReasons.test.mjs

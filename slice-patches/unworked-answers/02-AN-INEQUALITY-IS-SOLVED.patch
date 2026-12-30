@@ -1,127 +1,127 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/mathPath.js.json b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
-index 693072c8d1..c8f8d84337 100644
+index 74e314a791..93c9d46bd9 100644
 --- a/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/mathPath.js.json
 @@ -5,16 +5,16 @@
  {"key":"27ed27d979b6cd46","at":"+58","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"32e5cfb75212971d","at":"+52","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"3b9d2de497eeaf4d","at":"+126","box":"a","what":"My Math Path reads the box unit through the module with the longer readings (Q154)."},
-+{"key":"427389dd00d95ad2","at":"+890,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
++{"key":"427389dd00d95ad2","at":"+890,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"453c44b5b8c5baa9","at":"+54","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"689cf30246a400fb","at":"+357,10","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
  {"key":"7a1c71fe6ac822f9","at":"+804,20","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"7e425123683bbec1","at":"+50","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
- {"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"8d6e288bf7ec961c","at":"+909,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"87b38243aa9a171f","at":"+150,7","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"8d6e288bf7ec961c","at":"+909,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"a77359b51084b421","at":"+70","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
--{"key":"a81fef137d4a8a32","at":"+890","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"a81fef137d4a8a32","at":"+890","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"ad78cdc4a83b58b9","at":"+73","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"c4086afddd4441fa","at":"+81","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."},
  {"key":"d7803611999005b2","at":"+41,3","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
 -{"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."}
 +{"key":"efddcd017fa6d42f","at":"+26,7","box":"d","what":"A fix (the integrator, 2026-12-22): a box's own options are shown in an order drawn from the item's seed; ids, keys and grading do not change."},
-+{"key":"fdee3da9f01a2d4c","at":"+910,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"}
++{"key":"fdee3da9f01a2d4c","at":"+910,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
-index c70a49715c..c7df10193e 100644
+index 135be5a326..a3a5d23480 100644
 --- a/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/answerUtils.mjs.json
 @@ -3,10 +3,10 @@
  {"key":"4db0e24974453bdf","at":"+294","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"596b4438a8dff9d1","at":"+366","box":"c","what":"Wording only: an example in a comment or a maintainer's note is replaced with our own."},
  {"key":"6deb16be6d2ceebd","at":"+297","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
-+{"key":"7f87023d86927e5c","at":"+31,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
++{"key":"7f87023d86927e5c","at":"+31,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"84ee72b37c782f72","at":"+391","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
--{"key":"bc26fac97fe38646","at":"+31","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"bc26fac97fe38646","at":"+31","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"c790eccfaf1c4fab","at":"+30","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"cc11af1fefb4993f","at":"+18","box":"d","what":"a swapped capital is wrong where the key uses the letter both ways"},
  {"key":"cc6f1747e9bfbf4e","at":"+530","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
--{"key":"ecbea7aebb066c8e","at":"+359,3","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
-+{"key":"e0f5cff3f2fb3b3a","at":"+360,5","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"}
+-{"key":"ecbea7aebb066c8e","at":"+359,3","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"e0f5cff3f2fb3b3a","at":"+360,5","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
-index e7cf74e482..f3b39798e6 100644
+index f9ce18f394..417489f8ab 100644
 --- a/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/ordinaryResponseGrading.mjs.json
 @@ -1,15 +1,15 @@
  [
  {"key":"09337386d97a189b","at":"+309,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"32c4ca8d8d894078","at":"+58,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
-+{"key":"3b9a6febe9787f48","at":"+81,3","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
++{"key":"3b9a6febe9787f48","at":"+81,3","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"50701889a6a1de2f","at":"+177,2","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"57d23957f7e4b87b","at":"+20","box":"d","what":"an equal formula is right in solveLiteral"},
-+{"key":"75499fd4e44b7867","at":"+45,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
++{"key":"75499fd4e44b7867","at":"+45,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"770beb0a3f76141e","at":"+313,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
- {"key":"86aee83d14b031fc","at":"+133,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"93a5d342f1f6af77","at":"+79,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+ {"key":"86aee83d14b031fc","at":"+133,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"93a5d342f1f6af77","at":"+79,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"998896106426ffe4","at":"+298","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
  {"key":"9f0dff0f29f94bc9","at":"+143,3","box":"d","what":"an equal formula is right in solveLiteral"},
--{"key":"c6573bf4a764c37a","at":"+45,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"d5675dd2d0a3f0d7","at":"+247","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
+-{"key":"c6573bf4a764c37a","at":"+45,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"d5675dd2d0a3f0d7","at":"+247","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"e19e74e00dadf972","at":"+60,0","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
 -{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
--{"key":"f9db2966c61a06fd","at":"+244","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+-{"key":"f9db2966c61a06fd","at":"+244","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +{"key":"f0fa7e79637da8f6","at":"+45,12","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
-index e6eb3a4df3..82c800f431 100644
+index 6d7dd132ff..272730d494 100644
 --- a/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/responseInspector.mjs.json
 @@ -1,8 +1,8 @@
  [
--{"key":"0792c191c422bbd3","at":"+13,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"73dee3e26bd1732a","at":"+13,3","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
+-{"key":"0792c191c422bbd3","at":"+13,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"73dee3e26bd1732a","at":"+13,3","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"c25e1d1656601ffe","at":"+451,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
  {"key":"c8061d991b1a4795","at":"+534","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
--{"key":"ed8a24e2b9c093b1","at":"+135","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
-+{"key":"e23be2159f999d15","at":"+136","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
+-{"key":"ed8a24e2b9c093b1","at":"+135","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
++{"key":"e23be2159f999d15","at":"+136","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"f4821b117c34ad41","at":"+845,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
  {"key":"fcc7f0ca2966dd17","at":"+536","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
-index 78d8f3374c..c872e1a0ac 100644
+index 1445092540..fede3955e9 100644
 --- a/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/responseInspectorReasons.mjs.json
 @@ -1,7 +1,7 @@
  [
--{"key":"264c2b6591b1ae1f","at":"+61","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"2d35fb85482cd7e5","at":"+688","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"bd9c63da9ae9d20f","at":"+259","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"c01f53fa6721b250","at":"+380","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"ee44a3bee3771698","at":"+270","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
-+{"key":"333ea60b9994ce8b","at":"+382","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
-+{"key":"7986e7b00576db07","at":"+61,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
-+{"key":"7a1afad881bd5d49","at":"+690,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
-+{"key":"b872feb02ce67771","at":"+260,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
-+{"key":"be69ec0a6900ce25","at":"+272","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"}
+-{"key":"264c2b6591b1ae1f","at":"+61","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"2d35fb85482cd7e5","at":"+688","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"bd9c63da9ae9d20f","at":"+259","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"c01f53fa6721b250","at":"+380","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"ee44a3bee3771698","at":"+270","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
++{"key":"333ea60b9994ce8b","at":"+382","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"7986e7b00576db07","at":"+61,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"7a1afad881bd5d49","at":"+690,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"b872feb02ce67771","at":"+260,2","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"be69ec0a6900ce25","at":"+272","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
 new file mode 100644
-index 0000000000..1849265368
+index 0000000000..64b7827990
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/solvedInequality.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"035d9fcfd63fac86","at":"+1,42 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"}
++{"key":"035d9fcfd63fac86","at":"+1,42 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json
 new file mode 100644
-index 0000000000..2a5e14bc6b
+index 0000000000..b718f0f7db
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/solvedInequalityPolicy.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"1026963cdcc5cce1","at":"+1,50 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"}
++{"key":"00b2c8f395132cd5","at":"+1,54 (added)","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/an-inequality-is-solved.md b/docs/plans/switch-ledger/notes/an-inequality-is-solved.md
 new file mode 100644
-index 0000000000..1877fe50d9
+index 0000000000..84dbf89a6b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/an-inequality-is-solved.md
 @@ -0,0 +1,11 @@
 +# An inequality is solved when its letter stands alone
 +
-+**What changed.** A typed box whose key is a solved inequality, one letter against a number, refuses an inequality that still has solving to do. In a
++**What changed.** A typed box whose key is a solved inequality, one letter against a number, and whose label or question asks to solve it, refuses an inequality that still has solving to do. In a
 +lesson, on My Math Path, on a test, in Live Challenge and in a one-box question. No switch: an unsolved inequality was never the asked form.
 +
 +**What stays.** The solved inequality either way round and in any spelling; a box whose key or accepted answers hold an unsolved one; a question that
@@ -131,21 +131,21 @@ index 0000000000..1877fe50d9
 +**Where.** `functions/shared/solvedInequality.mjs`, `functions/shared/solvedInequalityPolicy.mjs`, and one call beside the rule before it in each grader
 +(the question typed back). Proof: `tests/platform/solvedInequality.test.mjs`; counts with the patch.
 diff --git a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
-index 97c0002371..6e499787f9 100644
+index 181e295b45..c0a88f5922 100644
 --- a/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 +++ b/docs/plans/switch-ledger/src/platform/simulation/teacherPathRuntime.js.json
 @@ -1,9 +1,9 @@
  [
  {"key":"15b398cac3e73b28","at":"+28,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
--{"key":"1dc1313790fb40f7","at":"+187,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
--{"key":"4849ceb85563b8ad","at":"+503","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"1dc1313790fb40f7","at":"+187,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
+-{"key":"4849ceb85563b8ad","at":"+503","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"},
  {"key":"4d98a8ea3dd9b755","at":"+34","box":"a","what":"The teacher simulation reads the box unit through the module with the longer readings (Q154), as the server does."},
-+{"key":"c0bfde571ff61ceb","at":"+189,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
-+{"key":"c8a4c93e8ca3a6ae","at":"+40,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
-+{"key":"cb103e6b2489b8a5","at":"+507","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for; solvedInequality.test.mjs"},
++{"key":"c0bfde571ff61ceb","at":"+189,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"c8a4c93e8ca3a6ae","at":"+40,4","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
++{"key":"cb103e6b2489b8a5","at":"+507","box":"d","what":"SOLVED-INEQUALITY (a fix): an inequality with the solving left to do is not marked right where a solved one is asked for in words; solvedInequality.test.mjs"},
  {"key":"d88535690a206475","at":"+31,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
 -{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"},
--{"key":"f749fad369d45af9","at":"+40,2","box":"d","what":"GIVEN-TYPED-BACK (a fix): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
+-{"key":"f749fad369d45af9","at":"+40,2","box":"d","what":"GIVEN-TYPED-BACK (a fix, waits for the owner's yes to AC19): the question's own given typed back is not marked right; givenTypedBack.test.mjs"}
 +{"key":"da9522644098531f","at":"+813,12","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the simulator counts nothing for a blank, as the server"}
  ]
 diff --git a/functions/lib/mathPath.js b/functions/lib/mathPath.js
@@ -341,16 +341,17 @@ index 0000000000..971c968eae
 +  && String(entry ?? '').length <= 240 && isUnsolvedInequality(entry);
 diff --git a/functions/shared/solvedInequalityPolicy.mjs b/functions/shared/solvedInequalityPolicy.mjs
 new file mode 100644
-index 0000000000..e41e1a2b74
+index 0000000000..7d71614c06
 --- /dev/null
 +++ b/functions/shared/solvedInequalityPolicy.mjs
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,54 @@
 +/*
 + * WHICH BOXES ASK FOR A SOLVED INEQUALITY (solvedInequality.mjs).
 + *
-+ * A typed box whose key is one letter against a number, `x > 2`: that is an
-+ * answer, a range or a boundary, and never an inequality to be solved. Four
-+ * things keep a box as it was:
++ * A typed box whose key is one letter against a number, `x > 2`, and whose label
++ * or question asks for it in words: solve, solution, range, domain. "Write an
++ * inequality for the number of boxes" does not: any true one answers that.
++ * Four things keep such a box as it was:
 + *
 + *   - an author who lists an unsolved form among the accepted answers;
 + *   - a question that shows an absolute value: "write the two outside
@@ -367,6 +368,8 @@ index 0000000000..e41e1a2b74
 +import { isSolvedInequality, isUnsolvedInequality } from './solvedInequality.mjs';
 +
 +const ABSOLUTE_VALUE = /\||\\[lr]?vert(?![A-Za-z])|\babs\(/;
++// The words that ask for it: the box's label, or the question's.
++const ASKS_TO_SOLVE = /\b(?:solv(?:e|es|ed|ing)|solutions?|range|domain)\b/i;
 +const RESTRICTION = /\b(?:restriction|condition)s?\b/i;
 +const keysOf = (field = {}) => [field?.answer, field?.expected, ...(Array.isArray(field?.acceptedAnswers) ? field.acceptedAnswers : []), ...(Array.isArray(field?.accepted) ? field.accepted : [])]
 +  .filter((key) => key !== undefined && key !== null);
@@ -378,6 +381,7 @@ index 0000000000..e41e1a2b74
 +  const keys = keysOf(field);
 +  return isSolvedInequality(keys[0]) && !keys.some(isUnsolvedInequality) && !isChoice(field)
 +    && !['equivalence', 'gradingMode', 'answerForm'].some((rule) => field?.[rule])
++    && [...fieldTexts(field), ...questionTexts(question)].some((text) => ASKS_TO_SOLVE.test(text))
 +    && !fieldTexts(field).some((text) => RESTRICTION.test(text))
 +    && ![...questionTexts(question), ...fieldTexts(field)].some((text) => ABSOLUTE_VALUE.test(text));
 +};
@@ -453,10 +457,10 @@ index 39885b6a45..f09975471d 100644
    for (const [field, typed, rules, sentence] of cases) {
 diff --git a/tests/platform/solvedInequality.test.mjs b/tests/platform/solvedInequality.test.mjs
 new file mode 100644
-index 0000000000..5bebbcdca7
+index 0000000000..21bb7e290e
 --- /dev/null
 +++ b/tests/platform/solvedInequality.test.mjs
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,80 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { createRequire } from 'node:module';
@@ -480,7 +484,7 @@ index 0000000000..5bebbcdca7
 +  assert.deepEqual([path, oneBox], [lesson, lesson], `${prompt} ${typed}: every surface agrees`);
 +  return lesson;
 +};
-+const PLAN = 'A plan costs $25 and $5 for each gigabyte. You can spend $75. Which numbers of gigabytes fit?';
++const PLAN = 'A plan costs $25 and $5 for each gigabyte. You can spend $75. Solve for g, the number of gigabytes.';
 +
 +test('an inequality with the solving left to do is refused where a solved one is asked for', async () => {
 +  for (const typed of ['5g+25<=75', '5g\\le50', 'g-10<=0', '-g\\ge-10', '50\\ge5g', '2g≤20', '6g<=5g+10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
@@ -496,17 +500,24 @@ index 0000000000..5bebbcdca7
 +  assert.equal(isSolvedInequality('\\mathrm{2x}>4'), false);
 +});
 +test('a restriction or a condition may be stated before it is solved', async () => {
-+  assert.equal(await everywhere('The square root is real for some x.', 'x>=-2', 'x+2>=0', { label: 'Real-domain restriction' }), true);
-+  assert.equal(await everywhere('The boat moves.', 'v>2', 'v-2>0', { label: 'Condition on v' }), true);
++  assert.equal(await everywhere('Solve it. The square root is real for some x.', 'x>=-2', 'x+2>=0', { label: 'Real-domain restriction' }), true);
++  assert.equal(await everywhere('Solve it. The boat moves.', 'v>2', 'v-2>0', { label: 'Condition on v' }), true);
 +});
 +test('a wrong solved inequality is wrong, as before', async () => {
 +  for (const typed of ['g>=10', 'g<10', 'g<=11', 'h<=10']) assert.equal(await everywhere(PLAN, 'g<=10', typed), false, typed);
 +});
++test('a box that does not ask for a solved inequality takes any true one', async () => {
++  for (const [prompt, label] of [['Read the graph.', 'An inequality for the number of boxes, b'], ['You need at least 15.', 'Write an inequality for b']]) {
++    assert.equal(await everywhere(prompt, 'b>=15', '2b>=30', { label }), true, label);
++    assert.equal(await everywhere(prompt, 'b>=15', '2b>=30', { label: `${label}, solved for b` }), false, label);
++  }
++  for (const label of ['Range', 'The solution set', 'Domain region 1']) assert.equal(await everywhere('Read the graph.', 'b>=15', '2b>=30', { label }), false, label);
++});
 +test('an unsolved key keeps its box as it was', async () => {
 +  assert.equal(await everywhere('Write the budget as an inequality.', '25+5g<=75', '5g+25<=75'), true);
 +  assert.equal(await everywhere('Write the budget as an inequality.', '25+5g<=75', '5g<=50'), true);
-+  assert.equal(await everywhere('Write the half-plane.', 'y>=2x+1', 'y-2x>=1'), true);
-+  assert.equal(await everywhere('Write the half-plane.', '2x+1<=y', 'y-2x>=1'), true);
++  assert.equal(await everywhere('Solve for y. Write the half-plane.', 'y>=2x+1', 'y-2x>=1'), true);
++  assert.equal(await everywhere('Solve for y. Write the half-plane.', '2x+1<=y', 'y-2x>=1'), true);
 +});
 +test('an author who also takes an unsolved form, and one who also takes a chain', async () => {
 +  assert.equal(await everywhere(PLAN, 'g<=10', '5g<=50', { acceptedAnswers: ['5g<=50'] }), true);
