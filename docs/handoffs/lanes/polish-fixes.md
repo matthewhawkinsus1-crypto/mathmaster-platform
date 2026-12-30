@@ -302,9 +302,9 @@ Q531 and Q532 are on main (#1014, Q558).
 
 MIDDLE-SCHOOL-KEYS-STAY-RIGHT is on main (#1033).
 
-**ASVAB-KEYS-SOLVE-THEIR-QUESTION and ASVAB-TABLES-ARE-SERVED: READY, wait for the owner's yes to merge.** Audit seven: TAKE both, 30 December. On main `98d633ee78cd`: sha256 `613a2dbd2f6a…`, tree `4dbeb5f08be7`, then `cb84ff349355…`, tree `016765cae1a3`. Functions package only; first load +0. `slice-patches/after-release/on-1033/README.md`.
+**ASVAB-KEYS-SOLVE-THEIR-QUESTION and ASVAB-TABLES-ARE-SERVED: READY, the owner's yes is Q701.** Audit seven: TAKE both, 30 December. On main `98d633ee78cd`: sha256 `613a2dbd2f6a…`, tree `4dbeb5f08be7`, then `cb84ff349355…`, tree `016765cae1a3`. Functions package only; first load +0. `slice-patches/after-release/on-1033/README.md`.
 
-**ASVAB-ONE-RIGHT-CHOICE-ANYWHERE (03) and COURSE-TABLES-NO-FIXED-PLACE (04): READY, wait for the owner's yes to merge.** Audit seven: TAKE both, 30 December. On main `7ee7fe4b1ead` with 01 and 02: sha256 `6bf4abcfb08d…`, tree `80a8b73e4be0`, then `0a64d83762e9…`, tree `5f8df7bbcb94`. Same README.
+**ASVAB-ONE-RIGHT-CHOICE-ANYWHERE (03) and COURSE-TABLES-NO-FIXED-PLACE (04): READY, the owner's yes is Q701.** Audit seven: TAKE both, 30 December. On main `7ee7fe4b1ead` with 01 and 02: sha256 `6bf4abcfb08d…`, tree `80a8b73e4be0`, then `0a64d83762e9…`, tree `5f8df7bbcb94`. Same README.
 
 **STEP-KEPT-AS-THE-STUDENT-LEAVES: READY, waits for the owner's two yeses (first-load bytes; merge).** Audit seven: TAKE, 27 December. sha256 `c674d882aba7…`, tree `2d7a5e851132` on the next main `54ecf00dcbd1`. Lands after the CI set, together with that set's patch 16: `slice-patches/after-release/README.md`.
 
@@ -337,5 +337,5 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 ## For the owner
 
 1. `STEP-KEPT-AS-THE-STUDENT-LEAVES`: may it add 26 bytes (compressed) to the student Home's first load and 49 to the teacher's? Recommended: yes. It keeps a student's step.
-2. The two ASVAB patches: may they merge? Recommended: yes. Two questions mark a wrong answer right today, and 57 are shown without their table. They reach students with a functions release, and in My Math Path after **Refresh ASVAB release**. Marks already given stay as they are.
-3. Patches 03 and 04: may they merge? Recommended: yes. In 03 one ASVAB choice changes a word: "A repair bill of $450 was **raised** by $50 and then split into $40 payments. How many payments?" (it said "cut", which fitted the equation too). 04 needs a course Path release, and adds 0 bytes to first load before compression (+3 sign-in, +35 student Home, +40 teacher Home after it).
+
+The integrator reports the owner's yes (Q701) to patches 01 to 04 as one pull request, after R5's release is closed and before R7.
