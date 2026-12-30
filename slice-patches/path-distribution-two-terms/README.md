@@ -23,7 +23,10 @@ Then, on the fully built tree:
 - Whole test suite: 25,576 tests, 25,574 pass, none fail, two skipped (they need a Firestore emulator). It ran in four parts. A time limit stopped part 2 partway, so that part was run again in full.
 - The `audits-and-builds` job: pass.
 - First load (sign-in, student Home, teacher Home): 138,273 / 663,035 / 789,200 bytes. Change from the tree with the two Algebra I patches: 0 / 0 / -2.
+- Algebra I certification, run by the auditor on this tree, not by this lane: all steps pass, 61 of 61 tests, 0 findings.
 
-**Not run:** any browser job, any emulator suite, and the Algebra I certification, on this patch. Reason: it changes only the numbers one question draws. The two Algebra I patches under it did have six browser jobs, six emulator suites and the certification.
+The auditor says TAKE, with nothing owed.
+
+**Not run:** any browser job and any emulator suite, on this patch. Reason: it changes only the numbers one question draws. The two Algebra I patches under it did have six browser jobs, six emulator suites and the certification.
 
 **Withdrawn:** the first cut, sha256 `543a0ade933d`, which left the 1 in.
