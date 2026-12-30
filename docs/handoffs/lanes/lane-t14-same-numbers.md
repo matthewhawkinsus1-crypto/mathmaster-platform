@@ -32,12 +32,12 @@ Pieces 2 and 3 were cut again at the auditor's asking (02 as `ce95df562566`, `bb
 | Built site, switches off, one fixed build stamp | the base tree and each of the five trees, 745 files each | all six the same, byte for byte; first load unchanged |
 | Lint | tree `36fd64a55300` | no error |
 | Whole unit suite, and `tests/tools` | tree `36fd64a55300` | running. On the withdrawn `98f173360e03`: 25,891 pass, 0 fail, 2 skipped; and 2,169 pass, 0 fail |
-| CI's two browser jobs: `afterLastMiss` is in one, `workedExamplePlayer` in the other | the withdrawn tree `98f173360e03`, switches off: the same built site | 28 of 29 commands pass, both of those among them. `readAloudTranslate.mjs` stopped: a page took over 8 seconds to open while other checks ran beside it. To be run again alone |
+| CI's two browser jobs: `afterLastMiss` is in one, `workedExamplePlayer` in the other | earlier cuts, switches off: the same built site as this one. The first on `98f173360e03`, the second on `605638ae9a13` | both pass, 29 of 29 commands. The second failed once before, on `98f173360e03`: in `readAloudTranslate.mjs` a page took over 8 seconds to open while other checks ran beside it |
 | Looked at on the shared sealed rig ("proved"), as a made-up student, 1366 x 768 and 360 wide | the cut before this one, `605638ae9a13`, with the switches on, the integrator's line and the note cards' switches in a scratch copy; switches off on the withdrawn `98f173360e03`, the same built site | see below; only the rule for what is one of the student's questions has changed since |
 
 **What was seen, both widths.** Off: the example, and "Practice one like this", as today. On: a note card's "Watch it" plays a system drawn for everyone to its crossing point, which fits the grid, and Close brings the card back; the worked example plays to its answer and closes; one asked for on Practice opens; a practice problem stays the same after an answer is checked, and "Another one like this" gives a new one. Where a lesson's own example is the only one there is and may not play, no "Try a similar one" button shows; where it may, the button shows and plays it. No page error, nothing scrolls sideways.
 
-**Not finished:** the unit suites, that one browser command, the auditor's verdict. **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
+**Not finished:** the unit suites, the auditor's verdict on 02 and 03. **Not run**, agreed with the lanes lead: CI's other 84 browser jobs and the emulator suites. With the switches off the built site is the same byte for byte, and no server function, rule or index is touched.
 
 ## Questions for the owner
 
