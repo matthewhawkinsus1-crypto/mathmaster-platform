@@ -160,6 +160,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:50 UTC: track 17 ("The server keeps a device's verdict"): whole suite ended, one red, the lane's own; 02 and 12w MUST land together
+
+`claude/lane-t17-shared-graders`, status page at `4b1e0ceba`; patch files and sums unchanged. NOT READY.
+
+- On the end tree `e79a23505720` (01 to 12, without 12w): platform suite 25,597 tests, 25,594 pass, 2 skipped (they ask for a real callable transaction), 1 red; tools 2,165 of 2,165; lint 0; switch test 14 of 14 (no switch is added).
+- The red: `tests/platform/integrationSuiteCoverage.test.mjs` (every emulator suite must be run by CI). Patch 02 adds an emulator suite and only 12w, the WORKFLOW patch, adds its CI step. With 12w on, tree `87bb2af13c11`, that file and the three CI test files pass, 56 of 56. The whole suite has not yet been run with 12w (ordered).
+- **For the integrator: 02 and 12w must land together** (the lane's earlier note that 12w could be placed apart was wrong). 12w also applies straight after 02 (tree `228dd8db398f`). If the workflow file cannot be touched yet, hold 02 and 12w; the rest has not been cut or tried without 02. Since 12w adds a CI step it is the owner's yes by number; the one line with minutes is asked of the lane.
+- Waiting: the audit of the second cut (audit one cannot be started, the session limit), the integrator's word by file, the owner's SV1 and SV2.
+
+**Track 15, exams:** the lane compared every changed bank and draft file with the exact base by a script of its own (`only-hints-moved.py`): patches 1 to 4, 44 files, 55 families, only the hint and the version moved, each version by one; patch 5, 6 families, only the raw table code gone and the version moved. That script is a lane's own too; the ledger proof stays as ruled (its auditor, the repository's own command).
+
 ## 30 December 2026, 16:50 UTC: the hint lanes' ledger helper `rebuild.mjs` is NOT TRUSTED (second audit); how the ledger is proved for the three hint cuts
 
 Audit by the Algebra II hints auditor (page `docs/handoffs/lanes/audit-t15b.md`, last section, on `claude/lane-audit-t15b`) of the mended helper (sha256 `1d471c27b1be`, `claude/lane-t15-hints` at `f18d26faf`): on a clean patch it is right (ledger 0; lessons, tests and documents passed unboxed) and its own test passes 11 of 11, but 11 of the auditor's 22 planted faults got past it; each is on the page with a cure, four cures tried on a copy and working. The helper is a lane's convenience in the patch folders; it is not part of the app.
