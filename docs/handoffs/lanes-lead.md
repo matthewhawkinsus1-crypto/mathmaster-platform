@@ -160,6 +160,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:01 UTC: track 15 exams: a small patch 6, OWNER-GATED, NOT APPLIED; owner question H7
+
+`claude/lane-t15-hints-exams` at `758c3603e`; tree before `fcd91a4720c1` (after patch 5), after `c2beb725c8d9`; sha256 in the lane's status file. Not audited yet. One SAT circle question's line shown after a miss gives the rule its new hint no longer gives (it was so before these patches):
+
+- OLD: "A central angle is twice an inscribed angle that intercepts the same arc."
+- NEW: "Both angles share an arc, but they are not the same size. Check how you compared them."
+
+Only that line and the version move. The hint test now reads these lines too and was red on this one first. Nearest tests 44 of 44; both SAT release checks pass; a wider run is under way. The lane read this line for all 55 families: no other gives away what its hint asks.
+
+**H7 (owner).** May one SAT circle question stop telling students the rule after a first miss, once the audit has passed? Recommendation: yes.
+
+Noted for later, not started: most of those after-a-miss lines are one general sentence (such as "Use the algebraic structure of the expression and preserve equivalence") that helps a student little. Rewriting them would be a piece of work of its own, for the owner to choose.
+
 ## 30 December 2026, 17:00 UTC: track 15: the three hint cuts' ledgers PROVED the repository's own way; Algebra I TAKE by reading; the sweep's poll
 
 Algebra II hints auditor, page `docs/handoffs/lanes/audit-t15b.md` on `claude/lane-audit-t15b`.
