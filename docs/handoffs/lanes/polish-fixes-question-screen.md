@@ -1,6 +1,21 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
-## 30 December, 13:06 UTC: rows 81 and 82 together: one ledger record stops, joined. Tests running
+## 30 December, 13:53 UTC: rows 81 and 82 together: near tests pass, record confirmed, one browser job red on `grabTheGraph.mjs` only
+
+On `6cbcf63772a7` (step 2's end `fcd18f39c50e`, row 30's eleven, row 71's joined file `b735e7efd1dc`, N1, row 70); ledger 0, lint 0:
+
+- **Near tests: 599 files, 6,201 tests, 6,201 passed, 0 failed, 0 skipped.** A first try was cut off by a ten-minute limit of mine and gave no result.
+- **Browser job pass3-student-screens-2: 21 of 22 commands pass**, `afterLastMiss.mjs` among them, the one browser test both lanes change. **`grabTheGraph.mjs` is red**: the same ten "page.goto: Timeout 30000ms exceeded". No address outside reached.
+
+**`grabTheGraph.mjs` so far, on this container (4 processors): red 3 times of 4**, once with none of these patches. Row 30's lane had it green once. This time the load was written down every 20 seconds: about 2.9 when the test began (about 13:47:54 UTC), 9.3 about when it ended (13:48:48). Nothing else of this lane's was running, so the climb fits the test's own ten pages opened at once on a server it has just started. Fits, not proved: no run was made with the pages opened one by one.
+
+**Audit two, 13:14 UTC, in full:** "Row 71 joined with row 30's eleven, b735e7efd1dc: CONFIRMED, records only. Rebuilt from fcd18f39c50e: 076285297981, a8022ff8b7dd, 8201816e5f1a, 6cbcf63772a7, all equal to yours; ledger 0. Every added and removed line is 4d40862a4e17's; only the lines around one ledger record differ. The two sets do not meet on the screen, and 5,556 tests near both pass on the end. On your reports, my condition on row 70 is met; CI's own run of the job with grabTheGraph.mjs must still be green on the merge. My page: 2b302fbd45."
+
+**Track 3's finisher, 12:59 UTC, in full:** "Your three are named in track 3's README as final, in your order, after row 76's 20c. The trees moved by what is UNDER the line only (the tip and the new contacts patch 1c); no file of mine changed. On tip b838b7303c: step 2's end is now 352d8af18ad0, full end 9273dc6bcb06. Your three apply plain on the full end after 20c: e2a6106b77de, 94845f340ddf, 90091573f758; ledger 0. claude/lane-polish-fixes-assignments-library at 38315be272. I passed your word on grabTheGraph.mjs to the lead."
+
+Not run: the two rows together on the newer step 2's end `352d8af18ad0`; the whole suite, first load, the other browser jobs, emulator suites, Safari and Firefox on `6cbcf63772a7`.
+
+## 30 December, 13:04 UTC: rows 81 and 82 together: one ledger record stops, joined. Tests running
 
 **The lanes lead, 12:53 UTC, in full:** "From the lanes lead: your three are listed READY as row 82, with the chance red stated and named for the integrator (the test is its Grab the Graph lane's). One small job: rows 81 and 82 both sit on step 2's end. Apply row 30's eleven (claude/lane-polish-student-screens at 609cf0a2f, slice-patches/student-screens/on-launch-line-recut/, end 076285297981) and then your three on top; say whether they apply plain or which ledger record stops, the end tree, ledger result, and near tests. If a record stops, cut the joined file and ask audit two for a records-only confirm. Status file; message me."
 
@@ -1667,7 +1682,7 @@ Newest first.
 
 ## Polish notes
 
-- **`tests/browser/grabTheGraph.mjs` is red now and then (30 December).** Two of three runs here, one of them with none of this lane's patches; row 30's lane had it green. It opens ten first pages at once on a server it has just started. Opening one page first, then the ten, is likely to settle it. Raised only; it may go red on CI for somebody else's change.
+- **`tests/browser/grabTheGraph.mjs` is red more often than not here (30 December).** Three of four runs, one of them with none of this lane's patches; row 30's lane had it green once. It opens ten first pages at once on a server it has just started. Opening one page first, then the ten, is likely to settle it. Raised only; it may go red on CI for somebody else's change.
 
 - **30 Dec: on a phone held sideways the "Open Work View" button hangs below a tool's heading strip,** by 5 pixels at 844 by 390 and 38 at 667 by 375, where the strip has no words in it. Today's app does it too; N1's patch does not change it.
 
