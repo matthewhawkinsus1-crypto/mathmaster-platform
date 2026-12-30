@@ -115,7 +115,7 @@ try {
       await form.locator('button[type="submit"]').click();
       await page.getByRole('status').filter({ hasText: studentId }).first().waitFor({ timeout: 60_000 });
       // The form empties only after the lists behind it are read again: what is typed before that is lost.
-      await form.locator('input[pattern="[0-9]{1,20}"]:placeholder-shown').waitFor({ timeout: 60_000 });
+      await field(form, 'District/SIS').locator('input:placeholder-shown').waitFor({ timeout: 60_000 });
       check((await row(studentId))?.[DISTRICT_FIELD] === HERE, `student ${studentId}'s roster row, made on the screen, carries the district`);
     }
   });
