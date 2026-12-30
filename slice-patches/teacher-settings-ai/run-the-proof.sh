@@ -8,6 +8,7 @@
 #   4. saves what it printed in one file on this computer, with no key in it, and removes the copy.
 #
 # The key is held in memory, given to that one program, and forgotten. It is never on a command line or in a file.
+# Nothing typed or pasted while this runs shows on the screen, and what was not asked for is thrown away.
 # No Google Cloud or Firebase project is opened. No switch is changed. Nothing is released.
 set -euo pipefail
 set +x
@@ -23,11 +24,19 @@ REPORT="$HOME/mathmaster-ai-proof-$(date -u +%Y%m%d-%H%M%S).txt"
 stop() { printf '\nSTOP: %s\nNothing was sent.\n' "$1"; exit 2; }
 [ $# -eq 0 ] || stop 'this takes no words after it. Never type a key there.'
 [ -t 0 ] || stop 'this needs a person at the terminal.'
+# From here to the end nothing typed shows, so a key pasted too early, or twice, is not on the screen; and what is left
+# over is thrown away before each question and before every end, so that it never reaches the shell.
+SCREEN="$(stty -g)"
+COPY=''
+forget() { while IFS= read -rs -t 0.4 -n 1 _; do :; done; }
+finish() { trap '' INT TERM HUP; forget; [ -z "$COPY" ] || rm -rf "$COPY"; stty "$SCREEN" 2>/dev/null || true; }
+trap finish EXIT
+trap 'printf "\nStopped.\n"; exit 130' INT TERM HUP
+stty -echo
 for tool in git node npm; do command -v "$tool" >/dev/null || stop "$tool is not on this computer."; done
 node -e 'process.exit(typeof require("node:module").registerHooks === "function" ? 0 : 1)' || stop "Node $(node -v) is too old. It needs 22.15 or later. In Cloud Shell: nvm install 22"
 
 COPY="$(mktemp -d "${TMPDIR:-/tmp}/mathmaster-proof.XXXXXX")"
-trap 'rm -rf "$COPY"' EXIT
 cd "$COPY"
 
 echo 'Making the copy. This takes a minute or two.'
@@ -42,17 +51,21 @@ for part in 04-THE-PROOF-AND-ONEIL 06-THE-PROOF-MENDED; do put "$SETTINGS" "slic
 for part in $(parts 54 61); do put "$LINE" "$part"; done
 for part in 05-FOUR-SIMPLER-LINES after-release-list/05b-LIST-OF-LONG-TEXTS after-release-list/06-MOVING-EXAMPLES-AND-NOTES-ON after-release-list/07-WATCH-IT-ON after-release-list/08-GRADED-NOTES-1-THE-RECORD; do put "$NOTES" "slice-patches/moving-notes-launch/$part.patch"; done
 [ "$(git write-tree)" = "$AUDITED" ] || stop "this is not the copy that was audited ($(git write-tree))."
-(cd functions && npm ci --ignore-scripts --no-audit --no-fund --silent) || stop 'the parts it needs could not be installed.'
+(cd functions && npm ci --ignore-scripts --no-audit --no-fund --silent </dev/null) || stop 'the parts it needs could not be installed.'
 
 LOOK="$(node scripts/teaching-settings-ai-proof.mjs)" || stop 'the look without sending did not work.'
 printf '%s\n' "$LOOK" | head -n 2
 case "$LOOK" in *' 40 made-up sentences.'*) ;; *) stop 'it does not have all 40 sentences.' ;; esac
 
-printf '\nPaste the Anthropic key and press Enter. It does not show. To stop, press Enter alone.\n'
+forget
+printf '\nPaste the Anthropic key ONCE and press Enter. It does not show. To stop, press Enter alone.\n'
 KEY=''
 IFS= read -rs KEY || true
 KEY="${KEY//[[:space:]]/}"
+forget
 [ -n "$KEY" ] || stop 'no key was given.'
+[[ "$KEY" =~ ^sk-ant-[A-Za-z0-9_-]+$ && "${KEY#sk-ant-}" != *sk-ant-* ]] || { KEY=''; stop 'that is not one Anthropic key. It starts with sk-ant- and is pasted once.'; }
+printf 'Got it. The next question asks for the word SEND. That does not show either.\n'
 
 status=0
 ANTHROPIC_API_KEY="$KEY" node scripts/teaching-settings-ai-proof.mjs --send | tee "$REPORT" || status=$?
