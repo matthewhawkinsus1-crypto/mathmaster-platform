@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **Track 16's list, first half,** counts on `docs/handoffs/lanes/answer-checker-survey-track16.md`, sampled by hand (no patch) | **Not ready for the owner as "224".** At least 18 are not faults. The detail is with the lead |
 | **On main `4c57c407a3e5`, after files 01 to 15 of `slice-patches/hints-join/`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `ba1167241`, both off**:** `16-TOOL-HINT` `a381b5fb0552…`, tree `c5fbf567e098`; `17-RESULT-IN-VIEW-AFTER-TOOL-HINT` `0dd83d715d5a…`, tree `afcb9d8a6ec6` | **CONFIRMED, both.** No added or removed line differs from the cuts I took (`437aada71b86`, `45d1c3a46abd`). The owner's yes is still needed, and the lane's whole suite and browser jobs. Files 01 to 15 are not in this word |
 | **Track 16's list,** `docs/handoffs/lanes/answer-checker-survey-track16.md` on `claude/lane-answer-checker-survey` at `960da25d5f`, rows W6 to W12, read by hand (no patch) | **Cut nothing from W12, W7 or W8 as they stand.** W12: a multiple is what the box asks for in 7 of its 67 boxes. W10 is right. W6 and W9 are the owner's |
 | **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers 00, second cut, `8608b64420d6…`, tree `c2ded8301b09`, branch `claude/lane-answer-checker-survey` at `09fb11d363` | **TAKE, once the owner says yes** to 1 byte of first load, and the lane's whole suite and browser jobs are green. Replaces `c398f7ec3609`. 01 and 02 are being cut again: no word on them yet. 03, the content patch, is audit one's |
@@ -739,6 +740,16 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16's list, the first half (30 December)
+
+Sampled by hand from rows the lane sent by message. Counts only here; the detail went to the lead and the lane.
+
+- **Sorts asking for a reason, 31:** 14 ask for none, in their words or on the board. The other 17 ask, and the board already tells the student that the reason is for the teacher and is not marked.
+- **Work asked for, no box, 11:** 4 come off. Two are marked through their choices, and two say the work is done on paper. Of the other 7 I read 5, and all 5 hold.
+- **Step-by-step equations and named methods, 160:** they need a look in a browser before anyone counts them. The lane has been asked.
+- **Long division, 2:** both ask for it by name.
+- **Not read:** the 20 number boxes that do not hold a form.
 
 ## Track 15, the hint on a tool question and the result in view, joined to main (30 December)
 
