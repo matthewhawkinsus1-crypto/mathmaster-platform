@@ -62,3 +62,13 @@ Cut on `d84b42b9a` with the after-release list 02 to 32 (without 26 and 27) and 
 - **Checked:** its tests, `toolNumberBoxFractions.test.mjs` green with no new exception, the whole Grab the Graph browser check, lint, its own ledger. With the switch off, two exact builds with and without it have no difference.
 - **For the join:** counted from the whole list's base, its two source files need joined ledger records, as 24's do.
 - **Audit ten: TAKE,** nothing owed; the Grab the Graph lane read and ran it, nothing to change. The whole suite has not run on it: the release that takes it needs one. On this list, 5 (`src/App.css`) needs joined ledger records besides 4.
+
+## 12, a fault in 7, found by audit ten
+
+`12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING.patch`, sha256 `0cf08f979519d63cd0fdd0057e1a0b9196ffd97c919e41fbe5c779812453dfb6`.
+Cut on the third step's end, tree `1e519f6047f2`; after it `8655ac457665`.
+
+- **The fault:** 7 read `settings/serverGrading` in `advanceSectionRecovery` before the call refuses a student whose class does not have the assignment: 10 reads where `touchedBeforeRefusing.expected.json` allows 9. `test:callable-isolation:emulator` was red: 4 of 5.
+- **The mend:** the read moves inside the transaction, after every refusal and before any write. The table is not changed. A test holds the order. A call that is not refused reads and does what it did.
+- **Seen:** that suite is 4 of 5 without the mend and 5 of 5 with it. Lint and its own ledger are clean.
+- **A correction:** "emulator 901 of 901" above was `test:challenge-finish` alone. CI runs about 40 more emulator suites, and this one was not run for the set. All the ones without a browser, but the storage rules, are being run on this tree.
