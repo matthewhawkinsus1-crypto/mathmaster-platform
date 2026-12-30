@@ -1,0 +1,25 @@
+From c65a9ea5ecbf703fbd68870027b8274deb84e3ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:03:04 +0000
+Subject: [PATCH] New courses: the switch ledger with the brackets read
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/toolMath/waveGraph/waveReading.mjs.json | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+index 10d7f2c907145ab8d2c753f6466a00278121f356..1b5c2e46273366ccc8d54d9cb0d3a253e6030ee0 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"0110488e01c1a9df","at":"+1,90 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"633e43b81de617ad","at":"+26","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"d5a3e8e8933ef6f8","at":"+32","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"d78145cb7139a8e0","at":"+20,3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"8e66d97337669f41","at":"+1,93 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+-- 
+2.43.0
+

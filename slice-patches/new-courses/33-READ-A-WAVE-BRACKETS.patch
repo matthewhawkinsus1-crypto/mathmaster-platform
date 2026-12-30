@@ -1,0 +1,93 @@
+From c44fe2b23698470cf18cc9a3c5d5cbd6baba94b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:00:06 +0000
+Subject: [PATCH] Reading a wave: brackets round a number are read
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../toolMath/waveGraph/waveReading.mjs.json   |  5 ++++-
+ .../shared/toolMath/waveGraph/waveReading.mjs |  7 +++++--
+ tests/platform/waveReading.test.mjs           | 21 ++++++++++++++++---
+ 3 files changed, 27 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+index 0c108f36c44f655b8c4bd0e05e78c6e3b8defbf9..10d7f2c907145ab8d2c753f6466a00278121f356 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveReading.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"0110488e01c1a9df","at":"+1,90 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"0110488e01c1a9df","at":"+1,90 (added)","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
++{"key":"633e43b81de617ad","at":"+26","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
++{"key":"d5a3e8e8933ef6f8","at":"+32","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
++{"key":"d78145cb7139a8e0","at":"+20,3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/functions/shared/toolMath/waveGraph/waveReading.mjs b/functions/shared/toolMath/waveGraph/waveReading.mjs
+index dcda03e7a51346bf509b9e425320b9a92fc2556c..8588403e8eba71017790f9841032848bdaf9f1d8 100644
+--- a/functions/shared/toolMath/waveGraph/waveReading.mjs
++++ b/functions/shared/toolMath/waveGraph/waveReading.mjs
+@@ -17,16 +17,19 @@ import { ASKED_FIELDS, inSteps, lengthText, lowest, xText } from './waveMath.mjs
+ 
+ const TYPED_MOST = 24;
+ const DASHES = /[−–—]/g;
++// Brackets round the whole number, or round its top with the minus inside: -(3π/4), (-4π), (-3π)/4.
++const bracketsOff = (said) => said.replace(/^(-?)\s*\(\s*(-?)([^()]*)\)$/, (all, before, inside, number) => (before && inside ? all : `${before || inside}${number.trim()}`))
++  .replace(/^\(\s*-([^()]*)\)(?=\s*[/π*·×])/, '-($1)');
+ /** What was typed as { top, under, pi } in lowest terms, or null when it is not one number. */
+ export const readTyped = (value) => {
+   if (typeof value !== 'string' || value.length > TYPED_MOST) return null;
+-  const said = value.replace(DASHES, '-').replace(/\\?pi/gi, 'π').trim().replace(/^\+\s*/, '');
++  const said = bracketsOff(value.replace(DASHES, '-').replace(/\\?pi/gi, 'π').trim().replace(/^\+\s*/, ''));
+   const mixed = /^(-?)\s*(\d{1,4})\s+(\d{1,4})\/(\d{1,4})$/.exec(said);
+   if (mixed) return Number(mixed[4]) ? lowest((mixed[1] ? -1 : 1) * (Number(mixed[2]) * Number(mixed[4]) + Number(mixed[3])), Number(mixed[4]), false) : null;
+   if (/[\dπ.]\s+[\d.]/.test(said)) return null; // "3 4" is two numbers, never 34
+   const text = (/^-?\d{1,3}(,\d{3})+$/.test(said) ? said.replace(/,/g, '') : said).replace(/\s+/g, '').replace(/(\d|\))[*·×](?=π)/, '$1');
+   const [, minus, top, pi, under] = /^(-?)(\d{1,6}(?:\.\d{0,4})?|\.\d{1,4})?(π?)(?:\/(\d{1,4}))?$/.exec(text)
+-    || /^(-?)\((\d{0,4})(π)\)\/(\d{1,4})$/.exec(text) || [];
++    || /^(-?)\((\d{0,4})(π?)\)\/(\d{1,4})$/.exec(text) || [];
+   const [, minusF, topF, underF] = /^(-?)\((\d{1,4})\/(\d{1,4})\)π$/.exec(text) || /^(-?)(\d{1,4})\/(\d{1,4})π$/.exec(text) || [];
+   if (topF) return Number(underF) ? lowest((minusF ? -1 : 1) * Number(topF), Number(underF), true) : null;
+   if (!top && !pi) return null;
+diff --git a/tests/platform/waveReading.test.mjs b/tests/platform/waveReading.test.mjs
+index 585c6b9ddff036bb5e5d827765d07418900dee56..72c3dc91bb827306c7e28d434a505b4aa85266ef 100644
+--- a/tests/platform/waveReading.test.mjs
++++ b/tests/platform/waveReading.test.mjs
+@@ -85,13 +85,15 @@ test('a stretch is right exactly when the wave runs from a low point to the next
+ 
+ test('a number is read however a student writes it, and only when it is one number', () => {
+   const same = (list, top, under, pi) => list.forEach((said) => assert.deepEqual(readTyped(said), { top, under, pi }, JSON.stringify(said)));
+-  same(['3π/4', '3pi/4', '3 π / 4', '3Pi/4', '(3/4)π', '3/4π', '(3π)/4', '0.75π', '.75π', '3*π/4', '3·pi/4', '6π/8', '+3π/4', '3\\pi/4'], 3, 4, true);
++  same(['3π/4', '3pi/4', '3 π / 4', '3Pi/4', '(3/4)π', '3/4π', '(3π)/4', '0.75π', '.75π', '3*π/4', '3·pi/4', '6π/8', '+3π/4', '3\\pi/4', '(3π/4)', '( 3π / 4 )'], 3, 4, true);
++  same(['-3π/4', '-(3π/4)', '−(3π/4)', '(-3π)/4', '( − 3 pi ) / 4', '(-3/4)π', '(-3π/4)', '-(3π)/4'], -3, 4, true);
++  same(['-4π', '(-4π)', '-(4π)'], -4, 1, true);
+   same(['-π/2', '−π/2', '– pi/2', '-(π)/2', '-1π/2', '-0.5π', '-(1/2)π'], -1, 2, true);
+   same(['1.5', '3/2', '1 1/2', '1.50', '6/4'], 3, 2, false);
+   same(['0', '0π', '-0', '0/3', '0.0'], 0, 1, false);
+   same(['2000', '2,000', '2000.'], 2000, 1, false);
+-  same(['-1 1/2'], -3, 2, false);
+-  ['', ' ', 'x', 'none', '3 4', '3 π 4', '3.1 4', 'π 2', 'π/0', '1/0', '1 1/0', '(1/0)π', '3/π', 'ππ', '2,00', '1,2', '3..4', '1/2/3', '5 ft', '∞', '--2', '=3', '0..5', '1'.repeat(30), null, undefined, 3, {}, []].forEach((said) => assert.equal(readTyped(said), null, JSON.stringify(said)));
++  same(['-1 1/2', '-(1 1/2)', '(-3)/2', '(-3/2)', '-(3)/2'], -3, 2, false);
++  ['', ' ', 'x', 'none', '3 4', '3 π 4', '3.1 4', 'π 2', 'π/0', '1/0', '1 1/0', '(1/0)π', '3/π', 'ππ', '2,00', '1,2', '3..4', '1/2/3', '5 ft', '∞', '--2', '-(-2)', '-(-3π)/4', '-(-3/4)π', '(--2)', '()', '-()', '()/4', '(3 4)', '(3)(4)', '3(4)', '(1/0)', '(3π', '3π)', '=3', '0..5', '1'.repeat(30), null, undefined, 3, {}, []].forEach((said) => assert.equal(readTyped(said), null, JSON.stringify(said)));
+   // What may stand before a number depends on what is asked.
+   assert.equal(right(ITEMS.usual, { ...USUAL, midline: 'y = 1', maximum: 'y=4' }), 'maximum minimum midline amplitude period');
+   assert.equal(right(ITEMS.stretch, { ...STRETCH, increasingFrom: 'x = 0', increasingTo: 'x=2pi' }), 'period increasing decreasing');
+@@ -191,3 +193,16 @@ test('assigned: six questions import with no error, and the server marks each; t
+   assert.match(edited((q) => { q.asks = ['zeros']; }), /`asks` that is not a list/);
+   assert.match(edited((q, set) => { set.sections[0].role = 'dol'; }), /is a Sine and Cosine Graphs question on a DOL/);
+ });
++
++test('what the student has typed is reported as they work, so the close can mark it', async () => {
++  const { openToolDraftRenderer } = await import('./helpers/toolDraftRender.mjs');
++  const renderer = await openToolDraftRenderer({ cacheName: 'wave-reading' });
++  try {
++    const answers = { maximum: '4', period: '2p' };
++    const { works, errors } = await renderer.open({ id: 'wave-reading-reports', type: 'waveGraph', toolId: 'waveGraph', prompt: 'Describe it.', switchOn: 'NEW_COURSES', ...ITEMS.usual }, { record: { answers } });
++    assert.deepEqual(errors, []);
++    assert.deepEqual(works.at(-1)?.answers, answers);
++  } finally {
++    await renderer.close();
++  }
++});
+-- 
+2.43.0
+

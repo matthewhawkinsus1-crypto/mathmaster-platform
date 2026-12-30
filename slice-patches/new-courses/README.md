@@ -1,9 +1,10 @@
-# Geometry and Precalculus: 32 patches, in order
+# Geometry and Precalculus: 34 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 32. Applied in order, they give the last tree below.
-- **31 and 32 are new** (reading a drawn wave). Audit ten: TAKE, nothing owed, with the four in `with-read-a-wave/`; audit eight has them. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 34. Applied in order, they give the last tree below.
+- **31 and 32 are new** (reading a drawn wave). Audits eight and ten: TAKE, with the four in `with-read-a-wave/`.
+- **33 and 34 are new, for audit ten:** audit eight's two small points. A number with brackets round it is read, such as -(3π/4), (-3π)/4 and (-4π), and a test goes red if the screen stops reporting what is typed. Tests only near it were run (246 pass); two planted faults red; switched off, built, the same as the base; ledger 0 over the whole set. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
 - **29 and 30 are new since `7847486d4`,** for audit eight and the full suite; 1 to 28 are the same files. 27 and 28 were new there: the note above each proof, and the ledger count with it.
 - 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
 - With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
@@ -42,6 +43,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 30 | Geometry: the diagram check waits for the printed sheet, which main now builds later | `506480a182d611bba0782e02a9b37744e0475354` | `f0bcf58f901a34cffec19f7e3873eef419cca483` | `697ddec86bc0bf6e4913a4dd405131f649a4c6d6208b35ed5b8d62ea24b40303` |
 | 31 | A sine or cosine graph to read: its highest and lowest values, midline, amplitude, period, and where it rises or falls | `a3bece137a65ce66776a7758ee66936d78723201` | `c7be21c62d4d384abc0bb5f70116c2331af29f7c` | `f7251583079371535a798def32fd9f8239dc77a0f74b052d35fa3bbddb3cc654` |
 | 32 | New courses: the switch ledger counted over the whole set, with reading a wave | `4a1d035bd7cc225ce2ad9cb357373aa754315041` | `5d2f44e3399e6f905c82653e61772e64b88e0a22` | `59ad956405a0ac4e63a9888f2b461cc8484d2eed466045fb4ecbca461fc804d7` |
+| 33 | Reading a wave: brackets round a number are read | `c44fe2b23698470cf18cc9a3c5d5cbd6baba94b3` | `3a67c0147b3e329b4c48c72fe30e22075321418d` | `a759f854270cd6d3f10083661089234bf65a6cf02862a221489649fcb987c6d9` |
+| 34 | New courses: the switch ledger with the brackets read | `c65a9ea5ecbf703fbd68870027b8274deb84e3ed` | `34b336e1c4290e2bdec4b5cbcefea4256be9123d` | `b2972a69f600412a878ee2a133e10bc56171f1426c0fd45ddb7601702ad71740` |
 
 ## What is not as the audits read it
 
