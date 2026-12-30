@@ -1,5 +1,15 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 09:04 UTC: row 70 added 11 bytes to the first load on the new tip; cut again so it adds none. NOT FINAL
+
+- **Found by my own measure,** on step 2's end `3626f2f704b2`: with row 71 alone 0 / -1 / -1, with N1 as well 0 / 0 / 0, with row 70 as well **0 / +11 / +11** (sign-in / student Home / teacher Home). On its older bases row 70 measured 0.
+- **`99804c823e0b` is WITHDRAWN** and off this branch. In its place: `slice-patches/on-track-3-launch-line/3-DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES.patch`, sha256 `fee2977d5754bf8caa4d19608abfa14584ab0dc13a41925b9d61627dd3b95e58`.
+- **What differs from it:** `src/platform/student/saveStatusModel.js`, two places, both in functions row 70 already changed. `saveLineIsAboutDrafts` uses the set of statuses that already stands above it, in place of its own list of the same five; `nextSaveSubject` asks one list, in place of four comparisons. Also one word of the note, and the ledger records of those lines. **This is product code, so audit two must read it.**
+- **Same answers:** 19,437 inputs to the first and 56,304 to the second, old against new, none differ.
+- **Trees with rows 71 and N1 under it:** `0830d8f191a95b490c0eb6ee54a35f6c67163098` on step 2's end, `3a5159e27fd51d83cec3b43116aed8ac6494e619` on the full end `828eee887aad`. Ledger 0 on both.
+- **Ran:** the unit test files that name it and row 70's own, 137 of 137; three breaks of the changed lines, each red. First load with the same code before the note's word: 0 / -2 / -2 against step 2's end.
+- **Running, on `0830d8f191a9`:** first load on both ends, lint, the whole unit suite; then the seven browser jobs named below, which move to this tree. The suite on `75d07704560c` was stopped part way; nothing from it is used but its lint and first load.
+
 ## 30 Dec, 08:57 UTC: the base is the new tip; the same three files fit it; checks started again there. NOT FINAL
 
 - **The lanes lead, 08:51 to 08:55 UTC:** cut on track 3's step 2 end on the tip `b094128cc`, tree `3626f2f704b2fe0663deebecf825015d734fd87e` (in place of the first tip's); near tests, whole suite, ledger, first load, then the audit, this page and a message; and run student-side browser jobs on my end tree, which also stand as track 3's proof. "The owner's seven moving-examples questions are still with the integrator; keep that work behind its switch as before."
