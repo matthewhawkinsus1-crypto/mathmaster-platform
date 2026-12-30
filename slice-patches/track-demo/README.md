@@ -39,7 +39,14 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 | 14 | `14-OWNER-GATED-DM3-DEMO-EXPERIENCE-WHOLE-CLASSES.patch` (lane 1b's 08; **no switch**: today's teachers see it) | DM3 | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` |
 | 15 | `15-OWNER-GATED-DM4-STUDENT-GUIDE-ON-LAST-CARD.patch` (was 07 here) | DM4 | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` |
 
-**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (a 16th is coming, see below). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
+**After them:**
+
+| # | Patch | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 16 | `16-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, lane 1c's (`10d2cee23`) | `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa` | `662a749522501e3a3ed89bbbe9cc8fb4a595252b` |
+| 17 | lane 1b's, tests only: **not here yet** | | |
+
+**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (16 is on it; a 17th is coming). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
 
 | DM3 | DM4 | End tree |
 | --- | --- | --- |
@@ -107,14 +114,14 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- **Two more patches, then one run on the new end:** 16, lane 1c's (below); 17, lane 1b's, tests only. Then: ledger, first load, the whole suite at an ordinary hour, `demoSchoolAdministrator.test.mjs` alone with the clock at an hour that was red, lane 1c's check and the guide's walk.
-- **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c: red at 23:50 and 00:05 UTC, green at 23:42 and 00:20). The whole suite above ran when it was green. 17 mends it in the test.
+- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, tests only, is awaited. Then: ledger, first load, the whole suite at an ordinary hour, `demoSchoolAdministrator.test.mjs` alone with the clock at an hour that was red, lane 1c's check and the guide's walk.
+- **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c, and the same here with the clock set: red at 23:50 and 00:05 UTC, green at 23:42, 00:20 and 12:00). The whole suite above ran when it was green. 17 mends it in the test.
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 DS1, the student guide's words: the owner said yes. His one point, the teacher's name on its sign-in card, is ruled right as it is (lanes lead's board, 23:38 UTC, 29 December).
 
-**ONE MORE PATCH IS COMING, lane 1c's, to be 16:** the card reads its names from `demoExperienceData.js`, with a test, and "Period 2" leaves the made-up student's account menu. No other word changes. **The end `2a98bc1cfdc7` then moves**, and the whole suite and the jobs that open the student guide are run on the new one.
+**16, lane 1c's,** makes the card read its names from `demoExperienceData.js`, with a test, and takes "Period 2" off the made-up student's account menu. No other word changes. The audit: TAKE.
 
 ## Before the switch is turned on
 

@@ -1,0 +1,142 @@
+diff --git a/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
+index e60b535f0..368953d7a 100644
+--- a/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
++++ b/docs/plans/switch-ledger/src/components/demo/firstFive/DemoStudentFirstFive.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"64d007c816e91031","at":"+1,182 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the page of the guided first five minutes: the new student view's own screens, for the made-up student only"}
++{"key":"8020d27679af74db","at":"+1,182 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the page of the guided first five minutes: the new student view's own screens, for the made-up student only"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
+index 6b821e4fe..e85ba1402 100644
+--- a/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
++++ b/docs/plans/switch-ledger/src/demo/firstFive/firstFiveStudent.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"d349e8a6418ed4e3","at":"+1,135 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
++{"key":"37e69db473c80c5b","at":"+1,144 (added)","box":"b","what":"DEMO_STUDENT_FIRST_FIVE off: the made-up student and their week, held in memory"}
+ ]
+diff --git a/src/components/demo/firstFive/DemoStudentFirstFive.jsx b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
+index a76d21905..1bbdb718a 100644
+--- a/src/components/demo/firstFive/DemoStudentFirstFive.jsx
++++ b/src/components/demo/firstFive/DemoStudentFirstFive.jsx
+@@ -124,7 +124,7 @@ function FirstFivePage({ student, onClose }) {
+     lateOrMissing: screens.dashboard.lateOrMissingCount || 0,
+     skipLink: null,
+     observeThenPublish,
+-    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: student.period, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
++    account: { studentId: FIRST_FIVE_ID_GIVEN, student: { firstName: student.firstName, lastName: student.lastName }, period: null, course: student.course, classPoints: null, onLogout: onClose, logoutRisk: null },
+     live: null,
+   };
+   const next = { student: null, latePass: null, rewardWallet: null, weeklyPath: screens.weeklyPath, gradeCenter: screens.gradeCenter, gradingPeriodSettings: null, recoveryByAssignment: {}, ways: NO_WAYS };
+diff --git a/src/demo/firstFive/firstFiveStudent.js b/src/demo/firstFive/firstFiveStudent.js
+index a2f49b367..e69fbb0be 100644
+--- a/src/demo/firstFive/firstFiveStudent.js
++++ b/src/demo/firstFive/firstFiveStudent.js
+@@ -11,6 +11,7 @@
+  * that ask a server about "the signed-in student" have nobody to ask about.
+  */
+ import demoAssignmentBank from '../demoAssignmentBank.json' with { type: 'json' };
++import { DEMO_CLASSES, DEMO_STUDENTS, DEMO_TEACHER } from '../demoExperienceData.js';
+ import {
+   assignmentIsForStudent, getAssignmentLifecycle, getDOLState, getIncludedQuestionIndices,
+   getSectionAccessState, getWarmupState, prerequisiteAccess, questionIsIncluded,
+@@ -20,16 +21,24 @@ import { emptyQuestionRecord, normalizeQuestionRecord, recordQuestionAttempt } f
+ import { buildStudentGradeCenter } from '../../platform/student/studentGradeCenterModel.js';
+ import { buildStudentDashboardModel, resolveNextAction } from '../../studentDashboardModel.js';
+ 
+-/** Who the visitor is shown. Every name is invented. */
++/*
++ * Who the visitor is shown: one of Demo Experience's own students, with the
++ * class and the teacher that student's record leads to. No name is written
++ * here, so the sign-in card cannot name anybody the demo does not have.
++ */
++const PERSON = DEMO_STUDENTS.find((entry) => entry.id === 'alex');
++const CLASS = DEMO_CLASSES.find((entry) => entry.id === PERSON?.classId);
++if (!CLASS || CLASS.teacherId !== DEMO_TEACHER.id) throw new Error('The demo has no such student, or their class has another teacher.');
++const [firstName, ...rest] = PERSON.name.split(' ');
++
+ export const FIRST_FIVE_STUDENT = Object.freeze({
+   demoKey: 'demo-first-five',
+   madeUp: true,
+-  firstName: 'Alex',
+-  lastName: 'Quillmere',
+-  className: 'Algebra I – Standard',
+-  period: '2',
+-  course: 'algebra1',
+-  teacherName: 'Avery Daniels',
++  firstName,
++  lastName: rest.join(' '),
++  className: CLASS.name,
++  course: CLASS.course,
++  teacherName: DEMO_TEACHER.name,
+ });
+ 
+ /** The path draws this student and nobody else: a signed-in student's record is refused. */
+diff --git a/tests/browser/demoStudentFirstFive.mjs b/tests/browser/demoStudentFirstFive.mjs
+index 39e205558..031640784 100644
+--- a/tests/browser/demoStudentFirstFive.mjs
++++ b/tests/browser/demoStudentFirstFive.mjs
+@@ -4,6 +4,7 @@
+  * (demoStudentFirstFive.vite.config.mjs; the app's own stays false).
+  *
+  * On a laptop and a phone, the path a visitor takes, and what the guide says:
++ *   card      the sign-in names the teacher and class of the page it was opened from;
+  *   path      sign-in, Home, the hint, a wrong try, a right one, Home again
+  *             with a better grade, Grades, the end, and back to the demo;
+  *   guide     each step rings what to press or says why not, its card is over
+@@ -125,8 +126,11 @@ for (const [size, viewport, mobile] of [['laptop', { width: 1366, height: 768 },
+   await shot('entry');
+   await wait(1500);
+   const before = await kept(page);
++  const demoPage = await page.locator('main').last().innerText();
+   await page.getByRole('button', { name: 'See what a student sees' }).click();
+   await press(page, /^Continue as /).waitFor();
++  const [, teacher, className] = (await page.locator('.dff-panel').innerText()).match(/ is a made-up student in (.+?)’s class, (.+?)\.(?:\n|$)/) || [];
++  says('the sign-in names a teacher and a class the visitor has just seen', Boolean(teacher && className) && demoPage.includes(teacher) && demoPage.includes(className), `${teacher}, ${className}`);
+   says('the sign-in says the student is made up, and asks for no password', /made-up/.test(await page.locator('.dff-page').innerText()) && await page.locator('.dff-page input').count() === 0);
+   says('the teacher\'s page is covered', !(await page.locator('#root').isVisible()));
+   await accessible('sign-in', '.dff-page');
+diff --git a/tests/platform/demoStudentFirstFive.test.mjs b/tests/platform/demoStudentFirstFive.test.mjs
+index b14b9dc0c..f3f7da092 100644
+--- a/tests/platform/demoStudentFirstFive.test.mjs
++++ b/tests/platform/demoStudentFirstFive.test.mjs
+@@ -16,13 +16,14 @@ import { readFileSync, readdirSync } from 'node:fs';
+ import { fileURLToPath } from 'node:url';
+ import { installMinimalDom } from './helpers/minimalDom.mjs';
+ import { executableSource } from './helpers/sourceContract.mjs';
++import { createDemoSeed } from '../../src/demo/demoExperienceData.js';
+ import { DEMO_STUDENT_FIRST_FIVE } from '../../src/demo/firstFive/demoStudentFirstFiveSwitch.js';
+ import {
+   FIRST_FIVE_ID_GIVEN, FIRST_FIVE_LESSON_ID, FIRST_FIVE_QUESTION, FIRST_FIVE_STUDENT,
+   createFirstFiveWork, firstFiveLesson, firstFiveQuestions, firstFiveRecord, firstFiveScreens, isFirstFiveStudent, recordFirstFiveAnswer, withFirstFiveRecord,
+ } from '../../src/demo/firstFive/firstFiveStudent.js';
+ import {
+-  FIRST_FIVE_EVENT as EVENT, FIRST_FIVE_ORDER, FIRST_FIVE_PLACE as PLACE, FIRST_FIVE_START, FIRST_FIVE_STEP as STEP, FIRST_FIVE_STEPS,
++  FIRST_FIVE_EVENT as EVENT, FIRST_FIVE_ORDER, FIRST_FIVE_PLACE as PLACE, FIRST_FIVE_START, FIRST_FIVE_STEP as STEP, FIRST_FIVE_STEPS, FIRST_FIVE_WORDS,
+   firstFiveAfter, firstFiveGuide, firstFiveStep,
+ } from '../../src/demo/firstFive/firstFiveSteps.js';
+ 
+@@ -81,6 +82,22 @@ test('it draws the made-up student and nobody else', async () => {
+   }
+ });
+ 
++test('the sign-in card names the student, class and teacher Demo Experience shows, from its own data', () => {
++  const seed = createDemoSeed(NOW);
++  const named = seed.students.filter((entry) => entry.name === `${FIRST_FIVE_STUDENT.firstName} ${FIRST_FIVE_STUDENT.lastName}`);
++  assert.equal(named.length, 1, 'the student is one of the demo\'s own');
++  const theirs = seed.classes.find((entry) => entry.id === named[0].classId);
++  assert.equal(FIRST_FIVE_STUDENT.className, theirs.name);
++  assert.equal(FIRST_FIVE_STUDENT.course, theirs.course);
++  assert.equal(theirs.teacherId, seed.teacher.id);
++  assert.equal(FIRST_FIVE_STUDENT.teacherName, seed.teacher.name);
++  const said = FIRST_FIVE_WORDS.signIn.body(FIRST_FIVE_STUDENT);
++  for (const name of [named[0].name, theirs.name, seed.teacher.name]) assert.ok(said.includes(name), `the card says "${name}"`);
++  // Taken from there, never typed here: a name changed in the demo changes on the card.
++  const written = sources.filter(isOurs).map((file) => executableSource(read(file))).join('\n');
++  for (const name of [named[0].name.split(' ').at(-1), theirs.name, seed.teacher.name]) assert.ok(!written.includes(name), `"${name}" is typed into the path`);
++});
++
+ test('the screens are given no student id and no place to keep a draft, and nothing here asks a server or a device', () => {
+   assert.equal(FIRST_FIVE_ID_GIVEN, null);
+   const ours = sources.filter(isOurs);
