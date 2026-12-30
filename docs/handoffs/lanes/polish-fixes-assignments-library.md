@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 18:42 UTC: rehearsed on the end the integrator says to read: one ledger record stops
+
+**The integrator, 18:35 UTC, on its priority list, what binds:** track 3 is cut on the fourth step's end, and the new teacher view as the standard now goes on AFTER track 3. The fourth step's end today is `87e0dc717b2a` on `0de022c30`: "read it now, but do not cut on it". One tests-only patch still goes into the third step; the end to cut on is posted when it is pushed. Main `23f5bdcca7c9` is in that line.
+
+**Rehearsed in scratch, NOT a cut,** on tip `0de022c305`, list 34 to 61, from the provisional folder's files: **one stop, 0103's ledger record (`CalculatorPanel.jsx`);** 0085 joins by itself. The ledger, now from main `23f5bdcca`, is 0 on the base, step 2's end, after SERVER, at the end and with the workflow files. The line's own test files and those near the joins and the calculator: 2,096 of 2,096. **To read again at the cut:** 0103 beside trial 57z, which also changes the calculator, for a short screen; no line meets, but the two should be seen together at 1366 by 768.
+
 ## 2026-12-30, 18:33 UTC: the blank-submit red is SHOWN to be the base's own; Grab the Graph is green on both sides here
 
 Sealed rig, the job `pass3-student-screens-2` with only the named commands left in, in scratch copies; the tests and the app as they are; the alarm proved before each round and silent.
