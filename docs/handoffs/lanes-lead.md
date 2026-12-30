@@ -179,6 +179,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 21:30 UTC: track 10: B5's words corrected by the lane; two sums replaced
+
+**B5, corrected (the earlier line said the key keeps its height; that holds at the usual text size only):** "On a phone, the keypad key 'move out →' has its arrow cut off, more often with larger text. May the words take two lines when they do not fit? With larger text the key is then a few pixels taller." Recommended yes. **Patch 10 is now `5da67d3a7b27533ac0f1cfec5b5da7afce29e55f7fd28d690cdbd62d52a93520`, tree `d9bc7ee7a868`; `f4caf632551b` is WITHDRAWN** (same code, the patch's note put right). **Patch 9 is cut again with the unit test the auditor wished: `1f8e71f78382`; `7c265ef5a5e9` is WITHDRAWN**; it waits for one more browser run and the auditor's look. The audit's TAKE of 21:29 on 10 was on the withdrawn sum: the auditor confirms the new one before it counts. Whole unit suite on 1 to 7: running, none red so far.
+
 ## 30 December 2026, 21:28 UTC: track 10, files 9 to 11: audit TAKE; B5 and B6 in the auditor's words
 
 Page `docs/handoffs/lanes/audit-t10.md` at `174db81f2` on `claude/lane-audit-t03`; all trees equal. **9** (`7c265ef5a5e9`, the guided demo, switch off): TAKE (one small unit test asked, not a reason to wait); it sits on the walk tree, not on the trial list. **10** (`f4caf632551b`) and **11** (`70f781714ae1`): TAKE, after the owner's yes; neither has a switch, so both are NOT APPLIED until then. Not run by the auditor: Firefox, Safari, the long suites. The batch 1 to 11 is NOT READY until the lane's long runs are in (the whole unit suite on 1 to 7 started 21:21).
