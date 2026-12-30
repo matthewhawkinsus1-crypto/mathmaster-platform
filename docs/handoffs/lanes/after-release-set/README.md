@@ -72,3 +72,4 @@ Cut on the third step's end, tree `1e519f6047f2`; after it `8655ac457665`.
 - **The mend:** the read moves inside the transaction, after every refusal and before any write. The table is not changed. A test holds the order. A call that is not refused reads and does what it did.
 - **Seen:** that suite is 4 of 5 without the mend and 5 of 5 with it. Lint and its own ledger are clean.
 - **A correction:** "emulator 901 of 901" above was `test:challenge-finish` alone. CI runs about 40 more emulator suites, and this one was not run for the set. All the ones without a browser, but the storage rules, are being run on this tree.
+- **`12b-Ledger-joined-record-for-12.patch`**, sha256 `76a2c4cdf6258428b08faff6d0993ff2dfae2312d8fc092ab2a7a427a9bce139`, straight after 12, records only. CI counts the ledger from main (`23f5bdcca`): with 12 alone two records are left over, with 12b it exits 0. Tried on the line's tip `694dccb80` with 34 to 57w.
