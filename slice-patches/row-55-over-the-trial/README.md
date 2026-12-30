@@ -3,35 +3,32 @@
 The fifteen patches of row 55 and one more, 00, to go on after the trial. Cut again on 30 December so that no page's first load grows.
 
 - **Base:** `claude/lane-after-release-set` at `d84b42b9a5e7bb441d4e40fc95458497e3290438`, then its `slice-patches/launch-trial-other-side/` 02 to 32, without 26 and 27 (01 is on the line). Tree `57992107ffcf11e1ed9a727b4e12bca005d0d482`.
-- **End tree:** `87405f6fc564d6db3d8c5e3b218348f95e67e1c1`. `git apply --index` each file in name order. Checksums: `SHA256SUMS`.
-- **The same files as before:** 01 to 06, 08, 10, 11, 14, 15. **Ledger records only:** 12, 13. **Code changed:** 07 (it sits on 00; its own lines are the same) and 09. **New:** 00.
+- **End tree:** `f25fe079539cbdb0d2a6d448c529ce9d908be90d` (`1f098af687f5` before 16). `git apply --index` each file in name order. Checksums: `SHA256SUMS`.
+- **The same files as before:** 01 to 06, 08, 10, 14, 15. **Ledger records only:** 12, 13. **Code changed:** 07 (it sits on 00; its own lines are the same), 09 and 11. **New:** 00, and 16, a joined ledger record.
+- **16** joins `LoginScreen.jsx.json` so the ledger is 0 in one step from main's `9c9f13f819e7`. One record cannot serve two bases: to check from the trial instead, use `joined-from-the-trial/16-ledger-joined.patch` in its place (tree `a8ebc216393a`). Without 16 each patch alone is 0, and one step from the trial is 1 from 07 on. An earlier version of this page said 0 in one step; my script printed the wrong exit code.
 
 ## First load
 
-`slice-patches/first-load-bytes/measure.mjs`, compressed bytes, against the trial alone (133,820 / 628,908 / 758,421):
-
-| After patch | Sign-in | Student Home | Teacher Home |
+| Compressed bytes against the trial alone | Sign-in | Student Home | Teacher Home |
 |---|---|---|---|
-| 00 | -409 | -405 | -405 |
-| 07 | -362 | -358 | -357 |
-| 08 | -246 | -242 | -241 |
-| 09 | -144 | -141 | -140 |
-| 11 | -144 | -140 | -23 |
-| 12 | -144 | -140 | +4 |
-| **15, the whole set** | **-144** | **-140** | **-21** |
+| `measure.mjs` | **-144** | **-140** | **-101** |
+| Really fetched in the 12 seconds after opening, on the rig | **-159** | **-30** | **-43** |
 
-**It is zero or less as a set, not piece by piece.** By subtraction, 04 to 07 cost 47 bytes, 08 costs 116, 09 costs 102, 11 costs 117 and 12 costs 27 on the teacher Home. Take the set whole: stopped after 12, the teacher Home is 4 bytes over, and 13 takes that back. **Without 00 the set would add about 265 bytes on sign-in and the student Home and 384 on the teacher Home.** 00 pays for the rest by moving out something that was there already and that most people never see.
+The trial measures 133,820 / 628,908 / 758,421, and really fetches 622,783 / 2,335,510 / 2,336,034: once a Home is open, the app fetches its other screens by itself. Counted with `docs/handoffs/lanes/review-teacher-first-hour/bytes-fetched-at-opening.mjs`; the number of files is the same before and after.
 
-**Loading late is not free, and does not suit every piece.** The line that fetches a late file stays in the first load, 45 to 70 bytes each. 08 was tried as a late file and put back: "Finishing sign in…" shows for a moment on every page open, so every browser fetched it, where this measure does not look. Kept in, it also works when the connection drops during the wait.
+**It is less as a set, not piece by piece.** 00 takes off about 405 bytes on each page, and the other patches spend most of it: 08 costs 116, 09 costs 102, 04 to 07 cost 47 together. Take the set whole. What the rig shows and the measure cannot: the student's Grades screen is 119 bytes bigger (15), and two files of the teacher's late answers 67 (01).
 
-**The teacher Home's extra** (the 122 in the lead's question) was patch 11 (+118) and patch 12 (+28), with 13 giving back 25. Patch 11's words load only when Save is pressed. Holding an `import()` puts its file, `classSettingsControls.js`, in another of the teacher's joined files, and that costs the bytes. It is left as it was.
+**08 stays in the first load.** It was tried as a late file. "Finishing sign in…" shows for a moment on every opening, so every browser fetched it. Kept in, it also works when the connection drops during the wait.
+
+**The teacher Home's extra** (the 122 in the lead's question) was patch 11 (+118) and patch 12 (+28), with 13 giving back 25. Holding a late import moved 11's host file into another of the teacher's joined files. 11 has no import there now.
 
 ## What changed
 
 - **00, new.** "Connect your account" and "Your account is not added yet" move from `LoginScreen.jsx` to `src/auth/AccountNotConnected.jsx`, loaded when shown. The same words, boxes and buttons. **One difference:** the panel under the title comes a moment after it, once its file arrives. If the file does not arrive, the app's own page for a late screen shows: "MathMaster was just updated" with a button, or, with no connection, "MathMaster could not load this screen".
 - **09.** The stand-in for a refused storage, and its sentence, are fetched only by a browser that refuses storage, before the page opens. If the file does not arrive, the page opens as it does today.
+- **11.** The check comes with the bell schedule's own screen (`ClassScheduleSettings.jsx`), the only place its Save button is, instead of being fetched when Save is pressed.
 - No sentence is changed. The baseline is not raised.
 
 ## Checked
 
-Ledger in one step from the trial 0, order test 0 after each patch, lint 0. **Sign-in walk on the sealed rig (proved), on this tree: 102 of 102**, the 91 as before and 11 new: which late files a browser fetches, the stand-in's file missing, and the two not-connected screens up to a student connecting with ID, code and PIN. **Still running:** the whole suite and audit three's read. Not ready to take until this line says so.
+Ledger in one step 0 from each base with its own 16; order test 0; lint 0. **Running since 11:18 UTC on this tree:** the sign-in walk, one browser job, then the whole suite. On the tree before 11 changed (`87405f6fc564`) the walk was 102 of 102. Not ready to take until this line says so.

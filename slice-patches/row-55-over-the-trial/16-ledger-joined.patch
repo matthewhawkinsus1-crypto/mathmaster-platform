@@ -1,0 +1,53 @@
+diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+index 7b1693faec..58406f47bf 100644
+--- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
++++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
+@@ -1,33 +1,22 @@
+ [
+ {"key":"00ad26ad065a8aca","at":"+145","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"032771bde79049ae","at":"+39","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+-{"key":"04a78f80dd9e2a6d","at":"+4","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"0e9d8ee59d40361e","at":"+371","box":"a","what":"NEEDS THE OWNER'S YES. F14: closing email sign-in returns focus to the link that opened it (WCAG 2.4.3)"},
+ {"key":"174713760bf2417d","at":"+77,12","box":"a","what":"NEEDS THE OWNER'S YES. F14: refs and the focus moves for email sign-in"},
+ {"key":"275da3b607d40abb","at":"+412,0","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"2f509b53ccf71518","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES. F4: each failed try is counted, so a second one brings the message into view again"},
+-{"key":"3b34fa8fab9b692c","at":"+435","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"417166722a613685","at":"+446","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"34dcbd9ec78d4173","at":"+385,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"469c29a3628ce95e","at":"+22,2","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the one sentence for two PINs that differ, named so the boxes can be tied to it"},
+-{"key":"4a9a3cfa19c6cca2","at":"+448","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"4f0636b72d523d7e","at":"+379,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+-{"key":"66289fe156c71ac9","at":"+165,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+-{"key":"68c20ae5f34d9b98","at":"+61,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"698d32a8789bf1b2","at":"+81,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+-{"key":"6d988036cacc574b","at":"+4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"6e816966de92d9f4","at":"+464","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+-{"key":"7138e8440f9d632f","at":"+171,2","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was. Only such a browser fetches the code. Test: storageRefusedSignIn.test.mjs"},
+-{"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+ {"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
+ {"key":"8062b07799517524","at":"+55","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"81ffa8868716f414","at":"+330","box":"a","what":"NEEDS THE OWNER'S YES. F14: the email box takes focus when email sign-in opens"},
+ {"key":"84357f84dc3155fa","at":"+4","box":"a","what":"Reset password with no connection says so, instead of saying that an email is on its way. Owner's yes: Q347"},
+ {"key":"86c51fa5d43f7443","at":"+61,10","box":"a","what":"NEEDS THE OWNER'S YES. F4: the alert is scrolled into view after a failed try"},
+-{"key":"9f85be7fe8af5a88","at":"+61,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"a9ae726d11a21a29","at":"+267,3","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the repeated PIN box is aria-invalid and described by the alert"},
+ {"key":"ab82529f11ef2bf1","at":"+319","box":"a","what":"NEEDS THE OWNER'S YES. F14: opening email sign-in moves focus into it"},
+-{"key":"af6c6fc391a8e0ea","at":"+452,20","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"aba2947d19ff2fbf","at":"+171,2","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx. Test: accountNotConnectedLoadsWhenShown.test.mjs Joined here with: in a browser that refuses to store anything, the sentence \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was; NEEDS THE OWNER'S YES to those words. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"b56ae911b903092e","at":"+417,13","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"b5b2411c80e7d43e","at":"+462,20","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+ {"key":"c19ee68b70f293d0","at":"+70","box":"a","what":"A teacher whose email is not added yet is told what to do, for the owner's yes (notes/teacher-not-added-yet.md)"},
+@@ -36,10 +25,9 @@
+ {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
+ {"key":"c870d918da66a4e4","at":"+235","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"d3a907b87b6c9f0f","at":"+7,3","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+-{"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"dcaa5f8886480733","at":"+1","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"e768a1aa82d7a407","at":"+23,3","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+ {"key":"f16edabe4ecccae5","at":"+251","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+-{"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."}
++{"key":"f29373d8b88615b9","at":"+23","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
++{"key":"fef4ffc1232f4f23","at":"+61,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx. Test: accountNotConnectedLoadsWhenShown.test.mjs"}
+ ]

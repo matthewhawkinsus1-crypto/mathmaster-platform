@@ -9,8 +9,10 @@ ee5df8a482c343cb8b7073be98c4d831b0f53d0e624fca2b2a344ad48e35c8f3  07-password-re
 81031426f5a4e4afa327a961b7b13df8457a1c81d96b5be8b1386f9a1cd7837a  08-slow-sign-in-way-on.patch
 4e17bbebad76cf410fa7e017872aec409b7f0e4405de417b5adbd9c67c4fb1e6  09-sign-in-storage-refused.patch
 38e36aeff22684002cfe05d2b90cf256c2e8ae3fe18ee9a24394f13f2dcae34c  10-weekly-path-no-class-words.patch
-5759e347f924e3d96e4a94ad6e4b04979a0ef7fd2428ce9505c3d45090a266a9  11-bell-times-not-in-use.patch
+99709445ecbaf682dd5e2771a0d9a297732e94013791ae34d3fe6710cdfbab79  11-bell-times-not-in-use.patch
 2ad814f52c12cfba4f879f56bdd47094f80e3b29eef9f122c3373ecbed868c20  12-new-view-no-class-says-why-BAR.patch
 03063605a534f492555985cb23469f0440348ef138717bea3fe2a80d344e2758  13-administrator-words-three-sentences.patch
 209c73e80028b10e00c6ef05adf41f0fb765b02ba4ee3b5c5dc16ea9c9e052e9  14-student-record-opens-on-lessons.patch
 3ac335cfe6eaf4be5ea434beee64b056be3097480154117ff180ae0b8d6e2ac3  15-grades-caught-up.patch
+3218cac2a91a8a68140c694392415a2a7e7e05622820040d5b9f721ce8d24d4d  16-ledger-joined.patch
+ed43491c66f82da97e55f8907df2d3708a7c32992cf824cb4b81d58b99fbff8e  joined-from-the-trial/16-ledger-joined.patch
