@@ -1,6 +1,6 @@
 # Trial: the other side's finished work, on this branch's tip
 
-**The first step, 01 to 33b, is on this branch's line since 30 December 2026; do not apply it again. The rest, from 34 on, goes on after it and is not on the line yet.** The trial's base: `dbba8e702` (tree `1d5be06a6949`). Apply in number order with `git apply --index`; each file is
+**The first step, 01 to 33b, is on this branch's line since 30 December 2026; do not apply it again. The rest, from 34 on, goes on after it and is not on the line yet.** Main `23f5bdcca` was merged into the line after the first step (30 December 2026). The trees below are counted without that merge; 34 to 61 go on after it as they are. The trial's base: `dbba8e702` (tree `1d5be06a6949`). Apply in number order with `git apply --index`; each file is
 the change as it is after joining, so its sha256 is not the lane's own. The lane's own sha256 is in the column "From", and each was checked.
 
 | # | sha256 | Tree after | From | Joined by hand |
