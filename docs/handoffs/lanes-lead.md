@@ -159,6 +159,29 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:20 UTC: row 85 (contacts, row 36, row 330) cut on the end of the whole trial; a small Algebra I question patch and owner question H6
+
+**Row 85, on the whole trial.** `claude/lane-polish-top-twenty` page at `033e4decb6`, `slice-patches/polish-top-twenty/on-whole-trial/README.md`. Base: the line's tip `3c48a26ae7` with trial files 02 to 61, tree `c6e8e9b791d1`. NOT READY: whole suite running, then the browser jobs; audit two asked to read what moved.
+
+| Order | Piece | sha256 (first 12) | Tree after |
+| --- | --- | --- | --- |
+| 1 | Contacts 1d | `d8d4c6695f00` | `b412328a94cf` |
+| 2 | Its joined ledger record 1d2 (goes with 1) | `58430efc9469` | `4cfea409787b` |
+| 3 | Row 36 (a tied student's medal) | `6d58f8786d12` | `5125a5546da3` |
+| 4 | Row 330 3d, OWNER-GATED, last | `209e40e54bd4` | `265c8cc9e82f` |
+
+- Rows 34 and 35 are WITHDRAWN: the trial's 58 does all of both (measured at 1280, 1366 and 1920 wide). Row 36 is left whole by 58.
+- One join: `ParentContactCenter.jsx`, the visitor set's title and contacts' words one under the other, both whole. No words change.
+- First load by the measure: 0 / +1 / -24. The lane says the +1 on student Home is the measuring tool's naming order (every student Home file identical with names masked). I have NOT accepted that as meeting "nothing added": the lane is asked to bring it to 0 or prove it cannot; if it cannot, it comes to the integrator as its call.
+- Really fetched at 30 seconds: sign-in and student Home, the same files; teacher Home +1,117 (usual view) and +1,198 (new view), one late-loaded contacts file. The lane is asked whether that is fetched with contacts switched off.
+- Contacts 1c `0377d93df2eb` stays published for the record. Contacts in a launch release is still the owner's question CT-L.
+
+**Track 15, Algebra I, a small separate patch, NOT APPLIED, OWNER-GATED.** `slice-patches/path-distribution-two-terms/` on `claude/lane-t15-hints` at `bf15a261a`, sha256 `543a0ade933d`, on top of the two hint patches, tree `a03d0ee31f2b` to `918bd690bed3`. It stops the distribution question (both versions) drawing a constant of 0; test red first. I have ruled that the number in front drawing 1 (25 of 400 draws, where the question then describes a mistake that is none) is cured in the same patch, so this sum will be replaced. The ledger helper refuses this patch on purpose; whoever joins it writes the ledger boxes by hand. No audit yet.
+
+**H6 (owner).** May the Algebra I distribution question stop drawing a 0 (and a 1 in front) where its wording then makes no sense? Recommendation: yes.
+
+The Algebra I lane's mended ledger helper: the lane itself says wait for the auditor's word before trusting it; results made with it meanwhile are unconfirmed.
+
 ## 30 December 2026, 16:19 UTC: track 16: patch 1 also cut over the trial; one permission refusal reported (working rule 3)
 
 Branch `claude/lane-answer-checker-survey` at `b7a8ddada`. NOT READY (whole suite running; browser jobs queued behind it; audit two to read both files).
