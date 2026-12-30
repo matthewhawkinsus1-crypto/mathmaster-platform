@@ -32,7 +32,7 @@ index 88cdaea39..4afc01013 100644
          <div style={{ display: 'flex', flex: '1 1 290px', gap: 10 }}>
            {['a', 'h', 'k'].map((key) => (
 diff --git a/tests/browser/grabTheGraph.mjs b/tests/browser/grabTheGraph.mjs
-index e9b01f591..71a7380b0 100644
+index e9b01f591..a7a9df093 100644
 --- a/tests/browser/grabTheGraph.mjs
 +++ b/tests/browser/grabTheGraph.mjs
 @@ -1,7 +1,7 @@
@@ -53,12 +53,24 @@ index e9b01f591..71a7380b0 100644
   *   typing     the boxes move the handles, and what is sent is, character for
   *              character, what dragging to the same graph sends
   *   reload     the graph comes back where it was left
-@@ -392,6 +394,29 @@ const elsewhere = async () => {
+@@ -134,8 +136,10 @@ const mouse = async () => {
+   await page.mouse.up();
+   same(await boxes(page), ['1', '0', '0'], 'mouse: Escape puts a held handle back');
+ 
++  // The mouse has another number in each browser: the one that took hold is the one cancelled.
++  await page.evaluate(() => window.addEventListener('pointerdown', (event) => { window.__MOUSE__ = event.pointerId; }, { capture: true, once: true }));
+   await dragTo(page, [0, 0], [4, 4], { release: false });
+-  await page.locator('[data-grab-handle="vertex"]').evaluate((node) => node.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, bubbles: true })));
++  await page.locator('[data-grab-handle="vertex"]').evaluate((node) => node.dispatchEvent(new PointerEvent('pointercancel', { pointerId: window.__MOUSE__, bubbles: true })));
+   await page.waitForTimeout(60);
+   await page.mouse.up();
+   same(await boxes(page), ['1', '0', '0'], 'mouse: a drag the browser cancels leaves nothing behind');
+@@ -392,6 +396,29 @@ const elsewhere = async () => {
    }
  };
  
 +const stillGrid = async () => {
-+  const VALUES = [['1', '0', '0'], ['1', '1', '0'], ['1', '1', '-2'], ['0.5', '1', '-2'], ['0.3333', '1', '-2'], ['0.3333', '0.5', '-2'], ['-0.3333', '-7.5', '-7.5']];
++  const VALUES = [['1', '0', '0'], ['1', '1', '0'], ['1', '1', '-2'], ['0.5', '1', '-2'], ['0.3333', '1', '-2'], ['0.3333', '0.5', '-2'], ['-0.3333', '-7.5', '-7.5'], ['-2.5', '-6.5', '-7.5']];
 +  const page = await open();
 +  for (const letters of ['0', '0.05em', '0.1em']) {
 +    await page.addStyleTag({ content: `[data-grab-equation] { letter-spacing: ${letters} }` });
@@ -83,7 +95,7 @@ index e9b01f591..71a7380b0 100644
  const inTheApp = async () => {
    const context = await newSchoolContext(browser, CHROMEBOOK);
    const page = await context.newPage();
-@@ -442,9 +467,11 @@ const inTheApp = async () => {
+@@ -442,9 +469,11 @@ const inTheApp = async () => {
    await context.close();
  };
  

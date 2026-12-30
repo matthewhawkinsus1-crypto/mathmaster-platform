@@ -4,6 +4,10 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 20:05 UTC: patch 7 works in real Firefox
+
+Red without it (22 of 33 cases in Firefox, 8 in Chromium), green with it in both, the drag lands right 3 of 3: the Firefox half. Cut again for its driver only: `c7138a3eb966`, tree `02ae64159b2a`. The app's code is the same.
+
 ## 2026-12-30, 20:00 UTC: the Firefox half's list taken in
 
 Its page: `docs/handoffs/lanes/safari-firefox-walk.md` on `claude/lane-safari-firefox-walk`. New beside fault 7:
