@@ -4,7 +4,20 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## 30 December: row 63, `pass3-student-screens-2` as two jobs, cut again for track 3 (read this first)
+## 30 December: teacher walk, set 1, on `claude/lane-after-release-set` (newest)
+
+**SET-1 `5e223e8a0f13`: TAKE, on the owner's yes to W1 and W2.** The lane could not find that yes on the owner's page; the lanes lead has to show it. This time I read it line by line, which I had not done before.
+
+- **Tree, built by me** on `7e54fc738c6c`: `bb68af84a813`, equal to the lane's; ledger 0. Every added and removed line is that of the older cut `200d031e3947`.
+- **Tabs on a phone:** only the row of tabs moves, never the page, and only when the tab or its view changes.
+- **Every page starts at the left:** I searched the teacher's tables for a heading that a browser had centred by itself over centred values and that would now move. Only the bell times have that, and the patch centres those itself. The student list and Mastery read from the left before it.
+- **Words:** the only line it hides on the four TEAMS tabs is "Enter this class's TEAMS section to start.", which has no box there. The Library's four words fit every state a lesson can have.
+- **Tests:** 30 near files, 359 tests, 0 fail; lint 0. 3 faults planted, all red.
+- **Browser:** none on this tree, by the lead's order. The same lines passed `teacher-new-view` inside the five sets on 25 December (tree `58aff8bf5d98`).
+
+**A red check on the base alone, not this patch's:** `npm run audit:theme-colors`, which CI runs, exits 1 on `7e54fc738c6c` by itself. `src/components/teacher/goals/GoalEvidencePage.jsx` holds the plain colours `#000`, `#fff` and `#999` (from `b0177f3ed`).
+
+## 30 December: row 63, `pass3-student-screens-2` as two jobs, cut again for track 3
 
 **WORKFLOW-03 `bf16dc607025` with WORKFLOW-04 `7745b6548bb0`: TAKE, the two together; it needs the integrator's word.** It takes the place of `244fc55bb47c` in the table below.
 
