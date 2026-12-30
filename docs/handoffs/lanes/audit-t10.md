@@ -2,6 +2,39 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 23:14 UTC: track 8, lane B, 06 to 13: four TAKE WITH CHANGES, three TAKE, one not judged whole
+
+`claude/lane-t08b-teacher-phone-assigning` at `8976f05aa`. Base `eb49e40c08` with lane A's five: `735bc8d821c6`. All eight sha256 and all eight trees match, end `094d97b1336f`. Switch `TEACHER_PHONE_LAYOUT`, off; each needs the owner's yes as well (PH3, PH7 to PH12).
+
+| Piece | sha256 | Verdict |
+|---|---|---|
+| 06 Assign to class | `6c04dd81ee1a` | **TAKE WITH CHANGES** (1) |
+| 07 Assignments | `10b5fb78e381` | **TAKE WITH CHANGES** (2, 3) |
+| 08 Library | `f881edb8d604` | TAKE |
+| 09 Lesson review | `943d65ec89ba` | **TAKE WITH CHANGES** (1) |
+| 10 Question editor | `72d80802cca0` | **TAKE WITH CHANGES** (1, by reading: no notice was seen there) |
+| 11 Weekly Path | `c648dcaaf04d` | TAKE |
+| 12 Pacing | `4bd25e07fd29` | TAKE |
+| 13 Review over any tab | `48f99868b8cd` | Its guard holds; the review opened over Home was NOT seen by me. Waits for the integrator's word |
+
+**The changes.**
+
+1. **A tall notice runs off the top and cannot be closed.** 06 at 360x640 and 200% text: the notice stands at -120 to 514, its close button at -105. 09 at 320x568: the close button is at -23 with 175%, at -178 with 200%. Without the sheets it is at 23 and can be pressed. 10 has the same rule. A greatest height and scrolling for the notice cures 06 (tried: close button at 31, pressable).
+2. **07: the keyboard goes under the bar of what is done to ticked lessons.** Of 14 presses of Tab, wholly hidden: 3 at 390x844 and 100%, 5 at 150%, 4 at 360x740 and 100%; none without the sheet (WCAG 2.4.11). Room at the foot of the page's scrolling cures it (tried: 0 at 390 and 360, 100 to 200%). On a screen 320 px high at 200% it does not; not held against the piece.
+3. **07: a rule reaches another page.** `.tn-filters` is also in TEAMS, Routes & make-ups. At 390 that page has three lines when opened straight, and two boxes side by side, 12 px out of line, after a visit to Assignments.
+
+**Offered, not asked:** in the review the notice now lies over the date boxes and not over the steps, so while it is up more presses of Tab are hidden than before (10 of 22 at 360x640, 2 before). Room at the foot of that scroller would help.
+
+**What was run, Chromium 159, CI's fonts, sealed rig "proved", no page error:**
+
+- Off: the line's build byte for byte, 744 files, at 08 and at 13. First load, switch on: 133,820 / 628,908 / 758,421, change 0 / 0 / 0.
+- The lane's seven checks here: 48, 33, 43, 43, 21, 21, 21, none red. **19 breaks by hand, 19 red** (17 in the stylesheets, 2 at the guard and the list of sheets).
+- By hand at 390, 360 and 568 wide, most also at 320, 100 to 200% text, touch on: focus hidden or not, sideways scroll, the bar's place (1 px above the navigation at every size, 125 and 175% too), and in the Library and the form the Tab order against what the eye sees: the same. In 08, 10, 11 and 12 no focus was hidden that is not hidden today.
+- Laptop and tablet, 1366, 768 and 601 wide, off against on, Assignments, Library, Weekly Path and Pacing: 12 of 12 the same to the pixel.
+- Ledger 0 from `eb49e40c08`, lint 0, 145 near test files: 1,485 of 1,485, none skipped.
+
+**Not run by me:** the whole suites (the lane reports both green on `094d97b1336f`), CI's planned browser jobs, a real phone, Safari, a screen reader. **Not seen, as the lane says too:** the editor on a lesson students have worked on; Weekly Path with a short week or a swap.
+
 **Changed at 20:28 UTC, 30 December, by the lanes lead:** this audit has track 8's lane B only. Lane C has another auditor; nothing of it was read here.
 
 ## 2026-12-30, 20:15 UTC: track 10's unit evidence is whole; next, track 8's lanes B and C
