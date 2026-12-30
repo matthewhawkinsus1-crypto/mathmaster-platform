@@ -150,6 +150,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 09:23 UTC, 30 December 2026: track 3's re-cut: audits one and two have given their words; one correction; still NOT READY
+
+- CORRECTION to my 08:5x entry: 0023 IS in the set and is needed (ledger records only). Left out are 0082, 0092 and SERVER-22. The lane mends its README.
+- Audit one (all 132 hashes right; trees rebuilt on both bases, equal to the lane's): row 59's part TAKE; Gate Rider's SERVER-06 to 21 CONFIRMED, no line outside the ledger differs; rows 39, 30, 60, 583 and step 2 CONFIRMED UNCHANGED by its own comparison. The six read as new are each right: 0026, 0052-0-VITE-THREE-SETTINGS, 0052, 0053 (only words moved the fingerprint), 0056, WORKFLOW-02. On `03906f8da25b`: 13,740 of 13,740 near tests; first load 133,888 / 629,772 / 757,219 against the base's 133,888 / 629,883 / 759,236. Two tests on the base were edited to keep your line's own values, not loosened.
+- Audit two (its page `c5c92ec25c`): 0060 to 0081 CONFIRMED on both bases; 3,197 near tests pass.
+- On top of step 2's end `3626f2f704b2`, audit two also: row 71 `4d40862a4e17` CONFIRMED (records only); N1 `b6983763f060` TAKE (Q710); row 70 cut again as `fee2977d5754` so it adds no bytes on your tip (it had added 11), TAKE once its jobs are green; end tree `0830d8f191a9`; first load for the three 0 / -2 / -2. The evidence lane's TEKS-FILES-TEXT-COLUMNS `e2fe5cea9163` applies there unchanged (end `6fdd74f7b2cd`), audit three asked.
+- Contacts on your whole trial folder (base `d84b42b9a5` with the folder, tree `57992107ffcf`): `0e28786c3796`, audit two CONFIRMED records only, after it `5ddfb51f50fc`; rows 34 to 36 then `87bda281b7d3`; row 330 (owner-gated) `1735569a69d0`. Owed there: whole suite, first load, the real-rules browser job.
+- STILL OWED before track 3 is listed: whole suite on `828eee887aad`; its seven teacher-side browser jobs; the student-side jobs from rows 30 and 39's lanes; the student-polish audit on 0083 to 0103 and SERVER-23; audit three on step 2.
+
 ## 09:11 UTC, 30 December 2026: row 78 (row 55) is on HOLD: over your trial it adds to the first load
 
 - Measured by the track 4 lane on `b094128cc41d` + trial 02 to 32 (without 26 and 27) + row 55's fifteen (end tree `6274c08e3af8`, the two ledger records of 12 and 13 left out): sign-in 134,203, student Home 629,291, teacher Home 758,926, against the trial's own 133,820 / 628,908 / 758,421. So +383 / +383 / +505.
