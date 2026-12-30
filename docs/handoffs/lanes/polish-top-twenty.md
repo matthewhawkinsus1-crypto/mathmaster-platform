@@ -4,6 +4,19 @@ Newest first. Rows are numbered as on the polish walk (`docs/handoffs/lanes/poli
 
 ## READY ON MAIN
 
+**30 December, 07:20 UTC: new work is cut from `claude/lane-after-release-set`, now `7e54fc738c6c`. Fit there, tried only, nothing cut, no test run:**
+
+| Row | Patch | Fit | Owner |
+| --- | --- | --- | --- |
+| contacts | `b4cd2cf86389` | needs a new cut; the code goes on three-way with no conflict | yes to build; the launch release is to be asked |
+| 34 to 36 | `c384ed976a26` | code applies; one ledger record needs a new cut | yes, 23 December |
+| 330 | `6a176efab6a8` | as contacts, on top of it | to be asked |
+| 374, 203, 423 | `ed79b8c9c809`, `3cf5c144dbdb`, `08c86981a186` | apply unchanged | to be asked |
+| 471 | `e592740dbfb2` | **withdrawn for that line:** the button there works for a student with no PIN | none needed |
+| 473 | `b99fb430ac58` | **withdrawn:** answered in Q591, on main in other words | answered |
+
+No browser job until the lead says. What follows is older.
+
 **28 December, 01:20 UTC: re-based on the fourth set's end tree `f80367512598` (main `e621c17f0d0d`).** Patches 1, 2 and 3 apply unchanged: trees `e938d05e01cd`, `04f5548b7d9f`, `55254b35837b`; ledger exit 0 in one step from main; own and near tests 1,667 of 1,667. Browser jobs on it wait for the lead's word, so none is READY on this main yet; patch 3 is OWNER-GATED. Table: `slice-patches/polish-top-twenty/on-fourth-set/README.md`.
 
 Waiting for the owner, on bare main `e621c17f0d0d`:
