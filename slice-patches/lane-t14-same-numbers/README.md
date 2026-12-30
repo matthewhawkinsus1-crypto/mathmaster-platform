@@ -7,8 +7,8 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 | `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `6eb687277e71e4a10761d5f766c7ce2e1fe106424bcdfb02feefd52cfea9a0d5` | `49ded93b210f` | `6e849c67fbe9` |
 | `01b-LINES-GIVEN-IN-WORDS.patch` | `53155c73c516cb041f7d5c18dbf7d092d84287280d65cb32186aab05405ef402` | `6e849c67fbe9` | `135d7059f56c` |
 | `01c-PROMPTS-INSIDE-A-QUESTION.patch` | `bde20251f905b61f367ca563ae1d20e34dc962c9363902efc54a754c571832b4` | `135d7059f56c` | `52720b9c1d95` |
-| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `da8b71079e47a5a46914f44257cc6a4225864e2c4a1dbb0ce2cf9eaa8a20232d` | `52720b9c1d95` | `87749880ceda` |
-| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `16ce62bae610d19d89d02520c8a66146808370c8c0d6ee8f15deef27cef3b04b` | `87749880ceda` | `605638ae9a13` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `aabdaa16e564b57c47b4ade339e2131772153b8460535caa2744e29498f79d65` | `52720b9c1d95` | `dc9eb97804e2` |
+| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `db21bd52fdd820a0512586bea039ea0c9a31f2c65919a0156a40ec47efb9a96f` | `dc9eb97804e2` | `36fd64a55300` |
 
 **01**, switch `NOTES_FIXED_EXAMPLE`. What it is, the counts, the line the integrator would add, and the proposal to choose once and save: `docs/plans/2026-12-30-same-numbers-for-watch-it.md`, in the patch.
 
@@ -26,4 +26,4 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **The switch ledger's records are right for 02 and 03 taken together**, in one step from the line or from 01. Counted from 02 alone, 03's records need writing again.
 
-No server function, rule, index or stored record. **Withdrawn:** 01 as `e75443871e21` and `75c3fcdc6c22`, 02 as `896e1bfd6e5f` (their switches had no row in the switch table); 02 as `ce95df562566`, `bbe121256747` and `adb7a51f54cf`, 03 as `22069e2e46ad`, `d3620071b322` and `2bb2555ee06a` (the auditors asked for changes).
+No server function, rule, index or stored record. **Withdrawn:** 01 as `e75443871e21` and `75c3fcdc6c22`, 02 as `896e1bfd6e5f` (their switches had no row in the switch table); 02 as `ce95df562566`, `bbe121256747`, `adb7a51f54cf` and `da8b71079e47`, 03 as `22069e2e46ad`, `d3620071b322`, `2bb2555ee06a` and `16ce62bae610` (the auditors asked for changes).
