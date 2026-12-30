@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-12-PICTURE-IN-PIECES: the picture's name is one sentence, the words on each plane a list beside it (Plane Space lane at `be5c90bdda`) | `f20fa5e39375…` | patches 9, 10, 11 on `4be36a3b6949` (tree after 11 `493d82bfd38b`, matched here; 9 and 11 not audited by me) | `8ce44637a2ce` (matches) | **TAKE, with two notes.** Where how the planes meet is withheld, no piece says it: planted, red. The name made to say it: red. `aria-details` removed: red. The list hidden from everyone: the browser check stays green, only the test that reads the source goes red (note 1). A comment says the audit "heard" nine sentences; nobody has listened (note 2). Switched-off build identical to the tree after 11 (830 files). Ledger 0 over 9 to 12 from the base. Lint 0. No test name removed (hundred-and-thirty-fifth round) |
 | New student view, groups 5 to 9 (files 51 to 94), cut again on today's main (places lane at `d9c3cde2d7d2`) | every sha256 as the lane's README | main `7ee7fe4b1ead` | `0acc51a4ea33` after 94, and each tree as the README | **TAKE, every group** (69 audit eight's; 94 still waits for the owner's yes to its bytes, round 127). Against the cut I took, the only new lines are a check in file 53 that Home's "Hide" sits in the card's corner; with the rule removed it is red, so my note of round 130 is answered. Places' CI step is now the last of `student-runtime-3`, Grades' the last of `pass3-student-screens`; no step gone. Each group's ledger 0, lint 0, switched-off build identical to main (830 files). The 5 test names removed are the 5 of the cut I took, each replaced in place (hundred-and-thirty-fourth round) |
 | CI runs the new view's Screens check (CI repair lane at `2e52c8356`; the mend for my finding of round 132) | `a6cb243e91f5…` | launch line `af75ff2df5c7` | `725164a94294` (matches) | **TAKE.** One step added to `pass3-student-screens`; by parsed YAML nothing else in the workflow differs, no step gone or moved. The check, run here on that tree: 78 pass in 40 s, exit 0; with a row press broken in the program, exit 1. Step dropped, let to fail two ways, or left to the night: the test is red each time. No test name removed. Ledger 0, lint 0 (hundred-and-thirty-third round) |
 | #1016 as merged, read after the fact: the joining and the CI step move (asked by the integrator) | n/a | main `2b184350aae7` (same tree as `5463e38ec80c`) | head `331d9694e526`, tree `2a67e105fa8f` (read here) | **TAKE for the joining, with one finding.** 16 commits in a line, no merge. The 12 places commits give, on that base, exactly the tree my audited copies of files 21 to 47 give (`0692801708a2`). The step move takes two steps from the end of one job to the end of the other, whole and unchanged; no step lost. The 2 test names lost are replaced in place, with the claim turned round on purpose by the audited file 41. Ledger 0, lint 0. **Finding: no CI job runs `newStudentViewScreens.mjs`**, on main or on the launch line (hundred-and-thirty-second round) |
@@ -8123,6 +8124,51 @@ the launch line and audit six took them; I have not compared that cut with this 
 
 **Not checked:** the other browser checks (Question, Frame, Grades, Places, BarText, SecureTest); the
 bytes with the switch on, on this base; polish-screens; a full suite.
+
+## Hundred-and-thirty-fifth round, 30 December: Plane Space, the picture in pieces
+
+Plane Space lane at `be5c90bdda`, `slice-patches/PLANE-SPACE-12-PICTURE-IN-PIECES.patch`, `f20fa5e39375…`.
+Applied after patches 10 (unchanged since round 131) and 11 on the tree of patch 9: trees `493d82bfd38b`
+after 11 and `8ce44637a2ce` after 12, both as stated. **I did not audit patches 9 and 11.** Lint 0.
+`PLANE_SPACE` stays off; the graded-checks switch is not touched.
+
+**Ledger.** From the launch base over patches 9 to 12 together: 0. Measured from patch 11 alone it is 1
+(one hunk of `PlaneSpace.jsx` without a box, one recorded hunk gone), and so is 11 measured from 10: the
+records are cut for the set, not for each patch. If the patches land one at a time that matters.
+
+**The change.** The picture's label is "Three planes in a box; plane A is chosen." The words on each plane
+(patch 10's, unchanged) are items of a list that follows the picture, not drawn, which the picture points
+at with `aria-details`. Where how the planes meet is told, a last item says it; where it is withheld there
+is no such item. The list is not inside the status region, so a change does not read it all out again.
+
+**Run here** on my own harness, 1366 by 768: `planeSpaceScreen`, `planeSpace`, `planeSpaceTurn`,
+`planeSpaceFit` pass. `planeSpacePictureInPieces` 3 of 3; `planeSpaceMath` 20 of 20. No test name removed.
+
+**Faults planted** against `planeSpaceScreen`:
+
+- the "How the planes meet" item given to a role where it is withheld: red;
+- the picture's name made to say how the planes meet: red;
+- `aria-details` taken off the picture: red;
+- the list given `hidden`, so no screen reader gets it: **stays green.** Only
+  `planeSpacePictureInPieces`, which reads the source text, goes red (1 of 3).
+
+**Note 1.** Nothing in a browser holds that the list reaches a screen reader. A change to how
+`.mm-visually-hidden` hides, or anything else that takes the list out of what a screen reader is given,
+would pass every check. A check that reads the browser's accessibility tree would hold it.
+
+**Note 2.** The new comment in `PlaneSpace.jsx` says "after the screen audit of patch 10 heard nine
+sentences in one go". Nobody heard them: I counted them in the label. The lane says the same of this patch.
+
+**Switched-off build,** built here: the trees after 11 and after 12 are the same by content, 830 files,
+and both the same as after 10.
+
+**TAKE.** On lifting `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` my word of round 131 stands as it was: it covers
+what the words say, not how they are heard. `aria-details` is not announced by every screen reader; on one
+that ignores it the student finds the list only because it comes next after the picture. Whether the one
+on a school Chromebook does is not known to me.
+
+**Not checked:** patches 9 and 11; a screen reader; a real Chromebook; 390 wide; `planeSpaceLesson`; the
+emulator; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
