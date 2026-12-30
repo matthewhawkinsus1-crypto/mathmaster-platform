@@ -48,12 +48,12 @@ For the integrator, audit six and the after-release lane. **Audit six: TAKE for 
 
 | | Patch | What a student sees, with the switch on | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
-| D1 | `after-44/14-EXIT-TICKET-TOLD-IN-THE-TOP-BAR.patch` | No exit ticket notice over the page for the exit ticket that the top bar names. On a phone that bar says "Exit ticket 2:53" or "Warm-Up 2:53", not the time alone. Pictures: `pictures/exit-ticket-notice-before-after.jpg`, `pictures/phone-timer-named-before-after.jpg` | `9a74711797c2b54367fc5474d357c7c44bf070a4fddcdd8085be2b8da6b193a9` | `db35d782657568fc0f371df870abd3eb7bd91c1d` |
-| D2 | `after-44/15-RECORDS-IF-13-AND-14-GO-TOGETHER.patch` | No code: ledger records that B2 and D1 share | `233cedb9559733bd81a81b5aaf1b7d10743a7c6d348c9f2546d7968ec8347391` | `a730b728f2135306d87ed22b2e006a7a3d840ec9` |
+| D1 | `after-44/14-EXIT-TICKET-TOLD-IN-THE-TOP-BAR.patch` | No exit ticket notice over the page for the exit ticket that the top bar names. On a phone that bar says "Exit ticket 2:53" or "Warm-Up 2:53", not the time alone. Pictures: `pictures/exit-ticket-notice-before-after.jpg`, `pictures/phone-timer-named-before-after.jpg` | `56b9acbcb113a45c3322a8a91ab92941013d0f9404f51752a0733b85a9d51568` | `25c9f7f60378d611e1d8dc13e7c029fcb9ff81a4` |
+| D2 | `after-44/15-RECORDS-IF-13-AND-14-GO-TOGETHER.patch` | No code: ledger records that B2 and D1 share | `233cedb9559733bd81a81b5aaf1b7d10743a7c6d348c9f2546d7968ec8347391` | `a70de8d5de44764025d792be91ddcd96f3ad48c9` |
 
-**Audit six's two findings on the first cut are mended in D1,** for the Warm-Up of B2 as well: the bar names one lesson's at a time, so a second lesson's, open at the same time, keeps its notice; and what the bar names is said once to a screen reader, "Exit ticket open: " and the lesson's name, without the running time. The picture of the notices was taken with two lessons open, before this mend: today the second lesson's notice would stay.
+**Audit six's findings are mended in D1.** On a 360 wide phone the timer has one row on a lesson's own page too, at "12:53"; the words for a screen reader come a moment after their region, so a section already open as the page loads is read. And from the first cut, for the Warm-Up of B2 as well: the bar names one lesson's at a time, so a second lesson's, open at the same time, keeps its notice; and what the bar names is said once to a screen reader, "Exit ticket open: " and the lesson's name, without the running time. The picture of the notices was taken with two lessons open, before this mend: today the second lesson's notice would stay.
 
-D1 waits for audit six. Its `told` scene: 28 pass, with one lesson and with two; with the lesson's id left out, all four two-lesson lines go red. The switch-on patch applies after D2, tree `752631316253`, ledger 0.
+D1 waits for audit six. The whole Frame run: 172 pass. Its `told` scene, 28, has one lesson and two; with the lesson's id left out, all four two-lesson lines go red. The switch-on patch applies after D2, tree `1ca2fa29c1b3`, ledger 0.
 
 **The eighteen** are C1 to C17 (S14 is two patches, C10 and C11), C21 and the calculator, A. C18 to C20 were ready and are cut here with them; the integrator says they go with the set.
 
