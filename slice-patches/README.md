@@ -44,6 +44,27 @@ Each was checked against the server's own function in the emulator, and each has
 - One line is added to a safety list, `tests/platform/operatorToolDefaults.test.mjs`: the tool refuses when run with no flags.
 - No server function and no page changes. First load: 0 bytes, since nothing the app loads is touched.
 
+### 30 December: two fixes are overtaken, four still stand. A check of fit only, nothing cut
+
+**ASVAB-1 and ASVAB-5: DO NOT TAKE, overtaken.** `01-ASVAB-KEYS-SOLVE-THEIR-QUESTION.patch` (`613a2dbd2f6a…`, `claude/lane-polish-fixes`) mends the same two questions, and the owner said yes to it (Q698). Both must not go in.
+
+**Correction: no assignment holds a copy of these questions.** This page and the plan page said that exam practice copies them into an assignment. The server copies only questions marked as written for assignments, and none of the 1,176 ASVAB questions is marked so. There are two routes: the practice tests, and My Math Path with the Live Challenges drawn from the bank.
+
+**The fit,** on `claude/lane-after-release-set` at `7e54fc738c6c`, and on that with the four question patches `01` to `04` on top:
+
+| Patch | On the tip | With `01` to `04` in |
+|---|---|---|
+| ASVAB-WATER-LEVEL | applies alone, ledger 0 | needs a new cut, ledger records only |
+| ASVAB-2 | needs a new cut, ledger records only | the same |
+| ASVAB-3, ASVAB-6 | apply, but the ledger fails: a new cut, records only | the same |
+| WHOLE-BANK-CHECKER | applies on the water level; its answer record must be made again | applies; the same |
+| REPORT-SAVED-PATH-SETTINGS, STORED-RECORDS-FIT | apply, ledger 0 | not tried |
+| EXAM-PRACTICE-COMES-LATER | needs a new cut: its words, see below, and ledger records | not tried |
+
+**The exam-practice sentence is answered, in other words than this patch has.** The owner said yes on 30 December (Q724) to: "This comes later in your course. ASVAB practice for it opens as your class gets closer." The patch still says "Your class reaches this later in the course." It must be cut with his words. It shows nothing without PATH-B, and the index entry PATH-B needs is not on the tip.
+
+No test ran. The question faults that ASVAB-2, 3, 6 and the water level mend are in none of `01` to `04`.
+
 ### On `main` `e621c17f0` (#1024, 28 December): one new cut, the rest apply as they are
 
 **REPORT-SAVED-PATH-SETTINGS is cut again. Every other file and sha256 in the `f92c3c218` table below stands.** `main` is `e621c17f0d0d38ef8997d5f501265dc174d9cd1d`, tree `ed3346ee1ea3`. The ledger exits 0 at every step.
@@ -118,7 +139,7 @@ Each was checked against the server's own function in the emulator, and each has
 - **Browser, rig `308fa23a5` with the made-up administrator cure:** 7 jobs asked, 7 ran, 7 pass, 9 commands, no request reached outside. They are the 7 CI's planner picks for these files.
 - **The three patches that wait for the owner, with the three that do not:** 44 of 44 of their own tests pass. No browser job.
 - **First load:** not measured here. No file of these patches is one the app loads, except in EXAM-PRACTICE-COMES-LATER, which waits.
-- **At release:** the ASVAB fixes need a functions deploy. My Math Path then needs an administrator to press "Refresh ASVAB release". Copies already in assignments keep the old question.
+- **At release:** the ASVAB fixes need a functions deploy. My Math Path then needs an administrator to press "Refresh ASVAB release". No assignment holds a copy (corrected 30 December, see the top).
 - **Audit two:** every new cut CONFIRMED on this `main`, 26 December. It worked all 49 changed answers and found none wrong.
 - **For later, not a condition:** for a question answered in a tool, `--accept-keys` prints an empty answer. It should print the tool's part (`readingsFor` in `keyRecord.mjs`).
 
