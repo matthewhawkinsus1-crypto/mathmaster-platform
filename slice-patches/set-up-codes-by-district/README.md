@@ -4,11 +4,11 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` on `claude/lane-after-release-s
 
 | Patch | What it is | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `01-WHETHER-A-DISTRICT-USES-SET-UP-CODES.patch` | A new file that answers whether a district uses set-up codes. Nothing loads it yet. | `6597ede55333914688e270891208eb2d6308682350739754492acdd81f29d084` | `9d7fe70d39d083c58914e914091370bd30eaf883` |
-| `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `9a2d831f51d0cfdf9496f83c2d913a0a7df26e2ebdbeff07a946b2207b77acd1` | `43c53c70d41d37ac1f593e910a402a64cc287978` |
-| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `f9f7b9f7e3f944075bd7f095a532255ed4731ec920c438c98d16916895a3525c` | `3ef584d68782438dc21634a283dda650ffb72a0d` |
+| `01-WHETHER-A-DISTRICT-USES-SET-UP-CODES.patch` | A new file that answers whether a district uses set-up codes. Nothing loads it yet. | `f2bc65c773f3f39275bb8d3570a5a48e80a6644913e6a04423d4a68768d2a128` | `d907d1d862d98412b0b64b4c54107ed6cb4b9d0c` |
+| `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `acf0bd91ce3d77b7289a6840e07dcfb5f1618eed498d54bdd7767c22de876265` | `0612ee7abbf187d6f20995575e8e173820f44197` |
+| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `ecd4c3d5432c78d4480ccf77aae26fc7581ac135c2b95e9abb40442884a2bde9` | `2098fbaecae89813ede0e4d57aef0cc9eda9869a` |
 
-02 also applies alone on the base (tree `fab820f4e218743b1429e91d3d6b8480615cc7f6`). 03 needs 01 and 02.
+02 also applies alone on the base (tree `9a94d0ecc3df8aecb65ef5c3dc38057da03d5207`). 03 needs 01 and 02.
 
 **02 and 03 wait for the integrator's go-ahead** on `functions/accountsFunctions.js`, `functions/classroomFunctions.js` and `functions/lib/auth.js`.
 
@@ -24,6 +24,12 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` on `claude/lane-after-release-s
 - Turning them on or off changes only the district the administrator is signed in to.
 - Turned off, a code already given out stops working at once. It works again if they are turned back on before its last day.
 - While one district is known, a first sign-in goes the way it went before.
+
+**With the switch on and a second district known, connecting Google differs in three ways:**
+
+- In a district with set-up codes on, while the current district has them off, a student who has a PIN cannot connect Google with the PIN alone. Their teacher presses New set-up code, and that code connects it.
+- An account locked out for wrong tries that types a code too short or too long to be one is told the code does not look right, whatever the student ID. In every other case it is told it is locked out, as now.
+- A student who types another district's class code is told their ID is not on the roster, not that the code does not match.
 
 Nothing under `src/` or `functions/shared/` changes, so the built site and its first load are the base's. `firestore.rules` does not change: no browser can read or write a district's `status` records already.
 

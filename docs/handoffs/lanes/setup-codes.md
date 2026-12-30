@@ -10,31 +10,32 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 
 | Patch | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| 01 the setting | `6597ede55333` | `e0e6a530627c` | `9d7fe70d39d0` | with the auditor |
-| 02 class code count (detail with the owner) | `9a2d831f51d0` | `9d7fe70d39d0` | `43c53c70d41d` | with the auditor; waits for the integrator |
-| 03 by district, off | `f9f7b9f7e3f9` | `43c53c70d41d` | `3ef584d68782` | with the auditor; waits for the integrator |
+| 01 the setting | `f2bc65c773f3` | `e0e6a530627c` | `d907d1d862d9` | with the auditor |
+| 02 class code count (detail with the owner) | `acf0bd91ce3d` | `d907d1d862d9` | `0612ee7abbf1` | with the auditor; waits for the integrator |
+| 03 by district, off | `ecd4c3d5432c` | `0612ee7abbf1` | `2098fbaecae8` | with the auditor; waits for the integrator |
 
 ## What was run
 
+On the end tree `2098fbaecae8`, unless it says otherwise.
+
 | Run | Result |
 | --- | --- |
-| Set-up codes in two made-up districts and the current one, real callables, emulators | 20 of 20 |
-| Every first sign-in test, switch on | 39 of 39 |
-| Class code count, emulators (on 02) | 2 of 2; red on the untouched base |
-| New unit tests | 4 of 4 |
-| Deliberate breaks, each seen red | 23 of 23 for the setting; 2 of 2 for the count |
+| Set-up codes in two made-up districts and the current one, real callables, emulators | 34 of 34 |
+| Class code count, emulators (on 02) | 8 of 8. On the untouched base's functions: the 2 with one district pass, the other 6 are red |
+| Near unit tests, on each of the three trees | 151 of 151 (before the last tests were added; code the same); 38 of 38 again at the end |
+| Lint | Exit 0, on the cut before this one |
 | Switch ledger against main | Every hunk of these patches has a box. The base itself has 4 without a box and 8 gone, the same after. |
 
-**The breaks** were made on the cut before 02 was split out. Two passed unseen at first. The tests they called for are in 03, and both are red now.
+**Deliberate breaks:** 23 on the first cut, 2 of them unseen until tests were added. 6 on this cut's new lines: 5 red, and the sixth showed a read that was not needed, now removed. The auditor's own break of the count is red now.
 
-**02 was cut again at 16:25 UTC.** `6e2047fabebe` is withdrawn: it broke the repository's rule on how a record's district is written, and the unit suite caught it. What it does is unchanged. 03's file is the same; its end tree moved.
+**On the cut before this one** (`cc98baa54e8a`), all passing: first sign-in 100, callable isolation 5, callable boundaries 168, roster link 20, account merge 16, record district 16, student deletion 78, student purge 53, export and purge 6, readiness 14, two-district rehearsal 28. The whole unit suite there was stopped at about 18,700 passing and none red, for this cut.
 
-**01 was cut again at 16:40 UTC.** `6b243e60c1c8` is withdrawn: it lacked the new switch's row on the page of every switch. The row is the only change. 02 and 03 are the same files; their trees moved. The runs above were on `cc98baa54e8a`, the same tree without the row; `switchLedger.test.mjs` passes on all three new trees.
+**Withdrawn:** 01 `6b243e60c1c8`, `6597ede55333`. 02 `6e2047fabebe`, `9a2d831f51d0`. 03 `f9f7b9f7e3f9`. This cut answers the auditor's first findings.
 
 ## Not run
 
-- The whole unit suite and the other emulator suites: running.
-- The browser jobs. No screen changes, and the app is opened only on the sealed rig.
+- The whole unit suite and the emulator suites on this end tree: running.
+- The browser jobs, a build and the first-load measure. Nothing under `src/` or `functions/shared/` changes, and the app is opened only on the sealed rig.
 
 ## Questions for the owner (posted by the lanes lead as SC1 to SC4)
 

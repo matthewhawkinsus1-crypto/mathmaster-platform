@@ -25,12 +25,12 @@ index 658148f29..5e515e99d 100644
  
 diff --git a/docs/plans/switch-ledger/functions/lib/setupCodes.js.json b/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
 new file mode 100644
-index 000000000..bed1ba1f1
+index 000000000..e16512285
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/setupCodes.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b06e88402120b98a","at":"+1,99 (added)","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/lib/setupCodes.js), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."}
++{"key":"2e674f2d9fac62da","at":"+1,104 (added)","box":"b","what":"Set-up codes are each district's own setting, behind SETUP_CODES_BY_DISTRICT (functions/lib/setupCodes.js), off as shipped (notes/set-up-codes-by-district.md). Test: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs."}
 +]
 diff --git a/docs/plans/switch-ledger/notes/set-up-codes-by-district.md b/docs/plans/switch-ledger/notes/set-up-codes-by-district.md
 new file mode 100644
@@ -56,10 +56,10 @@ index 000000000..d08665f10
 +Held by `tests/platform/setupCodesByDistrict.test.mjs` and `npm run test:student-first-sign-in:emulator`, which runs every first sign-in test a second time with the switch on.
 diff --git a/functions/lib/setupCodes.js b/functions/lib/setupCodes.js
 new file mode 100644
-index 000000000..7d8ebabc2
+index 000000000..7dad18918
 --- /dev/null
 +++ b/functions/lib/setupCodes.js
-@@ -0,0 +1,99 @@
+@@ -0,0 +1,104 @@
 +"use strict";
 +
 +/**
@@ -128,7 +128,10 @@ index 000000000..7d8ebabc2
 + *   { setupCodesOn: false, joinCode, hidden }   a class code of a district that uses class codes. `hidden`: the
 + *                                               student is of another district, and is as one on no roster.
 + *   { setupCodesOn: true }                      this student's own set-up code, in a district that uses them (or
-+ *                                               no code needed there: `student.needsNoCode`)
++ *                                               no code needed there: `student.theirGoogle`)
++ *   { setupCodesOn: true, codeStillNeeded }     no code, but the ID has a PIN (`student.pinIsSet`) and the current
++ *                                               district uses set-up codes, where the PIN is asked for next: so it is
++ *                                               of every district. `codeStillNeeded`: theirs then still wants its own.
 + *   { setupCodesOn: platformOn, none: true }    neither. The answer is the one the current district's setting gives.
 + *
 + * `student`: { district, credential, teacher }; district null for an ID on no roster. `unplaced`: on the roster, and no
@@ -143,13 +146,15 @@ index 000000000..7d8ebabc2
 +    if (!(error instanceof authLib.AuthInputError)) throw error;
 +  }
 +  const theirs = await uses(student.district);
-+  const opens = await authLib.setupCodeOpens(theirs ? student.credential : null, student.teacher, typed) || (theirs && student.needsNoCode === true);
++  const opens = await authLib.setupCodeOpens(theirs ? student.credential : null, student.teacher, typed) || (theirs && student.theirGoogle === true);
 +  if (joinCode) {
 +    const classId = String(joinCode.classId || "").trim();
 +    const district = (classId ? (await db.collection("classes").doc(classId).get()).data() : joinCode)?.district || null;
 +    if (!await uses(district)) return { setupCodesOn: false, joinCode, hidden: Boolean(district) && student.district !== district && student.unplaced !== true };
 +  }
-+  return opens ? { setupCodesOn: true } : { setupCodesOn: platformOn, none: true };
++  if (opens) return { setupCodesOn: true };
++  if (platformOn && student.pinIsSet === true) return { setupCodesOn: true, codeStillNeeded: !theirs };
++  return { setupCodesOn: platformOn, none: true };
 +}
 +
 +module.exports = {
@@ -180,10 +185,10 @@ index 30fe1a07f..85c77b854 100644
    disciplineStatus: {
 diff --git a/tests/platform/setupCodesByDistrict.test.mjs b/tests/platform/setupCodesByDistrict.test.mjs
 new file mode 100644
-index 000000000..74a54175e
+index 000000000..907bf864c
 --- /dev/null
 +++ b/tests/platform/setupCodesByDistrict.test.mjs
-@@ -0,0 +1,97 @@
+@@ -0,0 +1,100 @@
 +// WHETHER A DISTRICT USES SET-UP CODES IS ITS OWN SETTING (functions/lib/setupCodes.js), off as shipped.
 +// The real callables with it on: tests/integration/studentFirstSignIn/setupCodesByDistrict.test.mjs.
 +import test, { afterEach } from 'node:test';
@@ -278,6 +283,9 @@ index 000000000..74a54175e
 +  assert.deepEqual(await wayOf('AAAAAA', HERE, { here: true }), neither(true), 'a class code of a district with set-up codes on');
 +  assert.deepEqual(await wayOf('CCCCCC', OTHER, { here: true }), { setupCodesOn: false, joinCode: joinCodes.CCCCCC, hidden: false });
 +  assert.deepEqual(await wayOf('DDDDDD', HERE), { setupCodesOn: false, joinCode: joinCodes.DDDDDD, hidden: false }, 'a code naming no district is the current one\'s');
-+  assert.deepEqual(await wayOf('', OTHER, { other: true, needsNoCode: true }), { setupCodesOn: true });
-+  assert.deepEqual(await wayOf('', OTHER, { needsNoCode: true }), neither(false));
++  assert.deepEqual(await wayOf('', OTHER, { other: true, theirGoogle: true }), { setupCodesOn: true });
++  assert.deepEqual(await wayOf('', OTHER, { theirGoogle: true }), neither(false));
++  assert.deepEqual(await wayOf('', OTHER, { other: true, pinIsSet: true }), neither(false), 'a PIN is asked for only where the current district asks');
++  assert.deepEqual(await wayOf('', OTHER, { here: true, other: true, pinIsSet: true }), { setupCodesOn: true, codeStillNeeded: false });
++  assert.deepEqual(await wayOf('', OTHER, { here: true, pinIsSet: true }), { setupCodesOn: true, codeStillNeeded: true });
 +});
