@@ -4,6 +4,13 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 22:53 UTC: the owner's yes to 5, 6, 10 and 11; the unit suite is green; all on the integrator's end
+
+- **The owner said yes to B3, B4, B5 and B6** (the integrator's record at `061a242a2`): patches 5, 6, 10 and 11. Patch 4 (B2) is not answered; its words and B1's went to the lead today.
+- **Whole unit suite on 1 to 7: 26,142 pass, 0 fail, 2 skipped. `tests/tools`: 2,174 of 2,174.**
+- **1 to 8, 10 and 11 go on the integrator's end `d2941fbe7e47` together:** `1e40dec09b85`, ledger 0. Every tree is in the README. 9 needs board row 79.
+- CI's 88 browser jobs run on that tree, in two halves (`safari-firefox-new-views/long-run/`).
+
 ## 2026-12-30, 21:35 UTC: every patch has the audit's TAKE
 
 1 to 11. **4, 5, 6, 10 and 11 only after the owner's yes; none given yet.** 8 is READY (board row 105). The others wait for the long runs: the whole unit suite on 1 to 7 is running, then `tests/tools`, CI's other 85 browser jobs, the emulator suites. Current sums are in `SHA256SUMS`: 9 is `1f8e71f78382`, 10 is `5da67d3a7b27`.

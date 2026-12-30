@@ -43,6 +43,27 @@ Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them
 
 **Not run yet:** the whole unit suite with 6 and 7, `tests/tools`, CI's other browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
 
+## On the integrator's end `d2941fbe7e47` (list 34 to 61 as at `0efb9ca4b`)
+
+Put on in this order; ledger 0 after each. 1, 4, 6, 7, 8, 10 and 11 also go on it alone as they are. 2 and 3 clash there in ledger records only, so there are two joined files in `on-end-d2941fbe7e47/`, the code and tests the same line for line. 9 needs board row 79 and is not in this list. `docs/handoffs/lanes/safari-firefox-new-views/long-run/make-tree.sh` builds it all.
+
+| | File | Alone on the end | After those above it |
+|---|---|---|---|
+| 1 | as above | `288e2b2f3fc9` | `288e2b2f3fc9` |
+| 2 | `on-end-d2941fbe7e47/2-`, sha256 `1e74fdf1a1354ea7185ef08a136831f658f1bf5f7c7283d125972f530506f130` | `2e564a0e0794` | `473227722e2b` |
+| 3 | `on-end-d2941fbe7e47/3-`, sha256 `e627f303a927f3bb291ad87d2b3209a6ef6fe5e960b740262baae52ab5f11511` | `b13a4f3462b0` | `7dedeee1bd9c` |
+| 4 | as above | `3bdfaaa18565` | `b6c6c14e7131` |
+| 5 | as above | needs 2 | `797c66ea43f7` |
+| 6 | as above | `bd1f5f976497` | `6ac4c5d0a6a6` |
+| 7 | `7-after-3-` (alone: `7-`) | `db8d24eff839` | `899b6e2a898f` |
+| 8 | as above | `457cf876d2b6` | `b7fec1ca0585` |
+| 10 | as above | `8707254427b2` | `abc3da5b03cf` |
+| 11 | as above | `0d50def91933` | `1e40dec09b85` |
+
+**The owner's yes, 30 December:** B3 (5), B4 (6), B5 (10), B6 (11), as the integrator records it (docs/handoffs/priority-list.md at `061a242a2`, "Yes Q870-876"). **4 (B2) has no yes yet.** Where a file or a line above still says the owner has not been asked for 5, 6, 10 or 11, this line stands.
+
+**The long runs.** On 1 to 7, trial list, `d2905c6ec976`: the whole unit suite 26,142 pass, 0 fail, 2 skipped (they need the emulator, the base's own); `tests/tools` 2,174 of 2,174. On the ten together on the end, `1e40dec09b85`: CI's 88 browser jobs, the unit suite and `tests/tools` are running; the emulator suites after.
+
 ## 9, on board row 79 (the guided student demo, off)
 
 `9-GUIDED-DEMO-ANSWER-IN-SIGHT.patch`, sha256 `1f8e71f783821a0fe3880642ac60a3c1e980212a7b947c47f64111c8e89569e2`. **It does not stand on the trial list alone:** its base is the walk tree `223c3cfe13e9`, which has row 79; end tree `fc579a5ba87c`, ledger 0, built site byte for byte the same (750 files).
