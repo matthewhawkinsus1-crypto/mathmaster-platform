@@ -212,3 +212,9 @@ Its test and the switch test: 26 of 26. That off is the base byte for byte, and 
 
 - **Algebra I,** by the lane: builds, audits, lint, certification, first load 0 / 0 / 0, six browser jobs and six emulator suites, all green. Nothing is owed on my side.
 - **Algebra II,** by the lane: eleven emulator suites, 0 failed. The browser jobs stay not run, by the lanes lead's ruling, as no screen code changes.
+
+### The distribution question, `e5579611d9c7`: TAKE, the suite is in (20:45 UTC)
+
+The patch has not changed. The lane's whole suite on it: 25,576 tests, 0 failed, 2 skipped (they need the Firestore emulator); audits and builds pass; first load 0 / 0 / -2 bytes. The lane had not run the Algebra I certification on it, and a number range moves, so I ran that job's steps here on tree `dc46d0947a52`: the 245 families assemble, the drafts verify, 61 of 61 tests pass, no broken draw and no strict finding in the generators, 0 semantic findings, 0 cognitive contradictions.
+
+Not run: any browser job or emulator suite. No screen or server code changes. Still OWNER-GATED, and its six ledger boxes are the joiner's.
