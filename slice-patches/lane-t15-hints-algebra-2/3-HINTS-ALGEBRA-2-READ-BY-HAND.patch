@@ -10,7 +10,7 @@ index 000000000..759b665f0
 +- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
 +- **When a student sees it.** Nothing changes until a Path release that holds these questions is published.
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
-index 621f4f86a..4ac8a0a49 100644
+index 29a7ca4bc..b360e761a 100644
 --- a/drafts/algebra2.json
 +++ b/drafts/algebra2.json
 @@ -8,7 +8,7 @@
@@ -167,7 +167,7 @@ index 621f4f86a..4ac8a0a49 100644
            ],
            "supportHints": [
 -            "Factor out the known leading coefficient structure, then substitute both roots into the line."
-+            "Move every term to one side first. Can you divide every term by the same number?"
++            "Move the line's terms to the parabola's side. Write that equation down before you factor it."
            ],
            "generator": {
              "parameters": {
@@ -185,7 +185,7 @@ index 621f4f86a..4ac8a0a49 100644
        ],
        "supportHints": [
 -        "When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}."
-+        "Start from the student's first line and move the terms yourself. What happens to the two constants?"
++        "Start from the student's first line and move the line's terms yourself. What happens to the two constants?"
        ],
        "generator": {
          "parameters": {
@@ -1050,6 +1050,15 @@ index 621f4f86a..4ac8a0a49 100644
            ],
            "generator": {
              "parameters": {
+@@ -22126,7 +22075,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
+       },
+       "supportHints": [
+-        "Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?"
++        "Which numbers are the right distance from zero? Does the student's equation give all of them?"
+       ]
+     },
+     {
 @@ -22940,7 +22889,7 @@
        ],
        "courseId": "algebra2",
@@ -1064,6 +1073,15 @@ index 621f4f86a..4ac8a0a49 100644
            ],
            "supportHints": [
 -            "Find h-d and h+d first."
++            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
+           ],
+           "generator": {
+             "parameters": {
+@@ -23147,7 +23096,7 @@
+             "Keep the OR structure separate from the arithmetic used to locate the boundaries."
+           ],
+           "supportHints": [
+-            "Solve the two linear inequalities independently."
 +            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
            ],
            "generator": {
@@ -1693,7 +1711,7 @@ index e5ef70fbe..946c10c8c 100644
              "parameters": {
                "x": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.3C.json b/drafts/fidelity-v2/algebra2/A2.3C.json
-index f928599d9..301b7e36b 100644
+index 8ff78f9ee..c3d134877 100644
 --- a/drafts/fidelity-v2/algebra2/A2.3C.json
 +++ b/drafts/fidelity-v2/algebra2/A2.3C.json
 @@ -202,7 +202,7 @@
@@ -1710,7 +1728,7 @@ index f928599d9..301b7e36b 100644
            ],
            "supportHints": [
 -            "Factor out the known leading coefficient structure, then substitute both roots into the line."
-+            "Move every term to one side first. Can you divide every term by the same number?"
++            "Move the line's terms to the parabola's side. Write that equation down before you factor it."
            ],
            "generator": {
              "parameters": {
@@ -1728,7 +1746,7 @@ index f928599d9..301b7e36b 100644
        ],
        "supportHints": [
 -        "When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}."
-+        "Start from the student's first line and move the terms yourself. What happens to the two constants?"
++        "Start from the student's first line and move the line's terms yourself. What happens to the two constants?"
        ],
        "generator": {
          "parameters": {
@@ -2256,7 +2274,7 @@ index 0e73fa9d1..a60aefd00 100644
        "generator": {
          "parameters": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.5A.json b/drafts/fidelity-v2/algebra2/A2.5A.json
-index 583310249..dfa418c27 100644
+index 6d7cd333a..81795fc62 100644
 --- a/drafts/fidelity-v2/algebra2/A2.5A.json
 +++ b/drafts/fidelity-v2/algebra2/A2.5A.json
 @@ -12,7 +12,7 @@
@@ -2656,7 +2674,7 @@ index 5cdacb6ac..f0cd194a1 100644
              "parameters": {
                "h": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.6D.json b/drafts/fidelity-v2/algebra2/A2.6D.json
-index f5dd8d1f0..c6c0849dc 100644
+index f5dd8d1f0..74a62fcfb 100644
 --- a/drafts/fidelity-v2/algebra2/A2.6D.json
 +++ b/drafts/fidelity-v2/algebra2/A2.6D.json
 @@ -446,7 +446,7 @@
@@ -2677,8 +2695,17 @@ index f5dd8d1f0..c6c0849dc 100644
            ],
            "generator": {
              "parameters": {
+@@ -589,7 +589,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
+       },
+       "supportHints": [
+-        "Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?"
++        "Which numbers are the right distance from zero? Does the student's equation give all of them?"
+       ]
+     }
+   ]
 diff --git a/drafts/fidelity-v2/algebra2/A2.6F.json b/drafts/fidelity-v2/algebra2/A2.6F.json
-index a3f055c6b..fe05068be 100644
+index a3f055c6b..1fbb5ddea 100644
 --- a/drafts/fidelity-v2/algebra2/A2.6F.json
 +++ b/drafts/fidelity-v2/algebra2/A2.6F.json
 @@ -113,7 +113,7 @@
@@ -2695,6 +2722,15 @@ index a3f055c6b..fe05068be 100644
            ],
            "supportHints": [
 -            "Find h-d and h+d first."
++            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
+           ],
+           "generator": {
+             "parameters": {
+@@ -320,7 +320,7 @@
+             "Keep the OR structure separate from the arithmetic used to locate the boundaries."
+           ],
+           "supportHints": [
+-            "Solve the two linear inequalities independently."
 +            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
            ],
            "generator": {
@@ -3204,7 +3240,7 @@ index 1c61fe0b7..f32809b0d 100644
        "generator": {
          "parameters": {
 diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index abec665da..8e25008ab 100644
+index e85cab741..9aa0d0e46 100644
 --- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -12,7 +12,7 @@
@@ -3361,7 +3397,7 @@ index abec665da..8e25008ab 100644
            ],
            "supportHints": [
 -            "Factor out the known leading coefficient structure, then substitute both roots into the line."
-+            "Move every term to one side first. Can you divide every term by the same number?"
++            "Move the line's terms to the parabola's side. Write that equation down before you factor it."
            ],
            "generator": {
              "parameters": {
@@ -3379,7 +3415,7 @@ index abec665da..8e25008ab 100644
        ],
        "supportHints": [
 -        "When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}."
-+        "Start from the student's first line and move the terms yourself. What happens to the two constants?"
++        "Start from the student's first line and move the line's terms yourself. What happens to the two constants?"
        ],
        "generator": {
          "parameters": {
@@ -4244,6 +4280,15 @@ index abec665da..8e25008ab 100644
            ],
            "generator": {
              "parameters": {
+@@ -22130,7 +22079,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
+       },
+       "supportHints": [
+-        "Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?"
++        "Which numbers are the right distance from zero? Does the student's equation give all of them?"
+       ]
+     },
+     {
 @@ -22944,7 +22893,7 @@
        ],
        "courseId": "algebra2",
@@ -4258,6 +4303,15 @@ index abec665da..8e25008ab 100644
            ],
            "supportHints": [
 -            "Find h-d and h+d first."
++            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
+           ],
+           "generator": {
+             "parameters": {
+@@ -23151,7 +23100,7 @@
+             "Keep the OR structure separate from the arithmetic used to locate the boundaries."
+           ],
+           "supportHints": [
+-            "Solve the two linear inequalities independently."
 +            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
            ],
            "generator": {
@@ -4727,7 +4781,7 @@ index abec665da..8e25008ab 100644
        "generator": {
          "parameters": {
 diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index abec665da..8e25008ab 100644
+index e85cab741..9aa0d0e46 100644
 --- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -12,7 +12,7 @@
@@ -4884,7 +4938,7 @@ index abec665da..8e25008ab 100644
            ],
            "supportHints": [
 -            "Factor out the known leading coefficient structure, then substitute both roots into the line."
-+            "Move every term to one side first. Can you divide every term by the same number?"
++            "Move the line's terms to the parabola's side. Write that equation down before you factor it."
            ],
            "generator": {
              "parameters": {
@@ -4902,7 +4956,7 @@ index abec665da..8e25008ab 100644
        ],
        "supportHints": [
 -        "When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}."
-+        "Start from the student's first line and move the terms yourself. What happens to the two constants?"
++        "Start from the student's first line and move the line's terms yourself. What happens to the two constants?"
        ],
        "generator": {
          "parameters": {
@@ -5767,6 +5821,15 @@ index abec665da..8e25008ab 100644
            ],
            "generator": {
              "parameters": {
+@@ -22130,7 +22079,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{d}}$."
+       },
+       "supportHints": [
+-        "Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?"
++        "Which numbers are the right distance from zero? Does the student's equation give all of them?"
+       ]
+     },
+     {
 @@ -22944,7 +22893,7 @@
        ],
        "courseId": "algebra2",
@@ -5781,6 +5844,15 @@ index abec665da..8e25008ab 100644
            ],
            "supportHints": [
 -            "Find h-d and h+d first."
++            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
+           ],
+           "generator": {
+             "parameters": {
+@@ -23151,7 +23100,7 @@
+             "Keep the OR structure separate from the arithmetic used to locate the boundaries."
+           ],
+           "supportHints": [
+-            "Solve the two linear inequalities independently."
 +            "Is the inside farther from zero than the number on the right, or closer? On how many sides?"
            ],
            "generator": {

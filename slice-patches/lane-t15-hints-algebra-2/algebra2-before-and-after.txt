@@ -207,7 +207,7 @@ A2_3C_v2_factor-two-intersections
   why: the program: a sentence of 20 words, limit 15
   version 1
     old: Set the line equal to the quadratic, move everything to one side, factor, then substitute each root into the line.
-    new: Move every term to one side, so the other side is zero. Can you factor what you have?
+    new: Move the line's terms to the quadratic's side and write that equation first. Can you factor it?
 
 A2_3D_v2_rounded-residual-tolerance
   why: the program: a sentence of 17 words, limit 15
@@ -297,7 +297,7 @@ A2_5A_v2_logarithmic-reflection-combined-effects
   why: the program: a sentence of 20 words, limit 15
   version 1
     old: The log input is still x-h, so the domain boundary remains x=h even after multiplying outputs by a negative number.
-    new: Which $x$ makes the inside of the log zero? Multiplying the outputs does not move that line.
+    new: Which $x$ makes the inside of the log zero? Multiplying the outputs does not move the asymptote.
 
 A2_5B_v2_logarithmic-ratio-scale-model
   why: the program: a sentence of 16 words, limit 15
@@ -563,16 +563,16 @@ A2_3C_v2_no-real-solution
     new: (kept)
   version 2
     old: Factor out the known leading coefficient structure, then substitute both roots into the line.
-    new: Move every term to one side first. Can you divide every term by the same number?
+    new: Move the line's terms to the parabola's side. Write that equation down before you factor it.
 
 A2_3C_v2_error-finish-ordered-pairs
   why: gives an answer, a part of it, or the reason a box asks for
   version 1
     old: When moving the line to the quadratic side, subtract both ${{m|coef}}x$ and {{b}}.
-    new: Start from the student's first line and move the terms yourself. What happens to the two constants?
+    new: Start from the student's first line and move the line's terms yourself. What happens to the two constants?
   version 2
     old: Move the entire line expression, not only its x-term.
-    new: Start from the student's first line and move the terms yourself. What happens to the two constants?
+    new: Start from the student's first line and move the line's terms yourself. What happens to the two constants?
 
 A2_3D_v2_context-domain-rejection
   why: gives an answer, a part of it, or the reason a box asks for
@@ -863,7 +863,7 @@ A2_6D_v2_missing-absolute-error-repair
   why: gives an answer, a part of it, or the reason a box asks for
   version 1
     old: Being a distance from zero allows two values. Which symbol keeps the size and drops the sign?
-    new: (kept)
+    new: Which numbers are the right distance from zero? Does the student's equation give all of them?
   version 2
     old: Absolute value encodes distance without direction.
     new: Which two measurements are the right distance away? Does the student's equation give both of them?
@@ -887,7 +887,7 @@ A2_6F_v2_strict-or-two-rays
     new: Is the inside farther from zero than the number on the right, or closer? On how many sides?
   version 3
     old: Solve the two linear inequalities independently.
-    new: (kept)
+    new: Is the inside farther from zero than the number on the right, or closer? On how many sides?
 
 A2_6H_v2_opposing-rates-error-repair
   why: gives an answer, a part of it, or the reason a box asks for

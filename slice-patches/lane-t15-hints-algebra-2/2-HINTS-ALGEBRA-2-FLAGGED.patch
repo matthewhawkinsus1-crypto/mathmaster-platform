@@ -1,5 +1,5 @@
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
-index 2f84e0ad0..621f4f86a 100644
+index 2f84e0ad0..29a7ca4bc 100644
 --- a/drafts/algebra2.json
 +++ b/drafts/algebra2.json
 @@ -287,7 +287,7 @@
@@ -338,7 +338,7 @@ index 2f84e0ad0..621f4f86a 100644
        ],
        "supportHints": [
 -        "Set the line equal to the quadratic, move everything to one side, factor, then substitute each root into the line."
-+        "Move every term to one side, so the other side is zero. Can you factor what you have?"
++        "Move the line's terms to the quadratic's side and write that equation first. Can you factor it?"
        ],
        "generator": {
          "parameters": {
@@ -610,7 +610,7 @@ index 2f84e0ad0..621f4f86a 100644
        ],
        "supportHints": [
 -        "The log input is still x-h, so the domain boundary remains x=h even after multiplying outputs by a negative number."
-+        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move that line."
++        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move the asymptote."
        ],
        "generator": {
          "parameters": {
@@ -1565,7 +1565,7 @@ index 46760c311..2142a7f79 100644
              "parameters": {
                "x": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.3C.json b/drafts/fidelity-v2/algebra2/A2.3C.json
-index 075823b9d..f928599d9 100644
+index 075823b9d..8ff78f9ee 100644
 --- a/drafts/fidelity-v2/algebra2/A2.3C.json
 +++ b/drafts/fidelity-v2/algebra2/A2.3C.json
 @@ -12,7 +12,7 @@
@@ -1582,7 +1582,7 @@ index 075823b9d..f928599d9 100644
        ],
        "supportHints": [
 -        "Set the line equal to the quadratic, move everything to one side, factor, then substitute each root into the line."
-+        "Move every term to one side, so the other side is zero. Can you factor what you have?"
++        "Move the line's terms to the quadratic's side and write that equation first. Can you factor it?"
        ],
        "generator": {
          "parameters": {
@@ -1855,7 +1855,7 @@ index b579fd025..0e73fa9d1 100644
              "parameters": {
                "u": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.5A.json b/drafts/fidelity-v2/algebra2/A2.5A.json
-index 8192199e9..583310249 100644
+index 8192199e9..6d7cd333a 100644
 --- a/drafts/fidelity-v2/algebra2/A2.5A.json
 +++ b/drafts/fidelity-v2/algebra2/A2.5A.json
 @@ -232,7 +232,7 @@
@@ -1890,7 +1890,7 @@ index 8192199e9..583310249 100644
        ],
        "supportHints": [
 -        "The log input is still x-h, so the domain boundary remains x=h even after multiplying outputs by a negative number."
-+        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move that line."
++        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move the asymptote."
        ],
        "generator": {
          "parameters": {
@@ -2571,7 +2571,7 @@ index ace062115..1c61fe0b7 100644
        "generator": {
          "parameters": {
 diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index 8b6108bde..abec665da 100644
+index 8b6108bde..e85cab741 100644
 --- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -291,7 +291,7 @@
@@ -2910,7 +2910,7 @@ index 8b6108bde..abec665da 100644
        ],
        "supportHints": [
 -        "Set the line equal to the quadratic, move everything to one side, factor, then substitute each root into the line."
-+        "Move every term to one side, so the other side is zero. Can you factor what you have?"
++        "Move the line's terms to the quadratic's side and write that equation first. Can you factor it?"
        ],
        "generator": {
          "parameters": {
@@ -3182,7 +3182,7 @@ index 8b6108bde..abec665da 100644
        ],
        "supportHints": [
 -        "The log input is still x-h, so the domain boundary remains x=h even after multiplying outputs by a negative number."
-+        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move that line."
++        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move the asymptote."
        ],
        "generator": {
          "parameters": {
@@ -3795,7 +3795,7 @@ index 8b6108bde..abec665da 100644
        "generator": {
          "parameters": {
 diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index 8b6108bde..abec665da 100644
+index 8b6108bde..e85cab741 100644
 --- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -291,7 +291,7 @@
@@ -4134,7 +4134,7 @@ index 8b6108bde..abec665da 100644
        ],
        "supportHints": [
 -        "Set the line equal to the quadratic, move everything to one side, factor, then substitute each root into the line."
-+        "Move every term to one side, so the other side is zero. Can you factor what you have?"
++        "Move the line's terms to the quadratic's side and write that equation first. Can you factor it?"
        ],
        "generator": {
          "parameters": {
@@ -4406,7 +4406,7 @@ index 8b6108bde..abec665da 100644
        ],
        "supportHints": [
 -        "The log input is still x-h, so the domain boundary remains x=h even after multiplying outputs by a negative number."
-+        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move that line."
++        "Which $x$ makes the inside of the log zero? Multiplying the outputs does not move the asymptote."
        ],
        "generator": {
          "parameters": {

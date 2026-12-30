@@ -6,14 +6,14 @@
 
 | Patch, in `slice-patches/lane-t15-hints-algebra-2/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-HINTS-ALGEBRA-2-FIRST-TWELVE` | `a75bb2fce811c0f82d8f264a95f92aed8bb156db4d38a1c64087ba23b7ba7ef9` | `73912a073639` | `854e88dc2589` | with the auditor |
-| `2-HINTS-ALGEBRA-2-FLAGGED` | `7836f377b8e1c97425388f45f44ce85a9e3be2e083cd2730db2a9809cf13b3f3` | `854e88dc2589` | `b41746b3cab3` | with the auditor |
-| `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `67b89b9f005499a924f12172f3fc1f37c4c80d6e4a0763c3f0d7e3443310788f` | `b41746b3cab3` | `1ad4bc09e300` | with the auditor |
-| `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `832b2567de4c` | `371daa18379e` | with the auditor |
+| `1-HINTS-ALGEBRA-2-FIRST-TWELVE` | `a75bb2fce811c0f82d8f264a95f92aed8bb156db4d38a1c64087ba23b7ba7ef9` | `73912a073639` | `854e88dc2589` | auditor: TAKE, once the suite is clean |
+| `2-HINTS-ALGEBRA-2-FLAGGED` | `522f42b7244f968218cbc5116b6b52c8b59413ec207b9a393f9ad32cc8c7f59c` | `854e88dc2589` | `2164005a1d3a` | with the auditor |
+| `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `0ac90342712c8e5fabe370b41d21f7d069309fdd21d41812d4530a7f266d4e0f` | `2164005a1d3a` | `1cfe0a8150e4` | with the auditor |
+| `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `d92eeec3f236` | `4ace7329a54c` | auditor: TAKE, once the suite is clean |
 
 Patch 4's tree before is patches 1 to 3 with the Algebra I lesson patch (`15a1e6f88350`) on top.
 
-**Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. No hint changed between the cuts. The trees above are without the rebuilt files; with them, the release id is `course-path-v2-60e6d4c113d18f7c`.
+**Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. **The last cut makes the auditor's four changes,** and two more like the first of them (below). The trees above are without the rebuilt files; with them, the release id is `course-path-v2-700cc43f9343f6b4`.
 
 ## What reading the whole course shows
 
@@ -48,6 +48,14 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 **In work:** the whole unit suite and the full lint, on this cut with the release files rebuilt. A run on the first cut was stopped partway, with one failure, the one above.
 
 **Not run yet:** the build, the first-load figures, and the browser jobs and emulator suites the planner chooses. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
+
+## A fault the auditor found: hints that led to a form the box refuses
+
+A box asking for the reduced quadratic refuses a true equation written another way: divided by 2, with every sign changed, or factored. My first hint for `3C_v2_no-real-solution` invited dividing, so a student who followed it was marked wrong. That hint is mended.
+
+I then looked at the equation boxes in the 143 families and ran 52 likely answers for 25 boxes through the server's grader. Two more hints could lead to a changed sign (`3C_v2_factor-two-intersections` and `3C_v2_error-finish-ordered-pairs`), and both now say whose terms to move. The other forms I tried were accepted. This was a check of likely answers, not of every possible one.
+
+**For the lanes lead:** the refusal itself was there before this work. Whether those boxes should accept a true equation in another form is a grading question, outside this track.
 
 ## Questions for the owner
 

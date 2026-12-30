@@ -7,11 +7,11 @@ Base: `225bf1b91d64`, tree `73912a073639`. Apply with `git apply --index`, in th
 | File | What it changes | Tree after | Reaches a student when |
 | --- | --- | --- | --- |
 | `1-HINTS-ALGEBRA-2-FIRST-TWELVE.patch` | the 12 families whose hint gave an answer away in words | `854e88dc2589` | the question bank is published |
-| `2-HINTS-ALGEBRA-2-FLAGGED.patch` | the other 59 families the program flagged | `b41746b3cab3` | the question bank is published |
-| `3-HINTS-ALGEBRA-2-READ-BY-HAND.patch` | 72 more families, found by reading the other 169 | `1ad4bc09e300` | the question bank is published |
+| `2-HINTS-ALGEBRA-2-FLAGGED.patch` | the other 59 families the program flagged | `2164005a1d3a` | the question bank is published |
+| `3-HINTS-ALGEBRA-2-READ-BY-HAND.patch` | 72 more families, found by reading the other 169 | `1cfe0a8150e4` | the question bank is published |
 | `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2.patch` | one hint on each of 3 questions of Honors Module 1, Lesson 2 Day 2 | see below | a teacher imports the lesson again |
 
-**Patch 4 goes on top of the Algebra I lesson patch** (`2-HINTS-ALGEBRA-1-LESSON-3.patch`, sha256 `15a1e6f88350`, on `claude/lane-t15-hints`), because both change the same counts in two tests. With it, the tree is `371daa18379e` after patches 1 to 3, or `a93c51cc53ad` on the base alone.
+**Patch 4 goes on top of the Algebra I lesson patch** (`2-HINTS-ALGEBRA-1-LESSON-3.patch`, sha256 `15a1e6f88350`, on `claude/lane-t15-hints`), because both change the same counts in two tests. With it, the tree is `4ace7329a54c` after patches 1 to 3, or `a93c51cc53ad` on the base alone.
 
 In the drafts and both copies of the bank, only `supportHints` and `familyVersion` (up by one) change. No prompt, number, key, accepted answer or grader changes.
 
@@ -23,7 +23,7 @@ No patch carries the files a tool writes, as in all three hint lanes. Until they
 
     node slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-ALGEBRA-2
 
-I ran it on all four patches: 143 families, only hints and versions differ, the switch ledger is at 0, and the release id is `course-path-v2-60e6d4c113d18f7c`.
+I ran it on all four patches: 143 families, only hints and versions differ, the switch ledger is at 0, and the release id is `course-path-v2-700cc43f9343f6b4`.
 
 **If PR-10 to PR-12 go in first,** patches 1 to 3 clash with them. Do not join by hand. Run these on top instead. For each patch, the script writes the hints and the second line takes its tests:
 
