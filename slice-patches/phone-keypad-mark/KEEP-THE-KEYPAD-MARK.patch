@@ -1,0 +1,60 @@
+From 57cb083fe157bd68e5463d2a01435cbef7b06842 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:51:11 +0000
+Subject: [PATCH] A number box keeps its keypad mark when a phone's question
+ frame is set up again
+
+The frame took "use MathMaster's keypad" off every box it left, also off
+boxes that brought the mark. The tools' number boxes are text boxes since row
+556 and are known by that mark alone, so the keypad no longer opened on them.
+tests/browser/teacherWorkflow/resizeLoopJourneys.mjs was red without this.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../components/student/MobileViewportContainer.jsx.json    | 3 +++
+ src/components/student/MobileViewportContainer.jsx         | 7 ++++---
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+index 25de8c7feb..c3d96d7617 100644
+--- a/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MobileViewportContainer.jsx.json
+@@ -1,4 +1,7 @@
+ [
++{"key":"316710f69abdcc3c","at":"+256","box":"a","what":"on a phone MathMaster's number keypad still opens on a tool's number box after the question's frame is set up again; resizeLoopJourneys.mjs"},
+ {"key":"5b02f730fb27365d","at":"+491,2","box":"a","what":"a space key on MathMaster's phone keypad, for a mixed number, only where a fraction is taken"},
++{"key":"661d605db6c7c38f","at":"+260,2","box":"a","what":"on a phone MathMaster's number keypad still opens on a tool's number box after the question's frame is set up again; resizeLoopJourneys.mjs"},
++{"key":"6ea5ee2726a8305e","at":"+244","box":"a","what":"on a phone MathMaster's number keypad still opens on a tool's number box after the question's frame is set up again; resizeLoopJourneys.mjs"},
+ {"key":"a97fdab8164ea43d","at":"+510,4","box":"b","what":"Slice 5, the phone's dock: the upright phone's tools are drawn in the component the question slot leaves on globalThis, in one folded statement before the return; off, the build drops it (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/src/components/student/MobileViewportContainer.jsx b/src/components/student/MobileViewportContainer.jsx
+index 461b1af753..d20cc301f9 100644
+--- a/src/components/student/MobileViewportContainer.jsx
++++ b/src/components/student/MobileViewportContainer.jsx
+@@ -241,7 +241,7 @@ export const MobileViewportContainer = ({
+         ...(scope?.querySelectorAll?.(NUMERIC_SELECTOR) || []),
+       ];
+       candidates.forEach((input) => {
+-        if (!originals.has(input)) originals.set(input, input.getAttribute('inputmode'));
++        if (!originals.has(input)) originals.set(input, { inputMode: input.getAttribute('inputmode'), marked: input.hasAttribute('data-mathmaster-mobile-keypad') });
+         input.setAttribute('inputmode', 'none');
+         input.setAttribute('data-mathmaster-mobile-keypad', 'true');
+       });
+@@ -253,11 +253,12 @@ export const MobileViewportContainer = ({
+     observer.observe(root, { childList: true, subtree: true });
+     return () => {
+       observer.disconnect();
+-      originals.forEach((inputMode, input) => {
++      originals.forEach(({ inputMode, marked }, input) => {
+         if (!input?.isConnected) return;
+         if (inputMode === null) input.removeAttribute('inputmode');
+         else input.setAttribute('inputmode', inputMode);
+-        input.removeAttribute('data-mathmaster-mobile-keypad');
++        // A box that came with the mark keeps it (numberEntry.js): it is what the next set-up knows a text box by.
++        if (!marked) input.removeAttribute('data-mathmaster-mobile-keypad');
+       });
+     };
+   }, [isMobile]);
+-- 
+2.43.0
+

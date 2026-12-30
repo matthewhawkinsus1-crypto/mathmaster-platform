@@ -1,0 +1,142 @@
+From 25a676d6c2ad2a128da3a1b04bb1bc1877a3a716 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:36:07 +0000
+Subject: [PATCH] Moving examples: the browser walk sees a bracket with no
+ other half
+
+It compares the problem's own text, so an example with a power or a fraction
+is watched and not passed over. It looks at the brackets drawn in every step.
+The Spanish is compared by its words, and --pages says how many at once.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ tests/browser/movingExamplesWritten.mjs | 34 +++++++++++++++++++------
+ 1 file changed, 26 insertions(+), 8 deletions(-)
+
+diff --git a/tests/browser/movingExamplesWritten.mjs b/tests/browser/movingExamplesWritten.mjs
+index 8dc38d7caf..fafa1c44ef 100644
+--- a/tests/browser/movingExamplesWritten.mjs
++++ b/tests/browser/movingExamplesWritten.mjs
+@@ -1,11 +1,11 @@
+ // THE WRITTEN MOVING EXAMPLES, ON A STUDENT'S SCREEN (docs/plans/2026-12-30-moving-examples-writers-guide.md).
+ //
+ //   npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+-//   AUDIT_ORIGIN=http://127.0.0.1:5198 node tests/browser/movingExamplesWritten.mjs [--lessons=<the lessons' folder>] [--unit=algebra1/module3-t1-l1] [--shots]
++//   AUDIT_ORIGIN=http://127.0.0.1:5198 node tests/browser/movingExamplesWritten.mjs [--lessons=<the lessons' folder>] [--unit=algebra1/module3-t1-l1] [--pages=<how many at once, 3>] [--shots]
+ //
+ // The switch is on in that server and nowhere else. Without --lessons it watches two examples of one lesson, named below.
+ // For every plan, on a laptop (1366 by 768) and a 360 px phone: the
+-// question it was written for shows it, each step moves and ends on its line, and nothing goes sideways. Then the edges:
++// question it was written for shows it, each step moves and ends on its line, every bracket drawn has its other half, and nothing goes sideways. Then the edges:
+ // a changed question, an exit ticket, a file that comes late, reduce motion, and Spanish.
+ //
+ // Exits non-zero on any failure. Screenshots: tests/browser/artifacts/movingExamplesWritten (every step with --shots).
+@@ -24,6 +24,7 @@ const ONE = 'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equation
+ const folder = process.argv.find((word) => word.startsWith('--lessons='))?.slice('--lessons='.length);
+ const fileOf = (lesson) => (folder ? path.resolve(folder, lesson) : ONE.endsWith(`/${lesson}`) ? path.join(here, '../..', ONE) : null);
+ const everyShot = process.argv.includes('--shots');
++const pages = Number(process.argv.find((word) => word.startsWith('--pages='))?.slice('--pages='.length)) || 3;
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const launch = { args: ['--no-sandbox'] };
+ if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
+@@ -67,6 +68,10 @@ const state = (page) => player(page).first().evaluate((root) => {
+   const board = root.querySelector('[data-moving-board]');
+   const stage = root.querySelector('[data-moving-stage]');
+   const after = root.querySelector('[data-moving-line="after"]');
++  // What the app was given to draw, beside what it drew: a formula's own text, without the words a screen reader is told.
++  const given = (root.querySelector('[data-example-problem]') || root.querySelector('[data-example-show]'))?.cloneNode(true);
++  given?.querySelectorAll('.mm-math-spoken').forEach((words) => words.remove());
++  const drawn = [...root.querySelectorAll('math-span, math-div')].map((formula) => formula.shadowRoot?.querySelector('[part="render"], .ML__latex, .ML__base')?.textContent || '');
+   return {
+     source: root.dataset.exampleSource, kind: root.dataset.exampleSlideKind, slides: Number(root.dataset.exampleSlideCount),
+     beat: Number(board?.dataset.movingBeat ?? -1), last: Number(board?.dataset.movingLast ?? -1),
+@@ -76,7 +81,9 @@ const state = (page) => player(page).first().evaluate((root) => {
+     raw: /[$\\]/.test(root.innerText),
+     cut: stage ? stage.scrollWidth - stage.clientWidth : 0,
+     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+-    problem: (root.querySelector('[data-example-problem]') || root.querySelector('[data-example-show]'))?.innerText || '',
++    problem: given?.textContent || '',
++    formulas: drawn.filter(Boolean).length,
++    halves: drawn.filter((text) => (text.match(/[([]/g) || []).length !== (text.match(/[)\]]/g) || []).length).slice(0, 3),
+   };
+ });
+ const finished = (page) => page.waitForFunction(() => { const board = document.querySelector('[data-moving-board]'); return Boolean(board) && board.dataset.movingBeat === board.dataset.movingLast; }, null, { timeout: 9000 }).then(() => true, () => false);
+@@ -105,6 +112,7 @@ const watch = async ({ unit, plan, device }) => {
+     await page.waitForTimeout(400);
+     await ask(page);
+     const first = await state(page);
++    check(first.formulas > 0 && !first.halves.length, `${where}: every bracket of the problem has its other half`, first.formulas > 0 && !first.halves.length ? '' : `${first.formulas} formulas; ${first.halves.join(' | ')}`);
+     check(first.source === 'written', `${where}: the question shows an example written for it`, first.source === 'written' ? '' : `${first.source}: ${first.problem}`);
+     // This made-up student's own numbers can clash with this one: the player then shows another, as it should.
+     if (!digits(first.problem).includes(digits(plan.problem))) { notSafe.push(where); return; }
+@@ -117,16 +125,17 @@ const watch = async ({ unit, plan, device }) => {
+       const end = await state(page);
+       const whole = end.after > 0.95 && !end.broken && !end.raw && end.wide <= 1;
+       check(whole, `${where}, step ${step}: its line is there, drawn as mathematics, nothing sideways`, whole ? '' : JSON.stringify(end));
++      if (end.halves.length) check(false, `${where}, step ${step}: a bracket is drawn without its other half`, end.halves.join(' | '));
+       if (end.cut > 1) check(false, `${where}, step ${step}: the picture is wider than its frame`, `${end.cut} px`);
+       if (everyShot || step === 2) await page.screenshot({ path: path.join(ARTIFACTS, `${plan.id}-${device.name}-${step}.png`) });
+     }
+     watched += 1;
+   } catch (error) { check(false, `${where}: it could not be watched`, error.message.split('\n')[0]); } finally { await context.close(); }
+ };
+-// CI watches two, and the edges below. A lane or an auditor names the lessons' folder and watches them all, three at a time.
++// CI watches two, and the edges below. A lane or an auditor names the lessons' folder and watches them all, a few at a time.
+ const all = units.flatMap((unit) => unit.plans.filter((plan) => coverIn(unit, plan)).map((plan) => ({ unit, plan })));
+ const waiting = (folder ? all : all.slice(0, 2)).flatMap((each) => [LAPTOP, PHONE].map((device) => ({ ...each, device })));
+-await Promise.all(Array.from({ length: 3 }, async () => { while (waiting.length) await watch(waiting.shift()); }));
++await Promise.all(Array.from({ length: pages }, async () => { while (waiting.length) await watch(waiting.shift()); }));
+ if (notSafe.length) console.log(`Not watched, as this student is rightly shown another: ${notSafe.join('; ')}`);
+ console.log(`${watched} watched to the end.`);
+ 
+@@ -135,6 +144,8 @@ const unit = units.find((each) => each.plans.some((plan) => coverIn(each, plan))
+ const plan = unit.plans.find((each) => coverIn(unit, each));
+ const query = questionOf(unit, coverIn(unit, plan));
+ const sourceNow = async (page) => ((await player(page).count()) ? (await state(page)).source : 'none');
++// With no file of examples at all: what the question offers today.
++const noFiles = (made) => made.route('**/movingExamples/**', (route) => (/useWrittenExamples|writtenExamples/.test(route.request().url()) ? route.continue() : route.abort()));
+ const offered = async (page) => {
+   const control = page.locator('[data-hint-control]:visible');
+   if (!(await control.count())) return false;
+@@ -156,12 +167,17 @@ const offered = async (page) => {
+   await context.close();
+ }
+ {
++  // Some questions have no example today: then there is nothing to offer while the file is on its way.
++  const { page: without, context: today } = await open(LAPTOP, { ...query, role: 'practice' }, { before: noFiles });
++  await without.waitForTimeout(1900);
++  const hasOne = await offered(without);
++  await today.close();
+   // The lesson's file comes after five seconds. The question has given up waiting by then (PATIENCE_MS, 1.5 seconds), so
+   // today's example is on offer; opened, it does not change when the file comes.
+   const { page, context } = await open(LAPTOP, { ...query, role: 'practice' }, { before: (made) => made.route('**/movingExamples/catalogue.js*', async (route) => { await new Promise((done) => { setTimeout(done, 5000); }); await route.continue(); }) });
+   await page.waitForTimeout(1900);
+   const there = await offered(page);
+-  check(there, 'a file that comes late: today\'s example is offered when the question stops waiting', there ? 'offered' : 'nothing offered');
++  check(there === hasOne, `a file that comes late: ${hasOne ? 'today\'s example is offered when the question stops waiting' : 'nothing is offered, as there is no example today'}`, there ? 'offered' : 'nothing offered');
+   if (there) {
+     const came = page.waitForResponse(/catalogue\.js/, { timeout: 15000 });
+     await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click();
+@@ -175,7 +191,7 @@ const offered = async (page) => {
+   await context.close();
+ }
+ {
+-  const { page, context } = await open(LAPTOP, { ...query, role: 'practice' }, { before: (made) => made.route('**/movingExamples/**', (route) => (/useWrittenExamples|writtenExamples/.test(route.request().url()) ? route.continue() : route.abort())) });
++  const { page, context } = await open(LAPTOP, { ...query, role: 'practice' }, { before: noFiles });
+   await page.waitForTimeout(1500);
+   if (await offered(page)) { await page.locator('.mathmaster-hint-panel button', { hasText: 'Try a similar one' }).click(); await player(page).first().waitFor(); }
+   check(await sourceNow(page) !== 'written' && await page.locator('.mathmaster-question-stage').count() === 1, 'a file that cannot be fetched leaves the question as it is today', await sourceNow(page));
+@@ -200,7 +216,9 @@ const offered = async (page) => {
+   await translate.click();
+   await page.waitForTimeout(300);
+   const said = await player(page).locator('[data-supported-text-actions]').innerText();
+-  check(said.includes(plan.steps[0].es.say.replace(/\$[^$]*\$/g, '').trim().slice(0, 20)), 'Translate shows the Spanish written beside the step', said.slice(0, 160));
++  // The words around the formulas: a formula is drawn, so its text is not on the page as it is written.
++  const words = plan.steps[0].es.say.split(/\$[^$]*\$/).map((piece) => piece.trim()).filter((piece) => /\p{L}{3}/u.test(piece));
++  check(words.length > 0 && words.every((piece) => said.replace(/\s+/g, ' ').includes(piece)), 'Translate shows the Spanish written beside the step', said.slice(0, 160));
+   await page.screenshot({ path: path.join(ARTIFACTS, 'spanish-laptop.png') });
+   await context.close();
+ }
+-- 
+2.43.0
+

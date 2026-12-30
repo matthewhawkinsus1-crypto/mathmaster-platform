@@ -1,68 +1,95 @@
-From 1bd67f20e778cb3bcd4ad8a01b650e91414efc8c Mon Sep 17 00:00:00 2001
+From 6127f8b2310603ae609078911d4c64194a8272fd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:37:44 +0000
+Date: Wed, 30 Dec 2026 22:33:36 +0000
 Subject: [PATCH] Moving examples: the form reads a letter before a bracket as
  multiplying it
 
 4x(x - 1) and x\sqrt{2x} had no value: the letter was read as a function's
-name. A letter with a value, and no rule of its own in the plan, now
-multiplies. f(3) with a rule for f is still a call. It refuses no less.
+name. A letter with a value now multiplies. f(3) with a rule for f is still a
+call, and f, g or h before a bracket with no rule is a fault that asks for it.
+The checker no longer takes the name of a root for letters, which was slow.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .../movingExamples/planForm.js.json           |  2 +-
- .../workedExample/movingExamples/planForm.js  |  9 ++++++++-
- tests/platform/movingExamplesPlans.test.mjs   | 20 ++++++++++++++++++-
- 3 files changed, 28 insertions(+), 3 deletions(-)
+ .../workedExample/movingExamples/planForm.js  | 18 ++++++-
+ .../platform/helpers/movingExamplesCheck.mjs  |  3 +-
+ tests/platform/movingExamplesPlans.test.mjs   | 47 ++++++++++++++++++-
+ 4 files changed, 65 insertions(+), 5 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
-index 02568f29c0..90fede02fc 100644
+index 02568f29c0..588d46089d 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"89a30e603e4cbd5e","at":"+1,219 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
-+{"key":"cedca2696cb80d41","at":"+1,226 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"18466c142a5f949e","at":"+1,235 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
  ]
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
-index 82aa4765b4..7de01d25f8 100644
+index 82aa4765b4..cd80dc4a08 100644
 --- a/src/platform/supports/workedExample/movingExamples/planForm.js
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
-@@ -42,12 +42,19 @@ export const readLine = (latex) => String(latex).split(/\\text\{ or \}/).map((pa
+@@ -42,12 +42,28 @@ export const readLine = (latex) => String(latex).split(/\\text\{ or \}/).map((pa
  const read = new Map();
  const made = (expression) => { if (!read.has(expression)) read.set(expression, compile(expression)); return read.get(expression); };
  
-+// 4x(x - 1) multiplies, and f(3) with a rule for f is a call: a letter with a value gets its own brackets before a bracket or a root.
-+const multiplied = (expression, values, functions) => expression.replace(/(?<![A-Za-z])[A-Za-z]+(?=\s*\()/g, (run) => {
-+  const name = ['sqrt', 'nthRoot', 'abs', ...Object.keys(functions)].find((one) => run.endsWith(one)) || '';
-+  const before = run.slice(0, run.length - name.length).split('');
-+  return before.every((letter) => letter in values) ? before.map((letter) => `(${letter})`).join('') + name : run;
-+});
++// 4x(x - 1) multiplies, and f(3) with a rule for f is a call: a letter with a value gets its own brackets before a bracket or a
++// root. But f, g and h before a bracket are functions: one with no rule is a rule the plan forgot. Made once, as `read` is.
++const products = new Map();
++const multiplied = (expression, values, functions) => {
++  const rules = Object.keys(functions);
++  const key = `${expression};${Object.keys(values)};${rules}`;
++  if (!products.has(key)) products.set(key, expression.replace(/(?<![A-Za-z])[A-Za-z]+(?=\s*\()/g, (run) => {
++    const name = ['sqrt', 'nthRoot', 'abs', ...rules].find((one) => run.endsWith(one)) || '';
++    if (!name && /[fgh]$/.test(run)) fail(`${run.at(-1)} stands before a bracket: give its rule in \`functions\``);
++    const before = run.slice(0, run.length - name.length).split('');
++    return before.every((letter) => letter in values) ? before.map((letter) => `(${letter})`).join('') + name : run;
++  }));
++  return products.get(key);
++};
 +
  /** A side's value with its letters given. NaN where it has none. */
  export const valueOf = (expression, values = {}, functions = {}) => {
    const scope = { ...values };
    Object.entries(functions).forEach(([name, rule]) => { scope[name] = (input) => valueOf(oneText(rule), { ...values, x: input }, functions); });
++  const text = multiplied(expression, values, functions);
    try {
 -    const value = made(expression).evaluate(scope);
-+    const value = made(multiplied(expression, values, functions)).evaluate(scope);
++    const value = made(text).evaluate(scope);
      return typeof value === 'number' ? value : typeof value === 'object' && value && 'toNumber' in value ? value.toNumber() : NaN;
    } catch { return NaN; }
  };
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+index 6319bbc526..00918ecee7 100644
+--- a/tests/platform/helpers/movingExamplesCheck.mjs
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -34,7 +34,8 @@ const holds = (relations, values, functions) => relations.some(({ sides, signs }
+   const [a, b] = [valueOf(sides[index], values, functions), valueOf(sides[index + 1], values, functions)];
+   return Number.isFinite(a) && Number.isFinite(b) && COMPARE[sign](a, b);
+ }));
+-const lettersIn = (lines, functions = {}) => [...new Set(lines.flatMap(({ sides }) => sides).join(' ').replace(/\b(sqrt|abs|nthRoot|cbrt|pi|log|ln)\b/g, ' ').match(/[A-Za-z]/g) || [])].filter((name) => !(name in functions)).sort();
++// A root's or a function's name is not letters, right after a number (6sqrt) or a letter (xsqrt) either.
++export const lettersIn = (lines, functions = {}) => [...new Set(lines.flatMap(({ sides }) => sides).join(' ').replace(/(sqrt|abs|nthRoot|cbrt)(?=\s*\()|(?<![A-Za-z])(pi|log|ln)(?![A-Za-z])/g, ' ').match(/[A-Za-z]/g) || [])].filter((name) => !(name in functions)).sort();
+ 
+ // Where two sides meet, found by walking and halving, so a wrong root between the walking places is still met: a quarter
+ // apart near zero, then farther and farther out to a million, because larger numbers are asked of writers.
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
-index d54e86ebf5..c02ed49ca0 100644
+index d54e86ebf5..9edbbaa390 100644
 --- a/tests/platform/movingExamplesPlans.test.mjs
 +++ b/tests/platform/movingExamplesPlans.test.mjs
-@@ -8,7 +8,7 @@
+@@ -7,8 +7,8 @@
+  */
  import assert from 'node:assert/strict';
  import test from 'node:test';
- import { coveredBy, lessonFiles, lessonQuestions, placeFaults, planFaults, readLessonsFrom, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
+-import { coveredBy, lessonFiles, lessonQuestions, placeFaults, planFaults, readLessonsFrom, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
 -import { buildMovingExample, givesAway, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
++import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
 +import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
  import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
  
  readLessonsFrom(new URL('../../teacher-import-jsons', import.meta.url));
-@@ -163,3 +163,21 @@ test('lines and values are compared by what they mean', () => {
+@@ -163,3 +163,46 @@ test('lines and values are compared by what they mean', () => {
    assert.equal(sameValue('(x + 2)^{2}', 'x^{2} + 4'), false);
    assert.equal(sameValue('\\frac{x^{2} - 9}{x - 3}', 'x + 3'), true, 'except where the first has no value');
  });
@@ -82,7 +109,32 @@ index d54e86ebf5..c02ed49ca0 100644
 +  assert.equal(value('xf(3)', { x: 4 }, { f: 'x(x + 1)' }), 48);
 +  assert.equal(value('x\\sqrt[3]{8}', { x: 4 }), 8);
 +  assert.equal(value('\\left|x\\right|', { x: -4, a: 1, b: 2, s: 3 }), 4, 'its name is not three letters of the plan');
-+  assert.ok(Number.isNaN(value('g(3)', { x: 4 }, { f: '2x + 1' })), 'a letter nobody gave a value: not three grams');
++  assert.ok(Number.isNaN(value('m(3)', { x: 4 }, { f: '2x + 1' })), 'a letter nobody gave a value: not three meters');
++  assert.ok(Number.isNaN(value('m(3)', { x: 4 })));
++  assert.equal(value('m(3)', { m: 2 }), 6, 'the same line, read again with a value');
++  assert.equal(value('k(3)', { k: 2 }), 6);
++  assert.equal(value('k(3)', { k: 2 }, { k: 'x + 1' }), 4, 'and with a rule');
++});
++
++test('f, g or h before a bracket is a function whose rule is missing, never a product', () => {
++  const asks = (letter) => new RegExp(`${letter} stands before a bracket: give its rule in \`functions\``);
++  assert.throws(() => sameValue('f(x + 1)', 'f(x) + f(1)'), asks('f'));
++  assert.throws(() => sameValue('f(2x)', '2f(x)'), asks('f'));
++  assert.throws(() => sameValue('g(x + 3)', 'g(x) + 3g'), asks('g'));
++  assert.throws(() => sameSolutions('f(x + 1) = 6', 'f(x) + f(1) = 6'), asks('f'));
++  assert.throws(() => sameValue('2xh(3)', '6xh'), asks('h'));
++  assert.equal(sameValue('f(x + 1)', '2x + 3', { f: '2x + 1' }), true);
++  assert.equal(sameValue('f(x + 1)', 'f(x) + f(1)', { f: '2x + 1' }), false);
++  assert.equal(sameValue('h \\cdot (3 + h)', '3h + h^{2}'), true);
++  // Nor does the plan that forgot it pass.
++  assert.match(faultsOf((plan) => { plan.steps[0].line = { from: 'f(x + 1)', doing: 'f(x) + f(1)', gives: 'f(1) + f(x)' }; plan.steps[0].keeps = 'value'; }), /good, step 1: f stands before a bracket/);
++});
++
++test('the letters of a line are its own, not those of a root\'s name', () => {
++  const letters = (line) => lettersIn(readLine(line));
++  assert.deepEqual(letters('6\\sqrt{x + 4} = 12'), ['x']);
++  assert.deepEqual(letters('2\\sqrt[3]{y} - 5\\left|z\\right| = 3\\pi'), ['y', 'z']);
++  assert.deepEqual(letters('x\\sqrt{2x} = a'), ['a', 'x']);
 +});
 -- 
 2.43.0

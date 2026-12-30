@@ -1,0 +1,99 @@
+From 2896b2306b16dfba6b1fe0b7d2c8598868af7192 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:54:50 +0000
+Subject: [PATCH] Moving examples: a second example for four Warm-Up questions
+ of the first lesson
+
+A whole class has the same numbers in a Warm-Up, and each assignment has its
+own. With one example, about one assignment in four had none that was safe.
+Now all 60 that were tried have one.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../algebra1/module3-t1-l1.js.json            |  2 +-
+ .../movingExamples/algebra1/module3-t1-l1.js  | 46 +++++++++++++++++++
+ 2 files changed, 47 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+index 28fb660331..22c1b834a9 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0e2e9d80ce91bb4a","at":"+1,525 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"8a642b519237b2d7","at":"+1,571 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+index b9a8be4cbf..44631c9b30 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+@@ -24,6 +24,21 @@ export default {
+       ],
+       answer: 'x = 6',
+     },
++    // A whole class has the same numbers in a Warm-Up, and each assignment its own: where one gives something away, the other does not.
++    {
++      id: 'parentheses-one-side-again',
++      covers: ['a:m3l1-wu-2'],
++      problem: 'Solve $20(x - 40) = -60$ for $x$.',
++      es: { problem: 'Resuelve $20(x - 40) = -60$ para $x$.' },
++      start: '20(x - 40) = -60',
++      steps: [
++        { line: { doing: '20 \\cdot x - 20 \\cdot 40 = -60', gives: '20x - 800 = -60' }, keeps: 'solutions', ...w('Multiply each term inside by 20.', 'The 20 multiplies the whole group, so it multiplies both parts.', 'Multiplica por 20 cada término de adentro.', 'El 20 multiplica todo el grupo, así que multiplica las dos partes.') },
++        { move: { do: 'add', by: '800' }, ...w('Add 800 to both sides.', 'Now the $x$-term is alone.', 'Suma 800 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('20'),
++        check('37'),
++      ],
++      answer: 'x = 37',
++    },
+     {
+       id: 'fraction-in-front',
+       covers: ['h:m3l1h-wu-1'],
+@@ -38,6 +53,20 @@ export default {
+       ],
+       answer: 'x = -11',
+     },
++    {
++      id: 'fraction-in-front-again',
++      covers: ['h:m3l1h-wu-1'],
++      problem: 'Solve $\\frac{10}{11}(x + 13) = 40$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{10}{11}(x + 13) = 40$ para $x$.' },
++      start: '\\frac{10}{11}(x + 13) = 40',
++      steps: [
++        { line: { doing: '11 \\cdot \\frac{10}{11}(x + 13) = 11 \\cdot 40', gives: '10(x + 13) = 440' }, keeps: 'solutions', ...w('Multiply both sides by 11.', 'This clears the fraction, because 11 times 10/11 is 10.', 'Multiplica los dos lados por 11.', 'Esto quita la fracción, porque 11 por 10/11 es 10.') },
++        { line: { doing: '\\frac{10(x + 13)}{10} = \\frac{440}{10}', gives: 'x + 13 = 44' }, keeps: 'solutions', ...w('Divide both sides by 10.', 'This undoes the 10 in front of the group.', 'Divide los dos lados entre 10.', 'Esto deshace el 10 que está delante del grupo.') },
++        { move: { do: 'subtract', by: '13' }, ...w('Subtract 13 from both sides.', 'Now x is alone.', 'Resta 13 de los dos lados.', 'Ahora x está sola.') },
++        check('31'),
++      ],
++      answer: 'x = 31',
++    },
+     {
+       id: 'is-it-a-solution',
+       covers: ['a:m3l1-wu-3', 'h:m3l1h-wu-3'],
+@@ -54,6 +83,23 @@ export default {
+       answer: 'x = 4 is not a solution',
+       answerSays: 'The sides are 10 and 12, so $x = 4$ does not work.',
+     },
++    // This one works and the one before does not: a student must not learn that the answer is the example's opposite.
++    {
++      id: 'is-it-a-solution-again',
++      covers: ['a:m3l1-wu-3', 'h:m3l1h-wu-3'],
++      problem: 'Is $x = 20$ a solution of $13x - 160 = x + 80$?',
++      es: { problem: '¿Es $x = 20$ una solución de $13x - 160 = x + 80$?', answer: 'Los dos lados dan 100, así que $x = 20$ funciona.' },
++      start: '13x - 160 = x + 80',
++      steps: [
++        { line: { from: '13x - 160', doing: '13(20) - 160', gives: '100' }, keeps: 'value', with: { x: 20 }, ...w('Put 20 in for x on the left side.', 'A solution must make the two sides equal.', 'Pon 20 en lugar de x en el lado izquierdo.', 'Una solución debe hacer iguales los dos lados.') },
++        { line: { from: 'x + 80', doing: '20 + 80', gives: '100' }, keeps: 'value', with: { x: 20 }, ...w('Put 20 in for x on the right side.', 'Work each side by itself.', 'Pon 20 en lugar de x en el lado derecho.', 'Calcula cada lado por separado.') },
++        { line: { from: '13x - 160 = x + 80', doing: '100 \\overset{?}{=} 100', gives: '100 = 100' }, keeps: 'true', ...w('Compare the two values.', 'They are the same, so 20 is a solution here.', 'Compara los dos valores.', 'Son iguales, así que aquí 20 es una solución.') },
++      ],
++      proof: 'words',
++      because: 'at x = 20 both sides are 100',
++      answer: 'x = 20 is a solution',
++      answerSays: 'Both sides are 100, so $x = 20$ works.',
++    },
+     {
+       id: 'values-in-two-equations',
+       covers: ['a:m3l1-cw-2'],
+-- 
+2.43.0
+

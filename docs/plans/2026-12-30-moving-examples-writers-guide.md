@@ -54,6 +54,18 @@ export default {
 
 Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
 
+**The parts must agree.** The problem, the working and `answerSays` are typed apart, so the program holds each to the others, in both languages.
+
+- Every number of the problem is somewhere in the working. If one is only said, name it: `notUsed: ['2026']`. Your auditor is shown it.
+- The working starts on the problem's own equation, with the same numbers.
+- `answerSays` has a number of the answer, and none that is in no line.
+
+**How to write a line so that it is read and drawn right:**
+
+- `4x(x - 1)` multiplies. `f`, `g` or `h` right before a bracket is a function: give its rule in `functions`, or the program refuses the line. For a length `h`, write `h \cdot (3 + h)`.
+- An interval open at one end needs `\left(-2, 4\right]`. Written `(-2, 4]` it is drawn wrong, and the program refuses it.
+- A bar needs `\left|x + 2\right|`; the cube root of a negative is `\sqrt[3]{-8}`.
+
 **Not possible yet** (section 9): a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
 
 ## 4. The words
@@ -68,9 +80,12 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
 
 1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
    - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example. Small answers clash most: an answer of 2 is "shown" by any 2 in a step, and by `x = 20`, which begins with it. So make the second plan's numbers and its answer begin with other digits. Whether numbers vary is the platform's own answer (`canGenerateDistinctVariants`), the one track 14 reads.
+   - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1.
+   - **A Warm-Up needs two.** A whole class has the same numbers in it, and each assignment its own, so the program tries 60 assignments.
 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
-4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
+   - **For a yes or no, or an either-or question, mix the cases.** If every example shows the other case, a student learns that the answer is the example's opposite.
+4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. A Classwork question that names no card can borrow one from an earlier question on its skill: the program says which. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
 5. **Exit tickets and tests show no example,** so nothing is written for them.
 
 Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.

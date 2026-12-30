@@ -1,0 +1,171 @@
+From 95eba6e1540f4734f233574b3cff722e32e4f8f3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:34:24 +0000
+Subject: [PATCH] Moving examples: a number is an answer only where it is a
+ number
+
+Asked for by the lanes that write. A lesson's own card that moves is asked
+what the card in words is asked, and no more. For any other example, a number
+answer is not found in a power (unless the question asks for powers) or in
+"one over". Every other answer is looked for as before.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../movingExamples/planForm.js.json           |  2 +-
+ .../workedExample/movingExamples/planForm.js  | 12 ++++-
+ .../platform/helpers/movingExamplesCheck.mjs  | 14 +++--
+ tests/platform/movingExamplesPlans.test.mjs   | 52 ++++++++++++++++++-
+ 4 files changed, 72 insertions(+), 8 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 588d46089d..0911b85811 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"18466c142a5f949e","at":"+1,235 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"b09ecb67e4c46f51","at":"+1,243 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index cd80dc4a08..ac90da606a 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -204,6 +204,7 @@ export const buildMovingExample = (plan) => {
+     source: 'written', format: 'replay', id: plan.id, prompt: plan.problem,
+     steps: staged.map((step, index) => (steps[index].board.plane ? step : steps[index])),
+     answer: plan.answerSays || `$${plan.answer}$`, handOverAfter: fadeLimit, fadeLimit,
++    ...(plan.card ? { card: plan.card } : {}),
+     // Each slide's words in Spanish, whole, as Translate asks for them (writtenWords.js).
+     es: { problem: plan.es?.problem || '', steps: spanish, answer: plan.answerSays ? (plan.es?.answer ? `Respuesta: ${plan.es.answer}` : '') : `Respuesta: $${plan.answer}$` },
+   };
+@@ -217,8 +218,15 @@ export const buildMovingExample = (plan) => {
+ export const givesAway = (question, example) => {
+   const leak = authoredExampleLeak(question, example);
+   if (leak) return leak.reason;
+-  const plain = { prompt: example.prompt, steps: example.steps.map(({ show, why }) => `${show} ${why}`), answer: example.answer };
+-  return similarExampleIsSafe(question, plain) ? null : 'one of its answers is written in a step';
++  // The lesson's own card is asked no more than that in words, so no more when it moves.
++  if (example.card) return null;
++  const steps = example.steps.map(({ show, why }) => `${show} ${why}`);
++  const safe = (lines) => similarExampleIsSafe(question, { prompt: example.prompt, steps: lines, answer: example.answer });
++  // The guard above looks for every answer that is no number. A number is looked for where one is written: not in a power,
++  // unless the question asks for powers, and not in "one over".
++  const powers = /exponent|power|\\square|\\placeholder|_{2,}/i.test(question?.prompt || '');
++  const numbers = steps.map((line) => (powers ? line : line.replace(/\^(?:\{\d+\}|\d)/g, '^{ }')).replace(/\\frac\{1\}/g, '\\frac{ }'));
++  return safe(numbers) ? null : 'one of its answers is written in a step';
+ };
+ 
+ /**
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+index 00918ecee7..bd33e52b01 100644
+--- a/tests/platform/helpers/movingExamplesCheck.mjs
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -10,7 +10,7 @@ import { canGenerateDistinctVariants } from '../../../functions/shared/questionV
+ import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.js';
+ import { getStoredAssignmentQuestions, prepareAssignmentForRuntime } from '../../../src/platform/contract/storedAssignmentV5.js';
+ import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+-import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } from '../../../src/platform/supports/workedExample/examplePlayer.js';
++import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, authoredExampleVerdict, workedExampleFor } from '../../../src/platform/supports/workedExample/examplePlayer.js';
+ import { authoredTranslationKeepsMath } from '../../../src/platform/language/authoredTranslation.js';
+ import { exampleSlides, slideTranslationText } from '../../../src/platform/supports/workedExample/exampleSlides.js';
+ import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
+@@ -209,11 +209,14 @@ export const wordFaults = (plan) => {
+ 
+ const lessons = new Map();
+ const cards = new Map();
++const supportsOf = (file) => {
++  if (!cards.has(file)) cards.set(file, parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, file), 'utf8')).assignmentV5.lessonSupports || null);
++  return cards.get(file);
++};
+ /** The example a lesson wrote for a question that names one, or undefined. */
+ const cardOf = (file, question) => {
+   if (typeof question?.example !== 'string') return undefined;
+-  if (!cards.has(file)) cards.set(file, parseAssignmentBlueprintText(readFileSync(path.join(LESSONS, file), 'utf8')).assignmentV5.lessonSupports?.examples || []);
+-  return cards.get(file).find(({ id }) => id === question.example);
++  return supportsOf(file)?.examples?.find(({ id }) => id === question.example);
+ };
+ /** A lesson's questions as `viewer` is given them. */
+ export const lessonQuestions = (file, viewer = 'made-up-viewer-1') => {
+@@ -278,7 +281,10 @@ export const safetyFaults = (unit, plans) => {
+     // The platform's own answer (track 14 reads the same one), not a comparison of two students, who can match by chance.
+     const same = !canGenerateDistinctVariants(storedQuestions(file).find((question) => question.questionId === id));
+     const left = Array.from({ length: same ? 1 : VIEWERS }, (_, index) => index + 1).flatMap((viewer) => {
+-      const why = pool.map(({ plan, example }) => ({ id: plan.id, what: givesAway(find(`made-up-viewer-${viewer}`), example) }));
++      const question = find(`made-up-viewer-${viewer}`);
++      const why = pool.map(({ plan, example }) => ({ id: plan.id, what: givesAway(question, example) }));
++      // A student whose own numbers keep the lesson's card from them sees today's example instead, and so they do here.
++      if (pool.some(({ plan }) => plan.card) && !authoredExampleVerdict(question, { lessonSupports: supportsOf(file) })?.shown) return [];
+       return why.every(({ what }) => what) ? [{ viewer, why }] : [];
+     });
+     if (!left.length) return [];
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 9edbbaa390..5d2e7633b6 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -6,8 +6,9 @@
+  * second half breaks a good plan one way at a time: each check must see its own fault.
+  */
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ import test from 'node:test';
+-import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
+ import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
+ 
+@@ -206,3 +207,52 @@ test('the letters of a line are its own, not those of a root\'s name', () => {
+   assert.deepEqual(letters('2\\sqrt[3]{y} - 5\\left|z\\right| = 3\\pi'), ['y', 'z']);
+   assert.deepEqual(letters('x\\sqrt{2x} = a'), ['a', 'x']);
+ });
++
++/* What the lanes met first (13b and 13d): a number is an answer only where it is a number. */
++const EXPONENTS = 'algebra1-module4/T1_L1-2_Properties_of_Integer_Exponents.json';
++const ROOTS = 'algebra1-module4/T1_L4_Rewriting_Square_Roots.json';
++const asked = (file, id, viewer) => lessonQuestions(file, viewer).find(({ questionId }) => questionId === id);
++const showing = (show, more = {}) => ({ prompt: 'Another problem.', steps: [{ show, why: '' }], answer: '$z = 88$', ...more });
++const WRITTEN = 'one of its answers is written in a step';
++
++test('a power is not the number it is written with, unless the question asks for a power', () => {
++  const file = lessonFiles().find((name) => /L4_Operations_on_Functions_Composition/.test(name));
++  const area = asked(file, 'q_classwork-2_2_3');
++  assert.match(area.prompt, /area model/, 'the question this rests on: its answers are 2, -5, -12');
++  assert.equal(givesAway(area, showing('$7x^{2} - 9x^2$')), null);
++  assert.equal(givesAway(area, showing('$7x + 2$')), WRITTEN);
++  assert.match(givesAway(area, showing('$2x^{2}$')), /an answer to this question/);
++  assert.match(givesAway(area, showing('$2x^{2} - 5x - 12$')), /an answer to this question/, 'one that is no number is looked for in the line as it is written');
++  const missing = asked(EXPONENTS, 'm4t1l1-pr-5');
++  assert.match(missing.prompt, /missing exponent/);
++  assert.equal(givesAway(missing, showing(`$z^{${missing.prompt.match(/= x\^\{ (\d+) \}/)[1] - missing.prompt.match(/x\^\{ (\d+) \}/)[1]}}$`)), WRITTEN, 'its answers are exponents');
++});
++
++test('one over a number is not the number one', () => {
++  const table = asked(EXPONENTS, 'm4t1l1-pr-7');
++  assert.equal(givesAway(table, showing('$3^{-2} \\to \\frac{1}{3^{2}}$')), null);
++  assert.equal(givesAway(table, showing('$3 \\to 1 \\to \\frac{1}{3}$')), WRITTEN);
++  assert.equal(givesAway(table, showing('$\\frac{3}{1}$')), WRITTEN);
++});
++
++test('a lesson\'s card that moves is asked what the card in words is asked, and no more', () => {
++  const roots = asked(ROOTS, 'm4t1l4-cw-2');
++  const line = showing('$\\sqrt{10} \\cdot \\sqrt{7}$');
++  assert.equal(givesAway(roots, line), WRITTEN);
++  assert.equal(givesAway(roots, { ...line, card: roots.example }), null);
++  assert.match(givesAway(roots, { ...showing('$z = 10$'), card: roots.example }), /10/, 'a result is still a result');
++
++  // Where a student's numbers keep the card itself from them, they are shown today's example: that is no fault of the plan.
++  const id = 'm4t1l1-pr-5';
++  const { example: card } = asked(EXPONENTS, id);
++  const written = JSON.parse(readFileSync(new URL(`../../teacher-import-jsons/${EXPONENTS}`, import.meta.url), 'utf8')).lessonSupports.examples.find((one) => one.id === card);
++  const plan = (say) => ({ id: 'the-card', card, covers: [`a:${id}`], problem: written.problem, start: 'z = 88', answer: 'z = 88', answerSays: '$8k^{15}$', steps: [{ line: { doing: 'z = 88', gives: 'z = 88' }, say }, { line: { doing: 'z = 88', gives: 'z = 88' }, say }] });
++  const lessons = { a: EXPONENTS };
++  assert.equal(buildMovingExample(plan('Look.')).card, card);
++  // The card's own last line, which is kept from a few of the 30 students: 8 or 15 is their answer.
++  const last = plan('$2^{3} = 8$ and $5 \\cdot 3 = 15$.');
++  const kept = Array.from({ length: 30 }, (_, index) => givesAway(asked(EXPONENTS, id, `made-up-viewer-${index + 1}`), buildMovingExample(last))).filter(Boolean);
++  assert.ok(kept.length > 0 && kept.length < 30, `${kept.length} of 30`);
++  assert.deepEqual(safetyFaults({ lessons, plans: [] }, [last]), []);
++  assert.match(safetyFaults({ lessons, plans: [] }, [plan('Here 3 is the exponent, and $x = 3$, $x = 4$, $x = 5$.')]).join(), /students have no safe example/, 'one who sees the card in words must see it move');
++});
+-- 
+2.43.0
+

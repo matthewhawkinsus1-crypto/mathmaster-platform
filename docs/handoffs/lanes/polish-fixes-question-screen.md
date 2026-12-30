@@ -1,5 +1,17 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 23:30 UTC: a real phone defect found and mended; the checker grown to what four lanes met; track 3's five jobs reported
+
+- **On a phone the number keypad did not open on a tool's number box** once the question's frame was set up again. Found by `resizeLoopJourneys.mjs`, red on track 3's end and on the posted end alone. From trial 57h with an older line in the frame. Mended: `slice-patches/phone-keypad-mark/`, `fa6c699f3fd8`, to `d89425234025` on `d2941fbe7e47`. It should go out with 57h. Not audited.
+- **Track 3's five jobs on `88ea35479521`:** 4 green, and `pass3-student-journeys-2` red by that defect only. The calculator's two checks pass at 1366 by 768, 681, 633, 600 and 560, on the scientific calculator; the four-function one has not been looked at.
+- **The five on my own end `b3c7ad67e7e3`** (rows 71, N1, 70 on top): running. `pass3-student-screens-2` red by `grabTheGraph.mjs` alone, ten page timeouts and no check made, with my tests running beside it. It passed on track 3's end. It is to be run alone. question-editor passes.
+- **Track 13:** 05 cut again, 06 to 10 new. What each is, and what ran: `slice-patches/moving-examples/README.md`. NOT READY until the new walk and the whole suite have run.
+- **102 Warm-Up questions give a whole class one version,** so 30 made-up students were one test. The checker now tries 60 assignments. Nothing was ever given away: the player keeps back what is not safe, and some classes would have had today's example.
+
+**The audit, 21:57 UTC, in full:** "Auditor of track 13: TAKE on 02 a8f3c856fcae, 03 7dc9e1be421b, 04 0008e4ca0e0f and the workflow piece cf807cce5201 (owner's yes needed); 01 stands. 05 93521126f6bb: TAKE WITH CHANGES, the one I sent you (f, g, h with no rule). On 1b6c2ab5696f the switch-off site is the base's, 746 files, and all 68 watches and the edge cases passed on the sealed rig. The workflow piece sits on 05, so its tree moves with your mend: send both sums. Best to run the whole suite and tests/tools once, on the mended tree. Page: docs/handoffs/lanes/audit-t13.md."
+
+**The lanes lead, 21:12, 21:48, 21:51 and 21:58 UTC, in short:** take the half-open interval, a problem's numbers tied to its working, the assignment's own numbers, a forgotten rule for `f`, the walk's three misses, and "mix the cases" into the checker and the guide; the drawing itself is not to be touched in `MovingBoard.jsx`. All done in 05 to 10.
+
 ## 30 December, 21:45 UTC: 05, a form fix asked for by lane 13c; everything restated on the end that moved
 
 - **05 `93521126f6bb`**, to `311f45cf8d69` on 04 and `13be6e27301b` on 01 alone: `4x(x - 1)` is read as multiplying. Not audited.
@@ -1769,6 +1781,9 @@ Newest first.
 - **23:43 UTC, the lanes lead (kept here, out of order).** The Polish notes heading had gone from this page; put it and its table back, and add anything new from the walk of tools inside a Test and My Math Path. Done.
 
 ## Polish notes
+
+- **A half-open interval written `$(-2, 4]$` is drawn wrong anywhere in the app:** as `(-2, 4])`, and `$[-2, 4)$` loses its first bracket. A formula with no command in it is read as plain-typed mathematics (`mathDisplayFormat.js`). `\left(-2, 4\right]` is right. No lesson in our folder writes one as a whole formula. Told to the lanes lead, 21:52 UTC.
+- **No browser check opens the four-function calculator** at school heights; `newViewsSchoolHeights.mjs` opens the scientific one.
 
 - **`tests/browser/grabTheGraph.mjs` is red more often than not here (30 December).** Three of four runs, one of them with none of this lane's patches; row 30's lane had it green once. It opens ten first pages at once on a server it has just started. Opening one page first, then the ten, is likely to settle it. Raised only; it may go red on CI for somebody else's change.
 

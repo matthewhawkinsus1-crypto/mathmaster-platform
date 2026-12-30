@@ -1,0 +1,158 @@
+From f26318b827cb71967e22b5977522f5c9bb3b12e0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:35:12 +0000
+Subject: [PATCH] Moving examples: matrices stay whole, fractions do not touch,
+ intervals are checked
+
+A matrix is not broken at its sign on a phone. Fractions one under the other
+have room between them. The checker refuses an interval open at one end that
+is written without \left and \right: the app draws that one wrong.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ ...026-12-30-moving-examples-writers-guide.md |  9 ++++++-
+ .../movingExamples/planForm.js.json           |  2 +-
+ .../workedExample/movingExamples/planForm.js  |  5 ++--
+ .../platform/helpers/movingExamplesCheck.mjs  | 16 +++++++++++-
+ tests/platform/movingExamplesPlans.test.mjs   | 25 ++++++++++++++++++-
+ 5 files changed, 51 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+index 2e47b2e835..46c746720d 100644
+--- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
++++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
+@@ -54,6 +54,12 @@ export default {
+ 
+ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
+ 
++**How to write a line so that it is read and drawn right:**
++
++- `4x(x - 1)` multiplies. `f(3)` is a function only where `functions` gives a rule for `f`.
++- An interval open at one end needs `\left(-2, 4\right]`. Written `(-2, 4]` it is drawn wrong, and the program refuses it.
++- A bar needs `\left|x + 2\right|`; the cube root of a negative is `\sqrt[3]{-8}`.
++
+ **Not possible yet** (section 9): a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
+ 
+ ## 4. The words
+@@ -68,9 +74,10 @@ Under `\overset{?}{=}` a line asks and does not claim. A function is `functions:
+ 
+ 1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
+    - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example. Small answers clash most: an answer of 2 is "shown" by any 2 in a step, and by `x = 20`, which begins with it. So make the second plan's numbers and its answer begin with other digits. Whether numbers vary is the platform's own answer (`canGenerateDistinctVariants`), the one track 14 reads.
++   - **A number is an answer only where it is a number.** The 2 in `x^{2}` is not the answer 2, unless the question asks about powers. The 1 in `\frac{1}{100}` is not the answer 1.
+ 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
+ 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
+-4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
++4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move. It is asked what the card in words is asked, and no more. A student whose own numbers keep the card from them sees today's example.
+ 5. **Exit tickets and tests show no example,** so nothing is written for them.
+ 
+ Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+index 0911b85811..5663ff7157 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b09ecb67e4c46f51","at":"+1,243 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
++{"key":"d25a0f88e03801c6","at":"+1,244 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { compile } from '../../../math/mathjs.js';"}
+ ]
+diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
+index ac90da606a..482ca10260 100644
+--- a/src/platform/supports/workedExample/movingExamples/planForm.js
++++ b/src/platform/supports/workedExample/movingExamples/planForm.js
+@@ -89,14 +89,15 @@ const widthOf = (latex) => String(latex).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}
+   .replace(/\\overset\{\?\}\{=\}|\\[a-z]+/gi, (name) => (/left|right/.test(name) ? '' : '*')).replace(/[\s{}]/g, '').replace(/[=+\-*<>]/g, '__').length;
+ const BREAK = /^(.*?)(\\overset\{\?\}\{=\}|\\(?:leq?|geq?|neq?)(?![a-z])|[=<>])(.*)$/;
+ const rowsOf = (line) => {
+-  const [, left, sign, right] = (widthOf(line) > 25 && String(line).match(BREAK)) || [];
++  // A matrix is one thing: its line is not broken.
++  const [, left, sign, right] = (widthOf(line) > 25 && !/\\begin/.test(line) && String(line).match(BREAK)) || [];
+   return sign ? [left.trim(), `\\quad ${sign} ${right.trim()}`] : [line];
+ };
+ const stacked = (lines) => {
+   const rows = lines.flatMap(rowsOf);
+   const widest = Math.max(...rows.map(widthOf));
+   const size = widest > 25 ? '\\footnotesize ' : widest > 22 ? '\\small ' : '';
+-  return `${size}${rows.length === 1 ? rows[0] : `\\begin{array}{l}${rows.join('\\\\')}\\end{array}`}`;
++  return `${size}${rows.length === 1 ? rows[0] : `\\begin{array}{l}${rows.join(rows.some((row) => row.includes('\\frac')) ? '\\\\[0.4em]' : '\\\\')}\\end{array}`}`;
+ };
+ // First in its line, or right after an opening bracket or a sign such as =, a value needs no brackets of its own.
+ const putIn = (latex, values) => String(latex).replace(/\\[A-Za-z]+|[A-Za-z]/g, (name, at, whole) => (!(name in values) ? name
+diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
+index bd33e52b01..e0bfe0b823 100644
+--- a/tests/platform/helpers/movingExamplesCheck.mjs
++++ b/tests/platform/helpers/movingExamplesCheck.mjs
+@@ -11,6 +11,7 @@ import { parseAssignmentBlueprintText } from '../../../src/assignmentBlueprint.j
+ import { getStoredAssignmentQuestions, prepareAssignmentForRuntime } from '../../../src/platform/contract/storedAssignmentV5.js';
+ import { teacherWorksheetEntries } from '../../../src/platform/resources/teacherAssignmentWorksheetExport.js';
+ import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, authoredExampleVerdict, workedExampleFor } from '../../../src/platform/supports/workedExample/examplePlayer.js';
++import { looksLikeLatex } from '../../../src/mathDisplayFormat.js';
+ import { authoredTranslationKeepsMath } from '../../../src/platform/language/authoredTranslation.js';
+ import { exampleSlides, slideTranslationText } from '../../../src/platform/supports/workedExample/exampleSlides.js';
+ import { buildMovingExample, givesAway, readLine, valueOf } from '../../../src/platform/supports/workedExample/movingExamples/planForm.js';
+@@ -179,9 +180,22 @@ const SIGNED = /[=<>≤≥≠]|\\(leq?|geq?|neq?|lt|gt)(?![a-z])/;
+ 
+ /* ---------------------------------------------------- is it written well? */
+ 
++// Drawn wrong where the formula has no command in it: such a formula is read as plain-typed mathematics (mathDisplayFormat.js).
++const HALF_OPEN = /\([^()[\]]*\]|\[[^()[\]]*\)/;
++const drawnWrong = (formulas) => formulas.find((formula) => HALF_OPEN.test(formula) && !looksLikeLatex(formula));
++const formulasIn = (text) => [...String(text ?? '').matchAll(/\$([^$]+)\$/g)].map(([, formula]) => formula);
++const intervalFaults = (plan) => [
++  ['the problem', [plan.problem, plan.es?.problem], []],
++  ...plan.steps.map((step, index) => [`step ${index + 1}`, [step.say, step.why, step.es?.say, step.es?.why], [...list(step.line?.from), ...list(step.line?.doing), ...list(step.line?.gives)]]),
++  ['the answer', [plan.answerSays, plan.es?.answer], list(plan.answer)],
++].flatMap(([place, words, lines]) => {
++  const wrong = drawnWrong([...words.flatMap(formulasIn), ...lines]);
++  return wrong ? [`${plan.id}, ${place}: an interval open at one end is drawn wrong as ${wrong}: write \\left and \\right before its brackets`] : [];
++});
++
+ const MOST = { say: 90, why: 110, steps: 8 };
+ export const wordFaults = (plan) => {
+-  const faults = [];
++  const faults = intervalFaults(plan);
+   if (!plan.problem || !plan.es?.problem) faults.push(`${plan.id}: needs its problem, and the problem in Spanish (\`es.problem\`)`);
+   if (plan.steps.length < 2 || plan.steps.length > MOST.steps) faults.push(`${plan.id}: 2 to ${MOST.steps} steps, not ${plan.steps.length}`);
+   plan.steps.forEach((step, index) => {
+diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
+index 5d2e7633b6..6c2d3339e9 100644
+--- a/tests/platform/movingExamplesPlans.test.mjs
++++ b/tests/platform/movingExamplesPlans.test.mjs
+@@ -8,7 +8,7 @@
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+ import test from 'node:test';
+-import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonFiles, lessonQuestions, lettersIn, placeFaults, planFaults, readLessonsFrom, readUnit, safetyFaults, sameSolutions, sameValue, unitFaults, unitFiles, wordFaults } from './helpers/movingExamplesCheck.mjs';
+ import { buildMovingExample, givesAway, movingExampleFor, readLine, valueOf } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
+ import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
+ 
+@@ -256,3 +256,26 @@ test('a lesson\'s card that moves is asked what the card in words is asked, and
+   assert.deepEqual(safetyFaults({ lessons, plans: [] }, [last]), []);
+   assert.match(safetyFaults({ lessons, plans: [] }, [plan('Here 3 is the exponent, and $x = 3$, $x = 4$, $x = 5$.')]).join(), /students have no safe example/, 'one who sees the card in words must see it move');
+ });
++
++test('a matrix stays on one line, and fractions one under the other do not touch', () => {
++  const drawn = (lines) => buildMovingExample({ id: 'drawn', problem: 'p', start: 'z = 88', answer: 'z = 88', steps: [{ line: { doing: lines, gives: 'z = 88' }, say: 's' }] }).steps[0].board.applied;
++  const matrix = 'A = \\begin{bmatrix} 11 & 12 & 13 \\\\ 14 & 15 & 16 \\end{bmatrix}';
++  assert.ok(drawn(matrix).endsWith(matrix), 'however wide it is');
++  assert.match(drawn(['x = \\frac{3}{4}', 'y = \\frac{1}{2}']), /\\frac\{3\}\{4\}\\\\\[0\.4em\]y/);
++  assert.match(drawn(['x = 3', 'y = 1']), /x = 3\\\\y = 1/, 'whole numbers as before');
++});
++
++test('an interval open at one end is written so that it is drawn as it is', () => {
++  // With no command in it, a formula is read as plain-typed mathematics, which draws $(-2, 4]$ as (-2, 4]) (MathDisplay.jsx).
++  const faults = (text) => { const plan = good(); plan.steps[0].say = `It is ${text}.`; plan.steps[0].es = { say: `Es ${text}.`, why: 'Es un grupo.' }; return wordFaults(plan).filter((fault) => /interval/.test(fault)); };
++  assert.equal(faults('$(-2, 4]$').length, 1);
++  assert.equal(faults('$[-2, 4)$').length, 1);
++  assert.match(faults('$(-2, 4]$')[0], /good, step 1/);
++  assert.deepEqual(faults('$\\left(-2, 4\\right]$'), []);
++  assert.deepEqual(faults('$x \\in (-2, 4]$'), [], 'a command anywhere, and it is read as it is written');
++  assert.deepEqual(faults('$[-2, 4]$ and $(-2, 4)$ and $f(x)$ (see [1])'), []);
++  const line = good(); line.steps[0].line.gives = '(-2, 4]';
++  assert.match(wordFaults(line).join(), /good, step 1: .*interval/);
++  const answer = good(); answer.answerSays = 'From $[0, 4)$.';
++  assert.match(wordFaults(answer).join(), /good, the answer: .*interval/);
++});
+-- 
+2.43.0
+
