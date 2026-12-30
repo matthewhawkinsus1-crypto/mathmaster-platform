@@ -85,3 +85,7 @@ On the slow line both Homes are drawn sooner: about 0.37 and 0.21 seconds. On th
 **Looked for and not proposed:** teacher code in a student's first load. About 9,000 bytes, spread over ten small hooks that `App.jsx` must call on every render whoever is signed in; taking them out is a change to how `App.jsx` is built, for little.
 
 **Nothing is cut yet.** Every candidate left waits for the owner.
+
+## If the owner says yes to T11-5: what the patch owes (the lanes lead, 30 December 2026)
+
+Nothing of it is built until then. Written first: a test that a student can never reach a box to type in before the code that keeps an answer is there, in four cases: a slow line; offline; a question opened straight from a link; a restored draft. The three tests that keep the code in the first load change only to say what the owner decided, with the number of the answer.
