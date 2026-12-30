@@ -2,6 +2,26 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 23:35 UTC: track 8, lane B: `12b-AFTER-AUDIT` cures the three findings. TAKE for 06 to 12 with 12b, once the whole suite is green
+
+`de26ff5e2`. 12b, sha256 `8548e401806f`, after 12 and before 13: `121f107639d8` to `57aec3faa31f`; with 13 `ffd65b628ed5`. Rebuilt, all match; the other eight files are byte for byte the ones read below. **06, 07, 09 and 10 never without 12b.**
+
+| Pieces | Verdict |
+|---|---|
+| 06, 07, 09, 10 with 12b | **TAKE.** Owed: the whole suite on `ffd65b628ed5`, running at the lane |
+| 08, 11, 12 | TAKE, as below |
+| 13 | As below: the guard holds, not seen over Home by me, waits for the integrator's word |
+
+- **The notice can be closed:** 06 at 320x568, 360x640 and 360x740, 200%: close button at 31, pressable. 09 at 320x568: at 23 with 175 and 200%. 10: by the lane's check, with a longer text standing in.
+- **Nothing under the bar in 07:** 0 of 14 presses of Tab at 390 and 360, at 100, 150 and 200%.
+- **TEAMS, Routes & make-ups** is drawn the same before and after a visit to Assignments, and as with no sheet.
+- The lane's four checks here: 50, 40, 45, 23, none red. Off: the line's byte for byte, 744 files. Ledger 0, lint 0, near tests 149 of 149. No page error.
+- **Breaks by hand, 8: 5 red, 3 green.** One green is a rule that does nothing the check can see (`pointer-events` on the form's notice). Two are a gap: with the scrolling taken out of the notice in 09 and 10 the checks stay green, though the end of a long notice could then not be read.
+
+**One line to follow, before the switch is ever turned on; not held against the piece, which ships off.** On a phone 320 px high (568x320) the cure for the bar pushes what has the keyboard under the tabs at the top instead: 6 of 14 presses at 100% text, 11 at 150%; at 100% there were none before 12b. `scroll-margin-bottom: min(<the sum there now>, 45dvh)` gives 0 at 100 and 150% there, and still 0 at 390 and 360 (tried). At 200% on that screen nothing helps: bar and navigation take 213 of its 320 px.
+
+**The owner's yes to PH3 and PH7 to PH12** is reported by the lane from the integrator's list, with its limits; I did not check it there.
+
 ## 2026-12-30, 23:14 UTC: track 8, lane B, 06 to 13: four TAKE WITH CHANGES, three TAKE, one not judged whole
 
 `claude/lane-t08b-teacher-phone-assigning` at `8976f05aa`. Base `eb49e40c08` with lane A's five: `735bc8d821c6`. All eight sha256 and all eight trees match, end `094d97b1336f`. Switch `TEACHER_PHONE_LAYOUT`, off; each needs the owner's yes as well (PH3, PH7 to PH12).
