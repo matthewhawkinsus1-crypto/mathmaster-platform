@@ -485,7 +485,7 @@ Audit page on `claude/lane-audit-t15b`. Lane's branch `claude/lane-t13d-moving-e
 
 | Batch | sha256 | Tree after | Audit |
 | --- | --- | --- | --- |
-| 1, second cut | `671c6bf3efb9` | `c31f56916af9` | mended right; whole suite owed |
+| 1, second cut | `671c6bf3efb9` | `c31f56916af9` | mended right; whole suite owed. **Added 23:55 UTC: DO NOT TAKE; a stricter test by the auditor found more, so ALL FOUR batches are cut again. The same test is now being run on the other three lanes' lessons** |
 | 2, second cut | `2b3e95feb405` | `7bf3531fcd0d` | mended, all 35 right; whole suite owed. **Added 23:40 UTC: DO NOT TAKE this sum; the lane has a further mend, not yet pushed, waiting on the first lane's new 06** |
 | 3 | `08bbccb1c407` | `b9b982c2f80d` | TAKE WITH CHANGES. **Added 23:40 UTC: DO NOT TAKE this sum; as batch 2** |
 | 4 | `5167c788fa2c` | `a83d807f2251` | TAKE WITH CHANGES |
