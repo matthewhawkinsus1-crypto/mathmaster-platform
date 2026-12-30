@@ -141,6 +141,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:52 UTC, 30 December 2026: track 1, a test that is red at some hours of the day (found by lane 1c; lane 1b to mend)
+
+- On the joined demo line, `tests/platform/demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day and passes at others: 12 different middle scores instead of 13. Cause, proved by setting the clock: the test fixes its own time, but the mastery code weighs a score's age by the real clock. Red with the clock at 23:50 UTC 29 Dec and 00:05 UTC 30 Dec; green at 23:42 and 00:20. Red at 23:50 on the end `2a98bc1cfdc7` too. It came in with lane 1b's made-up school.
+- So the green whole suites reported today on `cd27235803d7` and `2a98bc1cfdc7` were green at the hour they ran; the same trees can be red at another hour. TO THE INTEGRATOR: do not read a red in that one test on track 1 as a new fault until the mend is in.
+- Lane 1b is told (00:54 UTC): cure in the test by holding the clock at the test's own time, the strict check kept as it is, the mastery code untouched; a new small patch before the owner-gated one; the suite run at a red hour as well; audit two's word. It is also to say whether two made-up classes really show the same middle score on screen at those hours, and to search its other tests for the same pattern.
+- Track 3's one red browser job: the finisher's first cure was wrong (a field name that does not exist) and the proof run showed it. Corrected; the check is red on `fb27995c347f` without the one line and green with it. The mutation and the whole job are running; then audit one. Hashes when those are in.
+
 ## 00:36 UTC, 30 December 2026: track 5's piece 1 is on the READY table as row 69
 
 - Row 69 above. Piece 1's seven browser jobs on the audited re-cut `7c67c007133d` all pass on the sealed rig, no alarm. With audit one's TAKE, the whole suite and first load 0 / 0 / 0, it is listed.
