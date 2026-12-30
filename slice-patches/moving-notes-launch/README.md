@@ -218,17 +218,17 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 
 **Help after two misses (13), in short.** A student who misses the same Practice question twice, with a try left, sees a card: "Want to see one like this?" The example's last screen offers "Back to mine" and "Try a new one": the same kind of question, new numbers, every try back. The best score is always kept. A right answer to the new one counts for the grade like any other, and as with help for the skill level. The design is [here](../../docs/plans/2026-12-30-help-after-two-misses-design.md), and the patch carries a short note for teachers.
 
-- **It is off,** and it is not on any release list. No switch-on patch is cut.
+- **It is off,** and it is not released. No switch-on patch is cut.
 - **The switch adds a teacher setting, "Help after two misses".** It shows only when `TEACHING_SETTINGS` and `LESSON_RULES` are on too. Turned on without them, no teacher could turn it off.
 - **To turn it on:** the server's release first, then the website's. To turn it off, the website first, then wait some days before the server: a tab still open, or a device that was offline, would otherwise be refused, and its answers held for a teacher. No rules or index change.
 - **A lesson with unlimited tries gets the offer too,** after two misses.
 - **Bytes at first load:** off, 0.1 KB more for a student and for a teacher. On, 0.6 KB more for each. Sign-in does not change. All within the limit.
 - **Checked:** 11 new tests, 9 deliberate breaks that each go red, and a browser check of the real question screen on a laptop and a phone size. The switch ledger is clean on top of 12.
-- **Audit four: take it, nothing owed, once its whole run is clean.** It also ran the real server code on the emulator with the switch on, and found no way to gain credit.
+- **Audit four: take it, nothing owed.** It also ran the real server code on the emulator with the switch on, and found no way to gain credit.
 - **In a lesson with unlimited tries** the card comes back after every later miss, also after "Keep trying mine".
 - **The bytes:** yes from the owner (Q822).
 - **Cut again on 30 December.** The first cut (`37d1925056dd`) is withdrawn. Its whole run had one failure: a CI list did not name a lesson file that the new browser check reads. This cut adds that line, and the one test audit four asked for: an ordinary "Request New Question", after the last miss, is not marked as with help. No product code changed. The rest of that run was clean: 26,216 tests, 26,213 passed, 1 failed, 2 skipped; tools 2,174 of 2,174.
-- **Not done yet:** the whole run on this cut (under way).
+- **The whole run on this cut is clean:** 26,216 tests, 26,214 passed, 0 failed, 2 skipped; tools 2,174 of 2,174. Audit four's "take" holds for this cut. It goes after 08 to 12 on the launch list, when the integrator places it.
 - **Not tried:** a live server, the whole lesson page (the browser check uses the real question screen in a small test page), a real class, a real phone, a screen reader.
 - **My Math Path is not touched.** That is a later step.
 
