@@ -142,6 +142,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:09 UTC, 30 December 2026: track 1b, how far the harness fault reached, and what will be run
+
+- The lane started all 22 Vite configurations in the repository one at a time. Before 07C, 13 fail their opening scan because of the made-up school's one name, the app's own `vite.config.js` among them. With 07C all 22 are clean.
+- THE SHIPPED APP is not touched by it: a production build has 3,613 modules, none from `tests/`, none of the made-up school, with and without 07C; no built file holds the name.
+- A CORRECTION from the lane, which matters for every "left to CI" in my entries on track 1: most of CI's browser jobs outside its 27 start one of those 13 servers and have NOT run on its tree. Of its 27: seven passed with the failed scan in their logs, one is still running, one is the red.
+- So on the new end `6a5a6604a05f` it runs 60 of CI's 76 browser jobs once, two at a time, some hours: the two work-view jobs first, then every job that starts or may start an affected server. The other 16 use only the teacher harness's own servers and are green on the old end. I also ruled it runs live-challenge-option-b and work-view-stage-4-certification once each, which CI would not name for this change but which may start such a server.
+- The cure is in the lane's own files only; no change to `vite.config.js` or any app file.
+- Still owed first of all: the red job green on `6a5a6604a05f`.
+
 ## 02:02 UTC, 30 December 2026: track 1b, the red browser job is explained and mended; the job not yet re-run on the mend
 
 - Cause, now shown by the lane: starting the app's own server alone, its opening scan is clean on the base, fails with the made-up school in, and is clean again with the mend. One name, known only to the teacher harness's build, was the whole of it. Test tooling only.
