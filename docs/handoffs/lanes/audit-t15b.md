@@ -10,16 +10,18 @@ The lane's commit `8d65b5eb5` on `claude/lane-t15-hints-algebra-2`, 30 December 
 
 | Patch | sha256 | Tree after, rebuilt here | Verdict |
 | --- | --- | --- | --- |
-| 1, first twelve | `5df636e833ff` | `9b26bf12889d` | **NOT YET: the whole suite is owed.** By reading, TAKE |
-| 2, the other 59 flagged | `3df68afeae9b` | `c785d5fd185d` | the same |
-| 3, 72 read by hand | `b22caa837942` | `6a1798475916` | the same |
-| 4, three lesson questions | `39593a12608e` | `6e2f0f974fa9` | the same, on the Algebra I lesson patch `299b1f388243`, which has its own audit |
+| 1, first twelve | `5df636e833ff` | `9b26bf12889d` | **TAKE** |
+| 2, the other 59 flagged | `3df68afeae9b` | `c785d5fd185d` | **TAKE** |
+| 3, 72 read by hand | `b22caa837942` | `6a1798475916` | **TAKE** |
+| 4, three lesson questions | `39593a12608e` | `6e2f0f974fa9` | **TAKE**, on the Algebra I lesson patch `299b1f388243`, which is TAKE too (below) |
 
 **The cut before this one was red, and my page had called it TAKE with the suite owed.** My run of the suite found three failures before it was stopped, and the lane found those and one more. All but one are tests that record family versions. One was a real fault that my reading missed: on two graph questions the hint held numbers that are also a point to plot.
 
 **What moved to mend it, read line by line:** five hints in three families (`2A_v2_reciprocal-graph-attributes`, `2A_v2_symmetry-family-graph`, `6E_v2_scaled-linear-inside`), each true and giving nothing away; and the recorded versions in four older tests, each one up for a family whose hint changed. No check was dropped or loosened. In the bank still only hints and versions differ from the base, for 143 families.
 
-**The switch ledger is at 0 on this cut,** run here with a mended copy of `rebuild.mjs` (last section) on its true base; release `course-path-v2-653fd71d0f7b7182`. The 188 nearest test files pass, 2,177 tests, none skipped; the other 2,760 files are running.
+**The switch ledger is at 0 on this cut,** run here with a mended copy of `rebuild.mjs` (last section) on its true base; release `course-path-v2-653fd71d0f7b7182`. **The whole suite was run here on tree `6e2f0f974fa9`, with the release and the long-text list rebuilt:** all 2,948 files of `tests/platform` and `tests/tools`, 27,735 tests, 0 failed, 2 skipped (they need the Firestore emulator). The lane's own run of `tests/platform` agrees: 25,570 tests, 0 failed, 2 skipped.
+
+**Reported by the lane, not run here:** lint, first load unchanged in all three figures, two emulator suites, and two hints seen in the app at laptop and phone width. **Owed for READY:** the other emulator suites and the browser jobs CI would choose.
 
 ### The cut before, `41965063d`
 
