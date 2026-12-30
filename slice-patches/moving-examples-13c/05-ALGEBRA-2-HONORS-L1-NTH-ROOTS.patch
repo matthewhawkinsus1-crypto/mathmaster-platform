@@ -1,0 +1,490 @@
+From 9f69086ed0a2217cf23b3676d7f44c6508c67c6c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:03:34 +0000
+Subject: [PATCH] Moving examples: Algebra 2 Honors, nth roots
+
+30 examples for 31 of the lesson's questions.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPpwtg7mwnp56wHbkn
+---
+ .../algebra2/honors-l1-nth-roots.js.json      |   3 +
+ .../algebra2/honors-l1-nth-roots.js           | 457 ++++++++++++++++++
+ 2 files changed, 460 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
+ create mode 100644 src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
+new file mode 100644
+index 000000000..cbacf9c23
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b0dac685a3f5eae8","at":"+1,457 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const r = String.raw;"}
++]
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
+new file mode 100644
+index 000000000..3fe8bac33
+--- /dev/null
++++ b/src/platform/supports/workedExample/movingExamples/algebra2/honors-l1-nth-roots.js
+@@ -0,0 +1,457 @@
++// Algebra 2 Honors: nth roots. `h` is the lesson.
++// Steps: `v` the same value as the line before; `f` the same value, from another line; `t` true; `sf` the same solutions, from another line; `b` a line a person checks; `at` the value at these numbers.
++const r = String.raw;
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const v = (doing, gives, ...words) => ({ line: { doing, gives }, keeps: 'value', ...w(...words) });
++const f = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'value', ...w(...words) });
++const t = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'true', ...w(...words) });
++const sf = (from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'solutions', ...w(...words) });
++const b = (because, from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'words', because, ...w(...words) });
++const at = (values, from, doing, gives, ...words) => ({ line: { from, doing, gives }, keeps: 'value', with: values, ...w(...words) });
++
++export default {
++  lessons: {
++    h: 'algebra2-honors-radicals/L1_nth_Roots.json',
++  },
++  plans: [
++    {
++      id: 'powers-name-roots',
++      covers: ['h:a2r1-wu-1'],
++      problem: r`Evaluate $(-5)^3$, $2^4$ and $(-2)^4$. Then use them to name a cube root of $-125$ and two fourth roots of $16$.`,
++      es: { problem: r`Calcula $(-5)^3$, $2^4$ y $(-2)^4$. Luego úsalos para nombrar una raíz cúbica de $-125$ y dos raíces cuartas de $16$.`, answer: r`Una raíz cúbica de $-125$ es $-5$. Las raíces cuartas de $16$ son $2$ y $-2$.` },
++      start: '(-5)^3',
++      steps: [
++        v(r`-5 \cdot (-5) \cdot (-5)`, '-125', r`Cube $-5$.`, r`Three negatives multiplied make a negative. So $-5$ is a cube root of $-125$.`, r`Eleva $-5$ al cubo.`, r`Tres negativos multiplicados dan un negativo. Así que $-5$ es una raíz cúbica de $-125$.`),
++        f(['2^4', '(-2)^4'], [r`2 \cdot 2 \cdot 2 \cdot 2`, r`-2 \cdot (-2) \cdot (-2) \cdot (-2)`], ['16', '16'], r`Raise $2$ and $-2$ to the fourth power.`, r`Four negatives multiplied make a positive. So both are fourth roots of $16$.`, r`Eleva $2$ y $-2$ a la cuarta potencia.`, r`Cuatro negativos multiplicados dan un positivo. Así que los dos son raíces cuartas de $16$.`),
++      ],
++      proof: 'words',
++      because: '(-5)^3 = -125, and 2^4 and (-2)^4 are both 16',
++      answer: '-5; 2 and -2',
++      answerSays: r`A cube root of $-125$ is $-5$. The fourth roots of $16$ are $2$ and $-2$.`,
++    },
++    {
++      id: 'powers-name-roots-again',
++      covers: ['h:a2r1-wu-1'],
++      problem: r`Evaluate $(-10)^3$, $7^4$ and $(-7)^4$. Then use them to name a cube root of $-1000$ and two fourth roots of $2401$.`,
++      es: { problem: r`Calcula $(-10)^3$, $7^4$ y $(-7)^4$. Luego úsalos para nombrar una raíz cúbica de $-1000$ y dos raíces cuartas de $2401$.`, answer: r`Una raíz cúbica de $-1000$ es $-10$. Las raíces cuartas de $2401$ son $7$ y $-7$.` },
++      start: '(-10)^3',
++      steps: [
++        v(r`-10 \cdot (-10) \cdot (-10)`, '-1000', r`Cube $-10$.`, r`Three negatives multiplied make a negative. So $-10$ is a cube root of $-1000$.`, r`Eleva $-10$ al cubo.`, r`Tres negativos multiplicados dan un negativo. Así que $-10$ es una raíz cúbica de $-1000$.`),
++        f(['7^4', '(-7)^4'], [r`7 \cdot 7 \cdot 7 \cdot 7`, r`-7 \cdot (-7) \cdot (-7) \cdot (-7)`], ['2401', '2401'], r`Raise $7$ and $-7$ to the fourth power.`, 'Four negatives multiplied make a positive. So both are fourth roots.', r`Eleva $7$ y $-7$ a la cuarta potencia.`, 'Cuatro negativos multiplicados dan un positivo. Así que los dos son raíces cuartas.'),
++      ],
++      proof: 'words',
++      because: '(-10)^3 = -1000, and 7^4 and (-7)^4 are both 2401',
++      answer: '-10; 7 and -7',
++      answerSays: r`A cube root of $-1000$ is $-10$. The fourth roots of $2401$ are $7$ and $-7$.`,
++    },
++    {
++      id: 'write-as-a-perfect-power',
++      covers: ['h:a2r1-wu-2'],
++      problem: r`Write $121m^{14}$ as the square of a monomial, and $1000n^{21}$ as the cube of a monomial.`,
++      es: { problem: r`Escribe $121m^{14}$ como el cuadrado de un monomio, y $1000n^{21}$ como el cubo de un monomio.`, answer: r`$(11m^7)^2$ y $(10n^7)^3$` },
++      start: '121m^{14}',
++      steps: [
++        v(r`11^2 \cdot (m^7)^2`, '(11m^7)^2', 'Write the number and the letter as squares.', r`$11 \cdot 11$ is $121$, and half of $14$ is $7$.`, 'Escribe el número y la letra como cuadrados.', r`$11 \cdot 11$ es $121$, y la mitad de $14$ es $7$.`),
++        f('1000n^{21}', r`10^3 \cdot (n^7)^3`, '(10n^7)^3', 'Now write each part as a cube.', r`$10$ cubed is $1000$, and $21$ divided by $3$ is $7$.`, 'Ahora escribe cada parte como un cubo.', r`$10$ al cubo es $1000$, y $21$ entre $3$ es $7$.`),
++      ],
++      proof: 'words',
++      because: '(11m^7)^2 = 121m^14 and (10n^7)^3 = 1000n^21',
++      answer: '(11m^7)^2',
++      answerSays: r`$(11m^7)^2$ and $(10n^7)^3$`,
++    },
++    {
++      id: 'square-root-of-a-squared-number',
++      covers: ['h:a2r1-wu-3'],
++      problem: r`Evaluate $\sqrt{400}$, $\sqrt{(-12)^2}$ and $\sqrt{(12)^2}$.`,
++      es: { problem: r`Calcula $\sqrt{400}$, $\sqrt{(-12)^2}$ y $\sqrt{(12)^2}$.`, answer: r`$20$, $12$ y $12$` },
++      start: r`\sqrt{400}`,
++      steps: [
++        v(r`\sqrt{20^2}`, '20', 'Ask which number, squared, gives what is inside.', r`$20 \cdot 20$ is $400$.`, 'Pregunta qué número al cuadrado da lo de adentro.', r`$20 \cdot 20$ es $400$.`),
++        f([r`\sqrt{(-12)^2}`, r`\sqrt{(12)^2}`], [r`\sqrt{144}`, r`\sqrt{144}`], ['12', '12'], 'Square first, inside the root. Then take the root.', 'Look at what went in and what came out each time.', 'Eleva primero al cuadrado, dentro de la raíz. Luego saca la raíz.', 'Mira lo que entró y lo que salió cada vez.'),
++      ],
++      proof: 'words',
++      because: '20^2 = 400, and both squares are 144, whose root is 12',
++      answer: '20',
++      answerSays: r`$20$, $12$ and $12$`,
++    },
++    {
++      id: 'square-root-of-a-squared-number-again',
++      covers: ['h:a2r1-wu-3'],
++      problem: r`Evaluate $\sqrt{900}$, $\sqrt{(-25)^2}$ and $\sqrt{(25)^2}$.`,
++      es: { problem: r`Calcula $\sqrt{900}$, $\sqrt{(-25)^2}$ y $\sqrt{(25)^2}$.`, answer: r`$30$, $25$ y $25$` },
++      start: r`\sqrt{900}`,
++      steps: [
++        v(r`\sqrt{30^2}`, '30', 'Ask which number, squared, gives what is inside.', r`$30 \cdot 30$ is $900$.`, 'Pregunta qué número al cuadrado da lo de adentro.', r`$30 \cdot 30$ es $900$.`),
++        f([r`\sqrt{(-25)^2}`, r`\sqrt{(25)^2}`], [r`\sqrt{625}`, r`\sqrt{625}`], ['25', '25'], 'Square first, inside the root. Then take the root.', 'Look at what went in and what came out each time.', 'Eleva primero al cuadrado, dentro de la raíz. Luego saca la raíz.', 'Mira lo que entró y lo que salió cada vez.'),
++      ],
++      proof: 'words',
++      because: '30^2 = 900, and both squares are 625, whose root is 25',
++      answer: '30',
++      answerSays: r`$30$, $25$ and $25$`,
++    },
++    {
++      id: 'index-and-radicand',
++      covers: ['h:a2r1-cw-1'],
++      problem: r`Name the index and the radicand of $\sqrt[8]{256}$. Then find both real eighth roots of $256$.`,
++      es: { problem: r`Nombra el índice y el radicando de $\sqrt[8]{256}$. Luego halla las dos raíces octavas reales de $256$.`, answer: r`Índice $8$, radicando $256$. Las raíces son $2$ y $-2$.` },
++      start: r`\sqrt[8]{256}`,
++      steps: [
++        b('in the nth root of b, n is the index and b is the radicand', r`\sqrt[8]{256}`, r`\sqrt[n]{b}`, r`n = 8, \quad b = 256`, 'Match each part. The small number is the index.', 'The number inside is the radicand.', 'Relaciona cada parte. El número pequeño es el índice.', 'El número de adentro es el radicando.'),
++        f(['2^8', '(-2)^8'], [r`16 \cdot 16`, r`16 \cdot 16`], ['256', '256'], r`Look for numbers whose eighth power is $256$. Try $2$ and $-2$.`, r`Four factors make $16$ each time. The radical sign alone means the positive root.`, r`Busca números cuya octava potencia sea $256$. Prueba $2$ y $-2$.`, r`Cuatro factores dan $16$ cada vez. El signo de raíz solo significa la raíz positiva.`),
++      ],
++      proof: 'words',
++      because: '2^8 = 256 and (-2)^8 = 256',
++      answer: '2 and -2',
++      answerSays: r`Index $8$, radicand $256$. The roots are $2$ and $-2$.`,
++    },
++    {
++      id: 'square-factor-in-two-roots',
++      covers: ['h:a2r1-cw-9'],
++      problem: r`Simplify $\sqrt{245}$ and $2\sqrt{242}$. Find the largest perfect-square factor each time.`,
++      es: { problem: r`Simplifica $\sqrt{245}$ y $2\sqrt{242}$. Halla cada vez el mayor factor que es un cuadrado perfecto.`, answer: r`$7\sqrt{5}$ y $22\sqrt{2}$` },
++      start: r`\sqrt{245}`,
++      steps: [
++        v(r`\sqrt{49 \cdot 5}`, r`7\sqrt{5}`, 'Split off the largest perfect square. Take its root.', r`$49$ goes into $245$, and no larger square does.`, 'Separa el mayor cuadrado perfecto. Saca su raíz.', r`$49$ cabe en $245$, y ningún cuadrado mayor cabe.`),
++        f(r`2\sqrt{242}`, r`2 \cdot \sqrt{121 \cdot 2}`, r`2 \cdot 11\sqrt{2}`, 'Do the same for the second one.', r`$121$ goes into $242$. Its root, $11$, comes out.`, 'Haz lo mismo con la segunda.', r`$121$ cabe en $242$. Su raíz, $11$, sale.`),
++        v(r`(2 \cdot 11)\sqrt{2}`, r`22\sqrt{2}`, 'Multiply the two numbers in front.', 'The number that was there already multiplies the one that came out.', 'Multiplica los dos números de delante.', 'El número que ya estaba multiplica al que salió.'),
++      ],
++      proof: 'words',
++      because: '49 times 5 = 245, 121 times 2 = 242 and 2 times 11 = 22',
++      answer: r`7\sqrt{5}`,
++      answerSays: r`$7\sqrt{5}$ and $22\sqrt{2}$`,
++    },
++    {
++      id: 'both-square-roots',
++      covers: ['h:a2r1-cw-3', 'h:a2r1-p-1'],
++      problem: r`Give both square roots of $225n^{20}$.`,
++      es: { problem: r`Da las dos raíces cuadradas de $225n^{20}$.`, answer: r`$15n^{10}$ y $-15n^{10}$` },
++      start: '225n^{20}',
++      steps: [
++        v(r`15^2 \cdot (n^{10})^2`, '(15n^{10})^2', 'Write it as one thing squared.', r`$15 \cdot 15$ is $225$, and half of $20$ is $10$.`, 'Escríbelo como una sola cosa al cuadrado.', r`$15 \cdot 15$ es $225$, y la mitad de $20$ es $10$.`),
++        v('(-15n^{10})^2', '225n^{20}', 'Square the opposite too.', 'A negative squared is positive, so it gives the same thing.', 'Eleva también el opuesto al cuadrado.', 'Un negativo al cuadrado es positivo, así que da lo mismo.'),
++        b('both squares are 225n^20', '225n^{20}', r`(15n^{10})^2 = (-15n^{10})^2`, r`15n^{10}, \quad -15n^{10}`, 'So there are two square roots.', 'A plus-or-minus sign in front of a root asks for both.', 'Así que hay dos raíces cuadradas.', 'Un signo más o menos delante de una raíz pide las dos.'),
++      ],
++      proof: 'words',
++      because: '(15n^10)^2 and (-15n^10)^2 are both 225n^20',
++      answer: '15n^{10}',
++      answerSays: r`$15n^{10}$ and $-15n^{10}$`,
++    },
++    {
++      id: 'minus-the-root-of-a-group',
++      covers: ['h:a2r1-cw-4'],
++      problem: r`Simplify $-\sqrt{(n^5 - 7)^{12}}$.`,
++      es: { problem: r`Simplifica $-\sqrt{(n^5 - 7)^{12}}$.` },
++      start: r`-\sqrt{(n^5 - 7)^{12}}`,
++      steps: [
++        v(r`-\sqrt{((n^5 - 7)^6)^2}`, r`-\left|(n^5 - 7)^6\right|`, 'Write the inside as something squared. Its root has bars at first.', r`Half of $12$ is $6$. Keep the group whole.`, 'Escribe lo de adentro como algo al cuadrado. Al principio su raíz lleva barras.', r`La mitad de $12$ es $6$. Deja entero el grupo.`),
++        v(r`-1 \cdot (n^5 - 7)^6`, '-(n^5 - 7)^6', r`Test the group at a few numbers: do the bars change anything?`, r`At $n = 0$ it is $(-7)^6$, and at $n = 1$ it is $(-6)^6$.`, r`Prueba el grupo en unos números: ¿cambian algo las barras?`, r`En $n = 0$ es $(-7)^6$, y en $n = 1$ es $(-6)^6$.`),
++      ],
++      answer: '-(n^5 - 7)^6',
++    },
++    {
++      id: 'fifth-root-of-a-monomial',
++      covers: ['h:a2r1-cw-5'],
++      problem: r`Simplify $\sqrt[5]{1024m^{20}n^5}$.`,
++      es: { problem: r`Simplifica $\sqrt[5]{1024m^{20}n^5}$.` },
++      start: r`\sqrt[5]{1024m^{20}n^5}`,
++      steps: [
++        v(r`\sqrt[5]{4^5(m^4)^5n^5}`, r`\sqrt[5]{(4m^4n)^5}`, 'Write what is inside as one thing to the fifth power.', r`$4$ to the fifth power is $1024$. Divide each exponent by $5$.`, 'Escribe lo de adentro como una sola cosa a la quinta potencia.', r`$4$ a la quinta potencia es $1024$. Divide cada exponente entre $5$.`),
++        v(r`4 \cdot m^4 \cdot n`, '4m^4n', 'The fifth root undoes the fifth power.', r`Test $n = -1$ and $m = 1$: the inside is $-1024$, and its root is $-4$.`, 'La raíz quinta deshace la quinta potencia.', r`Prueba $n = -1$ y $m = 1$: adentro hay $-1024$, y su raíz es $-4$.`),
++      ],
++      answer: '4m^4n',
++    },
++    {
++      id: 'square-root-of-a-negative',
++      covers: ['h:a2r1-cw-6', 'h:a2r1-p-7'],
++      problem: r`Simplify $\sqrt{-400}$ using $i$, and name the other square root of $-400$. Then simplify $\sqrt[3]{-3375}$.`,
++      es: { problem: r`Simplifica $\sqrt{-400}$ usando $i$, y nombra la otra raíz cuadrada de $-400$. Luego simplifica $\sqrt[3]{-3375}$.`, answer: r`$20i$ y $-20i$. La raíz cúbica es $-15$.` },
++      start: r`\sqrt{-400}`,
++      steps: [
++        b('i is defined by i^2 = -1, so sqrt(-400) = sqrt(400) i', r`\sqrt{-400}`, r`\sqrt{400} \cdot \sqrt{-1}`, '20i', r`Split off $-1$. Its square root is written $i$.`, r`$20$ squared is $400$, and $i$ squared is $-1$.`, r`Separa $-1$. Su raíz cuadrada se escribe $i$.`, r`$20$ al cuadrado es $400$, e $i$ al cuadrado es $-1$.`),
++        b('(-20i)^2 = 400 i^2 = -400', '20i', '(-20i)^2 = 400i^2', '-20i', 'Square the opposite. It works too.', r`$i^2$ is $-1$, so this is $-400$ again. It is the other square root.`, 'Eleva el opuesto al cuadrado. También funciona.', r`$i^2$ es $-1$, así que esto es $-400$ otra vez. Es la otra raíz cuadrada.`),
++        b('(-15)^3 = -3375', r`\sqrt[3]{-3375}`, r`\sqrt[3]{(-15)^3}`, '-15', r`For a cube root, ask which number cubed gives $-3375$.`, r`$-15 \cdot (-15)$ is $225$, and $225 \cdot (-15)$ is $-3375$.`, r`Para una raíz cúbica, pregunta qué número al cubo da $-3375$.`, r`$-15 \cdot (-15)$ es $225$, y $225 \cdot (-15)$ es $-3375$.`),
++      ],
++      proof: 'words',
++      because: '(20i)^2 = (-20i)^2 = -400, and (-15)^3 = -3375',
++      answer: '20i',
++      answerSays: r`$20i$ and $-20i$. The cube root is $-15$.`,
++    },
++    {
++      id: 'square-root-of-a-negative-again',
++      covers: ['h:a2r1-p-7'],
++      problem: r`Simplify $\sqrt{-625}$ using $i$, and name the other square root of $-625$. Then simplify $\sqrt[3]{-8000}$.`,
++      es: { problem: r`Simplifica $\sqrt{-625}$ usando $i$, y nombra la otra raíz cuadrada de $-625$. Luego simplifica $\sqrt[3]{-8000}$.`, answer: r`$25i$ y $-25i$. La raíz cúbica es $-20$.` },
++      start: r`\sqrt{-625}`,
++      steps: [
++        b('i is defined by i^2 = -1, so sqrt(-625) = sqrt(625) i', r`\sqrt{-625}`, r`\sqrt{625} \cdot \sqrt{-1}`, '25i', r`Split off $-1$. Its square root is written $i$.`, r`$25$ squared is $625$, and $i$ squared is $-1$.`, r`Separa $-1$. Su raíz cuadrada se escribe $i$.`, r`$25$ al cuadrado es $625$, e $i$ al cuadrado es $-1$.`),
++        b('(-25i)^2 = 625 i^2 = -625', '25i', '(-25i)^2 = 625i^2', '-25i', 'Square the opposite. It works too.', r`$i^2$ is $-1$, so this is $-625$ again. It is the other square root.`, 'Eleva el opuesto al cuadrado. También funciona.', r`$i^2$ es $-1$, así que esto es $-625$ otra vez. Es la otra raíz cuadrada.`),
++        b('(-20)^3 = -8000', r`\sqrt[3]{-8000}`, r`\sqrt[3]{(-20)^3}`, '-20', r`For a cube root, ask which number cubed gives $-8000$.`, r`$-20 \cdot (-20)$ is $400$, and $400 \cdot (-20)$ is $-8000$.`, r`Para una raíz cúbica, pregunta qué número al cubo da $-8000$.`, r`$-20 \cdot (-20)$ es $400$, y $400 \cdot (-20)$ es $-8000$.`),
++      ],
++      proof: 'words',
++      because: '(25i)^2 = (-25i)^2 = -625, and (-20)^3 = -8000',
++      answer: '25i',
++      answerSays: r`$25i$ and $-25i$. The cube root is $-20$.`,
++    },
++    {
++      id: 'even-root-with-bars',
++      covers: ['h:a2r1-cw-7', 'h:a2r1-p-3'],
++      problem: r`Simplify $\sqrt[4]{625m^{20}n^{16}}$. The variables can be any real numbers.`,
++      es: { problem: r`Simplifica $\sqrt[4]{625m^{20}n^{16}}$. Las variables pueden ser cualquier número real.` },
++      start: r`\sqrt[4]{625m^{20}n^{16}}`,
++      steps: [
++        v(r`\sqrt[4]{5^4(m^5)^4(n^4)^4}`, r`\sqrt[4]{(5m^5n^4)^4}`, 'Write what is inside as one thing to the fourth power.', r`$5$ to the fourth power is $625$. Divide each exponent by $4$.`, 'Escribe lo de adentro como una sola cosa a la cuarta potencia.', r`$5$ a la cuarta potencia es $625$. Divide cada exponente entre $4$.`),
++        v(r`\left|5m^5n^4\right|`, r`5\left|m^5\right|n^4`, 'Take the root with bars. Keep them only where they do something.', r`Test $m = -1$, then $n = -1$, and see which part changes sign.`, 'Saca la raíz con barras. Déjalas solo donde hacen algo.', r`Prueba $m = -1$ y luego $n = -1$, y mira qué parte cambia de signo.`),
++      ],
++      answer: r`5\left|m^5\right|n^4`,
++    },
++    {
++      id: 'odd-root-of-a-group',
++      covers: ['h:a2r1-cw-8', 'h:a2r1-p-4'],
++      problem: r`Simplify $\sqrt[5]{100000(n - 6)^{35}}$.`,
++      es: { problem: r`Simplifica $\sqrt[5]{100000(n - 6)^{35}}$.` },
++      start: r`\sqrt[5]{100000(n - 6)^{35}}`,
++      steps: [
++        v(r`\sqrt[5]{10^5((n - 6)^7)^5}`, r`\sqrt[5]{(10(n - 6)^7)^5}`, 'Write what is inside as one thing to the fifth power.', r`$35$ divided by $5$ is $7$. Keep the group whole.`, 'Escribe lo de adentro como una sola cosa a la quinta potencia.', r`$35$ entre $5$ es $7$. Deja entero el grupo.`),
++        v(r`10 \cdot (n - 6)^7`, '10(n - 6)^7', 'The fifth root undoes the fifth power.', r`Test $n = 5$: the inside is $-100000$, and its fifth root is $-10$.`, 'La raíz quinta deshace la quinta potencia.', r`Prueba $n = 5$: adentro hay $-100000$, y su raíz quinta es $-10$.`),
++      ],
++      answer: '10(n - 6)^7',
++    },
++    {
++      id: 'three-letters-with-bars',
++      covers: ['h:a2r1-cw-10'],
++      problem: r`Simplify $\sqrt{49m^{14}n^8p^4}$. The variables can be any real numbers.`,
++      es: { problem: r`Simplifica $\sqrt{49m^{14}n^8p^4}$. Las variables pueden ser cualquier número real.` },
++      start: r`\sqrt{49m^{14}n^8p^4}`,
++      steps: [
++        v(r`\sqrt{7^2(m^7)^2(n^4)^2(p^2)^2}`, r`\sqrt{(7m^7n^4p^2)^2}`, 'Write what is inside as one thing squared.', 'Cut each exponent in half.', 'Escribe lo de adentro como una sola cosa al cuadrado.', 'Divide cada exponente a la mitad.'),
++        v(r`\left|7m^7n^4p^2\right|`, r`7\left|m^7\right|n^4p^2`, 'Take the root with bars. Keep them only where they do something.', r`Put $-1$ in for one letter at a time, and see which part changes sign.`, 'Saca la raíz con barras. Déjalas solo donde hacen algo.', r`Pon $-1$ en una letra a la vez, y mira qué parte cambia de signo.`),
++      ],
++      answer: r`7\left|m^7\right|n^4p^2`,
++    },
++    {
++      id: 'multiply-two-square-roots',
++      covers: ['h:a2r1-cw-11', 'h:a2r1-p-6'],
++      problem: r`Simplify $5\sqrt{6n} \cdot 3\sqrt{24n}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $5\sqrt{6n} \cdot 3\sqrt{24n}$. Supón que $n$ es positivo.` },
++      start: r`5\sqrt{6n} \cdot 3\sqrt{24n}`,
++      steps: [
++        v(r`5 \cdot 3 \cdot \sqrt{6n \cdot 24n}`, r`15\sqrt{144n^2}`, 'Multiply the outside numbers. Multiply what is inside.', r`$6 \cdot 24$ is $144$.`, 'Multiplica los números de afuera. Multiplica lo de adentro.', r`$6 \cdot 24$ es $144$.`),
++        b('for n positive, (12n)^2 = 144n^2', r`15\sqrt{144n^2}`, r`15 \cdot 12n`, '180n', 'Take the square root. Then multiply.', r`$12$ squared is $144$.`, 'Saca la raíz cuadrada. Luego multiplica.', r`$12$ al cuadrado es $144$.`),
++      ],
++      proof: 'words',
++      because: '15 times 12n is 180n, for n positive',
++      answer: '180n',
++    },
++    {
++      id: 'multiply-two-square-roots-again',
++      covers: ['h:a2r1-p-6'],
++      problem: r`Simplify $7\sqrt{2n} \cdot 11\sqrt{98n}$. Assume $n$ is positive.`,
++      es: { problem: r`Simplifica $7\sqrt{2n} \cdot 11\sqrt{98n}$. Supón que $n$ es positivo.` },
++      start: r`7\sqrt{2n} \cdot 11\sqrt{98n}`,
++      steps: [
++        v(r`7 \cdot 11 \cdot \sqrt{2n \cdot 98n}`, r`77\sqrt{196n^2}`, 'Multiply the outside numbers. Multiply what is inside.', r`$2 \cdot 98$ is $196$.`, 'Multiplica los números de afuera. Multiplica lo de adentro.', r`$2 \cdot 98$ es $196$.`),
++        b('for n positive, (14n)^2 = 196n^2', r`77\sqrt{196n^2}`, r`77 \cdot 14n`, '1078n', 'Take the square root. Then multiply.', r`$14$ squared is $196$.`, 'Saca la raíz cuadrada. Luego multiplica.', r`$14$ al cuadrado es $196$.`),
++      ],
++      proof: 'words',
++      because: '77 times 14n is 1078n, for n positive',
++      answer: '1078n',
++    },
++    {
++      id: 'divide-square-and-multiply',
++      covers: ['h:a2r1-cw-12'],
++      problem: r`Simplify $\frac{5\sqrt{7}}{\sqrt{35}}$, $(4\sqrt{2n})^2$ and $2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}$. Assume $m$ and $n$ are positive.`,
++      es: { problem: r`Simplifica $\frac{5\sqrt{7}}{\sqrt{35}}$, $(4\sqrt{2n})^2$ y $2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}$. Supón que $m$ y $n$ son positivos.`, answer: r`$\sqrt{5}$, $32n$ y $70m^6n^4\sqrt{2}$` },
++      start: r`\frac{5\sqrt{7}}{\sqrt{35}}`,
++      steps: [
++        v(r`\frac{5}{\sqrt{5}}`, r`\frac{5\sqrt{5}}{5}`, r`Divide $\sqrt{7}$ by $\sqrt{35}$. Then clear the root below.`, r`$7$ goes into $35$ five times.`, r`Divide $\sqrt{7}$ entre $\sqrt{35}$. Luego quita la raíz de abajo.`, r`$7$ cabe cinco veces en $35$.`),
++        v(r`\frac{5}{5} \cdot \sqrt{5}`, r`\sqrt{5}`, 'Cancel.', 'The top and the bottom share a five.', 'Cancela.', 'Arriba y abajo comparten un cinco.'),
++        f(r`(4\sqrt{2n})^2`, r`4^2 \cdot (\sqrt{2n})^2`, '32n', 'For the second one, square both parts.', r`$16 \cdot 2n$ is $32n$.`, 'En la segunda, eleva al cuadrado las dos partes.', r`$16 \cdot 2n$ es $32n$.`),
++        b('50m^12n^8 = 25 m^12 n^8 times 2, and 14 times 5 is 70, for m and n positive', r`2\sqrt{5m^5n} \cdot 7\sqrt{10m^7n^7}`, r`14\sqrt{50m^{12}n^8}`, r`70m^6n^4\sqrt{2}`, 'For the third, multiply outside and inside. Then take the root.', r`$50$ is $25 \cdot 2$, so a $5$ comes out and multiplies the $14$.`, 'En la tercera, multiplica afuera y adentro. Luego saca la raíz.', r`$50$ es $25 \cdot 2$, así que sale un $5$ y multiplica al $14$.`),
++      ],
++      proof: 'words',
++      because: '5/sqrt(5) = sqrt(5); 16 times 2n = 32n; 14 sqrt(50m^12n^8) = 70m^6n^4 sqrt(2)',
++      answer: r`\sqrt{5}`,
++      answerSays: r`$\sqrt{5}$, $32n$ and $70m^6n^4\sqrt{2}$`,
++    },
++    {
++      id: 'cube-root-formula-both-ways',
++      covers: ['h:a2r1-cw-13', 'h:a2r1-p-10'],
++      problem: r`A formula says $y = 1.5\sqrt[3]{n} - 0.4$. Use a calculator. Find $y$ when $n$ is $20$. Find $n$ when $y$ is $5$.`,
++      es: { problem: r`Una fórmula dice $y = 1.5\sqrt[3]{n} - 0.4$. Usa una calculadora. Halla $y$ cuando $n$ es $20$. Halla $n$ cuando $y$ es $5$.`, answer: r`$y \approx 3.672$ y $n \approx 46.7$` },
++      start: r`1.5\sqrt[3]{n} - 0.4`,
++      steps: [
++        b('the cube root of 20 is 2.71442, times 1.5 is 4.07163, minus 0.4 is 3.67163', r`1.5\sqrt[3]{20} - 0.4`, r`1.5(2.7144\ldots) - 0.4`, r`y \approx 3.672`, r`Put $20$ in for $n$. Root, then multiply, then subtract.`, 'Keep the digits in the calculator until the end.', r`Pon $20$ en lugar de $n$. Raíz, luego multiplica, luego resta.`, 'Deja los dígitos en la calculadora hasta el final.'),
++        sf(r`1.5\sqrt[3]{n} - 0.4 = 5`, r`1.5\sqrt[3]{n} = 5.4`, r`\sqrt[3]{n} = 3.6`, r`Now $y$ is $5$. Work backward: add $0.4$, then divide by $1.5$.`, 'Undo the last step first.', r`Ahora $y$ es $5$. Ve hacia atrás: suma $0.4$ y luego divide entre $1.5$.`, 'Deshaz primero el último paso.'),
++        b('3.6 cubed is 46.656', r`\sqrt[3]{n} = 3.6`, r`n = 3.6^3 = 46.656`, r`n \approx 46.7`, 'Cube both sides.', 'Cubing undoes the cube root.', 'Eleva al cubo los dos lados.', 'Elevar al cubo deshace la raíz cúbica.'),
++      ],
++      proof: 'words',
++      because: '1.5 times 2.71442 - 0.4 = 3.67163; 5.4/1.5 = 3.6 and 3.6^3 = 46.656',
++      answer: '3.672',
++      answerSays: r`$y \approx 3.672$ and $n \approx 46.7$`,
++    },
++    {
++      id: 'formula-with-two-pi',
++      covers: ['h:a2r1-cw-14'],
++      problem: r`A formula says $y = 2\pi\sqrt{\frac{n}{50}}$. Use a calculator. Find $y$ when $n$ is $2$. Find $n$ when $y$ is $3$.`,
++      es: { problem: r`Una fórmula dice $y = 2\pi\sqrt{\frac{n}{50}}$. Usa una calculadora. Halla $y$ cuando $n$ es $2$. Halla $n$ cuando $y$ es $3$.`, answer: r`$y \approx 1.26$ y $n \approx 11.4$` },
++      start: r`2\pi\sqrt{\frac{n}{50}}`,
++      steps: [
++        b('2/50 = 0.04, its root is 0.2, and 2 pi times 0.2 is 1.2566', r`2\pi\sqrt{\frac{2}{50}}`, r`2\pi\sqrt{0.04} = 2\pi(0.2)`, r`y \approx 1.26`, r`Put $2$ in for $n$. Work from the inside out.`, 'Divide, then take the root, then multiply.', r`Pon $2$ en lugar de $n$. Trabaja de adentro hacia afuera.`, 'Divide, luego saca la raíz, luego multiplica.'),
++        b('3 divided by 2 pi is 0.47746', r`3 = 2\pi\sqrt{\frac{n}{50}}`, r`\sqrt{\frac{n}{50}} = \frac{3}{2\pi}`, r`\sqrt{\frac{n}{50}} \approx 0.477`, r`Now $y$ is $3$. Divide both sides by $2\pi$.`, 'Get the root alone.', r`Ahora $y$ es $3$. Divide los dos lados entre $2\pi$.`, 'Deja sola la raíz.'),
++        b('0.47746 squared is 0.22797, times 50 is 11.399', r`\sqrt{\frac{n}{50}} \approx 0.477`, r`n = 50(0.4774\ldots)^2`, r`n \approx 11.4`, r`Square both sides. Then multiply by $50$.`, 'Use all the digits, not the rounded number.', r`Eleva al cuadrado los dos lados. Luego multiplica por $50$.`, 'Usa todos los dígitos, no el número redondeado.'),
++      ],
++      proof: 'words',
++      because: '2 pi times 0.2 = 1.2566; (3/(2 pi))^2 times 50 = 11.399',
++      answer: '1.26',
++      answerSays: r`$y \approx 1.26$ and $n \approx 11.4$`,
++    },
++    {
++      id: 'cube-root-of-a-negative-monomial',
++      covers: ['h:a2r1-p-2'],
++      problem: r`Simplify $\sqrt[3]{-1000m^6n^{21}}$.`,
++      es: { problem: r`Simplifica $\sqrt[3]{-1000m^6n^{21}}$.` },
++      start: r`\sqrt[3]{-1000m^6n^{21}}`,
++      steps: [
++        b('(-10m^2n^7)^3 = -1000m^6n^21', r`\sqrt[3]{-1000m^6n^{21}}`, r`\sqrt[3]{(-10)^3(m^2)^3(n^7)^3}`, r`\sqrt[3]{(-10m^2n^7)^3}`, 'Write what is inside as one thing cubed.', r`$-10$ cubed is $-1000$. Divide each exponent by $3$.`, 'Escribe lo de adentro como una sola cosa al cubo.', r`$-10$ al cubo es $-1000$. Divide cada exponente entre $3$.`),
++        b('the cube root of a cube is the thing that was cubed', r`\sqrt[3]{(-10m^2n^7)^3}`, r`-10 \cdot m^2 \cdot n^7`, '-10m^2n^7', 'The cube root undoes the cube.', 'The minus sign stays: a negative cubed is negative.', 'La raíz cúbica deshace el cubo.', 'El signo menos se queda: un negativo al cubo es negativo.'),
++      ],
++      proof: 'words',
++      because: '(-10m^2n^7)^3 = -1000m^6n^21',
++      answer: '-10m^2n^7',
++    },
++    {
++      id: 'largest-square-in-a-number',
++      covers: ['h:a2r1-p-5'],
++      problem: r`Simplify $\sqrt{363}$. First find the largest perfect-square factor.`,
++      es: { problem: r`Simplifica $\sqrt{363}$. Primero halla el mayor factor que es un cuadrado perfecto.` },
++      start: r`\sqrt{363}`,
++      steps: [
++        v(r`\sqrt{121 \cdot 3}`, r`\sqrt{121} \cdot \sqrt{3}`, r`Try perfect squares until one goes into $363$.`, r`$363$ divided by $121$ is $3$.`, r`Prueba cuadrados perfectos hasta que uno quepa en $363$.`, r`$363$ entre $121$ es $3$.`),
++        v(r`11 \cdot \sqrt{3}`, r`11\sqrt{3}`, 'Take the root of the perfect square.', r`$11 \cdot 11$ is $121$.`, 'Saca la raíz del cuadrado perfecto.', r`$11 \cdot 11$ es $121$.`),
++      ],
++      answer: r`11\sqrt{3}`,
++    },
++    {
++      id: 'find-every-real-root',
++      covers: ['h:a2r1-p-8'],
++      problem: r`Find every real fourth root of $10000$. Test each one.`,
++      es: { problem: r`Halla todas las raíces cuartas reales de $10000$. Prueba cada una.`, answer: r`$10$ y $-10$` },
++      start: '10000',
++      steps: [
++        b('a fourth root of 10000 is a number whose fourth power is 10000', '10000', r`r^4 = 10000`, r`r \cdot r \cdot r \cdot r = 10000`, r`A fourth root $r$ is a number with $r^4 = 10000$.`, 'So look for numbers whose fourth power is right.', r`Una raíz cuarta $r$ es un número con $r^4 = 10000$.`, 'Así que busca números cuya cuarta potencia sea correcta.'),
++        f(['10^4', '(-10)^4'], [r`100 \cdot 100`, r`100 \cdot 100`], ['10000', '10000'], r`Try $10$. Then try its opposite.`, 'Do this for each index: try a number, then the same number with a minus.', r`Prueba $10$. Luego prueba su opuesto.`, 'Haz esto con cada índice: prueba un número, y luego el mismo con signo menos.'),
++      ],
++      proof: 'words',
++      because: '10^4 = (-10)^4 = 10000, and no other real number has that fourth power',
++      answer: '10 and -10',
++      answerSays: r`$10$ and $-10$`,
++    },
++    {
++      id: 'cube-root-of-a-quotient-with-pi',
++      covers: ['h:a2r1-p-9'],
++      problem: r`A formula says $y = \sqrt[3]{\frac{5n}{2\pi}}$. Find $y$ when $n$ is $90000$. Use a calculator, to the nearest tenth.`,
++      es: { problem: r`Una fórmula dice $y = \sqrt[3]{\frac{5n}{2\pi}}$. Halla $y$ cuando $n$ es $90000$. Usa una calculadora, a la décima más cercana.`, answer: r`Aproximadamente $41.5$` },
++      start: r`\sqrt[3]{\frac{5n}{2\pi}}`,
++      steps: [
++        b('450000 divided by 2 pi is 71619.7', r`\sqrt[3]{\frac{5(90000)}{2\pi}}`, r`\sqrt[3]{\frac{450000}{2\pi}}`, r`\sqrt[3]{71619.7\ldots}`, r`Put $90000$ in for $n$. Work out the inside first.`, r`Put $2\pi$ in brackets, so all of it divides.`, r`Pon $90000$ en lugar de $n$. Calcula primero lo de adentro.`, r`Pon $2\pi$ entre paréntesis, para que todo divida.`),
++        b('41.528 cubed is about 71619', r`\sqrt[3]{71619.7\ldots}`, r`41.52\ldots`, r`y \approx 41.5`, 'Take the cube root. Round at the end.', r`Check: $41.5$ cubed is close to $71500$.`, 'Saca la raíz cúbica. Redondea al final.', r`Comprueba: $41.5$ al cubo está cerca de $71500$.`),
++      ],
++      proof: 'words',
++      because: '450000/(2 pi) = 71619.7, whose cube root is 41.53',
++      answer: '41.5',
++      answerSays: r`About $41.5$`,
++    },
++    {
++      id: 'test-before-you-trust',
++      covers: ['h:a2r1-p-11'],
++      problem: r`Someone writes $\sqrt{n + 16} = \sqrt{n} + 4$ for every positive number $n$. Test it at $n = 9$. What can you say?`,
++      es: { problem: r`Alguien escribe $\sqrt{n + 16} = \sqrt{n} + 4$ para todo número positivo $n$. Pruébalo en $n = 9$. ¿Qué puedes decir?`, answer: r`Los lados son $5$ y $7$. Un solo caso que falla basta para rechazar una regla.` },
++      start: r`\sqrt{n + 16} = \sqrt{n} + 4`,
++      steps: [
++        at({ n: 9 }, r`\sqrt{n + 16}`, r`\sqrt{25}`, '5', 'Put the number in on the left side.', 'Do what is inside the root first.', 'Pon el número en el lado izquierdo.', 'Haz primero lo que está dentro de la raíz.'),
++        at({ n: 9 }, r`\sqrt{n} + 4`, '3 + 4', '7', 'Put the same number in on the right side.', r`$\sqrt{9}$ is $3$.`, 'Pon el mismo número en el lado derecho.', r`$\sqrt{9}$ es $3$.`),
++        t(r`\sqrt{n + 16} = \sqrt{n} + 4`, r`5 \overset{?}{=} 7`, r`5 \ne 7`, 'Compare. A rule must work for every number it names.', 'Choose test numbers with care: some hide a mistake.', 'Compara. Una regla debe funcionar para cada número que nombra.', 'Elige bien los números de prueba: algunos esconden un error.'),
++      ],
++      proof: 'words',
++      because: 'at 9 the left side is 5 and the right side is 7',
++      answer: '5 and 7',
++      answerSays: r`The sides are $5$ and $7$. One case that fails is enough to turn a rule down.`,
++    },
++    {
++      id: 'same-index-different-powers',
++      covers: ['h:a2r1-p-12'],
++      problem: r`Simplify $\sqrt[4]{m^{20}}$ and $\sqrt[4]{m^{24}}$ for every real number $m$.`,
++      es: { problem: r`Simplifica $\sqrt[4]{m^{20}}$ y $\sqrt[4]{m^{24}}$ para todo número real $m$.`, answer: r`$\left|m^5\right|$ y $m^6$` },
++      start: r`\sqrt[4]{m^{20}}`,
++      steps: [
++        v(r`\sqrt[4]{(m^5)^4}`, r`\left|m^5\right|`, r`Write $m^{20}$ as a fourth power. Take the root.`, r`Test $m = -1$: the root is $1$, but $m^5$ is $-1$.`, r`Escribe $m^{20}$ como una cuarta potencia. Saca la raíz.`, r`Prueba $m = -1$: la raíz es $1$, pero $m^5$ es $-1$.`),
++        f(r`\sqrt[4]{m^{24}}`, r`\sqrt[4]{(m^6)^4}`, 'm^6', r`Do the same with $m^{24}$.`, r`Test $m = -1$ again: the root is $1$, and $m^6$ is $1$.`, r`Haz lo mismo con $m^{24}$.`, r`Prueba otra vez $m = -1$: la raíz es $1$, y $m^6$ es $1$.`),
++      ],
++      proof: 'words',
++      because: '(m^5)^4 = m^20 and (m^6)^4 = m^24; m^5 may be negative and m^6 may not',
++      answer: r`\left|m^5\right|`,
++      answerSays: r`$\left|m^5\right|$ and $m^6$`,
++    },
++    {
++      id: 'table-and-scaling-with-a-root',
++      covers: ['h:a2r1-p-13'],
++      problem: r`A formula says $y = 5\sqrt{\frac{n}{9}}$. Find $y$ when $n$ is $9$ and when $n$ is $81$. What happens to $y$ when $n$ is multiplied by $9$?`,
++      es: { problem: r`Una fórmula dice $y = 5\sqrt{\frac{n}{9}}$. Halla $y$ cuando $n$ es $9$ y cuando $n$ es $81$. ¿Qué pasa con $y$ cuando $n$ se multiplica por $9$?`, answer: r`$5$ y $15$. $y$ se multiplica por $3$.` },
++      start: r`5\sqrt{\frac{n}{9}}`,
++      steps: [
++        at({ n: 9 }, r`5\sqrt{\frac{n}{9}}`, r`5\sqrt{1}`, '5', r`Put $9$ in for $n$.`, 'Divide first, inside the root.', r`Pon $9$ en lugar de $n$.`, 'Divide primero, dentro de la raíz.'),
++        at({ n: 81 }, r`5\sqrt{\frac{n}{9}}`, r`5\sqrt{9}`, '15', r`Put $81$ in for $n$. It is $9$ times as large as before.`, r`$y$ went from $5$ to $15$.`, r`Pon $81$ en lugar de $n$. Es $9$ veces mayor que antes.`, r`$y$ pasó de $5$ a $15$.`),
++        f(r`5\sqrt{\frac{9n}{9}}`, r`5\sqrt{9} \cdot \sqrt{\frac{n}{9}}`, r`3 \cdot 5\sqrt{\frac{n}{9}}`, r`See why: put $9n$ in for $n$. The $9$ comes out as its root.`, r`So $y$ is multiplied by $3$, whatever $n$ is.`, r`Mira por qué: pon $9n$ en lugar de $n$. El $9$ sale como su raíz.`, r`Así que $y$ se multiplica por $3$, sea cual sea $n$.`),
++      ],
++      proof: 'words',
++      because: '5 sqrt(1) = 5, 5 sqrt(9) = 15, and sqrt(9n/9) = 3 sqrt(n/9)',
++      answer: '5 and 15',
++      answerSays: r`$5$ and $15$. $y$ is multiplied by $3$.`,
++    },
++    {
++      id: 'equivalent-root-expression',
++      covers: ['h:a2r1-p-14'],
++      problem: r`The number $n$ is positive. Simplify $\sqrt{242n^2}$.`,
++      es: { problem: r`El número $n$ es positivo. Simplifica $\sqrt{242n^2}$.`, answer: r`$11n\sqrt{2}$` },
++      start: r`\sqrt{242n^2}`,
++      steps: [
++        b('242 = 121 times 2', r`\sqrt{242n^2}`, r`\sqrt{121n^2 \cdot 2}`, r`\sqrt{121n^2} \cdot \sqrt{2}`, 'Split off the largest perfect-square factor.', r`$121$ goes into $242$ twice.`, 'Separa el mayor factor que es un cuadrado perfecto.', r`$121$ cabe dos veces en $242$.`),
++        b('for n positive, (11n)^2 = 121n^2', r`\sqrt{121n^2} \cdot \sqrt{2}`, r`11 \cdot n \cdot \sqrt{2}`, r`11n\sqrt{2}`, 'Take the root of the perfect square.', r`$n$ is positive, so its square comes out as $n$.`, 'Saca la raíz del cuadrado perfecto.', r`$n$ es positivo, así que su cuadrado sale como $n$.`),
++      ],
++      proof: 'words',
++      because: '(11n)^2 times 2 = 242n^2, for n positive',
++      answer: r`11n\sqrt{2}`,
++      answerSays: r`$11n\sqrt{2}$`,
++    },
++    {
++      id: 'product-of-roots-at-a-value',
++      covers: ['h:a2r1-p-15'],
++      problem: r`For $x \ge 0$, what is the value of $\sqrt{49x} \cdot \sqrt{x}$ when $x = 8$?`,
++      es: { problem: r`Para $x \ge 0$, ¿cuál es el valor de $\sqrt{49x} \cdot \sqrt{x}$ cuando $x = 8$?`, answer: r`$56$` },
++      start: r`\sqrt{49x} \cdot \sqrt{x}`,
++      steps: [
++        v(r`\sqrt{49 \cdot x \cdot x}`, '7x', 'Put both under one root. Simplify before using the number.', r`$49$ is $7$ squared, and $x \cdot x$ is $x$ squared.`, 'Pon las dos en una sola raíz. Simplifica antes de usar el número.', r`$49$ es $7$ al cuadrado, y $x \cdot x$ es $x$ al cuadrado.`),
++        at({ x: 8 }, '7x', r`7 \cdot 8`, '56', r`Put $8$ in for $x$.`, 'Simplifying first made this short.', r`Pon $8$ en lugar de $x$.`, 'Simplificar primero hizo esto corto.'),
++      ],
++      proof: 'words',
++      because: 'sqrt(49x) times sqrt(x) is 7x for x at least 0, and 7 times 8 is 56',
++      answer: '56',
++      answerSays: r`$56$`,
++    },
++    {
++      id: 'product-of-roots-at-a-value-again',
++      covers: ['h:a2r1-p-15'],
++      problem: r`For $x \ge 0$, what is the value of $\sqrt{81x} \cdot \sqrt{x}$ when $x = 13$?`,
++      es: { problem: r`Para $x \ge 0$, ¿cuál es el valor de $\sqrt{81x} \cdot \sqrt{x}$ cuando $x = 13$?`, answer: r`$117$` },
++      start: r`\sqrt{81x} \cdot \sqrt{x}`,
++      steps: [
++        v(r`\sqrt{81 \cdot x \cdot x}`, '9x', 'Put both under one root. Simplify before using the number.', r`$81$ is $9$ squared, and $x \cdot x$ is $x$ squared.`, 'Pon las dos en una sola raíz. Simplifica antes de usar el número.', r`$81$ es $9$ al cuadrado, y $x \cdot x$ es $x$ al cuadrado.`),
++        at({ x: 13 }, '9x', r`9 \cdot 13`, '117', r`Put $13$ in for $x$.`, 'Simplifying first made this short.', r`Pon $13$ en lugar de $x$.`, 'Simplificar primero hizo esto corto.'),
++      ],
++      proof: 'words',
++      because: 'sqrt(81x) times sqrt(x) is 9x for x at least 0, and 9 times 13 is 117',
++      answer: '117',
++      answerSays: r`$117$`,
++    },
++  ],
++};
+-- 
+2.43.0
+

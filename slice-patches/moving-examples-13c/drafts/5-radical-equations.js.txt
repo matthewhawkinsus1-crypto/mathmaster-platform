@@ -241,7 +241,7 @@ export default {
     },
     {
       id: 'fifth-root-equation',
-      covers: ['h:srh-p-2', 'h:srh-p-12', 's:srh-p-12'],
+      covers: ['h:srh-p-2', 's:srh-p-2', 'h:srh-p-12', 's:srh-p-12'],
       problem: r`Solve $6\sqrt[5]{x + 10} + 14 = 2$ and check.`,
       es: { problem: r`Resuelve $6\sqrt[5]{x + 10} + 14 = 2$ y comprueba.` },
       start: r`6\sqrt[5]{x + 10} + 14 = 2`,
@@ -425,10 +425,13 @@ export default {
       es: { problem: r`Resuelve $(x - 10)^{\frac{2}{3}} = 36$.`, answer: r`$x = 226$ o $x = -206$` },
       start: r`(\sqrt[3]{x - 10})^2 = 36`,
       steps: [
-        b('the power 2/3 is the cube root, squared', r`(x - 10)^{\frac{2}{3}} = 36`, r`(\sqrt[3]{x - 10})^2 = 36`, r`\sqrt[3]{x - 10} = 6 \text{ or } \sqrt[3]{x - 10} = -6`, 'Write it as a cube root, squared. Undo the square.', r`Both $6$ and $-6$ give $36$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $6$ como $-6$ dan $36$ al cuadrado.`),
-        s(r`x - 10 = 216 \text{ or } x - 10 = -216`, r`x = 226 \text{ or } x = -206`, r`Cube both sides. Then add $10$.`, r`$6$ cubed is $216$, and $-6$ cubed is $-216$.`, r`Eleva al cubo los dos lados. Luego suma $10$.`, r`$6$ al cubo es $216$, y $-6$ al cubo es $-216$.`),
+        b('the power 2/3 is the cube root, squared', r`(x - 10)^{\frac{2}{3}} = 36`, r`(\sqrt[3]{x - 10})^2 = 36`, [r`\sqrt[3]{x - 10} = 6`, r`\sqrt[3]{x - 10} = -6`], 'Write it as a cube root, squared. Undo the square.', r`Both $6$ and $-6$ give $36$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $6$ como $-6$ dan $36$ al cuadrado.`),
+        s(['x - 10 = 216', 'x - 10 = -216'], ['x = 226', 'x = -206'], r`Cube both sides. Then add $10$.`, r`$6$ cubed is $216$, and $-6$ cubed is $-216$.`, r`Eleva al cubo los dos lados. Luego suma $10$.`, r`$6$ al cubo es $216$, y $-6$ al cubo es $-216$.`),
       ],
-      answer: r`x = 226 \text{ or } x = -206`,
+      proof: 'words',
+      because: 'the numbers 6 and -6 both give the right power, their cubes are 216 and -216, and 10 then moves over',
+      answer: 'x = 226 or x = -206',
+      answerSays: r`$x = 226$ or $x = -206$`,
     },
     {
       id: 'power-with-an-even-top-and-a-group-again',
@@ -437,10 +440,13 @@ export default {
       es: { problem: r`Resuelve $(x + 20)^{\frac{2}{3}} = 144$.`, answer: r`$x = 1708$ o $x = -1748$` },
       start: r`(\sqrt[3]{x + 20})^2 = 144`,
       steps: [
-        b('the power 2/3 is the cube root, squared', r`(x + 20)^{\frac{2}{3}} = 144`, r`(\sqrt[3]{x + 20})^2 = 144`, r`\sqrt[3]{x + 20} = 12 \text{ or } \sqrt[3]{x + 20} = -12`, 'Write it as a cube root, squared. Undo the square.', r`Both $12$ and $-12$ give $144$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $12$ como $-12$ dan $144$ al cuadrado.`),
-        s(r`x + 20 = 1728 \text{ or } x + 20 = -1728`, r`x = 1708 \text{ or } x = -1748`, r`Cube both sides. Then subtract $20$.`, r`$12$ cubed is $1728$, and $-12$ cubed is $-1728$.`, r`Eleva al cubo los dos lados. Luego resta $20$.`, r`$12$ al cubo es $1728$, y $-12$ al cubo es $-1728$.`),
+        b('the power 2/3 is the cube root, squared', r`(x + 20)^{\frac{2}{3}} = 144`, r`(\sqrt[3]{x + 20})^2 = 144`, [r`\sqrt[3]{x + 20} = 12`, r`\sqrt[3]{x + 20} = -12`], 'Write it as a cube root, squared. Undo the square.', r`Both $12$ and $-12$ give $144$ when squared.`, 'Escríbelo como una raíz cúbica al cuadrado. Deshaz el cuadrado.', r`Tanto $12$ como $-12$ dan $144$ al cuadrado.`),
+        s(['x + 20 = 1728', 'x + 20 = -1728'], ['x = 1708', 'x = -1748'], r`Cube both sides. Then subtract $20$.`, r`$12$ cubed is $1728$, and $-12$ cubed is $-1728$.`, r`Eleva al cubo los dos lados. Luego resta $20$.`, r`$12$ al cubo es $1728$, y $-12$ al cubo es $-1728$.`),
       ],
-      answer: r`x = 1708 \text{ or } x = -1748`,
+      proof: 'words',
+      because: 'the numbers 12 and -12 both give the right power, their cubes are 1728 and -1728, and 20 then moves over',
+      answer: 'x = 1708 or x = -1748',
+      answerSays: r`$x = 1708$ or $x = -1748$`,
     },
     {
       id: 'power-of-four-thirds',
@@ -450,10 +456,13 @@ export default {
       start: r`5(\sqrt[3]{x - 9})^4 = 1280`,
       steps: [
         b('both sides are divided by 5', r`5(x - 9)^{\frac{4}{3}} = 1280`, r`\frac{5(x - 9)^{\frac{4}{3}}}{5} = \frac{1280}{5}`, r`(x - 9)^{\frac{4}{3}} = 256`, r`Get the power alone. Divide both sides by $5$.`, r`The $5$ is not inside the power, so it goes first.`, r`Deja sola la potencia. Divide los dos lados entre $5$.`, r`El $5$ no está dentro de la potencia, así que se quita primero.`),
-        b('the fourth powers equal to 256 are those of 4 and -4', r`(x - 9)^{\frac{4}{3}} = 256`, r`(\sqrt[3]{x - 9})^4 = 256`, r`\sqrt[3]{x - 9} = 4 \text{ or } \sqrt[3]{x - 9} = -4`, 'Write it as a cube root to the fourth power. Undo that power.', r`Both $4$ and $-4$ give $256$.`, 'Escríbelo como raíz cúbica a la cuarta. Deshaz esa potencia.', r`Tanto $4$ como $-4$ dan $256$.`),
-        s(r`x - 9 = 64 \text{ or } x - 9 = -64`, r`x = 73 \text{ or } x = -55`, r`Cube both sides. Then add $9$.`, r`$4$ cubed is $64$, and $-4$ cubed is $-64$.`, r`Eleva al cubo los dos lados. Luego suma $9$.`, r`$4$ al cubo es $64$, y $-4$ al cubo es $-64$.`),
+        b('the fourth powers equal to 256 are those of 4 and -4', r`(x - 9)^{\frac{4}{3}} = 256`, r`(\sqrt[3]{x - 9})^4 = 256`, [r`\sqrt[3]{x - 9} = 4`, r`\sqrt[3]{x - 9} = -4`], 'Write it as a cube root to the fourth power. Undo that power.', r`Both $4$ and $-4$ give $256$.`, 'Escríbelo como raíz cúbica a la cuarta. Deshaz esa potencia.', r`Tanto $4$ como $-4$ dan $256$.`),
+        s(['x - 9 = 64', 'x - 9 = -64'], ['x = 73', 'x = -55'], r`Cube both sides. Then add $9$.`, r`$4$ cubed is $64$, and $-4$ cubed is $-64$.`, r`Eleva al cubo los dos lados. Luego suma $9$.`, r`$4$ al cubo es $64$, y $-4$ al cubo es $-64$.`),
       ],
-      answer: r`x = 73 \text{ or } x = -55`,
+      proof: 'words',
+      because: 'the numbers 4 and -4 both give the right power, their cubes are 64 and -64, and 9 then moves over',
+      answer: 'x = 73 or x = -55',
+      answerSays: r`$x = 73$ or $x = -55$`,
     },
     {
       id: 'power-with-an-even-bottom',
@@ -476,7 +485,7 @@ export default {
       start: r`(\sqrt[4]{x})^3 = 125`,
       steps: [
         sf(r`(\sqrt[4]{x})^3 = 125`, r`\sqrt[4]{x} = 5`, 'x = 625', 'First one: undo the cube. Then undo the fourth root.', r`$5$ cubed is $125$, and $5$ to the fourth power is $625$.`, 'La primera: deshaz el cubo. Luego deshaz la raíz cuarta.', r`$5$ al cubo es $125$, y $5$ a la cuarta es $625$.`),
-        sf(r`(\sqrt[3]{x})^4 = 10000`, r`\sqrt[3]{x} = 10 \text{ or } \sqrt[3]{x} = -10`, r`x = 1000 \text{ or } x = -1000`, 'Second one: undo the fourth power. Then undo the cube root.', 'Ask each time which numbers give that power.', 'La segunda: deshaz la cuarta potencia. Luego deshaz la raíz cúbica.', 'Pregunta cada vez qué números dan esa potencia.'),
+        sf(r`(\sqrt[3]{x})^4 = 10000`, r`x = 10^3 \text{ or } x = (-10)^3`, r`x = 1000 \text{ or } x = -1000`, 'Second one: undo the fourth power. Then undo the cube root.', 'Ask each time which numbers give that power.', 'La segunda: deshaz la cuarta potencia. Luego deshaz la raíz cúbica.', 'Pregunta cada vez qué números dan esa potencia.'),
       ],
       proof: 'words',
       because: 'the fourth root of 625 is 5 and 5^3 = 125; the cube roots of 1000 and -1000 are 10 and -10, and both give 10000',
