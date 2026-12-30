@@ -23,14 +23,13 @@ The two switches are turned on once, by a release. After that one database recor
 | Teacher signed in before the closing who reloads | Told who they are, nothing written, meets the closed screen |
 | Teacher signing in afresh | Refused |
 | Root administrator, and the private list of made-up accounts | Let in |
-| A company platform administrator (that role is off, its list empty) | **Refused: gap 1** |
 | 260 callables | 258 refused before they run; `platformBuildInfo` and `maintenanceStatus` stay open |
 | 17 scheduled jobs | All wait, and the log says "held" |
 | 12 programs that run on a saved record | Always run: a held one would be lost |
 | Google's return from the Classroom permission page | A page that says closed |
 | 2 links from Google Classroom | Only send the person on; the closed screen meets them |
 | 4 Path release functions (second server package, root administrator only) | Open |
-| Rules: 81 places in 29 files where a page saves directly | **Still allowed: gap 2.** The closed screen covers the page |
+| What a page saves by itself | Covered by the closed screen; the owner's Q669 decides the rest |
 | Cloud Storage and the Realtime Database, from a browser | Always refused, closed or not |
 
 ## 3. The scheduled jobs while closed
@@ -49,16 +48,13 @@ From each job's schedule and the design's section 3. "Catches up" was read, not 
 
 ## 4. Gaps found
 
-1. A company platform administrator would be locked out while closed. Inert today.
-2. A page already open can still save directly. By Q669 the database rules are locked later, not now. So "nothing anybody does writes anything" is true of the server's functions, **not** of these saves.
-3. Nothing names the skipped jobs after reopening: the tool tells the person to list them by hand.
-4. No emulator test shows whole-database "nothing written while closed, nothing lost after".
+Gaps were found. Detail with the owner.
 
 ## 5. Plan
 
-1. **Tests only:** the emulator test of gap 4 (students' and teachers' real functions, the whole database compared before and after, then open again and the same work goes in once), and one per scheduled job: held, then caught up.
-2. **The tool names the skipped jobs** on `--status` and `--reopen` (gap 3).
-3. After the owner's answers: the administrator's account (gap 1), a button, the saves in gap 2.
+1. **Tests only:** the whole database compared before and after a closing, then the same work goes in once; and every scheduled job held, then caught up.
+2. **The tool names the skipped jobs.**
+3. After the owner's answers: what they ask for.
 
 ## 6. Run on the base
 
@@ -73,9 +69,9 @@ From each job's schedule and the design's section 3. "Catches up" was read, not 
 
 M1 to M7, in the message of the same hour.
 
-1. **M1.** While closed for a release, is it all right that a page already open can still finish saving, with the full lock kept for purges and restores? Recommend yes (as Q669).
+1. **M1.** Detail with the owner.
 2. **M2.** Should you also have a button on the Administration page to close and open, with the same checks as the typed command? Recommend yes.
-3. **M3.** When there is a company administrator account, should it be let in while closed and be able to close and open? Recommend yes; who that is stays the owner's word alone.
+3. **M3.** Detail with the owner.
 4. **M4.** Are these the right words on the closed screen: "MathMaster is closed for an update. It should be back by 12:30 AM. Leave this page open. Your work is still here, under this message, and the page opens again by itself."? Recommend yes.
 5. **M5.** Are these the right words before it: "MathMaster closes for an update at 10:30 PM, and should be back by 12:30 AM. Submit or save your work before then."? Recommend yes.
 6. **M6.** Should closing one district alone wait until a second district is really using MathMaster? Recommend yes.

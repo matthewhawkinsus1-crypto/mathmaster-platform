@@ -18,8 +18,7 @@ import { standInDistrictTenancyForTest } from '../../../functions/shared/distric
 //   reopened  its owner sends the same request again, on the same world: it is answered as the checked-in table says
 //             it is with no closing at all (callableIsolation.expected.json).
 //
-// What a page saves directly, past the server's functions, is not here: only the rules can refuse that, and the owner
-// decided to lock them later (Q669).
+// It measures the server's functions, and nothing else (the design, section 5; Q669).
 //
 //   npm run test:callable-isolation:emulator     Synthetic people only; nothing outside this machine is reached.
 
