@@ -19,7 +19,7 @@ The lane's commit `8d65b5eb5` on `claude/lane-t15-hints-algebra-2`, 30 December 
 
 **What moved to mend it, read line by line:** five hints in three families (`2A_v2_reciprocal-graph-attributes`, `2A_v2_symmetry-family-graph`, `6E_v2_scaled-linear-inside`), each true and giving nothing away; and the recorded versions in four older tests, each one up for a family whose hint changed. No check was dropped or loosened. In the bank still only hints and versions differ from the base, for 143 families.
 
-**The switch ledger is not proved on this cut:** `rebuild.mjs` is on hold.
+**The switch ledger is at 0 on this cut,** run here with a mended copy of `rebuild.mjs` (last section) on its true base; release `course-path-v2-653fd71d0f7b7182`. The 188 nearest test files pass, 2,177 tests, none skipped; the other 2,760 files are running.
 
 ### The cut before, `41965063d`
 
@@ -105,3 +105,29 @@ Asked by the lanes lead. What the files show:
 ## Ruled by the lanes lead, 30 December 2026
 
 The lane does these 12 first, as a batch of their own, then the rest of the 71 and the three lesson questions, then reads the other 169 by hand. This audit covers what it changes.
+
+## The ledger helper `rebuild.mjs`: NOT TRUSTED yet
+
+Asked by the lanes lead, 30 December 2026. `1d471c27b1be` on `claude/lane-t15-hints` at `f18d26faf`. It should write a switch-ledger box only for hint and version changes in a bank, and for the release id, hash and time; anything else should stop it with no box.
+
+On a clean patch it is right: ledger 0, and a lesson, a test, a document and a note changed beside it are passed and not boxed. The lane's own test passes, 11 of 11. **Of my 22 planted faults it stopped 11. These 11 got past:**
+
+| Planted | What happened | Cure |
+| --- | --- | --- |
+| `--base` is not under the commit, and an accepted answer changed on both sides | **Boxed as "a hint reworded", ledger 0.** The guard compares with `--base`, the ledger with the merge base | Stop unless the merge base is `--base` itself |
+| The security rules file moved into `docs/` | Ledger 0. Git's rename detection names only the new place | `--no-renames` |
+| A CI workflow moved into `tests/` | Ledger 0 | the same |
+| A server file moved into `docs/` | Ended with 1, but 200 boxes were written first | the same |
+| The record of this bank on the base holds an open box of someone else's | Ended with 1, but that record was boxed with this lane's words | Stop if the base's record has an open box |
+| The release builder writes a line beginning `++` into the `src/` file | Boxed as release identity; the filter takes the line for a diff header | Read only what follows the first `@@` |
+| A hint that is an object with `expected` in it | Boxed as a hint | A list of lines of text only |
+| A family's hints deleted | Boxed as "reworded" | Stop |
+| A version written as text | Accepted | Whole numbers only |
+| The drafts left at the base while the bank moved | Accepted; only changed drafts are read, though its header says every draft | Look for each served family in every draft |
+| A draft's hint worded differently from the bank's | Accepted | Print it. The lane allows a waiting draft on purpose, so a person must see it |
+
+The 11 it stopped: a prompt of a version, `supportHints` in a version's answer box, an accepted answer, two families swapped, a family added, a key at the top of a bank, a prompt in another course, `package.json`, a ledger record or the coverage manifest changed by hand, and a prompt changed on both sides of a wrong base (that one by luck: another built file moved).
+
+I tried the first cure, `--no-renames`, the list of text and the whole number on a copy. Five of these faults were planted again and each stopped with no box; the lane's test still passes, 11 of 11. The other cures are not tried.
+
+**What this means for a cut already made:** on a clean patch with its true base the boxes are right. A lane's ledger at 0 is not proof by itself until the helper is mended.
