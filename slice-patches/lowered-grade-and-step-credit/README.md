@@ -63,7 +63,15 @@ The same files go on both places.
 | `2-LOWERED-GRADE.patch`, after 1 | `112ab5909be30f8029b6432a70686f19f691c00f5e2801b6e1d22641c05abb8f` | `29f318209e6aacdf69c6971a930dab1f4ba1083b` | `8c3cbd005810aff209f2febe16611dc072581f1f` |
 | `3-NEW-DOL-QUESTION.patch`, after 2 | `cc227e211405daf99d6fe0b25ba9d5b92e1d7b712fe127ea61030ac364793332` | `95d78bfe90577238a2e1596d7404cf6164b6743e` | `629d2bdcb55bf64dffd9bde60ad7f9756fa7715b` |
 
-The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`. The end of the after-release list waits for audit four. The earlier `LOWERED-GRADE.patch` (sha256 `1f7812f6…`) is withdrawn: its code is the same as patch 2's, but its test had no Recovery case.
+The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.patch`. The earlier `LOWERED-GRADE.patch` (sha256 `1f7812f6…`) is withdrawn: its code is the same as patch 2's, but its test had no Recovery case.
+
+**On the end of the after-release list** (after its 57, tree `65902c32ff8e`, list at `a0f82f1cc`): all three go on. Patches 2 and 3 use the copies in `after-release-list/`. Their code and tests are the same; only the ledger records are joined with ones already there. 2,063 related tests there: none failed, 2 skipped. No whole run there.
+
+| Patch | sha256 | Tree after |
+| --- | --- | --- |
+| `1-RECOVERY-SCORE.patch` | `5d55e441483ad8fd017cd786166ae5095e25a1786b0fae8b735580639d117cb6` | `a15f4c749c7f915729ac062c5a765cee12d7693b` |
+| `after-release-list/2-LOWERED-GRADE.patch` | `ea4a26c1acc8814d3e9479d4b10609146df15b841d2de604e2dd7f4bd7f9c811` | `6ae8a321e5aaa0ef438e92eecd4aaa743b7c3c8b` |
+| `after-release-list/3-NEW-DOL-QUESTION.patch` | `053e9f5b21d2dd0e65e7f57c75c15b3a2a4dff9c9dbb36cc747c5a2997c7a154` | `433a670be0e7155f058d2cb6ae082b2661ea65cf` |
 
 ## The tests
 
