@@ -2,7 +2,11 @@
 
 Newest first.
 
-## 2026-12-30, 22:45 UTC: teacher-side browser jobs: six pass, ONE RED, and it is track 3's own; NOT READY
+## 2026-12-30, 22:44 UTC: a second red, cause NOT known: `resizeLoopJourneys.mjs`
+
+**From row 39's lane, run there on `88ea35479521`:** `pass3-student-journeys-2`, 1 of its 15 commands: "FAIL the cycles ran — locator.tap: Timeout 30000ms exceeded", then 0 of 3 for the number keypad and for Work View. Its other four jobs are green. Its own runs were beside it. That lane runs the file alone on this end and on the base without track 3; until then nobody says whose it is. No track 3 patch changes that file, which proves nothing about the cause.
+
+## 2026-12-30, 22:40 UTC: teacher-side browser jobs: six pass, ONE RED, and it is track 3's own; NOT READY
 
 On `88ea35479521`, sealed rig, alarm proved, no real address reached. PASS: `browser-accessibility-keyboard-and-names` 25 files, `teacher` 11, `teacher-case-review` 13, `polish-screens` 28, `polish-screens-2` 31, `app-urls` 19: 127 files, 0 failed. **`teacher-new-view` FAILS:** `newTeacherViewParityJourneys.mjs`, one check, at 1366 and 390 wide, light and dark; its other two files pass.
 
