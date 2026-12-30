@@ -167,6 +167,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:35 UTC: reduced choices keep the right one: a small patch cut, OWNER-GATED, NOT APPLIED; owner question CH1
+
+`claude/lane-reduced-choices` at `e0f87599fead` (the exams hints lane, its next piece). Base: your line's tip `564ac79e69c6`, tree `544efecc0c01`; tree after `a3dd8169a65d`. `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE`, sha256 `3b3a8e386027d0bfe30b848ca7ba3b306f51bbe1e3f645bde895ade009f46dbe`. Files: `src/studentSupport.js`, a new switch file, `vite.config.js` (one import, one define, one comment), the switches page (one row), ledger records and a note, one test. NOT READY: whole suite running (tests/platform, then tests/tools); audit: the Algebra II hints auditor.
+
+- With the switch ON: a student whose plan has reduced complexity gets the right choice and one other, in the author's order (told by a choice's id or text, a box's key, or a number line's target). Nothing is cut when the right one cannot be told. OFF: two exact builds are byte for byte the same.
+- Who meets the fault today: fewer than it sounds. None of the 1,664 questions in the 55 lesson files has such a list, and the student app has no screen for a plain multiple-choice question. A number line written with drawn numbers does meet it: the right choice was gone for 500 of 500 made-up students. Lessons teachers wrote themselves cannot be seen from here.
+- Part-way through a lesson: the version a student is on keeps its numbers; its two choices change at the next load; a new version asked for later has other numbers for at most 58 of 2,000 (3%) in the four questions tried. Marks stay.
+- Counted, not patched: choices never cut today although the plan asks for fewer: 732 lists in the answer boxes of 392 questions, and 7 in steps. That is a separate question (CH2).
+- Run: new test red first, now 11 of 11; 16 of 16 breaks caught; near tests; full lint. Not run: browser jobs, emulator suites; no screen looked at.
+- **For the integrator:** on your tip `564ac79e69c6` the ledger from `9c9f13f819e7` is not at 0 without any patch of ours: two hunks with no box and four records gone, all in `pathReleaseManifest.generated.js`. The lane's four hunks are boxed. Track 17's module copies the line this patch changes; its lane is told.
+
+**CH1 (owner).** May a student with reduced complexity keep the right answer choice and one other, instead of the first two whichever is right? Recommendation: yes.
+
+**CH2 (owner), for later, nothing built.** The plan "reduced complexity" asks for fewer choices, but choices inside a question's answer boxes and steps are not reduced at all today (732 lists in 392 questions, and 7 in steps). Should they be? Recommendation: decide after CH1; it changes what many students with that plan see, so it wants a teacher's eye first.
+
 ## 30 December 2026, 18:34 UTC: track 11: the earlier TAKE on T11-1 `81fbe35eb469` is WITHDRAWN by its auditor; the new T11-1 is `1a5fbffa7888`, not yet read
 
 Every tree that holds `81fbe35eb469` is void, the three and the four together included (`4ce559ff68d8`, `864d075f9d03`, `ee50eeee3b48`, and the workflow patch's end `1df3f68814c8` until re-stated). The other four files (T11-5 `1d78db5434d2`, T11-2 `7e0fb96c00f8`, the offline patch `a64bf31a8320`, the workflow patch `a38f7bafaeed`) are unchanged. The new T11-1, `1a5fbffa7888`, is with audit three, which is asked to read closely that it turns round what three existing checks held, and that it has new words a teacher would see ("Load the page again to see the question."), which need the owner's yes; I will post those words exactly when the audit quotes them. NOT READY.
