@@ -76,6 +76,17 @@ First load, gzip bytes (sign-in / student Home / teacher Home), `measure.mjs`:
 | Teacher's walk, sealed browser | 60 of 60 |
 | Student's five minutes, sealed browser | 117 of 117 |
 | `WORKFLOW-03-DEMO-TEACHER-TOUR.patch` (from `slice-patches/track-demo/`, unchanged) | applies; its tests 170 of 170 |
-| Whole platform suite, `tests/tools`, the browser jobs that open the demo, the plain checks | running |
+| Whole platform suite | 25,858 tests: 25,856 pass, 0 fail, 2 skipped |
+| `tests/tools` | 2,165 of 2,165 |
+| CI's browser jobs that open the demo: `browser-accessibility-keyboard-and-names`, `browser-accessibility-new-teacher-view`, `polish-screens`, `teacher-new-view`, `work-view-matrix` | 5 of 5 |
+| The plain checks (release data, authoring, lint, colours, both builds, first-load limit) | 20 of 20 |
+
+**Audits:** student-polish audit, 1 to 6, 15 and 16, `first-step-end/` too: TAKE (`6cd9ac6129`). Audit two, 7 to 14, 17 and 18: TAKE once the suite and browser jobs were green, which they are (`40c0cfdad3`).
+
+## On the line as it has grown, 02 to 52
+
+At `0a79d6cda89c7fe9e5f96cb8154c5e475e1ee1a5`, whose trial folder runs to 52 (tree `1d456c1f318e5351edcbcacf1feb1a77d48be837`), the eighteen files of this folder (not `first-step-end/`) apply with no change. End: **`94aef0d0a377169725af0a522b120e8496c903ed`**. Lane 1b got the same tree on its own. There: ledger 0 in one step; the near tests 167 of 167; first load, switches off, +0 / +0 / +0; teacher's walk 60 of 60, student's 117 of 117; the workflow patch applies. The whole suite and CI's browser jobs were not run there.
+
+**When track 3's new cut is also on the line,** 1, 2, 3 and 5 stop on neighbouring lines (found by the student-polish audit): one more join for whichever lands second.
 
 The first step's end has had the ledger and the 166 tests above, not the whole suite and no browser.
