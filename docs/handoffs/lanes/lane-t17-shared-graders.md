@@ -54,12 +54,33 @@ The tree before each is the tree after the one above it; before 01, the base's.
 
 **Not run:** every browser job, and the other emulator suites, whose code does not load the new module.
 
-## The proof that the built site is the base's
+## The proof that the built site is the base's: how to repeat it
 
-- **How:** the base `ad2e1ba374aa` and 01 to 12 (tree `7a9650784e8c`) were each built in the same folder with the same installed packages, by `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z npx vite build --outDir <folder> --emptyOutDir`. The two variables hold the build's own stamp still; without them two builds of one commit differ. Then `diff -r <base> <patched>`.
-- **Result:** 830 files in each, no difference, the manifest included.
-- **To check it:** in each folder, `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum` gives `f48328e54463a39df65d2f0eac17265c4856b66270a8f164c29ad48e87b98b25` for both.
-- **12w** was not in that build: it changes one workflow file and one test. No patch changes a file under `src/` or `public/`, `index.html` or `vite.config.js`.
+Both builds must be made in the SAME folder with the same installed packages: a linked `node_modules` writes other paths into the manifest. From a clean checkout, with the patches in `$P` (this branch's `third-cut/`, copied outside the checkout):
+
+```
+npm ci
+export VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z
+git checkout --detach ad2e1ba374aa7a25847181ff51889fd07c052b81
+npx vite build --outDir /tmp/t17-base --emptyOutDir
+for n in 01 02 03 04 05 06 07 08 09 10 11 12; do git apply --index "$P"/$n-*.patch; done
+git write-tree        # 7a9650784e8c...
+npx vite build --outDir /tmp/t17-patched --emptyOutDir
+diff -r /tmp/t17-base /tmp/t17-patched && echo identical
+for d in base patched; do (cd /tmp/t17-$d && find . -type f | wc -l && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum); done
+node slice-patches/first-load-bytes/measure.mjs /tmp/t17-base /tmp/t17-patched
+```
+
+The two variables hold the build's own stamp still; without them two builds of one commit differ.
+
+| | Base | With 01 to 12 |
+| --- | --- | --- |
+| Files | 830 | 830 |
+| Bytes, all files | 47,855,628 | 47,855,628 |
+| Checksum of all checksums | `f48328e54463a39df65d2f0eac17265c4856b66270a8f164c29ad48e87b98b25` | the same |
+| First load, gzip: sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202 | the same |
+
+The checksum can differ on another machine or another Node version; what must hold is that the two are equal. Here: Node v22.24.0. 12w was not in that build: it changes one workflow file and one test. No patch changes a file under `src/` or `public/`, `index.html` or `vite.config.js`.
 
 ## Also on this branch
 
