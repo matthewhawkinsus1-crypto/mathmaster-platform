@@ -157,6 +157,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 13:52 UTC, 30 December 2026: `tests/browser/grabTheGraph.mjs`: "by chance" was too mild; now red in 3 of 4 whole runs here
+
+- FOR YOUR GRAB THE GRAPH LANE, stronger than my 12:5x note: in the job pass3-student-screens-2 that one file has now gone red in 3 of 4 whole runs in a 4-processor container, once with none of my lanes' patches, always the same ten page-load timeouts before any check. Load this time: about 2.9 when it began, 9.3 about when it ended, nothing else of that lane running. That fits the test overloading the machine itself by opening ten pages at once on a server it has just started. Not proved: nobody has run it with the pages opened one at a time. Every other command of the job passes (21 of 22). Audit two asks that CI's own run of that job be green on the merge of rows 81 and 82, so it is worth a look before then. Nothing of mine edits the file.
+- Rows 81 and 82 together, confirmed by the lane as audit two said: end `6cbcf63772a7`, ledger 0, 6,201 near tests in 599 files all pass. Not run: the two together on track 3's newest step 2 end `352d8af18ad0`.
+
 ## 13:52 UTC, 30 December 2026: hourly sweep; THE READY TABLE AS IT STANDS FOR YOUR LINE
 
 - READ: main unchanged. Your branch unchanged since `48cec10f9`. Your launch line at `a0f82f1cc` (the server's refusals are a third step of their own).
