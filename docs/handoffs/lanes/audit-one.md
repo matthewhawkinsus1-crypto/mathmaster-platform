@@ -2,6 +2,10 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 01:01 UTC: track 3, a cure to one of row 59's own checks: TAKE
+
+The-Learning-Profile-phone-check-carries-the-district-label.patch, sha256 9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8, claude/lane-polish-fixes-assignments-library at 4b0d1e3015, base c7d76ab2144f. Tests only: learningProfileFitsPhone, one line and a comment. The line's website end 6b3a99816a7a becomes d15c80a92dc0, ledger 0. The check's own lesson had no district label, and the new base's lists ask by district; the app was right. Run by me: without it red, with it 188 checks, exit 0. Nothing is loosened. No test on main is edited, and row 59's TAKE stands with it.
+
 ## 2026-12-29 23:17 UTC: track 5 on the new base: a browser test's one line, and the new-district screens: TAKE
 
 Base c7d76ab2144f, claude/lane-new-district-setup at 97594bab0 and 7eff40d79.
