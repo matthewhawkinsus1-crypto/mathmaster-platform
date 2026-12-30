@@ -23,7 +23,9 @@ The three together `ee50eeee3b48`, the four `4ce559ff68d8`, both equal. Three to
 - Both drivers pass on the sealed rig. My breaks of the new cuts: 12 of 12 red. Lint 0 and ledger 0. The workflow's 51 near tests pass; GitHub has not run it.
 - **I TAKE BACK HALF OF POINT 2 BELOW.** I have now driven it: when a new version is released during a visit, opening Assignments for the first time says "MathMaster was
   just updated" on TODAY'S app too, so T11-2 changes nothing there. For a Spotlight (T11-1) it still stands, by reading only.
-- **Running:** the whole unit suite on the four, `4ce559ff68d8`. The run on the old set was stopped after 2 of its 8 parts, both green.
+- **HANDED OVER to audit three at 18:14 UTC on the lanes lead's word. THE WHOLE UNIT SUITE HAS NOT RUN TO ITS END on any tree of these patches here.** I stopped it on
+  the four (`4ce559ff68d8`) in its first part, with no red until then; on the old set 2 of 8 parts ended green. Every "once the whole suite has ended green" above is still owed.
+- Also left for audit three: the suite on each patch alone; CI's browser jobs; the waits in the lane's tables; a release during a visit, for a Spotlight.
 
 # The first cut, `40deab4af`
 
