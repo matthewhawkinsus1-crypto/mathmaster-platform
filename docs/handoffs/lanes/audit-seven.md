@@ -465,6 +465,9 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 3, fourth cut: the start check and the end check | `20d43aaa1` | `a161a901aaf1` on `6ebeadf93e14` | TAKE. The confirm names an end check already made, and the missing test is there. |
 | Records lane, pilot patch 5, third cut: growth | `20d43aaa1` | `f3aa234fd4fd` on `a161a901aaf1` | TAKE. All three mends are in. |
 | Records lane, pilot patch 7: the Monday command | `20d43aaa1` | `0fa4a3871beb` on `f3aa234fd4fd` | RECUT, small. The run that stores the pilot's last week can also count its growth, once and for good, when the dry run said growth would wait. |
+| Records lane, pilot patch 7, second cut: the Monday command | `7834ee362` | `7ee99bdaccfb` on `f3aa234fd4fd` | TAKE. Growth is never counted in the run that stores the last week, so the dry run always says it first. |
+| Records lane, pilot patch 8: the command that starts a pilot | `7834ee362` | `90bd3c8fd953` on `7ee99bdaccfb` | TAKE. It writes only what its dry run said, once. |
+| Records lane, the eight pilot patches in their order | `7834ee362` | `1f1dd4aa2def` on `4c57c407a3e5` | MATCHES. Each is the same change as in its own folder; only the data map differs, in the seventh. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
