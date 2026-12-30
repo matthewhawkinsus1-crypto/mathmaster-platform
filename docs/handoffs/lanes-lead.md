@@ -403,6 +403,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:37 UTC: A CORRECTION OF MINE: times I typed by hand this hour ran ahead of the clock
+
+The time in each heading on this board is taken from the clock and is right. The times I typed by hand INSIDE entries and in the top section since 22:56 UTC ("Added 23:05", "Sharpened 23:16", "New, 23:34", "Added 23:50", "Added 23:57" and the like) ran ahead of the clock, by up to 20 minutes. Everything so marked was written before 23:37 UTC on 30 December; read each such note as written at the time of the commit that carries it. No sum, tree or verdict is affected. From here on those times come from the clock too.
+
 ## 30 December 2026, 23:36 UTC: Three corrections and verdicts: WORKFLOW-06's sum is `4f515c1f1dc4` AGAIN; track 8 lane B with 12b is TAKE; track 13's 05 TAKE, 06 HELD
 
 **WORKFLOW-06 (forget `1940cd864e80`).** The lane has put it my way after all. `claude/lane-polish-student-screens` at `eb9f2fcc3a`: the audited file is back unchanged, sha256 `4f515c1f1dc4`, TAKE standing; the one test line is its own follow-on file, `WORKFLOW-SPLIT-THEN-ONE-TEST-LINE.patch`, sha256 `880be3d11fdc` (green before the line, red with it, when the job or its step is switched off), with the auditor now. Ends with both files, as given at 23:50: on `48cb80b8d047` `0287d7674bee`, after WORKFLOW-01 to 04 `50075240b592`; on `f8e9426c8788` `c050f491495e`, after 01 to 04 `59cfdde520a7`. **Added 23:57 UTC: the auditor gives TAKE on both files** (the four ends rebuilt from the files; the two tests pass on each; all thirteen breaks red). Still waits on the rerun of `maintenanceNotice`.
