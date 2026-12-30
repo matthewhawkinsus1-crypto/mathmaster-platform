@@ -70,7 +70,7 @@ I first reported three. Audit four found the other two, in the part of the suite
 
 ## Part 2. "Watch it" on a note card: `01-WATCH-IT.patch`
 
-**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take with changes. This fourth cut makes them; it has not been read again yet. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
+**Built, off behind its own switch `NOTES_WATCH_IT`.** Audit four: take with changes. This fifth cut makes them; it has not been read again yet. With it off, every built file is the same as the base's, byte for byte. The same is true with only this switch on: it needs both others.
 
 - **Teacher:** under the cards in Pre-Flight, each card has a list: "No Watch it button", or one of the lesson's questions, by name and by the problem it plays. Only questions whose example moves are listed. No card has one until the teacher picks. "Match n cards for me" fills in cards made from tips where the standard matches. A lesson with none says so. If a picked question is later edited, moved to the DOL or
   removed, Pre-Flight drops the pick and names the card that lost it, and the student gets no button once it is out of Classwork and Practice.
@@ -95,6 +95,9 @@ One test that pinned the player's old source line follows the new one. The secon
 
 **Fourth cut.** Only questions with the same numbers for every student can be picked, with a test. The third cut (`f8e54872…`) is withdrawn.
 
+**Fifth cut.** The whole suite found one more red test: the guard that looks for listeners left open reads any function named `watch…` as one. Three plain helpers
+have new names; nothing else changed. The fourth cut (`6820c7e3…`) is withdrawn.
+
 ### Two clips for the owner (made-up school, 1920x1080, no sound)
 
 - [`clips/watch-it-student.mp4`](clips/watch-it-student.mp4), 26 seconds: a student fills in the word, presses Watch it, and the example plays to its answer.
@@ -109,17 +112,20 @@ unless `CLASSWORK_NOTES` is on too.
 - **The teacher** presses "See who finished the notes" on an assignment's details page: "1 of 12 finished. 1 started. 10 not started yet.", then each name.
 - **The student** reads on each card: "Your teacher can see when you finish and how often you use Show me."
 - **The server answers with counts only.** One new call, `getClassNotesProgress`, reads the student's own work backup. Teachers still cannot read that backup.
-- **Who may ask:** the class's own teacher, and that district's administrator. Refused, each with a test: a teacher of another class, a teacher of another
+- **Who may ask:** the class's own teacher, and the platform's one administrator in that account's own district. No district has an administrator of its own here. Refused, each with a test: a teacher of another class, a teacher of another
   district (even if the class names them), a student, a signed-out caller, and an assignment not given to the class.
 - **No answer text comes back.** A test puts an unfinished answer in the backup and checks that neither it nor any word of the notes is in the reply.
+- **A student who finished is never told as "not started".** A student's backup holds the newest 120 entries, or 400 KB, and drops the oldest; the notes come first,
+  so they went first (audit four). With the switch on, the backup now keeps the notes beside that limit, and no other work loses its place. If an older page dropped
+  them all the same, the teacher reads "Not known", with what that means.
 - **Off:** the call refuses everyone before it reads anything, and the built files are identical (0 files differ).
 - **Turning it on** needs the server's release first, then the website's. The switch-on patch is not cut yet.
 
 **Two changes from the design note.** "Not opened" became "Not started yet", because reading the cards without filling a blank is not saved. And "used Show me" is
 counted by blank.
 
-**Checked:** new tests 8 of 8; browser check 18 of 18 on laptop and phone sizes; the made-up school from a student's phone to the teacher's page, finished and
-half done; the two-district emulator suite 5 of 5. **Not tried:** a real server, a real class, a real phone. Whole suites: not run yet on this patch.
+**Checked:** new tests 11 of 11; browser check 20 of 20 on laptop and phone sizes; the made-up school from a student's phone to the teacher's page, finished and
+half done; the two-district emulator suite 5 of 5 (on the cut before this one). I broke the code 15 ways, audit four's ten among them, and each turned a test red. **Not tried:** a real server, a real class, a real phone. Whole suites: not run yet on this patch.
 
 Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`clips/who-finished-phone.jpg`](clips/who-finished-phone.jpg).
 
@@ -127,12 +133,12 @@ Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| `01-WATCH-IT.patch` | the base | `6820c7e32caf8799d6900d5ee1d3f72e7128312a55e44860592899b80e8c3ad4` | `0d61ab786ef859baf7c0afc66c9133cf76f736bc` |
-| `02-WHO-FINISHED` | `01-WATCH-IT` | `8b7e078f0e9fc8f5e15dc74a806809c873f056da0d0c15332a5ad5319447db69` | `437e45f41b15d732ef827547798a97f2eaf4f0bf` |
+| `01-WATCH-IT.patch` | the base | `59dae7994b94d98613e6b03a670f4ccd14f9a4ba42121f9cf96e87ea34892b15` | `56e9fc2199d9f76f74aba2ac641375731d75147f` |
+| `02-WHO-FINISHED` | `01-WATCH-IT` | `bbdb8ca62b9781f1c8dac7ce8b38a49fbaec8a1ffea48d73abc33e5711f51472` | `10215963f9835d71f0afe7ae44368c117605a0aa` |
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
-| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `e0e61a086285a31a3f25c3a3ae00a8f169c7ca47f3c0b8a9abcfea5a594b34f0` | `6e245597d82f1588072de2e1e461b38b628ec8e3` |
+| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `2d7da87ca36e3d3741bc57f79ae65dbd2aa0dd2da3fcbbef04f36f2103471b9c` | `05aecaf49e67b131ae0f298f381134ae00694610` |
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 

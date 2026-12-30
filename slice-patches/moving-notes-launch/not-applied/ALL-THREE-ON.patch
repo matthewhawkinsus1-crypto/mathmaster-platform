@@ -182,7 +182,7 @@ index b1405aab7..8bb7a1e36 100644
      const { default: Player } = await server.ssrLoadModule('/src/platform/supports/workedExample/WorkedExamplePlayer.jsx');
      const step = { ...replay.steps[0], board: { ...replay.steps[0].board, stage: { kind: 'lines' } } };
 diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
-index 4c525858d..821684369 100644
+index 2bc323965..b5b32a43c 100644
 --- a/tests/platform/notesWatchIt.test.mjs
 +++ b/tests/platform/notesWatchIt.test.mjs
 @@ -24,11 +24,11 @@ const switchedOn = (run) => {

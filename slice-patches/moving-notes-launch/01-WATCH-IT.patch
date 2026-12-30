@@ -76,7 +76,7 @@ index 42d4dc704..278564197 100644
  {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
-index f44e189d6..be92824c0 100644
+index f44e189d6..73efa33bb 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
 @@ -1,3 +1,10 @@
@@ -87,8 +87,8 @@ index f44e189d6..be92824c0 100644
 +{"key":"2948d9b5398cd6f0","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 +{"key":"32fbde75b150bcf2","at":"+16","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 +{"key":"35aa6641ae42b9be","at":"+67,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-+{"key":"792f6e8f9bfaf1e4","at":"+3,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-+{"key":"e1c36e979227f834","at":"+22,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"3b59cf8b4220854d","at":"+22,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"9cba1d2f42e85a81","at":"+3,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 +{"key":"ef21938c2f0bedd9","at":"+37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
@@ -105,12 +105,12 @@ index dfb3e317c..4dcf52c7e 100644
  {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
 new file mode 100644
-index 000000000..002101b35
+index 000000000..e361d9d5a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"d0ea043e3ee9883d","at":"+1,74 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"3939a8695647597e","at":"+1,74 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 index ef2fe029c..bc81b0d07 100644
@@ -146,7 +146,7 @@ index 000000000..61a031c68
 +{"key":"0d6766b0fd83bfac","at":"+1,49 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
-index 449803bfc..6bf9bb4f5 100644
+index 449803bfc..29b03485e 100644
 --- a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
 +++ b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
 @@ -1,3 +1,6 @@
@@ -155,16 +155,16 @@ index 449803bfc..6bf9bb4f5 100644
 +{"key":"0b4f2e718280364f","at":"+35,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 +{"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"},
 +{"key":"1874c717efbe7ceb","at":"+29,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-+{"key":"4583754229de5729","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json b/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json
 new file mode 100644
-index 000000000..dbc1fee2a
+index 000000000..3e44c71a2
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6b9f6513d00e2d88","at":"+1,72 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"131fc239fd2ab9d2","at":"+1,72 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
 index 5c348417b..79021640c 100644
@@ -242,7 +242,7 @@ index 5799e638a..6e052549d 100644
          opening: activeQuestionRole === 'classwork' && currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
          // One record for the lesson, whichever question it is opened from.
 diff --git a/src/components/teacher/ClassworkNotesSetup.jsx b/src/components/teacher/ClassworkNotesSetup.jsx
-index 806890b66..a41ac5d26 100644
+index 806890b66..25259216a 100644
 --- a/src/components/teacher/ClassworkNotesSetup.jsx
 +++ b/src/components/teacher/ClassworkNotesSetup.jsx
 @@ -1,6 +1,9 @@
@@ -250,7 +250,7 @@ index 806890b66..a41ac5d26 100644
 +import { Suspense, lazy, useId, useState } from 'react';
  import MathText from '../common/MathText.jsx';
 -import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings } from '../../platform/notes/classworkNotes.js';
-+import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, watchAfterEdit } from '../../platform/notes/classworkNotes.js';
++import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, picksAfterEdit } from '../../platform/notes/classworkNotes.js';
 +
 +// "Watch it" for the cards (NOTES_WATCH_IT). It plays the lesson's examples to see which move, so it loads once notes are ticked.
 +const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./NotesWatchSetup.jsx').catch(() => ({ default: () => null }))) : null;
@@ -272,7 +272,7 @@ index 806890b66..a41ac5d26 100644
 +  const watch = globalThis.__NOTES_WATCH_IT__ ? { watch: lines.map((_, index) => value?.watch?.[index] || '') } : {};
 +  const write = (next) => {
 +    setText(next);
-+    onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: watchAfterEdit(lines, watch.watch, noteLines(next)) } : {}) });
++    onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: picksAfterEdit(lines, watch.watch, noteLines(next)) } : {}) });
 +  };
    const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
    const warnings = [
@@ -312,7 +312,7 @@ index 577334585..f57bd58b5 100644
            inputStyle={inputStyle}
 diff --git a/src/components/teacher/NotesWatchSetup.jsx b/src/components/teacher/NotesWatchSetup.jsx
 new file mode 100644
-index 000000000..a75b44462
+index 000000000..ae9674fe4
 --- /dev/null
 +++ b/src/components/teacher/NotesWatchSetup.jsx
 @@ -0,0 +1,74 @@
@@ -320,7 +320,7 @@ index 000000000..a75b44462
 +import MathText from '../common/MathText.jsx';
 +import { toPlainMath } from '../common/mathSegments.js';
 +import { noteCard, noteLinesFromTips } from '../../platform/notes/classworkNotes.js';
-+import { keptPicks, watchChoices, watchForTip } from '../../platform/notes/noteExamples.js';
++import { keptPicks, noteExampleChoices, noteExampleForTip } from '../../platform/notes/noteExamples.js';
 +
 +/*
 + * PRE-FLIGHT: "WATCH IT" ON A NOTE CARD (NOTES_WATCH_IT). For each card, the
@@ -339,13 +339,13 @@ index 000000000..a75b44462
 +const short = (value) => (value.length > 70 ? `${value.slice(0, 69).trimEnd()}…` : value);
 +
 +export default function NotesWatchSetup({ lesson, lines, watch, onChange, disabled, inputStyle, buttonStyle, small }) {
-+  const choices = useMemo(() => watchChoices(lesson), [lesson]);
++  const choices = useMemo(() => noteExampleChoices(lesson), [lesson]);
 +  const matches = useMemo(() => {
 +    const found = {};
 +    for (const section of lesson?.sections || []) {
 +      if (section.role !== 'classwork') continue;
 +      for (const question of section.questions || []) {
-+        const id = watchForTip(question, choices);
++        const id = noteExampleForTip(question, choices);
 +        if (id) for (const line of noteLinesFromTips([question])) found[line] ||= id;
 +      }
 +    }
@@ -538,7 +538,7 @@ index 000000000..3125ff03d
 +  );
 +}
 diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
-index 81605a0ed..4ddec8d65 100644
+index 81605a0ed..04f2d73d7 100644
 --- a/src/platform/notes/classworkNotes.js
 +++ b/src/platform/notes/classworkNotes.js
 @@ -26,8 +26,23 @@ const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
@@ -575,7 +575,7 @@ index 81605a0ed..4ddec8d65 100644
 + * types: a line that is still there keeps its example wherever it moves to,
 + * and a line being reworded keeps its place's.
 + */
-+export const watchAfterEdit = (before, watch, after) => after.map((line, index) => {
++export const picksAfterEdit = (before, watch, after) => after.map((line, index) => {
 +  const was = before.indexOf(line);
 +  if (was >= 0) return watch[was] || '';
 +  return before.length === after.length ? watch[index] || '' : '';
@@ -586,7 +586,7 @@ index 81605a0ed..4ddec8d65 100644
    const cards = lines.map(noteCard).filter((card, index, all) => all.findIndex((other) => other.id === card.id) === index);
 diff --git a/src/platform/notes/noteExamples.js b/src/platform/notes/noteExamples.js
 new file mode 100644
-index 000000000..579388562
+index 000000000..4214b2a5f
 --- /dev/null
 +++ b/src/platform/notes/noteExamples.js
 @@ -0,0 +1,72 @@
@@ -631,7 +631,7 @@ index 000000000..579388562
 +export const exampleMoves = (example) => Boolean(example?.steps?.some((step) => lastBeatOf(step?.board?.stage) > 0));
 +
 +/** The Classwork and Practice questions of a lesson whose example moves: what Pre-Flight offers a card. */
-+export const watchChoices = (lesson) => {
++export const noteExampleChoices = (lesson) => {
 +  const placed = (lesson?.sections || []).flatMap((section) => (section.questions || []).map((question, index) => ({
 +    question: { ...question, activityRole: section.role }, number: index + 1,
 +  })));
@@ -657,7 +657,7 @@ index 000000000..579388562
 + * question when its own example moves, else the first on the same standard.
 + * '' where neither: the teacher may still pick one.
 + */
-+export const watchForTip = (question, choices) => {
++export const noteExampleForTip = (question, choices) => {
 +  if (!isQuestion(question)) return '';
 +  const standard = primaryStandardOf(question);
 +  return (choices.find((choice) => choice.id === question.questionId) || choices.find((choice) => standard && choice.standard === standard))?.id || '';
@@ -942,7 +942,7 @@ index 13555c6b0..e5d862d2e 100644
    // Notes that cannot load never stand between a student and the question.
 diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
 new file mode 100644
-index 000000000..4c525858d
+index 000000000..2bc323965
 --- /dev/null
 +++ b/tests/platform/notesWatchIt.test.mjs
 @@ -0,0 +1,188 @@
@@ -952,8 +952,8 @@ index 000000000..4c525858d
 +import React from 'react';
 +import { renderToStaticMarkup } from 'react-dom/server';
 +import { createServer } from 'vite';
-+import { classworkNotesSetting, noteLinesFromTips, watchAfterEdit } from '../../src/platform/notes/classworkNotes.js';
-+import { exampleMoves, keptPicks, noteExampleFor, watchChoices, watchForTip } from '../../src/platform/notes/noteExamples.js';
++import { classworkNotesSetting, noteLinesFromTips, picksAfterEdit } from '../../src/platform/notes/classworkNotes.js';
++import { exampleMoves, keptPicks, noteExampleFor, noteExampleChoices, noteExampleForTip } from '../../src/platform/notes/noteExamples.js';
 +import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
 +import { assignmentProblemKeys, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
 +import { generateQuestion } from '../../src/problemGenerator.js';
@@ -1005,14 +1005,14 @@ index 000000000..4c525858d
 +}));
 +
 +test('while the teacher types, an example stays with its own card', () => {
-+  assert.deepEqual(watchAfterEdit(['a', 'b'], ['q1', 'q2'], ['new', 'a', 'b']), ['', 'q1', 'q2']);
-+  assert.deepEqual(watchAfterEdit(['a', 'b'], ['q1', 'q2'], ['b']), ['q2']);
-+  assert.deepEqual(watchAfterEdit(['a', 'b'], ['q1', 'q2'], ['a', 'b reworded']), ['q1', 'q2']);
-+  assert.deepEqual(watchAfterEdit([], [], ['a']), ['']);
++  assert.deepEqual(picksAfterEdit(['a', 'b'], ['q1', 'q2'], ['new', 'a', 'b']), ['', 'q1', 'q2']);
++  assert.deepEqual(picksAfterEdit(['a', 'b'], ['q1', 'q2'], ['b']), ['q2']);
++  assert.deepEqual(picksAfterEdit(['a', 'b'], ['q1', 'q2'], ['a', 'b reworded']), ['q1', 'q2']);
++  assert.deepEqual(picksAfterEdit([], [], ['a']), ['']);
 +});
 +
 +test('a teacher is offered only questions whose example moves, and the student gets that same example', () => switchedOn(() => {
-+  const choices = watchChoices(equations);
++  const choices = noteExampleChoices(equations);
 +  assert.ok(choices.length >= 1);
 +  const questions = equations.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role })));
 +  const items = assignmentProblemKeys(questions);
@@ -1025,41 +1025,41 @@ index 000000000..4c525858d
 +    assert.ok(!items.has(example.prompt.toLowerCase().replace(/[\s$]+/g, '')), 'never an item on the assignment');
 +  }
 +  // A lesson with none offers none.
-+  assert.deepEqual(watchChoices({ sections: [{ role: 'classwork', questions: [{ questionId: 'q', type: 'numeric', prompt: 'What is 2 + 2?' }] }] }), []);
-+  assert.deepEqual(watchChoices(null), []);
++  assert.deepEqual(noteExampleChoices({ sections: [{ role: 'classwork', questions: [{ questionId: 'q', type: 'numeric', prompt: 'What is 2 + 2?' }] }] }), []);
++  assert.deepEqual(noteExampleChoices(null), []);
 +}));
 +
 +test('never a DOL, quiz or test question\'s example', () => switchedOn(() => {
-+  const moving = watchChoices(equations)[0];
++  const moving = noteExampleChoices(equations)[0];
 +  const question = equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id);
 +  for (const activityRole of ['dol', 'quiz', 'test']) assert.equal(noteExampleFor({ ...question, activityRole }), null, activityRole);
-+  assert.deepEqual(watchChoices({ ...equations, sections: equations.sections.map((section) => ({ ...section, role: 'dol' })) }), []);
++  assert.deepEqual(noteExampleChoices({ ...equations, sections: equations.sections.map((section) => ({ ...section, role: 'dol' })) }), []);
 +  assert.equal(noteExampleFor(null), null);
 +}));
 +
 +test('only Classwork and Practice are offered, whatever moves in the other sections', () => switchedOn(() => {
-+  const [moving] = watchChoices(equations);
++  const [moving] = noteExampleChoices(equations);
 +  const question = equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id);
 +  const lesson = { ...equations, sections: [{ role: 'warmup', questions: [question] }, { role: 'classwork', questions: [{ questionId: 'plain', type: 'numeric', prompt: 'What is 2 + 2?' }] }] };
 +  assert.ok(exampleMoves(noteExampleFor({ ...question, activityRole: 'warmup' }, { questions: [question] })), 'control: it does move');
-+  assert.deepEqual(watchChoices(lesson), []);
++  assert.deepEqual(noteExampleChoices(lesson), []);
 +}));
 +
 +test('a question whose numbers vary by student is not offered, and plays nothing', () => switchedOn(() => {
-+  const [moving] = watchChoices(equations);
++  const [moving] = noteExampleChoices(equations);
 +  const fixed = { ...equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id), activityRole: 'classwork' };
 +  // The same question, with two versions for students to be given.
 +  const varied = { ...fixed, variants: [{ prompt: fixed.prompt }, { prompt: `${fixed.prompt} ` }] };
 +  assert.ok(noteExampleFor(fixed, { questions: [fixed] }), 'control: with one version it plays');
 +  assert.equal(noteExampleFor(varied, { questions: [varied] }), null);
-+  assert.deepEqual(watchChoices({ sections: [{ role: 'classwork', questions: [varied] }] }), []);
++  assert.deepEqual(noteExampleChoices({ sections: [{ role: 'classwork', questions: [varied] }] }), []);
 +
 +  // And in the lesson files that have both kinds: what is offered reads the same for every student.
 +  let offered = 0;
 +  let varies = 0;
 +  for (const file of ['T1_L1_Solving_Linear_Equations', 'T2_L1_Solving_Systems_by_Graphing']) {
 +    const lesson = lessonOf(`algebra1-module3/${file}.json`);
-+    const ids = new Set(watchChoices(lesson).map((choice) => choice.id));
++    const ids = new Set(noteExampleChoices(lesson).map((choice) => choice.id));
 +    for (const question of lesson.sections.filter((section) => ['classwork', 'practice'].includes(section.role)).flatMap((section) => section.questions)) {
 +      const versions = new Set(Array.from({ length: 30 }, (_, index) => JSON.stringify(generateQuestion(question, `lesson|student-${index}|${question.questionId}`))));
 +      if (versions.size > 1) { varies += 1; assert.ok(!ids.has(question.questionId), `${file}: ${question.questionId}`); }
@@ -1073,7 +1073,7 @@ index 000000000..4c525858d
 +test('an item on the assignment is never the example, even where it would have been', () => switchedOn(() => {
 +  const questions = equations.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role })));
 +  let held = 0;
-+  for (const choice of watchChoices(equations)) {
++  for (const choice of noteExampleChoices(equations)) {
 +    const question = questions.find((entry) => entry.questionId === choice.id);
 +    // The teacher adds, on the DOL, the very problem the card would have played.
 +    const withIt = [...questions, { questionId: 'added', activityRole: 'dol', type: 'numeric', prompt: choice.plays }];
@@ -1101,11 +1101,11 @@ index 000000000..4c525858d
 +
 +test('"Match for me": a tip\'s own question first, then its standard, else nothing', () => {
 +  const choices = [{ id: 'q1', standard: 'A.5A' }, { id: 'q2', standard: 'A.5A' }];
-+  assert.equal(watchForTip({ questionId: 'q2', primaryStandard: 'A.5A' }, choices), 'q2');
-+  assert.equal(watchForTip({ questionId: 'q9', primaryStandard: 'A.5A' }, choices), 'q1');
-+  assert.equal(watchForTip({ questionId: 'q9', primaryStandard: 'A.2C' }, choices), '');
-+  assert.equal(watchForTip({ questionId: 'q9' }, [{ id: 'q1', standard: '' }]), '');
-+  assert.equal(watchForTip(null, choices), '');
++  assert.equal(noteExampleForTip({ questionId: 'q2', primaryStandard: 'A.5A' }, choices), 'q2');
++  assert.equal(noteExampleForTip({ questionId: 'q9', primaryStandard: 'A.5A' }, choices), 'q1');
++  assert.equal(noteExampleForTip({ questionId: 'q9', primaryStandard: 'A.2C' }, choices), '');
++  assert.equal(noteExampleForTip({ questionId: 'q9' }, [{ id: 'q1', standard: '' }]), '');
++  assert.equal(noteExampleForTip(null, choices), '');
 +});
 +
 +test('watching is not graded, recorded or kept, and is withheld wherever hints are', () => {
@@ -1129,9 +1129,9 @@ index 000000000..4c525858d
 +});
 +
 +test('the tips of a real lesson can be matched to an example that moves', () => switchedOn(() => {
-+  const choices = watchChoices(equations);
++  const choices = noteExampleChoices(equations);
 +  const matched = equations.sections.filter((section) => section.role === 'classwork').flatMap((section) => section.questions)
-+    .flatMap((question) => noteLinesFromTips([question]).map(() => watchForTip(question, choices)));
++    .flatMap((question) => noteLinesFromTips([question]).map(() => noteExampleForTip(question, choices)));
 +  assert.ok(matched.filter(Boolean).length >= 1, JSON.stringify(matched));
 +}));
 diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs

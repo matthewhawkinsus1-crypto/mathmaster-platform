@@ -40,30 +40,30 @@ index 686b43b6c..7bfc192fb 100644
  {"key":"ba0fe53d1b139382","at":"+1440,10","box":"a","what":"Q196 (and Q205): a Recovery turns its saved answers in when its time ends: writes the row, stamped with the district like every other record (tests/integration/sectionRecoveryTurnIn.test.mjs)"},
 diff --git a/docs/plans/switch-ledger/functions/lib/notesProgressStore.js.json b/docs/plans/switch-ledger/functions/lib/notesProgressStore.js.json
 new file mode 100644
-index 000000000..4ecf28b88
+index 000000000..1ad266656
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/notesProgressStore.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a3634ab07ba9c56c","at":"+1,44 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"33d5dc4d97ba09ab","at":"+1,44 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
 new file mode 100644
-index 000000000..bccdda76a
+index 000000000..2abf6fc0c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"879898cbb75f9366","at":"+1,93 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"b67e9cd907497cb1","at":"+1,95 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
 new file mode 100644
-index 000000000..c5c808611
+index 000000000..6dd6c89a3
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ed5ea3828da914e0","at":"+1,48 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"744d1493b1fb9ec0","at":"+1,65 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
 index 43d04a0bb..1358f29da 100644
@@ -78,19 +78,31 @@ index 43d04a0bb..1358f29da 100644
  {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
  {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
  ]
+diff --git a/docs/plans/switch-ledger/functions/shared/workspaceDraftSchema.mjs.json b/docs/plans/switch-ledger/functions/shared/workspaceDraftSchema.mjs.json
+new file mode 100644
+index 000000000..5488fc544
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/workspaceDraftSchema.mjs.json
+@@ -0,0 +1,6 @@
++[
++{"key":"8fc1837658c1e966","at":"+1084,3","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"9dde5c363923b4da","at":"+17","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"9f35bb343c6b4718","at":"+1088","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"e73fd68855c1ff39","at":"+1097","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++]
 diff --git a/docs/plans/switch-ledger/notes/notes-progress.md b/docs/plans/switch-ledger/notes/notes-progress.md
 new file mode 100644
-index 000000000..eb8b604d7
+index 000000000..ef9d3dbec
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/notes-progress.md
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,16 @@
 +# The teacher sees who finished the notes (lane: moving explanations and guided notes)
 +
 +Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 6 ("Not graded: you see who finished"). The switch: `NOTES_PROGRESS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server asks `notesProgressOn`; `vite.config.js` defines `globalThis.__NOTES_PROGRESS__`. Both are true only when `CLASSWORK_NOTES` is on too. **Owner-gated:** Q729 (build it) and Q730 (Show me is shown to the teacher; the words on the cards).
 +
 +Every hunk is box **b**.
 +
-+- `functions/gradingFunctions.js`: one new callable, `getClassNotesProgress`. Off, it asks a signed-out caller to sign in and refuses everyone else before it reads anything. On, it answers the class's teacher of record, and its district's administrator, and no one else.
++- `functions/gradingFunctions.js`: one new callable, `getClassNotesProgress`. Off, it asks a signed-out caller to sign in and refuses everyone else before it reads anything. On, it answers the class's teacher of record, and the platform's one administrator in that account's own district, and no one else.
 +- `functions/lib/notesProgressStore.js` (new): the reads. One query for the class's students, one read for each student's backup. A teacher may not read that backup (`firestore.rules`, unchanged): it holds all of a student's unfinished answers. Only counts leave this file.
 +- `functions/shared/classworkNotesProgress.mjs` (new): the counting. For each student: not started, started or finished; how many blanks are filled; how many Show me gave.
 +- `functions/shared/classworkNotes.mjs` (new) and `src/platform/notes/classworkNotes.js`: what a card and a saved record are, moved word for word from the browser's module so both sides count a blank one way. The browser's module hands the same names on.
@@ -98,6 +110,8 @@ index 000000000..eb8b604d7
 +- `ClassworkNotes.jsx`: "Your teacher can see when you finish and how often you use Show me."
 +
 +Nothing is written, graded or sent. No new collection, rule or index. Turning it on: the server's release first, then the website's.
++
++**A full backup.** A student's backup holds the newest 120 entries, or 400 KB, and drops the oldest. The notes are done first, so a student who finished could have read "Not started yet". `workspaceDraftSchema.mjs` now keeps the notes' one record beside the caps, only in a build with this switch on, so no other work loses its place. A page opened before the switch may still drop it: then the answer is "Not known", never "Not started yet".
 diff --git a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
 index 63e0ce5dd..1ed7d79da 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/AssignmentHub.jsx.json
@@ -124,12 +138,12 @@ index 63e0ce5dd..1ed7d79da 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesProgress.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesProgress.jsx.json
 new file mode 100644
-index 000000000..4c4a0b18f
+index 000000000..4c14894dd
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/NotesProgress.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"c92a01b5ac126cb5","at":"+1,64 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"907966e396853b9f","at":"+1,65 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 index bc81b0d07..9364dd850 100644
@@ -146,7 +160,7 @@ index bc81b0d07..9364dd850 100644
  {"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
-index 6bf9bb4f5..973fb1a7c 100644
+index 29b03485e..1398d6e7b 100644
 --- a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
 +++ b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
 @@ -1,6 +1,11 @@
@@ -154,10 +168,10 @@ index 6bf9bb4f5..973fb1a7c 100644
 -{"key":"0b4f2e718280364f","at":"+35,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
  {"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"},
 -{"key":"1874c717efbe7ceb","at":"+29,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
--{"key":"4583754229de5729","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+-{"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +{"key":"170d9a7aea7eda58","at":"+17,8","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 +{"key":"1f2a215dd6c01af7","at":"+31,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
-+{"key":"4583754229de5729","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 +{"key":"4f12605c51aee8b7","at":"+47","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 +{"key":"51feacef673936c0","at":"+26,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
 +{"key":"6c0c08d0c9ac782a","at":"+69,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
@@ -223,7 +237,7 @@ index 06d54b0e6..ed1f34c9c 100644
   *
 diff --git a/functions/lib/notesProgressStore.js b/functions/lib/notesProgressStore.js
 new file mode 100644
-index 000000000..4c8d06e65
+index 000000000..6a30813f8
 --- /dev/null
 +++ b/functions/lib/notesProgressStore.js
 @@ -0,0 +1,44 @@
@@ -233,7 +247,7 @@ index 000000000..4c8d06e65
 + * WHO FINISHED THE NOTES: THE READS (the counting is shared/classworkNotesProgress.mjs).
 + *
 + * Reads only. Called by getClassNotesProgress (gradingFunctions.js) after it has checked the switch, that the caller
-+ * teaches the class (or is its district's administrator), and that the class and the assignment are the caller's
++ * teaches the class (or is the platform's administrator, in that account's own district), and that the class and the assignment are the caller's
 + * district's. One query for the class's students and one read for each student's backup; both bounded. Of a backup,
 + * only the counts leave this file.
 + */
@@ -273,10 +287,10 @@ index 000000000..4c8d06e65
 +module.exports = { classNotesProgress };
 diff --git a/functions/shared/classworkNotes.mjs b/functions/shared/classworkNotes.mjs
 new file mode 100644
-index 000000000..77abbf21f
+index 000000000..c4d70bd61
 --- /dev/null
 +++ b/functions/shared/classworkNotes.mjs
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,95 @@
 +/*
 + * CLASSWORK NOTES: A CARD, AND WHAT A STUDENT HAS FILLED IN ON IT
 + * (docs/plans/2026-12-22-guided-notes-design.md, slice 1).
@@ -370,12 +384,14 @@ index 000000000..77abbf21f
 +// question's submissions: this one has none, so it always comes back.
 +export const NOTES_DRAFT_INDEX = 9999;
 +export const NOTES_DRAFT_SUFFIX = 'classwork-notes';
++/** Is this entry of a student's backup the notes' own record: not a preview's, not Practice Mode's, not a question's? */
++export const isNotesDraftEntry = (entry) => entry?.questionIndex === NOTES_DRAFT_INDEX && String(entry.key).endsWith(`:student:${NOTES_DRAFT_SUFFIX}`);
 diff --git a/functions/shared/classworkNotesProgress.mjs b/functions/shared/classworkNotesProgress.mjs
 new file mode 100644
-index 000000000..56f2700dd
+index 000000000..9d554b4fc
 --- /dev/null
 +++ b/functions/shared/classworkNotesProgress.mjs
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,65 @@
 +/*
 + * WHO FINISHED THE NOTES (NOTES_PROGRESS): the counting behind
 + * getClassNotesProgress (functions/gradingFunctions.js).
@@ -386,11 +402,13 @@ index 000000000..56f2700dd
 + * card, and no line of the backup. Pure, and it touches no grade.
 + */
 +import {
-+  classworkNotesSetting, differentCards, filledWords, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord,
++  classworkNotesSetting, differentCards, filledWords, isNotesDraftEntry, notesRecord,
 +} from './classworkNotes.mjs';
-+import { readWorkspaceDraftEntries } from './workspaceDraftSchema.mjs';
++import {
++  MAX_WORKSPACE_DOCUMENT_BYTES, MAX_WORKSPACE_DRAFT_ENTRIES, MAX_WORKSPACE_DRAFT_VALUE_BYTES, readWorkspaceDraftEntries,
++} from './workspaceDraftSchema.mjs';
 +
-+export const NOTES_STATE = Object.freeze({ NOT_STARTED: 'notStarted', STARTED: 'started', FINISHED: 'finished' });
++export const NOTES_STATE = Object.freeze({ NOT_STARTED: 'notStarted', STARTED: 'started', FINISHED: 'finished', NOT_KNOWN: 'notKnown' });
 +
 +/** The cards a student of this assignment meets today, or null when its notes are off. */
 +export const progressCards = (assignment) => {
@@ -403,9 +421,22 @@ index 000000000..56f2700dd
 +/** The notes' record in a student's backup of this assignment; the newest, if a second was ever saved. */
 +const savedNotes = (backup) => {
 +  const [newest] = readWorkspaceDraftEntries(backup)
-+    .filter((entry) => entry.questionIndex === NOTES_DRAFT_INDEX && entry.key.endsWith(`:student:${NOTES_DRAFT_SUFFIX}`))
++    .filter(isNotesDraftEntry)
 +    .sort((a, b) => b.savedAt - a.savedAt);
-+  return notesRecord(newest?.value);
++  return newest ? notesRecord(newest.value) : null;
++};
++
++/*
++ * A full backup drops its oldest entries, and the notes are among the first
++ * things done. The merge now keeps them, but a page opened before that, or a
++ * save made before it, may not have. So with no record of the notes, a backup
++ * that is full, or within a few entries' size of it, means "not known": a
++ * teacher is never told that a student who may have finished has not started.
++ */
++const mayHaveDropped = (backup) => {
++  const entries = Array.isArray(backup?.entries) ? backup.entries : [];
++  const bytes = entries.reduce((total, entry) => total + (entry?.valueJson?.length || 0) + (entry?.fieldEditedAtJson?.length || 0), 0);
++  return entries.length >= MAX_WORKSPACE_DRAFT_ENTRIES || bytes > MAX_WORKSPACE_DOCUMENT_BYTES - 4 * MAX_WORKSPACE_DRAFT_VALUE_BYTES;
 +};
 +
 +/**
@@ -415,7 +446,9 @@ index 000000000..56f2700dd
 + * finished by going on to Classwork.
 + */
 +export const notesProgress = (cards, backup) => {
-+  const saved = savedNotes(backup);
++  const found = savedNotes(backup);
++  if (!found && mayHaveDropped(backup)) return { state: NOTES_STATE.NOT_KNOWN, filled: 0, shown: 0 };
++  const saved = found || notesRecord();
 +  const words = cards.map((card) => filledWords(card, saved));
 +  const filled = words.flat().filter(Boolean).length;
 +  const shown = cards.reduce((total, card, at) => total + words[at].filter((word, blank) => word && saved.helped[card.id]?.[blank] === true).length, 0);
@@ -448,6 +481,38 @@ index bd4069cf5..7e41291c9 100644
  /*
   * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
   * question whose results the teacher still holds waits for the release, then
+diff --git a/functions/shared/workspaceDraftSchema.mjs b/functions/shared/workspaceDraftSchema.mjs
+index 8af524b6b..99003399a 100644
+--- a/functions/shared/workspaceDraftSchema.mjs
++++ b/functions/shared/workspaceDraftSchema.mjs
+@@ -14,6 +14,7 @@
+  * seeds, and nothing from a secure Test Cycle or a private Path session.
+  */
+ 
++import { isNotesDraftEntry } from './classworkNotes.mjs';
+ import { mergePracticeTrackers, samePracticeProgress } from './practiceTrackerMerge.mjs';
+ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+ 
+@@ -1080,7 +1081,11 @@ export const mergeWorkspaceDraftDocumentReport = ({ existing = null, patch } = {
+   const accepted = [];
+   const droppedKeys = [];
+   let total = 0;
++  // The Classwork notes are done first, so by age they would be the first to go, and their teacher would be told a student
++  // who finished had not started (NOTES_PROGRESS). Their one small record is kept beside the caps: it costs no other work its place.
++  const notes = globalThis.__NOTES_PROGRESS__ ? ordered.find(isNotesDraftEntry) : null;
+   for (const entry of ordered) {
++    if (globalThis.__NOTES_PROGRESS__ && entry === notes) continue;
+     const bytes = entry.valueJson.length + (entry.fieldEditedAtJson?.length || 0);
+     if (accepted.length >= MAX_WORKSPACE_DRAFT_ENTRIES || total + bytes > MAX_WORKSPACE_DOCUMENT_BYTES) {
+       droppedKeys.push(entry.key);
+@@ -1089,6 +1094,7 @@ export const mergeWorkspaceDraftDocumentReport = ({ existing = null, patch } = {
+     total += bytes;
+     accepted.push(entry);
+   }
++  if (globalThis.__NOTES_PROGRESS__ && notes) accepted.push(notes);
+ 
+   const existingResume = normalizeResume(existing?.resume);
+   const resume = patch.hasResume
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
 index df6094895..27045b8f9 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
@@ -507,10 +572,10 @@ index f1b8b5eb7..cc06276e0 100644
        </Dialog>
 diff --git a/src/components/teacher/NotesProgress.jsx b/src/components/teacher/NotesProgress.jsx
 new file mode 100644
-index 000000000..d7f9d0118
+index 000000000..d2a9753da
 --- /dev/null
 +++ b/src/components/teacher/NotesProgress.jsx
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,65 @@
 +import { useState } from 'react';
 +import { httpsCallable } from 'firebase/functions';
 +import { functions } from '../../firebase.js';
@@ -527,9 +592,9 @@ index 000000000..d7f9d0118
 +const askServer = (data) => httpsCallable(functions, 'getClassNotesProgress')(data).then((response) => response.data);
 +
 +// Who has not started comes first: they are who the teacher is looking for.
-+const ORDER = ['notStarted', 'started', 'finished'];
++const ORDER = ['notStarted', 'notKnown', 'started', 'finished'];
 +const times = (count) => (count === 1 ? 'once' : `${count} times`);
-+const stateWords = (row, blanks) => (row.state === 'finished' ? 'Finished' : row.state === 'started' ? (blanks ? `Started · ${row.filled} of ${blanks} blanks` : 'Started') : 'Not started yet');
++const stateWords = (row, blanks) => (row.state === 'finished' ? 'Finished' : row.state === 'started' ? (blanks ? `Started · ${row.filled} of ${blanks} blanks` : 'Started') : row.state === 'notKnown' ? 'Not known' : 'Not started yet');
 +
 +export default function NotesProgress({ assignmentId, classId, classLabel, roster, nameOf, load = askServer }) {
 +  const [state, setState] = useState({ loading: false, report: null, error: '' });
@@ -551,7 +616,7 @@ index 000000000..d7f9d0118
 +      <h3 id="assignment-hub-notes" className="tw-card__title">Notes <span className="tw-small tw-muted" style={{ fontWeight: 600 }}>not graded</span></h3>
 +      <p role="status" data-notes-progress-line="" style={{ margin: 0, fontWeight: 700 }}>
 +        {!report ? '' : !report.notes ? 'This assignment has no notes now.' : !rows.length ? `${classLabel} has no students.`
-+          : `${count('finished')} of ${rows.length} finished. ${count('started')} started. ${count('notStarted')} not started yet.`}
++          : `${count('finished')} of ${rows.length} finished. ${count('started')} started. ${count('notStarted')} not started yet.${count('notKnown') ? ` ${count('notKnown')} not known.` : ''}`}
 +      </p>
 +      {rows.length > 0 && (
 +        <ul data-notes-progress-list="" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
@@ -563,6 +628,7 @@ index 000000000..d7f9d0118
 +          ))}
 +        </ul>
 +      )}
++      {count('notKnown') > 0 && <p className="tw-small" style={{ margin: 0 }}>Not known: this student has so much saved work on this assignment that the notes may no longer be in it. Ask the student.</p>}
 +      {report?.truncated && <p className="tw-small" style={{ margin: 0 }}>This class has more students than one count covers. Some are not shown.</p>}
 +      {error && <p role="alert" className="tw-small" style={{ margin: 0 }}>Could not load the notes: {error}</p>}
 +      <div className="tw-row">
@@ -588,7 +654,7 @@ index 2f6dc4644..3eb6980c8 100644
          <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
            {card.parts.map((part, index) => {
 diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
-index 4ddec8d65..99f58ec2e 100644
+index 04f2d73d7..41d167db9 100644
 --- a/src/platform/notes/classworkNotes.js
 +++ b/src/platform/notes/classworkNotes.js
 @@ -14,70 +14,21 @@
@@ -670,7 +736,7 @@ index 4ddec8d65..99f58ec2e 100644
  const different = (words) => words.filter((word, index) => words.findIndex((other) => same(other, word)) === index);
  
  /**
-@@ -93,7 +44,7 @@ export const watchAfterEdit = (before, watch, after) => after.map((line, index)
+@@ -93,7 +44,7 @@ export const picksAfterEdit = (before, watch, after) => after.map((line, index)
  
  /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
  export const noteCards = (lines) => {
@@ -729,10 +795,10 @@ index 000000000..e091b98df
 +</html>
 diff --git a/tests/browser/notesProgress.mjs b/tests/browser/notesProgress.mjs
 new file mode 100644
-index 000000000..3fc8526f2
+index 000000000..24ea5d50e
 --- /dev/null
 +++ b/tests/browser/notesProgress.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,64 @@
 +/*
 + * WHO FINISHED THE NOTES, in a real browser (notesProgressMain.jsx): laptop and phone, by keyboard alone.
 + *
@@ -764,16 +830,18 @@ index 000000000..3fc8526f2
 +    await page.keyboard.press('Tab');
 +    await page.keyboard.press('Enter');
 +    await page.locator('[data-notes-progress-list]').waitFor();
-+    check(await line(page) === '1 of 5 finished. 1 started. 3 not started yet.', at('the counts, in one line'));
++    check(await line(page) === '1 of 6 finished. 1 started. 3 not started yet. 1 not known.', at('the counts, in one line'));
 +    const rows = (await page.locator('[data-notes-progress-list] li').allInnerTexts()).map((row) => row.replace(/\s*\n\s*/g, ': '));
 +    assert.deepEqual(rows, [
 +      'Reyes-Holt, Caspian Alexander-Montgomery: Not started yet', 'Tran, Anneliese: Not started yet', 'A student not on this list yet: Not started yet',
++      'Okonjo, Bram: Not known',
 +      'Farrow, Ximena: Started · 2 of 3 blanks', 'Lindqvist, Tobiah: Finished · used Show me once',
 +    ]);
 +    check(true, at('who has not started comes first, and Show me is said'));
++    check(await page.getByText('Ask the student.').count() === 1, at('and what "not known" means'));
 +    check(await page.evaluate(() => document.activeElement?.innerText) === 'Refresh', at('focus stays on the button'));
 +    await page.keyboard.press('Enter');
-+    await page.getByText('2 of 5 finished. 0 started. 3 not started yet.').waitFor();
++    await page.getByText('2 of 6 finished. 0 started. 3 not started yet. 1 not known.').waitFor();
 +    check(true, at('Refresh asks again'));
 +    check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), at('nothing scrolls sideways'));
 +    await page.close();
@@ -797,10 +865,10 @@ index 000000000..3fc8526f2
 +} finally { await browser.close(); }
 diff --git a/tests/browser/notesProgressMain.jsx b/tests/browser/notesProgressMain.jsx
 new file mode 100644
-index 000000000..4fe429914
+index 000000000..eb5683553
 --- /dev/null
 +++ b/tests/browser/notesProgressMain.jsx
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,48 @@
 +// WHO FINISHED THE NOTES, the panel mounted alone. Driven by tests/browser/notesProgress.mjs.
 +//
 +// The server is not called: `load` answers as getClassNotesProgress does, counted by the same pure module
@@ -819,7 +887,7 @@ index 000000000..4fe429914
 +
 +const params = new URLSearchParams(window.location.search);
 +const cards = progressCards({ classworkNotes: { on: true, cards: ['An [[equation]] shows that two [[expressions]] are equal.', 'To undo adding, [[subtract]].'] } });
-+const roster = [['s1', 'Lindqvist, Tobiah'], ['s2', 'Farrow, Ximena'], ['s3', 'Reyes-Holt, Caspian Alexander-Montgomery'], ['s4', 'Tran, Anneliese']].map(([id, name]) => ({ id, name }));
++const roster = [['s1', 'Lindqvist, Tobiah'], ['s2', 'Farrow, Ximena'], ['s3', 'Reyes-Holt, Caspian Alexander-Montgomery'], ['s4', 'Tran, Anneliese'], ['s5', 'Okonjo, Bram']].map(([id, name]) => ({ id, name }));
 +const backup = (studentId, words, shownLast) => {
 +  let saved = notesRecord({ started: true });
 +  let put = 0;
@@ -830,6 +898,8 @@ index 000000000..4fe429914
 +  const key = `${buildQuestionDraftKey({ studentId, assignmentId: 'a', questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`;
 +  return mergeWorkspaceDraftDocument({ patch: buildWorkspaceDraftPatch({ studentId, assignmentId: 'a', entries: [{ key, value: saved, savedAt: 1, questionIndex: NOTES_DRAFT_INDEX, variantIndex: 0 }] }) });
 +};
++// So much other work that an older page may have dropped the notes from it.
++const full = { entries: Array.from({ length: 120 }, (_, index) => ({ key: `k${index}`, valueJson: '"x"', savedAt: 1, questionIndex: 0, variantIndex: 0 })) };
 +let asked = 0;
 +const load = () => new Promise((resolve, reject) => setTimeout(() => {
 +  asked += 1;
@@ -837,9 +907,9 @@ index 000000000..4fe429914
 +  if (params.get('fail') && asked === 1) { reject(new Error('The server could not be reached.')); return; }
 +  const answer = { assignmentId: 'a', classId: 'c', generatedAt: Date.now(), truncated: false };
 +  if (params.get('none')) { resolve({ ...answer, notes: false, blanks: 0, students: [] }); return; }
-+  const backups = { s1: backup('s1', 3, true), s2: backup('s2', asked > 1 ? 3 : 2, false), s4: null };
++  const backups = { s1: backup('s1', 3, true), s2: backup('s2', asked > 1 ? 3 : 2, false), s4: null, s5: full };
 +  // s9 joined the class after this page was opened.
-+  resolve({ ...answer, notes: true, blanks: blanksOf(cards), students: ['s1', 's2', 's3', 's4', 's9'].map((studentId) => ({ studentId, ...notesProgress(cards, backups[studentId]) })) });
++  resolve({ ...answer, notes: true, blanks: blanksOf(cards), students: ['s1', 's2', 's3', 's4', 's5', 's9'].map((studentId) => ({ studentId, ...notesProgress(cards, backups[studentId]) })) });
 +}, 150));
 +
 +createRoot(document.getElementById('root')).render(
@@ -1128,10 +1198,10 @@ index 621aa00d7..5ca512317 100644
  ];
 diff --git a/tests/platform/notesProgress.test.mjs b/tests/platform/notesProgress.test.mjs
 new file mode 100644
-index 000000000..0fc85b1d1
+index 000000000..8be47b122
 --- /dev/null
 +++ b/tests/platform/notesProgress.test.mjs
-@@ -0,0 +1,184 @@
+@@ -0,0 +1,251 @@
 +// WHO FINISHED THE NOTES (NOTES_PROGRESS): the switch, the counting, and
 +// getClassNotesProgress run on the server's own code: whom it refuses, whom it
 +// counts, and that no word a student filled in, and no line of their backup,
@@ -1148,7 +1218,7 @@ index 000000000..0fc85b1d1
 +import { notesProgress, progressCards } from '../../functions/shared/classworkNotesProgress.mjs';
 +import { NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, noteCards, notesRecord, placeWord } from '../../src/platform/notes/classworkNotes.js';
 +import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
-+import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument, workspaceDraftDocumentId } from '../../functions/shared/workspaceDraftSchema.mjs';
++import { buildWorkspaceDraftPatch, MAX_WORKSPACE_DRAFT_ENTRIES, mergeWorkspaceDraftDocument, mergeWorkspaceDraftDocumentReport, workspaceDraftDocumentId } from '../../functions/shared/workspaceDraftSchema.mjs';
 +
 +const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 +const LINES = ['An [[equation]] shows that two [[expressions]] are equal.', 'To undo adding, [[subtract]] the same number from both sides.'];
@@ -1179,6 +1249,7 @@ index 000000000..0fc85b1d1
 +  assert.equal(notesProgress(today, backupOf('s1', notesRecord({ started: true }))).state, 'started', 'went on to Classwork with every blank empty');
 +  // A word that is not the blank's is not one, whoever put it in the record.
 +  assert.equal(notesProgress(today, backupOf('s1', { filled: { [cards[0].id]: ['wrong', 'words'] }, helped: { [cards[0].id]: [true, true] } })).state, 'notStarted');
++  assert.deepEqual(notesProgress(today, backupOf('s1', { started: true, filled: { [cards[0].id]: ['equation', 'words'] }, helped: { [cards[0].id]: [false, true] } })), { state: 'started', filled: 1, shown: 0 }, 'Show me on a word that no longer fits is not counted');
 +  // The teacher rewords a card: its blanks are empty again, as they are for the student.
 +  const reworded = progressCards({ classworkNotes: { on: true, cards: [LINES[0], 'To undo adding, [[subtract]] on both sides.'] } });
 +  assert.deepEqual(notesProgress(reworded, backupOf('s1', allThree)), { state: 'started', filled: 2, shown: 1 });
@@ -1190,6 +1261,47 @@ index 000000000..0fc85b1d1
 +  assert.equal(progressCards({ classworkNotes: { on: true, cards: [LINES[0], LINES[0]] } }).length, 1);
 +  assert.equal(progressCards({ classworkNotes: { ...NOTES, on: false } }), null);
 +  assert.equal(progressCards({}), null);
++});
++
++const entry = (key, value, savedAt, questionIndex) => ({ key, value, savedAt, questionIndex, variantIndex: 0 });
++const savedAs = (existing, entries) => mergeWorkspaceDraftDocumentReport({ existing, patch: buildWorkspaceDraftPatch({ studentId: 's1', assignmentId: 'a', entries }) });
++const notesKey = (more = {}) => `${buildQuestionDraftKey({ studentId: 's1', assignmentId: 'a', questionIndex: NOTES_DRAFT_INDEX, ...more })}:${NOTES_DRAFT_SUFFIX}`;
++
++test('only the student\'s own record of the notes is counted, and the newest of them', () => {
++  const today = progressCards({ classworkNotes: NOTES });
++  const stateOf = (...entries) => notesProgress(today, savedAs(null, entries).document).state;
++  assert.equal(stateOf(entry(notesKey(), allThree, 1, NOTES_DRAFT_INDEX)), 'finished', 'control');
++  for (const sessionMode of ['preview', 'post-deadline-practice']) assert.equal(stateOf(entry(notesKey({ sessionMode }), allThree, 1, NOTES_DRAFT_INDEX)), 'notStarted', sessionMode);
++  assert.equal(stateOf(entry(notesKey(), allThree, 1, 3)), 'notStarted', 'a question\'s own draft, whatever its key ends with');
++  const second = notesKey({ variantIndex: 1 });
++  assert.equal(stateOf(entry(notesKey(), twoOfThree, 1, NOTES_DRAFT_INDEX), entry(second, allThree, 2, NOTES_DRAFT_INDEX)), 'finished');
++  assert.equal(stateOf(entry(notesKey(), twoOfThree, 2, NOTES_DRAFT_INDEX), entry(second, allThree, 1, NOTES_DRAFT_INDEX)), 'started');
++});
++
++test('a student who finished is never shown as not started, however much they save after', () => {
++  const today = progressCards({ classworkNotes: NOTES });
++  const finishedAt = (time) => savedAs(null, [entry(notesKey(), allThree, time, NOTES_DRAFT_INDEX)]).document;
++  const later = (count, size) => Array.from({ length: count }, (_, index) => entry(`${buildQuestionDraftKey({ studentId: 's1', assignmentId: 'a', questionIndex: index })}:answer`, 'x'.repeat(size), index + 2, index));
++  const pages = { many: later(MAX_WORKSPACE_DRAFT_ENTRIES, 5), large: later(40, 15_998) }; // 25 of the large ones fill it to the last byte
++  for (const [what, entries] of Object.entries(pages)) {
++    // A page with the switch on keeps the record, and no other work loses its place to it.
++    // Whether the notes came first or the student went back to them last.
++    for (const time of [1, 100_000]) {
++      globalThis.__NOTES_PROGRESS__ = true;
++      let kept;
++      let alone;
++      try { kept = savedAs(finishedAt(time), entries); alone = savedAs(null, entries); } finally { delete globalThis.__NOTES_PROGRESS__; }
++      assert.deepEqual(notesProgress(today, kept.document), { state: 'finished', filled: 3, shown: 1 }, what);
++      assert.deepEqual(kept.droppedKeys, alone.droppedKeys, `${what}: nothing more is dropped because of it`);
++      assert.equal(kept.document.entries.length, alone.document.entries.length + 1, what);
++    }
++    // A page from before the switch drops it, as today: then the answer is "not known".
++    const dropped = savedAs(finishedAt(1), entries);
++    assert.ok(dropped.droppedKeys.includes(notesKey()), `control, ${what}: it is dropped`);
++    assert.deepEqual(notesProgress(today, dropped.document), { state: 'notKnown', filled: 0, shown: 0 }, what);
++  }
++  // Room to spare and no record: the notes were not started.
++  assert.equal(notesProgress(today, savedAs(null, later(20, 100)).document).state, 'notStarted');
 +});
 +
 +/* --------------------------------------------------------- the server's call */
@@ -1240,6 +1352,19 @@ index 000000000..0fc85b1d1
 +  ].sort((a, b) => a.studentId.localeCompare(b.studentId)));
 +});
 +
++test('in a class of more than one batch, each student gets their own row', async () => {
++  const ids = Array.from({ length: 60 }, (_, index) => `iso-a-batch-${String(index).padStart(3, '0')}`);
++  const saved = [allThree, twoOfThree, null];
++  // Every third student has no backup at all, the first of a batch among them.
++  const seed = { ...BASE, ...Object.fromEntries(ids.flatMap((id, index) => [studentAt(id), ...(saved[index % 3] ? [draftAt(id, saved[index % 3])] : [])])) };
++  const { answered } = await ask(MINE, { seed });
++  const rows = new Map(answered.students.map((student) => [student.studentId, student]));
++  assert.equal(rows.size, 63);
++  assert.equal(answered.students.length, 63);
++  ids.forEach((id, index) => assert.equal(rows.get(id).state, ['finished', 'started', 'notStarted'][index % 3], id));
++  assert.equal(rows.get('iso-a-third').state, 'notStarted');
++});
++
 +test('no answer text comes back: not a word of the notes, nor anything else in the backup', async () => {
 +  assert.ok(JSON.stringify(BASE).includes(SECRET), 'control: the backup holds an unfinished answer');
 +  const { answered } = await ask(MINE);
@@ -1272,6 +1397,16 @@ index 000000000..0fc85b1d1
 +  // Only one student's records are: that student is in no answer.
 +  const one = { ...BASE, 'grades/iso-a-second': { ...BASE['grades/iso-a-second'], district: another } };
 +  assert.ok(!JSON.stringify((await ask(MINE, { seed: one })).answered).includes('iso-a-second'));
++  // Only the class is: the assignment and the students are this district's.
++  const classOnly = await ask(MINE, { seed: { ...BASE, [`classes/${A.class}`]: { ...BASE[`classes/${A.class}`], district: another } } });
++  assert.equal(classOnly.answered, undefined);
++  assert.match(classOnly.failed.message, /class no longer exists/);
++  // Only one student's backup is: nothing in it is counted.
++  const [draftPath, draft] = draftAt(A.student, allThree);
++  const backupOnly = (await ask(MINE, { seed: { ...BASE, [draftPath]: { ...draft, district: another } } })).answered;
++  assert.deepEqual(backupOnly.students.find((student) => student.studentId === A.student), { studentId: A.student, state: 'notStarted', filled: 0, shown: 0 });
++  // The real database sends only the fields asked for (the one in these tests sends all): the district must be one of them.
++  assert.match(executableSource(read('functions/lib/notesProgressStore.js')), /\.select\("status", "mergedInto", DISTRICT_FIELD\)/);
 +  // Signed in as a district the platform does not have.
 +  assert.equal((await ask('teacher, unknown district')).answered, undefined);
 +});
@@ -1297,6 +1432,8 @@ index 000000000..0fc85b1d1
 +test('off as shipped: the build is told no, and nothing asks, draws or tells a student', async () => {
 +  assert.equal(NOTES_PROGRESS, false);
 +  assert.equal(notesProgressOn(), false);
++  // Both switches are off today, so only the source can say that it needs both.
++  assert.match(read('functions/shared/learningDesignSwitches.mjs'), /notesProgressOn = \(\) => \(globalThis\.__NOTES_PROGRESS__ \?\? \(NOTES_PROGRESS && CLASSWORK_NOTES\)\) === true;/);
 +  const { default: config } = await import('../../vite.config.js');
 +  const built = await config({ command: 'build', mode: 'production' });
 +  assert.equal(built.define['globalThis.__NOTES_PROGRESS__'], JSON.stringify(NOTES_PROGRESS && CLASSWORK_NOTES));
