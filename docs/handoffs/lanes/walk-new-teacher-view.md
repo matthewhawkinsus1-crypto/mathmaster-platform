@@ -13,7 +13,7 @@ Asked by the lanes lead: set 1 has the owner's yes (W1, W2, told to me by the le
 - **`npm run audit:theme-colors`: red, and it is the base's own.** All its lines name `GoalEvidencePage.jsx`, which set 1 does not touch.
 - **Worksheet audit, 30 December: TAKE,** read line by line; 359 near tests, 0 fail; 3 planted faults, 3 red.
 - **Where the owner's yes stands:** the lanes lead's board, OWNER'S ANSWERS, group 13, 16:22 UTC on 25 December. W1 is its T1; W2 is its T2, T3 and T4.
-- **Not run:** any browser job, by the lead's order.
+- **`teacher-new-view` passes on `bb68af84a813`,** run once on 30 December, ended 07:41: 3 of 3 commands exit 0, no alarm; 132 journeys, 0 findings, set 1's `tabInSight`, `left` and `unlinked` among them. On the shared rig at `8590bdb9345e`, which starts and is proved on this tree. **Not run:** the other browser jobs, `polish-screens` among them.
 - **Sets 2 to 7** wait for the owner and are cut once, after his answers.
 
 ## 2026-12-30 06:52 UTC: fit on the new line, tried and not cut; W3 to W16 are still open
