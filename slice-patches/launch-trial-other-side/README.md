@@ -54,7 +54,7 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 **The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53i, all off: the new student view's groups 5 to 9,
 moving examples and notes, Plane Space's student work, two changes to CI, and the built-in AI's proposals for teacher settings**, tree `370651a252c6`. **The third step is 54 to 57z, everything that acts with no
 switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, the brackets hint, the saved Classic choice, and the calculator on a short screen, tree `95651a536786`.
-**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `859feb673526`. **The last step is 62, the new teacher view as the standard**, tree `743ed67b26f7`: its release waits for the owner's own yes, and for the date rule its lane keeps. No step waits for a later one; each has its own runs.
+**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `859feb673526`. **Not in this list: the new teacher view as the standard** (`4d8191449905`, audit nine TAKE). It goes on last, after track 3, joined again there by its lane; its release waits for the owner's own yes and its lane's date rule. No step waits for a later one; each has its own runs.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -139,7 +139,6 @@ The fourth step:
 | `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `e692549dabbd` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
 | `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `77a128d12e9c` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
 | `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `859feb673526` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
-| `62-NEW-TEACHER-VIEW-IS-THE-STANDARD` | `4d819144990589d4d3c8abb87a06e8907a123b3cf4a24af51048dcfa6705c4cb` | `743ed67b26f7` | teacher view lane, unchanged; audit nine TAKE; **released only on the owner's own yes** | nothing |
 
 **58 to 61 act when released: the server and the website go out together.** As built, 58 to 60 add 85 bytes to each Home and 61 none.
 
