@@ -223,7 +223,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 - **To turn it on:** the server's release first, then the website's. To turn it off, the website first. No rules or index change.
 - **A lesson with unlimited tries gets the offer too,** after two misses.
 - **Bytes at first load:** off, 0.1 KB more for a student and for a teacher. On, 0.6 KB more for each. Sign-in does not change. All within the limit.
-- **Checked:** 12 new tests, 9 deliberate breaks that each go red, and a browser check of the real question screen on a laptop and a phone size. The switch ledger is clean on top of 12.
+- **Checked:** 11 new tests, 9 deliberate breaks that each go red, and a browser check of the real question screen on a laptop and a phone size. The switch ledger is clean on top of 12.
 - **Not done yet:** its whole run (under way) and audit four's reading.
 - **Not tried:** a real server, the whole lesson page (the browser check uses the real question screen in a small test page), a real class, a real phone, a screen reader.
 - **My Math Path is not touched.** That is a later step.
