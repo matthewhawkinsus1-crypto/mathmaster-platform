@@ -34,11 +34,11 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 | `3-HINTS-SAT-NEXT-43` | `6e76493ea1f00125f4e3b8c8bd1a061bbfb248b8b2840e9b11c1cc1b4f9b202d` | `57c03f63d360` | `a823c6996ae9` | TAKE |
 | `4-HINTS-SAT-LAST-42` | `9070b7d54642d1db53da300b1ecbd6734d2394f21f613f45b14cce0299aed603` | `a823c6996ae9` | `56d82838ac6c` | TAKE |
 | `5-SAT-TABLES-PRINT-NO-CODE` | `d229e1ef90fc9f1e2848b8916642eec79c617a0ca23f21f5c8986b9aef72d41f` | `56d82838ac6c` | `fcd91a4720c1` | TAKE |
-| `6-SAT-CIRCLE-FEEDBACK` | `a5089ffd6b0cb8618f40e4ae06f80d946588bd196733911a965760fe49a162c5` | `fcd91a4720c1` | `c2beb725c8d9` | not audited yet |
+| `6-SAT-CIRCLE-FEEDBACK` | `a5089ffd6b0cb8618f40e4ae06f80d946588bd196733911a965760fe49a162c5` | `fcd91a4720c1` | `c2beb725c8d9` | TAKE |
 
 The trees are without the files a tool writes. The first lane's mended `rebuild.mjs` (`aa029d5e5`) adds those. Run on patches 1 to 4: 55 families and 42 drafts differ in hints and versions alone, ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's. It refuses patch 5, as it should, because that changes prompts; boxed by hand, the ledger is at 0 with patch 5 too.
 
-**`rebuild.mjs` is not trusted yet:** an auditor got planted faults past the form used here. The proof that does not rest on it is this lane's `only-hints-moved.py`: in patches 1 to 4, 44 bank and draft files and 55 families, only the hint and version moved, and every copy agrees; in patch 5, six families, only the raw code gone and the version moved. The ledger is to be run again when that script is trusted.
+**`rebuild.mjs` is not trusted yet:** an auditor got planted faults past the form used here. The proof that does not rest on it is this lane's `only-hints-moved.py`: in patches 1 to 4, 44 bank and draft files and 55 families, only the hint and version moved, and every copy agrees; in patch 5, six families, only the raw code gone and the version moved. The ledger is proved without it, by two auditors with the repository's own command: at 0 for patches 1 to 4, and at 0 with patch 6 on top.
 
 **Audit:** TAKE on all five at `ebfd89b93`, nothing more asked (`docs/handoffs/lanes/audit-t15c.md` on `claude/lane-audit-t15c`). No patch has changed since.
 
@@ -62,7 +62,7 @@ Run on all four patches together with the ledger record, or on each where it say
 
 **Every test that names a changed family, every exam bank test and the four built lessons, with all five patches:** 45 files, 593 of 593. Each moved fingerprint was found first by computing it from the old question; the tool replaced nothing it could not match.
 
-**Patch 6, one line shown after a miss:** a new part of `pathHintsExams.test.mjs` was red on it before and is green after. That file, the exam bank tests that hold fingerprints and both SAT release checks pass: 44 of 44. A wider run of the files that read this line is under way.
+**Patch 6, one line shown after a miss:** a new part of `pathHintsExams.test.mjs` was red on it before and is green after. That file, the exam bank tests that hold fingerprints and both SAT release checks pass: 44 of 44. Every file that reads this line, and the exam bank tests: 79 files, 1,118 of 1,118. The audit says TAKE at `758c3603e`. The whole suite has not been run with patch 6.
 
 **Seen while reading those lines, not changed:** most of the 55 families show a general sentence after a miss ("Use the algebraic structure of the expression and preserve equivalence"), which helps little. That is a piece of work of its own.
 
