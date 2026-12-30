@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:34:38 +0000
+Date: Wed, 30 Dec 2026 15:50:55 +0000
 Subject: [PATCH] Teacher pages on a phone, piece 1: the switch, off, and the
  Gradebook as one block a student
 
@@ -12,14 +12,14 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
  .../teacher/phone/phoneLayouts.js.json        |   3 +
  .../teacher/phone/teacherPhoneSwitch.js.json  |   3 +
  src/components/teacher/next/TeacherRail.jsx   |   3 +
- .../teacher/phone/gradebookPhone.css          |  60 ++++++++++
+ .../teacher/phone/gradebookPhone.css          |  55 +++++++
  src/platform/teacher/phone/phoneLayouts.js    |  11 ++
- .../teacher/phone/teacherPhoneSwitch.js       |  17 +++
- .../teacherPhoneLayout.vite.config.mjs        |  14 +++
- .../teacherPhoneLayoutJourneys.mjs            | 109 ++++++++++++++++++
- tests/platform/teacherPhoneLayout.test.mjs    |  70 +++++++++++
+ .../teacher/phone/teacherPhoneSwitch.js       |  17 ++
+ .../teacherPhoneLayout.vite.config.mjs        |  14 ++
+ .../teacherPhoneLayoutJourneys.mjs            | 153 ++++++++++++++++++
+ tests/platform/teacherPhoneLayout.test.mjs    |  70 ++++++++
  vite.config.js                                |   3 +
- 13 files changed, 309 insertions(+), 1 deletion(-)
+ 13 files changed, 348 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/teacher-phone.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
@@ -60,12 +60,12 @@ index 0de22da63c2801ac628011d5c9882d6539db5e54..d7e2947cc061988d40f84b349cda6d64
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..28cf3296166076703568e4a71d064eb9da515f6d
+index 0000000000000000000000000000000000000000..045e76ec84b71c62bc645091f6239523bf503464
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"0f08aad312f991a0","at":"+1,60 (added)","box":"b","what":"TEACHER-PHONE: The Gradebook's phone layout: a stylesheet fetched only by code behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++{"key":"97a4b4611ad51773","at":"+1,55 (added)","box":"b","what":"TEACHER-PHONE: The Gradebook's phone layout: a stylesheet fetched only by code behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
 new file mode 100644
@@ -108,10 +108,10 @@ index 07ea53fd84d6c41525db2fee9de15ee7b4bff3f9..1ca0f093a80c187d3c13aee178753071
      if (moreRef.current) moreRef.current.open = false;
 diff --git a/src/components/teacher/phone/gradebookPhone.css b/src/components/teacher/phone/gradebookPhone.css
 new file mode 100644
-index 0000000000000000000000000000000000000000..02ed85daa5b220001c947b2dff00b68e22b13879
+index 0000000000000000000000000000000000000000..9010a0cd7445a8621e19c91befb9b472c42e6650
 --- /dev/null
 +++ b/src/components/teacher/phone/gradebookPhone.css
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,55 @@
 +/*
 + * THE GRADEBOOK ON A PHONE: one block a student in place of a table that
 + * slides. Loaded only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). It is
@@ -126,27 +126,23 @@ index 0000000000000000000000000000000000000000..02ed85daa5b220001c947b2dff00b68e
 +  /* The headings stay for a screen reader; each score carries its own on screen. */
 +  html[data-teacher-view='new'] #gradebook-scores thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 +
++  /* As many columns as whole words fit in: four, and with large text three or two. */
 +  html[data-teacher-view='new'] #gradebook-scores tbody tr {
 +    position: relative; display: grid; align-items: start; gap: 4px 8px; padding: 8px 28px 10px 4px;
-+    grid-template-areas: 'name name name score' 'warmup classwork practice dol' 'condition condition activity activity';
-+    grid-template-columns: repeat(4, minmax(0, 1fr));
++    grid-template-columns: repeat(auto-fit, minmax(calc(66 * var(--mm-px)), 1fr));
 +    border-bottom: 1px solid var(--mm-border-soft);
 +  }
++  /* The name's line keeps room for the score at its end. */
++  html[data-teacher-view='new'] #gradebook-scores tbody tr > * { display: block; min-width: 0; padding: 0 !important; border: 0 !important; }
++  html[data-teacher-view='new'] #gradebook-scores tbody th { grid-row: 1; grid-column: 1 / -1; padding-right: calc(54 * var(--mm-px)) !important; display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; text-align: left; font-size: calc(15 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2) { grid-row: 1; grid-column: 1 / -1; justify-self: end; text-align: right; line-height: 1.2; font-size: calc(18 * var(--mm-px)) !important; }
 +  /* Work not finished says what is missing, in words that need the block's whole width: the score takes a line of its own. */
-+  html[data-teacher-view='new'] #gradebook-scores tbody tr:has(> td:nth-child(2) > div) {
-+    grid-template-areas: 'name name name name' 'score score score score' 'warmup classwork practice dol' 'condition condition activity activity';
-+  }
-+  html[data-teacher-view='new'] #gradebook-scores tbody tr > * { display: block; min-width: 0; padding: 0 !important; border: 0 !important; overflow-wrap: anywhere; }
-+  html[data-teacher-view='new'] #gradebook-scores tbody th { grid-area: name; display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; text-align: left; font-size: calc(15 * var(--mm-px)) !important; }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2) { grid-area: score; text-align: right; font-size: calc(18 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2):has(> div) { grid-row: 2; justify-self: stretch; }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(2) > div { justify-content: flex-end; min-width: 0 !important; max-width: none !important; text-align: left; }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(3) { grid-area: warmup; }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(4) { grid-area: classwork; }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(5) { grid-area: practice; }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(6) { grid-area: dol; }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(7) { grid-area: condition; color: var(--mm-text-muted); }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(8) { grid-area: activity; text-align: right; white-space: normal !important; color: var(--mm-text-muted); }
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6) { font-size: calc(14 * var(--mm-px)) !important; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6) { font-size: calc(14 * var(--mm-px)) !important; line-height: 1.4; }
++  /* A mark beside a score goes to the next line whole. */
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6) > span { display: inline-block; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(7), html[data-teacher-view='new'] #gradebook-scores td:nth-child(8) { grid-column: span 2; white-space: normal !important; line-height: 1.4 !important; color: var(--mm-text-muted); }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(n + 3):nth-child(-n + 6)::before { display: block; color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 600; }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(3)::before { content: 'Warm-Up'; }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(4)::before { content: 'Classwork'; }
@@ -154,7 +150,7 @@ index 0000000000000000000000000000000000000000..02ed85daa5b220001c947b2dff00b68e
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(6)::before { content: 'DOL'; }
 +
 +  /* "Details" is the block itself, with an arrow at its edge. The name and its band stand above it. */
-+  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) { position: static; grid-row: 1; grid-column: 4; width: 0; height: 0; }
++  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) { position: static; grid-row: 1; grid-column: -2 / -1; width: 0; height: 0; }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button {
 +    position: absolute; inset: 0; width: 100%; border: 0 !important; border-radius: 0 !important; background: transparent !important; font-size: 0;
 +  }
@@ -163,8 +159,7 @@ index 0000000000000000000000000000000000000000..02ed85daa5b220001c947b2dff00b68e
 +  }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button:active { background: color-mix(in srgb, var(--mm-primary) 10%, transparent) !important; }
 +  html[data-teacher-view='new'] #gradebook-scores td:nth-child(9) button:focus-visible { outline: 3px solid var(--mm-primary); outline-offset: -3px; }
-+  html[data-teacher-view='new'] #gradebook-scores tbody th button,
-+  html[data-teacher-view='new'] #gradebook-scores td [title] { position: relative; z-index: 1; }
++  html[data-teacher-view='new'] #gradebook-scores tbody th button { position: relative; z-index: 1; }
 +  html[data-teacher-view='new'] #gradebook-scores tbody th button { min-height: 32px !important; }
 +
 +  /* The five counts, which filter the list, are one row that slides. */
@@ -234,10 +229,10 @@ index 0000000000000000000000000000000000000000..e91c57651102ec183ffef344a5645fe0
 +};
 diff --git a/tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..abe32fc7d3eb9704c29fcd1416958b6124d2e293
+index 0000000000000000000000000000000000000000..0f1345f7b764df8ddc0829f0fca9299dc8560ddc
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
-@@ -0,0 +1,109 @@
+@@ -0,0 +1,153 @@
 +// THE GRADEBOOK ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08-teacher-phone.md).
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
@@ -282,6 +277,30 @@ index 0000000000000000000000000000000000000000..abe32fc7d3eb9704c29fcd1416958b61
 +// Each student's cells as words, without the labels the phone layout draws.
 +const scores = (table) => table.locator('tbody tr').evaluateAll((rows) => rows.map((row) => [...row.cells].map((cell) => cell.textContent.replace(/\s+/g, ' ').trim())));
 +
++// Words cut in two by a line's end, and students one of whose parts lies over another or leaves the screen.
++const faults = (table) => table.evaluate((region) => {
++  const span = (node, from, to) => { const range = document.createRange(); range.setStart(node, from); range.setEnd(node, to); return range; };
++  const broken = [];
++  const words = document.createTreeWalker(region.querySelector('tbody'), NodeFilter.SHOW_TEXT);
++  while (words.nextNode()) {
++    const node = words.currentNode;
++    if (node.parentElement.closest('td:last-child')) continue;
++    for (const word of node.data.matchAll(/\S+/g)) if (new Set([...span(node, word.index, word.index + word[0].length).getClientRects()].map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++  }
++  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
++  const laid = [...region.querySelectorAll('tbody tr')].filter((row) => {
++    // What can be seen: each line of words, and each pill or button whole. (An empty wrapper round them is not seen.)
++    const cells = [...row.cells].slice(0, 8).map((cell) => {
++      const seen = [...cell.querySelectorAll('*')].filter((node) => !node.childElementCount).flatMap((node) => [...node.getClientRects()]);
++      const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
++      while (text.nextNode()) seen.push(...span(text.currentNode, 0, text.currentNode.data.length).getClientRects());
++      return seen.filter((box) => box.width);
++    });
++    return cells.some((lines, i) => lines.some((box) => box.left < 0 || box.right > document.documentElement.clientWidth || cells.slice(i + 1).some((others) => others.some((other) => over(box, other)))));
++  }).length;
++  return { broken, laid };
++});
++
 +const laptop = await openGradebook(1366, 768);
 +const known = await scores(laptop.table);
 +check(await laptop.table.locator('table').evaluate((node) => getComputedStyle(node).display) === 'table', 'laptop: the table, as it was');
@@ -292,24 +311,22 @@ index 0000000000000000000000000000000000000000..abe32fc7d3eb9704c29fcd1416958b61
 +  check(onHome === 0 && sheets.length > 0, `${width}: the layout is fetched with the gradebook, not with Home`, `${onHome} on Home, ${sheets.length} in all`);
 +  const read = await table.evaluate((region) => {
 +    const wide = document.documentElement.clientWidth;
-+    const boxes = (row) => [...row.cells].slice(0, 8).map((cell) => { const range = document.createRange(); range.selectNodeContents(cell); return range.getBoundingClientRect(); });
 +    const rows = [...region.querySelectorAll('tbody tr')];
-+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
 +    return {
 +      slides: region.scrollWidth - region.clientWidth,
 +      page: document.documentElement.scrollWidth - wide,
-+      off: rows.filter((row) => boxes(row).some((box) => box.width && (box.left < 0 || box.right > wide))).length,
-+      laid: rows.filter((row) => { const all = boxes(row).filter((box) => box.width); return all.some((a, i) => all.slice(i + 1).some((b) => over(a, b))); }).length,
 +      narrow: rows.filter((row) => [...row.cells[1].querySelectorAll('div')].some((box) => box.textContent.length > 60 && box.getBoundingClientRect().width < wide / 2)).length,
++      lines: [...new Set(rows.map((row) => [2, 3, 4, 5].map((at) => { const box = row.cells[at].getBoundingClientRect(); return `${Math.round(box.left)},${Math.round(box.top - row.cells[2].getBoundingClientRect().top)}`; }).join(' ')))],
 +      labels: [2, 3, 4, 5].map((at) => getComputedStyle(rows[0].cells[at], '::before').content.replaceAll('"', '')),
 +      press: rows.every((row) => { const button = row.cells[8].querySelector('button').getBoundingClientRect(); return button.height >= 44 && button.width >= wide - 40; }),
 +      unfinished: rows.filter((row) => row.cells[1].querySelector('div')).length,
 +    };
 +  });
 +  check(read.slides === 0 && read.page <= 0, `${width}: nothing slides sideways`, JSON.stringify(read));
-+  check(read.off === 0, `${width}: every word of every student is on the screen`, `${read.off} students cut`);
-+  check(read.laid === 0, `${width}: nothing lies over anything else`, `${read.laid} students`);
++  const plain = await faults(table);
++  check(plain.broken.length === 0 && plain.laid === 0, `${width}: every word of every student is on the screen, whole, and nothing lies over anything else`, `${plain.laid} students; ${plain.broken}`);
 +  check(read.unfinished > 0 && read.narrow === 0, `${width}: what is missing is said across the block, not in a narrow column`, `${read.narrow} of ${read.unfinished}`);
++  check(read.lines.length === 1, `${width}: the four parts of every student stand on one line, in the same places`, read.lines.join(' / '));
 +  check(read.labels.join('|') === 'Warm-Up|Classwork|Practice|DOL', `${width}: each part's score says which part it is`, read.labels.join('|'));
 +  check(read.press, `${width}: each student's block is one big button`);
 +  check(JSON.stringify(await scores(table)) === JSON.stringify(known), `${width}: the same students and the same scores as on a laptop`);
@@ -334,6 +351,28 @@ index 0000000000000000000000000000000000000000..abe32fc7d3eb9704c29fcd1416958b61
 +  await page.waitForTimeout(400);
 +  const left = await table.locator('tbody tr').count();
 +  check(left > 0 && left < known.length, `${width}: a count still filters the list`, `${left} of ${known.length}`);
++
++  // What the made-up class lacks, as the page writes it: marks beside a score, a Practice Pass, supports, times. And large text.
++  await page.getByRole('group', { name: 'Filter students by progress' }).getByRole('button', { name: /Students/ }).tap();
++  await table.locator('tbody tr').nth(20).waitFor();
++  await table.evaluate((region) => {
++    const [first, second] = region.querySelectorAll('tbody tr');
++    const mark = (cell, words) => { const span = document.createElement('span'); span.title = 'What the mark means'; span.textContent = words; span.style.cssText = 'margin-left:4px;padding:1px 5px;font-size:calc(10 * var(--mm-px))'; cell.append(span); };
++    mark(first.cells[2], 'LC'); mark(first.cells[2], 'R'); mark(first.cells[5], 'Held'); first.cells[4].textContent = 'Excused (Pass)';
++    second.cells[6].textContent = 'Accommodated: extended time, read aloud, calculator on every section, reduced workload';
++    second.cells[7].innerText = 'Total 42m 10s\nOn time 30m 0s · Late 12m 10s\nLast on-time: Dec 15, 2026, 10:12 PM\nLast late: Dec 16, 2026, 8:03 AM';
++  });
++  for (const percent of [100, 150, 200]) {
++    await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++    await page.waitForTimeout(200);
++    const { broken, laid } = await faults(table);
++    check(broken.length === 0 && laid === 0, `${width}: at ${percent}% text no word is cut in two and nothing lies over anything`, `${laid} students; ${[...new Set(broken)].join(', ')}`);
++  }
++  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  await table.locator('tbody tr').first().scrollIntoViewIfNeeded();
++  const held = await table.getByText('Held', { exact: true }).boundingBox();
++  await page.touchscreen.tap(held.x + held.width / 2, held.y + held.height / 2);
++  check(await page.getByRole('heading', { name: /^Adler, Kai · / }).waitFor({ timeout: 10_000 }).then(() => true, () => false), `${width}: a tap on a mark opens the details, which say what it means`);
 +  await context.close();
 +}
 +

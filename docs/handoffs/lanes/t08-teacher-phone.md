@@ -72,18 +72,19 @@ B and C start once A's switch and shared parts are pushed.
 - **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
 - **PH4** Class grid on a phone as one lesson at a time, as drawn? Recommended: yes.
 
-## Piece 1: the switch and the Gradebook, cut, NOT READY (audit and one browser job owed)
+## Piece 1: the switch and the Gradebook, second cut, NOT READY (audit, whole suite and one browser job owed)
 
-`slice-patches/t08-teacher-phone/01-SWITCH-AND-GRADEBOOK.patch`, sha256 `20afc3e79ccfbe604e9e04adcefd952f628dd7cd1a4fe52b81f5c38e00ef1db2`, tree `080a61e5bd47` from `e0e6a530627c`.
+`slice-patches/t08-teacher-phone/01-SWITCH-AND-GRADEBOOK.patch`, sha256 `a40cbcd213c76a7e0b8464773df6e03e9fa54694293480fb8f1602b890c0380b`, tree `db5e19e5c704` from `e0e6a530627c`. **It replaces the first cut, `20afc3e79ccf` (tree `080a61e5bd47`), which is void:** with large text, or a mark such as "Held" on a 360 phone, it cut words in two, and a tap on a mark did nothing.
 
-- **How:** one stylesheet, fetched when the Gradebook opens. The same table, students, scores and buttons; pressing a student's block presses "Details", the name still opens the student. No page's code is changed but one line in the new view's navigation.
+- **How:** one stylesheet, fetched when the Gradebook opens. The same table, students, scores and buttons; pressing a student's block presses "Details", the name still opens the student. No page's code is changed but an import and one line in the new view's navigation.
 - **Off:** the whole build is the base's, byte for byte (`diff -r`, same stamp). First load, sign-in / student Home / teacher Home: 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
-- **On, at 601, 768 and 1366 wide (768 and 600 high), and the usual view at 390:** full-page pictures are the base's to the pixel. Only the Gradebook was compared; no other page has a layout yet.
-- **On, at 390 and 360:** 29 of 29 browser checks, light and dark, sealed rig, no real phone.
-- **A cost to weigh:** a student's block is taller than a table row (145 against 91 px), so 30 students take 7.4 screens, not 5.1. Student ID, condition and activity are kept, as two of the three are nowhere else on the page in full. The drawing sent with PH2 left them out and was shorter.
-- **Broken on purpose:** 10 breaks in the code, 10 red in the unit test; 5 in the stylesheet, 5 red in the browser check (one of them by stopping on a press that could not land).
-- **Ledger** from the base in one step: 0. **Lint:** exit 0.
+- **On, at 601, 768 and 1366 wide (768 and 600 high), and the usual view at 390:** full-page pictures of the Gradebook are the base's to the pixel. No other page has a layout yet.
+- **On, at 390 light and 360 dark:** 37 of 37 browser checks, sealed rig. Among them: text at 100, 150 and 200%, and marks, a Practice Pass, supports and times written in by the check, because the made-up class has none.
+- **A cost to weigh:** 30 students take 6.1 screens at 390 wide, against 5.1 for today's table that slides (7.4 against 5.9 at 360). ID, condition and activity are kept; the drawing sent with PH2 left them out.
+- **Broken on purpose:** 10 breaks in the code, 10 red in the unit test (made on the first cut; the same code and unit test); 6 in the stylesheet, 6 red in the browser check.
+- **Ledger** from the base in one step: 0. **Lint:** exit 0. **Fit:** applies unchanged on the line at `3c48a26ae` (tree `28b5a5d27770`), nothing run there; after the trial folder it stops at one import line of `vite.config.js`.
 - **The browser check is in no CI job yet:** that needs a line in `.github/`, which is asked for, not taken.
+- **A slip, put right:** commit `d5e5f017e` of this branch took in two app files by mistake. The next commit put them back to the base. The branch holds pages and patches only.
 
 ## Run and not run
 

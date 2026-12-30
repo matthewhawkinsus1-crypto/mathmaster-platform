@@ -5,7 +5,6 @@ import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
 import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
-import { TEACHER_PHONE_LAYOUT } from './src/platform/teacher/phone/teacherPhoneSwitch.js'
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -85,8 +84,6 @@ export default defineConfig(() => {
       'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
-      // A phone's own layout for the teacher's pages (src/platform/teacher/phone/teacherPhoneSwitch.js), OFF as shipped: folded out.
-      'globalThis.__TEACHER_PHONE_LAYOUT__': JSON.stringify(TEACHER_PHONE_LAYOUT),
       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as

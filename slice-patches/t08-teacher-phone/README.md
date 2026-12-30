@@ -4,6 +4,6 @@ Base `ad2e1ba374aa` (tree `e0e6a530627c`). Each file by `git am`, in number orde
 
 | # | Tree after | What | Waits for |
 | --- | --- | --- | --- |
-| `01-SWITCH-AND-GRADEBOOK` | `080a61e5bd47` | the switch, off; the Gradebook on a phone as one block a student | the audit; turning on waits for the owner (PH1, PH2) |
+| `01-SWITCH-AND-GRADEBOOK` | `db5e19e5c704` | the switch, off; the Gradebook on a phone as one block a student | the audit; turning on waits for the owner (PH1, PH2) |
 
 Pictures: `pictures/gradebook-before-after.jpg` (390 off, 390 on, 360 on).
