@@ -1,0 +1,43 @@
+From 0ee781ab2943cfb684b60148d247f0766d57bb2b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 13:32:29 +0000
+Subject: [PATCH] Unfinished answer: the switch ledger counted over the whole
+ set, with the twelfth patch
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/serverGrading/unfinishedRules.mjs.json   | 4 +---
+ .../functionOperations/functionOperationsMath.mjs.json        | 4 +---
+ 2 files changed, 2 insertions(+), 6 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index 0b6a8893bdc75dbd79aad9e7677c27335523ce73..4e027098000673a4b5bdc22593c930681da3447c 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"1d17a91affa8eb4e","at":"+301,5","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
+-{"key":"c55d1b1af743002d","at":"+299,0","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
+-{"key":"dc239f432149e4a7","at":"+1,456 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth and tenth patches."}
++{"key":"cfb168a729eb4f4e","at":"+1,458 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+index b4a5a6ef283c8fa15a08fe0e8a54240610992fe1..fd762bbebd41d953d6e4cbf4cfbf2610d54a2c5e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
+@@ -1,11 +1,9 @@
+ [
+ {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+-{"key":"2a4bf7987a82d6e9","at":"+483,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
+ {"key":"2cbc8f120a7f5dc8","at":"+497,4","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+-{"key":"6b969d8993114fd1","at":"+475,19","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
++{"key":"64ead7d96a00cdab","at":"+475,20","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-uses-no-try.md, the seventh, ninth, tenth and twelfth patches."},
+ {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
+ {"key":"d73374f64668618b","at":"+2,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the excluded-values box reads what a student types; notes/unfinished-uses-no-try.md, the ninth patch."},
+-{"key":"e9a74b695431d0bc","at":"+480,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: more ways to say none in the excluded-values box; notes/unfinished-uses-no-try.md, the twelfth patch."},
+ {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"}
+ ]
+-- 
+2.43.0
+

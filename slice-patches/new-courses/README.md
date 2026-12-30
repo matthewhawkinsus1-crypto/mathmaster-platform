@@ -68,7 +68,8 @@ Everything not named here is the audited code, moved.
 | Lint | exit 0 |
 | Browser, courses on | Shapes, Proof Builder, exact answers, Unit Circle, piecewise graphs, waves, diagram looks: all pass. Printed worksheet: 40 questions, student 38 pages, answer key 37, teacher copy 37, nothing cut off. The last two again on 30: pass |
 | Full platform suite, patch 28 | 25,777 tests: 25,773 pass, 2 skipped, 2 fail: the worksheet's list, mended by 29, and the base's own `recordsWithoutDistrict.test.mjs` |
-| Full platform suite and tool tests, patch 30 | running |
+| Tool tests (`tests/tools`), patch 30 | 2,165 pass, none fail |
+| Full platform suite, patch 30 | running |
 | CI job `polish-screens`, patch 30 | to run |
 | Database emulator tests | not run: this container has no emulator |
 

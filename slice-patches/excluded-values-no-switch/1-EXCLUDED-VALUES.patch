@@ -1,6 +1,6 @@
-From 2f9b1f618ebd47f426e128d1d96c57355ee2a328 Mon Sep 17 00:00:00 2001
+From 0c3412a9d6286a46bc58237033bf1a0a3915edac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 13:16:37 +0000
+Date: Wed, 30 Dec 2026 13:32:53 +0000
 Subject: [PATCH] The excluded-values box reads what a student types
 
 Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
@@ -16,20 +16,21 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  create mode 100644 tests/platform/excludedValuesEntries.test.mjs
 
 diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
-index a797b957dd754c7af5de2859671a5e756f1d2063..f1c52ecb841e2849cb67e307779d689792f85af6 100644
+index a797b957dd754c7af5de2859671a5e756f1d2063..945eabc1c2740f5142a1db916ce3e9cdc5df4253 100644
 --- a/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs.json
-@@ -2,9 +2,14 @@
+@@ -1,10 +1,15 @@
+ [
  {"key":"07b81358bf148fd6","at":"+424,0","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
++{"key":"0e042e7e05a3783b","at":"+475","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
  {"key":"1a2ebf01d3985014","at":"+260,2","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
  {"key":"20728fc1ceaaa493","at":"+466,6","box":"d","what":"a comment: how each piece of the list is read"},
 +{"key":"3c5c78000dfb54ec","at":"+469,5","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
-+{"key":"49432a2ea945cbd9","at":"+475","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
  {"key":"55f5a90c5018550a","at":"+486","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"},
  {"key":"811d9638109a9ffa","at":"+324,10","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
  {"key":"9fd1f45448429c65","at":"+3","box":"d","what":"the import of the number reader the workshop, sequence and other tools already use"},
++{"key":"ba4a79f285dcf645","at":"+477","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
 +{"key":"d0a2216d2793c824","at":"+484","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
-+{"key":"d28bd3b663625509","at":"+477","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
 +{"key":"de5e5b721226796b","at":"+465","box":"a","what":"For the owner's yes (Q758): the excluded-values box reads the whole entry; notes/excluded-values-box.md"},
  {"key":"f8749a0d1d13476d","at":"+358,9","box":"d","what":"a typed quotient of functions is read in the usual order of operations"},
  {"key":"fca798c68909d09d","at":"+473,10","box":"d","what":"an excluded x-value typed 1/3, 1 1/2 or with a pasted minus is that number, not a word to skip: a right answer marked wrong, and 1, 1/2 marked right where only 1 is excluded; typedListFractions.test.mjs"}
@@ -48,7 +49,7 @@ index 0000000000000000000000000000000000000000..ad0202379c8fee5fa1c9202ec5c7f44e
 +
 +Held by `tests/platform/excludedValuesEntries.test.mjs`. The browser and the server share the grader, so Functions deploy with or before Hosting.
 diff --git a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
-index 1142ee3b7f5d3c5cec5ffcc36db95278afe85eea..c34121fbbaaa6cc98283dc9e08963baad46135ef 100644
+index 1142ee3b7f5d3c5cec5ffcc36db95278afe85eea..c34b16a7df99adb1fb2a813a0b945c5308ad11e5 100644
 --- a/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
 +++ b/functions/shared/toolMath/functionOperations/functionOperationsMath.mjs
 @@ -462,23 +462,26 @@ export const functionOperationAnswerMatches = (operation, submitted, expected, {
@@ -69,9 +70,9 @@ index 1142ee3b7f5d3c5cec5ffcc36db95278afe85eea..c34121fbbaaa6cc98283dc9e08963baa
 + * restrictions") are no value, as a blank is. With any other piece that is no
 + * number the answer is null, which matches nothing, not even "there are none".
   */
-+const NONE_EXCLUDED = /^(?:there (?:are|is) )?(?:none|no|nothing|n\/?a|dne|∅|\{\s*\}|no (?:excluded )?(?:x-?)?(?:values?|restrictions?|exclusions?))[.!]?$/i;
++const NONE_EXCLUDED = /^(?:(?:there (?:are|is) )?(?:none|nothing|no|no (?:excluded )?(?:x[- ]?)?(?:values?|restrictions?|exclusions?))(?: (?:are |is )?excluded)?|n\/?a|not applicable|dne|does not exist|∅|ø|\\varnothing|\\emptyset|\{\s*\}|\[\s*\])?$/i;
  export const parseExcludedValues = (submitted) => {
-+  if (NONE_EXCLUDED.test(String(submitted ?? '').trim())) return [];
++  if (NONE_EXCLUDED.test(String(submitted ?? '').replace(/([a-z])[.!]+/gi, '$1').trim())) return [];
    const pieces = String(submitted ?? '')
      .replace(/[−–—]/g, '-')
      .split(',')
@@ -86,7 +87,7 @@ index 1142ee3b7f5d3c5cec5ffcc36db95278afe85eea..c34121fbbaaa6cc98283dc9e08963baa
  export const restrictionsMatch = (submitted, expectedValues = []) => {
 diff --git a/tests/platform/excludedValuesEntries.test.mjs b/tests/platform/excludedValuesEntries.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..48037b9e03765d400a6a277cfb40911206fc031b
+index 0000000000000000000000000000000000000000..cc4c6f92cf89628283502990ea1adaa7b41fc995
 --- /dev/null
 +++ b/tests/platform/excludedValuesEntries.test.mjs
 @@ -0,0 +1,36 @@
@@ -115,14 +116,14 @@ index 0000000000000000000000000000000000000000..48037b9e03765d400a6a277cfb409112
 +});
 +
 +test('an empty box and the words for none say that nothing is excluded', () => {
-+  for (const entry of ['', '  ', 'none', 'None.', 'NONE', 'no', 'nothing', 'N/A', 'n/a', 'na', 'DNE', '∅', '{}', '{ }', 'no values', 'No restrictions', 'no excluded values', 'no x-values', 'there are none', 'There are no excluded values.']) {
++  for (const entry of ['', '  ', 'none', 'None', 'NONE.', ' none ', 'None!', 'no', 'nothing', 'none excluded', 'none are excluded', 'nothing is excluded', 'No values', 'no x-values', 'no x values', 'no restrictions', 'no exclusions', 'no excluded values', 'there are none', 'There are no excluded values.', 'N/A', 'n/a', 'NA', 'N.A.', 'not applicable', 'DNE', 'D.N.E.', 'does not exist', '∅', 'Ø', '\\varnothing', '{}', '{ }', '[]']) {
 +    assert.equal(right(entry, []), true, entry);
 +    assert.equal(right(entry, [2]), false, `${entry} where 2 is excluded`);
 +  }
 +});
 +
 +test('the whole entry is read', () => {
-+  for (const entry of ['2, five', '2, x', '2, abc', '2, x=5', '2, none', 'none, 2', 'abc', '?', 'x', 'x=7', 'all real numbers', 'not sure', '3/0', '2, 3/0']) {
++  for (const entry of ['2, five', '2, x', '2, abc', '2, x=5', '2, none', 'none, 2', 'nope', '.', '{', 'no idea', 'nothing works', 'abc', '?', 'x', 'x=7', 'all real numbers', 'not sure', '3/0', '2, 3/0']) {
 +    for (const values of [[], [2], [2, -5]]) assert.equal(right(entry, values), false, `${entry} where ${values.join(' and ') || 'nothing'} is excluded`);
 +  }
 +});
