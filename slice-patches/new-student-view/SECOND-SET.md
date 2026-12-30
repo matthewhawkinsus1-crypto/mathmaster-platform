@@ -2,7 +2,7 @@
 
 For the integrator, audit six and the after-release lane. **Not audited yet.** The README beside this has the first set (1 to 11).
 
-**Base:** `claude/lane-after-release-set` at `ad2e1ba374` with its list 02 to 60, tree `374de85ae3c2` without the list's own files. The trees below are with them, as `git write-tree` gives after each patch. Plain `git apply --index`, in this order.
+**Base:** `claude/lane-after-release-set` at `ad2e1ba374` with its list 02 to 60, which makes tree `49ded93b210f`. Plain `git apply --index`, in this order.
 
 ## A. The calculator, Q744. Audited already, unchanged
 
