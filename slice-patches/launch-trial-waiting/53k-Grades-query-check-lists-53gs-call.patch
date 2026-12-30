@@ -1,0 +1,12 @@
+diff --git a/tests/platform/gradesIndexExemptions.test.mjs b/tests/platform/gradesIndexExemptions.test.mjs
+index 9bb17b78d04caf2640a32c05637f5f782d279d40..1767f3967887db88bea9c9ef7095e5933ffd7d81 100644
+--- a/tests/platform/gradesIndexExemptions.test.mjs
++++ b/tests/platform/gradesIndexExemptions.test.mjs
+@@ -130,6 +130,7 @@ const SHARED_FILTER_CALL_SITES = [
+   { file: 'functions/lib/notesProgressStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
+   { file: 'functions/shared/latePointsReturn.mjs', clause: 'where(...studentsOfClassFilter(classId))' },
+   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
++  { file: 'functions/lib/teachingSettingsProposalRun.js', clause: 'where(...studentsOfClassFilter(id))' },
+   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+ ];
+ 
