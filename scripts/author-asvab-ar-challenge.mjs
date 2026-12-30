@@ -114,12 +114,15 @@ arc('6.4B', 'average-mileage-from-a-fuel-bill', {
 });
 
 arc('6.4B', 'reading-the-log-row-that-is-wrong', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'A {{machine}} runs at one steady rate, but one row of its log is wrong. The shift target is {{target}} {{item}}. What should the {{h3}}-hour row have read?',
   stimulus: {
     kind: 'table',
-    columns: ['Hours', '{{item}} made'],
-    rows: [['{{h1}}', '{{v1}}'], ['{{h2}}', '{{v2}}'], ['{{h3}}', '{{vBad}}'], ['{{h4}}', '{{v4}}']],
+    table: {
+      headers: ['Hours', '{{item}} made'],
+      rows: [['{{h1}}', '{{v1}}'], ['{{h2}}', '{{v2}}'], ['{{h3}}', '{{vBad}}'], ['{{h4}}', '{{v4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -234,12 +237,15 @@ arc('6.4C', 'total-crew-from-one-side', {
 });
 
 arc('6.4C', 'which-record-breaks-the-ratio', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Three of these batches were mixed to one ratio and one was not. The order sheet asks for {{spec}}. How many {{second}} does the odd batch need to match the others?',
   stimulus: {
     kind: 'table',
-    columns: ['Batch', '{{first}}', '{{second}}'],
-    rows: [['1', '{{f1}}', '{{s1}}'], ['2', '{{f2}}', '{{s2}}'], ['3', '{{f3}}', '{{sBad}}'], ['4', '{{f4}}', '{{s4}}']],
+    table: {
+      headers: ['Batch', '{{first}}', '{{second}}'],
+      rows: [['1', '{{f1}}', '{{s1}}'], ['2', '{{f2}}', '{{s2}}'], ['3', '{{f3}}', '{{sBad}}'], ['4', '{{f4}}', '{{s4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -350,13 +356,15 @@ arc('6.4D', 'hours-to-clear-a-backlog', {
 });
 
 arc('6.4D', 'which-supplier-is-cheaper-and-by-how-much', {
-  familyVersion: 4,
+  familyVersion: 5,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two suppliers quote as shown. On an order of {{want}} {{item}}, how much does the cheaper one save?',
   stimulus: {
     kind: 'table',
-    columns: ['Supplier', '{{item}}', 'Price'],
-    rows: [['A', '{{nA}}', '$\\${{pA}}$'], ['B', '{{nB}}', '$\\${{pB}}$']],
+    table: {
+      headers: ['Supplier', '{{item}}', 'Price'],
+      rows: [['A', '{{nA}}', '$\\${{pA}}$'], ['B', '{{nB}}', '$\\${{pB}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -457,13 +465,15 @@ arc('6.5A', 'drawn-length-from-a-budget', {
 });
 
 arc('6.5A', 'which-scale-row-is-wrong', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'A plan is drawn to one scale, but one row of this schedule does not fit it. What should that row read in feet?',
   stimulus: {
     kind: 'table',
-    columns: ['Drawn (in)', 'Real (ft)'],
-    rows: [['{{a1}}', '{{r1}}'], ['{{a2}}', '{{r2}}'], ['{{a3}}', '{{rBad}}'], ['{{a4}}', '{{r4}}']],
+    table: {
+      headers: ['Drawn (in)', 'Real (ft)'],
+      rows: [['{{a1}}', '{{r1}}'], ['{{a2}}', '{{r2}}'], ['{{a3}}', '{{rBad}}'], ['{{a4}}', '{{r4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -569,12 +579,15 @@ arc('6.4E', 'delivery-size-from-two-percents', {
 });
 
 arc('6.4E', 'gap-between-two-written-forms', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two {{shop}} records describe shares of one order of {{total}} {{item}}. The sheet expected a gap of {{expected}}. How many more {{item}} does the larger share cover?',
   stimulus: {
     kind: 'table',
-    columns: ['Record', 'Share'],
-    rows: [['First', '{{p}}%'], ['Second', '$\\frac{{{num}}}{{{den}}}$']],
+    table: {
+      headers: ['Record', 'Share'],
+      rows: [['First', '{{p}}%'], ['Second', '$\\frac{{{num}}}{{{den}}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -682,12 +695,15 @@ arc('6.4F', 'list-price-behind-a-benchmark-cut', {
 });
 
 arc('6.4F', 'which-claim-the-figures-support', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A {{crew}} logged two days against a target of {{total}} {{item}} and pledged {{pledge}}. How many more must be cleared to reach {{goal}}% of the target?',
   stimulus: {
     kind: 'table',
-    columns: ['Day', '{{item}} cleared'],
-    rows: [['1', '{{day1}}'], ['2', '{{day2}}']],
+    table: {
+      headers: ['Day', '{{item}} cleared'],
+      rows: [['1', '{{day1}}'], ['2', '{{day2}}']],
+    },
   },
   generator: {
     parameters: {
@@ -798,13 +814,15 @@ arc('6.4G', 'ticket-price-inside-a-total', {
 });
 
 arc('6.4G', 'total-cost-of-a-payment-plan', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two ways to pay for a $\\${{price}}$ {{tool}} are shown. What does plan A cost in total?',
   stimulus: {
     kind: 'table',
-    columns: ['Plan', 'Terms'],
-    rows: [['A', '{{p}}% deposit, then {{months}} payments of $\\${{monthly}}$'], ['B', 'full price less {{q}}%']],
+    table: {
+      headers: ['Plan', 'Terms'],
+      rows: [['A', '{{p}}% deposit, then {{months}} payments of $\\${{monthly}}$'], ['B', 'full price less {{q}}%']],
+    },
   },
   generator: {
     parameters: {
@@ -906,13 +924,15 @@ arc('6.4H', 'pieces-a-roll-yields', {
 });
 
 arc('6.4H', 'conversion-row-that-does-not-fit', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'This conversion chart should use one steady rate. One row does not. What should that row read?',
   stimulus: {
     kind: 'table',
-    columns: ['Pounds', 'Ounces'],
-    rows: [['{{a1}}', '{{o1}}'], ['{{a2}}', '{{o2}}'], ['{{a3}}', '{{oBad}}'], ['{{a4}}', '{{o4}}']],
+    table: {
+      headers: ['Pounds', 'Ounces'],
+      rows: [['{{a1}}', '{{o1}}'], ['{{a2}}', '{{o2}}'], ['{{a3}}', '{{oBad}}'], ['{{a4}}', '{{o4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -1019,13 +1039,15 @@ arc('6.5B', 'batch-size-from-a-failure-rate', {
 });
 
 arc('6.5B', 'which-shift-cleared-the-larger-share', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the shift that cleared more really clear?',
   stimulus: {
     kind: 'table',
-    columns: ['Shift', 'Batch', 'Cleared'],
-    rows: [['Early', '{{tA}}', '{{pA}}%'], ['Late', '{{tB}}', '{{pB}}%']],
+    table: {
+      headers: ['Shift', 'Batch', 'Cleared'],
+      rows: [['Early', '{{tA}}', '{{pA}}%'], ['Late', '{{tB}}', '{{pB}}%']],
+    },
   },
   generator: {
     parameters: {
@@ -1137,13 +1159,15 @@ arc('6.5C', 'order-size-behind-two-shares', {
 });
 
 arc('6.5C', 'correcting-the-record-that-disagrees', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Three clerks recorded the same share of {{total}} {{item}} and one disagrees. What should clerk C have recorded?',
   stimulus: {
     kind: 'table',
-    columns: ['Clerk', 'Record'],
-    rows: [['A', '{{p}}%'], ['B', '$\\frac{{{num}}}{{{den}}}$'], ['C', '{{cCount}} {{item}}']],
+    table: {
+      headers: ['Clerk', 'Record'],
+      rows: [['A', '{{p}}%'], ['B', '$\\frac{{{num}}}{{{den}}}$'], ['C', '{{cCount}} {{item}}']],
+    },
   },
   generator: {
     parameters: {
@@ -1250,13 +1274,15 @@ arc('7.4B', 'hours-behind-a-pay-packet', {
 });
 
 arc('7.4B', 'which-quote-is-cheapest-per-unit', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Three suppliers quote as shown. What does the cheapest one charge for {{want}} {{item}}?',
   stimulus: {
     kind: 'table',
-    columns: ['Supplier', '{{item}}', 'Price'],
-    rows: [['A', '{{nA}}', '$\\${{pA}}$'], ['B', '{{nB}}', '$\\${{pB}}$'], ['C', '{{nC}}', '$\\${{pC}}$']],
+    table: {
+      headers: ['Supplier', '{{item}}', 'Price'],
+      rows: [['A', '{{nA}}', '$\\${{pA}}$'], ['B', '{{nB}}', '$\\${{pB}}$'], ['C', '{{nC}}', '$\\${{pC}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -1364,13 +1390,15 @@ arc('7.4C', 'time-to-finish-with-a-head-start', {
 });
 
 arc('7.4C', 'steady-rate-row-that-fails', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'A pump is supposed to move a steady number of liters a minute. One reading does not fit. What should it read?',
   stimulus: {
     kind: 'table',
-    columns: ['Minutes', 'Liters'],
-    rows: [['{{m1}}', '{{l1}}'], ['{{m2}}', '{{l2}}'], ['{{m3}}', '{{lBad}}'], ['{{m4}}', '{{l4}}']],
+    table: {
+      headers: ['Minutes', 'Liters'],
+      rows: [['{{m1}}', '{{l1}}'], ['{{m2}}', '{{l2}}'], ['{{m3}}', '{{lBad}}'], ['{{m4}}', '{{l4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -1477,13 +1505,15 @@ arc('6.12C', 'run-needed-to-lift-an-average', {
 });
 
 arc('6.12C', 'average-pulled-by-one-large-load', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Five loads were logged as shown and {{logged}} was entered as the average. What is the average really?',
   stimulus: {
     kind: 'table',
-    columns: ['Load', '{{item}}'],
-    rows: [['1', '{{v1}}'], ['2', '{{v2}}'], ['3', '{{v3}}'], ['4', '{{v4}}'], ['5', '{{v5}}']],
+    table: {
+      headers: ['Load', '{{item}}'],
+      rows: [['1', '{{v1}}'], ['2', '{{v2}}'], ['3', '{{v3}}'], ['4', '{{v4}}'], ['5', '{{v5}}']],
+    },
   },
   generator: {
     parameters: {
@@ -1596,13 +1626,15 @@ arc('6.3B', 'original-run-behind-a-cut', {
 });
 
 arc('6.3B', 'scaling-row-that-does-not-hold', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Every run below was scaled by the same fraction, except one. What should that run have finished at?',
   stimulus: {
     kind: 'table',
-    columns: ['Before', 'After'],
-    rows: [['{{b1}}', '{{a1}}'], ['{{b2}}', '{{a2}}'], ['{{b3}}', '{{aBad}}'], ['{{b4}}', '{{a4}}']],
+    table: {
+      headers: ['Before', 'After'],
+      rows: [['{{b1}}', '{{a1}}'], ['{{b2}}', '{{a2}}'], ['{{b3}}', '{{aBad}}'], ['{{b4}}', '{{a4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -1645,12 +1677,15 @@ arc('6.3B', 'scaling-row-that-does-not-hold', {
 // Running a financial record.
 
 arc('6.14C', 'closing-balance-after-a-fee', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'application', representation: 'table',
   prompt: 'A register opened at $\\${{start}}$ and recorded the entries shown, then a $\\${{fee}}$ service charge. What is the closing balance?',
   stimulus: {
     kind: 'table',
-    columns: ['Entry', 'Amount'],
-    rows: [['Deposit', '$\\${{dep}}$'], ['Withdrawal', '$\\${{wd}}$'], ['Deposit', '$\\${{dep2}}$']],
+    table: {
+      headers: ['Entry', 'Amount'],
+      rows: [['Deposit', '$\\${{dep}}$'], ['Withdrawal', '$\\${{wd}}$'], ['Deposit', '$\\${{dep2}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -1817,13 +1852,15 @@ arc('7.13A', 'gross-behind-a-pay-slip', {
 });
 
 arc('7.13A', 'which-bracket-the-receipt-shows', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Three earners were taxed at the same rate, but one line of the table is wrong. What tax should that line show?',
   stimulus: {
     kind: 'table',
-    columns: ['Earner', 'Gross', 'Tax'],
-    rows: [['A', '$\\${{g1}}$', '$\\${{t1}}$'], ['B', '$\\${{g2}}$', '$\\${{tBad}}$'], ['C', '$\\${{g3}}$', '$\\${{t3}}$']],
+    table: {
+      headers: ['Earner', 'Gross', 'Tax'],
+      rows: [['A', '$\\${{g1}}$', '$\\${{t1}}$'], ['B', '$\\${{g2}}$', '$\\${{tBad}}$'], ['C', '$\\${{g3}}$', '$\\${{t3}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -2035,13 +2072,15 @@ arc('7.13F', 'list-price-behind-a-till-receipt', {
 });
 
 arc('7.13F', 'how-many-the-budget-buys-on-sale', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'The sale below runs while $\\${{budget}}$ is available to spend. How many {{tool}}s can be bought?',
   stimulus: {
     kind: 'table',
-    columns: ['Item', 'Value'],
-    rows: [['List price', '$\\${{price}}$'], ['Sale', '{{p}}% off'], ['Ordered last time', '{{ordered}}']],
+    table: {
+      headers: ['Item', 'Value'],
+      rows: [['List price', '$\\${{price}}$'], ['Sale', '{{p}}% off'], ['Ordered last time', '{{ordered}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2146,13 +2185,15 @@ arc('8.12A', 'term-behind-the-interest-charged', {
 });
 
 arc('8.12A', 'monthly-payment-on-a-loan', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A loan is set out below. What is the monthly payment, to the nearest dollar?',
   stimulus: {
     kind: 'table',
-    columns: ['Item', 'Value'],
-    rows: [['Amount borrowed', '$\\${{principal}}$'], ['Simple interest', '{{r}}% a year'], ['Term', '{{years}} years']],
+    table: {
+      headers: ['Item', 'Value'],
+      rows: [['Amount borrowed', '$\\${{principal}}$'], ['Simple interest', '{{r}}% a year'], ['Term', '{{years}} years']],
+    },
   },
   generator: {
     parameters: {
@@ -2255,12 +2296,15 @@ arc('8.12B', 'months-to-clear-a-balance', {
 });
 
 arc('8.12B', 'extra-paid-over-the-amount-borrowed', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A loan is repaid on the terms below. How much more than the amount borrowed is handed over?',
   stimulus: {
     kind: 'table',
-    columns: ['Item', 'Value'],
-    rows: [['Borrowed', '$\\${{principal}}$'], ['Monthly payment', '$\\${{payment}}$'], ['Months', '{{months}}']],
+    table: {
+      headers: ['Item', 'Value'],
+      rows: [['Borrowed', '$\\${{principal}}$'], ['Monthly payment', '$\\${{payment}}$'], ['Months', '{{months}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2367,12 +2411,15 @@ arc('7.4D', 'value-before-a-rise-and-a-fee', {
 });
 
 arc('7.4D', 'percent-rise-between-two-readings', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Output was logged over two years as shown. What was the percent increase?',
   stimulus: {
     kind: 'table',
-    columns: ['Year', '{{item}}'],
-    rows: [['1', '{{before}}'], ['2', '{{after}}']],
+    table: {
+      headers: ['Year', '{{item}}'],
+      rows: [['1', '{{before}}'], ['2', '{{after}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2473,12 +2520,15 @@ arc('7.4E', 'litres-needed-to-fill-an-order', {
 });
 
 arc('7.4E', 'heavier-load-across-two-systems', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Using 1 kilogram = 1000 grams, two loads were weighed as shown. What is the heavier load in grams?',
   stimulus: {
     kind: 'table',
-    columns: ['Load', 'Weight'],
-    rows: [['A', '{{kg}} kilograms'], ['B', '{{grams}} grams']],
+    table: {
+      headers: ['Load', 'Weight'],
+      rows: [['A', '{{kg}} kilograms'], ['B', '{{grams}} grams']],
+    },
   },
   generator: {
     parameters: {
@@ -2544,12 +2594,15 @@ arc('7.3B', 'temperature-over-two-nights', {
 });
 
 arc('7.3B', 'stock-before-four-adjustments', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'table',
   prompt: 'The adjustments below were applied to a stock of {{item}}, leaving {{end}}. What was the stock before them?',
   stimulus: {
     kind: 'table',
-    columns: ['Adjustment', 'Change'],
-    rows: [['1', '+{{a}}'], ['2', '-{{b}}'], ['3', '+{{c}}'], ['4', '-{{d}}']],
+    table: {
+      headers: ['Adjustment', 'Change'],
+      rows: [['1', '+{{a}}'], ['2', '-{{b}}'], ['3', '+{{c}}'], ['4', '-{{d}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2662,13 +2715,15 @@ arc('A.3B', 'hours-until-a-tank-reaches-a-level', {
 });
 
 arc('A.3B', 'level-the-tank-started-from', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 4, dok: 3, taskType: 'reverseReasoning', representation: 'table',
   prompt: 'A tank falls by the same amount every hour. Using the readings below, how much did it hold at hour zero?',
   stimulus: {
     kind: 'table',
-    columns: ['Hour', 'Liters'],
-    rows: [['{{h1}}', '{{l1}}'], ['{{h2}}', '{{l2}}']],
+    table: {
+      headers: ['Hour', 'Liters'],
+      rows: [['{{h1}}', '{{l1}}'], ['{{h2}}', '{{l2}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2702,13 +2757,15 @@ arc('A.3B', 'level-the-tank-started-from', {
 });
 
 arc('A.3B', 'faster-of-a-rising-and-a-falling-tank', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two tanks were logged over the same {{hours}} hours. How many liters an hour does the falling one lose?',
   stimulus: {
     kind: 'table',
-    columns: ['Tank', 'Start', 'End'],
-    rows: [['A', '{{aStart}}', '{{aEnd}}'], ['B', '{{bStart}}', '{{bEnd}}']],
+    table: {
+      headers: ['Tank', 'Start', 'End'],
+      rows: [['A', '{{aStart}}', '{{aEnd}}'], ['B', '{{bStart}}', '{{bEnd}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2817,12 +2874,15 @@ arc('A2.6L', 'crew-needed-to-meet-a-deadline', {
 });
 
 arc('A2.6L', 'setting-that-keeps-the-product-fixed', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Setting and speed vary inversely, so every pair below should give one product. One does not. What speed should it show?',
   stimulus: {
     kind: 'table',
-    columns: ['Setting', 'Speed'],
-    rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{yBad}}'], ['{{x4}}', '{{y4}}']],
+    table: {
+      headers: ['Setting', 'Speed'],
+      rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{yBad}}'], ['{{x4}}', '{{y4}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2928,13 +2988,15 @@ arc('6.9C', 'how-many-fit-in-each-case', {
 });
 
 arc('6.9C', 'space-left-on-a-shelf', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A shelf is described below. Stock arrives in boxes of {{per}} but goes on the shelf one at a time. How many more {{item}} fit?',
   stimulus: {
     kind: 'table',
-    columns: ['Shelf', 'Amount'],
-    rows: [['Holds at most', '{{limit}}'], ['Already on it', '{{on}}'], ['Ordered', '{{ordered}}']],
+    table: {
+      headers: ['Shelf', 'Amount'],
+      rows: [['Holds at most', '{{limit}}'], ['Already on it', '{{on}}'], ['Ordered', '{{ordered}}']],
+    },
   },
   generator: {
     parameters: {
@@ -3034,13 +3096,15 @@ arc('7.10C', 'hours-inside-a-bill', {
 });
 
 arc('7.10C', 'hours-a-budget-covers', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A job is costed below. How many whole hours of labor can be paid for?',
   stimulus: {
     kind: 'table',
-    columns: ['Item', 'Amount'],
-    rows: [['Budget', '$\\${{budget}}$'], ['Permit', '$\\${{permit}}$'], ['Labor', '$\\${{rate}}$ an hour']],
+    table: {
+      headers: ['Item', 'Amount'],
+      rows: [['Budget', '$\\${{budget}}$'], ['Permit', '$\\${{permit}}$'], ['Labor', '$\\${{rate}}$ an hour']],
+    },
   },
   generator: {
     parameters: {
@@ -3141,13 +3205,15 @@ arc('8.8B', 'month-the-two-plans-level', {
 });
 
 arc('8.8B', 'total-paid-on-the-better-plan', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Over {{months}} months, which of the two plans below costs less, and what is its total?',
   stimulus: {
     kind: 'table',
-    columns: ['Plan', 'Joining', 'Monthly'],
-    rows: [['A', '$\\${{feeA}}$', '$\\${{rateA}}$'], ['B', '$\\${{feeB}}$', '$\\${{rateB}}$']],
+    table: {
+      headers: ['Plan', 'Joining', 'Monthly'],
+      rows: [['A', '$\\${{feeA}}$', '$\\${{rateA}}$'], ['B', '$\\${{feeB}}$', '$\\${{rateB}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -3252,13 +3318,15 @@ arc('8.12C', 'monthly-amount-a-target-needs', {
 });
 
 arc('8.12C', 'months-still-to-go', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'A savings plan stands as below. How many more months until the target is reached?',
   stimulus: {
     kind: 'table',
-    columns: ['Item', 'Amount'],
-    rows: [['Target', '$\\${{target}}$'], ['Saved so far', '$\\${{saved}}$'], ['Each month', '$\\${{monthly}}$']],
+    table: {
+      headers: ['Item', 'Amount'],
+      rows: [['Target', '$\\${{target}}$'], ['Saved so far', '$\\${{saved}}$'], ['Each month', '$\\${{monthly}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -3363,12 +3431,15 @@ arc('8.12D', 'deposit-behind-a-two-year-balance', {
 });
 
 arc('8.12D', 'what-compounding-adds-over-simple', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two accounts each hold $\\${{principal}}$ at {{r}}% for two years, as shown. What does the compound account hold?',
   stimulus: {
     kind: 'table',
-    columns: ['Account', 'Interest'],
-    rows: [['X', 'simple'], ['Y', 'compounded yearly']],
+    table: {
+      headers: ['Account', 'Interest'],
+      rows: [['X', 'simple'], ['Y', 'compounded yearly']],
+    },
   },
   generator: {
     parameters: {
@@ -3467,12 +3538,15 @@ arc('8.12G', 'monthly-saving-to-close-a-gap', {
 });
 
 arc('8.12G', 'cost-of-the-cheaper-route', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Two routes to the same degree are costed below. What does the cheaper route cost in all?',
   stimulus: {
     kind: 'table',
-    columns: ['Route', 'Years', 'Cost a year'],
-    rows: [['Direct', '4', '$\\${{costA}}$'], ['Transfer', '2 then 2', '$\\${{costB1}}$ then $\\${{costB2}}$']],
+    table: {
+      headers: ['Route', 'Years', 'Cost a year'],
+      rows: [['Direct', '4', '$\\${{costA}}$'], ['Transfer', '2 then 2', '$\\${{costB1}}$ then $\\${{costB2}}$']],
+    },
   },
   generator: {
     parameters: {

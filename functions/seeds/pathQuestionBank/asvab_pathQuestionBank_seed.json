@@ -20814,7 +20814,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.10C:situation-for-a-two-step-equation",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -20879,7 +20879,7 @@
         },
         {
           "id": "choice-b",
-          "label": "A repair bill of $\\${{total}}$ was cut by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?",
+          "label": "A repair bill of $\\${{total}}$ was raised by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?",
           "error": "signError"
         },
         {
@@ -26792,7 +26792,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.2D:least-of-four-negatives",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -26849,7 +26849,7 @@
           }
         },
         "derived": {
-          "frac": "a*d-1"
+          "frac": "a*d+1"
         },
         "constraints": [
           "0-a!=0-b",
@@ -81414,7 +81414,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.3F:between-which-rows-the-lines-cross",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 3,
@@ -81465,10 +81465,10 @@
       "solutionReview": {
         "headline": "A crossing sits between the last row where one leads and the first where the other does.",
         "reasoning": [
-          "Line 2 is still below line 1 at $x = {{x2}}$ and above it at $x = {{x3}}$.",
+          "Line 2 is still below line 1 at $x = {{low}}$ and above it at $x = {{high}}$.",
           "The two must therefore have crossed somewhere in between."
         ],
-        "answerSummary": "Between ${{x2}}$ and ${{x3}}$."
+        "answerSummary": "Between ${{low}}$ and ${{high}}$."
       },
       "attemptFeedback": [
         "Check which column is larger in each row before choosing."
@@ -81483,15 +81483,20 @@
             "min": 1,
             "max": 5
           },
-          "lead": {
+          "gap": {
             "type": "int",
-            "min": 4,
-            "max": 9
+            "min": 1,
+            "max": 3
           },
           "gain": {
             "type": "int",
-            "min": 2,
+            "min": 3,
             "max": 8
+          },
+          "left": {
+            "type": "int",
+            "min": 1,
+            "max": 7
           },
           "slow": {
             "type": "int",
@@ -81503,6 +81508,13 @@
           "x2": "x1+1",
           "x3": "x1+2",
           "x4": "x1+3",
+          "low": "x1+gap-1",
+          "high": "x1+gap",
+          "lowB": "x1+gap%3",
+          "highB": "x1+gap%3+1",
+          "lowC": "x1+(gap+1)%3",
+          "highC": "x1+(gap+1)%3+1",
+          "lead": "gain*(gap-1)+left",
           "p1": "20+lead",
           "p2": "20+lead+slow",
           "p3": "20+lead+2*slow",
@@ -81513,24 +81525,23 @@
           "q4": "20+3*(slow+gain)"
         },
         "constraints": [
-          "gain<lead",
-          "2*gain>lead"
+          "left<gain"
         ]
       },
       "assessmentItemFormat": "multipleChoice",
       "choices": [
         {
           "id": "choice-a",
-          "label": "${{x2}} \\text{ and } {{x3}}$"
+          "label": "${{low}} \\text{ and } {{high}}$"
         },
         {
           "id": "choice-b",
-          "label": "${{x3}} \\text{ and } {{x4}}$",
+          "label": "${{lowC}} \\text{ and } {{highC}}$",
           "error": "forgotFinalStep"
         },
         {
           "id": "choice-c",
-          "label": "${{x1}} \\text{ and } {{x2}}$",
+          "label": "${{lowB}} \\text{ and } {{highB}}$",
           "error": "offByOneStep"
         },
         {
@@ -104183,7 +104194,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4B:reading-the-log-row-that-is-wrong",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -104200,28 +104211,30 @@
       "prompt": "A {{machine}} runs at one steady rate, but one row of its log is wrong. The shift target is {{target}} {{item}}. What should the {{h3}}-hour row have read?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Hours",
-          "{{item}} made"
-        ],
-        "rows": [
-          [
-            "{{h1}}",
-            "{{v1}}"
+        "table": {
+          "headers": [
+            "Hours",
+            "{{item}} made"
           ],
-          [
-            "{{h2}}",
-            "{{v2}}"
-          ],
-          [
-            "{{h3}}",
-            "{{vBad}}"
-          ],
-          [
-            "{{h4}}",
-            "{{v4}}"
+          "rows": [
+            [
+              "{{h1}}",
+              "{{v1}}"
+            ],
+            [
+              "{{h2}}",
+              "{{v2}}"
+            ],
+            [
+              "{{h3}}",
+              "{{vBad}}"
+            ],
+            [
+              "{{h4}}",
+              "{{v4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the rate from the rows that agree.",
@@ -104730,7 +104743,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4C:which-record-breaks-the-ratio",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -104747,33 +104760,35 @@
       "prompt": "Three of these batches were mixed to one ratio and one was not. The order sheet asks for {{spec}}. How many {{second}} does the odd batch need to match the others?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Batch",
-          "{{first}}",
-          "{{second}}"
-        ],
-        "rows": [
-          [
-            "1",
-            "{{f1}}",
-            "{{s1}}"
+        "table": {
+          "headers": [
+            "Batch",
+            "{{first}}",
+            "{{second}}"
           ],
-          [
-            "2",
-            "{{f2}}",
-            "{{s2}}"
-          ],
-          [
-            "3",
-            "{{f3}}",
-            "{{sBad}}"
-          ],
-          [
-            "4",
-            "{{f4}}",
-            "{{s4}}"
+          "rows": [
+            [
+              "1",
+              "{{f1}}",
+              "{{s1}}"
+            ],
+            [
+              "2",
+              "{{f2}}",
+              "{{s2}}"
+            ],
+            [
+              "3",
+              "{{f3}}",
+              "{{sBad}}"
+            ],
+            [
+              "4",
+              "{{f4}}",
+              "{{s4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the ratio from the batches that agree.",
@@ -105284,7 +105299,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4D:which-supplier-is-cheaper-and-by-how-much",
-      "familyVersion": 4,
+      "familyVersion": 5,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -105301,23 +105316,25 @@
       "prompt": "Two suppliers quote as shown. On an order of {{want}} {{item}}, how much does the cheaper one save?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Supplier",
-          "{{item}}",
-          "Price"
-        ],
-        "rows": [
-          [
-            "A",
-            "{{nA}}",
-            "$\\${{pA}}$"
+        "table": {
+          "headers": [
+            "Supplier",
+            "{{item}}",
+            "Price"
           ],
-          [
-            "B",
-            "{{nB}}",
-            "$\\${{pB}}$"
+          "rows": [
+            [
+              "A",
+              "{{nA}}",
+              "$\\${{pA}}$"
+            ],
+            [
+              "B",
+              "{{nB}}",
+              "$\\${{pB}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Compare the prices each, not the quoted totals.",
@@ -105769,7 +105786,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.5A:which-scale-row-is-wrong",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -105786,28 +105803,30 @@
       "prompt": "A plan is drawn to one scale, but one row of this schedule does not fit it. What should that row read in feet?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Drawn (in)",
-          "Real (ft)"
-        ],
-        "rows": [
-          [
-            "{{a1}}",
-            "{{r1}}"
+        "table": {
+          "headers": [
+            "Drawn (in)",
+            "Real (ft)"
           ],
-          [
-            "{{a2}}",
-            "{{r2}}"
-          ],
-          [
-            "{{a3}}",
-            "{{rBad}}"
-          ],
-          [
-            "{{a4}}",
-            "{{r4}}"
+          "rows": [
+            [
+              "{{a1}}",
+              "{{r1}}"
+            ],
+            [
+              "{{a2}}",
+              "{{r2}}"
+            ],
+            [
+              "{{a3}}",
+              "{{rBad}}"
+            ],
+            [
+              "{{a4}}",
+              "{{r4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the scale from the rows that agree.",
@@ -106280,7 +106299,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4E:gap-between-two-written-forms",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -106297,20 +106316,22 @@
       "prompt": "Two {{shop}} records describe shares of one order of {{total}} {{item}}. The sheet expected a gap of {{expected}}. How many more {{item}} does the larger share cover?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Record",
-          "Share"
-        ],
-        "rows": [
-          [
-            "First",
-            "{{p}}%"
+        "table": {
+          "headers": [
+            "Record",
+            "Share"
           ],
-          [
-            "Second",
-            "$\\frac{{{num}}}{{{den}}}$"
+          "rows": [
+            [
+              "First",
+              "{{p}}%"
+            ],
+            [
+              "Second",
+              "$\\frac{{{num}}}{{{den}}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Put both shares into {{item}} before comparing.",
@@ -106807,7 +106828,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4F:which-claim-the-figures-support",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -106824,20 +106845,22 @@
       "prompt": "A {{crew}} logged two days against a target of {{total}} {{item}} and pledged {{pledge}}. How many more must be cleared to reach {{goal}}% of the target?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Day",
-          "{{item}} cleared"
-        ],
-        "rows": [
-          [
-            "1",
-            "{{day1}}"
+        "table": {
+          "headers": [
+            "Day",
+            "{{item}} cleared"
           ],
-          [
-            "2",
-            "{{day2}}"
+          "rows": [
+            [
+              "1",
+              "{{day1}}"
+            ],
+            [
+              "2",
+              "{{day2}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "The goal is a percentage of the target, not the whole of it.",
@@ -107325,7 +107348,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4G:total-cost-of-a-payment-plan",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -107342,20 +107365,22 @@
       "prompt": "Two ways to pay for a $\\${{price}}$ {{tool}} are shown. What does plan A cost in total?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Plan",
-          "Terms"
-        ],
-        "rows": [
-          [
-            "A",
-            "{{p}}% deposit, then {{months}} payments of $\\${{monthly}}$"
+        "table": {
+          "headers": [
+            "Plan",
+            "Terms"
           ],
-          [
-            "B",
-            "full price less {{q}}%"
+          "rows": [
+            [
+              "A",
+              "{{p}}% deposit, then {{months}} payments of $\\${{monthly}}$"
+            ],
+            [
+              "B",
+              "full price less {{q}}%"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A deposit and installments are both part of the plan.",
@@ -107821,7 +107846,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.4H:conversion-row-that-does-not-fit",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -107838,28 +107863,30 @@
       "prompt": "This conversion chart should use one steady rate. One row does not. What should that row read?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Pounds",
-          "Ounces"
-        ],
-        "rows": [
-          [
-            "{{a1}}",
-            "{{o1}}"
+        "table": {
+          "headers": [
+            "Pounds",
+            "Ounces"
           ],
-          [
-            "{{a2}}",
-            "{{o2}}"
-          ],
-          [
-            "{{a3}}",
-            "{{oBad}}"
-          ],
-          [
-            "{{a4}}",
-            "{{o4}}"
+          "rows": [
+            [
+              "{{a1}}",
+              "{{o1}}"
+            ],
+            [
+              "{{a2}}",
+              "{{o2}}"
+            ],
+            [
+              "{{a3}}",
+              "{{oBad}}"
+            ],
+            [
+              "{{a4}}",
+              "{{o4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the rate from the rows that agree.",
@@ -108336,7 +108363,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.5B:which-shift-cleared-the-larger-share",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -108353,23 +108380,25 @@
       "prompt": "Two shifts worked different sized batches, as shown, and the log reported a gap of {{reported}}. How many more {{item}} did the shift that cleared more really clear?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Shift",
-          "Batch",
-          "Cleared"
-        ],
-        "rows": [
-          [
-            "Early",
-            "{{tA}}",
-            "{{pA}}%"
+        "table": {
+          "headers": [
+            "Shift",
+            "Batch",
+            "Cleared"
           ],
-          [
-            "Late",
-            "{{tB}}",
-            "{{pB}}%"
+          "rows": [
+            [
+              "Early",
+              "{{tA}}",
+              "{{pA}}%"
+            ],
+            [
+              "Late",
+              "{{tB}}",
+              "{{pB}}%"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Turn each percentage into a count before comparing.",
@@ -108864,7 +108893,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.5C:correcting-the-record-that-disagrees",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -108881,24 +108910,26 @@
       "prompt": "Three clerks recorded the same share of {{total}} {{item}} and one disagrees. What should clerk C have recorded?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Clerk",
-          "Record"
-        ],
-        "rows": [
-          [
-            "A",
-            "{{p}}%"
+        "table": {
+          "headers": [
+            "Clerk",
+            "Record"
           ],
-          [
-            "B",
-            "$\\frac{{{num}}}{{{den}}}$"
-          ],
-          [
-            "C",
-            "{{cCount}} {{item}}"
+          "rows": [
+            [
+              "A",
+              "{{p}}%"
+            ],
+            [
+              "B",
+              "$\\frac{{{num}}}{{{den}}}$"
+            ],
+            [
+              "C",
+              "{{cCount}} {{item}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Two records agree; correct the third to match them.",
@@ -109377,7 +109408,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.4B:which-quote-is-cheapest-per-unit",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -109394,28 +109425,30 @@
       "prompt": "Three suppliers quote as shown. What does the cheapest one charge for {{want}} {{item}}?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Supplier",
-          "{{item}}",
-          "Price"
-        ],
-        "rows": [
-          [
-            "A",
-            "{{nA}}",
-            "$\\${{pA}}$"
+        "table": {
+          "headers": [
+            "Supplier",
+            "{{item}}",
+            "Price"
           ],
-          [
-            "B",
-            "{{nB}}",
-            "$\\${{pB}}$"
-          ],
-          [
-            "C",
-            "{{nC}}",
-            "$\\${{pC}}$"
+          "rows": [
+            [
+              "A",
+              "{{nA}}",
+              "$\\${{pA}}$"
+            ],
+            [
+              "B",
+              "{{nB}}",
+              "$\\${{pB}}$"
+            ],
+            [
+              "C",
+              "{{nC}}",
+              "$\\${{pC}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "The lowest quoted total is not the lowest price each.",
@@ -109919,7 +109952,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.4C:steady-rate-row-that-fails",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -109936,28 +109969,30 @@
       "prompt": "A pump is supposed to move a steady number of liters a minute. One reading does not fit. What should it read?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Minutes",
-          "Liters"
-        ],
-        "rows": [
-          [
-            "{{m1}}",
-            "{{l1}}"
+        "table": {
+          "headers": [
+            "Minutes",
+            "Liters"
           ],
-          [
-            "{{m2}}",
-            "{{l2}}"
-          ],
-          [
-            "{{m3}}",
-            "{{lBad}}"
-          ],
-          [
-            "{{m4}}",
-            "{{l4}}"
+          "rows": [
+            [
+              "{{m1}}",
+              "{{l1}}"
+            ],
+            [
+              "{{m2}}",
+              "{{l2}}"
+            ],
+            [
+              "{{m3}}",
+              "{{lBad}}"
+            ],
+            [
+              "{{m4}}",
+              "{{l4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the rate from the readings that agree.",
@@ -110426,7 +110461,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.12C:average-pulled-by-one-large-load",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -110443,32 +110478,34 @@
       "prompt": "Five loads were logged as shown and {{logged}} was entered as the average. What is the average really?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Load",
-          "{{item}}"
-        ],
-        "rows": [
-          [
-            "1",
-            "{{v1}}"
+        "table": {
+          "headers": [
+            "Load",
+            "{{item}}"
           ],
-          [
-            "2",
-            "{{v2}}"
-          ],
-          [
-            "3",
-            "{{v3}}"
-          ],
-          [
-            "4",
-            "{{v4}}"
-          ],
-          [
-            "5",
-            "{{v5}}"
+          "rows": [
+            [
+              "1",
+              "{{v1}}"
+            ],
+            [
+              "2",
+              "{{v2}}"
+            ],
+            [
+              "3",
+              "{{v3}}"
+            ],
+            [
+              "4",
+              "{{v4}}"
+            ],
+            [
+              "5",
+              "{{v5}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "One large load pulls the average above the middle value.",
@@ -110963,7 +111000,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.3B:scaling-row-that-does-not-hold",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -110980,28 +111017,30 @@
       "prompt": "Every run below was scaled by the same fraction, except one. What should that run have finished at?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Before",
-          "After"
-        ],
-        "rows": [
-          [
-            "{{b1}}",
-            "{{a1}}"
+        "table": {
+          "headers": [
+            "Before",
+            "After"
           ],
-          [
-            "{{b2}}",
-            "{{a2}}"
-          ],
-          [
-            "{{b3}}",
-            "{{aBad}}"
-          ],
-          [
-            "{{b4}}",
-            "{{a4}}"
+          "rows": [
+            [
+              "{{b1}}",
+              "{{a1}}"
+            ],
+            [
+              "{{b2}}",
+              "{{a2}}"
+            ],
+            [
+              "{{b3}}",
+              "{{aBad}}"
+            ],
+            [
+              "{{b4}}",
+              "{{a4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the fraction from the runs that agree.",
@@ -111158,7 +111197,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.14C:closing-balance-after-a-fee",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -111175,24 +111214,26 @@
       "prompt": "A register opened at $\\${{start}}$ and recorded the entries shown, then a $\\${{fee}}$ service charge. What is the closing balance?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Entry",
-          "Amount"
-        ],
-        "rows": [
-          [
-            "Deposit",
-            "$\\${{dep}}$"
+        "table": {
+          "headers": [
+            "Entry",
+            "Amount"
           ],
-          [
-            "Withdrawal",
-            "$\\${{wd}}$"
-          ],
-          [
-            "Deposit",
-            "$\\${{dep2}}$"
+          "rows": [
+            [
+              "Deposit",
+              "$\\${{dep}}$"
+            ],
+            [
+              "Withdrawal",
+              "$\\${{wd}}$"
+            ],
+            [
+              "Deposit",
+              "$\\${{dep2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Deposits add, withdrawals and charges take away.",
@@ -111979,7 +112020,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.13A:which-bracket-the-receipt-shows",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -111996,28 +112037,30 @@
       "prompt": "Three earners were taxed at the same rate, but one line of the table is wrong. What tax should that line show?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Earner",
-          "Gross",
-          "Tax"
-        ],
-        "rows": [
-          [
-            "A",
-            "$\\${{g1}}$",
-            "$\\${{t1}}$"
+        "table": {
+          "headers": [
+            "Earner",
+            "Gross",
+            "Tax"
           ],
-          [
-            "B",
-            "$\\${{g2}}$",
-            "$\\${{tBad}}$"
-          ],
-          [
-            "C",
-            "$\\${{g3}}$",
-            "$\\${{t3}}$"
+          "rows": [
+            [
+              "A",
+              "$\\${{g1}}$",
+              "$\\${{t1}}$"
+            ],
+            [
+              "B",
+              "$\\${{g2}}$",
+              "$\\${{tBad}}$"
+            ],
+            [
+              "C",
+              "$\\${{g3}}$",
+              "$\\${{t3}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the rate from the lines that agree.",
@@ -112975,7 +113018,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.13F:how-many-the-budget-buys-on-sale",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -112992,24 +113035,26 @@
       "prompt": "The sale below runs while $\\${{budget}}$ is available to spend. How many {{tool}}s can be bought?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Item",
-          "Value"
-        ],
-        "rows": [
-          [
-            "List price",
-            "$\\${{price}}$"
+        "table": {
+          "headers": [
+            "Item",
+            "Value"
           ],
-          [
-            "Sale",
-            "{{p}}% off"
-          ],
-          [
-            "Ordered last time",
-            "{{ordered}}"
+          "rows": [
+            [
+              "List price",
+              "$\\${{price}}$"
+            ],
+            [
+              "Sale",
+              "{{p}}% off"
+            ],
+            [
+              "Ordered last time",
+              "{{ordered}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Price one at the sale rate before dividing the budget.",
@@ -113480,7 +113525,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:8.12A:monthly-payment-on-a-loan",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -113497,24 +113542,26 @@
       "prompt": "A loan is set out below. What is the monthly payment, to the nearest dollar?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Item",
-          "Value"
-        ],
-        "rows": [
-          [
-            "Amount borrowed",
-            "$\\${{principal}}$"
+        "table": {
+          "headers": [
+            "Item",
+            "Value"
           ],
-          [
-            "Simple interest",
-            "{{r}}% a year"
-          ],
-          [
-            "Term",
-            "{{years}} years"
+          "rows": [
+            [
+              "Amount borrowed",
+              "$\\${{principal}}$"
+            ],
+            [
+              "Simple interest",
+              "{{r}}% a year"
+            ],
+            [
+              "Term",
+              "{{years}} years"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Interest is repaid alongside the amount borrowed.",
@@ -113960,7 +114007,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:8.12B:extra-paid-over-the-amount-borrowed",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -113977,24 +114024,26 @@
       "prompt": "A loan is repaid on the terms below. How much more than the amount borrowed is handed over?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Item",
-          "Value"
-        ],
-        "rows": [
-          [
-            "Borrowed",
-            "$\\${{principal}}$"
+        "table": {
+          "headers": [
+            "Item",
+            "Value"
           ],
-          [
-            "Monthly payment",
-            "$\\${{payment}}$"
-          ],
-          [
-            "Months",
-            "{{months}}"
+          "rows": [
+            [
+              "Borrowed",
+              "$\\${{principal}}$"
+            ],
+            [
+              "Monthly payment",
+              "$\\${{payment}}$"
+            ],
+            [
+              "Months",
+              "{{months}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Total the payments before comparing with the loan.",
@@ -114458,7 +114507,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.4D:percent-rise-between-two-readings",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -114475,20 +114524,22 @@
       "prompt": "Output was logged over two years as shown. What was the percent increase?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Year",
-          "{{item}}"
-        ],
-        "rows": [
-          [
-            "1",
-            "{{before}}"
+        "table": {
+          "headers": [
+            "Year",
+            "{{item}}"
           ],
-          [
-            "2",
-            "{{after}}"
+          "rows": [
+            [
+              "1",
+              "{{before}}"
+            ],
+            [
+              "2",
+              "{{after}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A percent increase is measured against the starting value.",
@@ -114933,7 +114984,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.4E:heavier-load-across-two-systems",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -114950,20 +115001,22 @@
       "prompt": "Using 1 kilogram = 1000 grams, two loads were weighed as shown. What is the heavier load in grams?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Load",
-          "Weight"
-        ],
-        "rows": [
-          [
-            "A",
-            "{{kg}} kilograms"
+        "table": {
+          "headers": [
+            "Load",
+            "Weight"
           ],
-          [
-            "B",
-            "{{grams}} grams"
+          "rows": [
+            [
+              "A",
+              "{{kg}} kilograms"
+            ],
+            [
+              "B",
+              "{{grams}} grams"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Put both weights in one unit before comparing.",
@@ -115253,7 +115306,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.3B:stock-before-four-adjustments",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -115270,28 +115323,30 @@
       "prompt": "The adjustments below were applied to a stock of {{item}}, leaving {{end}}. What was the stock before them?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Adjustment",
-          "Change"
-        ],
-        "rows": [
-          [
-            "1",
-            "+{{a}}"
+        "table": {
+          "headers": [
+            "Adjustment",
+            "Change"
           ],
-          [
-            "2",
-            "-{{b}}"
-          ],
-          [
-            "3",
-            "+{{c}}"
-          ],
-          [
-            "4",
-            "-{{d}}"
+          "rows": [
+            [
+              "1",
+              "+{{a}}"
+            ],
+            [
+              "2",
+              "-{{b}}"
+            ],
+            [
+              "3",
+              "+{{c}}"
+            ],
+            [
+              "4",
+              "-{{d}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Total the changes, then undo them.",
@@ -115792,7 +115847,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:A.3B:level-the-tank-started-from",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -115809,20 +115864,22 @@
       "prompt": "A tank falls by the same amount every hour. Using the readings below, how much did it hold at hour zero?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Hour",
-          "Liters"
-        ],
-        "rows": [
-          [
-            "{{h1}}",
-            "{{l1}}"
+        "table": {
+          "headers": [
+            "Hour",
+            "Liters"
           ],
-          [
-            "{{h2}}",
-            "{{l2}}"
+          "rows": [
+            [
+              "{{h1}}",
+              "{{l1}}"
+            ],
+            [
+              "{{h2}}",
+              "{{l2}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Run the rate backwards to hour zero.",
@@ -115966,7 +116023,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:A.3B:faster-of-a-rising-and-a-falling-tank",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -115983,23 +116040,25 @@
       "prompt": "Two tanks were logged over the same {{hours}} hours. How many liters an hour does the falling one lose?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Tank",
-          "Start",
-          "End"
-        ],
-        "rows": [
-          [
-            "A",
-            "{{aStart}}",
-            "{{aEnd}}"
+        "table": {
+          "headers": [
+            "Tank",
+            "Start",
+            "End"
           ],
-          [
-            "B",
-            "{{bStart}}",
-            "{{bEnd}}"
+          "rows": [
+            [
+              "A",
+              "{{aStart}}",
+              "{{aEnd}}"
+            ],
+            [
+              "B",
+              "{{bStart}}",
+              "{{bEnd}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A rate is the change shared over the time.",
@@ -116472,7 +116531,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:A2.6L:setting-that-keeps-the-product-fixed",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -116489,28 +116548,30 @@
       "prompt": "Setting and speed vary inversely, so every pair below should give one product. One does not. What speed should it show?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Setting",
-          "Speed"
-        ],
-        "rows": [
-          [
-            "{{x1}}",
-            "{{y1}}"
+        "table": {
+          "headers": [
+            "Setting",
+            "Speed"
           ],
-          [
-            "{{x2}}",
-            "{{y2}}"
-          ],
-          [
-            "{{x3}}",
-            "{{yBad}}"
-          ],
-          [
-            "{{x4}}",
-            "{{y4}}"
+          "rows": [
+            [
+              "{{x1}}",
+              "{{y1}}"
+            ],
+            [
+              "{{x2}}",
+              "{{y2}}"
+            ],
+            [
+              "{{x3}}",
+              "{{yBad}}"
+            ],
+            [
+              "{{x4}}",
+              "{{y4}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Recover the fixed product from the pairs that agree.",
@@ -116996,7 +117057,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:6.9C:space-left-on-a-shelf",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -117013,24 +117074,26 @@
       "prompt": "A shelf is described below. Stock arrives in boxes of {{per}} but goes on the shelf one at a time. How many more {{item}} fit?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Shelf",
-          "Amount"
-        ],
-        "rows": [
-          [
-            "Holds at most",
-            "{{limit}}"
+        "table": {
+          "headers": [
+            "Shelf",
+            "Amount"
           ],
-          [
-            "Already on it",
-            "{{on}}"
-          ],
-          [
-            "Ordered",
-            "{{ordered}}"
+          "rows": [
+            [
+              "Holds at most",
+              "{{limit}}"
+            ],
+            [
+              "Already on it",
+              "{{on}}"
+            ],
+            [
+              "Ordered",
+              "{{ordered}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Room left is the limit less what is already there.",
@@ -117502,7 +117565,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:7.10C:hours-a-budget-covers",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -117519,24 +117582,26 @@
       "prompt": "A job is costed below. How many whole hours of labor can be paid for?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Item",
-          "Amount"
-        ],
-        "rows": [
-          [
-            "Budget",
-            "$\\${{budget}}$"
+        "table": {
+          "headers": [
+            "Item",
+            "Amount"
           ],
-          [
-            "Permit",
-            "$\\${{permit}}$"
-          ],
-          [
-            "Labor",
-            "$\\${{rate}}$ an hour"
+          "rows": [
+            [
+              "Budget",
+              "$\\${{budget}}$"
+            ],
+            [
+              "Permit",
+              "$\\${{permit}}$"
+            ],
+            [
+              "Labor",
+              "$\\${{rate}}$ an hour"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "The permit is paid before any labor.",
@@ -117996,7 +118061,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:8.8B:total-paid-on-the-better-plan",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -118013,23 +118078,25 @@
       "prompt": "Over {{months}} months, which of the two plans below costs less, and what is its total?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Plan",
-          "Joining",
-          "Monthly"
-        ],
-        "rows": [
-          [
-            "A",
-            "$\\${{feeA}}$",
-            "$\\${{rateA}}$"
+        "table": {
+          "headers": [
+            "Plan",
+            "Joining",
+            "Monthly"
           ],
-          [
-            "B",
-            "$\\${{feeB}}$",
-            "$\\${{rateB}}$"
+          "rows": [
+            [
+              "A",
+              "$\\${{feeA}}$",
+              "$\\${{rateA}}$"
+            ],
+            [
+              "B",
+              "$\\${{feeB}}$",
+              "$\\${{rateB}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Total both plans over the whole period.",
@@ -118515,7 +118582,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:8.12C:months-still-to-go",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -118532,24 +118599,26 @@
       "prompt": "A savings plan stands as below. How many more months until the target is reached?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Item",
-          "Amount"
-        ],
-        "rows": [
-          [
-            "Target",
-            "$\\${{target}}$"
+        "table": {
+          "headers": [
+            "Item",
+            "Amount"
           ],
-          [
-            "Saved so far",
-            "$\\${{saved}}$"
-          ],
-          [
-            "Each month",
-            "$\\${{monthly}}$"
+          "rows": [
+            [
+              "Target",
+              "$\\${{target}}$"
+            ],
+            [
+              "Saved so far",
+              "$\\${{saved}}$"
+            ],
+            [
+              "Each month",
+              "$\\${{monthly}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Only the shortfall still takes months.",
@@ -118989,7 +119058,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:8.12D:what-compounding-adds-over-simple",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -119006,20 +119075,22 @@
       "prompt": "Two accounts each hold $\\${{principal}}$ at {{r}}% for two years, as shown. What does the compound account hold?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Account",
-          "Interest"
-        ],
-        "rows": [
-          [
-            "X",
-            "simple"
+        "table": {
+          "headers": [
+            "Account",
+            "Interest"
           ],
-          [
-            "Y",
-            "compounded yearly"
+          "rows": [
+            [
+              "X",
+              "simple"
+            ],
+            [
+              "Y",
+              "compounded yearly"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Compounding pays on interest already earned.",
@@ -119456,7 +119527,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:ar:8.12G:cost-of-the-cheaper-route",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -119473,23 +119544,25 @@
       "prompt": "Two routes to the same degree are costed below. What does the cheaper route cost in all?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Route",
-          "Years",
-          "Cost a year"
-        ],
-        "rows": [
-          [
-            "Direct",
-            "4",
-            "$\\${{costA}}$"
+        "table": {
+          "headers": [
+            "Route",
+            "Years",
+            "Cost a year"
           ],
-          [
-            "Transfer",
-            "2 then 2",
-            "$\\${{costB1}}$ then $\\${{costB2}}$"
+          "rows": [
+            [
+              "Direct",
+              "4",
+              "$\\${{costA}}$"
+            ],
+            [
+              "Transfer",
+              "2 then 2",
+              "$\\${{costB1}}$ then $\\${{costB2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Total every year of each route before comparing.",
@@ -120315,7 +120388,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.2B:absolute-value-row-that-fails",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 5,
@@ -120332,28 +120405,30 @@
       "prompt": "One row below does not record $\\left|a\\right| + \\left|b\\right|$ correctly. What should it read?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "a",
-          "b",
-          "Recorded"
-        ],
-        "rows": [
-          [
-            "-{{a1}}",
-            "{{b1}}",
-            "{{r1}}"
+        "table": {
+          "headers": [
+            "a",
+            "b",
+            "Recorded"
           ],
-          [
-            "-{{a2}}",
-            "-{{b2}}",
-            "{{rBad}}"
-          ],
-          [
-            "{{a3}}",
-            "-{{b3}}",
-            "{{r3}}"
+          "rows": [
+            [
+              "-{{a1}}",
+              "{{b1}}",
+              "{{r1}}"
+            ],
+            [
+              "-{{a2}}",
+              "-{{b2}}",
+              "{{rBad}}"
+            ],
+            [
+              "{{a3}}",
+              "-{{b3}}",
+              "{{r3}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Absolute value makes every entry positive before adding.",
@@ -123836,7 +123911,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.4A:input-where-two-rules-differ-by-a-set-amount",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -123845,32 +123920,12 @@
       "examCalculatorMode": "none",
       "assessedConstruct": "6.4A",
       "taskType": "interpretation",
-      "representation": "table",
+      "representation": "symbolic",
       "authoring": {
         "source": "MathMaster ASVAB fidelity rebuild",
         "kit": "ccmr-asvab-v2.1"
       },
       "prompt": "Rule A is $y = {{a}}x$ and Rule B is $y = x + {{b}}$. At which listed input does A exceed B by ${{gap}}$?",
-      "stimulus": {
-        "kind": "table",
-        "columns": [
-          "Input"
-        ],
-        "rows": [
-          [
-            "{{k}}"
-          ],
-          [
-            "{{i_low}}"
-          ],
-          [
-            "{{i_high}}"
-          ],
-          [
-            "{{i_odd}}"
-          ]
-        ]
-      },
       "solutionReview": {
         "headline": "The gap between an additive and a multiplicative rule grows steadily.",
         "reasoning": [
@@ -124431,7 +124486,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.6A:column-that-a-rate-change-moves",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -124448,23 +124503,25 @@
       "prompt": "The table records two shifts. Which column changes if the pay rate changes but the hours do not?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Hours",
-          "Parts made",
-          "Pay"
-        ],
-        "rows": [
-          [
-            "{{h}}",
-            "{{parts}}",
-            "$\\${{pay}}$"
+        "table": {
+          "headers": [
+            "Hours",
+            "Parts made",
+            "Pay"
           ],
-          [
-            "{{h2}}",
-            "{{parts2}}",
-            "$\\${{pay2}}$"
+          "rows": [
+            [
+              "{{h}}",
+              "{{parts}}",
+              "$\\${{pay}}$"
+            ],
+            [
+              "{{h2}}",
+              "{{parts2}}",
+              "$\\${{pay2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A change reaches only the quantities that depend on it.",
@@ -124852,7 +124909,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.6B:value-of-the-rule-at-zero",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -124869,24 +124926,26 @@
       "prompt": "Every row follows one rule of the form $y = kx + b$. What is $y$ when $x$ is zero?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "x",
-          "y"
-        ],
-        "rows": [
-          [
-            "{{x1}}",
-            "{{y1}}"
+        "table": {
+          "headers": [
+            "x",
+            "y"
           ],
-          [
-            "{{x2}}",
-            "{{y2}}"
-          ],
-          [
-            "{{x3}}",
-            "{{y3}}"
+          "rows": [
+            [
+              "{{x1}}",
+              "{{y1}}"
+            ],
+            [
+              "{{x2}}",
+              "{{y2}}"
+            ],
+            [
+              "{{x3}}",
+              "{{y3}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "The value at zero is what is left once the rate is removed.",
@@ -127130,7 +127189,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.10B:value-that-clears-two-conditions",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -127139,32 +127198,12 @@
       "examCalculatorMode": "none",
       "assessedConstruct": "6.10B",
       "taskType": "interpretation",
-      "representation": "table",
+      "representation": "symbolic",
       "authoring": {
         "source": "MathMaster ASVAB fidelity rebuild",
         "kit": "ccmr-asvab-v2.1"
       },
       "prompt": "Which listed value satisfies both ${{a}}x \\le {{t}}$ and $x > {{lo}}$?",
-      "stimulus": {
-        "kind": "table",
-        "columns": [
-          "Value"
-        ],
-        "rows": [
-          [
-            "{{vk}}"
-          ],
-          [
-            "{{lo}}"
-          ],
-          [
-            "{{tooBig}}"
-          ],
-          [
-            "{{tooSmall}}"
-          ]
-        ]
-      },
       "solutionReview": {
         "headline": "A value must satisfy every condition, not just one.",
         "reasoning": [
@@ -127683,7 +127722,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.11:point-farther-from-one-axis-than-the-other",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -127692,32 +127731,12 @@
       "examCalculatorMode": "none",
       "assessedConstruct": "6.11",
       "taskType": "interpretation",
-      "representation": "table",
+      "representation": "symbolic",
       "authoring": {
         "source": "MathMaster ASVAB fidelity rebuild",
         "kit": "ccmr-asvab-v2.1"
       },
       "prompt": "Which listed point sits farther from the horizontal axis than from the vertical axis?",
-      "stimulus": {
-        "kind": "table",
-        "columns": [
-          "Point"
-        ],
-        "rows": [
-          [
-            "$({{x1}}, -{{y1}})$"
-          ],
-          [
-            "$(-{{x2}}, {{y2}})$"
-          ],
-          [
-            "$({{x3}}, {{y3}})$"
-          ],
-          [
-            "$(-{{x4}}, -{{y4}})$"
-          ]
-        ]
-      },
       "solutionReview": {
         "headline": "Compare the sizes of the coordinates, not their signs.",
         "reasoning": [
@@ -129415,7 +129434,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.7C:what-a-table-of-values-settles",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -129432,28 +129451,30 @@
       "prompt": "The table evaluates $E$ and $F$ at three inputs. What does it show?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "x",
-          "E",
-          "F"
-        ],
-        "rows": [
-          [
-            "{{x1}}",
-            "{{e1}}",
-            "{{e1}}"
+        "table": {
+          "headers": [
+            "x",
+            "E",
+            "F"
           ],
-          [
-            "{{x2}}",
-            "{{e2}}",
-            "{{e2}}"
-          ],
-          [
-            "{{x3}}",
-            "{{e3}}",
-            "{{f3}}"
+          "rows": [
+            [
+              "{{x1}}",
+              "{{e1}}",
+              "{{e1}}"
+            ],
+            [
+              "{{x2}}",
+              "{{e2}}",
+              "{{e2}}"
+            ],
+            [
+              "{{x3}}",
+              "{{e3}}",
+              "{{f3}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Agreement on a few inputs proves nothing; one disagreement proves a lot.",
@@ -129879,7 +129900,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.7D:row-that-misuses-a-property",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -129896,36 +129917,38 @@
       "prompt": "Three rows rewrite an expression correctly and one does not. Which row is wrong?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Row",
-          "Rewritten as"
-        ],
-        "rows": [
-          [
-            "$1$",
-            "${{a}} + (x + {{b}}) = ({{a}} + x) + {{b}}$"
+        "table": {
+          "headers": [
+            "Row",
+            "Rewritten as"
           ],
-          [
-            "$2$",
-            "${{a}}(x + {{b}}) = {{a}}x + {{ab}}$"
-          ],
-          [
-            "$3$",
-            "${{a}} \\times ({{b}} \\times x) = ({{a}} \\times {{b}}) \\times ({{a}} \\times x)$"
-          ],
-          [
-            "$4$",
-            "${{a}}x + {{b}}x = ({{a}} + {{b}})x$"
+          "rows": [
+            [
+              "$1$",
+              "${{a}} \\times ({{b}} \\times x) = ({{a}} \\times {{b}}) \\times ({{a}} \\times x)$"
+            ],
+            [
+              "$2$",
+              "${{a}}(x + {{b}}) = {{a}}x + {{ab}}$"
+            ],
+            [
+              "$3$",
+              "${{a}} + (x + {{b}}) = ({{a}} + x) + {{b}}$"
+            ],
+            [
+              "$4$",
+              "${{a}}x + {{b}}x = ({{a}} + {{b}})x$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Distributing works across a sum, never across a product.",
         "reasoning": [
           "Multiplication distributes over addition, not over another multiplication.",
-          "Row $3$ multiplies by ${{a}}$ twice, so it is ${{a}}$ times too large."
+          "Row $1$ multiplies by ${{a}}$ twice, so it is ${{a}}$ times too large."
         ],
-        "answerSummary": "Row $3$ is wrong."
+        "answerSummary": "Row $1$ is wrong."
       },
       "attemptFeedback": [
         "Regrouping a sum and collecting like terms are both sound."
@@ -129958,7 +129981,7 @@
       "choices": [
         {
           "id": "choice-a",
-          "label": "Row $3$"
+          "label": "Row $1$"
         },
         {
           "id": "choice-b",
@@ -129967,7 +129990,7 @@
         },
         {
           "id": "choice-c",
-          "label": "Row $1$",
+          "label": "Row $3$",
           "error": "orderOfOperations"
         },
         {
@@ -130419,7 +130442,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:6.8D:how-much-more-the-second-plate-covers",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -130436,23 +130459,25 @@
       "prompt": "The table lists two trapezoidal plates. How much more does the second cover?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Plate",
-          "Parallel edges (cm)",
-          "Height (cm)"
-        ],
-        "rows": [
-          [
-            "first",
-            "${{a1}}$ and ${{b1}}$",
-            "${{h1}}$"
+        "table": {
+          "headers": [
+            "Plate",
+            "Parallel edges (cm)",
+            "Height (cm)"
           ],
-          [
-            "second",
-            "${{a2}}$ and ${{b2}}$",
-            "${{h2}}$"
+          "rows": [
+            [
+              "first",
+              "${{a1}}$ and ${{b1}}$",
+              "${{h1}}$"
+            ],
+            [
+              "second",
+              "${{a2}}$ and ${{b2}}$",
+              "${{h2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Work out each area in full before comparing.",
@@ -131140,7 +131165,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:7.2:row-that-sorts-a-value-wrongly",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -131157,33 +131182,35 @@
       "prompt": "Each row claims the smallest set a value belongs to. Which row is wrong?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Row",
-          "Value",
-          "Smallest set claimed"
-        ],
-        "rows": [
-          [
-            "$1$",
-            "${{w}}$",
-            "whole numbers"
+        "table": {
+          "headers": [
+            "Row",
+            "Value",
+            "Smallest set claimed"
           ],
-          [
-            "$2$",
-            "$-{{a}}$",
-            "integers"
-          ],
-          [
-            "$3$",
-            "$\\frac{{{n}}}{{{d}}}$",
-            "integers"
-          ],
-          [
-            "$4$",
-            "$-\\frac{{{n}}}{{{d}}}$",
-            "rational numbers"
+          "rows": [
+            [
+              "$1$",
+              "${{w}}$",
+              "whole numbers"
+            ],
+            [
+              "$2$",
+              "$-{{a}}$",
+              "integers"
+            ],
+            [
+              "$3$",
+              "$-\\frac{{{n}}}{{{d}}}$",
+              "rational numbers"
+            ],
+            [
+              "$4$",
+              "$\\frac{{{n}}}{{{d}}}$",
+              "integers"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A fraction in lowest terms with a denominator above one is never an integer.",
@@ -131191,7 +131218,7 @@
           "$\\frac{{{n}}}{{{d}}}$ is not a whole number of units, so it is not an integer.",
           "The smallest set it belongs to is the rational numbers."
         ],
-        "answerSummary": "Row $3$ is wrong."
+        "answerSummary": "Row $4$ is wrong."
       },
       "attemptFeedback": [
         "A negative whole number really is an integer, so that row is sound."
@@ -131231,12 +131258,12 @@
       "choices": [
         {
           "id": "choice-a",
-          "label": "Row $4$",
+          "label": "Row $3$",
           "error": "partialTotal"
         },
         {
           "id": "choice-b",
-          "label": "Row $3$"
+          "label": "Row $4$"
         },
         {
           "id": "choice-c",
@@ -131595,7 +131622,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:7.3A:which-calculation-lands-highest",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -131612,23 +131639,25 @@
       "prompt": "Which of the listed calculations has the greatest value?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Calculation"
-        ],
-        "rows": [
-          [
-            "$-\\frac{{{a}}}{{{b}}} \\div {{c}}$"
+        "table": {
+          "headers": [
+            "Calculation"
           ],
-          [
-            "$-\\frac{{{a}}}{{{b}}} \\times {{c}}$"
-          ],
-          [
-            "$-\\frac{{{a}}}{{{b}}} - {{c}}$"
-          ],
-          [
-            "$-\\frac{{{a}}}{{{b}}} \\times {{c}} \\times {{c}}$"
+          "rows": [
+            [
+              "$-\\frac{{{a}}}{{{b}}} \\times {{c}}$"
+            ],
+            [
+              "$-\\frac{{{a}}}{{{b}}} \\div {{c}}$"
+            ],
+            [
+              "$-\\frac{{{a}}}{{{b}}} - {{c}}$"
+            ],
+            [
+              "$-\\frac{{{a}}}{{{b}}} \\times {{c}} \\times {{c}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Among negatives, smaller size means greater value.",
@@ -131745,7 +131774,7 @@
       },
       "courseId": "grade6",
       "familyId": "mathmaster:asvab:mk:7.4A:average-rate-across-two-stretches",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -131762,23 +131791,25 @@
       "prompt": "The table records one machine working at two rates. What was its average rate?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Stretch",
-          "Crates an hour",
-          "Hours"
-        ],
-        "rows": [
-          [
-            "first",
-            "${{a}}$",
-            "${{t1}}$"
+        "table": {
+          "headers": [
+            "Stretch",
+            "Crates an hour",
+            "Hours"
           ],
-          [
-            "second",
-            "${{b}}$",
-            "${{t2}}$"
+          "rows": [
+            [
+              "first",
+              "${{a}}$",
+              "${{t1}}$"
+            ],
+            [
+              "second",
+              "${{b}}$",
+              "${{t2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "An average rate divides the total by the total time.",
@@ -132903,7 +132934,7 @@
       },
       "courseId": "grade7",
       "familyId": "mathmaster:asvab:mk:7.5B:row-that-measures-from-the-radius",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -132920,41 +132951,43 @@
       "prompt": "Each row records how far a wheel rolls in one turn, with $\\pi$ as $\\frac{22}{7}$. Which row is wrong?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Row",
-          "Diameter (cm)",
-          "One turn (cm)"
-        ],
-        "rows": [
-          [
-            "$1$",
-            "${{d1}}$",
-            "${{c1}}$"
+        "table": {
+          "headers": [
+            "Row",
+            "Diameter (cm)",
+            "One turn (cm)"
           ],
-          [
-            "$2$",
-            "${{d2}}$",
-            "${{c2}}$"
-          ],
-          [
-            "$3$",
-            "${{d3}}$",
-            "${{cBad}}$"
-          ],
-          [
-            "$4$",
-            "${{d4}}$",
-            "${{c4}}$"
+          "rows": [
+            [
+              "$1$",
+              "${{d1}}$",
+              "${{c1}}$"
+            ],
+            [
+              "$2$",
+              "${{d3}}$",
+              "${{cBad}}$"
+            ],
+            [
+              "$3$",
+              "${{d2}}$",
+              "${{c2}}$"
+            ],
+            [
+              "$4$",
+              "${{d4}}$",
+              "${{c4}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "$\\pi$ multiplies the diameter, not the radius.",
         "reasoning": [
           "One turn covers $\\frac{22}{7}$ times the diameter.",
-          "Row $3$ records $\\frac{22}{7}$ times the radius instead, which is half as far."
+          "Row $2$ records $\\frac{22}{7}$ times the radius instead, which is half as far."
         ],
-        "answerSummary": "Row $3$ is wrong."
+        "answerSummary": "Row $2$ is wrong."
       },
       "attemptFeedback": [
         "The other rows all give $\\frac{22}{7}$ when divided through."
@@ -133012,7 +133045,7 @@
         },
         {
           "id": "choice-b",
-          "label": "Row $3$"
+          "label": "Row $2$"
         },
         {
           "id": "choice-c",
@@ -133021,7 +133054,7 @@
         },
         {
           "id": "choice-d",
-          "label": "Row $2$",
+          "label": "Row $3$",
           "error": "diameterForRadius"
         }
       ],
@@ -140040,7 +140073,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.2C:largest-of-four-readings",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -140057,23 +140090,25 @@
       "prompt": "Which of the listed readings is the largest?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Reading"
-        ],
-        "rows": [
-          [
-            "${{a}} \\times 10^{{{e}}}$"
+        "table": {
+          "headers": [
+            "Reading"
           ],
-          [
-            "${{b}} \\times 10^{{{e}}}$"
-          ],
-          [
-            "${{c}} \\times 10^{{{eLow}}}$"
-          ],
-          [
-            "${{d}} \\times 10^{{{eLow2}}}$"
+          "rows": [
+            [
+              "${{c}} \\times 10^{{{eLow}}}$"
+            ],
+            [
+              "${{b}} \\times 10^{{{e}}}$"
+            ],
+            [
+              "${{a}} \\times 10^{{{e}}}$"
+            ],
+            [
+              "${{d}} \\times 10^{{{eLow2}}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Compare exponents first, first factors second.",
@@ -141335,7 +141370,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.3B:row-that-scales-the-wrong-quantity",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -141352,33 +141387,35 @@
       "prompt": "Each row records what a dilation of factor ${{k}}$ does. Which row is wrong?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Row",
-          "Quantity",
-          "After the dilation"
-        ],
-        "rows": [
-          [
-            "$1$",
-            "a side of ${{s}}$ cm",
-            "${{ks}}$ cm"
+        "table": {
+          "headers": [
+            "Row",
+            "Quantity",
+            "After the dilation"
           ],
-          [
-            "$2$",
-            "a perimeter of ${{p}}$ cm",
-            "${{kp}}$ cm"
-          ],
-          [
-            "$3$",
-            "an area of ${{A}}$ square cm",
-            "${{kA}}$ square cm"
-          ],
-          [
-            "$4$",
-            "an angle of ${{ang}}$ degrees",
-            "${{ang}}$ degrees"
+          "rows": [
+            [
+              "$1$",
+              "a side of ${{s}}$ cm",
+              "${{ks}}$ cm"
+            ],
+            [
+              "$2$",
+              "a perimeter of ${{p}}$ cm",
+              "${{kp}}$ cm"
+            ],
+            [
+              "$3$",
+              "an area of ${{A}}$ square cm",
+              "${{kA}}$ square cm"
+            ],
+            [
+              "$4$",
+              "an angle of ${{ang}}$ degrees",
+              "${{ang}}$ degrees"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Only the area carries the factor twice.",
@@ -142215,7 +142252,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.4A:triangle-that-cannot-sit-on-the-line",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -142232,41 +142269,43 @@
       "prompt": "Three of these slope triangles sit on one line and one cannot. Which one?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Triangle",
-          "Rise",
-          "Run"
-        ],
-        "rows": [
-          [
-            "A",
-            "${{r1}}$",
-            "${{n1}}$"
+        "table": {
+          "headers": [
+            "Triangle",
+            "Rise",
+            "Run"
           ],
-          [
-            "B",
-            "${{r2}}$",
-            "${{n2}}$"
-          ],
-          [
-            "C",
-            "${{rBad}}$",
-            "${{n3}}$"
-          ],
-          [
-            "D",
-            "${{r4}}$",
-            "${{n4}}$"
+          "rows": [
+            [
+              "A",
+              "${{rBad}}$",
+              "${{n3}}$"
+            ],
+            [
+              "B",
+              "${{r2}}$",
+              "${{n2}}$"
+            ],
+            [
+              "C",
+              "${{r1}}$",
+              "${{n1}}$"
+            ],
+            [
+              "D",
+              "${{r4}}$",
+              "${{n4}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Every slope triangle on a line shares one ratio.",
         "reasoning": [
           "Three of the triangles give a rise-to-run ratio of ${{m}}$.",
-          "Triangle C gives ${{rBad}}$ over ${{n3}}$, which is not ${{m}}$."
+          "Triangle A gives ${{rBad}}$ over ${{n3}}$, which is not ${{m}}$."
         ],
-        "answerSummary": "Triangle C cannot sit on it."
+        "answerSummary": "Triangle A cannot sit on it."
       },
       "attemptFeedback": [
         "A larger triangle is not a steeper one as long as the ratio matches."
@@ -142325,11 +142364,11 @@
       "choices": [
         {
           "id": "choice-a",
-          "label": "Triangle C"
+          "label": "Triangle A"
         },
         {
           "id": "choice-b",
-          "label": "Triangle A",
+          "label": "Triangle C",
           "error": "usedGivenValue"
         },
         {
@@ -142851,7 +142890,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.4C:value-further-along-a-line-from-a-table",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -142868,24 +142907,26 @@
       "prompt": "Every row follows one linear rule. What is $y$ when $x$ is ${{xq}}$?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "x",
-          "y"
-        ],
-        "rows": [
-          [
-            "{{x1}}",
-            "{{y1}}"
+        "table": {
+          "headers": [
+            "x",
+            "y"
           ],
-          [
-            "{{x2}}",
-            "{{y2}}"
-          ],
-          [
-            "{{x3}}",
-            "{{y3}}"
+          "rows": [
+            [
+              "{{x1}}",
+              "{{y1}}"
+            ],
+            [
+              "{{x2}}",
+              "{{y2}}"
+            ],
+            [
+              "{{x3}}",
+              "{{y3}}"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A linear rule needs both its rate and its value at zero.",
@@ -143315,7 +143356,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.5A:gap-between-two-constants",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -143332,23 +143373,25 @@
       "prompt": "Each row records one proportional relationship. By how much does the first constant exceed the second?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Relationship",
-          "x",
-          "y"
-        ],
-        "rows": [
-          [
-            "first",
-            "${{x1}}$",
-            "${{y1}}$"
+        "table": {
+          "headers": [
+            "Relationship",
+            "x",
+            "y"
           ],
-          [
-            "second",
-            "${{x2}}$",
-            "${{y2}}$"
+          "rows": [
+            [
+              "first",
+              "${{x1}}$",
+              "${{y1}}$"
+            ],
+            [
+              "second",
+              "${{x2}}$",
+              "${{y2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Divide each pair before comparing anything.",
@@ -145020,7 +145063,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.5G:pair-that-would-break-the-function",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -145037,24 +145080,26 @@
       "prompt": "The table lists a relation. Adding which pair would stop it being a function?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Input",
-          "Output"
-        ],
-        "rows": [
-          [
-            "${{x1}}$",
-            "${{y1}}$"
+        "table": {
+          "headers": [
+            "Input",
+            "Output"
           ],
-          [
-            "${{x2}}$",
-            "${{y2}}$"
-          ],
-          [
-            "${{x3}}$",
-            "${{y3}}$"
+          "rows": [
+            [
+              "${{x1}}$",
+              "${{y1}}$"
+            ],
+            [
+              "${{x2}}$",
+              "${{y2}}$"
+            ],
+            [
+              "${{x3}}$",
+              "${{y3}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Repeating an input with a new output is what breaks a function.",
@@ -148688,7 +148733,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.7C:gate-that-cannot-take-its-brace",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -148705,46 +148750,48 @@
       "prompt": "Three of these gates take the brace listed beside them and one does not. Which row is wrong?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Row",
-          "Width (cm)",
-          "Height (cm)",
-          "Brace (cm)"
-        ],
-        "rows": [
-          [
-            "$1$",
-            "${{a1}}$",
-            "${{b1}}$",
-            "${{c1}}$"
+        "table": {
+          "headers": [
+            "Row",
+            "Width (cm)",
+            "Height (cm)",
+            "Brace (cm)"
           ],
-          [
-            "$2$",
-            "${{a2}}$",
-            "${{b2}}$",
-            "${{c2}}$"
-          ],
-          [
-            "$3$",
-            "${{a3}}$",
-            "${{b3}}$",
-            "${{cBad}}$"
-          ],
-          [
-            "$4$",
-            "${{a4}}$",
-            "${{b4}}$",
-            "${{c4}}$"
+          "rows": [
+            [
+              "$1$",
+              "${{a1}}$",
+              "${{b1}}$",
+              "${{c1}}$"
+            ],
+            [
+              "$2$",
+              "${{a2}}$",
+              "${{b2}}$",
+              "${{c2}}$"
+            ],
+            [
+              "$3$",
+              "${{a4}}$",
+              "${{b4}}$",
+              "${{c4}}$"
+            ],
+            [
+              "$4$",
+              "${{a3}}$",
+              "${{b3}}$",
+              "${{cBad}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Square the two sides and compare with the brace squared.",
         "reasoning": [
           "In three rows the two sides squared add to the brace squared.",
-          "Row $3$ needs a brace of $17 \\times {{k3}}$ cm, so the one listed is too long."
+          "Row $4$ needs a brace of $17 \\times {{k3}}$ cm, so the one listed is too long."
         ],
-        "answerSummary": "Row $3$ is wrong."
+        "answerSummary": "Row $4$ is wrong."
       },
       "attemptFeedback": [
         "The other three rows are all right-angled as listed."
@@ -148814,12 +148861,12 @@
         },
         {
           "id": "choice-c",
-          "label": "Row $4$",
+          "label": "Row $3$",
           "error": "ratioReversed"
         },
         {
           "id": "choice-d",
-          "label": "Row $3$"
+          "label": "Row $4$"
         }
       ],
       "responseFields": [
@@ -149769,7 +149816,7 @@
       },
       "courseId": "grade8",
       "familyId": "mathmaster:asvab:mk:8.8C:solve-across-a-bracket",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -149825,8 +149872,8 @@
           "m2": "m1+gap",
           "c": "gap*w/(m1+gap)",
           "b1": "gap*u-gap*w-m1*0",
-          "answer": "u-w",
-          "d_forgotFinalStep": "gap*(u-w)",
+          "answer": "u",
+          "d_forgotFinalStep": "gap*u",
           "d_usedGivenValue": "gap*w",
           "d_operationInverted": "u-2*w"
         },
@@ -149834,7 +149881,7 @@
           "gap*w%(m1+gap)==0",
           "u-2*w>2",
           "gap*u-gap*w>0",
-          "abs(gap*w-(u-w))>4",
+          "abs(gap*w-u)>4",
           "u-w>7",
           "answer!=d_forgotFinalStep",
           "answer!=d_usedGivenValue",
@@ -152180,7 +152227,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.2C:equation-that-is-the-same-line",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -152197,23 +152244,25 @@
       "prompt": "Which of the listed equations describes the same line as ${{a}}x + {{b}}y = {{c}}$?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Equation"
-        ],
-        "rows": [
-          [
-            "${{a2}}x + {{b2}}y = {{c2}}$"
+        "table": {
+          "headers": [
+            "Equation"
           ],
-          [
-            "${{a2}}x + {{b}}y = {{c2}}$"
-          ],
-          [
-            "${{a}}x + {{b2}}y = {{c}}$"
-          ],
-          [
-            "${{a2}}x + {{b2}}y = {{c}}$"
+          "rows": [
+            [
+              "${{a2}}x + {{b}}y = {{c2}}$"
+            ],
+            [
+              "${{a2}}x + {{b2}}y = {{c2}}$"
+            ],
+            [
+              "${{a}}x + {{b2}}y = {{c}}$"
+            ],
+            [
+              "${{a2}}x + {{b2}}y = {{c}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A line survives multiplication only if every term is multiplied.",
@@ -156601,7 +156650,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.5C:total-of-the-two-solutions",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -156618,17 +156667,19 @@
       "prompt": "Solve the system in the table. What is $x + y$?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Equation"
-        ],
-        "rows": [
-          [
-            "${{a}}x + {{b}}y = {{c1}}$"
+        "table": {
+          "headers": [
+            "Equation"
           ],
-          [
-            "${{a2}}x - {{d}}y = {{c2}}$"
+          "rows": [
+            [
+              "${{a}}x + {{b}}y = {{c1}}$"
+            ],
+            [
+              "${{a2}}x - {{d}}y = {{c2}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Solve for both unknowns before combining them.",
@@ -160270,7 +160321,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.10D:shared-factor-across-two-brackets",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -160287,23 +160338,25 @@
       "prompt": "Which of the listed expressions equals ${{k}}({{a}}x + {{b}}) + {{k}}({{c}}x + {{d}})$?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Expression"
-        ],
-        "rows": [
-          [
-            "${{k}}({{ac}}x + {{bd}})$"
+        "table": {
+          "headers": [
+            "Expression"
           ],
-          [
-            "${{k2}}({{ac}}x + {{bd}})$"
-          ],
-          [
-            "${{k}}({{ac}}x + {{b}})$"
-          ],
-          [
-            "${{k}}({{aTimesC}}x + {{bd}})$"
+          "rows": [
+            [
+              "${{k}}({{ac}}x + {{b}})$"
+            ],
+            [
+              "${{k2}}({{ac}}x + {{bd}})$"
+            ],
+            [
+              "${{k}}({{ac}}x + {{bd}})$"
+            ],
+            [
+              "${{k}}({{aTimesC}}x + {{bd}})$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A shared factor is taken out once for the whole sum.",
@@ -161137,7 +161190,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.10F:expression-that-is-not-a-difference-of-squares",
-      "familyVersion": 3,
+      "familyVersion": 4,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -161154,23 +161207,25 @@
       "prompt": "Which of the listed expressions cannot be factored as a difference of two squares?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Expression"
-        ],
-        "rows": [
-          [
-            "$x^2 + {{bSq}}$"
+        "table": {
+          "headers": [
+            "Expression"
           ],
-          [
-            "$x^2 - {{bSq}}$"
-          ],
-          [
-            "${{aSq}}x^2 - {{bSq}}$"
-          ],
-          [
-            "${{bSq}} - x^2$"
+          "rows": [
+            [
+              "$x^2 + {{bSq}}$"
+            ],
+            [
+              "$x^2 - {{bSq}}$"
+            ],
+            [
+              "${{aSq}}x^2 - {{bSq}}$"
+            ],
+            [
+              "${{bSq}} - x^2$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "The pattern is a difference, never a sum.",
@@ -162120,7 +162175,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.12A:input-that-can-be-added-freely",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -162137,24 +162192,26 @@
       "prompt": "The table lists a relation. Adding which input would keep it a function whatever output it took?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Input",
-          "Output"
-        ],
-        "rows": [
-          [
-            "${{x1}}$",
-            "${{y1}}$"
+        "table": {
+          "headers": [
+            "Input",
+            "Output"
           ],
-          [
-            "${{x2}}$",
-            "${{y2}}$"
-          ],
-          [
-            "${{x3}}$",
-            "${{y3}}$"
+          "rows": [
+            [
+              "${{x1}}$",
+              "${{y1}}$"
+            ],
+            [
+              "${{x2}}$",
+              "${{y2}}$"
+            ],
+            [
+              "${{x3}}$",
+              "${{y3}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "A fresh input can take any output.",
@@ -163284,7 +163341,7 @@
       },
       "courseId": "algebra1",
       "familyId": "mathmaster:asvab:mk:A.12E:rearrangement-that-keeps-the-constant-inside",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "multipleChoice",
       "activityRole": "practice",
       "difficultyBand": 4,
@@ -163301,23 +163358,25 @@
       "prompt": "Which of the listed rearrangements gives $A = {{a}}b + c$ solved for $b$?",
       "stimulus": {
         "kind": "table",
-        "columns": [
-          "Rearrangement"
-        ],
-        "rows": [
-          [
-            "$b = \\frac{A - c}{{{a}}}$"
+        "table": {
+          "headers": [
+            "Rearrangement"
           ],
-          [
-            "$b = \\frac{A}{{{a}}} - c$"
-          ],
-          [
-            "$b = \\frac{A + c}{{{a}}}$"
-          ],
-          [
-            "$b = A - {{a}}c$"
+          "rows": [
+            [
+              "$b = A - {{a}}c$"
+            ],
+            [
+              "$b = \\frac{A}{{{a}}} - c$"
+            ],
+            [
+              "$b = \\frac{A + c}{{{a}}}$"
+            ],
+            [
+              "$b = \\frac{A - c}{{{a}}}$"
+            ]
           ]
-        ]
+        }
       },
       "solutionReview": {
         "headline": "Undo the addition first, then the multiplication.",

@@ -18344,7 +18344,7 @@
    },
    "courseId": "grade6",
    "familyId": "mathmaster:asvab:ar:7.10C:situation-for-a-two-step-equation",
-   "familyVersion": 4,
+   "familyVersion": 5,
    "questionType": "multipleChoice",
    "activityRole": "practice",
    "difficultyBand": 3,
@@ -18409,7 +18409,7 @@
     },
     {
      "id": "choice-b",
-     "label": "A repair bill of $\\${{total}}$ was cut by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?",
+     "label": "A repair bill of $\\${{total}}$ was raised by $\\${{fee}}$ and then split into $\\${{rate}}$ payments. How many payments?",
      "error": "signError"
     },
     {

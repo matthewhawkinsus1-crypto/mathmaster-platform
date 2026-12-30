@@ -3892,7 +3892,7 @@
       ],
       "courseId": "grade6",
       "familyId": "mathmaster:6.4B:gen-compare-unit-rates",
-      "familyVersion": 2,
+      "familyVersion": 3,
       "questionType": "response",
       "activityRole": "practice",
       "difficultyBand": 2,
@@ -3986,7 +3986,63 @@
             ]
           ]
         }
-      }
+      },
+      "variants": [
+        {
+          "coverageKey": "store-a-lower",
+          "dok": 2,
+          "difficultyBand": 2
+        },
+        {
+          "coverageKey": "store-b-lower",
+          "dok": 2,
+          "difficultyBand": 2,
+          "responseFields": [
+            {
+              "id": "answer",
+              "label": "Choose the correct answer",
+              "inputProfile": "choice",
+              "expected": "b"
+            }
+          ],
+          "solutionReview": {
+            "headline": "Compare unit rates, not totals.",
+            "reasoning": [
+              "Store A costs ${{aRate}}$ dollars per item.",
+              "Store B costs ${{bRate}}$ dollars per item."
+            ],
+            "answerSummary": "Store B"
+          },
+          "generator": {
+            "parameters": {
+              "aQty": {
+                "type": "int",
+                "min": 2,
+                "max": 8
+              },
+              "aRate": {
+                "type": "int",
+                "min": 9,
+                "max": 15
+              },
+              "bQty": {
+                "type": "int",
+                "min": 2,
+                "max": 8
+              },
+              "bRate": {
+                "type": "int",
+                "min": 2,
+                "max": 8
+              }
+            },
+            "derived": {
+              "aCost": "aQty*aRate",
+              "bCost": "bQty*bRate"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "mm_gen_6_6_4B_missing-time",
