@@ -1,9 +1,9 @@
 diff --git a/docs/plans/switch-ledger/notes/words-the-district-does-not-have.md b/docs/plans/switch-ledger/notes/words-the-district-does-not-have.md
 new file mode 100644
-index 000000000..c87e54456
+index 000000000..0ada8a46c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/words-the-district-does-not-have.md
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,24 @@
 +# The words the first sweep missed, a calculator's y column and a label
 +
 +Three small things found while filming the made-up school.
@@ -13,14 +13,16 @@ index 000000000..c87e54456
 +- a student's count of missing work, on Home and in Grades;
 +- the box that deletes a student's account, and the one that joins two accounts;
 +- the Recovery report a teacher approves;
-+- the request for lesson notes a teacher copies for an outside AI.
++- the request for lesson notes a teacher copies for an outside AI, the authoring rules at its end included;
++- the last line on a student's closed assignment (found by the review: opening the made-up school as such a district had not opened one);
++- the list of refused Late Passes, when it could not be read.
 +
 +Every sentence in `src` that names either tool was listed and read, and the made-up school was opened as a district with none of the optional tools. Held by `tests/platform/screensFollowDistrict.test.mjs`.
 +
 +Left as they are:
 +
 +- **the sign-in page**, which names Google Classroom before anybody has said who they are, so it cannot know their district;
-+- **the authoring rules given to an AI**, one text for every district;
++- **the authoring rules given to an AI in the other requests**, one text for every district;
 +- **the production reset page**, which only MathMaster's own administrator opens.
 +
 +**The Regression Calculator in the Math Tools Lab.** Box **d**. A teacher's page gives every table 640 pixels so that a gradebook scrolls in its own box. The calculator's box is 252 wide in the Lab and hides what runs over, so its y column could not be seen or typed in. The graph beside it lost its right side as well. The table now keeps to its box, and the Lab stacks the calculator as a phone does until its Work View is open. A student's lesson never had that rule, and nothing there changes. Both style files load on demand. Held by `tests/platform/mathToolsLabFindings.test.mjs`.
@@ -60,8 +62,30 @@ index 637fd20e4..f851927df 100644
 +{"key":"c8e5e5257b1752be","at":"+162","box":"a","what":"Batch twelve, for the owner's yes (notes/combine-same-number.md)"},
 +{"key":"e461bea23d15e4bf","at":"+163","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"}
  ]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+index 7cea05b84..d70e6d574 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentAssignmentResult.jsx.json
+@@ -8,6 +8,9 @@
+ {"key":"4866e5cae32e3300","at":"+264","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"6a5ff3ae8c574eee","at":"+158","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"6ef64cbd63d596f2","at":"+127","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
++{"key":"73332c6b610155bc","at":"+368","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
++{"key":"851bdb697e54448f","at":"+7","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
++{"key":"855a3d5a91e3a804","at":"+373","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
+ {"key":"8f7843f382c73185","at":"+14,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"91d9ed8193fd6d55","at":"+407,2","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"961b1368661d81f7","at":"+75,6","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+@@ -15,5 +18,6 @@
+ {"key":"a3c85dc2715d144c","at":"+1","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"bb982b74f521dfc3","at":"+10","box":"c","what":"the result page works out the skill \"Practice this skill\" opens, with the rule App used: the same button for the same assignments"},
+ {"key":"c8b5e5a1c0b14fb9","at":"+185","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+-{"key":"dad95876288eafd2","at":"+338","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"dad95876288eafd2","at":"+338","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"e9318ebc39335144","at":"+149,2","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
-index 760c996ce..cd1601aee 100644
+index 760c996ce..79773af82 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
 @@ -14,6 +14,7 @@
@@ -80,7 +104,15 @@ index 760c996ce..cd1601aee 100644
  {"key":"52f0ecba86ed9246","at":"+724","box":"b","what":"web links in a lesson wait for the teacher, behind LESSON_LINK_CHECK, off (notes/lesson-links.md)"},
  {"key":"54d141e383271356","at":"+1797","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -          <legend style={legendStyle}>Guided Notes by section</legend>"},
  {"key":"5592a7db23f78766","at":"+240,7","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids and the box's attributes (WCAG 3.3.1)"},
-@@ -80,6 +82,7 @@
+@@ -42,6 +44,7 @@
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"78aac8bd00c04db4","at":"+1265,4","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+ {"key":"880ad5ddc901f24a","at":"+1955","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+@@ -80,8 +83,10 @@
  {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
  {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
  {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
@@ -88,6 +120,9 @@ index 760c996ce..cd1601aee 100644
  {"key":"f632ef04e4bd2948","at":"+85","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
  {"key":"f87de6a45bde6665","at":"+394,3","box":"a","what":"The new teacher view only (html[data-teacher-view]): the lesson review lists each question's TEKS, read-only; the classic view draws as before"},
  {"key":"fa5f446c16c9cb58","at":"+288","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"fa71532eeb9548e9","at":"+1293","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
+ {"key":"ff20ee2bb3c6c4bd","at":"+97","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
+ ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
 index 672426ef2..e22751987 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/RecoveryUpgradeModal.jsx.json
@@ -98,6 +133,16 @@ index 672426ef2..e22751987 100644
  {"key":"78536e238fd08f57","at":"+142","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
  {"key":"8a5b6c4cc7741b43","at":"+8","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
  ]
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json b/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json
+new file mode 100644
+index 000000000..3a098b3d7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/latePassNotAllowed.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0c10e878f0edff8e","at":"+247","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
++{"key":"c657b5b48ee76cbd","at":"+65","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"}
++]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 index 0e312cf24..9d9936886 100644
 --- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
@@ -162,11 +207,54 @@ index d47fb9ceb..f93af43e2 100644
                </li>
              </ul>
              {stays.unfinishedAnswers > 0 && (
+diff --git a/src/components/student/StudentAssignmentResult.jsx b/src/components/student/StudentAssignmentResult.jsx
+index 4138db1a3..06382b725 100644
+--- a/src/components/student/StudentAssignmentResult.jsx
++++ b/src/components/student/StudentAssignmentResult.jsx
+@@ -4,6 +4,7 @@ import GradeSectionBreakdown from './GradeSectionBreakdown.jsx';
+ import TestCycleGradeBreakdown from './TestCycleGradeBreakdown.jsx';
+ import { GRADE_STATUS } from '../../platform/student/studentGradeCenterModel.js';
+ import { describeClassroomReceipt } from '../../platform/classroom/classroomReceiptPresentation.js';
++import { lacksClassroom } from '../../platform/rewards/practicePassWords.js';
+ import { MIN_TOUCH_TARGET_PX } from '../../platform/mobile/mobileInteractionFoundation.js';
+ import { LEVEL, resolveBack } from '../../platform/student/navigationModel.js';
+ import { PRACTICE_SKILL_LABEL, RESULT_STEP, describeResultNextStep, resultTryAgainLabel } from '../../platform/student/studentResultNextStep.js';
+@@ -145,6 +146,8 @@ export default function StudentAssignmentResult({
+     : back?.level === LEVEL.HOME
+       ? onBackToHome
+       : onViewAllAssignments;
++  // How the two sentences on a closed assignment end.
++  const orClassroomScore = globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? '.' : ' or your Google Classroom score.';
+   // Paused or archived: nothing here opens, so nothing offers to (NAV-4) —
+   // known from the entry itself (the Grades model), not only from a start
+   // that bounced, so the page says it up front however it was reached.
+@@ -362,12 +365,12 @@ export default function StudentAssignmentResult({
+ 
+         {entry.frozen && !reviewPanel && (
+           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+-            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade or your Google Classroom score.
++            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Opening it again gives you every question with full solutions — your recorded answers are not replayed, and the scores above are the record. Nothing you do there changes this grade{orClassroomScore}
+           </p>
+         )}
+         {entry.frozen && reviewPanel && (
+           <p style={{ margin: '14px 0 0', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55, color: 'var(--mm-text-muted)' }}>
+-            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Trying it again changes nothing here — not this grade or your Google Classroom score.
++            This assignment is past its final deadline{late?.canChange ? '' : ', so the grade above can no longer change'}. Trying it again changes nothing here — not this grade{orClassroomScore}
+           </p>
+         )}
+ 
 diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
-index 24b9b7c59..de88187f0 100644
+index 24b9b7c59..bcd084316 100644
 --- a/src/components/teacher/LessonPreflightModal.jsx
 +++ b/src/components/teacher/LessonPreflightModal.jsx
-@@ -1265,13 +1265,13 @@ export const LessonPreflightModal = ({
+@@ -1262,16 +1262,20 @@ export const LessonPreflightModal = ({
+   };
+ 
+   const publishingRepairRequest = (completeAssignment = true) => {
++    const rules = buildContractSlice({
++      sections: CONTRACT_SLICES.publishingPackage,
++      courseId: effectiveAssignmentV5?.assignment?.courseId || null,
++    });
      const instructions = [
        'This request is portable: paste it into ChatGPT, Claude, Gemini, or another capable AI.',
        '',
@@ -182,7 +270,7 @@ index 24b9b7c59..de88187f0 100644
        'Do not rewrite, reorder, add, remove, or reinterpret any assignment question.',
        'The student notes must be useful before/during the lesson, not an answer key for this assignment.',
        'REQUIRED OUTPUT CONTRACT: lessonNotesPdf.enabled=true; targetPages=2; learningGoal required; at least two content-bearing sections.',
-@@ -1279,8 +1279,7 @@ export const LessonPreflightModal = ({
+@@ -1279,18 +1283,14 @@ export const LessonPreflightModal = ({
        'Include a clear learningGoal and at least two content-bearing sections. Prefer 3–4 concise sections when the topic needs it.',
        'Include key ideas/vocabulary and at least one general worked example or reference pattern when mathematically appropriate.',
        'Do not copy an assignment question and solve it verbatim.',
@@ -192,6 +280,17 @@ index 24b9b7c59..de88187f0 100644
        '',
        'Never include student names, IDs, grades, attempts, accommodations, or IEP/504/EB information.',
        '',
+       'CURRENT CANONICAL ASSIGNMENT:',
+       JSON.stringify(effectiveAssignmentV5),
+       '',
+-      buildContractSlice({
+-        sections: CONTRACT_SLICES.publishingPackage,
+-        courseId: effectiveAssignmentV5?.assignment?.courseId || null,
+-      }),
++      globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom() ? rules.replace(' or Google Classroom.', '.') : rules,
+     ];
+     return instructions.join('\n');
+   };
 diff --git a/src/components/teacher/RecoveryUpgradeModal.jsx b/src/components/teacher/RecoveryUpgradeModal.jsx
 index 584e8ee85..4070d7958 100644
 --- a/src/components/teacher/RecoveryUpgradeModal.jsx
@@ -205,6 +304,27 @@ index 584e8ee85..4070d7958 100644
                  <li>{studentRecordsSentence(report.untouched?.studentRecords)}</li>
                </ul>
              </section>
+diff --git a/src/platform/rewards/latePassNotAllowed.js b/src/platform/rewards/latePassNotAllowed.js
+index bb83acc58..3ebf917c9 100644
+--- a/src/platform/rewards/latePassNotAllowed.js
++++ b/src/platform/rewards/latePassNotAllowed.js
+@@ -62,6 +62,7 @@ import { zonedDateKey } from '../../../functions/shared/instructionalCalendar.mj
+ import { resolveAssignmentGradingPeriod } from '../student/gradingPeriods.js';
+ import { declaresTestCycle } from '../../../functions/shared/testCyclePolicy.mjs';
+ import { effectiveTeamsMakeupRules } from '../../../functions/shared/teamsMakeupRules.mjs';
++import { lacksGradebook } from './practicePassWords.js';
+ 
+ const text = (value) => String(value ?? '').trim();
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+@@ -243,7 +244,7 @@ const readStatus = (read) => (Object.values(READ).includes(read?.status) ? read.
+  */
+ export const latePassListStatus = (reads = {}) => {
+   const names = Object.keys(READ_LABEL);
+-  const failed = names.filter((name) => readStatus(reads?.[name]) === READ.FAILED).map((name) => READ_LABEL[name]);
++  const failed = names.filter((name) => readStatus(reads?.[name]) === READ.FAILED).map((name) => (globalThis.__SCREENS_FOLLOW_DISTRICT__ && lacksGradebook() ? READ_LABEL[name].replace('TEAMS ', '') : READ_LABEL[name]));
+   if (failed.length) return { status: READ.FAILED, failed };
+   return { status: names.every((name) => readStatus(reads?.[name]) === READ.READY) ? READ.READY : READ.LOADING, failed: [] };
+ };
 diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
 index 8767b62cd..7678b0d7d 100644
 --- a/src/platform/student/studentGradeCenterModel.js
@@ -219,10 +339,19 @@ index 8767b62cd..7678b0d7d 100644
    };
  };
 diff --git a/tests/platform/screensFollowDistrict.test.mjs b/tests/platform/screensFollowDistrict.test.mjs
-index 31ed439b6..91e8e9f08 100644
+index 31ed439b6..b6159f683 100644
 --- a/tests/platform/screensFollowDistrict.test.mjs
 +++ b/tests/platform/screensFollowDistrict.test.mjs
-@@ -209,7 +209,7 @@ const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(proce
+@@ -22,6 +22,8 @@ import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.
+ import { DISTRICT_FEATURE_IDS, resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+ import { standInDistrictProfilesForTest } from '../../functions/shared/districtTenancy.mjs';
+ import { SCREENS_FOLLOW_DISTRICT } from '../../src/platform/district/browserCarriesDistrict.js';
++import { CONTRACT_SLICES, buildContractSlice } from '../../src/platform/contract/authoringContract.js';
++import { READ, latePassListStatus } from '../../src/platform/rewards/latePassNotAllowed.js';
+ import { SCREENS_WAIT_MS, studentScreens } from '../../src/platform/district/studentScreens.js';
+ 
+ const require = createRequire(import.meta.url);
+@@ -209,7 +211,7 @@ const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(proce
    globalThis.__SCREENS_FOLLOW_DISTRICT__ = ${on};
    const { describePracticePassUse } = await import('./src/platform/rewards/rewardWallet.js');
    const { rewardGuide } = await import('./src/platform/rewards/teacherRewardsModel.js');
@@ -231,7 +360,7 @@ index 31ed439b6..91e8e9f08 100644
    const { describeWeeklyHistoryForStudent } = await import('./src/platform/mastery/progressPresentation.js');
    const { inDistrictWords } = await import('./src/platform/rewards/practicePassWords.js');
    const { REWARD_DEFINITIONS } = await import('./functions/shared/rewardGrants.mjs');
-@@ -220,6 +220,7 @@ const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(proce
+@@ -220,6 +222,7 @@ const wordsInAPage = (list, { on = true } = {}) => JSON.parse(execFileSync(proce
    console.log(JSON.stringify({
      uses: [use(null), use({ counts: false, sentence: 'Your class does not send grades to TEAMS.' }), use({ counts: true, sentence: 'In TEAMS this counts.' })],
      pass: globalThis.__SCREENS_FOLLOW_DISTRICT__ ? inDistrictWords(pass) : pass, guide: rewardGuide(),
@@ -239,7 +368,7 @@ index 31ed439b6..91e8e9f08 100644
      math: describeGradeMath({ score: 90, earnedWeight: 9, possibleWeight: 10, missing: 1 }),
      weeks: describeWeeklyHistoryForStudent({ weeks: [{ weekKey: '2027-01-11', closed: true, hasGoal: true, score: 80, gradeSource: 'mathmaster' }] }).rows,
    }));
-@@ -233,9 +234,11 @@ test('no word of a Practice Pass, a grade or a week names a tool the district do
+@@ -233,9 +236,11 @@ test('no word of a Practice Pass, a grade or a week names a tool the district do
    assert.deepEqual(theirs.uses.map((use) => [use.warning, use.effects.length]), [[null, 4], [null, 4], [null, 4]]);
    assert.match(theirs.math.lines.at(-1), /aren't in this MathMaster average\.$/);
    assert.equal(theirs.weeks[0].gradeNote, null);
@@ -251,7 +380,7 @@ index 31ed439b6..91e8e9f08 100644
    assert.equal(before.uses[1].warning, 'Your class does not send grades to TEAMS.');
    assert.deepEqual(wordsInAPage(null), before, 'on, for the current district');
    assert.deepEqual(wordsInAPage(none, { on: false }), before, 'off, whatever is left on the page');
-@@ -314,6 +317,11 @@ test('the sentences a teacher reads on the screens ask the district first', () =
+@@ -314,10 +319,16 @@ test('the sentences a teacher reads on the screens ask the district first', () =
      [`${T}caseReview/CaseGradebookTab.jsx`, 'Gradebook', '(TEAMS, Skyward or similar)'],
      [`${T}DistrictIdEditor.jsx`, 'Gradebook', 'DISTRICT_ID_COPY.districtIdHelp'],
      [`${T}StudentPersistenceRecoveryPanel.jsx`, 'Classroom', 'the final Google Classroom passback is released'],
@@ -263,12 +392,17 @@ index 31ed439b6..91e8e9f08 100644
      ['src/platform/caseReview/sisGradebookImport.js', 'Gradebook', 'grade export (a TEAMS upload file)'],
      ['src/platform/supportEvidence/supportEvidenceReport.js', 'Gradebook', 'a separate gradebook entry in TEAMS'],
      ['src/platform/teacher/testCycleTeacherRows.js', 'Classroom', '(and Google Classroom)'],
-@@ -347,3 +355,15 @@ test('without Google Classroom a teacher is offered no post, no topic and no syn
+     ['src/platform/recovery/teacherRecoveryAudit.js', 'Classroom', 'sent on to Classroom and Grade Transfer.'],
++    ['src/components/student/StudentAssignmentResult.jsx', 'Classroom', ' or your Google Classroom score.'],
+   ]) {
+     const lines = read(file).split('\n').filter((line) => line.includes(words));
+     assert.equal(lines.length, 1, `${file}: ${words}`);
+@@ -347,3 +358,33 @@ test('without Google Classroom a teacher is offered no post, no topic and no syn
    for (const what of ['<p>Classroom sync:', '<p>Classroom delivery:']) assert.ok(review.includes(hidden + what), what);
    assert.match(review.slice(review.indexOf(`${hidden}<button`)).split('\n')[0], /Request Google Classroom sync<\/button>\}$/);
  });
 +
-+test('two sentences lose only their part about Google Classroom', () => {
++test('these texts lose only their part about Google Classroom', () => {
 +  // The Recovery report's sentences are the server's: the screen swaps the end of one, so that end must be the server's own words.
 +  const end = 'Classroom posts and gradebook columns are untouched, and no Classroom grade sync is requested.';
 +  const report = read('src/components/teacher/RecoveryUpgradeModal.jsx');
@@ -276,6 +410,24 @@ index 31ed439b6..91e8e9f08 100644
 +  const sentences = read('functions/shared/recoveryContentUpgrade.mjs').split('\n').filter((line) => line.includes('Classroom'));
 +  assert.equal(sentences.length, 1);
 +  assert.ok(sentences[0].includes(`'Due dates, class assignments, ${end}'`));
++  // The notes request ends with the authoring rules, one text for every district: their one mention is taken out.
++  const mention = 'must never be published to students or Google Classroom.';
++  const rules = buildContractSlice({ sections: CONTRACT_SLICES.publishingPackage, courseId: null });
++  assert.equal(rules.split(mention).length, 2);
++  assert.doesNotMatch(rules.replace(' or Google Classroom.', '.'), /Classroom|TEAMS/);
++  assert.match(read('src/components/teacher/LessonPreflightModal.jsx'), /globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\) \? rules\.replace\(' or Google Classroom\.', '\.'\) : rules,/);
++  // What a teacher's list of refused Late Passes says when it could not be read.
++  globalThis.__SCREENS_FOLLOW_DISTRICT__ = true;
++  try {
++    const failed = () => latePassListStatus({ makeups: { status: READ.FAILED }, teams: { status: READ.FAILED } }).failed;
++    assert.deepEqual(failed(), ["this class's TEAMS make-up rules", "this class's TEAMS marking-period dates"]);
++    globalThis.mathmasterDistrict = { features: { gradebookSync: false } };
++    assert.deepEqual(failed(), ["this class's make-up rules", "this class's marking-period dates"]);
++  } finally { delete globalThis.__SCREENS_FOLLOW_DISTRICT__; delete globalThis.mathmasterDistrict; }
++  // The two sentences on a closed assignment, by the end they share.
++  const result = read('src/components/student/StudentAssignmentResult.jsx');
++  assert.match(result, /Nothing you do there changes this grade\{orClassroomScore\}\n/);
++  assert.match(result, /not this grade\{orClassroomScore\}\n/);
 +  // Two accounts made one: what stays with the retired one.
 +  assert.match(read('src/components/admin/CombineAccountsDialog.jsx'), /\{!\(globalThis\.__SCREENS_FOLLOW_DISTRICT__ && lacksClassroom\(\)\) && <> and \{stays\.classroomRosterLinks \|\| 0\} Google Classroom link/);
 +});
