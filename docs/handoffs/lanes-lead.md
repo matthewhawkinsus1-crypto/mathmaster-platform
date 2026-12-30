@@ -159,6 +159,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:14 UTC: track 6 audit, first verdicts (on the cut BEFORE the one posted at 16:1x; the re-cut is with the auditor)
+
+Audit page: `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06` at `725060f2d`. NONE IS READY.
+
+| Piece | Verdict on the earlier sum | Changes |
+| --- | --- | --- |
+| A, closed days by district (`6bc222cfcd3f`) | TAKE WITH CHANGES | two small: a missing test, a wrong note |
+| B, the calendar store (`1e47db7ecd6e`) | TAKE WITH CHANGES | six; the big one: a district could save its first school year but never its second |
+| D, the course list (`d45f43ae9be4`) | TAKE WITH CHANGES | one small |
+| Workflow file (`6f1a8a1fdb0d`) | TAKE, with B | touches `.github/`, so the integrator's to place |
+
+What the auditor measured: with the switch off, every answer it compared (75,862) is the base's and the built site is byte for byte the base's on both bases, first load 0 / 0 / 0. With it on, the current district still reads what it reads today. No sign-in or request it tried reached another district's calendar; the real rules refused all 216 browser tries. "Per school" is not built yet and so not audited.
+
+Not run by the audit: the whole unit suite to its end (running on D's end tree), the planner's other emulator suites, any browser job, the changed site on the sealed rig.
+
+The lane's re-cut (A `3c295d7604f4`, B `b272307df6de`, D `790cec182f5d`) answers these; the auditor is asked to give its verdicts on those sums and to check each change is made, the second school year with a test that fails without it.
+
+**For the integrator (again):** piece D changes `functions/accountsFunctions.js` (saveClass). That file is among those I asked about for tracks 2 and 7 as well. Until you say yes, D can be audited but will not be posted READY.
+
 ## 30 December 2026, 16:13 UTC: track 15, Algebra I hints: cut again after the audit's four changes; earlier sums withdrawn
 
 Branch `claude/lane-t15-hints` at `aa029d5e5`. The audit said TAKE WITH CHANGES, four (at `8b4493786`); all four are made and the new cut is back with the auditor. NOT READY.
