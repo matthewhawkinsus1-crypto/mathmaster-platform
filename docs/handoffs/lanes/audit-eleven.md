@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| New student view, groups 5 to 9 (files 51 to 94), cut again on today's main (places lane at `d9c3cde2d7d2`) | every sha256 as the lane's README | main `7ee7fe4b1ead` | `0acc51a4ea33` after 94, and each tree as the README | **TAKE, every group** (69 audit eight's; 94 still waits for the owner's yes to its bytes, round 127). Against the cut I took, the only new lines are a check in file 53 that Home's "Hide" sits in the card's corner; with the rule removed it is red, so my note of round 130 is answered. Places' CI step is now the last of `student-runtime-3`, Grades' the last of `pass3-student-screens`; no step gone. Each group's ledger 0, lint 0, switched-off build identical to main (830 files). The 5 test names removed are the 5 of the cut I took, each replaced in place (hundred-and-thirty-fourth round) |
 | CI runs the new view's Screens check (CI repair lane at `2e52c8356`; the mend for my finding of round 132) | `a6cb243e91f5…` | launch line `af75ff2df5c7` | `725164a94294` (matches) | **TAKE.** One step added to `pass3-student-screens`; by parsed YAML nothing else in the workflow differs, no step gone or moved. The check, run here on that tree: 78 pass in 40 s, exit 0; with a row press broken in the program, exit 1. Step dropped, let to fail two ways, or left to the night: the test is red each time. No test name removed. Ledger 0, lint 0 (hundred-and-thirty-third round) |
 | #1016 as merged, read after the fact: the joining and the CI step move (asked by the integrator) | n/a | main `2b184350aae7` (same tree as `5463e38ec80c`) | head `331d9694e526`, tree `2a67e105fa8f` (read here) | **TAKE for the joining, with one finding.** 16 commits in a line, no merge. The 12 places commits give, on that base, exactly the tree my audited copies of files 21 to 47 give (`0692801708a2`). The step move takes two steps from the end of one job to the end of the other, whole and unchanged; no step lost. The 2 test names lost are replaced in place, with the claim turned round on purpose by the audited file 41. Ledger 0, lint 0. **Finding: no CI job runs `newStudentViewScreens.mjs`**, on main or on the launch line (hundred-and-thirty-second round) |
 | PLANE-SPACE-10-WORDS: where each plane sits, in words for a screen reader (Plane Space lane at `66cf97be5f`) | `0cdc663c734e…` | PLANE-SPACE-9 (`086d56e75eda…`, tree `2c8b61c475ac`, matched here; not audited by me) on `4be36a3b6949` | `ce2bb4427a03` (matches) | **TAKE.** The words are about one plane at a time and are right: checked here against the arithmetic for 13,851 whole-number planes, 0 wrong. They do not say how planes meet. Three faults planted, each red. Switched-off build identical to the tree before (830 files). Ledger 0, lint 0. No test name removed. On lifting the graded-checks switch: my yes is for what the words say; nobody has listened to them in a screen reader, and the owner should know that first (hundred-and-thirty-first round) |
@@ -8084,6 +8085,44 @@ Ledger 0. Lint 0.
 
 **Not checked:** the patch on the launch line with the other side's rows 02 to 45 (tree `4050d2247a4b`);
 the workflow on GitHub; the job's real minutes; main; a full suite.
+
+## Hundred-and-thirty-fourth round, 30 December: groups 5 to 9 on today's main
+
+Places lane at `d9c3cde2d7d2`, `slice-patches/landing/`, files 51 to 94 applied in order on main
+`7ee7fe4b1ead`. Every sha256 and tree is in the README as I found it; end tree `0acc51a4ea33`. Ledger of
+each group against the end of the group before: 0, five times. Lint at the end: 0.
+
+**Against the cut I took (round 130), outside the ledger records.** Line for line, added and removed, the
+22 files are the same but for five new lines in file 53:
+
+- **53, `newStudentViewScreens.mjs`:** a check that the phone Home's "Hide" is 8 to 14 pixels from the top
+  and right of the grade's card. Run here on the end tree: the whole check, 115 pass, exit 0. With the
+  corner rule removed: that check red ("top 123, right 300"), exit 1. This answers my note of round 130.
+- **52 and 81, `newStudentViewFold.test.mjs`:** the same lines as before, beside main's own new lines. It
+  passes.
+- **71:** the same CI step, now the last step of `student-runtime-3` in place of `pass3-student-screens`.
+  By parsed YAML across the whole set: `student-runtime-3` 12 steps to 13, `pass3-student-screens` 10 to 11
+  (the Grades check, last), no step gone or out of order, no limit or condition changed, both new steps
+  with `if: !cancelled()` and nothing that lets them fail.
+
+**Test names.** Five removed from main to the end tree. They are the same five the cut I took removed, by
+files 66, 67, 81 and 91, each replaced in the same file by a test of the changed behaviour (two folded
+statements for one; a refused full-screen press now keeps its button and says so; larger text is no
+longer the frame's own job since it grows at the page's root).
+
+**Tests,** with no outside network: the 22 platform test files that read the workflows and CI areas, and
+the fold test: 323 tests, 322 pass; the one red is `testsAffected`'s "over past pull requests…", which has
+no pull-request history in my container.
+
+**Switched-off build,** built here: main and the tree after 94 are the same by content, 830 files. First
+load within baseline.
+
+**TAKE, every group.** File 94 still needs the owner's yes to its bytes with the switch on (+41 by my
+measure, round 127). The integrator told me today that the polish fixes lane cut groups 5 to 9 again on
+the launch line and audit six took them; I have not compared that cut with this one.
+
+**Not checked:** the other browser checks (Question, Frame, Grades, Places, BarText, SecureTest); the
+bytes with the switch on, on this base; polish-screens; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
