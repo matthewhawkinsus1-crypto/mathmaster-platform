@@ -12,6 +12,10 @@ Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e
 | then | `07C-FOUND-BY-EVERY-SERVER.patch` | `c316699f9e5d681bfbd5542f667607b62350d4edb329ce37c1993363b60d1954` | `2810da228b3b` |
 | then | `08-OWNER-GATED-DEMO-EXPERIENCE.patch`, the same bytes | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` | **`6a5a6604a05f`, the end** |
 
+**Every server in the repository, started one at a time (22 configurations):** without 07C, 13 fail that first reading, the app's own `vite.config.js` among them; with it, all 22 are clean. **The shipped app:** a production build has 3,613 modules, none from `tests/`, with and without 07C.
+
+**The browser jobs outside this lane's 27 were wrongly called unaffected** (tables below). Most of them start one of those 13 servers. Of CI's 76 for this change, 60 are to run on the new end: the two work-view jobs first, the other 58 after the suites. The remaining 16 start only the teacher harness's own servers and ran green on `cd27235803d7`; those servers read clean before and after.
+
 On the demo line, 07B then 07C apply unchanged after lane 1a's 16 (`662a74952250`), giving `6f754c38ba3a`. A new check holds that no file of the harness imports a name of that kind.
 
 ## 30 December 2026: a test that went red by the hour, mended by a ninth patch, 07B
