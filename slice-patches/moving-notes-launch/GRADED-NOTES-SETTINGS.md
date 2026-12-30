@@ -1,6 +1,6 @@
 # Graded notes: the three settings, their names and their words
 
-**The names and words are agreed, and the three settings are written, off** (`after-release-list/08`). No grade uses them yet. The owner said yes on 30 December to the defaults (Q751, Q752, Q753), and asked that a teacher can change them and the built-in AI can change them for the teacher.
+**The names and words are agreed, and the three settings are written, off** (`after-release-list/08`). The grade code that uses them is written too, off (`after-release-list/09` to `11`). The owner said yes on 30 December to the defaults (Q751, Q752, Q753), and asked that a teacher can change them and the built-in AI can change them for the teacher.
 
 **Not a setting:** notes that a student's plan fills in always earn full credit (Q734, Q764, the owner's words: "Always full credit"). No class setting and no AI proposal can change that.
 
@@ -38,7 +38,9 @@ In the one list of teacher settings that exists (`functions/shared/teachingSetti
 
 ## One thing to know first
 
-**The built-in AI cannot change any setting yet.** The built-in AI lane says no such tool is built. There is a design: the AI proposes, the teacher sees Now and New, and the teacher presses the button. It is meant to read this same list, so these three would need nothing more. That tool is separate work.
+**The built-in AI's tool for settings is now built, and off** (that lane's `slice-patches/teacher-settings-ai/`). The AI proposes, the teacher sees Now and New, and the teacher presses the button. That lane tried it with these three: all are offered with these names, limits and choices, and 51 percent is refused.
+
+**Agreed between the two lanes on 30 December:** these three stay within the AI's reach. Full credit for notes a student's plan fills in is a fixed rule and never an entry in the list. If a setting about a plan is ever added, it is marked `aboutPlans: true`, which keeps it from the AI.
 
 ## For whoever builds the AI's tool: what a teacher might say
 
