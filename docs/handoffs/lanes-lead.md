@@ -165,6 +165,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:17 UTC: track 8: whole suite green on pieces 1 to 3; a new 04 cures the audit's two findings; stand-ins corrected
+
+`claude/lane-t08-teacher-phone` at `ac8e28c33279`. NOT READY: no verdict from the auditor yet (track 9's auditor has all of track 8).
+
+- Whole suite, alone, on 03's tree `0d7eb59b8c5d`: 25,570 tests, 25,568 pass, 0 fail, 2 skipped (tests/platform; tool tests are owed with it).
+- `04-CLASS-GRID-AFTER-AUDIT.patch`, sha256 `6e8ad6933665`, after 03, tree `f789ce429a68`. **02 must not land without 04.** It cures, with the switch on: if the phone list's file did not arrive the whole Class grid was lost, on a laptop too; and at the first or last lesson a keyboard lost its place. Class grid check 33 of 33; off, the build is the base's byte for byte; 109 near tests pass. The whole suite has not been run on 04's tree.
+- Fit on your line: the lane saw your tip at `745464a64`; there 01 stops at one import line of `vite.config.js`, beside TEACHER_FIRST_DAY (keep both sides); everything else of 01 to 04 applies unchanged; nothing was run there. That line now changes how the first-load files are joined, so the lane will cut 01 to 04 again on the tip and prove byte for byte there, once, after the audit's verdict.
+- Next at the lane: Mastery and Tests, the last two pages of its share.
+
+**Stand-ins, corrected again** (sessions go idle and cannot be restarted): track 18's third cut is with the company sign-in auditor (`…SpA6d3ktb4wW3GaaB`), not the exams auditor; track 11's re-cut is with audit three, which is running again; track 12's five patches are with track 1's auditor; the tool-hint mend goes to the Algebra II hints auditor.
+
 ## 30 December 2026, 18:16 UTC: track 18: THIRD cut; `84636475c77d` withdrawn
 
 `claude/lane-t17-shared-graders` at `d2e9394a0`, folder `slice-patches/t18-readiness-counts-third-cut`; sha256 `25c9c8cb3989c9a0075e66085060d7929c96f5a44f30abbe89a5a44af1fde520`; base `ad2e1ba374aa`; tree `141c516f1dde`. Withdrawn: `84636475c77d` and `673eaaaca092`. NOT READY: no verdict on this cut; whole suite starts when track 17's ends.
