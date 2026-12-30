@@ -12,6 +12,13 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `e5430a2d6e25bdb30c90a35911862bdaaee9e4506e409e542c4a3cb03cbe86ee` | `2ece1a6c0cf8` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `023cc5802dbf82c85cbfad44b6e4274d3bfeb16461b7b5acd1372fbd3132f981` | `40b4b467884b` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
+**After them, each a file of its own, neither audited yet:**
+
+| File | sha256 | Tree after | What it is |
+| --- | --- | --- | --- |
+| `04-TEST-BELOW-MINUS-60.patch` | `0008e4ca0e0f4d6ada05991377f9325f8abba5c436a30037e027b67460b6a97e` | `3a0647faa72f` on 03 | tests only: the gap the audit named. Red with that half of the walk taken out |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `a75c4c924bd2d70858a9c6eb484dbbe87d41921b1d5fc38992f5aac65137b93a` | `bf419f122d27` on 04, `35d2e970f068` on 03 alone | **for the integrator to place, not before 02; needs the owner's yes.** One step more in job `student-replays`, about a minute, and its row in `pass3BrowserDriversInCi.test.mjs`. With the step gone, or sent to the wrong server, that test is red. Its near tests: 170 of 170. The whole job has not run with it yet: queued after the suite |
+
 - **Switch:** `MOVING_EXPLANATIONS`, off. **No server function.**
 - **Changed in the app, by 02:** `QuestionEngine.jsx`, `examplePlayer.js`, `WorkedExamplePlayer.jsx`. `MovingBoard.jsx` and `movingStage.js` are not touched. No existing test was changed.
 - **The guide for writers:** `docs/plans/2026-12-30-moving-examples-writers-guide.md`.

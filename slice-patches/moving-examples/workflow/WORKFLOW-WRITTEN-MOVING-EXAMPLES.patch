@@ -1,0 +1,76 @@
+From 6377c74674d96d9e0cd0c9741dc982ab945f1efd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:41:20 +0000
+Subject: [PATCH] CI: the written moving examples are opened in job
+ student-replays
+
+One step more, on the server the step before it started: about a minute. For
+the integrator to place, with or after the player.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .github/workflows/student-teacher-journeys.yml  | 10 ++++++++++
+ tests/platform/pass3BrowserDriversInCi.test.mjs |  5 +++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
+index 84a505066a..0290bdda77 100644
+--- a/.github/workflows/student-teacher-journeys.yml
++++ b/.github/workflows/student-teacher-journeys.yml
+@@ -1538,6 +1538,16 @@ jobs:
+           npx vite --config tests/browser/stepAlgebraReplayMoving.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort >/tmp/moving-harness.log 2>&1 &
+           for i in {1..120}; do curl -fsS http://127.0.0.1:5198/tests/browser/feedbackTeaches.html >/dev/null && break; sleep 1; done
+           node tests/browser/stepAlgebraReplayMoving.mjs && node tests/browser/planeReplayMoving.mjs
++      # An example written for one question (movingExamples/), on the server the
++      # step before started: two played to the end on a laptop and a phone, then
++      # a changed question, an exit ticket, a late file, no file, reduced motion
++      # and Spanish. About a minute. The switch is on in that server only.
++      - name: Written moving examples (the question's own, laptop and phone)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++          AUDIT_ORIGIN: "http://127.0.0.1:5198"
++        run: node tests/browser/movingExamplesWritten.mjs
+       # WE-D: a radical equation example plays on the relation workspace's own
+       # engine, with the factoring slides (in the sequence on Classwork, behind
+       # "Show how" on Practice); an extraneous root is rejected on its own slide.
+diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
+index 95de1eaa2a..59a0b7b4f1 100644
+--- a/tests/platform/pass3BrowserDriversInCi.test.mjs
++++ b/tests/platform/pass3BrowserDriversInCi.test.mjs
+@@ -9,6 +9,7 @@
+ //   teacher the teacher-workflow harness on 5188 (TEACHER_HARNESS_ORIGIN)
+ //   a11yApp the accessibility App harness, which askMyTeacherJourneys needs
+ //   stubbed the emulator Vite config's stubbed services (secureAccessParity)
++//   moving  the plain server with MOVING_EXPLANATIONS on (movingExamplesWritten)
+ //   self    the driver starts its own servers (emulator, bridge, Vite)
+ //   vite    the driver starts the plain dev server itself, and nothing else:
+ //           no emulator, no bridge, no callables (systemsRushScreens)
+@@ -32,6 +33,7 @@ const SERVERS = {
+   teacher: /npx vite --config tests\/browser\/teacherWorkflow\/vite\.config\.mjs/,
+   a11yApp: /TEACHER_HARNESS_PORT=(\d+) npx vite --config tests\/browser\/accessibilityAppHarness\.vite\.config\.mjs/,
+   stubbed: /npx vite --config tests\/browser\/emulator\/vite\.config\.mjs[^\n]*--port (\d+)/,
++  moving: /npx vite --config tests\/browser\/stepAlgebraReplayMoving\.vite\.config\.mjs[^\n]*--port (\d+)/,
+   self: null,
+   vite: null,
+ };
+@@ -75,6 +77,8 @@ const DRIVERS = [
+   ['student-teacher-journeys.yml', 'student-teaching', 'plain', ['feedbackTeachesHintPlace']],
+   // The worked-example replays, out of the student job and its 35 minutes (WE-E2).
+   ['student-teacher-journeys.yml', 'student-replays', 'plain', ['stepAlgebraReplay', 'radicalReplay', 'planeReplay', 'divisionReplay']],
++  // An example written for one question, with the switch on in its server only.
++  ['student-teacher-journeys.yml', 'student-replays', 'moving', ['movingExamplesWritten']],
+   ['student-runtime-browser-gates.yml', 'pass3-secure-screens', 'stubbed', ['secureAccessParity']],
+   // The secure exam's reference sheet and graphing calculator stay in the
+   // test's Tab round, in the real app (student-a11y-2).
+@@ -325,6 +329,7 @@ for (const [workflow, job, server, drivers] of DRIVERS) {
+       assert.ok(start, `${job} starts the ${server} server before ${driver}`);
+       const port = start.match(pattern)[1];
+       if (server === 'plain') assert.match(step, /AUDIT_ORIGIN: "http:\/\/127\.0\.0\.1:5199"/, `${driver} is pointed at 5199`);
++      if (server === 'moving') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the server with the switch on`);
+       if (server === 'stubbed') assert.match(step, new RegExp(`AUDIT_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the stubbed server`);
+       if (server === 'a11yApp') assert.match(step, new RegExp(`TEACHER_HARNESS_ORIGIN: "http://127\\.0\\.0\\.1:${port}"`), `${driver} is pointed at the accessibility App harness`);
+     });
+-- 
+2.43.0
+
