@@ -67,6 +67,16 @@ Order: 1 Assign to class, 2 Assignments, 3 Library, 4 Lesson review, 5 question 
 
 **Not seen:** the editor on a lesson students have worked on, or with a replaced question; Weekly Path with a short week, a swap or a mastery band that is a button. No made-up lesson or student here has them.
 
+## 12b: the audit's findings on pieces 1 and 2, cured: CUT, NOT READY (whole suite running; audit owed)
+
+`12b-AFTER-AUDIT.patch`, sha256 `8548e401806f`, tree `57aec3faa31f` from `121f107639d8`; 13, the same file, now ends at `ffd65b628ed5`. The audit's early word on 08, the Library: nothing to change. All three findings were right, and each was seen here before it was cured.
+
+- **Assign to class,** 360 by 640 at 200% text: the notice ran off the top and could not be closed. It scrolls inside itself now. The review and the editor place notices the same way and lost a long one too (a longer text stood in), so they have the same cure.
+- **Assignments:** with a lesson ticked, Tab put the keyboard on boxes and names under the bar. They stop above it now.
+- **Assignments:** its filter rules also reached TEAMS, Routes & make-ups, once a teacher had visited Assignments. They reach this page only now.
+- **Checks added** for each: 50, 40, 45 and 23 pass. **Broken on purpose:** 5, 5 red. **Off:** the build is the base's, byte for byte. **Ledger** 0, **lint** exit 0. **Wider, and the usual view:** 15 of 16 pictures the same; the Assign form at 601 is again off by 1 shade, in 16 pixels.
+- **Not cured:** on a very short screen (568 by 320) at 200% text, the bar and the navigation take 213 of 320px. The auditor does not hold the piece for it.
+
 ## Owner questions
 
 **Answered: the owner's yes to PH3 and PH7 to PH12** (his Q855 to Q861), read in `docs/handoffs/priority-list.md` on `claude/district-platform-phase2` at `6f7699136`. In the integrator's words, "a yes to the direction, for a phone's width only; each piece still needs its audit's TAKE and its runs." It does not turn the switch on. PH1, whether the phone layout is for the new teacher view only, is still open and is lane A's. A change to what a teacher sees after this is asked again.

@@ -4,7 +4,7 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 
 **The line's tip since then:** `eb49e40c08` differs from `afc3f8d442e6`, which lane A cut on, only in two files of `slice-patches/launch-trial-other-side/`; no app file.
 
-**On the integrator's tip `0efb9ca4b`** all eight apply unchanged after lane A's five (tree `06942c2b3f39`): 06 `407d468a1c6d`, 07 `2908325bf435`, 08 `92ea4292bf70`, 09 `88d898b79eae`, 10 `ac93ba093289`, 11 `2bd8c83c9284`, 12 `764ad6aac40f`, 13 `1b8bdf4ec28e`. Between the two tips only pages and patch files differ, no app file and no test.
+**On the integrator's tip `0efb9ca4b`** they apply unchanged after lane A's five (tree `06942c2b3f39`): 06 `407d468a1c6d`, 07 `2908325bf435`, 08 `92ea4292bf70`, 09 `88d898b79eae`, 10 `ac93ba093289`, 11 `2bd8c83c9284`, 12 `764ad6aac40f`. (Written before 12b was cut; 12b and 13 apply there too.) Between the two tips only pages and patch files differ, no app file and no test.
 
 **The owner has said yes to PH3 and PH7 to PH12,** as a direction, for a phone's width only. PH1 is open; the switch stays off.
 
@@ -17,7 +17,8 @@ Base: `eb49e40c08` (tree `08b3011bee22`), the tip of `claude/lane-after-release-
 | `10-QUESTION-EDITOR` | `f03abba4f14c` | the question editor, the whole screen | the same (PH1, PH10) |
 | `11-WEEKLY-PATH` | `8ab2392ce800` | Weekly Path, one block a student | the same (PH1, PH11) |
 | `12-PACING` | `121f107639d8` | Pacing, a skill's actions as an even block | the same (PH1, PH12) |
-| `13-REVIEW-OVER-ANY-TAB` | `094d97b1336f` | **NOT BEFORE THE INTEGRATOR'S WORD.** One line in `LessonPreflightModal.jsx`, a file the priority list names | that word; then as 09 |
+| `12b-AFTER-AUDIT` | `57aec3faa31f` | the audit's findings on 06 and 07, cured, and the same cure in 09 and 10. **06, 07, 09 and 10 must not land without it. It goes after 12 and before 13** | the whole suite, the audit |
+| `13-REVIEW-OVER-ANY-TAB` | `ffd65b628ed5` | **NOT BEFORE THE INTEGRATOR'S WORD.** One line in `LessonPreflightModal.jsx`, a file the priority list names | that word; then as 09 |
 
 **Without 13:** the review has its phone layout from the Assignments tab, where "Assign to class" lands. Opened from a lesson's details over another tab (Home, say), it is as it is today.
 
