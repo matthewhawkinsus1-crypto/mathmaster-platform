@@ -1,6 +1,6 @@
 # Patches from the content fixes lane
 
-**To merge next: [on-62ee0030](on-62ee0030/README.md)**, PR-8, PR-9 and PR-13 on the firm base. It replaces the rows below for those three. PR-10 to PR-12 are parked.
+**Newest: [on-launch](on-launch/README.md)**, PR-10 to PR-12 and the grade 6 to 8 hints on the launch line. It replaces their rows below. PR-8, PR-9 and PR-13 are on main ([on-62ee0030](on-62ee0030/README.md)).
 
 Each patch is a plain `git diff --binary`: apply it with `git apply --index` on the base named here. The tree is what you should have afterwards.
 

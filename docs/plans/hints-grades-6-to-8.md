@@ -2,36 +2,46 @@
 
 **What reaches students:** nothing when this is merged. The hints arrive in My Math Path only when the owner says yes to two steps: `npm run deploy:path-admin`, then "Publish certified course Path release" in the admin screen. A question already issued keeps its own words, and work already marked keeps its mark.
 
-- **Patches:** `slice-patches/HINTS-GRADES-6-TO-8-1.patch` to `-6.patch`, in that order, on top of `CONTENT-FIXES-8-ROW-ORDER.patch`.
-- **These six will be cut again.** The grades 6 to 8 lane's three patches go to `main` first. This set is here to be read; the hint words stay as they are.
-- **What changes:** 649 questions shared six general sentences, such as "Identify the quantities that are connected, then use that connection." Each now has one hint, written for its question. It names the first move and never the answer.
+- **Patch:** `slice-patches/on-launch/HINTS-GRADES-6-TO-8.patch`, one file, made again on 30 December on the launch line. It replaces the six patches of 23 December.
+- **What changes:** 647 questions shared six general sentences, such as "Identify the quantities that are connected, then use that connection." Each now has one hint, written for its question. It names the first move and never the answer. Two more had a hint of their own that is replaced: one was over the length limit, and one could show its answer, 100.
 - **No prompt, number, key, accepted answer or grader changes.** Both copies of each bank are equal.
+- The other 44 of the 693 questions already have a hint of their own, and keep it.
 
-## Why 649 and not 676
+## What is different from the set of 23 December
 
-`main` has 676 question families for grades 6 to 8, and all of them have a hint. These 27 are not in this set:
+16 of the questions have changed since then, most of them to stop printing "1x" and "+ -5". Each hint was read again beside its question. Four said "add" or "undo the addition", where the number may now be taken away, so they were rewritten. One question that still had a general hint was added. These five are the only new words:
 
-- **11 already have a hint for their own question:** `6_6_2B_opposite`, `6_6_3B_improper-fraction-effect`, `6_6_3B_compare-multipliers`, `6_6_4B_compare-unit-rates`, `6_6_4F_one-percent`, `6_6_4F_ten-percent`, `6_6_4F_twenty-five-percent`, `6_6_4F_seventy-five-percent`, `6_6_12D_percent-bar-largest`, `7_7_4A_graph-point`, `7_7_7_graph-point`.
-- **7 get theirs in CONTENT-FIXES-5-TAGS,** which rewrites the question: `8_8_3B_coordinate-image`, `8_8_3B_table-coordinate`, `8_8_3B_reverse-factor`, `8_8_10A_translate-point`, `8_8_10A_rotation-table`, `8_8_10A_reverse-translation`, `8_8_11A_trend-predict`.
-- **9 are rewritten, hint included, by the grades 6 to 8 lane:** `6_6_7A_prime-factor-power`, `6_6_7A_equivalent-expression-value`, `6_6_10A_solve-addition`, `6_6_10A_solve-subtraction`, `6_6_10A_solve-multiplication`, `8_8_3C_write-image-x`, `8_8_3C_context-vertex`, `8_8_8C_break-even`, `8_8_8C_table-check`.
-
-Each id starts with `mm_gen_`.
+| Standard | Question | New hint |
+|---|---|---|
+| 7.7 | For $y={{m\|coef}}x{{b\|term}}$, find $y$ when $x={{x}}$.<br>`mm_gen_7_7_7_predict-y` | Put the given x-value into the equation. Do the multiplication first. |
+| 7.10B | Solve the symbolic equation ${{m\|coef}}x{{b\|term}}={{rhs}}$. Which coordinate would be the single solution point on a number line?<br>`mm_gen_7_7_10B_equation-point` | Get the x-term by itself first. Then undo the multiplication. |
+| 7.11B | Does $x = {{guess}}$ make $ {{a\|coef}}x{{b\|term}} = {{c}} $ true? Substitute and check.<br>`mm_gen_7_7_11B_does-the-value-fit` | Put the number in place of x. Work out the left side, then compare the two sides. |
+| 8.5I | A line is $y=mx{{b\|term}}$ and passes through $({{x}},{{y}})$. Find the slope $m$.<br>`mm_gen_8_8_5I_reverse-rate` | Put the point into the equation. Get the term with m by itself first. |
+| 8.8C | The table gives the value of each side of an equation at three values of $x$. At which value of $x$ are the two sides equal?<br>`mm_gen_8_8_8C_table-check` | Read across one row at a time. In which row do the two sides match? |
 
 ## Proof
 
-`pathOwnHintsGrades6to8.test.mjs` draws each question 30 times and checks that its hint does not hold the answer. It also checks the writing standard: 20 words, 2 sentences, 15 words in a sentence.
+- `pathOwnHintsGrades6to8.test.mjs` draws every grade 6 to 8 question 30 times. It checks that no question is left on a general hint, that no hint holds the answer, and that every hint is inside the writing standard: 20 words, 2 sentences, 15 words in a sentence.
+- Three hints of other questions, already live, name a number or a name that can equal the answer. "Robot 1" is one of two robots, "Account 2" one of two accounts, and 2 and 3 are the primes that the question itself prints. They do not tell the student which is right, so they stay. The test names each of the three, with its words.
 
-## familyVersion and a student's stored mastery
+## `familyVersion` and a student's stored mastery
 
 `familyVersion` goes up by one in the 649 families. That changes no student's stored mastery, deletes nothing and marks nothing again. Mastery is stored and scored by standard and `familyId`, never by version.
 
+57 of these questions also wait, in a new form with a picture, in `drafts/data-displays`, `drafts/pictures`, `drafts/drawn-pictures` and `drafts/place-a-point`. Their version goes up by one too, so that it stays one above the bank. They keep their own hints.
+
 ## Gates
 
-Not yet gated: the full run, lint, build and first load are still to come. The switch ledger passes, and so do the tests that read the changed files.
+In [slice-patches/on-launch](../../slice-patches/on-launch/README.md).
 
-## Batch 1 of 6: the list
+Two recorded fingerprints were made again, because they cover the hint and the version number:
 
-110 questions, from 6.2A to 6.6C. Names in double braces, such as `{{a}}`, are numbers that change for each student.
+- 28 in `pathSolutionReviewSpecific_grade67.test.mjs`. With the hint and `familyVersion` left out, all three grade banks are the same as before, in both copies.
+- Two in `answerFormKeyServerUnchanged.expected.json`, for the two grade 6 questions that test stores. No answer, read or write in it changed. It was made again on this tree only. That test's own notes also ask for a second recording, on the code from before its check; that was not done.
+
+## The list
+
+Names in double braces, such as `{{a}}`, are numbers that change for each student.
 
 | Standard | Question | New hint |
 |---|---|---|
@@ -145,13 +155,6 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 6.6C | A service charges ${{k}}$ dollars for each hour with no starting fee. Write an equation for total cost $y$ after $x$ hours.<br>`mm_gen_6_6_6C_context-to-multiplicative` | Find the cost for one hour, then two hours. What do you do to x each time? |
 | 6.6C | A game starts with ${{b}}$ points and then gains 1 point each round. Write an equation for total points $y$ after $x$ rounds.<br>`mm_gen_6_6_6C_context-to-additive` | Find the points after one round, then two rounds. What do you do to x each time? |
 | 6.6C | For $y={{k}}x$, what is $y$ when $x={{x}}$?<br>`mm_gen_6_6_6C_equation-to-table` | Put the given x-value into the equation. A number next to a letter means multiply. |
-
-## Batch 2 of 6: the list
-
-110 questions, from 6.6C to 6.8D. Names in double braces, such as `{{a}}`, are numbers that change for each student.
-
-| Standard | Question | New hint |
-|---|---|---|
 | 6.6C | The rule is $y=x+{{b}}$. What point occurs when $x={{x}}$? Enter the ordered pair.<br>`mm_gen_6_6_6C_additive-graph-point` | Put the given x-value into the rule to find y. Then write the pair with x first. |
 | 6.6C | A situation says “$y$ is ${{k}}$ times $x$.” Which equation matches?<br>`mm_gen_6_6_6C_representation-match` | Look at the word "times". Which operation does it name? |
 | 6.7A | Evaluate ${{a}}+{{b}}\times{{baseNum}}^{{exp}}-{{c}}$.<br>`mm_gen_6_6_7A_order-exponents` | Start with the exponent. Then multiply, and add and subtract last. |
@@ -171,7 +174,6 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 6.7D | Rewrite ${{ax}}x+{{ab}}$ as a product using the common factor ${{a}}$.<br>`mm_gen_6_6_7D_factor-gcf` | Write the common factor outside. Divide each term by it to find what goes inside. |
 | 6.7D | Which property justifies ${{a}}+x=x+{{a}}$?<br>`mm_gen_6_6_7D_commutative` | Compare the two sides. Did the order change, or did the parentheses move? |
 | 6.7D | Which property justifies $({{a}}+{{b}})+x={{a}}+({{b}}+x)$?<br>`mm_gen_6_6_7D_associative` | Compare the two sides. Did the order change, or did the parentheses move? |
-| 6.7D | For the nonzero number {{a}}, which statement shows the multiplicative inverse property?<br>`mm_gen_6_6_7D_identity-inverse` | Multiplicative tells you the operation. An inverse brings you back to 1. |
 | 6.8A | A triangle has angles ${{a}}^\circ$ and ${{b}}^\circ$. What is the third angle?<br>`mm_gen_6_6_8A_missing-angle` | The three angles of a triangle add to 180 degrees. Add the two you know first. |
 | 6.8A | Can side lengths ${{a}},{{b}},{{c}}$ form a triangle?<br>`mm_gen_6_6_8A_triangle-inequality` | Add the two shorter sides. Compare that sum with the longest side. |
 | 6.8A | A student claims side lengths ${{a}},{{b}},{{c}}$ make a triangle. Is the claim correct?<br>`mm_gen_6_6_8A_not-a-triangle` | Add the two shorter sides. Compare that sum with the longest side. |
@@ -262,13 +264,6 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 6.10A | A student shares $ {{total}} $ stickers equally among $ {{groups}} $ friends and writes $ {{groups}}s = {{total}} $. To find $s$, they multiply both sides by $ {{groups}} $. What should they do?<br>`mm_gen_6_6_9A_which-operation-undoes-it` | Look at what is being done to s. Which operation undoes that? |
 | 6.10B | Does $x = {{guess}}$ satisfy $x + {{b}} > {{c}} $? Substitute and check.<br>`mm_gen_6_6_10B_test-the-inequality` | Put the number in place of x and add. Then compare the two sides. |
 | 6.8D | A triangle has base $ {{b}} $ and height $ {{h}} $. A student finds the area as $ {{b}} \times {{h}} = {{wrongArea}} $. What is wrong?<br>`mm_gen_6_6_8D_the-missing-half` | Draw a rectangle around the triangle. How much of the rectangle does the triangle fill? |
-
-## Batch 3 of 6: the list
-
-110 questions, from 6.12C to 7.8A. Names in double braces, such as `{{a}}`, are numbers that change for each student.
-
-| Standard | Question | New hint |
-|---|---|---|
 | 6.12C | Four scores are $ {{a}} $, $ {{b}} $, $ {{c}} $ and $ {{d}} $. One more score of $ {{outlier}} $ is added. A student says the mean and the median both change by the same amount. What actually happens?<br>`mm_gen_6_6_12C_outlier-moves-the-mean` | Which one uses the size of every score, and which one uses only the middle? |
 | 6.3A | A student says $ {{whole}} \div \frac{1}{{{n}}} $ must be smaller than $ {{whole}} $, because dividing makes things smaller. How many $\frac{1}{{{n}}}$ pieces are in $ {{whole}} $?<br>`mm_gen_6_6_3A_divide-by-a-fraction` | Think about cutting one whole into pieces of that size. How many pieces do you get? |
 | 6.4C | A recipe uses $ {{blue}} $ blue beads for every $ {{red}} $ red beads. A student says "there are $ {{diff}} $ more blue than red, so the ratio is $ {{diff}} $". Why is that wrong?<br>`mm_gen_6_6_4C_times-as-many-not-more-than` | Picture making the recipe twice. Does the difference stay the same? |
@@ -373,19 +368,12 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 7.6I | A student says an experimental probability of {{p}}% proves the theoretical probability is exactly {{p}}%. Which response is best?<br>`mm_gen_7_7_6I_theory-vs-data-error` | Imagine doing the experiment again. Would you get exactly the same percent? |
 | 7.7 | A service charges a starting fee of ${{b}}$ plus ${{m}}$ dollars per hour. Write the relationship between hours $x$ and total cost $y$.<br>`mm_gen_7_7_7_verbal-equation` | One amount is paid once. The other is paid for every hour, so it goes with x. |
 | 7.7 | The table includes the point $(0,{{b}})$. Find the equation $y=mx+b$ represented by all three rows.<br>`mm_gen_7_7_7_table-equation` | What is y when x is 0? Then see how much y changes when x goes up by 1. |
-| 7.7 | For $y={{m}}x+{{b}}$, find $y$ when $x={{x}}$.<br>`mm_gen_7_7_7_predict-y` | Put the given x-value into the equation. Multiply before you add. |
-| 7.7 | Relationship A is $y={{ma}}x+{{b}}$. Relationship B has slope {{mb}} and the same intercept. Which has the greater rate of change?<br>`mm_gen_7_7_7_compare-representations` | The number next to x is the rate of change. Compare the two rates. |
+| 7.7 | For $y={{m\|coef}}x{{b\|term}}$, find $y$ when $x={{x}}$.<br>`mm_gen_7_7_7_predict-y` | Put the given x-value into the equation. Do the multiplication first. |
+| 7.7 | Relationship A is $y={{ma\|coef}}x{{b\|term}}$. Relationship B has slope {{mb}} and the same intercept. Which has the greater rate of change?<br>`mm_gen_7_7_7_compare-representations` | The number next to x is the rate of change. Compare the two rates. |
 | 7.8A | A rectangular prism and pyramid have congruent bases and equal height {{h}}. Which volume relationship is correct?<br>`mm_gen_7_7_8A_volume-ratio` | Picture filling the prism with sand from the pyramid. How many times would you pour? |
 | 7.8A | A rectangular prism with base area {{B}} and height {{h}} has volume {{vp}}. A rectangular pyramid has the same base and height. Find its volume.<br>`mm_gen_7_7_8A_pyramid-from-prism` | The pyramid has the same base and height as the prism. What part of the prism does it fill? |
 | 7.8A | A rectangular pyramid has volume {{vy}} with base area {{B}} and height {{h}}. What would be the volume of a prism with the same base and height?<br>`mm_gen_7_7_8A_prism-from-pyramid` | The pyramid fills only part of the prism. How many of these pyramids fill the prism? |
 | 7.8A | A rectangular pyramid has base area {{B}} and height {{h}}. Which expression models its volume?<br>`mm_gen_7_7_8A_formula-choice` | Find the volume of the prism with that base and height. What part of it is the pyramid? |
-
-## Batch 4 of 6: the list
-
-110 questions, from 7.8A to 8.2B. Names in double braces, such as `{{a}}`, are numbers that change for each student.
-
-| Standard | Question | New hint |
-|---|---|---|
 | 7.8A | A rectangular pyramid has base length {{l}}, base width {{w}}, and height {{h}}. Find its volume.<br>`mm_gen_7_7_8A_base-height-model` | Find the area of the base first. Then think of the prism with that base and height. |
 | 7.8B | A triangular prism and triangular pyramid have congruent triangular bases and equal height {{h}}. Which statement is true?<br>`mm_gen_7_7_8B_relationship` | Picture filling the prism with sand from the pyramid. How many times would you pour? |
 | 7.8B | A triangular base has area {{B}} and the pyramid height is {{h}}. Find the triangular pyramid volume.<br>`mm_gen_7_7_8B_pyramid-volume` | Find the volume of the prism with that base and height. What part of it is the pyramid? |
@@ -426,7 +414,7 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 7.10B | A requirement is modeled by ${{m}}x-{{b}}\ge{{rhs}}$. Solve it, then represent all qualifying values on the number line.<br>`mm_gen_7_7_10B_at-least-ray` | Undo the subtraction first. Then divide, and decide if the end number is a solution. |
 | 7.10B | Solve ${{m}}x{{b\|term}}<{{rhs}}$ and graph the solution.<br>`mm_gen_7_7_10B_less-ray` | Undo the number without x first. Then divide, and decide if the end number is a solution. |
 | 7.10B | Determine every value satisfying ${{m}}x-{{b}}\le{{rhs}}$, then show the closed-left solution ray on the number line.<br>`mm_gen_7_7_10B_at-most-ray` | Undo the subtraction first. Then divide, and decide if the end number is a solution. |
-| 7.10B | Solve the symbolic equation ${{m}}x+{{b}}={{rhs}}$. Which coordinate would be the single solution point on a number line?<br>`mm_gen_7_7_10B_equation-point` | Undo the addition first. Then undo the multiplication. |
+| 7.10B | Solve the symbolic equation ${{m\|coef}}x{{b\|term}}={{rhs}}$. Which coordinate would be the single solution point on a number line?<br>`mm_gen_7_7_10B_equation-point` | Get the x-term by itself first. Then undo the multiplication. |
 | 7.10C | Which situation matches ${{m}}x+{{b}}={{total}}$?<br>`mm_gen_7_7_10C_equation-scenario` | The number next to x happens for each unit. The other number happens one time. |
 | 7.10C | Which situation matches ${{m}}x+{{b}}\le{{limit}}$?<br>`mm_gen_7_7_10C_at-most-scenario` | Read the symbol in words. Can the cost be bigger than the number on the right? |
 | 7.10C | Which story matches ${{m}}x-{{b}}\ge{{goal}}$?<br>`mm_gen_7_7_10C_at-least-scenario` | Read the left side in words. Is the second amount put in or taken away? |
@@ -437,11 +425,11 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 7.11A | A signed-change model gives ${{m}}x+({{b}})={{rhs}}$. Use the algebra workspace to determine the value of $x$.<br>`mm_gen_7_7_11A_negative-constant` | Undo the number without x first. Adding its opposite makes it zero. |
 | 7.11A | Solve ${{m}}x{{b\|term}}\ge{{rhs}}$.<br>`mm_gen_7_7_11A_solve-at-least` | Work as you would with an equation. Undo the number without x first, and keep the symbol. |
 | 7.11A | Solve ${{m}}x-{{b}}\le{{rhs}}$.<br>`mm_gen_7_7_11A_solve-at-most` | Work as you would with an equation. Undo the subtraction first, and keep the symbol. |
-| 7.11B | Which value makes ${{m}}x+{{b}}={{rhs}}$ true?<br>`mm_gen_7_7_11B_equation-true` | Put each value in place of x, one at a time. Which one makes both sides match? |
-| 7.11B | Which value makes ${{m}}x+{{b}}>{{cut}}$ true?<br>`mm_gen_7_7_11B_inequality-test` | Put each value in place of x. Remember that this symbol does not include a tie. |
+| 7.11B | Which value makes ${{m\|coef}}x{{b\|term}}={{rhs}}$ true?<br>`mm_gen_7_7_11B_equation-true` | Put each value in place of x, one at a time. Which one makes both sides match? |
+| 7.11B | Which value makes ${{m\|coef}}x{{b\|term}}>{{cut}}$ true?<br>`mm_gen_7_7_11B_inequality-test` | Put each value in place of x. Remember that this symbol does not include a tie. |
 | 7.11B | For ${{m}}x-{{b}}\le{{rhs}}$, does $x={{v}}$ make the inequality true?<br>`mm_gen_7_7_11B_boundary-inclusive` | Put the number in place of x. What does the line under the symbol allow? |
-| 7.11B | The solution to ${{m}}x+{{b}}\ge{{rhs}}$ is $x\ge{{v}}$. What number is {{d}} less than {{v}}? That number does not satisfy the inequality.<br>`mm_gen_7_7_11B_find-false-value` | "Less than" a number means you take away from it. Which number do you start with? |
-| 7.11B | Use the candidate table for ${{m}}x+{{b}}={{rhs}}$. Which candidate makes the equation true?<br>`mm_gen_7_7_11B_candidate-table` | Put each value in place of x, one at a time. Which one makes both sides match? |
+| 7.11B | The solution to ${{m\|coef}}x{{b\|term}}\ge{{rhs}}$ is $x\ge{{v}}$. What number is {{d}} less than {{v}}? That number does not satisfy the inequality.<br>`mm_gen_7_7_11B_find-false-value` | "Less than" a number means you take away from it. Which number do you start with? |
+| 7.11B | Use the candidate table for ${{m\|coef}}x{{b\|term}}={{rhs}}$. Which candidate makes the equation true?<br>`mm_gen_7_7_11B_candidate-table` | Put each value in place of x, one at a time. Which one makes both sides match? |
 | 7.11C | A triangle has angles {{a}}°, {{b}}°, and $x$°. Find $x$.<br>`mm_gen_7_7_11C_triangle-angle` | The three angles of a triangle add to 180 degrees. Add the two you know first. |
 | 7.11C | Two adjacent angles form a straight line. One is {{a}}° and the other is $x$°. Find $x$.<br>`mm_gen_7_7_11C_supplementary` | A straight line is 180 degrees. How much is left after the angle you know? |
 | 7.11C | Two complementary angles are {{a}}° and $x$°. Find $x$.<br>`mm_gen_7_7_11C_complementary` | Complementary angles fit together to make a right angle. How many degrees is that? |
@@ -478,7 +466,7 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 7.13F | A product costs {{price}} dollars and is {{p}}% off. What is the sale price?<br>`mm_gen_7_7_13F_sale-price` | Find the discount first, as a percent of the price. Then take it off. |
 | 7.13F | A store offers {{p}}% off and then a coupon for {{coupon}} dollars off. Which expression models the final price of an item that costs {{price}} dollars?<br>`mm_gen_7_7_13F_incentive-order` | Work in the order the store does. A sale and a coupon both make the price go down. |
 | 7.4C | A table shows $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$. A student says the constant of proportionality is $ {{k}} $ because $ {{y1}} \div {{x1}} = {{k}} $. Check the second pair.<br>`mm_gen_7_7_4C_ratio-must-hold-everywhere` | Divide y by x in the second pair. Does it match the first pair? |
-| 7.11B | Does $x = {{guess}}$ make $ {{a}}x + {{b}} = {{c}} $ true? Substitute and check.<br>`mm_gen_7_7_11B_does-the-value-fit` | Put the number in place of x. Multiply, then add, and compare the two sides. |
+| 7.11B | Does $x = {{guess}}$ make $ {{a\|coef}}x{{b\|term}} = {{c}} $ true? Substitute and check.<br>`mm_gen_7_7_11B_does-the-value-fit` | Put the number in place of x. Work out the left side, then compare the two sides. |
 | 7.9B | A circle has DIAMETER $ {{d}} $ cm. A student finds the area as $\pi \times {{d}}^2 = {{wrongArea}}\pi$. What went wrong?<br>`mm_gen_7_7_9B_diameter-not-radius` | What distance does the letter r stand for in the area formula? Compare it with the diameter. |
 | 7.11C | A triangle has angles $ {{a}}^\circ $, $ {{b}}^\circ $ and $x^\circ$. A student writes $ {{a}} + {{b}} + x = 360 $ and gets $x = {{wrongX}} $. What is wrong?<br>`mm_gen_7_7_11C_triangle-not-quadrilateral` | How many degrees do the three angles of a triangle add to? Check the student's total. |
 | 7.3A | A student computes $ {{a}} - (-{{b}}) $ and writes $ {{wrong}} $. Is that right, and why?<br>`mm_gen_7_7_3A_subtracting-a-negative` | Mark the first number on a number line. Taking away a debt moves you which way? |
@@ -496,13 +484,6 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 8.2A | The value ${{m}}\pi$ appears in a set-classification problem, where {{m}} is a nonzero integer. Which set must contain it?<br>`mm_gen_8_8_2A_classify-pi-scale` | Can you write pi as a fraction of two integers? Does multiplying by an integer change that? |
 | 8.2B | The number $\sqrt{ {{n}} }$ lies between two consecutive integers. Give the smaller integer.<br>`mm_gen_8_8_2B_lower-bound` | Find the perfect squares just below and just above the number. Then take their square roots. |
 | 8.2B | A square has area {{n}} square units. Its side length is $\sqrt{ {{n}} }$. Approximate the side length to the nearest tenth.<br>`mm_gen_8_8_2B_nearest-tenth` | Find the two perfect squares around the area. Then test tenths between their roots by squaring them. |
-
-## Batch 5 of 6: the list
-
-110 questions, from 8.2B to 8.7C. Names in double braces, such as `{{a}}`, are numbers that change for each student.
-
-| Standard | Question | New hint |
-|---|---|---|
 | 8.2B | On a number line, which order from least to greatest is correct for ${{k}}$, $\sqrt{ {{n}} }$, and ${{k1}}$?<br>`mm_gen_8_8_2B_number-line-order` | Square the two whole numbers. Is the number under the root between those squares? |
 | 8.2B | Which whole number has a square root strictly between {{k}} and {{k1}}?<br>`mm_gen_8_8_2B_reverse-radicand` | Square both of the given numbers. The answer lies between those squares. |
 | 8.2B | Use $\pi\approx3.14$ to compare $\pi$ with ${{n}}/100$. Which statement is true?<br>`mm_gen_8_8_2B_pi-comparison` | Write both numbers as decimals with two places. Then compare the hundredths. |
@@ -584,7 +565,7 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 8.5I | A tank starts with {{b}} liters and fills at {{m}} liters per minute. Let $x$ be the minutes and $y$ the liters. Write the linear equation.<br>`mm_gen_8_8_5I_from-words` | Which amount is there at the start, and which comes every minute? Only one of them goes with x. |
 | 8.5I | Write the equation of the line modeled by the table.<br>`mm_gen_8_8_5I_from-table` | What is y when x is 0? Then see how much y changes when x goes up by 1. |
 | 8.5I | For $y={{m\|coef}}x+{{b}}$, plot the intercept and the point at $x={{x}}$, then identify the starting value.<br>`mm_gen_8_8_5I_from-graph` | Start where x is 0. That point also tells you the starting value. |
-| 8.5I | A line is $y=mx+{{b}}$ and passes through $({{x}},{{y}})$. Find the slope $m$.<br>`mm_gen_8_8_5I_reverse-rate` | Put the point into the equation. Undo the addition first, then the multiplication. |
+| 8.5I | A line is $y=mx{{b\|term}}$ and passes through $({{x}},{{y}})$. Find the slope $m$.<br>`mm_gen_8_8_5I_reverse-rate` | Put the point into the equation. Get the term with m by itself first. |
 | 8.5I | A situation starts at {{b}} and decreases by {{r}} each unit. Which equation models it?<br>`mm_gen_8_8_5I_error-model` | Is the slope of a decreasing line positive or negative? The start is the value when x is 0. |
 | 8.6A | A cylinder has base area {{B}} square units and height {{h}} units. Find its volume.<br>`mm_gen_8_8_6A_base-area-height` | The base area is one layer that is one unit tall. How many layers are there? |
 | 8.6A | A cylindrical storage tank has circular base area {{B}} square feet and height {{h}} feet. What volume does it hold?<br>`mm_gen_8_8_6A_context-cylinder` | The base area is one layer that is one foot tall. How many layers are there? |
@@ -613,13 +594,6 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 8.7B | A closed cylinder has radius {{r}} and height {{h}}. Which statement distinguishes lateral and total surface area?<br>`mm_gen_8_8_7B_lateral-vs-total` | Lateral means only the side that goes around. What does a closed can have besides that? |
 | 8.7C | A right triangle has legs {{a}} and {{b}}. Find the hypotenuse.<br>`mm_gen_8_8_7C_hypotenuse` | The squares of the two legs add to the square of the hypotenuse. Square the legs first. |
 | 8.7C | A ladder {{c}} feet long has its foot {{a}} feet from a wall. How many feet up the wall does it reach?<br>`mm_gen_8_8_7C_ladder-context` | Draw the wall, the ground and the ladder. Which side of the right triangle is the ladder? |
-
-## Batch 6 of 6: the list
-
-99 questions, from 8.7C to 8.2B. Names in double braces, such as `{{a}}`, are numbers that change for each student.
-
-| Standard | Question | New hint |
-|---|---|---|
 | 8.7C | Which side lengths form a right triangle?<br>`mm_gen_8_8_7C_converse-table` | Square each side. Do the two smaller squares add to the largest one? |
 | 8.7C | A right triangle has hypotenuse {{c}} and one leg {{a}}. Find the other leg.<br>`mm_gen_8_8_7C_reverse-leg` | The hypotenuse is the longest side. Square it, then take away the square of the leg you know. |
 | 8.7C | A student says sides {{a}}, {{b}}, and {{c}} cannot form a right triangle because {{a}}+{{b}} is not {{c}}. What should be checked instead?<br>`mm_gen_8_8_7C_error-sum` | A right triangle has a rule about its sides. Does that rule use the sides or their squares? |
@@ -639,7 +613,7 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 8.8B | For ${{m1}}x+{{b1}}>{{m2}}x+{{b2}}$, which wording correctly describes the solution?<br>`mm_gen_8_8_8B_reverse-wording` | Read the symbol in words, from left to right. Which side is bigger? |
 | 8.8B | A student writes a story for ${{m1}}x+{{b1}}={{m2}}x+{{b2}}$ but says {{b1}} and {{b2}} are per-unit rates. What is wrong?<br>`mm_gen_8_8_8B_error-story` | Put 0 in for x. Which numbers are left? |
 | 8.8C | Solve ${{m1}}x{{b1\|signed}}={{m2}}x{{b2\|signed}}$ on the algebra workspace.<br>`mm_gen_8_8_8C_balance-workspace` | Get the x-terms on one side first. Do the same thing to both sides. |
-| 8.8C | Choose $c$ in ${{m1}}x+{{b1}}={{m2}}x+c$ so the solution is $x={{v}}$.<br>`mm_gen_8_8_8C_reverse-constant` | Put the given number in place of x on both sides. Then make the two sides equal. |
+| 8.8C | Choose $c$ in ${{m1\|coef}}x{{b1\|term}}={{m2\|coef}}x+c$ so the solution is $x={{v}}$.<br>`mm_gen_8_8_8C_reverse-constant` | Put the given number in place of x on both sides. Then make the two sides equal. |
 | 8.8C | How many solutions does ${{m}}(x{{a\|signed}})={{m}}x{{ma\|signed}}$ have?<br>`mm_gen_8_8_8C_special-case` | Multiply out the left side first. Then compare it with the right side. |
 | 8.8D | A triangle has angles {{a}}°, {{b}}°, and $x$°. Find $x$.<br>`mm_gen_8_8_8D_triangle-angle` | The three angles of a triangle add to 180 degrees. Add the two you know first. |
 | 8.8D | A triangle has remote interior angles {{a}}° and {{b}}°. Find the exterior angle.<br>`mm_gen_8_8_8D_exterior-angle` | The exterior angle and the angle next to it make a straight line. How does that match the other two? |
@@ -710,7 +684,7 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 8.2C | A student says $ {{a}} \times 10^{ {{p}} }$ is greater than $ {{b}} \times 10^{ {{q}} }$ because $ {{a}} > {{b}} $. Is the student right, and what actually settles it?<br>`mm_gen_8_8_2C_compare-notation-claim` | Compare the powers of ten first. One more power of ten makes a number ten times as large. |
 | 8.4C | A table shows $y = {{y1}}$ when $x = 1$, and $y$ increases by $ {{m}} $ for every increase of 1 in $x$. A student says the $y$-intercept is $ {{y1}} $. What is wrong with that?<br>`mm_gen_8_8_4C_intercept-not-first-row` | What is x at the y-intercept? Does the table show that row? |
 | 8.5F | Plan A charges $ \${{r}} $ per hour with no fee. Plan B charges $ \${{r}} $ per hour plus a $ \${{fee}} $ fee. Both change at a constant rate. Which is proportional, and why?<br>`mm_gen_8_8_5F_both-linear-one-proportional` | What does each plan cost for zero hours? A proportional plan costs nothing. |
-| 8.5I | A line passes through $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$. A student writes $y = {{m}}x + {{wrongB}}$. Check the equation against both points.<br>`mm_gen_8_8_5I_equation-fits-one-point` | Put each point into the equation, one at a time. Do both of them work? |
+| 8.5I | A line passes through $({{x1}}, {{y1}})$ and $({{x2}}, {{y2}})$. A student writes $y = {{m\|coef}}x{{wrongB\|term}}$. Check the equation against both points.<br>`mm_gen_8_8_5I_equation-fits-one-point` | Put each point into the equation, one at a time. Do both of them work? |
 | 8.7C | A triangle has sides $ {{a}} $, $ {{b}} $ and $ {{c}} $, with $ {{c}} $ the longest. A student says it must be a right triangle because $ {{c}} $ is the longest side. Is it a right triangle?<br>`mm_gen_8_8_7C_converse-check` | Every triangle has a longest side. Square the sides and compare to test for a right angle. |
 | 8.8C | Solving $ {{m1}}x + {{b1}} = {{m2\|coef}}x {{b2\|signed}} $, a student writes: Step 1: $ {{diffM\|coef}}x + {{b1}} = {{b2}} $. Step 2: $ {{diffM\|coef}}x = {{wrongRight}} $. Step 3: $x = {{wrongX}} $. Which step is wrong, and why?<br>`mm_gen_8_8_8C_find-the-flawed-step` | Check one step at a time. Was the same thing done to both sides? |
 | 8.9 | A student says $({{px}}, {{py}})$ solves the system $y = {{m1}}x {{c1\|term}}$ and $y = {{m2\|coef}}x {{c2\|term}}$. Check it in both equations.<br>`mm_gen_8_8_9_satisfies-only-one` | Put the x-value into each equation. Does the y-value match both times? |
@@ -719,3 +693,4 @@ Not yet gated: the full run, lint, build and first load are still to come. The s
 | 8.7D | From $(0,0)$ to $({{a}}, {{b}})$, one student walks $ {{a}} $ east then $ {{b}} $ north. Another goes straight. How much shorter is the straight route?<br>`mm_gen_8_8_7D_straight-line-vs-grid-path` | The two walks are legs of a right triangle. Which side is the straight route? |
 | 8.5B | A tank already contains $ {{b}} $ liters of water and is filling at $ {{m}} $ liters per minute, so $y = {{m}}x + {{b}}$. A student says the $ {{b}} $ should not be there because the tank is being filled. What does the $ {{b}} $ represent, and why does it belong?<br>`mm_gen_8_8_5B_interpret-the-constant` | Put 0 in for x. What does that tell you about the tank before the filling starts? |
 | 8.2B | Without a calculator, between which two consecutive whole numbers does $\sqrt{ {{n}} }$ lie, and what settles it?<br>`mm_gen_8_8_2B_justify-the-bound` | Find the perfect squares just below and just above the number. Then take their square roots. |
+| 8.8C | The table gives the value of each side of an equation at three values of $x$. At which value of $x$ are the two sides equal?<br>`mm_gen_8_8_8C_table-check` | Read across one row at a time. In which row do the two sides match? |
