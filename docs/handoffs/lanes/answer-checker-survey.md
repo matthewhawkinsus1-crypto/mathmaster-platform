@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 18:23 UTC. Track 16: audit two says TAKE for patches 1, 2 and 3,** each once the owner says yes and the runs still owed are green. Its point is now on the page: many of these questions ask for the braces or brackets in words, and patch 1 marks the bare numbers right there too. That goes to the owner with AC1 and AC3.
+  - **Patch 1, browser jobs, switch off:** 3 of 5 green; the two `pass3-student-screens` jobs red with timeouts, in the run this lane's own builds starved. Running again alone, then all five with the switch on. Nothing heavy runs beside them.
+  - **Still owed:** the emulator suites for 1; the whole suite for 2 and 3; browser jobs for 2 and 3.
+  - **For a next cut, no reason to wait:** a test with a tenth power (3), `+-5` (1), three undeclared boxes (1).
 - **2026-12-30 17:51 UTC. Track 16, patch 3 cut: synthetic division.** `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY.patch`, `57b0f2aacd09`, on patch 2, same switch, off; over the newer trial, `d9c4bd165ae4`. It reads `x²` and `2,460`. Off: 338,042 answers as before, the site the same in every byte. On: 3,941 change, all upward, all right. Not run yet: the whole suite and a browser.
   - **Ledger:** 0 in one step from `9c9f13f819e7` on every tree, the bare newer trial included. The earlier "1" was measured from the wrong commit.
   - **Patch 2:** 5,576 wider near tests, 0 fail. Its counts are now 131,612 answers and 4,301 changes, from a sounder random draw. The patch is unchanged.

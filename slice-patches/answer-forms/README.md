@@ -24,6 +24,11 @@ one line added; no code or test line differs. The verdicts and the site build be
 and `x = 6, y = 1` are (6, 1). A wrong, missing or extra value stays wrong. `x = -8 and x = -6` stays wrong: no number is both.
 An interval box is never read this way, because (-2, 3) there is not a point.
 
+**It does not look at the question's words.** Where a question says "as a set", "in braces" or "as an ordered pair", the right numbers without
+the braces or brackets become right too: 38 of 61 set questions and 25 of 93 point questions in lessons and My Math Path, and every test
+question it changes (audit two's count). Whether they should is the owner's (AC1, AC3). Also not read: `+-5`, which is how a school keyboard
+types ±5; and three ordered-pair boxes of `mm_A_12C_v2_error-term-number-as-value`, which do not declare their kind.
+
 **How:** one function puts the entry in the key's own brackets, and the comparison the box already has marks that. The lesson
 grader, the My Math Path grader (it marks the tests too), the teacher's preview and a set's part credit ask it. It can only make
 an answer right.
@@ -41,7 +46,10 @@ an answer right.
 - **Broken on purpose:** 24 breaks, 24 seen by the tests.
 - **Whole unit suite:** 25,628 tests, 25,625 pass, 2 skipped (they need an emulator), 1 fail: `switchLedger.test.mjs`, the row the withdrawn
   cut lacked. It ran on the withdrawn tree `e3b166a97b8a`; the test passes on this one. **Tools tests:** 2,165, 0 fail.
-- **Not run yet:** the browser jobs that type into a set or point box, and the challenge-finish and callable-boundaries emulator suites.
+- **Browser jobs, switch off:** 3 of 5 green. `pass3-student-screens` and `pass3-student-screens-2` are red with timeouts, from a run in which this
+  lane's own builds had used up the memory. They are being run again alone; until then they are not counted either way.
+- **Not run yet:** the same five with the switch on, and the two emulator suites.
+- **Audit two:** TAKE for 01, 02 and 03 (its page, `85471d8659`), once the owner says yes and the runs still owed are green.
 - **Ledger** 0 in one step, `switchLedger.test.mjs` green on both trees. **Lint** 0.
 
 `changes.jsonl` is the list of changes for My Math Path and the lessons (1,512). The tests' 5,469 are counted, not listed; the script

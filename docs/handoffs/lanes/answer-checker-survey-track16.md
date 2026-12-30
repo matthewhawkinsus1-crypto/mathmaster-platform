@@ -158,6 +158,11 @@ The program found 382 questions whose words name a method or ask for a reason. I
 
 **Already right everywhere it was tried,** so nothing to do: `x = 2` in a number box, fractions for decimals and decimals for fractions in number boxes, mixed numbers, `.5`, `2.0`, a comma in 1,234, a full stop at the end, an equation with its sides swapped, a set or a union in another order inside its braces or brackets.
 
+**Some of these questions ask for the form in words** ("as a set", "in braces", "as an ordered pair"), and W1 to W5 count them all the same.
+Audit two counted, among the questions whose marking patch 1 would change, 38 of 61 with a set and 25 of 93 with a point in lessons and My
+Math Path, and every one of the test questions. So the owner's question is also this: when the question asks for the braces or brackets, are the
+right numbers without them still right, and is the answer the same on a test?
+
 **Not counted as faults:**
 
 - **A rounded value where the question asks for an exact value, a fraction, a ratio or a reciprocal:** 40 boxes refuse it, and should.
