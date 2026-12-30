@@ -316,6 +316,10 @@ A step taken as the student leaves the question, in step-by-step algebra, from a
 
 A test that holds two repaired questions, Grade 6 and Grade 7, asked for by the integrator. Tests only. Built: `slice-patches/after-release/on-9c66336b/`. Audit seven: TAKE, 30 December.
 
+## Claim, 30 December 2026 (pull request 1033's head `d0691f3778bc`)
+
+ASVAB, two content patches asked for by the integrator: two marked answers put right, and 57 questions shown with their table. Built: `slice-patches/after-release/on-1033/`. The long checks are done; with audit seven.
+
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
 Set A, files 5 to 11, the held screen line and the live tile maths are on main (#995, #997).
