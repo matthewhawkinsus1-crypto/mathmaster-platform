@@ -1,0 +1,610 @@
+diff --git a/docs/plans/switch-ledger/notes/answer-keeping-comes-with-the-question.md b/docs/plans/switch-ledger/notes/answer-keeping-comes-with-the-question.md
+new file mode 100644
+index 000000000..269e3ce30
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/answer-keeping-comes-with-the-question.md
+@@ -0,0 +1,9 @@
++# The code that keeps an answer comes with the question screen, not with Home
++
++Track 11, T11-5. OWNER-GATED: the owner's answer Q____. No switch.
++
++`platform/performance/responseCheckpoint.js` keeps a typed answer safe before a deadline. It came with Home, by the owner's earlier call. Only the question screen (`QuestionEngine.jsx`) hands App an answer to keep, and it imports that code itself, so the browser has run it before the screen can draw a box. App now asks for it through `responseCheckpointForApp.js`, which it fills in as it loads. What it does is the same code, moved nowhere; `normalizeCheckpointResponse` has a file of its own because Submit, which stays with Home, uses it.
++
++Home, a student's and a teacher's, no longer waits for it, nor for the list of what the server can mark: 24,508 and 22,986 bytes gzip. Box c: nothing a person sees or a record holds is different.
++
++Tests: `tests/platform/answerKeptBeforeTyping.test.mjs`; in the built app, `tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 13fa9aaa9..46d8ad5d1 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -8,6 +8,7 @@
+ {"key":"0830feb567ff3890","at":"+4560","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"093259d1e353b35a","at":"+2355","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
+ {"key":"0955b734680359dd","at":"+3389","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
++{"key":"09770dca7a96e8e0","at":"+26","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."},
+ {"key":"0d6577a3b5953b8c","at":"+3632","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"1237da6f8a4f1d0b","at":"+4646,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"13d5da5f262bbe58","at":"+3779","box":"a","what":"A change that waits for the internet says so; words Q531 (notes/not-sent-yet.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+index f5124f605..00ffac883 100644
+--- a/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
++++ b/docs/plans/switch-ledger/src/app/student/gradingControls.js.json
+@@ -4,5 +4,6 @@
+ {"key":"2b3b2c8683cad040","at":"+566,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"50a551a17e4af2dc","at":"+445,3","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"5e4528aacb9024d5","at":"+562","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"9df17d39a19b1568","at":"+6,2","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."},
+ {"key":"be0adb2b23467782","at":"+177,4","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/performance/checkpointResponse.js.json b/docs/plans/switch-ledger/src/platform/performance/checkpointResponse.js.json
+new file mode 100644
+index 000000000..0127fc8d9
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/performance/checkpointResponse.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"7a7934856ece0b71","at":"+1,18 (added)","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json b/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json
+index 3083c3a32..ba0ea8210 100644
+--- a/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json
++++ b/docs/plans/switch-ledger/src/platform/performance/responseCheckpoint.js.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"5e70fb23f493ce7d","at":"+23","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"}
++{"key":"0d932dab2ed36aaf","at":"+44,0","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."},
++{"key":"360fd628b1adee77","at":"+27","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."},
++{"key":"5e70fb23f493ce7d","at":"+23","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
++{"key":"8cc8bc0ae98504ea","at":"+24,2","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."},
++{"key":"bcab680d9e7ede72","at":"+148,3","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."},
++{"key":"d94e38099403367d","at":"+20,3","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/performance/responseCheckpointForApp.js.json b/docs/plans/switch-ledger/src/platform/performance/responseCheckpointForApp.js.json
+new file mode 100644
+index 000000000..6044bc9ce
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/performance/responseCheckpointForApp.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"93d23898d48f3e03","at":"+1,27 (added)","box":"c","what":"T11-5: the code that keeps an answer comes with the question screen, before there is a box to type in, not with Home; the same code does the same (notes/answer-keeping-comes-with-the-question.md). Test: tests/platform/answerKeptBeforeTyping.test.mjs."}
++]
+diff --git a/src/App.jsx b/src/App.jsx
+index dbbb458bf..2a16c93aa 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -23,7 +23,7 @@ import {
+   checkpointEligibility,
+   enqueueResponseCheckpoint,
+   responseFingerprint,
+-} from './platform/performance/responseCheckpoint.js';
++} from './platform/performance/responseCheckpointForApp.js';
+ import { FAMILY_PIN_SERVER_WAIT_MS, WORKSPACE_DRAFT_REREAD_AFTER_HIDDEN_MS, createWorkspaceDraftSync } from './platform/persistence/workspaceDraftSync.js';
+ import { describeDraftSaveProblems, draftSaveProblemAssignmentIds, draftSaveProblemsFor, draftSaveProblemsForStudent } from './platform/persistence/draftSaveHealth.js';
+ import { scrollMotion } from './motionPreference.js';
+diff --git a/src/app/student/gradingControls.js b/src/app/student/gradingControls.js
+index fba4758ff..5e6d32aa0 100644
+--- a/src/app/student/gradingControls.js
++++ b/src/app/student/gradingControls.js
+@@ -3,7 +3,8 @@
+  *
+  * Moved verbatim from App.jsx. These are plain functions: no state, no effects, no hooks. App builds them on every render, as it did when they were written inline, and passes what they read by position (tests/platform/appSplitAssignmentRuntime.test.mjs holds the two sides to the same names in the same order). App owns the state and the refs they read and fill.
+  */
+-import { checkpointDocumentId, normalizeCheckpointResponse } from '../../platform/performance/responseCheckpoint.js';
++import { checkpointDocumentId } from '../../../functions/shared/responseCheckpointSchema.mjs';
++import { normalizeCheckpointResponse } from '../../platform/performance/checkpointResponse.js';
+ import { REPLACEMENT_NOT_QUEUED, STEP_NOT_QUEUED, SUBMISSION_NOT_QUEUED } from '../../platform/student/submissionNotQueued.js';
+ import { readLocalDeliveryPin } from '../../platform/generation/familyDeliveryPins.js';
+ import { countedQuestion, countedQuestionKnown, shownDeliveryKey } from '../../platform/generation/shownFamilyQuestion.js';
+diff --git a/src/platform/performance/checkpointResponse.js b/src/platform/performance/checkpointResponse.js
+new file mode 100644
+index 000000000..a67a86ab3
+--- /dev/null
++++ b/src/platform/performance/checkpointResponse.js
+@@ -0,0 +1,18 @@
++/*
++ * THE RAW RESPONSE A CHECKPOINT OR A SUBMIT CARRIES.
++ *
++ * In a module of its own because Submit (app/student/gradingControls.js) comes
++ * with Home, and would bring all of ./responseCheckpoint.js with it.
++ */
++import { normalizeOrdinaryResponse } from '../../../functions/shared/ordinaryResponse.mjs';
++import { normalizeToolResponse } from '../../../functions/shared/serverGrading/toolResponseContract.mjs';
++
++/**
++ * The raw response that crosses the boundary. A registry tool's structured
++ * work (answerState.toolResponse) travels as itself, never as a truncated
++ * JSON string; every other question keeps the ordinary normalization.
++ */
++export const normalizeCheckpointResponse = (question, answerState) => (
++  normalizeToolResponse(answerState?.toolResponse)
++  || normalizeOrdinaryResponse({ question, answerState })
++);
+diff --git a/src/platform/performance/responseCheckpoint.js b/src/platform/performance/responseCheckpoint.js
+index f7d1edcbb..3fdf13211 100644
+--- a/src/platform/performance/responseCheckpoint.js
++++ b/src/platform/performance/responseCheckpoint.js
+@@ -17,16 +17,14 @@ import {
+   checkpointActionId,
+   checkpointDocumentId,
+ } from '../../../functions/shared/responseCheckpointSchema.mjs';
+-import {
+-  normalizeOrdinaryResponse,
+-  responseIsBlank,
+-} from '../../../functions/shared/ordinaryResponse.mjs';
+-// The LIGHT half of the shared grading registry: declarations only, so the
+-// main bundle can ask "can the server mark this?" without loading graders.
++import { responseIsBlank } from '../../../functions/shared/ordinaryResponse.mjs';
++// The LIGHT half of the shared grading registry: declarations only, so this
++// can ask "can the server mark this?" without loading graders.
+ import { serverResponseGradingSupport } from '../../../functions/shared/serverGrading/gradingSupport.mjs';
+-import { normalizeToolResponse } from '../../../functions/shared/serverGrading/toolResponseContract.mjs';
++import { normalizeCheckpointResponse } from './checkpointResponse.js';
++import { answerKeepingIsHere } from './responseCheckpointForApp.js';
+ 
+-export { checkpointActionId, checkpointDocumentId };
++export { checkpointActionId, checkpointDocumentId, normalizeCheckpointResponse };
+ export { RESPONSE_CHECKPOINT_SCHEMA_VERSION } from '../../../functions/shared/responseCheckpointSchema.mjs';
+ 
+ export const CHECKPOINT_DEBOUNCE_MS = 1200;
+@@ -44,16 +42,6 @@ export const checkpointEligibility = ({ question, activityRole, secureContext =
+   return { eligible: support.supported, reason: support.reason };
+ };
+ 
+-/**
+- * The raw response that crosses the boundary. A registry tool's structured
+- * work (answerState.toolResponse) travels as itself, never as a truncated
+- * JSON string; every other question keeps the ordinary normalization.
+- */
+-export const normalizeCheckpointResponse = (question, answerState) => (
+-  normalizeToolResponse(answerState?.toolResponse)
+-  || normalizeOrdinaryResponse({ question, answerState })
+-);
+-
+ /*
+  * ONLY WORK THE STUDENT CHANGED IS EVER CHECKPOINTED.
+  *
+@@ -157,3 +145,6 @@ export const checkpointReleaseForSubmission = (identity) => (
+     ? checkpointDocumentId(identity)
+     : null
+ );
++
++// App asks for these through ./responseCheckpointForApp.js, so Home does not wait for this file.
++answerKeepingIsHere({ checkpointEligibility, responseFingerprint, buildResponseCheckpointAction, enqueueResponseCheckpoint });
+diff --git a/src/platform/performance/responseCheckpointForApp.js b/src/platform/performance/responseCheckpointForApp.js
+new file mode 100644
+index 000000000..e140d8dc4
+--- /dev/null
++++ b/src/platform/performance/responseCheckpointForApp.js
+@@ -0,0 +1,27 @@
++/*
++ * WHAT APP ASKS OF ./responseCheckpoint.js, WITHOUT BRINGING IT WITH HOME.
++ *
++ * App keeps an answer when the question screen hands one over
++ * (handleResponseCheckpoint, given to QuestionEngine and to nothing else).
++ * QuestionEngine.jsx imports ./responseCheckpoint.js itself, so the browser has
++ * run it, and it has said so here, before that screen can draw a box to type
++ * in. Nothing is fetched or waited for when an answer is kept
++ * (tests/platform/answerKeptBeforeTyping.test.mjs).
++ *
++ * With it stays out of Home the list of which questions the server can mark,
++ * which only that code asks for: 24 KB gzip that Home waited for.
++ */
++export { checkpointDocumentId } from '../../../functions/shared/responseCheckpointSchema.mjs';
++
++let code = null;
++/** ./responseCheckpoint.js calls this as it loads. */
++export const answerKeepingIsHere = (loaded) => { code = loaded; };
++const here = () => {
++  if (!code) throw new Error('The code that keeps an answer is not here yet: a screen hands App an answer to keep without importing responseCheckpoint.js.');
++  return code;
++};
++
++export const checkpointEligibility = (input) => here().checkpointEligibility(input);
++export const responseFingerprint = (question, answerState) => here().responseFingerprint(question, answerState);
++export const buildResponseCheckpointAction = (input) => here().buildResponseCheckpointAction(input);
++export const enqueueResponseCheckpoint = (input, options) => here().enqueueResponseCheckpoint(input, options);
+diff --git a/tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs b/tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs
+new file mode 100644
+index 000000000..980d21da6
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs
+@@ -0,0 +1,208 @@
++// A STUDENT NEVER REACHES A BOX TO TYPE IN BEFORE THE CODE THAT KEEPS THE
++// ANSWER IS THERE — IN THE BUILT APP.
++//
++//   OUT_DIR=<dir> npx vite build --config tests/browser/teacherWorkflow/vite.production.config.mjs
++//   node tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs <dir>
++//
++//   (PLAYWRIGHT_MODULE / CHROMIUM_PATH as journeys.mjs; ONLY=slow,link,...)
++//
++// That code comes with the question screen, not with Home
++// (tests/platform/answerKeptBeforeTyping.test.mjs). So in each case here THE
++// LINE IS CUT THE MOMENT A BOX CAN BE TYPED IN: whatever is not in the page by
++// then can never arrive. What the student types must still be kept: a
++// checkpoint in the device's own outbox, or already handed to the server.
++//
++//   slow     a 1.6 Mbit/s line and a slow processor; the assignment is pressed
++//            as soon as Home offers it, before anything was fetched ahead
++//   offline  the line is cut on Home before the question's code has come: the
++//            assignment is pressed, and no box is ever drawn
++//   ahead    the line is cut on Home once that code was fetched ahead. Today
++//            the question then does not open (a part of it is fetched as it
++//            opens), so there is no box; should it open one day, the answer
++//            typed in it is kept
++//   link     a question opened straight from its address, on the slow line
++//   draft    the page is opened again on a question with an answer not sent:
++//            the answer is back in its box, is changed, and the change is kept
++//
++// At 1366 and 390 wide. It serves the build itself, any other address answered
++// with the page, and gzipped, as Hosting does. Exit code 1 on any failure.
++import { createServer } from 'node:http';
++import { existsSync, readFileSync, statSync } from 'node:fs';
++import path from 'node:path';
++import { gzipSync } from 'node:zlib';
++import { newSchoolContext } from './schoolClock.mjs';
++import { partValues, typeIntoPart } from '../support/partByPart.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const DIST = path.resolve(process.argv[2] || 'dist-harness');
++const HARNESS_PAGE = path.join(DIST, 'tests/browser/teacherWorkflow/index.html');
++if (!existsSync(HARNESS_PAGE)) { console.error(`No built harness in ${DIST}: build it first (see the top of this file).`); process.exit(2); }
++const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
++const packed = new Map();
++const gzipped = (file) => packed.get(file) || packed.set(file, gzipSync(readFileSync(file))).get(file);
++const server = createServer((request, response) => {
++  const asked = path.join(DIST, decodeURIComponent(new URL(request.url, 'http://x').pathname));
++  const file = asked.startsWith(DIST) && existsSync(asked) && statSync(asked).isFile() ? asked : HARNESS_PAGE;
++  response.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'content-encoding': 'gzip' });
++  response.end(gzipped(file));
++});
++await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
++const ORIGIN = `http://127.0.0.1:${server.address().port}`;
++
++const STUDENT = '910002';
++const QUERY = `as=student&studentId=${STUDENT}&questions=real&server=1`;
++const QUESTION = `/assignments/a-today/classwork/1?${QUERY}`; // Write 6/8 in lowest terms: one box
++const BOX = '.mathmaster-question-stage math-field, .mathmaster-question-stage input:not([type=hidden]), .mathmaster-question-stage textarea';
++const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${ok || !detail ? '' : ` — ${detail}`}`);
++  if (!ok) failures.push(`${label}${detail ? `: ${detail}` : ''}`);
++};
++
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++
++const device = async (viewport, { slow = false } = {}) => {
++  const context = await newSchoolContext(browser, { viewport, hasTouch: viewport.width < 500 });
++  const page = await context.newPage();
++  const errors = [];
++  page.on('pageerror', (error) => errors.push(error.message));
++  if (slow) {
++    const session = await context.newCDPSession(page);
++    await session.send('Network.enable');
++    await session.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200_000, uploadThroughput: 200_000 });
++    await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
++  }
++  return { context, page, errors };
++};
++const home = async (page, reset = true) => {
++  await page.goto(`${ORIGIN}/?${QUERY}${reset ? '&reset=1' : ''}`, { waitUntil: 'commit', timeout: 180_000 });
++};
++const openButton = (page) => page.getByRole('button', { name: /^(Continue|Resume Question|Start)/ }).first();
++
++/** The answers this device has kept for its student: in its outbox, and handed to the server. */
++const kept = (page) => page.evaluate(async () => {
++  const rows = await new Promise((resolve) => {
++    const open = indexedDB.open('mathmaster-student-actions');
++    open.onerror = () => resolve([]);
++    open.onsuccess = () => {
++      const database = open.result;
++      if (!database.objectStoreNames.contains('outbox')) { database.close(); resolve([]); return; }
++      const all = database.transaction('outbox').objectStore('outbox').getAll();
++      all.onsuccess = () => { database.close(); resolve(all.result); };
++      all.onerror = () => { database.close(); resolve([]); };
++    };
++  });
++  const waiting = rows.filter((row) => row.kind === 'responseCheckpoint').map((row) => row.payload);
++  const stored = JSON.parse(localStorage.getItem('mm-teacher-workflow-harness-db-v1') || '[]')
++    .filter(([where]) => where.startsWith('studentResponseCheckpoints/')).map(([, data]) => data);
++  return JSON.stringify([...waiting, ...stored]);
++});
++const keptWithin = async (page, answer, ms = 15_000) => {
++  const deadline = Date.now() + ms;
++  let last = '';
++  do {
++    last = await kept(page);
++    if (last.includes(answer)) return { ok: true, last };
++    await page.waitForTimeout(300);
++  } while (Date.now() < deadline);
++  return { ok: false, last };
++};
++
++/** Cuts the line the moment there is a box, types, and looks for the answer. */
++const typeWithTheLineCut = async ({ context, page, errors }, tag, answer) => {
++  await page.locator(BOX).first().waitFor({ timeout: 180_000 });
++  await context.setOffline(true);
++  await typeIntoPart(page, 0, answer);
++  const said = await keptWithin(page, answer);
++  check(said.ok, `${tag}: what the student typed is kept`, `kept: ${said.last.slice(0, 300)}`);
++  check(errors.length === 0, `${tag}: no page error`, errors.join(' | '));
++};
++
++const CASES = {
++  slow: async (viewport, tag) => {
++    const it = await device(viewport, { slow: true });
++    await home(it.page);
++    await openButton(it.page).click({ timeout: 180_000 });
++    await typeWithTheLineCut(it, tag, '73');
++    await it.context.close();
++  },
++  offline: async (viewport, tag) => {
++    const it = await device(viewport);
++    // The question's code is held back, so Home is there and that code is not.
++    let asked = 0;
++    await it.page.route(/\/assets\/QuestionEngine(?:Gate)?-/, () => { asked += 1; });
++    await home(it.page);
++    await openButton(it.page).waitFor({ timeout: 60_000 });
++    await it.context.setOffline(true);
++    await openButton(it.page).click();
++    await it.page.waitForTimeout(6000);
++    check(asked > 0, `${tag}: the question's code was asked for, and never came`);
++    check(await it.page.locator(BOX).count() === 0, `${tag}: and there is no box to type in`);
++    await it.context.close();
++  },
++  ahead: async (viewport, tag) => {
++    const it = await device(viewport);
++    let last = 0;
++    it.page.on('response', () => { last = Date.now(); });
++    const came = it.page.waitForResponse(/\/assets\/QuestionEngine-/, { timeout: 60_000 });
++    await home(it.page);
++    await came;
++    // Everything it imports, too: nothing new for two seconds.
++    while (Date.now() - last < 2000) await it.page.waitForTimeout(200);
++    await it.context.setOffline(true);
++    await openButton(it.page).click();
++    await it.page.waitForTimeout(6000);
++    if (await it.page.locator(BOX).count()) await typeWithTheLineCut(it, tag, '74');
++    else check(/needs the newest version|check your connection|offline/i.test(await it.page.innerText('body')), `${tag}: the question does not open, and says so: there is no box to type in`);
++    await it.context.close();
++  },
++  link: async (viewport, tag) => {
++    const it = await device(viewport, { slow: true });
++    await it.page.goto(`${ORIGIN}${QUESTION}&reset=1`, { waitUntil: 'commit', timeout: 180_000 });
++    await typeWithTheLineCut(it, tag, '75');
++    await it.context.close();
++  },
++  draft: async (viewport, tag) => {
++    const it = await device(viewport, { slow: true });
++    await it.page.goto(`${ORIGIN}${QUESTION}&reset=1`, { waitUntil: 'commit', timeout: 180_000 });
++    await it.page.locator(BOX).first().waitFor({ timeout: 180_000 });
++    await typeIntoPart(it.page, 0, '76');
++    await it.page.waitForTimeout(4000);
++    // The answer is this device's draft alone: nothing kept yet, so what is found below was kept after the page came back.
++    await it.page.evaluate(() => new Promise((resolve) => {
++      const open = indexedDB.open('mathmaster-student-actions');
++      open.onsuccess = () => {
++        const wiped = open.result.transaction('outbox', 'readwrite');
++        wiped.objectStore('outbox').clear();
++        wiped.oncomplete = () => { open.result.close(); resolve(); };
++      };
++    }));
++    await it.page.goto(`${ORIGIN}${QUESTION}`, { waitUntil: 'commit', timeout: 180_000 });
++    await it.page.locator(BOX).first().waitFor({ timeout: 180_000 });
++    await it.context.setOffline(true);
++    const deadline = Date.now() + 10_000;
++    let back = [];
++    while (!back.includes('76') && Date.now() < deadline) { back = await partValues(it.page); await it.page.waitForTimeout(200); }
++    check(back.includes('76'), `${tag}: the answer not sent is back in its box`, JSON.stringify(back));
++    await typeWithTheLineCut(it, tag, '77');
++    await it.context.close();
++  },
++};
++
++try {
++  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
++    for (const [name, run] of Object.entries(CASES)) {
++      if (ONLY && !ONLY.includes(name)) continue;
++      const tag = `${name} @${viewport.width}`;
++      try { await run(viewport, tag); } catch (error) { check(false, `${tag}: could not be driven`, String(error.message).split('\n')[0]); }
++    }
++  }
++} finally {
++  await browser.close();
++  server.close();
++}
++if (failures.length) { console.error(`\n${failures.length} finding(s):\n- ${failures.join('\n- ')}`); process.exit(1); }
++console.log('\nanswer kept before typing: all cases passed.');
+diff --git a/tests/platform/answerKeptBeforeTyping.test.mjs b/tests/platform/answerKeptBeforeTyping.test.mjs
+new file mode 100644
+index 000000000..3e79642df
+--- /dev/null
++++ b/tests/platform/answerKeptBeforeTyping.test.mjs
+@@ -0,0 +1,74 @@
++// WHERE A STUDENT CAN TYPE, THE CODE THAT KEEPS THE ANSWER IS ALREADY THERE.
++//
++// That code (platform/performance/responseCheckpoint.js) came with Home. It
++// comes with the question screen instead: the one screen that hands an answer
++// over to be kept imports it, so the browser has run it before that screen can
++// draw a box. Home, a student's and a teacher's, no longer waits for it.
++//
++// tests/browser/teacherWorkflow/answerKeptBeforeTyping.mjs types in the built
++// app: on a slow line, offline, from a link, over a restored draft.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { execFileSync } from 'node:child_process';
++import { readdirSync, readFileSync } from 'node:fs';
++import path from 'node:path';
++import { chainTo, firstLoadGraph, newViewFirstLoadGraph, repo, staticGraph, teacherFirstLoadGraph } from './helpers/firstLoadGraph.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const at = (file) => path.join(repo, file);
++const read = (file) => readFileSync(at(file), 'utf8');
++const KEEPS = 'src/platform/performance/responseCheckpoint.js';
++const FOR_APP = 'src/platform/performance/responseCheckpointForApp.js';
++const files = readdirSync(at('src'), { recursive: true }).map(String).filter((name) => /\.jsx?$/.test(name)).map((name) => `src/${name.split(path.sep).join('/')}`);
++
++test('the one screen that hands an answer over to be kept brings the code that keeps it', () => {
++  const handsOver = files.filter((file) => /\bonResponseCheckpoint\?\.\(|\bonResponseCheckpoint\(/.test(executableSource(read(file))));
++  assert.deepEqual(handsOver, ['src/QuestionEngine.jsx'], 'a screen that keeps an answer must import responseCheckpoint.js itself: add it here once it does');
++  assert.ok(staticGraph(at('src/QuestionEngine.jsx')).has(at(KEEPS)), 'the question screen can draw before the code that keeps an answer is there');
++});
++
++test('App keeps an answer only when that screen hands one over', () => {
++  const given = files.filter((file) => /\bhandleResponseCheckpoint\b/.test(executableSource(read(file))));
++  assert.deepEqual(given.sort(), ['src/App.jsx', 'src/app/student/assignmentWorkspaceView.jsx']);
++  const workspace = executableSource(read('src/app/student/assignmentWorkspaceView.jsx'));
++  assert.equal(workspace.match(/\bhandleResponseCheckpoint\b/g).length, 2, 'taken from App, and given to the question');
++  assert.match(workspace, /<QuestionEngine\b[\s\S]*?onResponseCheckpoint: preview \? null : handleResponseCheckpoint,/);
++});
++
++for (const [who, graph] of [['a student', firstLoadGraph()], ['a teacher', teacherFirstLoadGraph()], ['a student in the new view', newViewFirstLoadGraph()]]) {
++  test(`Home does not wait for it, nor for the list of what the server can mark: ${who}`, () => {
++    assert.ok(graph.has(at(FOR_APP)), 'the walk reaches how App asks for it');
++    for (const file of [KEEPS, 'functions/shared/serverGrading/gradingSupport.mjs', 'functions/shared/serverGrading/gradingManifest.mjs']) {
++      assert.ok(read(file));
++      assert.ok(!graph.has(at(file)), `${file} is in the first load: ${graph.has(at(file)) ? chainTo(graph, at(file)) : ''}`);
++    }
++  });
++}
++
++/** In a process of its own, so nothing else has loaded the code. */
++const alone = (script) => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', script], { cwd: repo, encoding: 'utf8' }));
++
++test('before that code is there App is told so, never that an answer cannot be kept; after, App has its very functions', () => {
++  const said = alone(`
++    const app = await import('./${FOR_APP}');
++    const names = Object.keys(app).filter((name) => name !== 'answerKeepingIsHere').sort();
++    const before = names.map((name) => { try { app[name]({}, {}); return 'answered'; } catch (error) { return error.message; } });
++    const kept = await import('./${KEEPS}');
++    const question = { type: 'literal', acceptedAnswers: ['4'], questionId: 'q' };
++    const answerState = { isComplete: true, responseKey: '4', response: '4' };
++    const identity = { studentId: 's', assignmentId: 'a', questionIndex: 0, questionId: 'q', variantIndex: 0, generationKey: 'a|s|0|variant:0' };
++    const input = { identity, question, activityRole: 'classwork', answerState, revision: 5, finalizeAt: '2026-09-01T15:00:00.000Z', finalizationReason: 'r', capturedAt: 5 };
++    const both = (name, ...args) => [app[name](...args), kept[name](...args)].map((value) => JSON.stringify({ ...Object(value), createdOrder: 0 }));
++    console.log(JSON.stringify({ names, before, same: [
++      both('checkpointEligibility', { question, activityRole: 'classwork' }), both('checkpointDocumentId', identity),
++      both('responseFingerprint', question, answerState), both('buildResponseCheckpointAction', input),
++    ] }));
++  `);
++  assert.deepEqual(said.names, ['buildResponseCheckpointAction', 'checkpointDocumentId', 'checkpointEligibility', 'enqueueResponseCheckpoint', 'responseFingerprint']);
++  said.names.forEach((name, index) => {
++    if (name !== 'checkpointDocumentId') assert.match(said.before[index], /not here yet/, `${name} answered before the code was there`);
++  });
++  for (const [fromApp, itself] of said.same) assert.equal(fromApp, itself);
++  assert.match(said.same[0][0], /"eligible":true/);
++  assert.match(said.same[3][0], /"kind":"responseCheckpoint"/, 'an action was built');
++});
+diff --git a/tests/platform/firstLoadStudentScreens.test.mjs b/tests/platform/firstLoadStudentScreens.test.mjs
+index 391658f1d..ee3074e3e 100644
+--- a/tests/platform/firstLoadStudentScreens.test.mjs
++++ b/tests/platform/firstLoadStudentScreens.test.mjs
+@@ -10,8 +10,9 @@
+ // them from src/app/lazyScreens.js: each loads on demand, is fetched while
+ // Home is idle (studentScreenPrefetch.test.mjs) and has its own way through
+ // code that cannot load (lazyStudentScreens.test.mjs). The response
+-// checkpoint stays where it is: that code saves an answer. The graders it
+-// brought with it do not (homeWithoutGraders.test.mjs).
++// checkpoint, the code that saves an answer, stayed here by the owner's call
++// until the owner's answer Q____ (T11-5): it comes with the question screen, before
++// there is a box to type in (answerKeptBeforeTyping.test.mjs).
+ //
+ // Same walk as tests/platform/initialBundleBoundary.test.mjs (static imports
+ // from main.jsx, then App.jsx), through tests/platform/helpers/firstLoadGraph.mjs.
+@@ -42,8 +43,8 @@ test('the walker reaches the first load, and what Home keeps on purpose', () =>
+     'src/components/common/ScreenErrorBoundary.jsx',
+     // App builds the Grade Center model itself (Home's summary, Ways to raise).
+     'src/platform/student/studentGradeCenterModel.js',
+-    // The code that saves a student's answer: not deferred (the owner's call).
+-    'src/platform/performance/responseCheckpoint.js',
++    // How App asks for the code that saves a student's answer, which comes with the question screen (the owner's answer Q____).
++    'src/platform/performance/responseCheckpointForApp.js',
+   ]) {
+     assert.ok(graph.has(path.join(repo, file)), `${file} is no longer reached: the walk or the wiring changed, so the absences below prove nothing`);
+   }
+diff --git a/tests/platform/homeWithoutGraders.test.mjs b/tests/platform/homeWithoutGraders.test.mjs
+index 12a6a908b..ad0e703d7 100644
+--- a/tests/platform/homeWithoutGraders.test.mjs
++++ b/tests/platform/homeWithoutGraders.test.mjs
+@@ -1,4 +1,4 @@
+-// THE GRADERS ARE NOT IN A STUDENT'S FIRST LOAD, AND THE CODE THAT SAVES AN ANSWER IS.
++// THE GRADERS ARE NOT IN A STUDENT'S FIRST LOAD, AND THE CODE THAT SAVES AN ANSWER IS THERE BEFORE ONE IS TYPED.
+ //
+ // Home carried 34 KB of marking code for three small helpers the response checkpoint
+ // uses. They are now in functions/shared/ordinaryResponse.mjs, and the graders come with
+@@ -15,9 +15,13 @@ import { chainTo, firstLoadGraph, repo } from './helpers/firstLoadGraph.mjs';
+ const home = firstLoadGraph();
+ const at = (file) => path.join(repo, file);
+ 
+-test('Home holds the code that saves an answer, and no grader', () => {
+-  for (const file of ['src/platform/performance/responseCheckpoint.js', 'functions/shared/ordinaryResponse.mjs', 'functions/shared/serverGrading/gradingSupport.mjs', 'functions/shared/responseCheckpointSchema.mjs']) {
+-    assert.ok(home.has(at(file)), `${file} left the first load: saving an answer may not wait for code`);
++test('Home holds what Submit sends, the question holds the code that saves an answer, and Home holds no grader', () => {
++  for (const file of ['src/platform/performance/checkpointResponse.js', 'functions/shared/ordinaryResponse.mjs', 'functions/shared/responseCheckpointSchema.mjs']) {
++    assert.ok(home.has(at(file)), `${file} left the first load: Submit may not wait for code`);
++  }
++  // By the owner's answer Q____ (T11-5) these two come with the question screen (answerKeptBeforeTyping.test.mjs).
++  for (const file of ['src/platform/performance/responseCheckpoint.js', 'functions/shared/serverGrading/gradingSupport.mjs']) {
++    assert.ok(reached(at('src/QuestionEngine.jsx')).has(at(file)), `${file} left the question screen: saving an answer may not wait for code`);
+   }
+   for (const name of ['ordinaryResponseGrading', 'answerUtils', 'answerEquivalence', 'algebraicForm', 'equivalentExpression', 'literalFormulaEquivalence', 'numericSetCredit', 'lineFormPolicy', 'improperFractionPolicy']) {
+     const file = at(`functions/shared/${name}.mjs`);
+@@ -46,12 +50,18 @@ const isFile = (name) => { try { readFileSync(name); return true; } catch { retu
+ 
+ test('whatever asks if a question can be marked has the reader of pair keys, but for Home', () => {
+   const asks = /from '[^']*\/(?:gradingSupport|ordinaryResponse)\.mjs'/;
++  const light = reached(at('functions/shared/serverGrading/gradingSupport.mjs'));
+   const files = readdirSync(at('functions/shared'), { recursive: true }).map(String)
+     .filter((name) => name.endsWith('.mjs')).map((name) => at(`functions/shared/${name}`))
+-    .filter((file) => asks.test(readFileSync(file, 'utf8')) && !home.has(file));
++    // gradingSupport.mjs and what it is made of hold no grader; they are held to this by who brings them, below.
++    .filter((file) => asks.test(readFileSync(file, 'utf8')) && !home.has(file) && !light.has(file));
+   assert.ok(files.length >= 5, `only ${files.length} found`);
+   for (const file of files) assert.ok(reached(file).has(at('functions/shared/answerUtils.mjs')), `${path.relative(repo, file)} asks without the reader: import answerUtils.mjs there`);
+   assert.ok(reached(at('src/QuestionEngine.jsx')).has(at('functions/shared/answerUtils.mjs')), 'a question on the screen has loaded the reader');
++  const brings = readdirSync(at('src'), { recursive: true }).map(String).filter((name) => /\.jsx?$/.test(name)).map((name) => at(`src/${name}`))
++    .filter((file) => /from '[^']*\/(?:responseCheckpoint\.js|gradingSupport\.mjs)'/.test(readFileSync(file, 'utf8')) && !file.endsWith('responseCheckpoint.js'));
++  assert.ok(brings.length >= 2, `only ${brings.length} found`);
++  for (const file of brings) assert.ok(reached(file).has(at('functions/shared/answerUtils.mjs')), `${path.relative(repo, file)} brings the question "can this be marked" without the reader`);
+ });
+ 
+ const KEYS = [
+diff --git a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
+index a0eaf635f..96782af1a 100644
+--- a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
++++ b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
+@@ -116,10 +116,12 @@ test('the student app entry never statically imports the shared grader map', ()
+     if (!graph.has(file)) graph.set(file, parent ?? path.join(ROOT, 'src/app/shell/AppShell.jsx'));
+   }
+   assert.ok(graph.size > 200, `the walker reached only ${graph.size} modules — the import parser has broken`);
+-  // The light half IS expected on the startup path; it is what lets App.jsx
+-  // and the checkpoint writer ask "can the server mark this?".
+-  assert.ok(graph.has(path.join(ROOT, 'functions/shared/serverGrading/gradingSupport.mjs')),
+-    'the light grading support module should be reachable from the app (sanity check for the walker)');
++  // What Submit sends IS expected on the startup path. The light half, which the
++  // checkpoint writer asks "can the server mark this?", comes with the question
++  // screen since the owner's answer Q____ (T11-5; answerKeptBeforeTyping.test.mjs).
++  assert.ok(graph.has(path.join(ROOT, 'functions/shared/serverGrading/toolResponseContract.mjs')),
++    'the tool response contract should be reachable from the app (sanity check for the walker)');
++  assert.equal(graph.has(path.join(ROOT, 'functions/shared/serverGrading/gradingSupport.mjs')), false, 'the light half is on the startup path again');
+   HEAVY.forEach((relative) => {
+     const absolute = path.join(ROOT, relative);
+     assert.equal(graph.has(absolute), false, `${relative} is statically reachable from src/main.jsx:\n  ${graph.has(absolute) ? chainTo(graph, absolute) : ''}`);
+diff --git a/tests/platform/studentHomeFirstLoad.test.mjs b/tests/platform/studentHomeFirstLoad.test.mjs
+index f31e553de..b894e4478 100644
+--- a/tests/platform/studentHomeFirstLoad.test.mjs
++++ b/tests/platform/studentHomeFirstLoad.test.mjs
+@@ -34,8 +34,9 @@ test('switch on: what Home does not show at first is not downloaded before it',
+     readFileSync(inRepo(file)); // it is still called that
+     assert.equal(graph.has(inRepo(file)), false, `${file} is in the first load: ${chainTo(graph, inRepo(file))}`);
+   }
+-  // The owner's call (firstLoadStudentScreens.test.mjs): it is here before a student answers anything.
+-  assert.ok(graph.has(inRepo('src/platform/performance/responseCheckpoint.js')), 'what saves an answer is in the first load');
++  // The owner's answer Q____ (T11-5): what saves an answer comes with the question screen, before a student answers anything
++  // (answerKeptBeforeTyping.test.mjs), not with Home.
++  assert.ok(graph.has(inRepo('src/platform/performance/responseCheckpointForApp.js')) && !graph.has(inRepo('src/platform/performance/responseCheckpoint.js')), 'what saves an answer comes with the question');
+ });
+ 
+ test('switch off: today\'s first load has today\'s files, and none of what stands in for them', () => {
