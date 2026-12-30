@@ -1,5 +1,7 @@
 # Track 3, a sleek, consistent look, and step 2, cut again on the launch line
 
+**REPLACED on 30 December 2026 by `../track-3-fifth-step/`.** Kept for the record; do not build from here.
+
 **In place of `../track-sleek-look/` and `../track-sleek-look-step-2/`,** which stay as they were for the record. Cut 30 December 2026. The owner's yes to landing it in the launch releases: Q706; to X6, the Move to Folder sentence and the bytes: Q710. Each merge, release and switch is its own yes. Applied nowhere by this lane.
 
 ## How to build it (30 December, 12:59 UTC)

@@ -1,0 +1,112 @@
+From 581dc5917f36f8c57502a8d65f6bbc8b29b9fc43 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:21:44 +0000
+Subject: [PATCH] College and Career: a closed skill no longer offers a start
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student-screens-closed-skill-offers-nothing.md  | 13 +++++++++++++
+ .../src/components/student/CCMRHub.jsx.json         |  1 +
+ src/components/student/CCMRHub.jsx                  |  3 ++-
+ tests/browser/ccmrPlanHub.mjs                       |  6 +++++-
+ tests/browser/ccmrPlanHubMain.jsx                   |  3 +++
+ 5 files changed, 24 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-closed-skill-offers-nothing.md
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-closed-skill-offers-nothing.md b/docs/plans/switch-ledger/notes/student-screens-closed-skill-offers-nothing.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d785743b82b86d8f106efa2ccf5bf7bf5fa942b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-closed-skill-offers-nothing.md
+@@ -0,0 +1,13 @@
++# College and Career: a closed skill offers nothing to start (lane: polish student screens, walk row 513)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** My Math Path, College and Career, a skill whose practice for that test is not published.
++
++| Today | Proposed |
++| --- | --- |
++| "Not started · Start assessment practice", beside "Not available" | "Not started", beside "Not available" |
++
++**What does not change:** a skill that can be practiced, which skills are closed, and every button.
++
++Held by `tests/browser/ccmrPlanHub.mjs`, a scene of its own.
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+index b8c8f1a54c584610a8e57ddb8b8487cdbfd96ae9..d6279a491292b3384f6b6e2f07bcc91439eb69e5 100644
+--- a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+@@ -3,6 +3,7 @@
+ {"key":"6e051f64480d7abe","at":"+238","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"7b409fb1cea3a13a","at":"+274","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
++{"key":"9e97c316b4c477bf","at":"+229,2","box":"a","what":"NEEDS THE OWNER'S YES: a closed skill offers nothing to start (notes/student-screens-closed-skill-offers-nothing.md)"},
+ {"key":"ade2c72c97d890ed","at":"+32","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"d9f3b40bf4bade17","at":"+225","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"de33513bf36af14b","at":"+423","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
+index 943de9d5bb6f88bfc9101ca02f25b339af22c28b..9fc891b5a373d57aa4e27e007cb28b81ad036afd 100644
+--- a/src/components/student/CCMRHub.jsx
++++ b/src/components/student/CCMRHub.jsx
+@@ -226,7 +226,8 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
+               : `this format: ${Math.round(item.assessmentProficiency * 100)}%${item.provisional ? ' (early)' : ''}`}
+           </span>
+           <span style={{ display: 'block', color: item.status === READINESS.MAINTENANCE ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11.5 * var(--mm-px))', marginTop: 5, fontWeight: 900 }}>
+-            {stage.label} · {stage.actionLabel}
++            {/* A skill that is closed offers nothing to start. */}
++            {item.status === READINESS.NOT_AVAILABLE ? stage.label : `${stage.label} · ${stage.actionLabel}`}
+           </span>
+         </div>
+         {item.status === READINESS.NOT_AVAILABLE ? (
+diff --git a/tests/browser/ccmrPlanHub.mjs b/tests/browser/ccmrPlanHub.mjs
+index da61c88fcbb8e64bf26ba46b8f7a7b83e1d7d72e..a006465499c845edd3203a2d38caec099282227f 100644
+--- a/tests/browser/ccmrPlanHub.mjs
++++ b/tests/browser/ccmrPlanHub.mjs
+@@ -18,7 +18,9 @@
+ //   5. TAP TARGETS. Every control at least 44px each way; a checkbox counts
+ //      as its whole label, which is what a thumb actually hits.
+ //   6. WHITE SCREEN. Any thrown error, console error or blank render.
+-//   7. THE SEARCH BOX. Its example words fit the box, and each finds something
++//   7. A CLOSED SKILL. "Not available" never stands beside an offer to start it
++//      (polish walk row 513).
++//   8. THE SEARCH BOX. Its example words fit the box, and each finds something
+ //      (polish walk row 480).
+ //
+ // NO PRODUCTION CONTACT: every non-localhost request is aborted at the browser.
+@@ -41,6 +43,7 @@ const SCENES = [
+     mustHave: ['input[type="date"]', 'select[aria-label="Which test is on this date"]'],
+   },
+   { name: 'studentNoPlan', mustContain: ['I\'m preparing for:', 'Choosing one moves it up your list'], mustNotHave: ['input[type="date"]'] },
++  { name: 'studentClosedSkills', search: 'equations', mustContain: ['Practice matches', 'Not available', 'Not started'], mustNotContain: ['Start assessment practice'] },
+   { name: 'studentLoading', mustContain: ['Loading your plan…'], disabledCheckboxes: true },
+   {
+     name: 'teacher',
+@@ -131,6 +134,7 @@ for (const device of VIEWPORTS) {
+     pageErrors.length = 0;
+     await page.evaluate((name) => window.__mmCcmrScene(name), scene.name);
+     await page.waitForTimeout(400);
++    if (scene.search) { await page.fill('#ccmr-standard-search', scene.search); await page.waitForTimeout(200); }
+     const extra = [];
+     for (const selector of scene.mustHave || []) {
+       if (!(await page.$(selector))) extra.push(`missing control: ${selector}`);
+diff --git a/tests/browser/ccmrPlanHubMain.jsx b/tests/browser/ccmrPlanHubMain.jsx
+index e17ee93cbfc093b3d98ccdf9ac268bdd9544f8be..286afdfe24d83b5f8c51f6abc005da7101056de4 100644
+--- a/tests/browser/ccmrPlanHubMain.jsx
++++ b/tests/browser/ccmrPlanHubMain.jsx
+@@ -30,6 +30,8 @@ const SCENES = {
+   student: { plan: plan(['digitalSAT', 'tsia2'], '2026-10-30', 'digitalSAT'), status: READY },
+   studentNoPlan: { plan: null, status: READY },
+   studentLoading: { plan: null, status: { ...READY, loaded: false, editable: false } },
++  // Every test is known and none has practice published: what the search finds is closed.
++  studentClosedSkills: { plan: null, status: READY, coverage: { frameworks: Object.fromEntries(['act', 'digitalSAT', 'tsia2', 'asvab'].map((id) => [id, { skills: {} }])) } },
+   teacher: { plan: plan(['act', 'asvab'], '2026-11-14', 'act'), status: { ...READY, editable: false }, readOnly: true },
+   teacherNoPlan: { plan: null, status: { ...READY, editable: false }, readOnly: true },
+ };
+@@ -69,6 +71,7 @@ function Scene({ name }) {
+         pathOptions={pathOptions}
+         assessmentEvidence={{}}
+         directIndex={null}
++        coverage={config.coverage}
+         goals={goals}
+         plan={savedPlan}
+         planStatus={status}

@@ -1,0 +1,64 @@
+From c01fd0455ba042408c53f450f9479e15217d5315 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 08:30:13 +0000
+Subject: [PATCH] Vite: the name link's file and the first load's joined files
+ stand together
+
+vite.config.js and one test. Goal setting's rule for unused modules and the joined first load were there; this adds the file that
+carries the name link and a question's kind in words, so none of the three takes another's place.
+The first load's own test names the one group more in the app's build, and allows no other and no priority.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ tests/platform/firstLoadChunks.test.mjs |  6 +++++-
+ vite.config.js                          | 13 ++++++++++++-
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/tests/platform/firstLoadChunks.test.mjs b/tests/platform/firstLoadChunks.test.mjs
+index ec4f283ed75ee8c35ba67e82c57ecfef93dcf548..d0c6a9f0cf313bd9844ea17fa263baaee9363253 100644
+--- a/tests/platform/firstLoadChunks.test.mjs
++++ b/tests/platform/firstLoadChunks.test.mjs
+@@ -230,7 +230,11 @@ test('the production build and the production-built harnesses ask for the join',
+     const plugin = plugins.flat().find((each) => each?.name === 'mathmaster:join-first-load');
+     assert.ok(plugin, `${file}: the plan is never made`);
+     const { codeSplitting } = (options.rolldownOptions || options.rollupOptions).output;
+-    assert.equal(codeSplitting.groups.length, 1, file);
++    // The app's own build has one group more, asked after the plan: the name link's file, with a question's kind in words
++    // (vite.config.js, withNameLinkWords; tests/platform/gradesDetailsWords.test.mjs). The harnesses have the plan alone.
++    const [, ...others] = codeSplitting.groups;
++    assert.deepEqual(others.map((group) => group.name), file === 'vite.config.js' ? ['StudentNameLink'] : [], file);
++    assert.ok(codeSplitting.groups.every((group) => group.priority === undefined), `${file}: a priority would be asked before the plan, whatever the order here`);
+     assert.equal(codeSplitting.includeDependenciesRecursively, false, `${file}: a group would take in what its modules import, whatever arrival it is for`);
+     // The two halves are one pair: the groups are the plan this plugin made.
+     plugin.configResolved({ root: repo });
+diff --git a/vite.config.js b/vite.config.js
+index bbe6153112bc5009605cc1f65e63c68d491903cd..3fd72710ba92c7902897efb8d10303a6416ba99e 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -60,6 +60,17 @@ const fillBuildIdentity = () => {
+   }
+ }
+ 
++// A question's kind in words ships with the name link, the one small file every screen that uses it already loads. In a
++// file of its own, its NAME would be listed in everyone's first load. Neither file moves anything else with it
++// (tests/platform/gradesDetailsWords.test.mjs). The first load's own joined files are asked first.
++const withNameLinkWords = (codeSplitting) => ({
++  ...codeSplitting,
++  groups: [
++    ...codeSplitting.groups,
++    { name: 'StudentNameLink', test: /\/src\/(?:components\/common\/StudentNameLink\.jsx|platform\/question\/questionKindWords\.js)$/ },
++  ],
++});
++
+ // https://vite.dev/config/
+ export default defineConfig(() => {
+   fillBuildIdentity()
+@@ -163,7 +174,7 @@ export default defineConfig(() => {
+       // top-level constants stay in the Path screen's file and every file name
+       // that follows from it moves. Read by the build only; with the switch on it
+       // changes nothing, as all of them are used.
+-      rolldownOptions: { output: { codeSplitting: firstLoad.codeSplitting }, treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
++      rolldownOptions: { output: { codeSplitting: withNameLinkWords(firstLoad.codeSplitting) }, treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+     },
+     resolve: {
+       // The shared graders under functions/shared import mathjs, and so does

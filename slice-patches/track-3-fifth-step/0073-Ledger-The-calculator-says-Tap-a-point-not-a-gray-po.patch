@@ -1,0 +1,21 @@
+From ee27553daf205504cd9757b1479742ba2501807a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:44:45 +0000
+Subject: [PATCH] Ledger: The calculator says "Tap a point", not "a gray
+ point", box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../src/platform/assessment/graphingCalculatorPoints.js.json   | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae7f9673ce5624f19e2557a913876ddcdfc468db
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/graphingCalculatorPoints.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1a96e3288727f704","at":"+210","box":"a","what":"The calculator says \"Tap a point\", not \"a gray point\" (the owner's yes, Q5) (notes/calculator-point-hint.md)"}
++]

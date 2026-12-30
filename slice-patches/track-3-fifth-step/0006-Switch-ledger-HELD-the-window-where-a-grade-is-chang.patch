@@ -1,0 +1,29 @@
+From be1ba795cc82fe74bea9317030c4aa3246eee361 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:36:15 +0000
+Subject: [PATCH] Switch ledger: HELD: the window where a grade is changed says
+ what it compares
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../src/components/teacher/StudentResponseInspector.jsx.json  | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+index a181858ab255cb34244164855875d3ec4e31bde7..1ae8d1fdfa16a01154abedc167c25a9dab88bd06 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/StudentResponseInspector.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0229ec483a3e9a6e","at":"+48,2","box":"a","what":"New words over the response comparison, for the owner's yes (notes/inspector-says-what-it-compares.md) And: Two changes on one line: the late points beside a score are behind LATE_POINTS, which is off (notes/teacher-settings-step-4.md); the lesson's id is not beside its title, the owner's yes, Q270 (notes/inspector-right-answer.md)"},
+ {"key":"15e7224c74ef702b","at":"+6","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"},
+ {"key":"1a0bcc6dfca3dce1","at":"+46","box":"a","what":"Live tiles and the inspector show maths as maths; owner Q347 (notes/live-tile-math.md)"},
+ {"key":"445e5de967970fb3","at":"+45","box":"a","what":"The inspector names a teacher's result only when there is one, for the owner's yes (notes/inspector-says-who-graded.md)"},
+@@ -6,6 +7,5 @@
+ {"key":"6f4f04cb8314d8b1","at":"+32,2","box":"a","what":"Inspect Response does not ask why a right answer was wrong, and the lesson's id is not beside its title, for the owner's yes, given as Q270 (notes/inspector-right-answer.md)"},
+ {"key":"aee7b6dfa7a12fdf","at":"+53,2","box":"a","what":"Two changes on one line, each approved by itself; the reasons are in the two notes"},
+ {"key":"dc4d24c84df9bca5","at":"+53","box":"a","what":"Inspect Response does not ask why a right answer was wrong, and the lesson's id is not beside its title, for the owner's yes, given as Q270 (notes/inspector-right-answer.md)"},
+-{"key":"df2fa0ead85ed4ab","at":"+20","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"},
+-{"key":"e953c388660504e6","at":"+48","box":"a","what":"Two changes on one line: the late points beside a score are behind LATE_POINTS, which is off (notes/teacher-settings-step-4.md); the lesson's id is not beside its title, the owner's yes, Q270 (notes/inspector-right-answer.md)"}
++{"key":"df2fa0ead85ed4ab","at":"+20","box":"a","what":"A response's history shows a teacher's date and time, for the owner's yes (notes/response-history-times.md)"}
+ ]

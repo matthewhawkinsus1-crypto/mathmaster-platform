@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 16:27 UTC: track 3 is cut as the launch list's FIFTH STEP; the runs on its exact end are under way
+
+**The lead, 15:57 UTC, from the integrator's ruling of 15:40, what binds:** track 3 is its own step after the fourth. Cut once on the fourth step's end (`20f132861af7`), without contacts and without rows 34 to 36; the program files and the visitor set are joined by this lane and read by the audits; row 76 lands with it; WORKFLOW-01 to 04 are each the owner's yes by number, one line each with its minutes. READY means the end tree, the whole suite and the browser jobs, this lane's seven and the student-side ones, run on THAT EXACT TREE, then the emulator suites for what moved. Tell rows 30 and 39's lanes and the evidence lane the new step 2 end. PF1's patch follows the new end, owner-gated.
+
+**`slice-patches/track-3-fifth-step/`:** base `c6e8e9b791d1` (tip `3c48a26ae7e4`, trial 02 to 61), website end `856c258a5353`, step 2's end `0d255d0ea0c8`, **the end, row 76 in it, `af1c704c6df7`.** Ledger 0. The workflow files are apart, not in the end. Three of 133 files hold a line that is not the audited cut's: 0052, SERVER-01, SERVER-08 (two tests). Own and near tests 1,851 of 1,851; first load 0 / -120 / -2,026; Gate Rider off, 748 files the same.
+
+**Running since 16:25 UTC on `af1c704c6df7`:** lint, `tests/tools`, the whole suite, the budget script, seven browser jobs, CI's 48 emulator suites. **This lane's browser jobs on `9273dc6bcb06` were stopped at the sixth of seven, as that tree will not land:** five passed (`browser-accessibility-keyboard-and-names`, `teacher`, `teacher-case-review`, `polish-screens`, `polish-screens-2`), `app-urls` was cut off, `teacher-new-view` not begun.
+
 ## 2026-12-30, 16:05 UTC: track 3 is to be cut once more, on the end of the whole trial list; the cut is rehearsed and waits for contacts
 
 **The lead, 15:39 and 15:46 UTC, what binds:** row 83 no longer stands on the whole trial list. Contacts is being cut again there; when its lane sends its trees, cut track 3 on the END of the whole list, name tip and tree, and say for each stopped file whether it is lines around, a real join or a record. What moves is read by the audit that holds that part. Then own tests, first load, the whole suite and the seven browser jobs ONCE on the final end, then the emulator suites for the SERVER files that moved. Cut AFTER 57r to 57v. Rows 34 to 36 do NOT go under the line (trial 58 stands, Q760), only what survives of them. PF1's patch waits for the owner and follows the new end.

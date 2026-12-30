@@ -1,0 +1,260 @@
+From ca0e79b56f1ddbf065e7b6144b7b93e66dc7de48 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:21:44 +0000
+Subject: [PATCH] Grades: "What changed" and "Ways to raise your grade" are two
+ of a kind
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../notes/student-screens-grades-cards.md     | 15 ++++++++++++
+ .../student/StudentGradeCenter.jsx.json       |  6 ++++-
+ .../student/WhatChangedList.jsx.json          |  7 ++++++
+ src/components/student/StudentGradeCenter.jsx |  8 +++----
+ src/components/student/WhatChangedList.jsx    | 11 +++++----
+ tests/browser/studentGradesRaise.mjs          | 24 ++++++++++++++++++-
+ tests/browser/studentGradesRaiseMain.jsx      |  9 +++----
+ tests/platform/studentWhatChanged.test.mjs    | 13 +++++++++-
+ 8 files changed, 75 insertions(+), 18 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/student-screens-grades-cards.md
+ create mode 100644 docs/plans/switch-ledger/src/components/student/WhatChangedList.jsx.json
+
+diff --git a/docs/plans/switch-ledger/notes/student-screens-grades-cards.md b/docs/plans/switch-ledger/notes/student-screens-grades-cards.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..64de4475c653e082474ca0533e288ce4704b8dcd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-screens-grades-cards.md
+@@ -0,0 +1,15 @@
++# Grades: two boxes that look like two of a kind (lane: polish student screens, walk row 135 and the Grades row)
++
++Box **a**, a visible change with no switch. **Waits for the owner's yes.**
++
++**Where:** a student's Grades, and "What changed" on Home.
++
++| Today | Proposed |
++| --- | --- |
++| On Grades, "What changed" touches "Ways to raise your grade" under it; their corners differ, and one title is bold and one is not | A space between them, the same corner and the same bold title |
++| "My TEAMS grade" (a class without one) and "Past Marking Periods" have thin titles | Bold, like the others; "Past Marking Periods" starts at the left, not in the middle |
++| A row not seen yet: "New" and then "New: Lesson 4" | "New" and then "Lesson 4". A row already seen still says "New: Lesson 4" |
++
++**What does not change:** what is listed, its order, any grade, and where a press goes. On Home the box gets the same corner and room inside; nothing else there moves.
++
++**One check edited:** `tests/platform/studentWhatChanged.test.mjs`, one line: the row must hold `item.text`; now it must hold it, or the same without its "New: " when the mark is there. `tests/browser/studentGradesRaiseMain.jsx` draws the real panel in place of a stand-in.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+index 9bb02267ec3e944e9480b05ed9c77c43ffc8067b..c9dabb62d23daf8b6b51e9e5d98ce4c0ae761b39 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentGradeCenter.jsx.json
+@@ -2,7 +2,9 @@
+ {"key":"13331a30acdc1b71","at":"+340,4","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"188219da875ebf3b","at":"+323","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"275082f2d4e9ea61","at":"+100,4","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"308e23a48380e72f","at":"+227","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
+ {"key":"41a95c35b9066732","at":"+156","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
++{"key":"4b5a86c6f481d207","at":"+496","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
+ {"key":"4fdeba7dbc24ae26","at":"+609,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's 120% goes, so nothing grows twice"},
+ {"key":"54245dd3101848ed","at":"+81","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"57d05c4f66866e2c","at":"+387","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+@@ -10,9 +12,11 @@
+ {"key":"67781afbc28e2bb7","at":"+279","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"6bf2a3404984715d","at":"+571,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"7f9e87d032beea5d","at":"+680","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"85695090f780af81","at":"+230","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
+ {"key":"a8190015567a68b3","at":"+672","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"aabef28242985ab7","at":"+653","box":"a","what":"My Grades says which grade is on the report card (polish walk row 234); waits for the owner's yes; notes/teams-grade-beside-mathmaster.md"},
+ {"key":"b0e29da211db1e9c","at":"+21,2","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"b8b68f366d1d81ea","at":"+458","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+-{"key":"f5c6ddc1340548c2","at":"+574","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"}
++{"key":"f5c6ddc1340548c2","at":"+574","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
++{"key":"f8fc50dd3e27898a","at":"+676","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/WhatChangedList.jsx.json b/docs/plans/switch-ledger/src/components/student/WhatChangedList.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..81b096778f56830a98f1a5f6e30c46f89f1e4f95
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/WhatChangedList.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"1f470e1a3613cf4c","at":"+104","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
++{"key":"4486da02557274fa","at":"+82","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
++{"key":"540b0d561201dadd","at":"+97","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
++{"key":"74bbe99b6f1a5f89","at":"+91","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"},
++{"key":"adb8f11dffec5d20","at":"+126,2","box":"a","what":"NEEDS THE OWNER'S YES: the Grades boxes alike (notes/student-screens-grades-cards.md)"}
++]
+diff --git a/src/components/student/StudentGradeCenter.jsx b/src/components/student/StudentGradeCenter.jsx
+index 22b05f44ab63918c74afd393477c7d404f0cfed6..5019914271dd5ee3a6b213a2cd2f596cab736c48 100644
+--- a/src/components/student/StudentGradeCenter.jsx
++++ b/src/components/student/StudentGradeCenter.jsx
+@@ -224,10 +224,10 @@ function WaysToRaise({ ways, onWayAction }) {
+       aria-labelledby="ways-to-raise-heading"
+       style={{
+         background: 'var(--mm-surface)', borderRadius: 14, border: '1px solid var(--mm-border)',
+-        padding: '14px 16px', marginBottom: 18, textAlign: 'left',
++        padding: '14px 16px', margin: '18px 0', textAlign: 'left',
+       }}
+     >
+-      <h2 id="ways-to-raise-heading" style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
++      <h2 id="ways-to-raise-heading" style={{ margin: 0, fontSize: 'calc(16 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)', overflowWrap: 'anywhere' }}>
+         Ways to raise your grade{ways.length ? ` (${ways.length})` : ''}
+       </h2>
+       {ways.length === 0 ? (
+@@ -493,7 +493,7 @@ function TeamsGrades({ teams, hidden, onAction, studentId = null }) {
+   if (teams?.status === 'none' && teams.reason) {
+     return (
+       <section data-teams-grade-none aria-label="My TEAMS grade" style={{ margin: '0 0 18px', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', textAlign: 'left' }}>
+-        <h2 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>My TEAMS grade</h2>
++        <h2 style={{ margin: 0, fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>My TEAMS grade</h2>
+         <p style={{ margin: '4px 0 0', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.5, overflowWrap: 'anywhere' }}>{teams.reason}</p>
+       </section>
+     );
+@@ -673,7 +673,7 @@ export default function StudentGradeCenter({
+ 
+         {pastPeriodGroups.length > 0 && (
+           <>
+-            <h2 style={{ margin: '22px 0 6px', fontSize: 'calc(15 * var(--mm-px))', color: 'var(--mm-text)' }}>Past Marking Periods</h2>
++            <h2 style={{ margin: '22px 0 6px', fontSize: 'calc(15 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)', textAlign: 'left' }}>Past Marking Periods</h2>
+             {pastPeriodGroups.map((group) => (
+               <PeriodGroup
+                 waitingAnswers={waitingAnswers}
+diff --git a/src/components/student/WhatChangedList.jsx b/src/components/student/WhatChangedList.jsx
+index a37a8ac8070c2482724a857bbbd839d727465c36..91aeb48dd5d20e3f775913bb6f9154194fc28554 100644
+--- a/src/components/student/WhatChangedList.jsx
++++ b/src/components/student/WhatChangedList.jsx
+@@ -79,7 +79,7 @@ export default function WhatChangedList({ items = [], onOpenAssignment = null, o
+               type="button"
+               onClick={() => onOpenAssignment?.(item.assignmentId)}
+               style={{
+-                appearance: 'none', WebkitAppearance: 'none', fontFamily: 'inherit',
++                fontFamily: 'inherit',
+                 width: '100%', boxSizing: 'border-box', minHeight: MIN_TOUCH_TARGET_PX,
+                 display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left',
+                 padding: '9px 12px', borderRadius: 10,
+@@ -88,19 +88,20 @@ export default function WhatChangedList({ items = [], onOpenAssignment = null, o
+                 color: 'var(--mm-text)', cursor: 'pointer', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.35,
+               }}
+             >
++              {/* The "New" mark is the word: a row that has it does not say "New: Lesson 4" after it. */}
+               {item.unseen && (
+                 <span
+                   data-what-changed-new="true"
+                   style={{
+                     flexShrink: 0, padding: '2px 8px', borderRadius: 999,
+-                    background: 'var(--mm-info-text)', color: 'var(--mm-surface)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: 0.3,
++                    background: 'var(--mm-info-text)', color: 'var(--mm-surface)', fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900,
+                   }}
+                 >
+                   New
+                 </span>
+               )}
+               <span style={{ minWidth: 0, flex: 1, overflowWrap: 'anywhere' }}>
+-                <span style={{ display: 'block', fontWeight: item.unseen ? 800 : 600 }}>{item.text}</span>
++                <span style={{ display: 'block', fontWeight: item.unseen ? 800 : 600 }}>{item.unseen ? item.text.replace(/^New: /, '') : item.text}</span>
+                 {item.whyText && (
+                   <span data-what-changed-why style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
+                     {item.whyText}
+@@ -122,8 +123,8 @@ export default function WhatChangedList({ items = [], onOpenAssignment = null, o
+ }
+ 
+ const panelStyle = {
+-  boxSizing: 'border-box', width: '100%', minWidth: 0, textAlign: 'left',
+-  padding: '12px clamp(10px, 3vw, 16px)', borderRadius: 12,
++  textAlign: 'left',
++  padding: '14px 16px', borderRadius: 14,
+   border: '1px solid var(--mm-border)', background: 'var(--mm-surface)',
+ };
+ 
+diff --git a/tests/browser/studentGradesRaise.mjs b/tests/browser/studentGradesRaise.mjs
+index 08703fb217abdf1a083ea5b5e599be8d3cbf1ab9..56c2c190cc99963ad965181b3543f22add4b830a 100644
+--- a/tests/browser/studentGradesRaise.mjs
++++ b/tests/browser/studentGradesRaise.mjs
+@@ -16,7 +16,9 @@
+ //   3. "How this grade is figured" is collapsed, expands on press
+ //      (aria-expanded), and its earned/possible points reconcile with the big
+ //      number at the top.
+-//   4. No sideways scroll, no tap target under 44px, no console errors.
++//   4. "What changed" and "Ways to raise your grade" are two cards of one
++//      kind: space between them, the same corner, room and title.
++//   5. No sideways scroll, no tap target under 44px, no console errors.
+ //
+ // NO PRODUCTION CONTACT: every non-localhost request is aborted.
+ 
+@@ -125,6 +127,26 @@ for (const viewport of VIEWPORTS) {
+     mustNot.forEach((label) => { if (buttons.includes(label)) fail('grades', `"${title}" must not show ${label}`); });
+   }
+ 
++  // The two cards one after the other look like two of a kind.
++  const cards = await page.evaluate(() => {
++    const of = (id) => {
++      const title = document.getElementById(id);
++      const card = title?.closest('section');
++      if (!card) return null;
++      const [face, words, box] = [getComputedStyle(card), getComputedStyle(title), card.getBoundingClientRect()];
++      return { top: box.top, bottom: box.bottom, left: box.left, right: box.right, look: [face.borderRadius, face.padding, face.backgroundColor, face.borderColor, words.fontWeight, words.fontSize, words.color].join(' ') };
++    };
++    return { changed: of('mm-what-changed-heading'), ways: of('ways-to-raise-heading'), row: document.querySelector('[data-what-changed-kind="new"]')?.textContent || '' };
++  });
++  if (!cards.changed || !cards.ways) fail('grades', `one of the two cards is missing: ${JSON.stringify(cards)}`);
++  else {
++    const gap = Math.round(cards.ways.top - cards.changed.bottom);
++    if (gap < 12) fail('grades', `"What changed" and "Ways to raise your grade" stand ${gap}px apart`);
++    if (cards.changed.look !== cards.ways.look) fail('grades', `the two cards differ: ${cards.changed.look} / ${cards.ways.look}`);
++    if (Math.abs(cards.changed.left - cards.ways.left) > 1 || Math.abs(cards.changed.right - cards.ways.right) > 1) fail('grades', 'the two cards are not one width');
++  }
++  if (!cards.row.startsWith('NewSlope from Two Points')) fail('grades', `a new lesson reads "${cards.row}"`);
++
+   // Start on the missing row hands its assignment id back.
+   await page.evaluate(() => {
+     const row = [...document.querySelectorAll('article')].find((article) => article.querySelector('h3')?.textContent === 'Slope from Two Points');
+diff --git a/tests/browser/studentGradesRaiseMain.jsx b/tests/browser/studentGradesRaiseMain.jsx
+index 61e9296a89cc7b45ae6c1887c90977125c4b7df7..c5c18b31f85f1a37cc4577b1cc548f18d97a43cd 100644
+--- a/tests/browser/studentGradesRaiseMain.jsx
++++ b/tests/browser/studentGradesRaiseMain.jsx
+@@ -11,6 +11,7 @@
+ import React, { useEffect, useState } from 'react';
+ import { createRoot } from 'react-dom/client';
+ import StudentGradeCenter from '../../src/components/student/StudentGradeCenter.jsx';
++import WhatChangedList from '../../src/components/student/WhatChangedList.jsx';
+ import { buildStudentGradeCenter } from '../../src/platform/student/studentGradeCenterModel.js';
+ import { buildWaysToRaise, countWaysToRaise } from '../../src/platform/student/waysToRaiseModel.js';
+ import {
+@@ -35,12 +36,8 @@ window.__mmGrades = {
+ };
+ const record = (kind) => (value) => window.__mmGrades.clicks.push({ kind, value: typeof value === 'object' ? value?.id : value });
+ 
+-// A stand-in for the coordinator's "What changed" panel, to prove placement.
+-const whatChanged = (
+-  <section aria-label="What changed" data-what-changed style={{ padding: 12, marginBottom: 18, borderRadius: 12, background: 'var(--mm-surface)', border: '1px solid var(--mm-border)' }}>
+-    What changed (sample panel)
+-  </section>
+-);
++// The real "What changed" panel, as App hands it to Grades, with one new lesson.
++const whatChanged = <WhatChangedList items={[{ key: 'new-1', kind: 'new', assignmentId: 'new-1', text: 'New: Slope from Two Points', unseen: true }]} />;
+ 
+ const screen = (props) => (
+   <StudentGradeCenter
+diff --git a/tests/platform/studentWhatChanged.test.mjs b/tests/platform/studentWhatChanged.test.mjs
+index b59a5b1d5c55c9788bbdc1314c1f5b7ccc6a4f91..cdca2da66624cd9983c40175606f1191b5d001d2 100644
+--- a/tests/platform/studentWhatChanged.test.mjs
++++ b/tests/platform/studentWhatChanged.test.mjs
+@@ -521,7 +521,8 @@ test('the list is read-only: every row only opens the assignment', () => {
+   assert.match(row, /<button[\s\S]*onClick=\{\(\) => onOpenAssignment\?\.\(item\.assignmentId\)\}/);
+   assert.match(row, /minHeight: MIN_TOUCH_TARGET_PX/);
+   assert.match(row, /\{item\.unseen && \([\s\S]*>\s*New\s*</);
+-  assert.match(row, /\{item\.text\}/);
++  // A new row's "New" mark is the word, so its own "New: " is left out; a row already seen keeps it.
++  assert.match(row, /\{item\.unseen \? item\.text\.replace\(\/\^New: \/, ''\) : item\.text\}/);
+   assert.match(row, /Reason: \{item\.reasonText\}/);
+   // One control per row, and nothing to type into: no reply, no dismiss.
+   assert.equal((row.match(/<button/g) || []).length, 1);
+@@ -614,3 +615,13 @@ test('NAV-7: the result page lists its own assignment\'s changes with their reas
+   const app = executableSource(readFileSync(new URL('../../src/App.jsx', import.meta.url), 'utf8'));
+   assert.match(app, /changes=\{whatChangedItems\.filter\(\(item\) => item\.assignmentId === assignmentResultRoute\.assignmentId\)\}/);
+ });
++
++test('on Grades every section title is as bold as "What changed", and starts at the left', () => {
++  const grades = executableSource(readFileSync(new URL('../../src/components/student/StudentGradeCenter.jsx', import.meta.url), 'utf8'));
++  const titles = [...grades.matchAll(/<h2[^>]*>/g)].map(([tag]) => tag);
++  assert.equal(titles.length, 3, 'Ways to raise your grade, My TEAMS grade, Past Marking Periods');
++  titles.forEach((tag) => assert.match(tag, /fontWeight: 900/));
++  assert.match(list, /const headingStyle = \{[^}]*fontWeight: 900/);
++  // The first two stand in a card that starts at the left; the last stands on the page, which centers.
++  assert.match(titles.at(-1), /textAlign: 'left'/);
++});

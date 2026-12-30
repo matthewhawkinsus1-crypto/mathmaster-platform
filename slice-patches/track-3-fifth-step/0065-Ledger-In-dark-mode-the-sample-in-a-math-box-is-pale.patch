@@ -1,0 +1,21 @@
+From 489186961c717d87f402635dac02cf19f6780f66 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 25 Dec 2026 15:38:36 +0000
+Subject: [PATCH] Ledger: In dark mode the sample in a math box is paler than
+ an answer, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../switch-ledger/src/components/common/WorkViewShell.css.json | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+index 1d13a21037bd08ff0d72fe1b8caa0237ff4288d0..252f5019b37964128e333b4afe10805f225ca19e 100644
+--- a/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
++++ b/docs/plans/switch-ledger/src/components/common/WorkViewShell.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"}
++{"key":"67666abd7a1d7d6e","at":"+1289,18","box":"a","what":"A question's own graph fits between the pinned bars on a laptop (waits for the owner's yes) (notes/question-graph-seen-whole.md)"},
++{"key":"e3281d27b8afbd1a","at":"+897,8","box":"a","what":"In dark mode the sample in a math box is paler than an answer (the owner's yes, Q347) (notes/math-sample-pale-in-dark.md)"}
+ ]

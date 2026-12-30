@@ -1,0 +1,25 @@
+From 9fc3e2814467c776bdd94935f21c2e1aef1603ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 00:38:43 +0000
+Subject: [PATCH] The Learning Profile's phone check: its older lesson carries
+ the school's district label
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ tests/browser/learningProfileFitsPhone.mjs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tests/browser/learningProfileFitsPhone.mjs b/tests/browser/learningProfileFitsPhone.mjs
+index ed3709af66acebdc7363bdbad31f220c1ad6f707..d6201eb5551ffc722b6d6da4a2989140361a4f64 100644
+--- a/tests/browser/learningProfileFitsPhone.mjs
++++ b/tests/browser/learningProfileFitsPhone.mjs
+@@ -46,7 +46,8 @@ const addAnOlderLesson = (newView) => {
+   const KEY = 'mm-teacher-workflow-harness-db-v1';
+   const school = new Map(JSON.parse(localStorage.getItem(KEY)));
+   const questions = [1, 1, 2, 2, 3, 3].map((dok, index) => ({ questionId: `older-${index}`, type: 'freeResponse', prompt: `Solve x + ${index} = 9.`, expected: String(9 - index), standards: { primary: ['A.5A'] }, dok }));
+-  school.set('assignments/a-older', { title: 'An older lesson', assignedClassIds: ['c-alg2-p3'], assignedClassPeriods: ['Period 3'], releaseAt: '2026-09-01T00:00:00.000Z', dueAt: '2026-09-02T23:59:00.000Z', questions });
++  // With the school's own district label, as every stored lesson has: a list asks by district, and a lesson without one is not in it.
++  school.set('assignments/a-older', { district: school.get('assignments/a-today').district, title: 'An older lesson', assignedClassIds: ['c-alg2-p3'], assignedClassPeriods: ['Period 3'], releaseAt: '2026-09-01T00:00:00.000Z', dueAt: '2026-09-02T23:59:00.000Z', questions });
+   const student = school.get('grades/910001');
+   student.gradesByAssignment = { ...student.gradesByAssignment, 'a-older': Object.fromEntries(questions.map((_, index) => [index, { status: 'correct', totalAttempts: 1, timeSpent: 40 }])) };
+   localStorage.setItem(KEY, JSON.stringify([...school]));

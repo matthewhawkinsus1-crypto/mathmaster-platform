@@ -1,0 +1,36 @@
+From 753d818304d3da848bd15c0a45272e049d50846a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 06:08:12 +0000
+Subject: [PATCH] Switch ledger: The Repair Center's import refuses a reply
+ that would move a question
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
+---
+ .../platform/assignments/questionReplacementPlacement.js.json | 2 +-
+ .../src/platform/preflight/questionRepairImport.js.json       | 4 ++++
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+index a2d15197368338240052afb3b3bd7915473cbc30..ee3a32a4454993dbefd0f27fe4fb3770d4f558d0 100644
+--- a/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
++++ b/docs/plans/switch-ledger/src/platform/assignments/questionReplacementPlacement.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0257e713e7ff86a2","at":"+1,50 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
++{"key":"f3c2c8ecdc85f0c0","at":"+1,54 (added)","box":"a","what":"A pasted AI replacement stays in the section of the question it replaces; one that names another section is refused; why a replacement was not taken is shown where the teacher pressed"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+index a1a21381185bba90aa9916fe86146d0469fcd1fc..a6d209d3006cdfaee7d15e48379a57a14ce6acba 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/questionRepairImport.js.json
+@@ -1,6 +1,10 @@
+ [
++{"key":"5156c27183f36026","at":"+237","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
+ {"key":"5b7224434cfab0cb","at":"+112,2","box":"d","what":"a fix: a fault at a new place in the same question is still a new blocker"},
+ {"key":"5ba30dc7963030ae","at":"+187,54","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"a484ff4e492c3890","at":"+244,4","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
++{"key":"c84121afb2fc75ae","at":"+6","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
+ {"key":"da4daddc53841c6e","at":"+291","box":"a","what":"The Repair Centers name a question by its number and say what a reply changes in a teacher's words, for the owner's yes (notes/repair-says-what-changed.md)"},
++{"key":"e946bdf7e4b658d5","at":"+85,18","box":"a","what":"The Repair Center's import refuses a reply that names another role or section, in the question editor's words, for the owner's yes"},
+ {"key":"efdbf87932aa246a","at":"+126","box":"d","what":"a fix: a fault at a new place in the same question is still a new blocker"}
+ ]

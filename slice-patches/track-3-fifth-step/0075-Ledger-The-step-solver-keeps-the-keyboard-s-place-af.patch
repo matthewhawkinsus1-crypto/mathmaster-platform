@@ -1,0 +1,48 @@
+From 7b7dc75981012550a0c95594baefece38134843d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 19:19:01 +0000
+Subject: [PATCH] Ledger: The step solver keeps the keyboard's place after a
+ move, box a
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json   | 4 ++++
+ .../switch-ledger/src/platform/algebra/boardFocus.js.json     | 3 +++
+ 2 files changed, 7 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+
+diff --git a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+index da6f13d4dc52eacec725b7b8ef8f843e710cc158..869704bb6b5dfaadf510d77b6ac33cad02b96ab4 100644
+--- a/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
++++ b/docs/plans/switch-ledger/src/StepByStepAlgebraCore.jsx.json
+@@ -1,10 +1,13 @@
+ [
+ {"key":"2172b456099a01e7","at":"+1152,0","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
++{"key":"21fb4d85a22d2614","at":"+731,13","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"272eba42a95317b7","at":"+563,3","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"2e63ef630f2a672b","at":"+2744","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"34d9da2321128897","at":"+2737","box":"a","what":"NEEDS THE OWNER'S YES. Q183: the heading of the work takes the keyboard when a worked example closes and there is nothing to type in"},
+ {"key":"389a682c0854afe3","at":"+1805","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"3f5a9628fa019c94","at":"+5","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
++{"key":"6199c73c5b27f0e5","at":"+107","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
++{"key":"63031f4db2a8a7f2","at":"+1651","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"6384ca34ab8f54d9","at":"+2367","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+ {"key":"701356b92c3269ce","at":"+1349,8","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"70ad5e9e36de34eb","at":"+1264","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+@@ -13,6 +16,7 @@
+ {"key":"7ee2e8ec2259bec6","at":"+869,11","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"8caf94d69fc613b7","at":"+128,3","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs (these lines: a closed question is not told its letter is not alone yet)"},
+ {"key":"904af7e2411fea4f","at":"+185,8","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
++{"key":"9938c53b9bce1141","at":"+1701","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"},
+ {"key":"a3d72d2a2df36b06","at":"+1156,5","box":"a","what":"STEP-CREDIT-FOR-PROGRESS: a correct step that gets no closer to a solution earns no step credit; waits for the owner's yes"},
+ {"key":"b82c5ddb7325ee88","at":"+545,12","box":"d","what":"A step taken as the student leaves is saved once, for its own question, and is on the board when they come back. See notes/step-kept-as-the-student-leaves.md."},
+ {"key":"b95874b9ccc638ec","at":"+45","box":"a","what":"the owner's Q254 (like terms not combined is not solved) and the words over a finished board, joined: a finished board has the letter alone, says so, and says what the other side still holds; solvedBoardWords.test.mjs and letterAloneFinishes.test.mjs"},
+diff --git a/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..528b5b4c2fd3fc561d2415c2827f5c1603549c67
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/algebra/boardFocus.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c07733dc2a2cc628","at":"+77,14","box":"a","what":"After a move that leaves terms to cancel, focus goes to the equation (the owner's yes, Q8) (notes/step-solver-keeps-the-keyboard.md)"}
++]

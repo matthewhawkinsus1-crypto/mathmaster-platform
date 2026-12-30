@@ -1,0 +1,201 @@
+From 252f2b12b2121ef2d06a6f6617540f95251637be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 06:52:49 +0000
+Subject: [PATCH] My Math Path says "What the colors mean"
+
+What a student sees: the title over the key of My Math Path's wheel, "What
+the colours mean", becomes "What the colors mean". The owner said yes on 25
+December 2026 (group 14, S6). No switch; both student views.
+
+Cut on the launch line's tip 7e54fc738c6c4fc6cf15fce44d57395a3db03af1. It
+takes the place of the student screens' patches 20 and 20b there: the
+"Practice" spelling pair already on that line holds everything else in them.
+
+Tests: five lines in four checks look for the new title, and are otherwise
+as they were. studentWordsAmericanSpelling.test.mjs is new: it reads every
+sentence on the student's screens, and fails on "practise" or "colour".
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ .../student/MyMathPathDashboard.jsx.json      |  3 +-
+ .../student/MyMathPathDashboard.jsx           |  2 +-
+ tests/browser/pathTopicBrowser.mjs            |  2 +-
+ .../platform/forcedColorsStylesheet.test.mjs  |  4 +-
+ .../platform/pathTopicBrowserWiring.test.mjs  |  2 +-
+ .../studentWordsAmericanSpelling.test.mjs     | 80 +++++++++++++++++++
+ tests/platform/wheelRetentionMark.test.mjs    |  2 +-
+ 7 files changed, 88 insertions(+), 7 deletions(-)
+ create mode 100644 tests/platform/studentWordsAmericanSpelling.test.mjs
+
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+index 2d0041bc9791d7c8c4d17680181b6fc19aaadf49..0aeb24bcbb5acf18001d80bed1a9eb9ff2956b9a 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -12,5 +12,6 @@
+ {"key":"8c2fb6d4bbd3a6e3","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"9572244c7eabb6fb","at":"+143,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"c76ae9cf5e9b3203","at":"+81","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+-{"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."}
++{"key":"d730ef503631526e","at":"+35,4","box":"d","what":"A teacher reading a student's My Math Path sees the student's name and the course, not the student's own greeting; also the lines that patch shares with the given-week fix. The student's page is unchanged."},
++{"key":"df02a2612a313468","at":"+165","box":"a","what":"The owner's yes (25 December 2026, group 14, S6), both views. The key of My Math Path's wheel is titled \"What the colors mean\", the American spelling; studentWordsAmericanSpelling.test.mjs"}
+ ]
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index 62e452cf40df9d8b5f21c2a3976f0358c1ee91c8..24ff92b15ee2ad549f6bc2806d6f1f5a121a794e 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -162,7 +162,7 @@ export const MyMathPathDashboard = ({
+                 beside a skill is a retention check recommended, in the skill
+                 card's words; a contrast theme draws it solid, as a Level 3
+                 round's. */}
+-            <strong>What the colours mean</strong>
++            <strong>What the colors mean</strong>
+             <ul data-mastery-key style={{ listStyle: 'none', margin: '4px 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>
+               {Object.keys(MASTERY_STATUS_COLORS).map((status) => (
+                 <li key={status} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+diff --git a/tests/browser/pathTopicBrowser.mjs b/tests/browser/pathTopicBrowser.mjs
+index 419aff74a55f51bcd6f1b3ac6c40276b2950ac6a..b14f7660fbfea7596126772b74a0de180f1b5b6d 100644
+--- a/tests/browser/pathTopicBrowser.mjs
++++ b/tests/browser/pathTopicBrowser.mjs
+@@ -102,7 +102,7 @@ const SCENES = [
+   {
+     name: 'wheel', as: 'wheelLegend', steps: [{ css: '[data-wheel-legend] button', hasText: 'Linear Functions & Representations' }],
+     mustContain: ['Topics on your wheel', 'Linear Functions & Representations', 'Number & Algebraic Methods', 'Finding slope', 'Developing',
+-      'What the colours mean', 'Secure', 'Needs Attention', 'Not Enough Evidence', 'practice round done', 'Level 3 (stretch) round done'],
++      'What the colors mean', 'Secure', 'Needs Attention', 'Not Enough Evidence', 'practice round done', 'Level 3 (stretch) round done'],
+     mustNotContain: ['🔵', 'TEKS'],
+     verify: () => {
+       const problems = [];
+diff --git a/tests/platform/forcedColorsStylesheet.test.mjs b/tests/platform/forcedColorsStylesheet.test.mjs
+index 4cb17f63fdb378021c0a57ca5a214b56aff5baa8..3b78ee6fee4fe141a49b5fed7bc8cbf6cb3125da 100644
+--- a/tests/platform/forcedColorsStylesheet.test.mjs
++++ b/tests/platform/forcedColorsStylesheet.test.mjs
+@@ -171,7 +171,7 @@ test('the mastery wheel\'s colour key, its topic list and the topic browser mark
+   // wedge is: the key names the fill of the very status whose colour it shows.
+   // The level is the wheel's own (levelOf: the fill and the colour of one status), so the swatch names the fill of the
+   // very status whose colour it shows, and in the app's themes draws both (wheelSwatchStyle).
+-  const key = region(read('src/components/student/MyMathPathDashboard.jsx'), '<strong>What the colours mean</strong>', 'numbers around the wheel', 'the colour key');
++  const key = region(read('src/components/student/MyMathPathDashboard.jsx'), '<strong>What the colors mean</strong>', 'numbers around the wheel', 'the colour key');
+   assert.match(key, /\{Object\.keys\(MASTERY_STATUS_COLORS\)\.map\(\(status\) => \([\s\S]*data-mm-swatch=\{levelOf\(status\)\.fill\} style=\{\{ width: 'calc\(11 \* var\(--mm-px\)\)', height: 'calc\(11 \* var\(--mm-px\)\)', borderRadius: 999, \.\.\.wheelSwatchStyle\(levelOf\(status\)\) \}\}/);
+   // The two round-done marks: a practice round's an empty ring (○), a Level 3 round's a solid dot (●), as the wheel's.
+   assert.match(key, /<span data-mm-swatch="ring" style=\{\{ color: 'var\(--mm-success-text\)'[^}]*\}\}>○<\/span> practice round done/);
+@@ -587,7 +587,7 @@ test('under a contrast theme a wheel tells its levels apart by their fills, each
+   const marks = region(wheel, '{round && (', '\n                    )}', 'a round done');
+   assert.match(marks, /data-mm-plane-part="plate" \/>/);
+   assert.match(marks, /ROUND_MARKS\[round\]\.shape === 'dot'\s*\? <circle [^>]*data-mm-plane-part="point" \/>\s*: <circle [^>]*data-mm-plane-part="open" \/>/);
+-  const key = region(read('src/components/student/MyMathPathDashboard.jsx'), '<strong>What the colours mean</strong>', 'numbers around the wheel', 'the colour key');
++  const key = region(read('src/components/student/MyMathPathDashboard.jsx'), '<strong>What the colors mean</strong>', 'numbers around the wheel', 'the colour key');
+   assert.match(key, /data-mm-swatch="ring"[^>]*>○<\/span> practice round done/);
+   assert.match(key, /data-mm-swatch="point"[^>]*>●<\/span> Level 3 \(stretch\) round done/);
+   assert.equal(partLook('open').fill, 'Canvas', 'a ring is empty');
+diff --git a/tests/platform/pathTopicBrowserWiring.test.mjs b/tests/platform/pathTopicBrowserWiring.test.mjs
+index e4d2472d8d5aa905c73d7ab0a17708151b52844c..8ab7b6025310c8b5a36abc7a3516bcd340220735 100644
+--- a/tests/platform/pathTopicBrowserWiring.test.mjs
++++ b/tests/platform/pathTopicBrowserWiring.test.mjs
+@@ -140,7 +140,7 @@ test('a map card heads its evidence by what it is, and a repair says how it is l
+ });
+ 
+ test('the colour key is drawn from the wheel\'s own colours, not emoji', () => {
+-  const key = region(dashboard, '<strong>What the colours mean</strong>', '</ul>', 'the colour key');
++  const key = region(dashboard, '<strong>What the colors mean</strong>', '</ul>', 'the colour key');
+   // Every level of the wheel, each swatch drawn as its wedge: the wheel's own colour and fill (levelOf, wheelFills.js).
+   assert.match(key, /Object\.keys\(MASTERY_STATUS_COLORS\)\.map\(\(status\) =>/);
+   assert.match(key, /\.\.\.wheelSwatchStyle\(levelOf\(status\)\)/);
+diff --git a/tests/platform/studentWordsAmericanSpelling.test.mjs b/tests/platform/studentWordsAmericanSpelling.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..35ecb941e78444891e6d293b2d36d403d72dc565
+--- /dev/null
++++ b/tests/platform/studentWordsAmericanSpelling.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * WHAT A STUDENT READS SPELLS "practice" AND "color" THE AMERICAN WAY (the
++ * owner's yes of 25 December 2026, group 14, S6). The words were put right
++ * file by file, twice, and one was found again each time; this reads every
++ * sentence the student's screens and their models hold.
++ *
++ * Only text is read: string literals, templates and JSX text, so a comment, a
++ * variable (`practised`) or a prop (`onPractise`) may be spelled either way.
++ * A string with no space that starts small is a key, not words.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import path from 'node:path';
++import { parseSync } from 'vite';
++
++const ROOT = fileURLToPath(new URL('../../', import.meta.url));
++const STUDENT_ROOTS = [
++  'src/app/student', 'src/components/assessment', 'src/components/calculator', 'src/components/common', 'src/components/labs',
++  'src/components/liveChallenge', 'src/components/question', 'src/components/rewards', 'src/components/staar', 'src/components/student',
++  'src/platform/ccmr', 'src/platform/liveChallenge', 'src/platform/mastery', 'src/platform/path', 'src/platform/recovery',
++  'src/platform/retention', 'src/platform/rewards', 'src/platform/student', 'src/platform/supports', 'src/tools',
++];
++// Outside those folders, and still read by a student: the week's own line on My Math Path.
++const STUDENT_FILES = ['src/QuestionEngine.jsx', 'functions/shared/weeklyPathGrade.mjs'];
++
++// Reasons written for whoever changes the tools; no screen shows them.
++const NOT_SHOWN = new Set(['src/tools/toolStatePersistence.js']);
++
++const BRITISH = /\b(?:practis(?:e|es|ed|ing)|colou?r(?:s|ed|ing)?)\b/gi;
++const isAmerican = (word) => /^(?:practic|color)/i.test(word);
++const isKey = (text) => !/\s/.test(text.trim()) && /^[^A-Z]/.test(text.trim());
++
++/** The British spellings in the text of one source file. */
++const britishIn = (file, source) => {
++  const { program, errors } = parseSync(file, source, { lang: 'jsx', sourceType: 'module' });
++  assert.equal(errors.length, 0, `${file} is read`);
++  const found = [];
++  const read = (text, alone) => {
++    if (typeof text !== 'string' || (alone && isKey(text))) return;
++    // A stylesheet kept in a string has comments of its own.
++    for (const [word] of text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(BRITISH)) if (!isAmerican(word)) found.push(`${file}: "${text.trim().slice(0, 90)}"`);
++  };
++  const walk = (node) => {
++    if (!node || typeof node !== 'object') return;
++    if (Array.isArray(node)) { node.forEach(walk); return; }
++    if (node.type === 'Literal') read(node.value, true);
++    else if (node.type === 'JSXText') read(node.value, false);
++    else if (node.type === 'TemplateLiteral' && node.quasis) {
++      // A template is one text: "Practise ${name}" is words though its first piece has none beside it.
++      read(node.quasis.map((piece) => piece.value.cooked).join(' x '), node.quasis.length === 1);
++    }
++    for (const [key, value] of Object.entries(node)) if (key !== 'type' && value && typeof value === 'object') walk(value);
++  };
++  walk(program);
++  return found;
++};
++
++const filesUnder = (folder) => readdirSync(path.join(ROOT, folder), { recursive: true, withFileTypes: true })
++  .filter((entry) => entry.isFile() && /\.(?:js|jsx|mjs)$/.test(entry.name))
++  .map((entry) => path.relative(ROOT, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
++
++test('the reader finds words, and leaves names and keys alone', () => {
++  const seen = (source) => britishIn('sample.jsx', source).length;
++  assert.equal(seen('const a = "Practise it here on new questions.";'), 1);
++  assert.equal(seen('const a = <p>Skills practised</p>;'), 1);
++  assert.equal(seen('const a = <button aria-label={`Practise ${name}`} />;'), 1);
++  assert.equal(seen('const a = <p title="What the colours mean" />;'), 1);
++  assert.equal(seen('const a = "Practising";'), 1, 'one word that starts large is words');
++  assert.equal(seen('/* practise */ const practised = { practised: 1, colour: "red" }; const key = "ready_not_practised"; const other = "practised"; f(onPractise);'), 0);
++  assert.equal(seen('const a = "Practice this in color.";'), 0);
++});
++
++test('nothing a student reads says "practise" or "colour"', () => {
++  const files = [...STUDENT_ROOTS.flatMap(filesUnder), ...STUDENT_FILES].filter((file) => !NOT_SHOWN.has(file));
++  assert.ok(files.length > 200, `${files.length} files are read`);
++  const found = files.flatMap((file) => britishIn(file, readFileSync(path.join(ROOT, file), 'utf8')));
++  assert.deepEqual(found, []);
++});
+diff --git a/tests/platform/wheelRetentionMark.test.mjs b/tests/platform/wheelRetentionMark.test.mjs
+index 049360f026af0ff179c0862669c3c26503dc3f4b..a8ab452d2112b4a09080f8b164b319301c37e073 100644
+--- a/tests/platform/wheelRetentionMark.test.mjs
++++ b/tests/platform/wheelRetentionMark.test.mjs
+@@ -49,7 +49,7 @@ test('the colour key explains the dot, in the skill card\'s words', () => {
+   assert.equal(words, 'Retention check recommended');
+   assert.ok(read('src/components/student/SkillDetailCardModal.jsx').includes(`<strong>${words}.</strong>`), 'the skill card says the same');
+   const dashboard = read('src/components/student/MyMathPathDashboard.jsx');
+-  const key = dashboard.slice(dashboard.indexOf('<strong>What the colours mean</strong>'), dashboard.indexOf('numbers around the wheel are the topics'));
++  const key = dashboard.slice(dashboard.indexOf('<strong>What the colors mean</strong>'), dashboard.indexOf('numbers around the wheel are the topics'));
+   assert.match(key, /<span data-mm-swatch="point" style=\{\{ color: 'var\(--mm-error-text\)', fontWeight: 900 \}\}>●<\/span> \{RETENTION_CHECK_RECOMMENDED\.toLowerCase\(\)\} · $/);
+   // The words come from the wheel's own constant (it also hands the key each level's fill).
+   assert.match(dashboard, /^import MyMathPathWheel, \{[^}]*\bRETENTION_CHECK_RECOMMENDED\b[^}]*\} from '\.\/MyMathPathWheel\.jsx';$/m);
