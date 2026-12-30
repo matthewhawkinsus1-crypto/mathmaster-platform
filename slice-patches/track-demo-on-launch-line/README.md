@@ -6,7 +6,7 @@ The same eighteen patches as `slice-patches/track-demo/`, stated on the integrat
 
 | Base | Tree | Tree after the eighteen |
 | --- | --- | --- |
-| Both steps, 02 to 45 (without the pair 26 and 27, as the lanes lead said) | `6b749e4c8a916961da3cf4cd67f9976dcee5e96e` | **`65ccb558d5837958ff5645ead4f1c2e64dbd6a9e`** |
+| Both steps, 02 to 45 (without the pair 26 and 27, which its README keeps off the line) | `6b749e4c8a916961da3cf4cd67f9976dcee5e96e` | **`65ccb558d5837958ff5645ead4f1c2e64dbd6a9e`** |
 | The first step alone, 02 to 33b | `eb7a89040fafb5a343718e52d2fd6a2aaa7fd482` | **`bdfa8dcedba4ce9d8d1118a8d511f5040432e549`** |
 
 **On the first step alone,** take 1, 2, 4 and 5 from `first-step-end/` and the rest from here. Those four differ only in the lines around the change. Every file applies with plain `git apply --index`, in order, and gives the tree in its row.
