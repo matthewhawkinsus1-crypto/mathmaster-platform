@@ -201,3 +201,7 @@ Only the rows that stand alone on bare `main` are re-stated on each new `main`: 
 ## THE SWITCH LEDGER ON THE LAUNCH LINE (16:01 UTC, 30 December 2026)
 
 - On `claude/lane-after-release-set` the ledger is measured IN ONE STEP FROM `9c9f13f819e7`, not from main: from main the bare line itself shows hunks with no box and records gone, which are the integrator's to mend and not yours. Report "ledger 0 in one step from `9c9f13f819e7`" on your base and on your end tree; if your base is not 0 that way either, say the base's output and show that yours differs from it only by your own boxed hunks.
+
+## EVERY NEW SWITCH NEEDS ITS ROW (30 December 2026, 16:33 UTC)
+
+A patch that adds a switch must also add that switch's row to `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (ships off; what it does when on; the test that proves off changes nothing). `tests/platform/switchLedger.test.mjs` wants a row for every switch and fails without one. The switch-ledger command exits 0 all the same, so that command alone does not show it. Before saying a piece with a new switch is cut: run `tests/platform/switchLedger.test.mjs` on the patch's own tree. Auditors: run it too. Several lanes add rows to that one page, so each row is a join for the integrator: add yours as one line at the end of its table and nothing else.

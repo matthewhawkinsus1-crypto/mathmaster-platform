@@ -159,6 +159,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:32 UTC: track 4, patch 01: the audit's condition was NOT met; TAKE WITH CHANGES, one; a new lane rule for every track that adds a switch
+
+Audit of patch 01's second cut (`d01bf1b9af3b`, tree `6e4baab3cf93`): whole unit suite 25,587 tests, 25,584 pass, 1 FAIL, 2 skipped (the base's); tool tests 2,165 of 2,165. The failure is real and comes from the patch: `tests/platform/switchLedger.test.mjs` wants a row for every switch and PARENT_VIEW has none in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (that test file passes 14 of 14 on the base). Owed: add the row and cut again. NOT READY.
+
+**New lane rule** (in `docs/handoffs/lanes/lane-rules.md`, "EVERY NEW SWITCH NEEDS ITS ROW"): the switch-ledger command exits 0 without the row, so it does not show this; every lane with a new switch runs that test file on its patch's own tree. Sent to tracks 1, 2, 3, 6, 7, 8, 9, 14, 16 and 17. **For the integrator:** every such row lands on the same page, so each is a small join; lanes add one line at the end of its table.
+
 ## 30 December 2026, 16:31 UTC: track 14: pieces 1 and 2 cut and with the auditor; owner question WI6
 
 `claude/lane-t14-same-numbers` at `03883a0e11f5`, folder `slice-patches/lane-t14-same-numbers/`. On `ad2e1ba374aa` with trial 02 to 60, in this order. NEITHER IS READY.
