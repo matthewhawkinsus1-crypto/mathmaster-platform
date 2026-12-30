@@ -4,9 +4,9 @@ The line with main `666581f98` joined: commit `f3d3a3201`, tree `0c52cf6225a2`. 
 
 ## Three things to decide or know first
 
-1. **One switch goes on that is not on main.** Everybody would read the district's own copy of seven settings: bell schedule, course levels, assignment
-   folders, marking periods, pacing, weekly goals, skill overrides. Its own page (`SETTINGS-TWO-RELEASE-PROMPT.md`) asks for more: teachers reload, both
-   copies are compared right before and after, and a yes of its own. Either A and B below go out first by themselves, or this release carries those steps.
+1. **Two smaller releases go first, each by itself** (the integrator's word, 30 December): A, the small set (`2e15628c9`), then B, the second settings release (`9c9f13f81`).
+   B makes everybody read the district's own copy of seven settings; it has its own page, its compare steps and its own yes. Main is joined into the line after each, so the
+   commit, the tree, the bytes and the new functions below are counted again before this question goes out.
 2. **My Math Path's course-level rule starts with the week of Sunday 10 January 2027**, and must be live before that day. If the release is later, that date in the code moves first.
 3. **Website and functions both change.** Five functions are new: `getGoalEvidenceReport`, `maintenanceStatus`, `makeStudentSetupCodes`,
    `returnLatePointsForPlan`, `setStudentSetupCodesSwitch`. `firestore.rules`, `storage.rules` and the indexes do not change.
@@ -15,6 +15,7 @@ The line with main `666581f98` joined: commit `f3d3a3201`, tree `0c52cf6225a2`. 
 
 **Students**
 - First sign-in: a student who has a PIN types it when connecting a Google account. After a PIN reset they are signed out within the hour, and the screen says so. The class code's box is called "Code from your teacher".
+  **To mend first:** its help says "If your teacher gave you none, leave this empty", but while set-up codes are off a student who does so is refused (audit eleven).
 - On a shared Chromebook the next student starts at their own Home, with their own notices and nothing of the student before.
 - A step taken just before leaving a question is kept.
 - An empty answer no longer spends a try in the inequality rewrite.
@@ -72,35 +73,38 @@ The line with main `666581f98` joined: commit `f3d3a3201`, tree `0c52cf6225a2`. 
 
 ## The sets, and which audit took each
 
-"By its sum" means this lane found the sha256 or the commit with a TAKE on that audit's page on 30 December 2026. "By name" means the page names the patch, and this lane did not match a
-TAKE to that exact cut. **"Not found" means just that: the lane or the integrator may hold the word, and it is owed here before the question goes out.**
+Audit eleven looked for each part's TAKE and compared the line with what was taken: its page, round 143 (`claude/lane-audit-eleven`, 30 December 2026). That page names where each
+word stands. Every part but C now has a TAKE.
 
 | Set | Audit |
 | --- | --- |
-| A. Small set, before a second district (`2e15628c9`) | four, by its sum; one of its rows says TAKE WITH CHANGES, to be read again |
-| B. Second settings release (`9c9f13f81`): THE SWITCH ABOVE | four, by its sum |
-| C. First sign-in and set-up codes (`ebbb6a285`) | not found |
-| D. CI and test repairs: 981, 979 | four, by its sum |
-| D. CI and test repairs: 09 to 15, 17, 18 | seven, by its sum |
-| D. CI and test repairs: 980, 976, 973, 975, 977, 953, and 16 | not found |
-| E. My Math Path: a smaller file, course level, new skills | eight, by name |
-| F. Administration: four patches | eight, by name |
-| G. Typed sets and bars, state test words, shorter hints | six, by its sum |
-| G. Accessibility, 947 | not found |
-| H. A step kept as the student leaves | seven, by its sum |
-| I. Shared device, 1 to 4 | four took both parts on their own branch; the four files used here, not found |
-| J. A lesson's classes saved in steps, 1 to 7 | nine, by its sum, for 7; 1 to 6 not found |
-| K. Lesson saves, Administration button, student ID, review's words, a colleague's lesson | eight, by name |
-| L. An operator's run names one district | four, by its sum |
-| M. A lab named by its lesson, 987 | not found |
-| N. Teacher settings, steps 3 to 5 (off) | nine: its page takes step 5; one file by its sum, the others' sums not found |
-| O. The demo's own screens, 1 to 7 (off) | eight, by name, for 3 to 7; 1 and 2 not found |
-| P. The maintenance hold (off) | ten, TAKE on its second reading |
-| Q. A teaching calendar for each district (off) | nine, TAKE |
-| R. Goal setting (off) | four, by its sum |
-| S. Practice spelling | four and eight, by name |
-| T. The 3x3 lesson test | eight, by its sum |
-| U. The launch list, 02 to 33b | from 18 on, each row of `launch-trial-other-side/README.md` names its audit; for 02 to 17 that page names none but 10 (four) |
+| A. Small set, before a second district: goes first, by itself | four |
+| B. Second settings release: goes second, by itself | four |
+| C. First sign-in and set-up codes | **eleven: TAKE WITH ONE CHANGE**, the help sentence above |
+| D. CI and test repairs | seven; 981 and 979 also four; 16 eleven |
+| E. My Math Path: a smaller file, course level, new skills | eight |
+| F. Administration, four patches | eight |
+| G. Typed sets and bars, state test words, shorter hints, accessibility (947) | six |
+| H. A step kept as the student leaves | seven |
+| I. Shared device, 1 to 4 | four |
+| J. A lesson's classes saved in steps, 1 to 7 | nine |
+| K. Lesson saves, Administration button, student ID, review's words, a colleague's lesson | eight |
+| L. An operator's run names one district | four |
+| M. A lab named by its lesson, 987 | six |
+| N. Teacher settings, steps 3 to 5 (off) | nine |
+| O. The demo's own screens, 1 to 7 (off) | eight |
+| P. The maintenance hold (off) | ten |
+| Q. A teaching calendar for each district (off) | nine |
+| R. Goal setting (off) | four |
+| S. Practice spelling | four and eight |
+| T. The 3x3 lesson test | eight |
+| U. The launch list, 02 to 33b | 02 to 08 and 12 to 16 two; 09 three; 10 four; 11 (off) and 17 eleven; from 18 on, each row of `launch-trial-other-side/README.md` |
+
+**Still open:**
+- C's help sentence: mended and read before the question goes out.
+- 987: its functions release needs a yes of its own, after its count script has run.
+- #977 (tests): its guard, loaded before main's, does not fail the test that tried to reach an outside address; not seen closed.
+- Before the set-up codes switch goes on: one point, with the integrator. Before the new district's screens go on: they are to be driven switched on.
 
 ## Workflow files
 
