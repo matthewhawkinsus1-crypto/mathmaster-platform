@@ -4,6 +4,18 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 01:22 UTC: track 1c's sign-in card takes its names from the demo: TAKE. And a test of lane 1b's goes red by the date
+
+**`4-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, `a4b43298af73`, `claude/lane-demo-student-five-minutes` at `b921dc224`: TAKE.** Built here: the joined line's 15 to `2a98bc1cfdc7`, then this, `662a74952250`; ledger from `c7d76ab2144f` in one step 0 at both. The student, the class and the teacher on the card are now read from Demo Experience's own data; the guide's words do not change, and "Period 2" leaves the account menu, since the demo's class has no period. Off, the build is the one before it, byte for byte.
+
+**Ran on `662a74952250`:** every test that reads the source folders or names a changed file, and the demo's own, 3,443 of 3,443; the browser check on the sealed rig ("proved") 117 of 117; I saw the card: "Alex Quillmere is a made-up student in Avery Daniels's class, Algebra I – Standard." Three breaks of mine (another teacher, the same teacher typed in, another class) each red. The lane's whole unit suite on this tree: 25,433 passed, 2 skipped, 1 red, below.
+
+**The one red is not this patch's, and it is not chance.** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", came with lane 1b's patches. It builds the school at a fixed time (20 January 2027), but the mastery score weighs work by its age on the real clock, and three of the thirteen classes have middle scores within a few tenths of one another, near 88. Which of them tie changes with the date. With the clock set, I see it red at 23:50 UTC on 29 December with and without this patch, at 1 of 32 times on 30 December, and on 1 February and 1 July 2027 at 15:00; **and at the page's own time only 11 of the 13 differ.** So once it lands it will stop CI on some days for everyone.
+
+**For lane 1b and audit two, before track 1's line lands:** set the test's clock to its own time, and spread the work of those three classes so that they differ there. The first alone does not do it: I tried it, and the test is then always red, which is the truth about the data. Asking less of the test would loosen it. I have not tried a change to the data.
+
+**Owed on the line:** CI's browser jobs.
+
 ### 29 December 2026, 23:17 UTC: student screens 33, new cut `0180bc608a75`: TAKE once the owner says yes
 
 `claude/lane-polish-student-screens` at `6e00fcc36f`. Against `c7c1678d80f8`: my two lines in the browser check, and the note without its sentence on the teacher's view. No line of the app. Built here after row 60, 31 and 32: `54123633fa30`, ledger 0; the touch and ledger tests green. With it nothing is red that I know of in 31 to 33: the wide set had this one red and no other. The whole unit suite is owed.
