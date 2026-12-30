@@ -47,4 +47,8 @@ Read, for each class with a make-up rule that raises, the stored `teamsSyncTarge
 
 ### Checks of the second patch
 
-Every ledger hunk has a box; lint and the colour audit pass; 1,091 tests round TEAMS and Recovery pass. The whole suite and the emulator and page jobs are running.
+Every ledger hunk has a box; lint and the colour audit pass; 1,091 tests round TEAMS and Recovery pass. The whole suite on tree `19ec32dccd67`: 25,578 tests, 25,556 pass, 2 skipped, 20 red. Those 20 need commit signing, which the offline runner lacks; their four files pass outside it, 59 of 59.
+
+These nine jobs pass: audits and builds, both Firestore certification jobs (with the Classroom push drain and re-grade report suites), student grade journeys (with both TEAMS make-up journeys), TEAMS family emails, teacher, student, teacher new view, and live challenge finish. The other jobs were not run.
+
+Audit six: TAKE, with nothing owed.
