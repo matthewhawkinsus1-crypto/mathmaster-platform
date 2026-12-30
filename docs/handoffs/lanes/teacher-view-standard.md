@@ -254,6 +254,8 @@ Four patches in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-pat
 
 **For the owner, Q739 (not answered yet):** may these words and looks ship? Recommended: yes.
 
+**For the track 3 lane** (`claude/lane-polish-fixes-assignments-library`; a message to its session could not be delivered): proposed, track 3 goes first. `visitor/after-track-3/` is cut on its full end `aa114ec44e07`. Its button "Add it on the Sync tab" on each unlinked class's card becomes one card for all of them, so patch C changes its journey `unlinked` to ask the same of that card. If track 3 is cut again, these four are too.
+
 Not done, and why: "Pre-production reset" is not moved, because the live school does not offer it. "Google Classroom Manager" keeps its name, because other messages send teachers to it.
 
 **The held patch that makes the new view the standard** (`7f9f89c876b2`): audit nine's word is TAKE. It still waits for the owner's own yes; Q213 said "not yet".
