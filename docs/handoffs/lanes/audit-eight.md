@@ -295,7 +295,9 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
-### "Practice", not "practise", on the student's screens (`claude/lane-demo-district-rehearsal` at `f7eed3166`): TAKE WITH ONE CHANGE, to a test
+### "Practice", not "practise", on the student's screens (`claude/lane-demo-district-rehearsal`): TAKE, as recut at `f09ea7825`
+
+The recut, `4809cc16d95e`, tree `8ae2e035fb85` on `d2f9ed119`, makes the one change asked for below and no other: one test line. Both test files pass, 14 of 14; ledger 0. The lane reports the Test Cycle browser check (81 checks) and the hosting build passed on the first cut; the whole platform suite has not been run by anyone. What follows is on the first cut, at `f7eed3166`.
 
 `PRACTICE-SPELLING` (`9494531b37e9`). On `d2f9ed119`, a commit of the "after release" set: tree `fe95452c1fa9`, as stated. Ledger 0, lint 0. It waits for the owner's yes by number.
 
