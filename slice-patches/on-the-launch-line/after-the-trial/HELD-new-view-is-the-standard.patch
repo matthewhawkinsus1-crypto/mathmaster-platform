@@ -1,33 +1,33 @@
-From d7aa2eb84344ae6eddd3ff91299f24fc5dbd0754 Mon Sep 17 00:00:00 2001
+From 000fd146129acab0082b084b3429868eb65ef77b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 08:01:55 +0000
+Date: Wed, 30 Dec 2026 08:30:09 +0000
 Subject: [PATCH] HELD, needs the owner's yes, visible to every teacher: the
  new teacher view is the standard, Classic one press away
 
 Claude-Session: https://claude.ai/code/session_01CM3eFkBPDAZEEcDqZTkrVN
 ---
- .../notes/teacher-view-standard.md            | 16 +++++++
- .../src/app/teacher/NewViewBoundary.js.json   |  3 ++
+ .../notes/teacher-view-standard.md            | 19 +++++
+ .../src/app/teacher/NewViewBoundary.js.json   |  3 +
  .../src/app/teacher/TeacherWorkspace.jsx.json |  1 +
  .../src/app/teacher/useNewTeacherView.js.json |  2 +
- .../nextView/teacherViewPreference.js.json    | 14 ++++++
+ .../nextView/teacherViewPreference.js.json    | 16 +++++
  src/app/teacher/NewViewBoundary.js            |  2 +-
  src/app/teacher/TeacherWorkspace.jsx          |  2 +-
- src/app/teacher/useNewTeacherView.js          |  6 +--
- .../teacher/nextView/teacherViewPreference.js | 32 +++++++-------
- tests/browser/realRules/realRulesSchool.mjs   |  8 ++++
- tests/browser/teacherWorkflow/index.html      |  9 ++++
- .../newTeacherViewParityJourneys.mjs          | 18 +++++++-
- tests/platform/newTeacherView.test.mjs        | 44 +++++++++++++++----
- 13 files changed, 127 insertions(+), 30 deletions(-)
+ src/app/teacher/useNewTeacherView.js          |  6 +-
+ .../teacher/nextView/teacherViewPreference.js | 40 ++++++-----
+ tests/browser/realRules/realRulesSchool.mjs   |  8 +++
+ tests/browser/teacherWorkflow/index.html      |  9 +++
+ .../newTeacherViewParityJourneys.mjs          | 32 ++++++++-
+ tests/platform/newTeacherView.test.mjs        | 70 ++++++++++++++++---
+ 13 files changed, 179 insertions(+), 31 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/app/teacher/NewViewBoundary.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 
 diff --git a/docs/plans/switch-ledger/notes/teacher-view-standard.md b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-index 3a14a8157..faec51f91 100644
+index 3a14a8157..0ab7b3724 100644
 --- a/docs/plans/switch-ledger/notes/teacher-view-standard.md
 +++ b/docs/plans/switch-ledger/notes/teacher-view-standard.md
-@@ -229,3 +229,19 @@ or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
+@@ -229,3 +229,22 @@ or Google Classroom (two): the Practice Pass limit, two in Student Access, Math
  Tools Lab and the path simulator. They now say the same with no name, in both
  views, so no district check is needed. The walk of a district with every
  feature off keeps no list of exceptions any more.
@@ -38,6 +38,9 @@ index 3a14a8157..faec51f91 100644
 +classic view is one press ("Classic view" in the account menu, `?classic=1`,
 +or "Back to the classic view" when a piece fails) and is now saved as a choice.
 +To undo: revert this one commit. A saved 'off' then reads as classic, as before.
++
++A browser that cannot save (full or blocked) keeps the choice for the visit, so
++one press holds there too; the next visit starts on the new view.
 +
 +The browser harness opens the classic view for a journey that does not say,
 +so the journeys written for it still drive it.
@@ -85,19 +88,21 @@ index 297cd3b40..03a8e4570 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
 new file mode 100644
-index 000000000..ad340cd2d
+index 000000000..944d0f36e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/teacher/nextView/teacherViewPreference.js.json
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,16 @@
 +[
 +{"key":"06afe1076b94d926","at":"+43","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
++{"key":"2a384bb33ea129e6","at":"+39","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The classic view is a saved choice; one the browser cannot save holds for the visit"},
 +{"key":"4e472730b68b7ff3","at":"+105","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
-+{"key":"5cfc737c0c725f0c","at":"+32","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
++{"key":"5bc1ddc778d328d7","at":"+32,4","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The classic view is a saved choice; one the browser cannot save holds for the visit"},
 +{"key":"5e79f97988a31ed5","at":"+39","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
 +{"key":"5f46c0040d14679c","at":"+5,6","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
++{"key":"6017b1f57989ed91","at":"+55,2","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The classic view is a saved choice; one the browser cannot save holds for the visit"},
 +{"key":"6f259579db0b78c8","at":"+93","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
-+{"key":"79a371a2d4fbaef7","at":"+48","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
 +{"key":"8d8544e05bdb9212","at":"+100","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
++{"key":"9c9826969cdff4e0","at":"+52,2","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The classic view is a saved choice; one the browser cannot save holds for the visit"},
 +{"key":"a591ec2cf4055c3e","at":"+98","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
 +{"key":"b08fba9af08db097","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
 +{"key":"b312fde6df83aaee","at":"+64","box":"a","what":"NEEDS THE OWNER'S YES; VISIBLE TO EVERY TEACHER. The new view is the standard; the classic view is a saved choice"},
@@ -150,7 +155,7 @@ index 9f3c478b5..cb2f48622 100644
   */
  import { useCallback, useEffect, useState } from 'react';
 diff --git a/src/platform/teacher/nextView/teacherViewPreference.js b/src/platform/teacher/nextView/teacherViewPreference.js
-index e8e08b134..52bd54465 100644
+index e8e08b134..f1fb1613b 100644
 --- a/src/platform/teacher/nextView/teacherViewPreference.js
 +++ b/src/platform/teacher/nextView/teacherViewPreference.js
 @@ -1,10 +1,13 @@
@@ -171,15 +176,19 @@ index e8e08b134..52bd54465 100644
   * that needs no Firestore rule and no function (the one per-teacher document,
   * teacherPreferences/{uid}, accepts two named fields only).
   *
-@@ -26,24 +29,23 @@ const defaultStorage = () => {
+@@ -26,26 +29,31 @@ const defaultStorage = () => {
    }
  };
  
 -/** True only when this teacher turned the new view on, on this device. */
++/** The choices this browser could not save, by key: they hold for the visit. */
++const unsaved = new Map();
++
 +/** True unless this teacher chose the classic view on this device. */
  export const readNewTeacherView = (teacherUid, storage = defaultStorage()) => {
    const key = newTeacherViewStorageKey(teacherUid);
    if (!key) return false;
++  if (unsaved.has(key)) return unsaved.get(key);
    try {
 -    return storage?.getItem(key) === 'on';
 +    return storage?.getItem(key) !== 'off';
@@ -197,11 +206,16 @@ index e8e08b134..52bd54465 100644
    try {
 -    if (on === true) storage?.setItem(key, 'on');
 -    else storage?.removeItem(key);
-+    storage?.setItem(key, on === true ? 'on' : 'off');
++    storage.setItem(key, on === true ? 'on' : 'off');
++    unsaved.delete(key);
      return true;
-   } catch {
+-  } catch {
++  } catch { // full, blocked, or no storage at all
++    unsaved.set(key, on === true);
      return false;
-@@ -59,7 +61,7 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
+   }
+ };
+@@ -59,7 +67,7 @@ export const saveNewTeacherView = (teacherUid, on, storage = defaultStorage()) =
   *   ?classic=1   in the address turns the new view off for this teacher on
   *                this device, before anything of it is drawn;
   *   the new view's error boundary (app/teacher/NewViewBoundary.js) offers
@@ -210,7 +224,7 @@ index e8e08b134..52bd54465 100644
   *
   * The boundary is fetched with the new view's screens, so it reaches the
   * workspace's switch through here: the switch says how to turn itself off
-@@ -88,19 +90,19 @@ export const withoutClassic = (search) => String(search ?? '').replace(/([?&])cl
+@@ -88,19 +96,19 @@ export const withoutClassic = (search) => String(search ?? '').replace(/([?&])cl
  const replaceSearch = (search) => {
    try {
      window.history.replaceState(window.history.state, '', `${window.location.pathname}${search}${window.location.hash}`);
@@ -287,10 +301,10 @@ index 4b5a405cc..8874ebecc 100644
           harness: skipOpenedExample.mjs (a plugin in vite.config.mjs). -->
      <script type="module" src="/src/main.jsx"></script>
 diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-index 208f06875..3b784cdbf 100644
+index 208f06875..8029b00ba 100644
 --- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
 +++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
-@@ -797,13 +797,29 @@ const JOURNEYS = [
+@@ -797,13 +797,43 @@ const JOURNEYS = [
      await page.waitForTimeout(1500);
      if (await page.getByRole('button', { name: /In TEAMS by the sync/ }).count()) throw new Error('the classic list has the new view\'s group');
    }, AT_SCALE],
@@ -310,6 +324,20 @@ index 208f06875..3b784cdbf 100644
 +    await page.reload({ waitUntil: 'load' });
 +    await frame.first().waitFor({ timeout: 60_000 });
 +  }, `${BASE}&teacherView=unchosen`],
++  ['unsaved', 'one press of "Classic view" holds when the browser can save nothing', async (page) => {
++    await page.addInitScript((key) => {
++      const save = Storage.prototype.setItem;
++      Storage.prototype.setItem = function setItem(name, value) { if (name === key) throw new Error('refused'); return save.call(this, name, value); };
++    }, SWITCH_KEY);
++    await page.reload({ waitUntil: 'load' });
++    const frame = page.locator('nav[aria-label="Teacher places"]');
++    await frame.first().waitFor({ timeout: 60_000 });
++    await page.locator('.tn-menu > summary').click();
++    await page.locator('.tn-menu').getByRole('button', { name: /classic view/i }).click();
++    await page.getByRole('button', { name: 'Log Out' }).first().waitFor({ timeout: WAIT });
++    await page.waitForTimeout(2500); // the classic pieces have loaded and the switch has read the choice again
++    if (await frame.count()) throw new Error('the page went back to the new view by itself');
++  }, `${BASE}&teacherView=unchosen`],
  ];
  
  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
@@ -322,10 +350,10 @@ index 208f06875..3b784cdbf 100644
    page.on('pageerror', (error) => findings.push(`${at}: page error: ${error.message}`));
    const unimplemented = watchUnimplementedCallables(page);
 diff --git a/tests/platform/newTeacherView.test.mjs b/tests/platform/newTeacherView.test.mjs
-index 8f917f600..c6cf8c23a 100644
+index 8f917f600..940f51462 100644
 --- a/tests/platform/newTeacherView.test.mjs
 +++ b/tests/platform/newTeacherView.test.mjs
-@@ -48,24 +48,26 @@ const memoryStorage = () => {
+@@ -48,24 +48,52 @@ const memoryStorage = () => {
    return { getItem: (key) => (map.has(key) ? map.get(key) : null), setItem: (key, value) => map.set(key, String(value)), removeItem: (key) => map.delete(key), map };
  };
  
@@ -355,10 +383,36 @@ index 8f917f600..c6cf8c23a 100644
    assert.equal(saveNewTeacherView('teacher-a', true, broken), false);
 -  assert.equal(readNewTeacherView('teacher-a', null), false);
 +  assert.equal(readNewTeacherView('teacher-a', null), true);
++});
++
++// Audit nine: the switch reads the preference again when its effects run, so a press nothing could save was undone.
++test('a choice the browser cannot save holds for the visit, for that teacher only, until one is saved', () => {
++  const refuse = () => { throw new Error('refused'); };
++  for (const [what, uid, storage] of [
++    ['full', 'visit-full', { getItem: () => null, setItem: refuse }],
++    ['blocked', 'visit-blocked', { getItem: refuse, setItem: refuse }],
++    ['no storage at all', 'visit-none', null],
++  ]) {
++    assert.equal(readNewTeacherView(uid, storage), true, `${what}: the standard`);
++    assert.equal(saveNewTeacherView(uid, false, storage), false, `${what}: not saved, and said so`);
++    assert.equal(readNewTeacherView(uid, storage), false, `${what}: the classic view holds`);
++    assert.equal(startingNewTeacherView(uid, { search: '', storage }), false, `${what}: also when the workspace starts again`);
++    assert.equal(readNewTeacherView(`${uid}-colleague`, storage), true, `${what}: nobody else's`);
++    saveNewTeacherView(uid, true, storage);
++    assert.equal(readNewTeacherView(uid, storage), true, `${what}: and back`);
++    saveNewTeacherView(uid, false, storage);
++    const working = memoryStorage();
++    assert.equal(saveNewTeacherView(uid, true, working), true);
++    assert.equal(readNewTeacherView(uid, working), true, `${what}: a saved choice takes its place`);
++    // `?classic=1` that could not be saved stays in the address, so the next reload is classic too.
++    const replaced = [];
++    assert.equal(startingNewTeacherView(uid, { search: '?classic=1', storage, replace: (search) => replaced.push(search) }), false);
++    assert.deepEqual(replaced, [], `${what}: the parameter stays`);
++  }
  });
  
  test('the new view reaches every screen the classic view has, each exactly once, in eight places', () => {
-@@ -323,13 +325,14 @@ test('finding D: a failed read of the support history delivers nothing to the wo
+@@ -323,13 +351,14 @@ test('finding D: a failed read of the support history delivers nothing to the wo
  });
  
  // E. Stuck on: a new frame that crashes took the only switch back with it.
@@ -376,7 +430,7 @@ index 8f917f600..c6cf8c23a 100644
    assert.deepEqual(['?classic', '?classic=1', 'classic=true&x=1', '?classic=0', '?classic=off', '?x=classic', ''].map(classicViewRequested), [true, true, true, false, false, false, false]);
    const hook = executableSource(read('src/app/teacher/useNewTeacherView.js'));
    assert.match(hook, /useState\(\(\) => startingNewTeacherView\(teacherUid\)\)/);
-@@ -643,3 +646,26 @@ test('finding A: with the switch off nothing is fetched through nextViewPanels.j
+@@ -643,3 +672,26 @@ test('finding A: with the switch off nothing is fetched through nextViewPanels.j
    assert.ok(classicPanels.length >= 15);
    for (const [, name, , file] of classicPanels) assert.doesNotMatch(file, /nextViewPanels|\/next\//, `${name} is fetched directly`);
  });
