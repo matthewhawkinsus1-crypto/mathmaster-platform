@@ -52,6 +52,13 @@ The tree before each is the tree after the one above it; before 01, the base's.
 
 **Of those, run:** the four unit parts, the switch ledger, and from "Tool tests, audits, builds and lint" the tool tests, a build and lint. **Not run:** every browser job, the emulator suites other than 02's own, and the release checks and audits. The built site is the base's byte for byte, and no server function loads the new module.
 
+## The proof that the built site is the base's
+
+- **How:** the base `ad2e1ba374aa` and 01 to 12 (tree `7a9650784e8c`) were each built in the same folder with the same installed packages, by `VITE_MATHMASTER_GIT_SHA=000000000000 VITE_MATHMASTER_BUILT_AT=2026-01-01T00:00:00.000Z npx vite build --outDir <folder> --emptyOutDir`. The two variables hold the build's own stamp still; without them two builds of one commit differ. Then `diff -r <base> <patched>`.
+- **Result:** 830 files in each, no difference, the manifest included.
+- **To check it:** in each folder, `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum` gives `f48328e54463a39df65d2f0eac17265c4856b66270a8f164c29ad48e87b98b25` for both.
+- **12w** was not in that build: it changes one workflow file and one test. No patch changes a file under `src/` or `public/`, `index.html` or `vite.config.js`.
+
 ## Also on this branch
 
 Track 18's fourth cut, `slice-patches/t18-readiness-counts-fourth-cut/`, by the lanes lead's order.
@@ -59,5 +66,5 @@ Track 18's fourth cut, `slice-patches/t18-readiness-counts-fourth-cut/`, by the 
 ## Waiting
 
 - The integrator's word, by file, before any existing file of the server's marking is edited.
-- The lanes lead's ruling on the jobs not run.
+- The integrator: whether that proof stands in place of the browser jobs the planner names (rule 9). None of them has been run.
 - The owner: SV1, SV2 and the line for 12w, on the lanes lead's board.
