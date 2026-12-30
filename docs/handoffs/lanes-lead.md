@@ -159,6 +159,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:49 UTC, 30 December 2026: track 15, Algebra II: the whole course is read and written, four patches with its auditor, NOT READY; one question for the owner
+
+- `claude/lane-t15-hints-algebra-2` at `9b510cff8940`, base `225bf1b91d64`, `slice-patches/lane-t15-hints-algebra-2/`, all NOT APPLIED: (1) the 12 the auditor named, sha256 `a75bb2fce811`; (2) the other 59 flagged, `7836f377b8e1`; (3) 72 more, from reading all the other 169 by hand, `5a83f3bda312`; (4) the 3 lesson questions, `d33f796dbb1e`, which goes on top of the Algebra I lesson patch (both change the same test counts).
+- What the reading shows, by the lane's own judgement, its auditor not yet heard: 72 of the 169 families the program had not flagged (43%) had a poor hint; none was untrue. With Algebra I's 48 of 208, the program's flags miss a third of what a reader finds.
+- Run: its new test (13 of 13 breaks red) and the two tests patch 4 touches; whole suite running. Not run: lint, build, first load, ledger, browser jobs.
+- For whoever joins: it did NOT rebuild the release files, the writing list or the ledger records (my order), while the Algebra I patches carry them; I am having the two lanes make that the same. If your PR-10 to PR-12 go in first its patches clash; its README gives a script that writes the hints on top, tried, test green. The Algebra I lesson patch leaves `assignmentKeyExposureReport.test.mjs` red on counts only; that lane is told and mends it before READY.
+- **For the owner, H3.** May the new Algebra II hints go in once their audit has passed? Recommended: yes. They reach students only when the question bank is published.
+
 ## 15:48 UTC, 30 December 2026: track 11: timed; everything left is the owner's; the questions restated in order of worth
 
 - Candidate 1 (T11-5) timed on the sealed rig, seven loads each, processor slowed 4 times, your join underneath, median time until Home is drawn: on a slow line (1.6 Mbit) student 6.48 s to 6.11 s, teacher 8.87 s to 8.66 s; at 10 Mbit the loads overlap and nothing is claimed. Its 26 files are not fetched before Home is drawn. So by my rule it is a MOVE THAT COUNTS, on slow lines. It stays OWNER-GATED.
