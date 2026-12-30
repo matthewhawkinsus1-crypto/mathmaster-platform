@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| 11, a typed fraction in Grab the Graph (`8fbb24a81d06`), after the eight, end tree `db3c179490ac` | **TAKE** | Nothing owed. The switch stays off. |
 | An unfinished answer uses no try, six patches on `c24eba13a39c`, end tree `82f7d707b07c`: 1, 2, 4 and the server half of 5 | **TAKE, switch off**, on the lane's full runs | Three things are owed before the switch goes on. 2 waits for the owner's word on one sentence. The screens are audit eight's. |
 | The after-release set, second cut, patches 1 to 10 on `6d31bab28`, with 7 cut once more; with the second count `721a35f35e53` | **TAKE**, all ten and both counts, on a clean full run | 7 is `416f70ba4b1d`, 7b `2b52a944bee1`, 10 is new, `b7e6e30b49d9`. The other sums are the ones already read. |
 | TEST-SERVER-MARKED-ONLY `409363907d54`, WRITE-IT-AS-A-ROOT `790ba1a5eabb`, CORRECTIONS-ON-HOLD `7c5d602c6450`, on `5e8730b0c765` | **TAKE**, all three, on the lane's full run | The second and third still need the owner's yes. The first and second are the site, the third is Functions. |
@@ -1386,6 +1387,20 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## 11, a typed fraction in Grab the Graph (30 December): TAKE
+
+`after-release-set/11-GRAB-THE-GRAPH-FRACTIONS.patch` at `b6f66d2bb`, sha256 `8fbb24a81d06`. It needs 4 (ROW-556) and Grab the Graph itself.
+
+- **Rebuilt:** `d84b42b9a`, its list 02 to 32 without 26 and 27, then 1 to 8. The base is `3bcc2e3cc9a7` and the end `db3c179490ac`, as stated. Two joins on the way: at 4, both sides' imports in `TransformationsLab.jsx`; at 4 and 5, ledger records. Its own ledger exits 0.
+- **What it does:** a typed 1/2 in the a, h and k boxes stays 1/2, and the graph, the handles and the equation read it as a half. I tried 21 typed forms: whatever was read before is read the same, and only fractions and mixed numbers (and a long minus sign with them) are new. An empty or half-typed box still draws as 0.
+- **A handle keeps the student's text** where the number is the same. A handle put at 0 beside an empty or half-typed box writes the 0.
+- **Switch off, nothing changes:** the builds with and without it hold the same files but for the build's own date and commit, and no screen loads anything different.
+- **Tests:** none removed, two added. Two selectors in the browser check follow the new kind of box; none is looser.
+
+**What I ran on `db3c179490ac`:** 1,061 related tests in 64 files, 0 fail; lint 0; the whole Grab the Graph browser check, 106 of 106; four faults planted, all red. **Not run:** the whole suite, by the lane or by me. The release that takes it needs one.
+
+The lane's full run on `5ebb3420c8e0`, which the TAKE on 1 to 10 waited for, is reported clean. The run on `721a35f35e53`, after 7 was made smaller, is still awaited.
 
 ## An unfinished answer uses no try (30 December): TAKE, switch off; three things owed before it goes on
 
