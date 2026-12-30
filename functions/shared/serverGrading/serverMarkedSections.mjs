@@ -4,8 +4,8 @@
  *
  * Read from the shared grading registry (gradingManifest.mjs), never from a
  * list of tool names here, against the question the student will actually be
- * shown (the runtime repair QuestionEngine applies). A DOL and a Quiz give a
- * score that stands on its own, on one try, so a question whose result would
+ * shown (the runtime repair QuestionEngine applies). A DOL, a Quiz and a Test
+ * give a score that stands on its own, so a question whose result would
  * come from the student's device is refused there; everywhere else Pre-Flight
  * says so in a note. One rule and one sentence for the browser's Pre-Flight
  * and the callables that write questions without it.
@@ -16,7 +16,7 @@ import '../answerUtils.mjs'; // the reader of a pair's key, which gradingSupport
 import { deliveredQuestionForGrading } from './deliveredQuestion.mjs';
 
 const clean = (value) => String(value ?? '').trim();
-const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz' });
+const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz', test: 'Test' });
 const GENERATED_IN_BROWSER = new Set(['generated-question', 'variant-selection', 'adaptive-band-profile']);
 const firstSentence = (value) => {
   const text = clean(value);
@@ -50,7 +50,7 @@ export const staticQuestionGradingAuthority = (question = {}) => {
   return { ...base, gradedOn: 'other', authority: support.authority || null };
 };
 
-/** A DOL or a Quiz: only questions MathMaster marks itself. */
+/** A DOL, a Quiz or a Test: only questions MathMaster marks itself. */
 export const sectionNeedsServerMarking = (role) => Object.hasOwn(SECTION_NAME, clean(role).toLowerCase());
 
 /*
@@ -58,9 +58,12 @@ export const sectionNeedsServerMarking = (role) => Object.hasOwn(SECTION_NAME, c
  * question whose key it cannot find or read, and one declared never graded
  * would each be recorded from the student's device too. Let by: a question
  * the teacher left out, and a secure one (a Test's own server marks it).
+ * Not in a Test section (`role`): the secure Test is given from its blueprint,
+ * never from a section, so nothing marks a question called secure there.
  */
-const GIVES_NO_DEVICE_SCORE = new Set(['teacher-excluded', 'secure-question']);
-export const scoreWouldComeFromTheDevice = (grading) => grading.gradedOn !== 'server' && !GIVES_NO_DEVICE_SCORE.has(grading.reason);
+export const scoreWouldComeFromTheDevice = (grading, role = null) => grading.gradedOn !== 'server'
+  && grading.reason !== 'teacher-excluded'
+  && !(grading.reason === 'secure-question' && clean(role).toLowerCase() !== 'test');
 
 /** What the teacher reads. `where` names the question: "Question 8 (DOL Q3)". */
 export const deviceMarkedRefusal = ({ where, role, reason = null }) => (

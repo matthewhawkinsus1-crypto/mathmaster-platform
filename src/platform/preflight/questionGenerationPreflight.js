@@ -411,7 +411,7 @@ export const auditAssignmentQuestionGeneration = (assignment = {}, questions = [
       }
       const grading = staticQuestionGradingAuthority(question);
       if (sectionNeedsServerMarking(role)) {
-        if (scoreWouldComeFromTheDevice(grading)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
+        if (scoreWouldComeFromTheDevice(grading, role)) errors.push(deviceMarkedRefusal({ where, role, reason: grading.reason }));
       } else if (grading.gradedOn === 'device') deviceGraded.push({ flatIndex, why: grading.why });
       slots.push({
         questionIndex: flatIndex,

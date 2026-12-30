@@ -1021,7 +1021,7 @@ surfaces, always with a stated reason, and keep the bounded client record:
 * Step Algebra steps on a question whose delivered form the server cannot
   rebuild (the first item).
 
-In a DOL or a Quiz, Pre-Flight refuses a question whose type, generator,
+In a DOL, a Quiz or a Test section, Pre-Flight refuses a question whose type, generator,
 variants or automatic differentiation is on this list, and tells the teacher
 what to use instead. In Classwork, Practice and the Warm-Up it stays a note.
 
