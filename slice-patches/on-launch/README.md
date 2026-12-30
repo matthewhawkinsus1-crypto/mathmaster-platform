@@ -19,6 +19,8 @@
 
 ## Not final: both will be cut once more
 
+Audit eight has read both sets and found no wrong mathematics and no wrong key. Sixteen hints change in the last cut: [CHANGED-AFTER-AUDIT-EIGHT.md](CHANGED-AFTER-AUDIT-EIGHT.md).
+
 The integrator's order for whatever rebuilds the release identity: the question mends 01 to 04 on main, then row 36 (`PATH-BANK-REGRESSION-TOLERANCE`) on the launch line, then PR-10 to PR-12, then the hints. Tried on the launch lane's trial with row 36 in (tree `25eb5b7f2513`): only the release identity and its ledger record clash. The hashes and release ids above will change. The questions and hints will not, unless a mend touches one of the 649 families.
 
 **The owner's yes:** PR-10 to PR-12, Q717, once audited and clean. The hints: not asked yet.

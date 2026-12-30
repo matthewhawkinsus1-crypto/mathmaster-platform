@@ -1282,7 +1282,7 @@ Allowed draws: 205.
 - ${V}$: Ignored the negative exponent.
 - $-\frac{1}{{V}}$: Used one over the power but kept a negative sign.
 
-**8. Hint** (17 words). Start with the top of the fraction. When you multiply powers with one base, add the exponents.
+**8. Hint** (17 words). Start with the top of the fraction. Both powers have the same base, so add their exponents.
 
 **9. Feedback after a miss** (15 words). Add exponents to multiply and subtract to divide. Keep the negative sign with its exponent.
 
@@ -1311,7 +1311,7 @@ Answers:
 - Exponent, when it is written as one power of 5: $-2$. Listed wrong answers: $2$; $6$; $-12$.
 - Value, as a fraction with no exponents: $\frac{1}{25}$. Listed wrong answers: $-25$; $25$; $-\frac{1}{25}$.
 
-Hint: Start with the top of the fraction. When you multiply powers with one base, add the exponents.
+Hint: Start with the top of the fraction. Both powers have the same base, so add their exponents.
 
 Feedback: Add exponents to multiply and subtract to divide. Keep the negative sign with its exponent.
 
