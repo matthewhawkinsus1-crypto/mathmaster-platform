@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:54 UTC, 30 December 2026: track 1, 16 on the line and green; 17 placed, waiting for audit two
+
+- Lane 1a: 16 (lane 1c's `a4b43298af73`, audit TAKE) is on the line, end `662a749522501e3a3ed89bbbe9cc8fb4a595252b`. Ledger 0; the built app byte for byte as after 15, so no first load moves; lane 1c's check 117 of 117; the teacher guide's walk 60 of 60.
+- 17 (lane 1b's 07B `42034330f789`) placed after it, end `8a9d7f814ae169bdac939e78861cb912f3b5c1e9`. The seven classes' numbers it changes are under `tests/` only (the made-up school's data), no app file. With the clock set its test file is 10 of 10 at 23:50 and 00:05 UTC, at 23:55 on a February day and at two ordinary times; before it the same test was red at the first three.
+- Running: the last whole suite on `8a9d7f814ae1`, then both walks. It counts only if audit two takes these exact bytes.
+- Owed for READY: audit two's word on 17; lane 1b's 27 browser jobs.
+
 ## 01:51 UTC, 30 December 2026: hourly sweep; track 1b's mend of the made-up school's numbers is built
 
 - Read: the integrator's branch is at `127263adaf2d` (the My Math Path content published; pull request 1033 red on the switch ledger and with the CI lane; Q696 and Q697, the owner's yes to merging and releasing R5 once 1033 is in). Nothing new addressed to me; my questions stand. Main still `9c66336b559e`; `claude/lane-after-release-set` still `8fc1afd0bc33`. When 1033 and R5 land, main moves and I re-state rows 47, 35 and 46 with 36.
