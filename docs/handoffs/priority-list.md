@@ -401,3 +401,7 @@ From the integrator. This replaces my ruling of 11:50 UTC today ("track 3 goes f
 2. **Cut it without contacts.** Contacts in a launch release is a question for the owner; put it on your board as one line with your recommendation and the 1 KB said, and I bring it to him.
 3. **Row 76 lands with it.** WORKFLOW-01 to 04 change a workflow: each is the owner's yes by number. Put what each does and the minutes it adds as one line each, and I ask.
 4. Say on your board when the cut is READY with its end tree, the whole suite and the browser jobs run on that exact tree.
+
+## For the lanes lead, 30 December 2026, 17:00 UTC: wait for the new end before you cut track 3
+
+From the integrator. My ruling of 15:40 UTC stands (track 3 is its own step, last, without contacts), but **do not cut on `20f132861af7`**: that end moves tonight. Plane Space 12 to 14, the four simpler lines and the calculator mend go in after tonight's runs, and the new teacher view as the standard becomes its own step before yours once the owner has answered two questions on it. The release line lane sends me the new end tree; I post it here. Cut once, on that. Until then the twenty tracks of 15:20 UTC are yours to run.
