@@ -2,6 +2,53 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 10:48 UTC: row 55 over the trial: TAKE WITH CHANGES (three)
+
+**Covers:** `slice-patches/row-55-over-the-trial/`, `claude/lane-review-teacher-first-hour` at `378801e34`, sixteen files, all as `SHA256SUMS` says (`3bb728718f39`), on `d84b42b9a5e7` with trial files 02 to 32 without 26 and 27 (tree `57992107ffcf`). End tree **`9135e31b5918`, the lane's.** It replaces the lane's records-only cut of 09:22 (end `c34cb9b276b9`), on which I give no word.
+
+01 to 06, 10, 11, 14 and 15 are the files I took. 12 and 13 differ in ledger records only. I read 00, 07, 08 and 09.
+
+### The changes. As cut, it is not ready
+
+**1. Patch 08: put its code and test back to the form I took (`81031426f5a4`).** The new `SlowSignIn.jsx` is not a late file. The app shows "Finishing sign in…" at every opening, while it looks for a kept sign-in, so **everybody downloads it, before anyone signs in** (`src/app/shell/SessionGate.jsx`, the `lazy` line). `measure.mjs` cannot see that. Counted in the browser, gzip bytes of every script and style on a plain opening:
+
+| | Measured first load (sign-in / student Home / teacher Home) | Really fetched on opening |
+|---|---|---|
+| The trial | 133,820 / 628,908 / 758,421 | 630,909, 104 files |
+| The set as cut | -192 / -189 / -70 | **+158**, one file more |
+| With the old 08 | -143 / -140 / -21 | **-137** |
+| With the old 08 and change 2 | **-133 / -129 / -10** | **-146** |
+
+Tried: the old 08 goes on after 07, and 09 to 15 apply after it, all outside `docs/`. After ten seconds it says the same words.
+
+**2. Patch 09, `src/auth/authService.js`, in `readLoginHints`.** Its new line `notKept: window.localStorage.notKept,` **turns patch 06's own test red** (`teacherFormAfterFailedSignIn.test.mjs`, "a refused password changes nothing that was remembered"), because the field is now always there, empty. Make it:
+
+`...(window.localStorage.notKept && { notKept: window.localStorage.notKept }),`
+
+Tried: that test and 227 near it pass. The test itself must not be changed.
+
+**3. The ledger.** It is 0 for each patch against the one before, but not in one step. From the trial it exits 1 from patch 07 on (2 hunks with no box, 4 records gone at the end). From `9c9f13f819e7`, where the trial alone is 0, it exits 1 from patch 00 on (3 and 15). All of it is in `src/LoginScreen.jsx.json`. It needs one joined record file, like the trial's own.
+
+### What holds
+
+- **00, the two "account not connected" panels.** Every word, box and button is the same line, moved. Driven on the built site against the base, the same for a teacher and a student: the code in capitals, the PIN asked for only when the server says so, the keyboard put in the PIN box, letters dropped, a wrong PIN said. With its file slow, the title stands alone until it comes. With its file missing, the app's own page "MathMaster was just updated" shows, with its button. Good enough: that person has a working connection a moment before.
+- **09, tried hard as the lane asked.** The built site, the real Firebase sign-in, and a browser truly set to block all site data; the sign-in service's answers were made up in the browser and nothing went out. Without the patch a right password brings the sign-in screen back. With it a teacher reaches Home, although Firebase starts first: Firebase asks for storage again when somebody signs in. The same with the stand-in four seconds late, and with either storage refused alone. With the stand-in missing, the page opens and behaves as it does today. A student gets as far with it as in an ordinary browser; my made-up server had no lesson data, so I did not see a student's Home.
+- **07:** its own lines are the same.
+- **My breaks:** 15, twelve red. Still green: the keyboard's place in the PIN box, a refused PIN left in the box, and the sign-in screen never showing the panel. A browser job of CI (`teacherNotAddedJourneys`) looks for the teacher's panel. A line for the first two would be welcome; not a condition.
+- **Near tests** with the old 08: 11,186 in 977 files, one red, the one in change 2. None skipped.
+
+**No sentence is new, so no question for the owner.** The first load goes down in the changed form, so none there either.
+
+**The lane's:** the new cut, the whole suite and the sign-in walk on it. **Not run by me:** those, lint, a real sign-in server.
+
+### The manifest of a grade export follows the district: TAKE
+
+**Covers:** `THE-GRADE-EXPORT-MANIFEST-FOLLOWS-THE-DISTRICT.patch`, `claude/lane-hide-switched-off-tools` at `97e32cd113ba`, sha256 `da9de6e3c1b6dda5fda5580b41eec538f94af4dc297274fe24edf884c2bae9b6`, on `82562bd0f8bb` with trial files 02 to 33 (18b with them): tree `726df721f45a` to **`e8da835323f5`, both the lane's.** I did not rebuild its second base.
+
+It cures the leftover I named at 09:05. **Switch off:** all 743 built files are the base's byte for byte; first load change 0 / 0 / 0. **On, the current district:** the ZIP I downloaded from the screen is the same bytes as with it off, four "Overwrite existing grades?" lines in it. **On, a made-up district with no gradebook sync:** no such line, and no other line gone. No new words; HT1 covers it.
+
+My breaks: 6, all red. The tests that name the manifest: 1,217, none failed. Ledger 0 in one step from `9c9f13f819e7`. Not run: the whole suite and the browser jobs, by the lane or by me.
+
 ## 30 December 2026, 09:26 UTC: four sets cut again on the launch line, and row 55's suite: all CONFIRMED
 
 I compared every added and removed line outside the switch ledger with the cut I took, by a program that counts each hunk's lines, and rebuilt every tree. **In all of them, only the ledger, line numbers and the mail header and footer differ.** Every ledger run below exits 0.
