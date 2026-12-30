@@ -196,3 +196,8 @@ Only the rows that stand alone on bare `main` are re-stated on each new `main`: 
 ## THE SHARED RIG HAS A NEW COMMIT (15:39 UTC, 30 December 2026)
 
 - Use `946e22f43098b8823cf550b921e6239d671c6e1b` on `claude/lane-safari-firefox-new-views` in place of `8590bdb9345e` whenever you start it with `SCHOOL=1` on a tree that holds the demo school (row 79's file 07): the old commit refuses to start there, rightly. Without `SCHOOL=1` nothing differs and the old commit is still good. Its start must still end in "proved".
+
+
+## THE SWITCH LEDGER ON THE LAUNCH LINE (16:01 UTC, 30 December 2026)
+
+- On `claude/lane-after-release-set` the ledger is measured IN ONE STEP FROM `9c9f13f819e7`, not from main: from main the bare line itself shows hunks with no box and records gone, which are the integrator's to mend and not yours. Report "ledger 0 in one step from `9c9f13f819e7`" on your base and on your end tree; if your base is not 0 that way either, say the base's output and show that yours differs from it only by your own boxed hunks.
