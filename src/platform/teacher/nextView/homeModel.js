@@ -289,7 +289,8 @@ export const buildNeedsYou = ({ supportEvents = [], parentContacts = [], needsAt
  * it while To review listed them (re-review, finding 2).
  */
 const NO_RETESTS = Object.freeze({ status: WAITING.READY, count: 0, slow: false });
-/* `late`: the answers that arrived after the close ({ status, count, more, slow }), counted as To review lists them. */
+/* `late`: the answers that arrived after the close ({ status, count, more, slow }), counted as To review lists them.
+ * `afterClass`: not asked now, because a class is in session, and the card says when it will be. */
 const NO_LATE = Object.freeze({ status: WAITING.READY, count: 0, more: false, slow: false });
 export const FAMILIES_CARD_HOLDS = 'Follow-ups, failure notices, reward requests';
 // For a district without failure notices (the failureNotices switch).
@@ -325,6 +326,7 @@ export const gradingWaiting = ({
     lateStatus === WAITING.LOADING ? (late?.slow ? 'Late answers: still loading…' : 'Checking late answers…') : '',
     lateStatus === WAITING.FAILED ? 'Late answers could not be read' : '',
   ].filter(Boolean);
+  const none = heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting';
   // A failure in either source is what the card says first; else loading while either is out.
   const statuses = [reviewStatus, questionStatus, retestStatus, lateStatus];
   const status = statuses.includes(WAITING.FAILED) ? WAITING.FAILED : statuses.includes(WAITING.LOADING) ? WAITING.LOADING : WAITING.READY;
@@ -339,8 +341,8 @@ export const gradingWaiting = ({
     retests: retestStatus === WAITING.READY ? retestCount : null,
     lateStatus,
     count: integrity + questionCount + retestCount + lateCount,
-    line: parts.length ? parts.join(' · ') : heldKnown ? 'Nothing waiting' : 'No review, question or retest waiting',
-    nothingWaiting: heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount + lateCount === 0,
+    line: `${parts.length ? parts.join(' · ') : none}${late?.afterClass ? ' · Late answers are checked after class' : ''}`,
+    nothingWaiting: !late?.afterClass && heldKnown && status === WAITING.READY && !olderUnread && integrity + questionCount + retestCount + lateCount === 0,
   };
 };
 

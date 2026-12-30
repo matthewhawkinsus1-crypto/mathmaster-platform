@@ -53,6 +53,10 @@ test('the Grading card counts the late answers, and says so when they could not 
   assert.match(card({ status: 'loading' }).line, /Checking late answers…$/);
   assert.match(card({ status: 'loading', slow: true }).line, /Late answers: still loading…$/);
   assert.equal(card({ status: 'ready' }).line, '1 question from students', 'not asked, as in class: not mentioned');
+  const inClass = card({ status: 'ready', afterClass: true });
+  assert.deepEqual([inClass.line, inClass.count, inClass.status], ['1 question from students · Late answers are checked after class', 1, 'ready']);
+  assert.equal(gradingWaiting({ questions: { status: 'ready', count: 0 }, late: { status: 'ready', afterClass: true }, heldKnown: false }).line, 'No review, question or retest waiting · Late answers are checked after class');
+  assert.equal(gradingWaiting({ questions: { status: 'ready', count: 0 }, late: { status: 'ready', afterClass: true } }).nothingWaiting, false);
   const nothing = (late) => gradingWaiting({ questions: { status: 'ready', count: 0 }, late }).nothingWaiting;
   assert.deepEqual([nothing({ status: 'ready', count: 0 }), nothing({ status: 'ready', count: 1 }), nothing({ status: 'failed' }), nothing({ status: 'loading' })], [true, false, false, false]);
 });
@@ -100,10 +104,12 @@ test('Home asks for this teacher\'s own classes, draws the row, opens To review 
   await settle();
   assert.equal(asked.length, 1);
   assert.equal(row(before).length, 0, 'the row leaves when the class begins');
-  assert.doesNotMatch(grading(before), /[Ll]ate answers/);
+  assert.match(grading(before), / · Late answers are checked after class/, 'nothing found is not nothing waiting: the card says when it asks');
+  assert.doesNotMatch(grading(before), /Late answers: \d/, 'and gives no count it did not read');
   before.update(props(at(11)));
   await settle();
   assert.equal(asked.length, 2, 'asked again once the class is over');
+  assert.doesNotMatch(grading(before), /checked after class/);
   assert.equal(row(before).length, 1);
 
   // No more classes than the server and To review take.
@@ -137,6 +143,11 @@ test('Home asks for this teacher\'s own classes, draws the row, opens To review 
   home(at(8), CLASSES, { allStudents, teacherEmail: 'nobody@school.test' });
   await settle();
   assert.equal(asked.length, without, 'a teacher with no class asks nothing');
+  const visitor = home(at(10), CLASSES, { allStudents, teacherEmail: 'nobody@school.test' });
+  await settle();
+  assert.equal(asked.length, without);
+  assert.ok(grading(visitor));
+  assert.doesNotMatch(grading(visitor), /checked after class/, 'in a class that is not theirs: no check is promised that never comes');
 
   answers = () => ({ answers: [], truncated: false });
   const none = home(at(8));

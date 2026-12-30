@@ -143,7 +143,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
   const retests = useRetestFollowUps({ assignments, students: allStudents, classes, teacherEmail });
   const said = {
     needsYou, questions, reviews: waiting.status, reviewsComplete: waiting.eventsComplete, followUpsComplete: waiting.complete,
-    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests, late: { ...late, slow: lateSlow },
+    slow: waiting.slow, questionsSlow: waiting.questionsSlow, retests, late: { ...late, slow: lateSlow, afterClass: Boolean(current) && Boolean(lateClassIds || isRootAdmin) },
     // Home holds the light roster, so a held Recovery (listed in To review) is not known here.
     heldKnown: false,
   };
