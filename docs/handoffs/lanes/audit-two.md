@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On step 2's end of the launch line** (tree `3626f2f704b2`)**:** question screen lane, `slice-patches/on-track-3-launch-line/`, in this order**:** row 71 ONE-TRY-SAID-ONCE `4d40862a4e17…`, tree `3b556e73dd97`; N1 `b6983763f060…`, tree `2a54613b0e61`; row 70 DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES `fee2977d5754…`, tree `0830d8f191a9`; branch `claude/lane-polish-fixes-question-screen` at `2433706bcc` | **Row 71 CONFIRMED,** records only. **N1 as before:** once the owner says yes. **Row 70 TAKE,** once the lane's jobs are green; replaces `ced062a11c09` and the withdrawn `99804c823e0b` |
+| **On step 2's end of the launch line** (tree `3626f2f704b2`)**:** question screen lane, `slice-patches/on-track-3-launch-line/`, in this order**:** row 71 ONE-TRY-SAID-ONCE `4d40862a4e17…`, tree `3b556e73dd97`; N1 `b6983763f060…`, tree `2a54613b0e61`; row 70 DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES `fee2977d5754…`, tree `0830d8f191a9`; branch `claude/lane-polish-fixes-question-screen` at `2433706bcc` | **Row 71 CONFIRMED,** records only. **N1 TAKE:** the owner's yes is in (Q710, as the lead reports it). **Row 70 TAKE,** once the lane's jobs are green; replaces `ced062a11c09` and the withdrawn `99804c823e0b` |
 | **On the launch line,** both bases, `ef6131163379` and `b094128cc`**:** track 3's re-cut, row 39's part, files 0060 to 0081 of `slice-patches/track-sleek-look-on-launch-line/`, trees `80f37357a33b` and `62c1d3e4ce2e`, branch `claude/lane-polish-fixes-assignments-library` at `e0056f813d` | **CONFIRMED.** No source, test or note line differs from the cut I took |
 | **On the after-release line `7e54fc738c6c`,** goal lane, branch `claude/lane-goal-setting-build` at `52353f70c`, in this order**:** row 437 `55af4147c7e5…`, tree `21c73fdc8c4a`; row 417 `4c59a409d79b…`, tree `186f24b5a81b`; O44, no count, `c48ee4cde506…`, tree `c314d3cf64dc` | **TAKE, all three.** 437 is a new fix since the one I took (`60d4868a6cd9`) and was read whole; 417 changed in one test; O44 in records only. The owner's yes: Q347, Q388, O44, by the lane's page |
 | **On the after-release line `7e54fc738c6c`,** top twenty, branch `claude/lane-polish-top-twenty` at `b7f0d7f7e`**:** contacts and follow-ups `4b257c42c3ba…`, tree `b3b212f8e73d`; rows 34 to 36, projector and medal `02546d80aa50…`, tree `223b130f040a`; row 330, the progress brief `422f993be340…`, tree `7d5c936f27d8` | **CONFIRMED: TAKE, all three,** once their browser jobs are green; row 330 also once the owner says yes. Replace `b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8` |
@@ -370,13 +370,13 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
 
-### Question screen lane on the launch line: row 71 CONFIRMED, N1 unchanged, row 70 TAKE
+### Question screen lane on the launch line: row 71 CONFIRMED, N1 TAKE, row 70 TAKE
 
 **COVERS** branch `claude/lane-polish-fixes-question-screen` at `2433706bcc`, `slice-patches/on-track-3-launch-line/`, in order: `4d40862a4e176690d1ec187c4fa9d41991cd1615ffda36f0295e9bbd05542647`, `b6983763f060eba0e796284cc7305a5d1d402bcc26be698055f8d1cef50580fc`, `fee2977d5754bf8caa4d19608abfa14584ab0dc13a41925b9d61627dd3b95e58`. Base: `b094128cc` with track 3's line to the end of step 2, tree `3626f2f704b2`. Applied from scratch: `3b556e73dd97`, `2a54613b0e61`, `0830d8f191a9`. On the line's full end `828eee887aad` the three end at `3a5159e27fd5`. All are the lane's trees. Ledger 0 after each, and 0 on the full end.
 
 **Row 71.** Against `5cdbed2b54bc`, which I took: one line stands in another place, and nothing else outside the ledger's records differs.
 
-**N1.** The same bytes as I confirmed before. It still waits for the owner's yes, unless the lead has it already.
+**N1.** The same bytes as I confirmed before. The lead tells me the owner's yes is in: one of the fifteen under Q710, 30 December, 06:40 UTC. So it is TAKE, once the lane's jobs are green on this base.
 
 **Row 70, read again.** Against `ced062a11c09`: one word of a note, and two places in `src/platform/student/saveStatusModel.js` written more shortly. They mean the same. I ran the old and the new functions side by side, 36,120 inputs for `saveLineIsAboutDrafts` and 101,136 for `nextSaveSubject`, with odd and missing values among them: no answer differs.
 
