@@ -165,6 +165,32 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:13 UTC: track 12 (a low-memory Chromebook): five patches cut and with its auditor; no switch, no owner question
+
+Commit `91927d1a9`, `slice-patches/low-memory-chromebook/`; the full table of 16 screens in `docs/handoffs/lanes/low-memory-chromebook.md`. Nothing a person sees changes. NOT READY: the unit suite is running, browser jobs after it, no audit verdict yet.
+
+Before and after (made-up school at a real teacher's size, CPU slowed 6 times, the middle of three runs):
+- Scratchpad, memory after 5 minutes' drawing: 210 to 37 MB.
+- Gradebook, memory after 5 minutes: 174 to 34 MB; a class opens in 1.8 s, not 3.3 s.
+- Teacher Live class: memory 39 to 29 MB; blocked 2.1 s in 95 s left alone, not 4.6 s.
+- Student Assignments opens in 0.25 s, not 0.53; Grades in 0.40 s, not 0.78; student Home left alone is blocked 1.0 s, not 1.6 s.
+- No gain is claimed for how soon student or teacher Home first opens.
+- First load: 0 / -110 / -99 bytes on the base, 0 / -21 / -30 over the trial.
+
+| Patch | sha256 (first 12) | Tree after (base `73912a073639`, in order) |
+| --- | --- | --- |
+| 1 scratchpad | `56289defbaca` | `0510f2d5bf54` |
+| 2 calendar | `2a377aaa644b` | `f6b022bae826` |
+| 3 screen opening | `905ad5a5d208` | `142bc09f97b2` |
+| 4 student lesson list (new) | `cf6363604e89` | `6041fb97d1e5` |
+| 5 teacher Home lessons (new) | `f68c3f97697f` | `a1a788f586fc` |
+
+Over the trial, 4 and 5 have files of their own (`f26b123a4426`, `d636d02c3d2d`); 1 to 3 apply as they are. No file is on the ask-first list. No file in common with track 6: its piece A before or after gives the same tree, `e2a37e39a356`. Tested: the day turning at midnight and closed days changed while the page is open; undo stroke by stroke, 60 deep, red when broken; for patch 3, unsaved words, scroll, the element and its live listener over twelve screens.
+
+A correction by the lane to its step 1: Step Algebra's 1.0 s freeze is NOT shown to be the example worked out early; its cause is open and it has no patch.
+
+Browser jobs: the planner chooses 84 (App.jsx reaches nearly everything). By my ruling the lane runs the student, teacher and Work View jobs and, because patch 3 changes when screens are let go, the secure Test jobs, Live Challenge, the keyboard-and-names job and the offline and draft journeys; the rest are named NOT RUN.
+
 ## 30 December 2026, 18:12 UTC: track 11: T11-1 and T11-2 cut again so each alone adds nothing; a WORKFLOW patch and owner question T11-W; track 10 patch 5 cut again, B3 reworded
 
 **Track 11**, `claude/track-lightweight` at `17db5b775`; README rewritten; all on the fourth step's end `c6e8e9b791d1`. Nothing applied. NOT READY (suites restarted at 18:11, about an hour each; the audit must read the two re-cuts).
