@@ -230,6 +230,7 @@ Done for every patch I hold: ten changed files, all read, no job lost. The same 
 ## Polish notes
 
 - **Function Operations Lab, "Excluded x-value(s)", on main:** only plain numbers are read. `x = 2`, `x ≠ 2` and "2 and -2" are marked wrong where `2`, or `2, -2`, is right. ROW-555 mends fractions, not these. Read a leading "x =" or "x ≠" and the word "and", and tell the student when an entry could not be read.
+- **Watched re-check:** the student's prompt has no way out until an answer is sent or the teacher records a result, so an answer they cannot give keeps them from their other work until the bell. A re-check with no result stays on the student's document with the typed answer. The new teacher of a student who moves that day reads the old teacher's note, and the old teacher can still read the records they wrote, as with every support record. The line the teacher reads as "The student typed" is sent by the student's device apart from the answer that is checked.
 - **Reading a wave:** "1 1/2 π", "½π" and "2π units" are not read, so the student is asked to write one number. No try is lost once the unfinished rule is on. "1 1/2 π" could be read.
 - **View Student Work with Plane Space on:** every opening asks the server once more, whatever the question. The Gradebook knows the question's type, so it could ask only for a Plane Space one. Also, the dialog's heading still says "Student Scratchpad", and `planeSpaceStudentWorkFacts.js` names its test under `tests/tools`; it is in `tests/platform`.
 - **`districtWrappedTestCycle.test.mjs` needs more than 2 GB of memory** (30 December). With a 2 GB limit it stops with "heap out of memory" and no test runs; with 3 GB all 6 pass. It is on `main` too. A machine with a small default limit will show it as a failed test.
@@ -1553,6 +1554,30 @@ Course patches 31 and 32 on `f0bcf58f901a`, and the four patches of the joined s
 - The 168,000 marks again: none different. Four faults of mine, all red, one of them the new test that the typed work is reported.
 - Ledger exit 0 for 33 at its own commit, and over the whole with 34, alone and joined. Lint 0 on the course tree. 48 of 48 near tests on the joined tree. No test name removed, one added; no accepted or refused text was taken out of the edited test.
 - Not run: the full suite, a build, a browser.
+
+## Teacher-started watched re-check, first cut (30 December): TAKE WITH CHANGES
+
+`slice-patches/watched-recheck/` at `9202bf19c88a`, four patches (`d2bafe8c407c`, `0313254c7a05`, `04dc4234edfa`, `143afd8c4f41`) on `23f5bdcca7c9`. Sums and end tree `f28452bb09c2` match. A new cut on `666581f983f9` is coming; the list below is for it.
+
+**What holds.** Every function refuses while the district switch is off, before it reads a student. A teacher of another class, a former teacher, an administrator, a student and a signed-out caller are refused. Nothing reaches the student before Start. No grade is touched. All 31 standards with a question family start and draw again. The words never speak of cheating or AI.
+
+**Owed before it is taken:**
+
+1. One thing the student's own record holds that the student should not have. Sent by message.
+2. Start adds to what is already in the field and does not replace it. When a re-check was left with no result, the next one keeps the old question's words, hints and notes: my second question showed the first one's instruction.
+3. After the bell the teacher's dialog forgets that the question was started. It hides the typed answer and offers only "Start" and "Not today", so "Showed it" cannot be recorded from the screen, though the server would take it.
+4. "I did not watch" says nothing is recorded about the student, and still keeps the teacher's note.
+5. Asking, starting and recording are not each one step. Three quick taps made three re-checks. A start beside a result left the question on the student's screen after the result, once in 20; nobody can then take it away before the bell.
+6. Work that is a course Test is accepted as the work to ask about. No secure question can come out (they are not in the lesson's record), but the plan says never a Test.
+7. Four of my nine faults turned no test red: an answer sent for another re-check, a second question over the first, and yesterday's re-check started or recorded today.
+
+**The lists.** Honest. The wrapping list, the callable count 256 to 261, the five "not yet driven" rows with their reasons, and the one more schedule read are each true, and no test is looser. The new export `classMeetingWindow` only renames one argument, so that the new file does not name a single-class field; the guard counts files that do. It is the guard's own advice, put in a file already on its list. Fine.
+
+**Deletion and export.** Both collections are in the deletion lists already, and a change of teacher removes the student's document. There is no student export in the code to add to.
+
+**Numbers.** 217 near tests pass; the lane's 16 unit tests and 6 emulator tests pass; ledger 0; lint 0; no test name removed, 22 added. Switches off: 784 files before and after, none new; beyond the date and commit, the student page's file, the district profile's list and the two small mounts differ. Neither screen is in the build.
+
+**Not run:** the full suite, the browser journey, the rules suite, the isolation suite. They wait for the new cut.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
