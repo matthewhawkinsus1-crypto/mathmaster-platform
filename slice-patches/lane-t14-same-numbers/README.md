@@ -16,7 +16,7 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 
 **01c**, the same switch: the same reading for a prompt inside a question (a source, a part). No example in the lesson files changes.
 
-**02 and 03**, one switch, `EXAMPLES_KEEP_CLEAR`. **OWNER-GATED (WI6), NOT APPLIED.** On, a worked example (02), or a problem drawn by "Practice one like this" (03), is never one of the student's own questions. Where a lesson wrote the only example there is, that question then offers none. 02 needs 01, 01b and 01c under it, and 03 needs 02. Anything more: detail with the owner.
+**02 and 03**, one switch, `EXAMPLES_KEEP_CLEAR`. **OWNER-GATED (WI6), NOT APPLIED.** On, a worked example (02), or a problem drawn by "Practice one like this" (03), is never one of the student's own questions. Where a lesson wrote the only example there is, that question then offers none. **Known limit:** one version of one question in the lesson files is not covered, accepted by the auditor; detail with the owner. 02 needs 01, 01b and 01c under it, and 03 needs 02. Anything more: detail with the owner.
 
 | Shared file | 02 | 03 |
 | --- | --- | --- |
