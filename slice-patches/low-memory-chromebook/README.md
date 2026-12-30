@@ -67,6 +67,10 @@ The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (
 - **The live app on the emulators:** these are the demo school's builds, whose stand-ins and lessons add to every total. The differences are the app's own.
 - A Path practice question and a secure Test were measured on their own test pages, not inside the app.
 
+## 6, a test only, cut after the audit
+
+`6-CALENDAR-DAY-ON-A-US-CLOCK-TEST-ONLY.patch`: one new test file, no app code. The auditor found that keeping the calendar's day by the laptop's own midnight would pass on a machine set to UTC, as CI is. This test sets two US clocks, so it goes red there too. Green on patch 2, on the base alone (tree `3ac1a7687de1`) and after the five (`4f482cc32a7d`); lint and ledger exit 0. 2 breaks by hand, both red on a UTC machine. The whole suite and the browser jobs below are on the five without it. Not audited yet; the five do not need it.
+
 ## Suites and browser jobs, tree `a1a788f586fc`
 
 - Whole unit suite, finished: `tests/platform` exit 0, 25,593 tests, 25,591 passed, 0 failed, 2 skipped; `tests/tools` exit 0, 2,165 passed. The 2 skipped are the repository's own: they run only beside the database emulator (`{ skip: !process.env.FIRESTORE_EMULATOR_HOST }`).

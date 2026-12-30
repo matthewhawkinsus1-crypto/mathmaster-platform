@@ -1,0 +1,47 @@
+diff --git a/tests/platform/schoolCalendarDayOnAUsClock.test.mjs b/tests/platform/schoolCalendarDayOnAUsClock.test.mjs
+new file mode 100644
+index 000000000..76000aee8
+--- /dev/null
++++ b/tests/platform/schoolCalendarDayOnAUsClock.test.mjs
+@@ -0,0 +1,41 @@
++/*
++ * THE CALENDAR'S KEPT DAY TURNS WITH THE CALENDAR, NOT WITH THE LAPTOP'S CLOCK.
++ *
++ * The calendar's own day turns at midnight UTC, which is evening on a US
++ * clock. An answer kept until the laptop's midnight would be yesterday's all
++ * evening. A machine set to UTC cannot see that, so this file sets a US clock.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { calendarPacingProvider, getCurriculumTiming, loadCalendar } from '../../src/platform/path/curriculumCalendar.js';
++import { DISTRICT_CALENDAR_COURSES } from '../../src/platform/path/districtUnits.js';
++
++const { calendar, links } = DISTRICT_CALENDAR_COURSES.algebra1;
++const nodes = [...new Set(Object.values(links()))];
++const kept = (nowValue) => {
++  const provider = calendarPacingProvider({ calendar, skillCurriculumLinks: Object.fromEntries(nodes.map((node) => [node, node])), nowValue });
++  return nodes.map((node) => provider.getSkillTiming(node));
++};
++const fresh = (nowValue) => nodes.map((node) => getCurriculumTiming(loadCalendar(calendar), node, nowValue));
++
++for (const zone of ['America/Chicago', 'America/Denver']) {
++  test(`${zone}: what is kept is what a fresh count says, on both sides of the calendar's midnight and of the laptop's`, () => {
++    const before = process.env.TZ;
++    process.env.TZ = zone;
++    try {
++      let changed = 0;
++      for (const { start } of calendar.windows.filter((window) => window.start).slice(0, 12)) {
++        const midnight = Date.parse(`${start}T00:00:00Z`);
++        assert.notEqual(new Date(midnight).getHours(), 0, 'the laptop\'s clock is not on UTC');
++        const local = new Date(midnight);
++        local.setHours(24, 0, 0, 0);
++        const evening = kept(midnight - 1);
++        for (const at of [midnight, local.getTime() - 1, local.getTime()]) assert.deepEqual(kept(at), fresh(at), `${start}, ${new Date(at).toISOString()}`);
++        if (JSON.stringify(evening) !== JSON.stringify(kept(midnight))) changed += 1;
++      }
++      assert.ok(changed > 0, 'the answers do change over the calendar\'s midnight');
++    } finally {
++      if (before === undefined) delete process.env.TZ; else process.env.TZ = before;
++    }
++  });
++}
