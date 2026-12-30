@@ -46,6 +46,7 @@ import {
 import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
 import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mjs';
+import { standInDistrictsFromTheList } from '../platform/helpers/districtsFromTheList.mjs';
 
 // R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
 // that names their district, so before R5 the server read them as the current district's. These cases measure
@@ -54,6 +55,12 @@ import { standInClaimNotRequired } from '../platform/helpers/claimNotRequired.mj
 // Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
 // after a top-level await.
 standInClaimNotRequired();
+// R7 (knownDistrictsFromRecords on as shipped): the scheduled jobs run here have no district record in this
+// file's database, and as shipped a job told no list fails before any pass when the current district has no
+// active, valid record. These cases measure their own subject, not which districts are known, so they stand
+// knownDistrictsFromRecords in as off, by name: release R7's undo, with every assertion as it was
+// (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is measured). Not undone, as above.
+standInDistrictsFromTheList();
 
 const require = createRequire(import.meta.url);
 const { rosterLinkDocumentId } = require(path.join(repo, 'functions/lib/publication.js'));

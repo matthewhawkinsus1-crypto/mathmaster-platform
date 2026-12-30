@@ -23,7 +23,7 @@ const PIN = '2580';
 const CODE = 'ALG1P3';
 const RIVERA = 'rivera@school.example';
 const OKAFOR = 'okafor@school.example';
-const BEFORE_R2 = Object.freeze({ ...DISTRICT_TENANCY, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
+const BEFORE_R2 = Object.freeze({ ...DISTRICT_TENANCY, issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, knownDistrictsFromRecords: false });
 
 const ABSENT = undefined;
 const GONE = Symbol('the class was deleted');

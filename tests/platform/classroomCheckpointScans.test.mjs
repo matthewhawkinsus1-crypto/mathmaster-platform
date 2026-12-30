@@ -30,6 +30,13 @@ import { functionsBackendSource } from './helpers/functionsBackendSource.mjs';
 import { standInOver } from './helpers/claimNotRequired.mjs';
 import { standInJobWalksNotScoped } from './helpers/jobWalksNotScoped.mjs';
 import { noDistrictRecords } from './helpers/knownDistricts.mjs';
+import { standInDistrictsFromTheList } from './helpers/districtsFromTheList.mjs';
+
+// R7 (knownDistrictsFromRecords on as shipped): nothing here holds a district's record, and these cases measure
+// their own subject, not which districts are known: knownDistrictsFromRecords is stood in as off, by name, and
+// every assertion is as it was (tests/platform/helpers/districtsFromTheList.mjs says where R7 as shipped is
+// measured).
+test.after(standInDistrictsFromTheList());
 
 // R6 (scopeJobWalks on as shipped): these cases measure a job's walk as it was before R6 (its queries, fields
 // and pages, over records that name no district, the job's body often called outside any district's pass), not

@@ -12,6 +12,13 @@
 //     asked anything, once a second district is known (while one is, it is
 //     that district's). The R2 cases stand it in as off (BEFORE_R5: what shipped
 //     from R2 until R5, R5's undo); what R5 ships is checked beside each;
+//   - since release R7 knownDistrictsFromRecords is on as shipped: the request
+//     wrapper reads the active records' profiles (a different read from this
+//     switch's, of the same collection) before each request. The cases written
+//     before it stand it in as off too (BEFORE_R7), so "the records reader is
+//     not loaded" still means what it says; what R7 ships is checked beside
+//     them: the profiles are read, and still no district is asked about or
+//     refused;
 //   - ON: at sign-in (functions/lib/districtClaims.js, before any claim is set
 //     or token minted) and at the request wrapper (before the handler), a
 //     district whose record says it is being set up, suspended or ended is
@@ -34,7 +41,7 @@ import { withActiveRecords, withSecondDistrict } from './helpers/knownDistricts.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
 const RECORDS_MODULE = path.join(repoRoot, 'functions/lib/districtRecords.js');
-const { INACTIVE_DISTRICT_REFUSAL, refuseInactiveSignIn, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
+const { INACTIVE_DISTRICT_REFUSAL, refuseInactiveSignIn, standInAccountRecordReaderForTest, standInDistrictAnswerReaderForTest, standInDistrictRecordProfilesForTest, withCallerDistrict } = require('../../functions/lib/districtRequest.js');
 const { signInClaimsFor } = require('../../functions/lib/districtClaims.js');
 
 const A = resolveDistrictProfile().id;
@@ -78,14 +85,16 @@ const withAnswers = async (reader, run) => {
   }
 };
 const call = (auth) => settle(withCallerDistrict('probe', async () => 'handled')({ auth, data: {} }));
-/** The two switches release R2 turned on, stood in as off: before R2, as shipped. */
-const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
+/** Release R7's one switch, stood in as off: what shipped from R5 until R7 (R7's undo). */
+const BEFORE_R7 = { knownDistrictsFromRecords: false };
+/** The two switches release R2 turned on, stood in as off, and R5's and R7's: before R2, as shipped. */
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false, ...BEFORE_R7 };
 /**
  * With requestDistrictFromAccount on, the wrapper reads a caller with no label's own record through firebase-admin,
  * which has no app in a unit test. Here it reads `records` instead (the production read works); every read recorded.
  */
-/** Release R5's one switch, stood in as off: what shipped from R2 until R5 (R5's undo). */
-const BEFORE_R5 = { claimRequired: false };
+/** Release R5's one switch, stood in as off, and R7's: what shipped from R2 until R5 (R5's undo). */
+const BEFORE_R5 = { claimRequired: false, ...BEFORE_R7 };
 const NOT_ASSIGNED = { refused: 'permission-denied: This account is not assigned to a district.' };
 const withAccountRecords = async (records, run) => {
   const reads = [];
@@ -133,7 +142,8 @@ test('OFF, with R5 off (release R2: a sign-in is given its district, a request\'
   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
 });
 
-test('OFF, as shipped (release R5: claimRequired on): a record that names no district is refused by the claim once a second district is known; still no district answer read and no inactive refusal', () => withSecondDistrict(async () => {
+/** What release R5 ships and R7 keeps, each asserted under both: once a second district is known, a record that names no district is refused by the claim; nothing asked of this switch. */
+const asR5Ships = () => withSecondDistrict(async () => {
   assert.equal(DISTRICT_TENANCY.claimRequired, true);
   const reader = answers({ [B]: 'suspended', [A]: 'suspended' });
   const { reads: accountReads } = await withAccountRecords({}, () => withAnswers(reader, async () => {
@@ -148,10 +158,15 @@ test('OFF, as shipped (release R5: claimRequired on): a record that names no dis
   }));
   assert.deepEqual(reader.reads, [], 'no district answer is read with the switch off');
   assert.deepEqual(accountReads, []);
-  assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
-}));
+});
 
-test('OFF, as shipped, while one district is known: a record that names no district is that district\'s; still no district answer read and no inactive refusal', () => withActiveRecords([], async () => {
+test('OFF, as R5 shipped (claimRequired on; R7 stood in as off, its undo): a record that names no district is refused by the claim once a second district is known; still no district answer read, no inactive refusal, and the records reader not loaded', async () => {
+  await withSwitches(BEFORE_R7, asR5Ships);
+  assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
+});
+
+/** While one district is known, under R5 and R7 alike: a record that names no district is that district's; nothing asked of this switch. */
+const asOneDistrict = () => withActiveRecords([], async () => {
   const reader = answers({ [B]: 'suspended', [A]: 'suspended' });
   const { reads: accountReads } = await withAccountRecords({}, () => withAnswers(reader, async () => {
     // The wrapper hands in the one known district.
@@ -161,8 +176,38 @@ test('OFF, as shipped, while one district is known: a record that names no distr
   }));
   assert.deepEqual(reader.reads, [], 'no district answer is read with the switch off');
   assert.deepEqual(accountReads, []);
+});
+
+test('OFF, as R5 shipped (R7 stood in as off), while one district is known: a record that names no district is that district\'s; still no district answer read, no inactive refusal, and the records reader not loaded', async () => {
+  await withSwitches(BEFORE_R7, asOneDistrict);
   assert.equal(Object.hasOwn(require.cache, RECORDS_MODULE), false, 'the records reader is still never required');
-}));
+});
+
+test('OFF, as shipped (release R7, no switch stood in): the wrapper reads the active records\' profiles before each request, and this switch still asks about no district and refuses none', async () => {
+  assert.equal(DISTRICT_TENANCY.knownDistrictsFromRecords, true);
+  assert.equal(DISTRICT_TENANCY.refuseInactiveDistrict, false);
+  let profileReads = 0;
+  // The production read goes through firebase-admin, which has no app in a unit test: it reads this instead.
+  // A record that says B is SUSPENDED is not among the active records' profiles, so nothing here knows B.
+  const restore = standInDistrictRecordProfilesForTest(async () => { profileReads += 1; return {}; });
+  try {
+    await asR5Ships();
+  } finally {
+    restore();
+  }
+  assert.ok(profileReads >= 3, `R7's own read, once per wrapped request here (${profileReads})`);
+});
+
+test('OFF, as shipped (release R7, no switch stood in), while one district is known: a record that names no district is that district\'s; still no district answer read and no inactive refusal', async () => {
+  let profileReads = 0;
+  const restore = standInDistrictRecordProfilesForTest(async () => { profileReads += 1; return {}; });
+  try {
+    await asOneDistrict();
+  } finally {
+    restore();
+  }
+  assert.ok(profileReads >= 1, `R7's own read before the wrapped request (${profileReads})`);
+});
 
 test('ON, at the wrapper: a district being set up, suspended or ended is refused before the handler; active, no record and not valid are not', async () => {
   const codes = { 'd-setup': 'setup', 'd-suspended': 'suspended', 'd-ended': 'ended', 'd-active': 'active', 'd-none': 'no-record', 'd-broken': 'malformed' };
