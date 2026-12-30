@@ -1173,6 +1173,7 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 - **Browser jobs on the end tree, sealed rig, "proved" first:** 13 asked, 13 ran, 137 steps, 0 failed. The Live Challenge check by hand passes.
 - **First load:** 0 / 0 / 0. **Ledger:** 0 in one step from `9c9f13f819e7`.
 - **Student-polish audit, 10:49 UTC:** TAKE on every one.
+- **On track 3's line as it stands now (`38315be272`, 13:55 UTC):** all eleven apply as they are, end `f4dbd1373478`, full end `4c26ac285d80`. Whole suite there: 28,262 run; six failed only because that checkout had no `@anthropic-ai/sdk`, and pass with it (30 of 30). First load 0 / 0 / 0. No browser job run there.
 - **On the newer tip `82562bd0f8bb`, first step of its trial list:** all apply as they are; no test run there. Second step: 22 and 27 need one ledger record each joined.
 - **Not run:** the emulator suites. Nothing is merged or released; each is the owner's own yes.
 

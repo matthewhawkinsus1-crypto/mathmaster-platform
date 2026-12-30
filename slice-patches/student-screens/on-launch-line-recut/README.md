@@ -34,7 +34,21 @@
 - **Student-polish audit, 10:49 UTC: TAKE on every one** (20c, 21 to 28, 24b, 29). By its reading 24b's lines are also the same as in `8a03ecc4083e`, the cut the lead's board names for row 50, so using `917bf5edc868` loses nothing. It held Enter beside row 60's changes: no try is used and the question of 25 does not open by itself. On `10c7bb5e70b1`: 6,448 of 6,448 tests, ten browser checks green.
 - **Not run:** the emulator suites.
 
-## On the launch line's newer tip, `82562bd0f8bb`
+## On track 3's line as it stands now (the finisher's `38315be272`, 12:59 UTC): NOTHING TO CUT AGAIN
+
+Under it: the launch line `b838b7303c45` with its trial list 02 to 33b, contacts 1c, and rows 34 to 36. **All eleven files here apply as they are;** what they change outside the ledger is the same, line for line; ledger 0 from `9c9f13f819e7`.
+
+| | Tree |
+| --- | --- |
+| step 2's end | `352d8af18ad0e5f6c34b41020d9d3a72beab3234` |
+| after these eleven | `f4dbd137347801c9e84942ec25f53dd9d3f2a339` |
+| with `SERVER-*`, `WORKFLOW-01`, `02` | `4c26ac285d8028790ff1d6c026a0f1316f701683` |
+
+- **Whole unit suite on `4c26ac285d80` (13:00 to 13:45 UTC): 28,262 run, 6 failed, 2 skipped.** The six were this checkout's, not the code's: its server packages were an old install without `@anthropic-ai/sdk`, and the first failure says so. The two files they are in (`anthropicProvider.test.mjs`, `lessonDraftFunction.test.mjs`), run on the same tree with the package `functions/package.json` asks for (1.20.0): **30 of 30.** No other test failed.
+- **First load,** these eleven on step 2's end: 0 / 0 / 0. Lint: exit 0.
+- **Not run on this tree:** browser jobs (the 13 above are on `076285297981`) and the emulator suites.
+
+## On the launch line's tip before that, `82562bd0f8bb`
 
 Checked by applying the files after the finisher's; **no test has run there.**
 
