@@ -17,6 +17,12 @@
 - **To land the hints,** use the first file if they go in alone, or the AFTER file if PR-10 to PR-12 are already in. The hints are the same. Only the release identity and its record differ.
 - **Whoever changes a question bank next must rebuild the release identity** (`npm run release:path:build`).
 
+## Not final: both will be cut once more
+
+The integrator's order for whatever rebuilds the release identity: the question mends 01 to 04 on main, then row 36 (`PATH-BANK-REGRESSION-TOLERANCE`) on the launch line, then PR-10 to PR-12, then the hints. Tried on the launch lane's trial with row 36 in (tree `25eb5b7f2513`): only the release identity and its ledger record clash. The hashes and release ids above will change. The questions and hints will not, unless a mend touches one of the 649 families.
+
+**The owner's yes:** PR-10 to PR-12, Q717, once audited and clean. The hints: not asked yet.
+
 ## Gates
 
-Still running. The switch ledger passes for each file on its own base, and from the base over each set in one step.
+One full suite is running on the tree that holds both sets (`f0c7b1525`). The switch ledger passes for each file on its own base, and from the base over each set in one step.
