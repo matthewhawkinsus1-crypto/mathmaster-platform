@@ -167,6 +167,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:33 UTC: track 8: piece 5 (Mastery and Tests on a phone) cut; owner question PH6; track 9's suite clean; a finding on the base
+
+**Track 8**, `claude/lane-t08-teacher-phone` at `a15c8375542e`. `05-MASTERY-AND-TESTS.patch`, sha256 `9c9383ebb58b`, after 04, tree `1b5fac0853d7`. That is the last page of this lane's share. NOTHING READY.
+- Item Analysis is one block a question. The live proctor table is one block a test, with its buttons in sight; Submit stands apart and still asks first. In the Student Matrix the name stays in sight while the standards slide. Behind TEACHER_PHONE_LAYOUT, off.
+- Off, the build is the base's byte for byte. 30 of 30 browser checks; 5 breaks all red; ledger 0; lint 0.
+- A loose end: on Tests at 601 wide the lane's pictures off and on differ in 34 pixels by one shade, on the class box in the top bar, which the patch does not touch; to be repeated.
+- NOT SEEN: a test under way, paused or finished. I have ordered that before 05 can be READY (the proctor's buttons during a live Test, on a phone, with made-up students on the emulators).
+- Audit (track 9's auditor): nothing owed on the code of 01 to 04; its verdict waits only for its own whole suite; it has 05 now. After the verdict the lane cuts everything again on the line's tip, once, and proves off byte for byte there. Whole suite (tests/platform and tests/tools) running on 05's tree.
+
+**PH6 (owner).** On a phone, may Item Analysis and the list of live tests show as blocks, as in the picture, instead of tables that slide? Recommendation: yes. Picture: `slice-patches/t08-teacher-phone/pictures/mastery-tests.jpg` on the lane's branch.
+
+**Track 9**, end tree `8b152ab2f36a` (files `21b4dcd55e84`, `3703f7724d4e`): the lane's whole suite is clean: tests/platform 25,572 run, 25,570 pass, 0 fail, 2 skipped (they need an emulator); tests/tools 2,165 of 2,165. The audit said at 17:44 that nothing is owed on the code; its verdict waits for its own whole suite; then a READY row. Open after that: the owner's nine answers (FS1 to FS3, DV1 to DV5, FD1), and a person trying both choices on a real iPhone and a real Android phone before the switch goes on. Not run: Safari's and Firefox's engines; the walk as a CI step will come as a WORKFLOW file.
+
+**Found on the base, for the integrator:** in the new teacher view the proctor's Submit is not drawn in the danger colour, on a laptop or a phone, though the code's own comment says it should be; with every switch off too. Not touched.
+
 ## 30 December 2026, 18:23 UTC: track 16 patch 1's runs so far; figures and a second recommendation for AC13
 
 `claude/lane-answer-checker-survey` at `ed737e0dd1`. Patch 1, switch off, on tree `335cb22daca2`: browser jobs 3 of 5 green (question-family-cases-browser, student-runtime, response-formats); RED: pass3-student-screens and pass3-student-screens-2, with timeouts, in the run the lane's own builds starved of memory (a likely cause, not a proven one); both are running again alone. Emulator suite challenge-finish 897 tests, 0 fail; callable-boundaries running. Then all again with the switch on. Whole suite for 2 and 3 owed (one run on patch 3's tree). NOT READY.
