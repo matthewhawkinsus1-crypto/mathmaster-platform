@@ -2,7 +2,7 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
-## 30 December 2026, 04:40 UTC: on the end tree `6a5a6604a05f`, everything green but the browser jobs still running
+## 30 December 2026, 10:20 UTC: DONE. On the end tree `6a5a6604a05f`, no red is this lane's
 
 | Run | Result |
 | --- | --- |
@@ -12,7 +12,16 @@ Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e
 | The demo's walk | 36 of 36 steps |
 | Access rules; the 18 plain checks, the ledger among them | green |
 | First load | +0 / +0 / +0 bytes |
-| Browser jobs, 60 | `work-view-matrix` and `work-view-opener-cover` PASS; 58 running since 04:36 |
+| Browser jobs, the 60 | 55 PASS, 5 red, none this lane's (below) |
+| Browser jobs, extra | `live-challenge-option-b`, the 8 of `work-view-stage-4-certification`, `path-tool-browser-contract`, `systems-substitution-browser`, `question-family-cases-browser`: 12 of 12 PASS |
+| Browser jobs, CI's other 16 for this change | not run on this tree; green on `cd27235803d7`, before 07B and 07C (the servers they start read clean before and after) |
+
+**The five red browser jobs:**
+
+- **`full-platform-suite/real-rules-browser`: red on the base, green with the base's cure.** `newClassJourney.mjs:118` waits for a `pattern` that `4f978af2d` took off the student ID box. With `REAL-RULES-STUDENT-ID-BOX.patch` (sha256 `5b8824ff74ac...`, on `claude/lane-new-district-setup`) on top, tree `338b0616c0a9`, the whole job passes, 8 of 8 commands. **On this base that patch must go beside 01 to 08.** `main` never lost the attribute.
+- **The four `theme-certification/forced-colours` jobs:** only `forcedColorsSelfTest.mjs`, `math-fixed-colour light found nothing`: the row in the rig's `KNOWN-LOCAL-RESULTS.md`, red on `main` in this container and green on CI. `forcedColorsCertification.mjs` passes in all four.
+
+`interactive-capability` and `pass3-test-cycle-rich-tools` were cut off once by a pause of the queue; every command in both passed on this tree, in two runs.
 
 **The seven red files, each run again with a mended clock tool, on the end tree and on the base:** `classroomCheckpointScans`, `teamsExtensionAdapter`, `canonicalRecordReconciliation`, `stepAlgebraOperationEdit` and `toolDraftPersistence` are green on both (the tool had overridden tests that set their own clock). `ciPlan` has the same one red on both: it starts a child process the shift does not reach. `districtWrappedTestCycle` runs out of memory on both, only under the shifted clock; why is not known, so that file has no evening result here.
 
