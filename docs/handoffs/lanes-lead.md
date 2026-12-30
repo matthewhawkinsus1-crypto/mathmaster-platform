@@ -159,6 +159,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:37 UTC, 30 December 2026: track 9 (full screen and a desktop view on a phone): nine questions for the owner, with pictures
+
+- Page: `docs/handoffs/lanes/track-9-full-screen.md` on `claude/lane-polish-row-167-action-center-phone` at `a218b8d59`; picture `docs/handoffs/lanes/track-9/choices-mock.jpg` (two of its four are mocks, marked so). Base `225bf1b91d64`. Nothing is cut.
+- What the browsers allow: Chrome on Android gives full screen on a press (seen in Chromium only, as a pretend phone). An iPhone gives NO full screen to a website; the way there is the Home Screen, where from iOS 26 a site added to it opens without bars. Firefox and Safari's engine were NOT run (neither is in that container); those two are read from their makers' reports. A person must try both choices on a real iPhone and a real Android phone before any switch goes on.
+- To tell him with them: held upright, desktop view is a map, not a page to read (words are 4 to 6 pixels, so one pinches); it earns its place on wide tables (a class grid shows two lessons on a phone today and six in desktop view). Held sideways, a phone already gets the laptop layout by itself. Students already have a Full screen button, built and off with their new view; no second one is built.
+- **For the owner** (the lane's recommendation after each; I agree with all nine):
+  - FS1. On a phone, may a teacher's account menu have "Full screen", used only when pressed and remembered on that phone? YES
+  - FS2. An iPhone does not let a website go full screen. May that row say there instead: "For full screen on an iPhone, add MathMaster to your Home Screen"? YES
+  - FS3. May MathMaster open without the browser's bars, with its own name and icon, when someone opens it from a phone's home screen? YES, as a later piece
+  - DV1. On a phone, may a teacher's account menu have "Desktop view", which shows the laptop's layout only when pressed, never by itself? YES
+  - DV2. May it copy a small laptop, not a large one, so words are a quarter larger? YES
+  - DV3. While it is on, may a button "Phone view" stay at the bottom of the screen, big enough for a finger, to leave it? YES
+  - DV4. May the phone remember Desktop view until the teacher leaves it? YES
+  - DV5. Should students have Desktop view too? NO, for now
+  - FD1. May both choices be missing during a secure Test, so nothing about a Test changes? YES
+- For you: its switch needs one define line in `vite.config.js`; it comes as a file of its own for you to place. The two menu rows go in `TeacherTopBar.jsx`; tracks 8 and 9 are agreeing who holds that file.
+
 ## 15:37 UTC, 30 December 2026: track 15, Algebra I: cut and with its auditor, NOT READY; whole courses need reading by hand; track 17's first two pieces cut; THE CEILING ON SESSIONS IS REAL
 
 - **Sessions.** The service now says plainly that a new session's start was "refused for a limit". About 40 of mine run at once; beyond that a session is created but waits. Waiting now: my audits for tracks 8 and 17 and the new auditor for the exams hints. I start each as others finish; I do not open a second session for the same work.
