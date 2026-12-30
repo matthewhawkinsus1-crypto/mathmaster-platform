@@ -160,6 +160,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:22 UTC: stand-in auditors, corrected: track 17's second cut goes to the company sign-in auditor
+
+The 17:1x table said track 17's second cut would be read by the auditor of tracks 19 and 18; that message was only stored. It is now with the company sign-in auditor, `session_01L3q7PSpA6d3ktb4wW3GaaB`, delivered and running. Track 3's three joined files (0052, SERVER-01, SERVER-08) and track 16 patch 1 are with audit two. Track 10's batch 1 waits for its own auditor (stored). Track 17's whole suite on `87bb2af13c11` (with 12w): part 1 of 4 done, 0 failed.
+
+Also since the last entry: track 6's lane has reproduced the fault in A, has the cure and a test of its own locally, has stopped C3 and bell times, and will re-cut A, B, D1, C1, C2, D2 once, only after the whole suite has finished on the cured A alone. The hint lanes' helper `rebuild.mjs` is TRUSTED at `492bff62d9db` (the Algebra II hints auditor: 28 planted faults stop it, the real cuts end at 0; the word is for that exact file; it does not read lesson files, tests or documents). Algebra I hints since its TAKE: audits, builds and lint pass; the Algebra I certification passes; first load 138,273 / 663,035 / 789,202, change 0 / 0 / 0; a signed-in student's second miss on the sealed rig at 1366 and 390 wide shows the new hint word for word (the bank loaded with the app's administrator refresh, not the release's publish button); seven browser checks and six emulator suites still running.
+
 ## 30 December 2026, 17:20 UTC: track 10: batch 1 is with its auditor; owner questions B2 and B3
 
 `claude/lane-safari-firefox-new-views` at `7449dd1968fd`, `slice-patches/safari-firefox-new-views/` (README, SHA256SUMS). Base `225bf1b91d64` + the trial list, tree `0dfd339e0660`; end `69218a40c5cb`, ledger 0. NOT READY: no audit yet, no whole suite, no CI browser jobs.
