@@ -10,6 +10,41 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
+## Fifth cut, `3b5eb9e3115b` (30 December 2026). THESE ARE THE CURRENT VERDICTS. NOTHING IS READY
+
+All sums and trees rebuilt and equal, end trees `a1816326d971` (base) and `46174b20603e` (trial).
+
+| Piece | sha256 | Verdict |
+| --- | --- | --- |
+| A | `3c295d7604f4` / trial `6a3a452ae957` | **NO, as it stands: change 12. It acts with the switch OFF.** My "nothing owed" on the third cut is withdrawn |
+| B | `d18b4fbad0fa` | Changes 10 and 11 are made; nothing owed. Falls with A until A is cut again |
+| D1 | `5afcb30aa35c` / trial `aad36acec0a4` | Nothing owed; falls with A |
+| C1 | `906de80a4bd1` / trial `417bef817624` | Nothing owed; falls with A |
+| C2 | `dd4fd00bc17b` / trial `6541b2c10f61` | TAKE WITH CHANGES: 13, 14, 15. Its words are the owner's to say yes to |
+| D2-AFTER-C | `e1e50f3d7fb9` | Nothing owed; falls with A; NOT READY until the integrator says yes to `functions/accountsFunctions.js` |
+
+**Changes**
+
+12. A: **the server's copy of the weekly My Math Path planner would not load once deployed, so every student's short week would be refused.** The copy
+    (`scripts/sync-functions-weekly-planner.mjs`) lacks `functions/shared/closedDays.mjs`. The script takes block comments out before line comments, and
+    a line comment in `supportDeadline.mjs` with `/*` in it hides all of that file's imports. It cost the base nothing. Red on every tree with A, green on
+    the base: `weeklyPathShortWeek.test.mjs`. One line in the script cures it (tried: 11 of 11, and the copy gains that one file). A test should hold that
+    every file the copy imports is in the copy.
+13. C2: when a save works and only the reading after it fails, the page says "Not saved." It must say that it was saved and could not be shown again.
+14. C2: "Staff day, no students" is cut off in the Kind menu, on a laptop and on a phone.
+15. C2: no test holds that the page opens on the school year today is in (break: always the first), nor, but for the browser walk, the tab's own address.
+
+**What I ran**
+
+- **The whole unit suite on A's tree `d7c637e68509`:** 24,637 tests, 24,634 passed, 1 failed (change 12), 2 skipped by the suite itself.
+- Built site 0 differences after each of B, D1, C1, C2 and D2, and at the trial's end; lint 0 and ledger 0 on the same six trees.
+- Emulator: the lane's 20 and my 11 cases, all green, the backup put back and the 700 random saves among them. Callable isolation: 5 of 5, so the
+  line written by hand is right.
+- Sealed rig on `a1816326d971`: "proved". C2's walk behind the same seal: 56 checks passed, laptop and phone, light and dark; nothing outside was reached.
+- My breaks of B's last changes, C1 and C2: 17 of 19 red (the two are change 15).
+
+**Not run:** the whole suite on the end tree (running); CI's browser jobs; Firefox and WebKit; the other emulator suites the planner names.
+
 ## Small re-cut, `babdf4f1d76a` (30 December 2026)
 
 - B `eec435bd15ad` (tree `47bcdd4e1258`; over the trial `b7f1aed13380`), D1 `a28bc6ac5bef` (`68494cb1503a`), D1 over the trial `310aae63966e`
@@ -22,7 +57,7 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
   person of a district reading that district's own calendar, and only its students, teachers and administrators (narrower than the bell schedule's rule). No save, no list, no other document, no
   other district. Its own 12 tests pass. Not applied; applying it is the integrator's and the owner's.
 
-## Fourth cut, `1c3efcb3917f` (30 December 2026). THESE ARE THE CURRENT VERDICTS
+## Fourth cut, `1c3efcb3917f` (30 December 2026)
 
 | Piece | sha256 | Tree after: base / trial, rebuilt and equal | Verdict |
 | --- | --- | --- | --- |
