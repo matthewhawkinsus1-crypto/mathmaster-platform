@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 19:05 UTC: the first lesson cut again for one step; track 13 has a new auditor; track 3's jobs reported and stopped
+
+- **03 is now `09e49fd22aad`, tree `7e942cf58385`.** The browser walk on the exact cut found one step 6 px too wide on a phone; that step is all that changed. 01 and 02 as before. What ran is in `slice-patches/moving-examples/README.md`.
+- **Track 13's auditor is now** the session that audits tracks 5, 14, 15 and 18 (its word, 18:59 UTC: the lanes lead gave it track 13, because the first auditor cannot be restarted).
+- **Track 3's browser jobs on `af1c704c6df7`:** pass3-student-journeys, question-editor and step-algebra-operand PASS. pass3-student-screens-2 RED on `blankSubmit.mjs` only: trial patch 57h made the inverse tool's boxes `type="text"`, and the test still looks for number boxes (by reading; not run without track 3). `grabTheGraph.mjs` passed. pass3-student-journeys-2 not started, at the lead's word.
+- **Rows 71, N1 and 70:** audit two, 17:51 UTC, in full: "On track 3's fifth step (af1c704c6df7): row 71 37158ee7e9c3, N1 13222b0daad9 and row 70 8686f47e2879 are CONFIRMED, records only. Trees 6a490fe8008c, fe1fcc63165a and 30e3951971ab equal yours; ledger 0; no source, test or note line differs; 4,845 near tests pass. Not run by me: a browser, first load, the whole suite. My page: 4d0529b06b."
+
+**The lanes lead, 17:59 UTC, in full:** "LANES LEAD to track 13 / row 39's lane: the integrator has said the launch line's end moves tonight and track 3 is to be cut once on the NEW end, so af1c704c6df7 is provisional. Let the student-side job now running finish and report it, then STOP: do not start pass3-student-journeys-2 on that tree. Your three records (71, N1, 70) will be cut again on the new end when I pass it on. Back to track 13: the walk on the exact cut, the CI minutes line, the whole suite (tests/platform AND tests/tools), sums to me."
+
 ## 30 December, 17:10 UTC: Track 13: 01 cut again, the player (02) and the first lesson (03) cut; track 3's five browser jobs running
 
 **Patches** (`slice-patches/moving-examples/`, base `225bf1b91d` with its trial, tree `0dfd339e0660`): 01 `b5df0491a1d7` to `09a6b1dbb8e8`; 02 `a2c52ad39e01` to `3a29b7327a52`; 03 `62306a5b5cd4` to `d88d0b27b7d4`. What ran and what did not is in the README there. **Still to run on 03's tree:** the browser walk on this exact cut, the whole unit suite, the minutes the new check adds to CI.
