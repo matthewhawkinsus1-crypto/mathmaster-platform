@@ -84,7 +84,7 @@ The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.pat
 
 ## How many
 
-`count-step-credit.mjs` counts the records each one touches, by district, and says whether `splitGradeRecords` is on. It only reads. It has not been run. `COUNT-STEP-CREDIT.md` says what it reads.
+`count-step-credit.mjs` counts the records each one touches, by district, and says whether `splitGradeRecords` is on. It only reads. It has run on made-up records only. `COUNT-STEP-CREDIT.md` says what it reads.
 
 ## `functions/lib/retroactiveAccommodation.js`
 
@@ -98,4 +98,4 @@ The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.pat
 
 ## Not tried
 
-Live data. The real Google Classroom or TEAMS. A real browser: the page numbers come from the code those pages use, not from a screen. The test harness holds no second document, so a split record is its first half alone, which is what the grade is worked out from.
+Live data. The real Google Classroom or TEAMS. A real browser: the page numbers come from the code those pages use, not from a screen.
