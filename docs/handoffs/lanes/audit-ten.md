@@ -92,7 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
-| Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two, switch off** | Two things are owed before the switch goes on: students whose name is an ordinary word, and a test on what is logged. |
+| Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
 | The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed** | `57k` makes the every-call isolation check red. Its table has to be made again. |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (`5478c9b90b99`), after 9 to 15, end tree `591b7b138136` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
 | Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
@@ -1436,6 +1436,13 @@ At `27bea20eb7cd`. Both sha256 and all four trees are as stated; the ledger exit
 **The joined set, not this patch:** the every-call isolation check (`test:callable-isolation:emulator`, which the full platform workflow runs) is 5 of 5 on the first patch and 4 of 5 on the second. It is 4 of 5 on the joined set without the patch too. `57k-TOOL-SAMPLE-7-NEVER-GRADED` has `advanceSectionRecovery` read a shared setting before it refuses, and the table of what a refused call may read was not made again. The read tells the caller nothing.
 
 **Not run:** a real answer from the AI (no provider was called), the whole suites, and the lane's browser walk; I looked at one of its pictures.
+
+**03, names in doubt and the log** (`48ad734c98cb`, at `ffad91bd2a07`; end tree `5883b339c1b0` after 01, `f5df25aafb74` after 02): **TAKE. It pays both things owed.**
+
+- **Names:** in doubt, nothing is sent. The three sentences above and two like them now send nothing, and four plain requests still go. A short list of words no request can do without counts as a name only with a capital. The handoff says what can still be sent.
+- **The log:** a test reads everything logged. The fault that went unseen now goes red.
+- **Numbers:** 158 of 158 near tests on each tree, 5 of 5 on the emulator, lint 0, ledger 0. Five faults planted, five red. One test name goes, for the rule that changed; the new one is stricter.
+- **Polish:** "oneil" for O'Neil is sent. Comparing the names with the apostrophes taken out would catch it.
 
 ## PLANE-SPACE-16, fit for one try (30 December): TAKE, switch off
 
