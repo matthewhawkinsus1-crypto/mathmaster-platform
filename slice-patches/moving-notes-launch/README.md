@@ -192,13 +192,14 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `756746938f911d902e8bf357ef0bd3c52fd1aae0` |
 | `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `bb3174c6df365de71790586af67d1fbe08d90df1` |
 | `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `deb8e5c695c6b7de8154a0fa47ae37be7a5d379f` |
+| `12-GRADED-NOTES-5-WHAT-THE-AUDIT-ASKED.patch` | step 5: what audit four asked for, off | `8bb55d29e24da1203dbf396e891000c95c21496afc9dc3b2f1ecad6b9120fcce` | `21e5a7f03a3406a7e13a5c9eacde02054a6b59af` |
 
 "Who finished" and finish-the-example stay off. 
 
 **The whole run on 05, 06 and 07: one real failure, now fixed by 05b.** 26,133 tests: 26,129 passed, 2 failed, 2 skipped (they need the emulators). Tools: 2,174 of 2,174.
 - **The real one:** 05 made some long worked examples shorter, and the list of texts that are too long was not brought up to date, so `writingStandard.test.mjs` failed. 05b is what `npm run check:writing -- --shrink` writes: 14 lines gone, 44 changed, none longer. With it, all 31 tests that read the list pass.
 - **The other:** the machine ran out of memory and stopped `districtWrappedMathPath.test.mjs`. Run by itself on the same tree, 6 of 6 pass.
-- The whole run was not done again after 05b. It is now going on the tree after 11, with the first cuts of 06, 07 and 08.
+- The whole run was not done again after 05b. The whole run on the tree after 11, with the first cuts of 06, 07 and 08, holds all of these and is clean: 26,188 tests, 26,186 passed, 0 failed, 2 skipped.
 - Only `notesWatchIt.test.mjs` differs between the tree with 06 alone and the tree with 07 too.
 
 **Audit four read 06, 07 and 08 on 30 December, and all three were cut again.** The first cuts are withdrawn (06 `4588f129…`, 07 `764277b9…`, 08 `0dd497fd…`). No product code changed, only comments in it.
@@ -208,7 +209,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 - **The switch ledger** is clean from 05b. From the list's own base, audit four and the built-in AI lane both found records to join. That small patch is cut when these are placed, because it depends on what sits under them.
 - **08 changes `firestore.rules`**, so it must go with a rules release.
 
-**06 and 07 are not to be placed before audit four has read the new cuts and the integrator asks.** 08 to 11 are all four steps of graded notes, built and off. **They wait for their audit and for a whole run.**
+**06 and 07 are not to be placed before audit four has read the new cuts and the integrator asks.** 08 to 12 are graded notes, built and off. **Audit four read 09 to 11: take with changes. The changes are in 12, a patch of its own on top, and 08 to 12 go on together.** They wait for the audit of 12 and for a whole run that holds it.
 
 **Graded notes, in short.** In Pre-Flight a teacher picks "Not graded" (where every lesson starts) or "Graded for finishing". Each blank filled in earns its part, and Show me takes nothing off. All the notes together count as one Classwork question, and never more than 10% of Classwork unless the teacher changes that. The gradebook, the Grades page, Google Classroom and TEAMS show the same grade. It cannot be turned on or off once a student has started the lesson. The server counts, from the notes the student saved; the page sends no count. Notes for a student whose plan fills them in are not built.
 

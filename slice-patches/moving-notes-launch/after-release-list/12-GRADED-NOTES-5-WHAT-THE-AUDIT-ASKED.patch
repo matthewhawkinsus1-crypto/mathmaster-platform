@@ -1,0 +1,1028 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json b/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
+index beffb7029..8ea37011f 100644
+--- a/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
+@@ -1,3 +1,11 @@
+ [
+-{"key":"c9452fdcaf442841","at":"+1,68 (added)","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"}
++{"key":"2ac87143c61b4e47","at":"+37","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"40e2b8599f9556a9","at":"+56","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"50f9bac699baf149","at":"+61","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"585b9529094b9069","at":"+48,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"59d16d209a5a5f04","at":"+66","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"6da661510a1760cf","at":"+14,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"c9452fdcaf442841","at":"+1,68 (added)","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
++{"key":"e1917dc8dc6798c0","at":"+45","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"e4e04b3238300fcd","at":"+31","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
+index c83468f99..4ab2922ab 100644
+--- a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
+@@ -2,6 +2,7 @@
+ {"key":"2055001fbfab8805","at":"+21,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"2f6a047cd8aa4032","at":"+21,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"9160d7a04bd002af","at":"+107,24","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"a64ed5bb710ef343","at":"+43,8","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"aba4cc893a1721fc","at":"+17,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"c5ecfc7529a15581","at":"+1,152 (added)","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
+index 2191afaf2..96e8fd7fe 100644
+--- a/docs/plans/switch-ledger/notes/graded-notes.md
++++ b/docs/plans/switch-ledger/notes/graded-notes.md
+@@ -33,7 +33,7 @@ Three tests hold the exact lines of the student page that work out a grade. They
+ 
+ - **No new server function.** `reconcileAssignmentActivityProjection` already lets a student's page ask for their Classwork record to be worked out again, and takes nothing from the page but the lesson's name. The page asks when it saves the student's time, at most every half minute, and when the student leaves. So the grade record changes a few times for a set of notes, not once for each blank.
+ - `functions/lib/gradedNotesStore.js` (new) reads the student's own backup and counts as the card does. It writes only when more is filled in than was recorded.
+-- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. Notes saved after the lesson closed are not counted. An extension or extra time moves the close.
++- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. Notes saved after the lesson closed are not counted, but for the few minutes of step 5. An extension or extra time moves the close.
+ - **Late notes** lose what a late Classwork answer loses, and get it back the same way (`latePoints.mjs`, `studentAssignmentOverrideStore.mjs`, `latePassStore.mjs`, `latePointsReturn.mjs`). Only with `LATE_POINTS` on and a class that takes points off.
+ - **The next lesson** (`assignmentProjections.mjs`): notes are one more item only where the class chose that. As shipped they are not.
+ - `firestore.indexes.json`: the record is not indexed, as the other maps by lesson are not. This acts whatever the switch says.
+@@ -52,3 +52,12 @@ Three tests hold the exact lines of the student page that work out a grade. They
+ Run by hand: `tests/browser/gradedNotes.mjs`, with its own config that turns the switch on.
+ 
+ **Not built:** a plan's filled-in notes. When that support exists, its blanks must count as full credit.
++
++## Step 5: filled-in notes are work, and the time they count from
++
++- **One rule for "has this student done anything?"** `splitHasWork` (`gradeEvidence.js`): an answer, or a graded note filled in. The Grades list and its average, the lesson page, the lists and Home, "Ways to raise your grade", the teacher's progress and its sentence all ask it (Home, which holds no grade split, asks `notesWorkOn`, `questionWeights.js`). No count of answered questions changes.
++- **A slow connection.** Notes have the ten minutes a late answer already has (`LATE_ARRIVAL_ALLOWANCE_MS`, `lateArrivals.mjs`), at the close and at the end of a day. The time kept on the record is still when the server had them.
++- **Finished notes** are not read for again: the count stops at the grade record.
++- **Turning it on:** teachers reload MathMaster first, so that no page from before saves a lesson without the choice.
++
++Off, nothing asks: the note parts fold away, and a grade with no answer is still no grade. Tests: `gradedNotesAlone`, `gradedNotesHeld`, and more in `gradedNotesRecorded`. `studentHomeHonestCards` holds two exact lines of Home's card that changed, and holds the new ones as exactly.
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+index 3e16f3ad8..2063d8c2a 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
+@@ -7,8 +7,11 @@
+ {"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"69e71a6890efb797","at":"+179,7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"6cfa01367094bcfe","at":"+326","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"8278c5e47c506ed5","at":"+370","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"adeb3c47780acf74","at":"+460","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"eff979355b961292","at":"+474,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json b/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
+index 6b975f69d..91f340382 100644
+--- a/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
++++ b/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0a94a625db57c416","at":"+20,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"18502de1e25a9c20","at":"+55","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"990053a96892aab3","at":"+17,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
+ {"key":"a53c4ba7ed73f228","at":"+45,9","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
+diff --git a/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json b/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json
+index 50d6cb287..50154d2d4 100644
+--- a/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"a178d6d1b941be1f","at":"+1,21 (added)","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
++{"key":"a178d6d1b941be1f","at":"+1,21 (added)","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"f7ea1eacf73354e8","at":"+15","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json
+index 8ec8baa2f..ec872d09c 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json
+@@ -1,3 +1,13 @@
+ [
+-{"key":"62633d95b0eb9ba9","at":"+1,104 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"223f75e621bcd5a5","at":"+78","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"60dc32025b960842","at":"+60","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"62633d95b0eb9ba9","at":"+1,104 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"7b8dda83272ed1d7","at":"+49","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"90839810e8bfbf01","at":"+65","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"956aa469ae582a4b","at":"+11","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"b716b0c98010f1b7","at":"+102","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"b759ea1ea2103e39","at":"+92","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"e1139ff123079fa3","at":"+99","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"e6cb50b7eb0ecdcd","at":"+51","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"e8bdf209ac78d10f","at":"+97","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+index bb5a2de41..aaa84928e 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+@@ -1,8 +1,10 @@
+ [
++{"key":"049722b3f526ad42","at":"+147","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"10e3b1cc40261dcd","at":"+103,12","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"28b40df70898f7b5","at":"+30,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"4742062e833794dd","at":"+134","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"8520f5772f5f7ee8","at":"+2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+@@ -10,8 +12,10 @@
+ {"key":"8d55c09b021b7fe4","at":"+46","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"a6eb5f342389ec45","at":"+255,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"baf9a4cb3a49546a","at":"+167","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"bd7f732a3aa2ce23","at":"+127","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"c0467cf359e589fb","at":"+99","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"ca20c29b90cb69aa","at":"+26","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"cade6d1b8d3d2e6c","at":"+118,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"cb30fe99fca19820","at":"+146","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ced6e5af1b37658b","at":"+16,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+new file mode 100644
+index 000000000..6a8ce0a78
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
+@@ -0,0 +1,7 @@
++[
++{"key":"257bfc9e1be6ed9b","at":"+5","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"54aef70b35ac6d31","at":"+258","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"6c1bc15aade07a03","at":"+169","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"870625bca2daeb2e","at":"+198","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"af03f0a369580320","at":"+187","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+index aaff0c508..729476062 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
+@@ -1,6 +1,16 @@
+ [
++{"key":"18c9a8cbe0692a7b","at":"+273","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"3265ac04c1280a3d","at":"+515","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"42685e9aa139bfd8","at":"+517","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"45d95339012951eb","at":"+257","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"54f481237665b22f","at":"+28","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"6377db8ad6170a3e","at":"+271","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"6a5c5a0af615170e","at":"+264","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"6b805b8a92705a03","at":"+511","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"778fb2bc240684be","at":"+420","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7c798383c47e9dcb","at":"+734,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+-{"key":"e0f41b963a703538","at":"+379","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
++{"key":"ac287d2a88507d2e","at":"+12","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"d49f6fe40b033d61","at":"+289","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"e0f41b963a703538","at":"+379","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"fb1606d5dd1d7413","at":"+268","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentResultNextStep.js.json b/docs/plans/switch-ledger/src/platform/student/studentResultNextStep.js.json
+new file mode 100644
+index 000000000..a71585698
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/studentResultNextStep.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"97f22f5f4750cdbe","at":"+144","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/waysToRaiseModel.js.json b/docs/plans/switch-ledger/src/platform/student/waysToRaiseModel.js.json
+new file mode 100644
+index 000000000..e5516ff6a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/waysToRaiseModel.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"04fb5b4aad804e40","at":"+218","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"c56ef08599239ef1","at":"+2","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+index c353c6e68..8596bf9b6 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
+@@ -1,5 +1,8 @@
+ [
++{"key":"0a1092f72df89da1","at":"+280","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"539c640d59c0d898","at":"+275,4","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
++{"key":"740cd221ff60aa85","at":"+131","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"e6cbfcc0173cbe12","at":"+53,8","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
+ {"key":"f3c534f147439f36","at":"+338,0","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
+ {"key":"f7b67bd06e236a35","at":"+121,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/studentDashboardModel.js.json b/docs/plans/switch-ledger/src/studentDashboardModel.js.json
+new file mode 100644
+index 000000000..1a3a6b856
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/studentDashboardModel.js.json
+@@ -0,0 +1,6 @@
++[
++{"key":"64d316aa59701d9d","at":"+14","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"8f075ca7a74dce72","at":"+563","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"92151102ae60cb14","at":"+616","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"ac7ede920a4b062a","at":"+520,2","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++]
+diff --git a/functions/lib/gradedNotesStore.js b/functions/lib/gradedNotesStore.js
+index b62a5aace..8443a0548 100644
+--- a/functions/lib/gradedNotesStore.js
++++ b/functions/lib/gradedNotesStore.js
+@@ -11,7 +11,9 @@
+  *
+  * WHEN THE NOTES WERE FILLED IN is when that backup was saved, by the server's
+  * own clock (firestore.rules hold `updatedAt` to it), and never later than now.
+- * So notes saved on time are on time though this is asked late. The backup has
++ * So notes saved on time are on time though this is asked late, and they have
++ * the few minutes a late answer has for a slow connection (lateArrivals.mjs)
++ * at the close and at the end of a day. The backup has
+  * one clock for everything in it, so work saved after the lesson closed hides
+  * when older notes were filled in: those are not counted, and what was recorded
+  * before stays.
+@@ -26,12 +28,13 @@ const millisOf = (value) => (typeof value?.toMillis === "function" ? value.toMil
+ 
+ /** The student's record after counting, or null when they have none. Writes only when more is filled in than was recorded. */
+ async function recordGradedNotes(db, { studentId, assignment, now }) {
+-  const [notes, progress, { workspaceDraftDocumentId }, { assignmentFinalCloseAt }, late] = await Promise.all([
++  const [notes, progress, { workspaceDraftDocumentId }, { assignmentFinalCloseAt }, late, { countsAsDoneAt }] = await Promise.all([
+     import("../shared/gradedNotes.mjs"),
+     import("../shared/classworkNotesProgress.mjs"),
+     import("../shared/workspaceDraftSchema.mjs"),
+     import("../shared/sectionDeadline.mjs"),
+     import("../shared/latePoints.mjs"),
++    import("../shared/lateArrivals.mjs"),
+   ]);
+   const cards = progress.progressCards(assignment);
+   const gradeRef = db.collection("grades").doc(studentId);
+@@ -39,26 +42,28 @@ async function recordGradedNotes(db, { studentId, assignment, now }) {
+   const overrideRef = await studentOverrideRef(db, studentId, assignment.id);
+ 
+   return db.runTransaction(async (transaction) => {
+-    const [grade, backup, controls] = await Promise.all([
+-      transaction.get(gradeRef), transaction.get(backupRef), overrideRef ? transaction.get(overrideRef) : null,
+-    ]);
++    const grade = await transaction.get(gradeRef);
+     const gradeData = grade.exists ? grade.data() || {} : {};
+     const stored = notes.gradedNotesFor(gradeData, assignment.id);
++    // Finished notes cannot be bettered: nothing else is read.
++    if (notes.gradedNotesDone(stored) === 1) return stored;
++    const [backup, controls] = await Promise.all([transaction.get(backupRef), overrideRef ? transaction.get(overrideRef) : null]);
+     const savedAt = backup.exists ? millisOf(backup.data()?.updatedAt) : null;
+     if (!grade.exists || savedAt === null) return stored;
+ 
+     const counted = { filled: progress.notesProgress(cards, backup.data()).filled, blanks: progress.blanksOf(cards) };
+     const filledAt = Math.min(savedAt, now);
++    const countsFrom = countsAsDoneAt(filledAt);
+     const privateOverride = privateOverrideFrom(controls);
+     const profile = gradeData.profile || null;
+     const { SUPPORT_DEADLINE_TIME_ZONE } = await import("../shared/supportDeadline.mjs");
+     const closesAt = assignmentFinalCloseAt(assignment, SUPPORT_DEADLINE_TIME_ZONE, studentId, profile, { privateOverride });
+-    if (closesAt !== null && filledAt > closesAt) return stored;
++    if (closesAt !== null && countsFrom > closesAt) return stored;
+ 
+     const next = notes.gradedNotesAfter(stored, counted, new Date(filledAt).toISOString(), late.latePointsForAnswer({
+       assignment, role: "classwork", classId: gradeData.classId || null, studentId, profile, privateOverride,
+       // What the notes had earned already is never taken away.
+-      previous: { status: "attempted", bestPartialCredit: notes.gradedNotesCredit(stored) * 100 }, answeredAtMs: filledAt,
++      previous: { status: "attempted", bestPartialCredit: notes.gradedNotesCredit(stored) * 100 }, answeredAtMs: countsFrom,
+     }));
+     if (next !== stored) transaction.update(gradeRef, new FieldPath(notes.GRADED_NOTES_FIELD, assignment.id), next);
+     return next;
+diff --git a/functions/shared/lateArrivals.mjs b/functions/shared/lateArrivals.mjs
+index c78721d45..9e372b5e8 100644
+--- a/functions/shared/lateArrivals.mjs
++++ b/functions/shared/lateArrivals.mjs
+@@ -40,6 +40,14 @@ export const arrivedAfterClose = ({ capturedAt = null, finalCloseAtMs = null, no
+   return Number(now) > close + LATE_ARRIVAL_ALLOWANCE_MS && Number(capturedAt || now) <= close;
+ };
+ 
++/**
++ * When work the server first held at `savedAtMs` counts as done, where nothing
++ * on the device says when (graded notes): the allowance above, taken off. Work
++ * in just after a close, or just after midnight, is not late for the
++ * connection's sake.
++ */
++export const countsAsDoneAt = (savedAtMs) => Number(savedAtMs) - LATE_ARRIVAL_ALLOWANCE_MS;
++
+ const stable = (value) => {
+   if (Array.isArray(value)) return value.map(stable);
+   if (!value || typeof value !== 'object') return value;
+diff --git a/src/components/student/StudentDashboardView.jsx b/src/components/student/StudentDashboardView.jsx
+index 97724c6b8..13a097349 100644
+--- a/src/components/student/StudentDashboardView.jsx
++++ b/src/components/student/StudentDashboardView.jsx
+@@ -323,7 +323,7 @@ export default function StudentDashboardView({
+     const spellsOutExitTicket = Boolean(entry.assignment?.id) && entry.assignment.id === exitTicketSpelledOutOn;
+     const {
+       assignment, lifecycle, access = {}, recordedGrade, dol = {}, lesson = null,
+-      feedbackHeld, questionsTotal, questionsDone, questionsAttempted = 0, bucket,
++      feedbackHeld, questionsTotal, questionsDone, questionsAttempted = 0, notesFilled = false, bucket,
+     } = entry;
+     const excused = entry.excused === true;
+     const closed = bucket === 'practice';
+@@ -367,7 +367,7 @@ export default function StudentDashboardView({
+     // Google Classroom; only then is it worth a line here.
+     const receipt = describeClassroomReceipt({ receipt: classroomReceipt, mathMasterGrade: recordedGrade });
+     const showClassroomGrade = !feedbackHeld && Boolean(classroomReceipt) && receipt.studentVisible && receipt.grade != null;
+-    const showGrade = !excused && questionsAttempted > 0;
++    const showGrade = !excused && (questionsAttempted > 0 || notesFilled);
+     const dates = studentDueDateLines(assignment, lifecycle);
+     // Reopened work says what it can still earn, and by when, in the server's
+     // words ("Reopened: earn up to 50 until Fri, Dec 18"); it replaces the
+@@ -457,7 +457,7 @@ export default function StudentDashboardView({
+           {closed && primaryButton(CLOSED_WORK.tryAgain, () => onStartAssignment?.(assignment.id), 'again')}
+           {isRecovery && primaryButton('Open Recovery', () => openResult(assignment.id), 'recovery')}
+           {actionable && !isRecovery && primaryButton(
+-            questionsAttempted > 0 ? 'Continue' : 'Start',
++            questionsAttempted > 0 || notesFilled ? 'Continue' : 'Start',
+             () => onStartAssignment?.(assignment.id, entry.nextQuestionIndex ?? 0),
+             'start',
+           )}
+diff --git a/src/platform/grading/questionWeights.js b/src/platform/grading/questionWeights.js
+index bfbf5e270..df2f84f1e 100644
+--- a/src/platform/grading/questionWeights.js
++++ b/src/platform/grading/questionWeights.js
+@@ -17,6 +17,9 @@ export const normalizeQuestionWeight = (question = {}) => {
+ // The key of functions/shared/gradedNotes.mjs, by name: this file is in the first load.
+ const GRADED_NOTES_PART = Symbol.for('mathmaster.gradedNotesPart');
+ 
++/** Has the student filled in any graded notes on this tracker? Filled-in notes are work, with or without an answer. */
++export const notesWorkOn = (tracker) => globalThis.__GRADED_NOTES__ !== false && tracker?.[GRADED_NOTES_PART]?.worked === true;
++
+ export const weightedQuestionTotals = ({
+   tracker = null,
+   questions = [],
+diff --git a/src/platform/student/homeLateAnswers.js b/src/platform/student/homeLateAnswers.js
+index 6eb5b8c72..761be6fab 100644
+--- a/src/platform/student/homeLateAnswers.js
++++ b/src/platform/student/homeLateAnswers.js
+@@ -12,7 +12,7 @@ export const homeLateAnswerWords = ({ groups, teacherGrades, waiting }) => Objec
+     const { id } = entry.assignment;
+     const words = lateAnswerWords({
+       frozen: entry.lifecycle?.isPracticeOnly === true,
+-      displayGrade: assignmentGradeOverrideFor({ teacherGradeOverridesByAssignment: teacherGrades }, id)?.score ?? (entry.questionsAttempted > 0 ? entry.recordedGrade : null),
++      displayGrade: assignmentGradeOverrideFor({ teacherGradeOverridesByAssignment: teacherGrades }, id)?.score ?? (entry.questionsAttempted > 0 || entry.notesFilled ? entry.recordedGrade : null),
+       excused: entry.excused,
+       isTestCycle: Boolean(entry.testCycle),
+     }, waiting[id]);
+diff --git a/src/platform/student/nextView/studentNextPage.js b/src/platform/student/nextView/studentNextPage.js
+index 66c86aa3c..202efbd02 100644
+--- a/src/platform/student/nextView/studentNextPage.js
++++ b/src/platform/student/nextView/studentNextPage.js
+@@ -8,6 +8,7 @@
+  */
+ import { BUCKET } from '../../../studentDashboardModel.js';
+ import { SECTION_STATE, describeSectionWait } from '../lessonSections.js';
++import { splitHasWork } from '../../teacher/gradeEvidence.js';
+ import { GRADE_STATUS } from '../studentGradeCenterModel.js';
+ import { CLOSED_WORK } from '../studentWords.js';
+ import { formatWhenDateTime, formatWhenTime, toWhenDate } from '../studentWhen.js';
+@@ -45,9 +46,9 @@ export const nextHeaderDates = (entry, { nowValue = Date.now() } = {}) => {
+ export const nextHeaderChips = (entry, todayEntry = null, { nowValue = Date.now() } = {}) => {
+   if (entry?.status === GRADE_STATUS.EXCUSED || todayEntry?.excused) return [chip('neutral', '—', 'Excused')];
+   if (entry?.isTestCycle) return [chip('progress', '◆', todayEntry?.testCycle?.label || entry.statusLabel || 'Test')];
+-  const attempted = Number(entry?.overall?.attempted) || 0;
++  const worked = splitHasWork(entry?.overall);
+   if (entry?.frozen && todayEntry?.bucket === BUCKET.COMPLETED) return [chip('done', '✓', 'Done')];
+-  if (entry?.frozen) return [attempted > 0 ? chip('neutral', '—', CLOSED_WORK.label) : chip('late', '✕', 'Missing')];
++  if (entry?.frozen) return [worked ? chip('neutral', '—', CLOSED_WORK.label) : chip('late', '✕', 'Missing')];
+   const now = toWhenDate(nowValue) || new Date();
+   const due = toWhenDate(entry?.dueAt);
+   const chips = [];
+@@ -56,12 +57,12 @@ export const nextHeaderChips = (entry, todayEntry = null, { nowValue = Date.now(
+     else if (sameDay(due, now)) chips.push(chip('soon', '◷', `Due today ${formatWhenTime(due)}`));
+   }
+   if (todayEntry?.finished) chips.push(chip('done', '✓', 'Done'));
+-  else if (attempted > 0) chips.push(chip('progress', '▸', 'In progress'));
++  else if (worked) chips.push(chip('progress', '▸', 'In progress'));
+   else chips.push(todayEntry && todayEntry.actionable !== true ? chip('todo', '🔒', 'Not open yet') : chip('todo', '○', 'To do'));
+   return chips;
+ };
+ 
+-const sectionChip = (section, nowValue) => {
++const sectionChip = (section, nowValue, worked) => {
+   switch (section.state) {
+     case SECTION_STATE.DONE: return { chip: chip('done', '✓', 'Done') };
+     case SECTION_STATE.EXCUSED: return { chip: chip('neutral', '—', 'Excused') };
+@@ -74,7 +75,7 @@ const sectionChip = (section, nowValue) => {
+       const words = wait.startsWith(section.label) ? wait.slice(section.label.length).trim() : wait;
+       return { chip: chip('todo', '🔒', words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Opens later'), why: section.role === 'dol' || section.role === 'warmup' ? 'It opens in class' : null };
+     }
+-    default: return { chip: Number(section.attemptedCount) > 0 ? chip('progress', '▸', 'In progress') : chip('todo', '○', 'To do') };
++    default: return { chip: worked ? chip('progress', '▸', 'In progress') : chip('todo', '○', 'To do') };
+   }
+ };
+ 
+@@ -88,16 +89,17 @@ export const nextSectionRows = ({ entry, todayEntry = null, nowValue = Date.now(
+   const excused = section.state === SECTION_STATE.EXCUSED || split?.excused === true;
+   const attempted = Number(split?.attempted ?? section.attemptedCount) || 0;
+   const total = Number(split?.total ?? section.total) || 0;
++  const worked = splitHasWork(split) || Number(section.attemptedCount) > 0;
+   const canWork = section.state === SECTION_STATE.OPEN && section.workable === true && !entry?.closedByTeacher;
+   return {
+     role: section.role,
+     label: section.label,
+-    ...sectionChip(section, nowValue),
++    ...sectionChip(section, nowValue, worked),
+     answeredText: excused || !total ? '—' : `${attempted} of ${total}`,
+-    grade: excused || !split ? { kind: 'none', text: '—' } : nextGradeCell(entry, attempted > 0 ? split.score : null),
++    grade: excused || !split ? { kind: 'none', text: '—' } : nextGradeCell(entry, splitHasWork(split) ? split.score : null),
+     countsText: !excused && Number(share?.possibleWeight) > 0 && Number.isFinite(Number(share?.sharePercent)) ? `${share.sharePercent}%` : '—',
+     action: canWork
+-      ? { kind: 'continue', label: Number(section.attemptedCount) > 0 ? 'Continue' : 'Start', questionIndex: section.firstUnfinishedIndex }
++      ? { kind: 'continue', label: worked ? 'Continue' : 'Start', questionIndex: section.firstUnfinishedIndex }
+       : section.state === SECTION_STATE.RECOVERY ? { kind: 'recovery', label: 'Open Recovery' }
+         : entry?.frozen && attempted > 0 ? { kind: 'answers', label: 'Review' } : null,
+   };
+diff --git a/src/platform/student/nextView/studentNextWork.js b/src/platform/student/nextView/studentNextWork.js
+index 7e97057ba..99b3cfd22 100644
+--- a/src/platform/student/nextView/studentNextWork.js
++++ b/src/platform/student/nextView/studentNextWork.js
+@@ -23,6 +23,7 @@ import {
+   ALL_PERIODS_ID,
+   buildStudentAssignmentsCenter,
+ } from '../studentAssignmentsCenterModel.js';
++import { splitHasWork } from '../../teacher/gradeEvidence.js';
+ import { STANDING } from '../assignmentStanding.js';
+ import { TEST_CYCLE_DISCOVERY } from '../testCycleDiscovery.js';
+ import { GRADE_STATUS } from '../studentGradeCenterModel.js';
+@@ -130,7 +131,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
+   if (isClosed(row)) {
+     if (lateAnswerWords(row.gradeEntry, waiting)?.headline) return chip('progress', '◷', WAITING_FOR_TEACHER);
+     if (row.bucket === BUCKET.COMPLETED) return chip('done', '✓', 'Done');
+-    return Number(row.questionsAttempted) > 0 ? chip('neutral', '—', CLOSED_WORK.label) : chip('late', '✕', 'Missing');
++    return Number(row.questionsAttempted) > 0 || row.notesFilled ? chip('neutral', '—', CLOSED_WORK.label) : chip('late', '✕', 'Missing');
+   }
+   if (row.finished) return chip('done', '✓', 'Done');
+   if (row.standing?.standing === STANDING.LATE_OR_MISSING) {
+@@ -143,7 +144,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
+     const due = toWhenDate(row.dueAt);
+     return chip('soon', '◷', due ? `Due today ${formatWhenTime(due)}` : 'Due today');
+   }
+-  if (Number(row.questionsAttempted) > 0) return chip('progress', '▸', `In progress${dueInChip ? dueAfter(row, nowValue) : ''}`);
++  if (Number(row.questionsAttempted) > 0 || row.notesFilled) return chip('progress', '▸', `In progress${dueInChip ? dueAfter(row, nowValue) : ''}`);
+   const due = toWhenDate(row.dueAt);
+   return chip('todo', '○', dueInChip && due ? `Due ${formatWhenDate(due, { now })}` : 'To do');
+ };
+@@ -163,7 +164,7 @@ const opensText = (row, now) => {
+  */
+ export const HELD_BY_TEACHER = 'Held by your teacher';
+ export const gradeIsHeld = (entry) => Boolean(entry) && (entry.status === GRADE_STATUS.PENDING_GRADE
+-  || (entry.feedbackHeld === true && Number(entry.overall?.attempted) > 0));
++  || (entry.feedbackHeld === true && splitHasWork(entry.overall)));
+ export const nextGradeCell = (entry, value = entry?.displayGrade) => {
+   if (gradeIsHeld(entry)) return { kind: 'held', text: HELD_BY_TEACHER };
+   if (value === null || value === undefined || entry?.feedbackHeld === true) return { kind: 'none', text: '—' };
+diff --git a/src/platform/student/studentAssignmentsCenterModel.js b/src/platform/student/studentAssignmentsCenterModel.js
+index 5982296f3..ef9de7177 100644
+--- a/src/platform/student/studentAssignmentsCenterModel.js
++++ b/src/platform/student/studentAssignmentsCenterModel.js
+@@ -2,6 +2,7 @@ import { BUCKET } from '../../studentDashboardModel.js';
+ import { studentDueDates } from '../../assignmentLifecycle.js';
+ import { isTestCycleAssignment } from '../assessment/testCycle.js';
+ import { findGradeCenterEntry } from './studentGradeCenterModel.js';
++import { splitHasWork } from '../teacher/gradeEvidence.js';
+ import { normalizeGradingPeriodSettings } from './gradingPeriods.js';
+ import { TRY_AGAIN_LABEL } from './studentResultNextStep.js';
+ import { CLOSED_WORK } from './studentWords.js';
+@@ -165,7 +166,7 @@ export const RECOVERY_LABEL = 'Open Recovery';
+  */
+ export const resolveActions = ({ entry = {}, gradeEntry = null } = {}) => {
+   const lifecycle = entry.lifecycle || {};
+-  const attempted = Number(gradeEntry?.overall?.attempted) || Number(entry.questionsAttempted) || 0;
++  const worked = splitHasWork(gradeEntry?.overall) || Number(entry.questionsAttempted) > 0 || entry.notesFilled === true;
+   const closed = lifecycle.isPracticeOnly === true;
+   const excused = entry.excused === true || gradeEntry?.status === 'excused';
+   const finished = entry.finished === true;
+@@ -183,7 +184,7 @@ export const resolveActions = ({ entry = {}, gradeEntry = null } = {}) => {
+     // offered as a retry; it asks nothing of the student.
+     practiceAvailable: closed && !excused,
+     canContinue,
+-    continueLabel: attempted > 0 ? 'Continue' : 'Start',
++    continueLabel: worked ? 'Continue' : 'Start',
+     // Start/Continue lands here — the first unfinished question open now.
+     continueQuestionIndex: canContinue && Number.isInteger(entry.nextQuestionIndex) ? entry.nextQuestionIndex : null,
+     // A Recovery lives on the result page, so its button opens the result.
+@@ -194,7 +195,7 @@ export const resolveActions = ({ entry = {}, gradeEntry = null } = {}) => {
+     // look at: evidence, a closed record, an excusal, or a finished lesson.
+     // A not-started open row has nothing to show yet. The Recovery button
+     // already opens the result page, so it is not offered twice.
+-    canViewResults: !recovery && (attempted > 0 || closed || excused || finished),
++    canViewResults: !recovery && (worked || closed || excused || finished),
+     canPractice: closed && !excused,
+     practiceLabel: TRY_AGAIN_LABEL,
+   };
+@@ -254,6 +255,7 @@ export const buildAssignmentRow = ({ entry, gradeEntry, recovery = [], reopened
+     questionsTotal: entry.questionsTotal,
+     questionsDone: entry.questionsDone,
+     questionsAttempted: entry.questionsAttempted,
++    ...(entry.notesFilled ? { notesFilled: true } : {}),
+     disabled: entry.disabled === true,
+     // Status, grade and section scores come from the Grade Center entry and are
+     // never recomputed. A closed assignment with no grade entry (removed from
+diff --git a/src/platform/student/studentGradeCenterModel.js b/src/platform/student/studentGradeCenterModel.js
+index 7678b0d7d..eca5133e1 100644
+--- a/src/platform/student/studentGradeCenterModel.js
++++ b/src/platform/student/studentGradeCenterModel.js
+@@ -9,6 +9,7 @@ import {
+   gradeWeightTotals,
+   splitGrade,
+   splitGradesBySection,
++  splitHasWork,
+ } from '../teacher/gradeEvidence.js';
+ import { projectCurrentAssignmentContent } from '../assignments/currentContentProjection.js';
+ import { CLOSED_WORK } from './studentWords.js';
+@@ -253,22 +254,23 @@ export const resolveGradeStatus = ({
+   if (excused) return GRADE_STATUS.EXCUSED;
+ 
+   const attempted = Number(overall?.attempted) || 0;
++  const worked = splitHasWork(overall);
+   const total = Number(overall?.total) || 0;
+   const terminal = total > 0 && attempted === total;
+ 
+   // Past the final grading cutoff with nothing recorded. Not "missing": there
+   // is no longer any credit to recover, and marking it missing forever would be
+   // a punishment the gradebook never actually applied.
+-  if (lifecycle?.isPracticeOnly && attempted === 0) return GRADE_STATUS.PRACTICE_ONLY;
++  if (lifecycle?.isPracticeOnly && !worked) return GRADE_STATUS.PRACTICE_ONLY;
+ 
+   // A teacher holding feedback is the reason there is no number. It outranks
+   // every "done" state precisely so the screen never fills the gap with 0%.
+-  if (feedbackHeld && attempted > 0) return GRADE_STATUS.PENDING_GRADE;
++  if (feedbackHeld && worked) return GRADE_STATUS.PENDING_GRADE;
+ 
+   if (lifecycle?.isPracticeOnly) return GRADE_STATUS.GRADED;
+-  if (locked && attempted === 0) return GRADE_STATUS.LOCKED;
++  if (locked && !worked) return GRADE_STATUS.LOCKED;
+   if (terminal) return GRADE_STATUS.GRADED;
+-  if (attempted > 0) return lifecycle?.isLate ? GRADE_STATUS.LATE : GRADE_STATUS.IN_PROGRESS;
++  if (worked) return lifecycle?.isLate ? GRADE_STATUS.LATE : GRADE_STATUS.IN_PROGRESS;
+   if (lifecycle?.isLate) return GRADE_STATUS.MISSING;
+   return GRADE_STATUS.NOT_STARTED;
+ };
+@@ -284,7 +286,7 @@ export const gradeCountsTowardPeriod = ({ status, overall, weights } = {}) => {
+   if (status === GRADE_STATUS.PRACTICE_ONLY) return { counts: false, reason: EXCLUSION_REASON.PRACTICE_ONLY };
+   if (status === GRADE_STATUS.PENDING_GRADE) return { counts: false, reason: EXCLUSION_REASON.FEEDBACK_HELD };
+   if (!(Number(weights?.possibleWeight) > 0)) return { counts: false, reason: EXCLUSION_REASON.NOT_GRADEABLE };
+-  if (!(Number(overall?.attempted) > 0)) return { counts: false, reason: EXCLUSION_REASON.NO_EVIDENCE };
++  if (!splitHasWork(overall)) return { counts: false, reason: EXCLUSION_REASON.NO_EVIDENCE };
+   return { counts: true, reason: null };
+ };
+ 
+@@ -506,13 +508,13 @@ const START_STATUSES = new Set([
+ ]);
+ 
+ export const resolveGradeRowActions = ({ status, overall, lifecycle, locked = false, excused = false } = {}) => {
+-  const attempted = Number(overall?.attempted) || 0;
++  const worked = splitHasWork(overall);
+   const frozen = lifecycle?.isPracticeOnly === true;
+   const canStart = START_STATUSES.has(status) && lifecycle?.isOpen === true && !locked && !excused && !frozen;
+   const noEvidenceYet = (status === GRADE_STATUS.NOT_STARTED || status === GRADE_STATUS.MISSING)
+-    && attempted === 0 && !frozen;
++    && !worked && !frozen;
+   return {
+-    start: canStart ? { label: attempted > 0 ? 'Continue' : 'Start' } : null,
++    start: canStart ? { label: worked ? 'Continue' : 'Start' } : null,
+     viewResults: !noEvidenceYet,
+     practiceNoCredit: frozen,
+   };
+diff --git a/src/platform/student/studentResultNextStep.js b/src/platform/student/studentResultNextStep.js
+index 5be0f887e..a98a9e6c9 100644
+--- a/src/platform/student/studentResultNextStep.js
++++ b/src/platform/student/studentResultNextStep.js
+@@ -141,7 +141,7 @@ export const describeResultNextStep = ({
+ 
+   const step = { ...base, kind };
+   if (kind === RESULT_STEP.CONTINUE) {
+-    step.continueLabel = todayEntry.testCycle?.actionLabel || (attempted > 0 ? 'Continue' : 'Start');
++    step.continueLabel = todayEntry.testCycle?.actionLabel || (attempted > 0 || todayEntry.notesFilled ? 'Continue' : 'Start');
+     step.questionIndex = Number.isInteger(todayEntry.nextQuestionIndex) ? todayEntry.nextQuestionIndex : null;
+   }
+   if (kind === RESULT_STEP.WAITING) {
+diff --git a/src/platform/student/waysToRaiseModel.js b/src/platform/student/waysToRaiseModel.js
+index b619f8207..acd42c3da 100644
+--- a/src/platform/student/waysToRaiseModel.js
++++ b/src/platform/student/waysToRaiseModel.js
+@@ -1,4 +1,5 @@
+ import { formatDateTime } from '../../assignmentLifecycle.js';
++import { splitHasWork } from '../teacher/gradeEvidence.js';
+ import { GRADE_STATUS } from './studentGradeCenterModel.js';
+ import { TEST_CYCLE_DISCOVERY } from './testCycleDiscovery.js';
+ import { RECOVERY_NAME } from './studentWords.js';
+@@ -214,7 +215,7 @@ export const buildWaysToRaise = ({
+         closesAt: entry.lateDueAt || null,
+         ...startOrWait(
+           today,
+-          Number(entry.overall?.attempted) > 0 ? 'Continue' : 'Start',
++          splitHasWork(entry.overall) ? 'Continue' : 'Start',
+           `Late work is open until ${dateOf(entry)} — finish ${entry.title} for credit.`,
+         ),
+       });
+diff --git a/src/platform/teacher/gradeEvidence.js b/src/platform/teacher/gradeEvidence.js
+index d2cce4369..02844150b 100644
+--- a/src/platform/teacher/gradeEvidence.js
++++ b/src/platform/teacher/gradeEvidence.js
+@@ -50,6 +50,14 @@ export const GRADE_SHAPE = Object.freeze({
+   EXCUSED: 'excused',
+ });
+ 
++/**
++ * Is there work behind this grade: an answer, or a graded note filled in
++ * (gradedNotes.mjs)? Every screen that says "not started", "missing" or "no
++ * grade yet" asks here, so none of them calls finished notes nothing.
++ */
++export const splitHasWork = (split) => Number(split?.attempted) > 0
++  || (globalThis.__GRADED_NOTES__ !== false && split?.notes?.filled > 0);
++
+ export const SECTION_GRADE_KEYS = Object.freeze([
+   'warmup',
+   'classwork',
+@@ -120,7 +128,7 @@ const splitGradeForIndices = ({ tracker = null, questions = [], indices = [] } =
+     creditOnAttempted: weighted.creditOnAttempted,
+     // Classwork notes graded for finishing (gradedNotes.mjs): the counts, for the words below.
+     ...(globalThis.__GRADED_NOTES__ !== false && weighted.notes ? { notes: { filled: weighted.notes.filled, blanks: weighted.notes.blanks, late: weighted.notes.late } } : {}),
+-    shape: attempted === 0
++    shape: attempted === 0 && !(globalThis.__GRADED_NOTES__ !== false && weighted.notes?.filled > 0)
+       ? GRADE_SHAPE.NOT_STARTED
+       : unanswered > 0 ? GRADE_SHAPE.INCOMPLETE : GRADE_SHAPE.COMPLETE,
+   };
+@@ -269,6 +277,7 @@ export const explainGrade = (split) => {
+   if (split.shape === GRADE_SHAPE.NOT_STARTED) {
+     return `Not attempted. This is a ${split.total}-question assignment with no answers recorded — a completion gap, not a performance one.`;
+   }
++  if (globalThis.__GRADED_NOTES__ !== false && !split.attempted) return `None of the ${split.total} question${split.total === 1 ? '' : 's'} answered yet. The grade so far is from the notes.`;
+   return `${split.attempted} of ${split.total} answered, ${split.creditOnAttempted}% correct on those. The ${split.unanswered} unanswered question${split.unanswered === 1 ? '' : 's'} ${split.unanswered === 1 ? 'is' : 'are'} missing evidence, not wrong evidence.`;
+ };
+ 
+diff --git a/src/studentDashboardModel.js b/src/studentDashboardModel.js
+index afa875ab8..8d9e0fd36 100644
+--- a/src/studentDashboardModel.js
++++ b/src/studentDashboardModel.js
+@@ -11,6 +11,7 @@ import { describeTestCycleForStudent } from './platform/student/testCycleDiscove
+ import { SECTION_STATE, describeLessonSections, describeSectionWait } from './platform/student/lessonSections.js';
+ import { CLOSED_WORK, EXIT_TICKET, EXIT_TICKET_SPELLED_OUT, RECOVERY_NAME, exitTicketInSentence } from './platform/student/studentWords.js';
+ import { firstOpenLiveQuestionIndex } from './platform/student/liveSectionEntry.js';
++import { notesWorkOn } from './platform/grading/questionWeights.js';
+ import { questionIsTerminal } from './platform/student/studentWorkState.js';
+ import { resolveStudentOverride } from '../functions/shared/studentAssignmentOverrides.mjs';
+ import { questionAddressFor, studentQuestionEntries } from './app/routes/questionAddress.js';
+@@ -516,6 +517,8 @@ export const buildStudentDashboardModel = ({
+             || record.status !== 'unattempted';
+         }).length
+         : 0;
++      // Graded notes filled in are work too: something to continue, and a grade to show.
++      const notesFilled = notesWorkOn(assignmentTracker);
+       /*
+        * A TEST CYCLE IS PLACED BY ITS STAGE, NOT BY ITS REVIEW.
+        *
+@@ -557,7 +560,7 @@ export const buildStudentDashboardModel = ({
+           && (Boolean(lesson.workableNow) || recoveryReady);
+       const started = testCycle
+         ? testCycle.started && testCycle.actionRequired === true && !['testReady', 'retestReady'].includes(testCycle.key)
+-        : questionsAttempted > 0 && !done;
++        : (questionsAttempted > 0 || notesFilled) && !done;
+       const byDueDate = lifecycle.isLate ? BUCKET.PAST_DUE : dueSoon ? BUCKET.DO_NOW : BUCKET.COMING_UP;
+ 
+       /*
+@@ -610,6 +613,7 @@ export const buildStudentDashboardModel = ({
+         activity, classwork, dol,
+         disabled: testCycle ? testCycle.key === 'opensLater' : (!done && !actionable),
+         feedbackHeld, bucket, questionsTotal, questionsDone, questionsAttempted,
++        ...(notesFilled ? { notesFilled } : {}),
+         testCycle,
+         // The "Today" rule's answer for this assignment.
+         lesson,
+diff --git a/tests/platform/gradedNotesAlone.test.mjs b/tests/platform/gradedNotesAlone.test.mjs
+new file mode 100644
+index 000000000..650f45f7b
+--- /dev/null
++++ b/tests/platform/gradedNotesAlone.test.mjs
+@@ -0,0 +1,107 @@
++// NOTES DONE AND NO QUESTION ANSWERED IS WORK, ON EVERY SCREEN
++// (GRADED_NOTES; splitHasWork in gradeEvidence.js, notesWorkOn in
++// questionWeights.js). The grade was the same everywhere already
++// (gradedNotesFourWays.test.mjs); this holds the words and the average.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++globalThis.__GRADED_NOTES__ = true;
++const { ASSIGNMENTS, NOW, buildScreens } = await import('./fixtures/studentTodayScreens.mjs');
++const { withGradedNotes } = await import('../../functions/shared/gradedNotes.mjs');
++const { buildAssignmentRow } = await import('../../src/platform/student/studentAssignmentsCenterModel.js');
++const { resolveGradeStatus } = await import('../../src/platform/student/studentGradeCenterModel.js');
++const { gradeIsHeld, nextChipFor } = await import('../../src/platform/student/nextView/studentNextWork.js');
++const { nextHeaderChips, nextSectionRows } = await import('../../src/platform/student/nextView/studentNextPage.js');
++const { describeResultNextStep } = await import('../../src/platform/student/studentResultNextStep.js');
++const { buildWaysToRaise } = await import('../../src/platform/student/waysToRaiseModel.js');
++const { studentAssignmentProgress, isBelowThreshold } = await import('../../src/platform/teacher/assignmentProgress.js');
++const { explainGrade, splitGrade } = await import('../../src/platform/teacher/gradeEvidence.js');
++
++const NOTES = { on: true, graded: true, cards: ['A [[slope]] is a [[rate]] of change.'] };
++const lessons = ASSIGNMENTS.map((entry) => (entry.sections[0].role === 'classwork' ? { ...entry, classworkNotes: NOTES } : entry));
++const partFor = (assignment, filled) => withGradedNotes({
++  assignment, classworkIndices: [0], gradeData: { classId: 'class-1', gradedNotesByAssignment: { [assignment.id]: { filled, blanks: 2 } } },
++});
++/** Every screen's reading of one lesson with no answer and this many blanks filled in. */
++const read = (id, filled) => {
++  const lesson = lessons.find((entry) => entry.id === id);
++  const part = partFor(lesson, filled);
++  const screens = buildScreens({ assignments: lessons, tracker: part ? { [id]: part } : {} });
++  const entry = screens.gradeEntryOf(id);
++  const today = screens.todayEntryOf(id);
++  const row = buildAssignmentRow({ entry: today, gradeEntry: entry, nowValue: NOW });
++  return {
++    entry, today, ways: buildWaysToRaise({ gradeCenter: screens.gradeCenter, dashboard: screens.dashboard, nowValue: NOW }), summary: screens.gradeCenter.currentSummary,
++    status: entry.status, counts: entry.countsTowardPeriodGrade, reason: entry.exclusionReason, grade: entry.displayGrade, start: entry.actions.start?.label ?? null,
++    list: row.continueLabel, chip: nextChipFor(row, { nowValue: NOW }).text,
++    header: nextHeaderChips(entry, today, { nowValue: NOW }).map(({ text }) => text),
++    classwork: nextSectionRows({ entry, todayEntry: today, nowValue: NOW }).find(({ role }) => role === 'classwork'),
++    result: describeResultNextStep({ entry, todayEntry: today, nowValue: NOW }).continueLabel,
++  };
++};
++
++test('open and on time: in progress, with a grade that counts and a button that says Continue', () => {
++  const seen = read('due-today', 2);
++  assert.deepEqual([seen.status, seen.counts, seen.start, seen.list, seen.result], ['inProgress', true, 'Continue', 'Continue', 'Continue']);
++  assert.ok(seen.grade > 0);
++  assert.equal(seen.grade, seen.entry.overall.score);
++  assert.ok(seen.header.includes('In progress') && !seen.header.includes('To do'), seen.header.join());
++  assert.equal(seen.today.bucket, 'inProgress', 'Home files it under work to continue');
++  assert.deepEqual([seen.classwork.chip.text, seen.classwork.action.label, seen.classwork.grade.kind], ['In progress', 'Continue', 'number']);
++  assert.equal(seen.classwork.answeredText, '0 of 1', 'and no question is said to be answered');
++  assert.equal(seen.entry.reviewAvailable, false, 'there is no answer to review');
++});
++
++test('past the due date it is late, not missing', () => {
++  const seen = read('past-due', 1);
++  assert.deepEqual([seen.status, seen.counts], ['late', true]);
++  assert.equal(seen.summary.missing, read('past-due', 0).summary.missing - 1);
++  assert.deepEqual(seen.ways.filter(({ assignmentId }) => assignmentId === 'past-due').map(({ kind, actionLabel }) => [kind, actionLabel]), [['lateWindow', 'Continue']]);
++});
++
++test('closed: the grade is shown and counted, and no screen says Missing', () => {
++  const seen = read('closed', 2);
++  assert.deepEqual([seen.status, seen.counts, seen.reason], ['graded', true, null]);
++  assert.equal(seen.grade, seen.entry.overall.score);
++  assert.notEqual(seen.chip, 'Missing');
++  assert.ok(!seen.header.includes('Missing'), seen.header.join());
++  assert.equal(seen.classwork.grade.kind, 'number');
++  assert.equal(seen.classwork.action, null, 'no answers to review');
++});
++
++test('held by the teacher, or in a lesson that is locked, it still reads as work', () => {
++  const overall = (filled) => ({ attempted: 0, total: 2, notes: { filled, blanks: 2 } });
++  assert.deepEqual([1, 0].map((filled) => resolveGradeStatus({ overall: overall(filled), feedbackHeld: true })), ['pendingGrade', 'notStarted']);
++  assert.deepEqual([1, 0].map((filled) => resolveGradeStatus({ overall: overall(filled), locked: true })), ['inProgress', 'locked']);
++  assert.deepEqual([1, 0].map((filled) => gradeIsHeld({ feedbackHeld: true, overall: overall(filled) })), [true, false]);
++});
++
++test('no blank filled in: every word is what it was before notes could count', () => {
++  const open = read('due-today', 0);
++  assert.deepEqual([open.status, open.counts, open.reason, open.grade, open.start, open.list], ['notStarted', false, 'noEvidence', null, 'Start', 'Start']);
++  assert.equal(read('past-due', 0).status, 'missing');
++  const closed = read('closed', 0);
++  assert.deepEqual([closed.status, closed.chip, closed.header], ['practiceOnly', 'Missing', ['Missing']]);
++});
++
++test('the teacher sees it as begun, in words that fit', () => {
++  const lesson = lessons.find(({ id }) => id === 'closed');
++  const student = (filled) => ({ id: 's1', classId: 'class-1', gradesByAssignment: {}, gradedNotesByAssignment: { closed: { filled, blanks: 2 } } });
++  const progress = studentAssignmentProgress({ student: student(2), assignment: lesson });
++  assert.equal(progress.state, 'inProgress');
++  assert.equal(progress.attempted, 0);
++  assert.ok(progress.score > 0);
++  assert.equal(isBelowThreshold(progress), false, 'nothing answered is nothing to judge');
++  assert.equal(studentAssignmentProgress({ student: student(0), assignment: lesson }).state, 'notStarted');
++  const total = splitGrade({ assignment: lesson }).total;
++  assert.equal(explainGrade(splitGrade({ assignment: lesson, tracker: partFor(lesson, 2) })), `None of the ${total} questions answered yet. The grade so far is from the notes.`);
++  assert.match(explainGrade(splitGrade({ assignment: lesson })), /^Not attempted\./);
++});
++
++test('off, a filled-in record changes no word', () => {
++  globalThis.__GRADED_NOTES__ = false;
++  try {
++    const seen = read('due-today', 2);
++    assert.deepEqual([seen.status, seen.counts, seen.start, seen.list], ['notStarted', false, 'Start', 'Start']);
++  } finally { globalThis.__GRADED_NOTES__ = true; }
++});
+diff --git a/tests/platform/gradedNotesHeld.test.mjs b/tests/platform/gradedNotesHeld.test.mjs
+new file mode 100644
+index 000000000..2f23c0f9d
+--- /dev/null
++++ b/tests/platform/gradedNotesHeld.test.mjs
+@@ -0,0 +1,131 @@
++// WHERE THE GRADED NOTES CHOICE MEETS THE REST OF THE APP (GRADED_NOTES): the
++// save of Review / Edit Setup is refused once a student has started, the
++// student's page asks for the count when a save has gone through, the choice
++// is not offered on a Test, and it is kept when only the examples change.
++// Each runs the app's own code, so taking the line out turns a test red.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { canonicalV5PersistencePatch, storedAssignmentToV5 } from '../../src/platform/contract/storedAssignmentV5.js';
++import { lessonKeepsTodaysRules } from '../../functions/shared/lessonRules.mjs';
++import { compileTeacherImport } from '../../scripts/check-teacher-import.mjs';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const repo = path.resolve(here, '../..');
++const read = (file) => readFileSync(path.join(repo, file), 'utf8');
++const recorder = path.join(here, 'helpers/recordingWritesFirebase.mjs');
++const LINES = ['An [[equation]] shows two equal [[expressions]].'];
++const PLAIN = { on: true, cards: LINES };
++const GRADED = { ...PLAIN, graded: true };
++
++let app;
++let lesson;
++before(async () => {
++  for (const name of ['__GRADED_NOTES__', '__CLASSWORK_NOTES__', '__NOTES_EXAMPLES__']) globalThis[name] = true;
++  const server = await createServer({
++    configFile: false, root: repo, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
++    optimizeDeps: { noDiscovery: true, include: [] },
++    resolve: { alias: [{ find: /^firebase\/.*$/, replacement: recorder }, { find: /^.*\/firebase(?:App)?(?:\.js)?$/, replacement: recorder }] },
++  });
++  app = {
++    server,
++    recording: await server.ssrLoadModule(recorder),
++    actions: await server.ssrLoadModule('/src/app/teacher/workspaceAssignmentActions.js'),
++    kit: await server.ssrLoadModule('/src/app/teacher/teacherAuthoringKit.js'),
++    setup: (await server.ssrLoadModule('/src/components/teacher/ClassworkNotesSetup.jsx')).default,
++  };
++  const compiled = compileTeacherImport(read('teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json'));
++  assert.equal(compiled.model.isValid, true, compiled.model.errors.join('\n'));
++  lesson = { ...canonicalV5PersistencePatch(compiled.model.assignmentV5), id: 'lesson-1', assignedClassIds: ['c1'], assignedClassPeriods: ['Period 1'] };
++});
++after(() => app?.server.close());
++
++/** Review / Edit Setup, saved with these notes, on a lesson stored with those. `work`: has any student started? */
++const save = async ({ stored, notes, work }) => {
++  const existing = { ...structuredClone(lesson), classworkNotes: stored };
++  const asked = [];
++  const problems = [];
++  app.recording.callableAnswers.set('getAssignmentEvidenceSummary', (data) => { asked.push(data); return { everyStudent: true, savedWorkToo: true, hasStudentWork: work }; });
++  let preflight = { mode: 'update', existingAssignmentId: existing.id };
++  const said = (...words) => { problems.push(words.join(' ')); };
++  const actions = app.actions.createAssignmentActions({
++    authoringKit: async () => app.kit, requireAuthoringKit: () => app.kit, fetchAssignments: async () => [],
++    toastSuccess() {}, toastInfo() {}, toastWarning: said, toastError: said,
++    assignmentPreflight: preflight, setAssignmentPreflightBusy() {},
++    setAssignmentPreflight: (next) => { preflight = typeof next === 'function' ? next(preflight) : next; },
++    user: { uid: 'teacher-uid', email: 'teacher@example.test' }, assignments: [existing], allStudents: [],
++    classes: [{ classId: 'c1', period: 'Period 1', status: 'active' }],
++  });
++  const count = app.recording.updated.length;
++  // The review as it stands when nothing but the notes was touched.
++  const { assignmentV5 } = app.kit.buildAssignmentV5PreflightModel(storedAssignmentToV5(existing));
++  await actions.confirmAssignmentPreflight({ draft: { assignedClassIds: ['c1'], classworkNotes: notes, dueAt: '2026-12-10T23:59', lateDueAt: '2026-12-17T23:59' }, assignmentV5 });
++  const written = app.recording.updated.slice(count).filter(({ path: where }) => where === 'assignments/lesson-1');
++  return { asked, wrote: written.map(({ data }) => data.classworkNotes), problem: preflight?.saveProblem ? JSON.stringify(preflight.saveProblem) : problems.join('\n') };
++};
++
++test('once a student has started, a save that would start or stop grading the notes writes nothing and says why', async () => {
++  for (const [stored, notes] of [[PLAIN, GRADED], [GRADED, PLAIN], [GRADED, { ...GRADED, on: false }]]) {
++    const held = await save({ stored, notes, work: true });
++    assert.deepEqual(held.wrote, []);
++    assert.match(held.problem, /Students already have work in this lesson, so its graded notes choice cannot change/);
++    assert.deepEqual(held.asked, [{ assignmentId: 'lesson-1', everyStudent: true, savedWorkToo: true }], 'saved work is asked about too');
++  }
++});
++
++test('before anyone starts it is saved, and a save that leaves the choice alone asks nothing', async () => {
++  const saved = await save({ stored: PLAIN, notes: GRADED, work: false });
++  assert.deepEqual(saved.wrote, [{ on: true, cards: LINES, graded: true }], saved.problem);
++  const other = await save({ stored: GRADED, notes: { ...GRADED, cards: [...LINES, 'One more [[card]].'] }, work: true });
++  assert.equal(other.wrote.length, 1, other.problem);
++  assert.equal(other.wrote[0].graded, true);
++  assert.deepEqual(other.asked, []);
++});
++
++test("the student's page asks for the count after each save has gone through, and not when it failed", async () => {
++  const source = executableSource(read('src/App.jsx'));
++  const flush = region(source, 'flush: async ({ document }) => {', '\n      },', "the page's save of a student's work");
++  const run = async (saveWork) => {
++    const order = [];
++    const scope = {
++      drafts: { save: async (document) => { order.push('save'); return saveWork(document); } }, serverCopyRead: true, readServerCopy() {},
++      askForGradedNotes: async (given) => { order.push(given); }, assignmentsRef: { current: [{ id: 'other' }, { id: 'A1' }] }, activeAssignmentId: 'A1', cancelled: false,
++    };
++    const built = new Function(...Object.keys(scope), `return ({ ${flush}\n} }).flush;`)(...Object.values(scope));
++    const result = await built({ document: 'the work' }).catch(() => 'failed');
++    return { order, result };
++  };
++  assert.deepEqual(await run(async () => 'saved'), { order: ['save', { assignment: { id: 'A1' }, document: 'the work', left: false }], result: 'saved' });
++  assert.deepEqual(await run(async () => { throw new Error('offline'); }), { order: ['save'], result: 'failed' });
++});
++
++test('Pre-Flight offers the choice on a lesson, and not on one with a Test', () => {
++  const [, rule] = executableSource(read('src/components/teacher/LessonPreflightModal.jsx')).match(/\{ gradeable: (.+?) \} : \{\}\)\}/);
++  const gradeable = new Function('workingAssignmentV5', 'lessonKeepsTodaysRules', `return ${rule};`);
++  assert.equal(gradeable(storedAssignmentToV5(lesson), lessonKeepsTodaysRules), true);
++  assert.equal(gradeable({ ...storedAssignmentToV5(lesson), assessmentPolicy: { mode: 'testCycle' } }, lessonKeepsTodaysRules), false);
++});
++
++test('a change to the example cards, the lines or the tick box keeps the choice', () => {
++  const changes = [];
++  let tree;
++  const Probe = () => { tree = app.setup({ value: { ...GRADED, examples: ['one'] }, onChange: (next) => changes.push(next), questions: [], legendStyle: {}, fieldsetStyle: {}, inputStyle: {}, buttonStyle: {} }); return null; };
++  renderToStaticMarkup(React.createElement(Probe));
++  const found = [];
++  const walk = (node) => { if (Array.isArray(node)) node.forEach(walk); else if (node?.props) { found.push(node.props); walk(node.props.children); } };
++  walk(tree);
++  const one = (pick) => { const hits = found.filter(pick); assert.equal(hits.length, 1); return hits[0]; };
++  one((props) => 'room' in props).onChange(['one', 'two']);
++  one((props) => 'data-notes-lines' in props).onChange({ target: { value: LINES[0] } });
++  one((props) => 'data-notes-on' in props).onChange({ target: { checked: false } });
++  assert.deepEqual(changes.map(({ graded }) => graded), [true, true, true]);
++  assert.deepEqual(changes[0].examples, ['one', 'two']);
++  one((props) => 'data-notes-graded' in props).onChange({ target: { value: 'no' } });
++  assert.equal('graded' in changes[3], false, 'and the choice itself takes it away');
++});
+diff --git a/tests/platform/gradedNotesRecorded.test.mjs b/tests/platform/gradedNotesRecorded.test.mjs
+index e3f7a4f79..410fd2c8a 100644
+--- a/tests/platform/gradedNotesRecorded.test.mjs
++++ b/tests/platform/gradedNotesRecorded.test.mjs
+@@ -3,6 +3,7 @@
+ // student with the lesson's name and nothing else.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
+ 
+ globalThis.__GRADED_NOTES__ = true;
+ globalThis.__LESSON_RULES__ = true;
+@@ -15,6 +16,8 @@ const { buildQuestionDraftKey } = await import('../../src/questionDraftStorage.j
+ const { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument, workspaceDraftDocumentId } = await import('../../functions/shared/workspaceDraftSchema.mjs');
+ const { gradedNotesAfter, gradedNotesCredit, nextLessonNotes } = await import('../../functions/shared/gradedNotes.mjs');
+ const { evaluateClassworkCompletionRule } = await import('../../functions/shared/assignmentProjections.mjs');
++const { studentAssignmentOverrideId } = await import('../../functions/shared/studentAssignmentOverrides.mjs');
++const { LATE_ARRIVAL_ALLOWANCE_MS } = await import('../../functions/shared/lateArrivals.mjs');
+ const { returnLatePoints } = await import('../../functions/shared/studentAssignmentOverrideStore.mjs');
+ 
+ const NOW = Date.parse('2026-12-09T18:00:00.000Z'); // a Wednesday, noon in Texas
+@@ -118,6 +121,40 @@ test('after the lesson closes nothing more is counted, but notes saved before it
+   // The student's own extension moves their close.
+   const extended = world({ ...closed, savedAt: NOW - HOUR, studentOverrides: { [A.student]: { lateDueAt: later(DAY) } } });
+   assert.equal((await ask(extended)).notes?.filled, 4);
++  // So does one kept in their own record, where extensions are kept now.
++  const own = (more) => ({ ...world({ ...closed, savedAt: NOW - HOUR }), [`studentAssignmentOverrides/${studentAssignmentOverrideId(A.student, A.assignment)}`]: { studentId: A.student, assignmentId: A.assignment, ...more } });
++  assert.equal((await ask(own({ lateDueAt: later(DAY) }))).notes?.filled, 4);
++  assert.equal((await ask(own({}))).notes, null, 'a record that gives no time gives none');
++});
++
++test('notes that reach the server a few minutes after the close count, as a late answer does on a slow connection', async () => {
++  const closedAt = NOW - 2 * HOUR;
++  const closed = { dueAt: new Date(closedAt).toISOString(), lateDueAt: null };
++  for (const [after, counted] of [[60_000, true], [LATE_ARRIVAL_ALLOWANCE_MS, true], [LATE_ARRIVAL_ALLOWANCE_MS + 1, false]]) {
++    const { notes } = await ask(world({ ...closed, savedAt: closedAt + after }));
++    assert.equal(notes?.filled ?? null, counted ? 4 : null, `${after} ms after`);
++    if (counted) assert.equal(notes.updatedAt, new Date(closedAt + after).toISOString(), 'the time kept is when the server had them');
++  }
++});
++
++test('finished notes are not counted again: nothing but the grade record is read', async () => {
++  const done = { filled: 4, blanks: 4, firstAt: later(-DAY), updatedAt: later(-DAY) };
++  const { recordGradedNotes } = createRequire(import.meta.url)('../../functions/lib/gradedNotesStore.js');
++  const reads = async (notes) => {
++    const seen = [];
++    const seed = world({ notes });
++    const ref = (path) => ({ path, collection: (name) => ({ doc: (id) => ref(`${path}/${name}/${id}`) }) });
++    const db = {
++      collection: (name) => ({ doc: (id) => ref(`${name}/${id}`) }),
++      runTransaction: (run) => run({ get: async ({ path }) => { seen.push(path); return { exists: path in seed, data: () => seed[path] }; }, update() {} }),
++    };
++    const result = await recordGradedNotes(db, { studentId: A.student, assignment: { id: A.assignment, ...seed[LESSON] }, now: NOW });
++    return { seen, result };
++  };
++  const finished = await reads(done);
++  assert.deepEqual(finished.seen, [GRADE]);
++  assert.deepEqual(finished.result, done);
++  assert.ok((await reads({ ...done, filled: 3 })).seen.includes(BACKUP), 'unfinished ones are');
+ });
+ 
+ const TEN_A_DAY = rules({ latePointsEachDay: 10, lateLowestCredit: 50 });
+@@ -127,6 +164,10 @@ test('late notes lose what a late Classwork answer loses, and never what they ha
+   const { notes } = await ask(world({ ...LATE, ...TEN_A_DAY }));
+   assert.deepEqual([notes.latePoints.days, notes.latePoints.keeps, notes.latePoints.role], [2, 80, 'classwork']);
+   assert.equal(gradedNotesCredit(notes), 0.8);
++  // In just after midnight in Texas is the day before's: one day late, not two.
++  const midnight = Date.parse('2026-12-09T06:00:00.000Z');
++  const daysAt = async (savedAt) => (await ask(world({ ...LATE, ...TEN_A_DAY, savedAt }))).notes.latePoints.days;
++  assert.deepEqual([await daysAt(midnight + 60_000), await daysAt(midnight + LATE_ARRIVAL_ALLOWANCE_MS)], [1, 2]);
+   const early = { filled: 3, blanks: 4, firstAt: later(-3 * DAY), updatedAt: later(-3 * DAY) };
+   assert.equal(gradedNotesCredit((await ask(world({ ...LATE, ...rules({ latePointsEachDay: 50 }), notes: early }))).notes), 0.75, 'three on time are worth 75 and the late one adds nothing');
+   assert.equal((await ask(world({ ...LATE }))).notes.latePoints, undefined, 'a class with no late points takes none');
+diff --git a/tests/platform/studentHomeHonestCards.test.mjs b/tests/platform/studentHomeHonestCards.test.mjs
+index fe313d4fa..cebc52b0d 100644
+--- a/tests/platform/studentHomeHonestCards.test.mjs
++++ b/tests/platform/studentHomeHonestCards.test.mjs
+@@ -116,7 +116,7 @@ test('buttons: See results / Try it again — no credit / Open Recovery / Start
+   assert.match(assignmentCard, /const actionable = !finished && \(entry\.actionable \?\? !entry\.disabled\) === true;/);
+   assert.match(assignmentCard, /const isRecovery = actionable && entry\.action === 'recovery';/);
+   assert.match(assignmentCard, /\{isRecovery && primaryButton\('Open Recovery', \(\) => openResult\(assignment\.id\)/);
+-  assert.match(assignmentCard, /\{actionable && !isRecovery && primaryButton\(\s*questionsAttempted > 0 \? 'Continue' : 'Start',\s*\(\) => onStartAssignment\?\.\(assignment\.id, entry\.nextQuestionIndex \?\? 0\)/);
++  assert.match(assignmentCard, /\{actionable && !isRecovery && primaryButton\(\s*questionsAttempted > 0 \|\| notesFilled \? 'Continue' : 'Start',\s*\(\) => onStartAssignment\?\.\(assignment\.id, entry\.nextQuestionIndex \?\? 0\)/);
+   // The result page is the new prop, with Start (which lands on the result
+   // when nothing is open) only as the fallback for a caller without it.
+   const openResult = region(view, 'const openResult = (assignmentId) => {', '\n  };', 'openResult');
+@@ -134,7 +134,7 @@ test('waiting work says what it is waiting for, with no Start button', () => {
+ 
+ test('excused work shows Excused and no grade', () => {
+   assert.match(assignmentCard, /const excused = entry\.excused === true;/);
+-  assert.match(assignmentCard, /const showGrade = !excused && questionsAttempted > 0;/);
++  assert.match(assignmentCard, /const showGrade = !excused && \(questionsAttempted > 0 \|\| notesFilled\);/);
+   assert.match(assignmentCard, /\{showGrade && \(/);
+ });
+ 
