@@ -403,6 +403,22 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:55 UTC: THE CHECKER RESTATED ON MAIN `666581f983f9`: same files, new trees; its whole suite must run again
+
+All thirteen files of `slice-patches/unworked-answers/` and the four of `slice-patches/answer-forms/` apply as they are; no sum changes; none shares a file with 1039. Trees after each:
+
+| File | Tree | File | Tree |
+| --- | --- | --- | --- |
+| 00 | `7b5b25cff620` | 04 | `816b8f1ff174` |
+| 01 | `3212dadb2122` | 05 | `0eecfc404473` |
+| 01b | `9158a4611146` | 06 | `2a2ab383cfc7` |
+| 02 | `85497b127a88` | 07 | `6438d98a8add` |
+| 02b | `5186f4b4fad2` | 08 (AC23) | `242d6acb8827` |
+| 02c | `554e1221666e` | answer forms 01 to 04 | `0261d1739b20`, `a2e34d5b2101`, `2f21939242da`, `d30dc958371b` |
+| 03 | `6c2516962ea3` | | |
+
+Ledger 0 on both ends. Nearest tests, 1039's own among them: 489, 0 fail on `242d6acb8827`; 97, 0 fail on `d30dc958371b`. **The whole suite must be repeated for READY:** 1039 changes how the shared algebra reader is wired, and graders use it. The run on the old end `0db2d72b518f` goes on as an early warning (over 18,500 tests, none failed so far); the run on `242d6acb8827` follows it. Both auditors are told to start reading now. AC9 and AC10 still wait for the browser check.
+
 ## 30 December 2026, 23:54 UTC: HINTS JOIN RESTATED ON MAIN `666581f983f9`: same seventeen files, new trees, end `3690d7cc368d`. A card under H-TOOL: easy to place. The lane's account of outside addresses. Track 14: 02 and 03 cut again
 
 **Hints join on the new main (tree `0d5191cb13bc`).** All seventeen files apply AS THEY ARE; no patch sum changes; main's 12 changed files share none with them. Only the trees move:
