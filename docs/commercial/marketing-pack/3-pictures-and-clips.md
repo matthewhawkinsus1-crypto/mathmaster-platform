@@ -27,7 +27,7 @@ Five clips, 1920 x 1080, no sound, pointer visible, no side menu.
 | [clips/4-practice-weakest-skill.mp4](clips/4-practice-weakest-skill.mp4), 14 seconds | Test results by skill. The student presses Practice on the weakest one, and the first question opens | The feature: **now. HOLD the clip** until the new spelling ships |
 | [clips/5-warm-up-recovery.mp4](clips/5-warm-up-recovery.mp4), 16 seconds | The last practice question unlocks a Warm-Up Recovery, and the student opens it | The feature: **now. HOLD the clip** until the new spelling ships |
 
-**Why two are on hold:** they show "Practice" and "practicing". The launch version still says "Practise" and "practising" on those screens until the owner approves the change. **No clip needs a feature that is switched off.** Two older pictures, [student-math-path](pictures/student-math-path.jpg) and [student-test-results](pictures/student-test-results.jpg), show the old spelling. They match the launch version today, and need a new shot once the change ships.
+**Why two are on hold:** they show "Practice" and "practicing". The owner approved that spelling on 30 December, and it ships with the launch releases. Until it is live, those screens still say "Practise" and "practising". **Use both clips from the day it is live.** The pictures [student-math-path](pictures/student-math-path.jpg) and [student-test-results](pictures/student-test-results.jpg) were taken again with the new spelling and wait for the same day. **No clip needs a feature that is switched off.**
 
 ## Student
 
@@ -41,9 +41,9 @@ Five clips, 1920 x 1080, no sound, pointer visible, no side menu.
 | [clips/worked-example.mp4](clips/worked-example.mp4), 20 seconds | The same example, step by step, with a reason for each step | **Now** |
 | [student-home](pictures/student-home.jpg) | What to do next | **Now** |
 | [student-home-phone](pictures/student-home-phone.jpg) | The same page at phone size | **Now.** Do not name a phone model: none was tested |
-| [student-math-path](pictures/student-math-path.jpg) | A week of practice, half done | **Now** |
+| [student-math-path](pictures/student-math-path.jpg) | A week of practice, half done | The feature: **now. HOLD the picture** until the new spelling ships |
 | [student-grades](pictures/student-grades.jpg) | The grade, and a way to raise it | **Now** |
-| [student-test-results](pictures/student-test-results.jpg) | A test by skill, with practice for each | **Now** |
+| [student-test-results](pictures/student-test-results.jpg) | A test by skill, with practice for each | The feature: **now. HOLD the picture** until the new spelling ships |
 
 ## Teacher
 

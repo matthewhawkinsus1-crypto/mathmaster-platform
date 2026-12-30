@@ -117,6 +117,7 @@ Most lines are from `docs/commercial/district-papers/` and its own notes, and fr
 - **Clip 4:** the made-up school cannot start a practice session. So the real server functions ran on this machine, with a local test database and the repository's own Algebra I question bank, and answered the page. The question is a real one.
 - **Clip 5:** seven right answers were given before the recording. The eighth, on camera, unlocks it. The harness runs the server's own Recovery rules.
 - **Checked:** a program read the words on screen during each recording for test words, email addresses, named outside systems, "Insufficient Evidence" and the old spelling, and found none. Frames of each clip were looked at every two seconds, and every second for clip 2.
+- **Two pictures taken again:** `student-math-path` and `student-test-results`, in the same copy with both spelling patches, at the size and framing they had. Their words were checked by looking and by a search, on the test results page, for the old spelling.
 
 ## Not tried
 

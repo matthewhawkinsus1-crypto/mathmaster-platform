@@ -8,7 +8,7 @@
 | --- | --- |
 | [1. Feature sheet](1-feature-sheet.md) | What is live now, what comes at launch, what is only planned |
 | [2. Approved wording](2-approved-wording.md) | Sentences to use on privacy, security, accessibility and AI, with the ones not to use beside them |
-| [3. Pictures and clips](3-pictures-and-clips.md) | 19 pictures and 6 short clips to use. Three pictures and two clips to hold back |
+| [3. Pictures and clips](3-pictures-and-clips.md) | 17 pictures and 6 short clips to use. Three pictures to hold back. Two more pictures and two clips wait only for the new spelling ("Practice") to go live |
 | [4. Do not say](4-do-not-say.md) | The list to check every page against |
 | [Notes](notes.md) | The file or test behind each line. **For our own review. Not for the writer to quote** |
 
