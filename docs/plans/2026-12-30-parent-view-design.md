@@ -91,6 +91,13 @@ How families and districts are kept apart in the rest of the platform: **detail 
 | Grades | Question 4, after the first sign-in works |
 | Due dates and missing work | Question 4. Until it is answered, the model has no part for them. |
 
+**Rules for those steps, from the audit of the model:**
+
+- One tie is kept for one parent and one child, and changed when the district's answer changes.
+- A row in the district's list with a number that cannot be read is refused when the list is loaded.
+- The model is handed only this parent's own ties, never a whole district's.
+- A grade goes out as a percentage, with no count of points or questions.
+
 The earlier estimate for the whole sign-in is 55 to 87 working days for one person. It is a judgment, not a measurement, and I have not redone it.
 
 **For an attorney:** does the Texas parent-login law (Education Code §26.006(e)) cover MathMaster? Is a look-only sign-in enough? Is 30 days the right time to keep a parent's details?

@@ -4,7 +4,7 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627c`. Not appli
 
 | # | File | Tree after | What |
 | --- | --- | --- | --- |
-| 01 | `01-WHAT-A-PARENT-MAY-READ.patch` | `6e4baab3cf93` | A model of what a parent may read, with its tests. Its switch is off, no part is open, and nothing imports it. |
+| 01 | `01-WHAT-A-PARENT-MAY-READ.patch` | `3e9fcff0f765` | A model of what a parent may read, with its tests. Its switch is off, no part is open, and nothing imports it. |
 
 The sha256 is in `SHA256SUMS`. Apply with `git apply --index`. What was run is in `docs/handoffs/lanes/parent-view.md`.
 

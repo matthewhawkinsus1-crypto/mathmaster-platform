@@ -8,17 +8,17 @@
 | --- | --- |
 | Ten owner questions | Posted for the owner by the lanes lead as PV1 to PV10, 30 December. **None answered yet.** |
 | The design, `docs/plans/2026-12-30-parent-view-design.md` | Written. It points to the audited design of 22 December, which stays the build plan. |
-| Patch 01, a model of what a parent may read | Cut. **Not READY:** the audit said TAKE WITH CHANGES on the first cut (`docs/handoffs/lanes/audit-t04.md` on `claude/lane-audit-t04`). This is the second cut, with those changes in. Its whole suite is running, and the auditor has not read it. The lanes lead said yes to the new files on 30 December. |
+| Patch 01, a model of what a parent may read | Cut. **Not READY:** the audit said TAKE WITH CHANGES on the first cut (`docs/handoffs/lanes/audit-t04.md` on `claude/lane-audit-t04`). The second cut had them in: TAKE, on condition that the whole suite ended green. **It did not: one test was red,** because the new switch had no row in the switch table. This is the third cut: that row, and one comment line the auditor asked for. Its whole suite is running, and the auditor has not read it. The lanes lead said yes to the new files on 30 December. |
 
 ## The patch
 
 | File | sha256 | Tree before | Tree after |
 | --- | --- | --- | --- |
-| `slice-patches/parent-view/01-WHAT-A-PARENT-MAY-READ.patch` | `d01bf1b9af3b8408fbcf2c2972d02fcc0ce04dc8b297ec4cc950aa2dc8ff9ff0` | `e0e6a530627c` | `6e4baab3cf93` |
+| `slice-patches/parent-view/01-WHAT-A-PARENT-MAY-READ.patch` | `b133e0f46c7991f84b2573147181ced897e6fca80f2795e8301e035393faf3f1` | `e0e6a530627c` | `3e9fcff0f765` |
 
-The first cut was `afb8df3297e6`, tree `ba583c6a0c26`; it is replaced.
+The first cut was `afb8df3297e6`, tree `ba583c6a0c26`; the second `d01bf1b9af3b`, tree `6e4baab3cf93`; both are replaced.
 
-Four new files and no changed one: `functions/shared/parentAccess.mjs`, `tests/platform/parentAccess.test.mjs`, one switch-ledger record and one note. The switch, `PARENT_VIEW`, is off, and nothing imports the file.
+Four new files, and one row added to `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`: `functions/shared/parentAccess.mjs`, `tests/platform/parentAccess.test.mjs`, one switch-ledger record and one note. The switch, `PARENT_VIEW`, is off, and nothing imports the file.
 
 ## What was run, on the tree after
 
@@ -28,9 +28,9 @@ Four new files and no changed one: `functions/shared/parentAccess.mjs`, `tests/p
 | Breaks: 54 single changes to the model | 54 of 54 turn the tests red (`slice-patches/parent-view/breaks.mjs.txt`) |
 | Lint, on the two new files | exit 0; the whole of it is running |
 | Switch ledger, one step from the base | exit 0 |
-| Built site against the base's | running again on this cut (the first cut: the same, byte for byte) |
-| First load, sign-in / student Home / teacher Home | running again on this cut (the first cut: 138,273 / 663,035 / 789,202 before and after) |
-| Whole unit suite and `tests/tools` | running |
+| Built site against the base's | running again on this cut (the second cut: the same, byte for byte) |
+| First load, sign-in / student Home / teacher Home | running again on this cut (the second cut: 138,273 / 663,035 / 789,202 before and after) |
+| Whole unit suite and `tests/tools` | running again on this cut. The second cut: 25,587 tests, 25,584 pass, 1 fail (above), 2 skipped; tools 2,165 of 2,165 |
 
 **Not run:** any browser job or emulator suite. CI's planner would choose `answer-acceptance-audit`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates` and `student-teacher-journeys`, because the new file is under `functions/shared/`. No page or function loads it.
 
