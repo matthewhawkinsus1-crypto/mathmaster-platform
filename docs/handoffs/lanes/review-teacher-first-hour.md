@@ -865,7 +865,11 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 **Two notes on the line itself, not from row 55:** `npm run ledger:switches` measured from today's main exits 1 on the bare tip too, because main has moved past it (`ownSettingsSwitch.js` and others); measured from the tip it is 0. `audit:theme-colors` is green here, on the tip and on row 55.
 
-Under way: the whole unit suite, audit three's read, `teacher-new-view` and `app-urls` (it opens the sign-in screen and saves the bell schedule).
+**READY, 30 December, 09:09 UTC, but for the yes to merge.**
+
+- **Audit three, 08:21 UTC:** all fifteen CONFIRMED, TAKE; the five re-cut in code read again, no sentence changed.
+- **Browser jobs: 2 asked, 2 run, 2 pass,** no alarm: `app-urls` (19 commands; it opens the sign-in screen and saves the bell schedule) and `teacher-new-view` (3).
+- **The whole unit suite on `ed8a2649e983`:** 25,616 tests, 25,609 pass, 2 skipped, 5 fail. **The five are this machine's:** all in `anthropicProvider.test.mjs`, "Cannot find module '@anthropic-ai/sdk'", in a checkout whose server packages were old. With the packages installed, that file passes, 13 of 13. The suite was not run again whole. `tests/tools` 0; of 22 plain checks 21 at 0, and `ledger:switches` as said above.
 
 ## THE FIFTEEN NOW: after the fourth joined set, 26 December, 14:19 UTC
 
