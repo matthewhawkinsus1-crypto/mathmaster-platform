@@ -6,10 +6,10 @@ By the auditor for track 3, asked by the lanes lead, 30 December 2026. This page
 
 | Patch | sha256 | Tree after | Verdict |
 | --- | --- | --- | --- |
-| 02, on 01c | `aabdaa16e564` | `dc9eb97804e2` | **TAKE, after the owner's yes** |
-| 03 | `db21bd52fdd8` | `36fd64a55300` | **TAKE, after the owner's yes** |
+| 02, on 01c | `aabdaa16e564` | `dc9eb97804e2` | **TAKE WITH CHANGES.** My TAKE of earlier this evening is withdrawn |
+| 03 | `db21bd52fdd8` | `36fd64a55300` | **WAITS FOR 02** |
 
-All that was asked for is in. One rare case stays as a known limit, by message.
+**Correction, 30 December, late evening.** Track 6's auditor swept all 55 lesson files with 60 made-up students each and found cases that 02 still lets through. I wrote a sweep of my own and it finds the same kinds. My TAKE rested on too little: a count of this kind in two lessons only, against a student's other questions only, and 3 students over the rest. The details went by message. The rows below are what ran and stand as they are, but they do not show that 02 does its job.
 
 | What ran | Result |
 | --- | --- |
@@ -18,7 +18,7 @@ All that was asked for is in. One rare case stays as a known limit, by message.
 | Built site, switches off, base against the end tree | 745 files, byte for byte the same |
 | Breaks by my own hand in 02 and 03 | 42: 39 caught. The other three are with the lane; none is a reason to wait |
 | My own count, 60 made-up students in each of two lessons, that asked for the last change | 0 and 0 |
-| My own matcher over all 55 lesson files, 3 students | read by hand: only chance matches left, and the known limit. 11 of 3,238 example views have no example now, no practice problem is lost |
+| My own matcher over all 55 lesson files, 3 students | read by hand: only chance matches left, and the known limit (**too few students: see the correction**). 11 of 3,238 example views have no example now, no practice problem is lost |
 | On the sealed rig, "proved" first, Chromium, the lesson's own screen, switch off beside switch on, 1366 and 360 wide, three questions | what should be held is held, what should play plays, no page error, nothing scrolls sideways |
 | Near tests on the end tree | 174 of 174, nothing skipped |
 | Lint; switch ledger from `9c9f13f819e7` in one step | 0 errors; 0 |
