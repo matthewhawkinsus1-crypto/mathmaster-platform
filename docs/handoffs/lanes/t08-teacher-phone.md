@@ -1,0 +1,77 @@
+# Track 8: a phone's own layout for the teacher's pages
+
+Branch `claude/lane-t08-teacher-phone`. **Base: `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when this lane started, 30 December 2026.** No app file is changed yet; no patch is cut.
+
+## Step 1: the walk
+
+Sealed rig `8590bdb9345e`, ended "proved". Made-up school only, Chromium imitating a phone (touch, phone width), light theme. A real phone, Safari, dark theme and large text were not looked at.
+
+- **Every tab, all classes, at 390 by 844 and 360 by 740:** 32 in the new view, 23 in the usual view, each size. Pictures: `new-view-a`, `new-view-b`, `new-view-360`, `usual-view`, `usual-view-360`.
+- **One class chosen, or a thing opened:** pictures `new-view-opened-a` to `-d`, most at 390, seventeen at 360.
+- **Not reached, so not ranked:** the question editor (the made-up lessons have no course and the app refuses); the five TEAMS tabs with a linked class; an exam or Live Challenge in progress; Attendance's reason box and the Points box with a keyboard up.
+- **The keyboard** was stood in for by a shorter window (508 of 844), in two places: Conduct's Find and Contact's notes. Neither box was covered. The bars at the top and foot took 178 of the 508 pixels. A real keyboard is still to be tried.
+- No page of either view scrolls sideways as a whole. Tables slide inside their own boxes.
+
+### The new view, worst first (390 by 844)
+
+| # | Page | What a thumb cannot do | Measured |
+| --- | --- | --- | --- |
+| 1 | Gradebook, one lesson's scores | See a student's Warm-Up, Classwork, Practice and DOL together, or reach "Details", where grades are acted on, without sliding | 366 of 823 px shown; 7 of 9 columns off, "Details" the last. The table starts most of a screen down |
+| 2 | Library, "Assign to class" | See the form as one thing. It opens inside the lesson's card far down Assignments, under a message, with classes and "Save Dates" below the screen | page moved 3,834 px down; the classes and "Save Dates" are off the screen |
+| 3 | Class grid | Compare or find a lesson; nothing says the grid slides | 364 of 4,470 px shown; about 2 of 36 lessons |
+| 4 | Schedule | Set a bell's Start or End, or a course level, without sliding | bell times 328 of 560 px, both time boxes off; courses 328 of 640 |
+| 5 | Students | See Mastery, Supports or Math Path, or press "Open", without sliding (the name opens the student too) | 364 of 640 px; 17 screens for 169 students |
+| 6 | Mastery: Item Analysis and Student Matrix | Read a question beside its numbers | Item Analysis 326 of 1,080 px, 9 columns off |
+| 7 | Files (CSV) | Find one lesson; tick boxes are small | 52.6 screens with all classes, 10.1 with one; 209 controls under 32 px |
+| 8 | Live room | See the class: the lesson controls come first | 11.7 screens |
+| 9 | Tests, the live proctor table | Reach the proctor's actions | 366 of 760 px; that column is off (the table was empty) |
+| 10 | Class page, Readiness, Accounts | Get to one student quickly | 10.5, 24.9 and 43.3 screens |
+| 11 | Lesson review | Start reading: a message covers the steps at the top | 7.1 screens; Back and Next stay in reach |
+| 12 | Weekly Path | See a student's grade and engagement without sliding | 332 of 640 px |
+| 13 | Conduct, Attendance | Nothing is out of reach; they are long | 6.1 and 6.6 screens |
+
+The rest (Home, To review, Differences to TEAMS gradebook unlinked, Contact, Failure notices, Points & passes, Library's list, Pacing, Class settings, Google Classroom, Math Tools, Path Simulator, Demo) has nothing out of reach in what was seen. Everywhere, most buttons are 32 to 43 px high; 44 is the usual size for a thumb.
+
+### The usual view
+
+- The heading and class box take the first 303 px of every page, and the menu shows under 3 of its 23 names and stays at its start when a later one is chosen.
+- Action Center: 35.1 screens; its button column is off the edge (274 of 640 px).
+- Grades: 320 of 797 px, "Details" off. Students, Schedule and Secure Exams: as in the new view, a little narrower.
+- Home: 11.9 screens, against 2.9 in the new view.
+
+## The three worst: designs
+
+Picture: `t08-teacher-phone/three-worst-today-and-proposed.jpg` (today, then drawn; the drawn numbers are invented).
+
+1. **Gradebook.** Each student is one line: name, overall grade, the four part scores beneath. The whole line opens the student's details. The counts become three buttons that filter. ID, activity and condition move to the details.
+2. **Assign to class.** A page of its own: classes, due, late, DOL day, with Cancel and Save always at the foot. The same boxes and the same save.
+3. **Class grid.** One lesson at a time, students down, arrows to the lesson before and after, and a list to jump. A press opens the same work as today.
+
+## Overlaps
+
+| With | What | So |
+| --- | --- | --- |
+| Visitor walk of the new view, W7 | shades a table's edge; makes the bell times fit | #4's bell times are that patch's. This lane starts from it if the owner says yes |
+| The same, W9, W11, W12 | the message after "Assign to class"; Mastery's part and the math tool brought on screen | not redone here |
+| Row 167 | the usual view's Action Center as cards on a phone (`c74ca7383ddc`, the owner's yes, Q347, held); the bell schedule | not redone here |
+| Teacher view lane, P5 and T1 | the bottom bar, 32 px controls, tablet widths | kept as the start |
+| Track 9 | full screen and a desktop view on a phone | its "desktop view" must turn this layout off: one agreed mark on the page is needed |
+
+## Proposed split
+
+- **A (this lane):** the switch, the shared list-row and full-page form, Gradebook, Class grid, Students, Mastery, Tests.
+- **B:** making and giving work: Assign to class, Assignments, Library, Lesson review, question editor, Weekly Path, Pacing.
+- **C:** the live day and the rest: Live room, Class page, Attendance, Conduct, Live Challenge, TEAMS, Files, Families, Setup.
+
+B and C start once A's switch and shared parts are pushed.
+
+## Owner questions, sent to the lanes lead
+
+- **PH1** Phone layout for the new teacher view only, the usual view left as it is? Recommended: yes.
+- **PH2** Gradebook on a phone as one line a student, as drawn? Recommended: yes.
+- **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
+- **PH4** Class grid on a phone as one lesson at a time, as drawn? Recommended: yes.
+
+## Run and not run
+
+Run: the walk only. Not run: any test, lint, build check, ledger or first-load measure; nothing in the app has changed. The walk's scripts are in `t08-teacher-phone/walk/`.
