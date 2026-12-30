@@ -250,10 +250,12 @@ The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line
 
 ## 51: a calculator opened before the frame comes (30 December; at audit eight)
 
-`51-05-M-calculator-before-the-frame.patch`, sha256 `694da5cd24e7c8687352224c7df1cc1103390700b6cd03d24fa13c0503187f4c`, after 50 (tree `2e8d49129485`); tree `a9c1282e62ed`. New student view only.
+`51-05-M-calculator-before-the-frame.patch`, sha256 `f252dfcfc223529432526b675f8e40dad80e6c80f608a45c372b2fe9e17f09a4`, after patch 10 of the polish fixes lane's set (`fb0657dd00`, tree `f287cf8a34a6`); tree `89dbba56f591`. New student view only.
 Found by audit eight, older than 49 and 50. On a slow connection, a graphing calculator opened before the frame's file came stayed over Submit and the tools until it was
 closed. The frame now has it drawn again as it arrives, so it goes beside the work. One the student has moved stays. Its check is red without the line.
 Before building: no open pull request and none of the polish fixes lane's patches touches that calculator's file, and this patch does not either.
 Its first form was red in `studentQuestionFrame.test.mjs`: no file of the frame may name a calculator. The line now lives in `questionCalculatorPlace.js`, which places them; the test is unchanged.
 On its tree: `newStudentViewQuestion` 306 of 306, `newStudentViewFrame` 130, 170 related tests, ledger from 50 0, lint 0. Switched off, the build is patch 7's byte for byte; switched on,
 nothing is added to the first load as written (1,918,612). No full suite.
+The runs were on the cut after 50 (`694da5cd24e7`, tree `a9c1282e62ed`), whose src and tests are the same. The records are made for the whole set in one step: ledger 0 from the
+launch line `c24eba13a3`; from patch 10 alone it is 1, for the import line that 50 changes too.
