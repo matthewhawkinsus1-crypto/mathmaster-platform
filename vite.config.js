@@ -29,6 +29,7 @@ import { CLASS_RULES, LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES, OWN_CLASS_CH
 import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
 import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
 import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
+import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
 import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
 import { districtSetupConstant } from './src/platform/roles/districtSetupScreens.js'
 
@@ -133,6 +134,8 @@ export default defineConfig(() => {
       // off, the student's My goal panel is in no built file
       // (tests/platform/studentGoalPanelFold.test.mjs).
       'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
+      // Grab the Graph (src/tools/transformations/grabTheGraphSwitch.js), OFF as shipped.
+      'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
       // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
       // to exactly today's code.
       'globalThis.__DISTRICT_ADMIN_SCREENS__': JSON.stringify(DISTRICT_ADMIN_SCREENS),
