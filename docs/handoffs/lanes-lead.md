@@ -142,6 +142,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 02:02 UTC, 30 December 2026: track 1b, the red browser job is explained and mended; the job not yet re-run on the mend
+
+- Cause, now shown by the lane: starting the app's own server alone, its opening scan is clean on the base, fails with the made-up school in, and is clean again with the mend. One name, known only to the teacher harness's build, was the whole of it. Test tooling only.
+- 07C-FOUND-BY-EVERY-SERVER.patch, sha256 `c316699f9e5d681bfbd5542f667607b62350d4edb329ce37c1993363b60d1954`, `claude/lane-demo-school-filled` at `a55736a08`, after 07B and before 08. Tree after it `2810da228b3b`; the lane's NEW END `6a5a6604a05f` (replaces `426f44e8e979`). 07B and 08 keep their bytes. On the joined line, 07B then 07C apply unchanged after 16: `6f754c38ba3a` (replaces `8a9d7f814ae1`).
+- It edits three of the lane's harness files AND one existing check in `demoSchoolAdministrator.test.mjs`, which asked for the old name and now asks the same thing of the new way (an ordinary production build gets no district). A new check refuses any harness import that only its own server can find. Audit two is to say whether the edited check is as strict as before.
+- WHAT IT SAYS ABOUT EARLIER RESULTS: the same failed scan is in the logs of nine other jobs on the lane's old end, eight that passed in spite of it and one still running. The lane withdraws its earlier word that CI's jobs outside its 27 are unaffected; it has not run them.
+- Queued on `6a5a6604a05f`: the two work-view jobs first; the demo tests at six clock times on its line and on the joined tree; the full walk; first load; ledger; rules; plain checks; the suite normally and at a red hour; then the other eight jobs. Nothing for lane 1a to take until these and audit two's word are in.
+
 ## 01:58 UTC, 30 December 2026: track 1b, one browser job RED, and by its log it is the lane's own
 
 - Lane 1b's 27 browser jobs on `cd27235803d7`: 24 pass, two still to finish, ONE RED: work-view-browser-matrix/work-view-matrix fails at "Certify IndexedDB reload recovery" (the page load is aborted). The later steps of that job were skipped and have no result.
