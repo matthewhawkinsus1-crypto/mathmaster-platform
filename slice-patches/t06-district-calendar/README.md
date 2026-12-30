@@ -22,3 +22,18 @@ One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, th
 
 **Do not turn the switch on with these alone:** no browser is told its calendar yet (piece C), and functions other than `saveClass` do not load it,
 so a due date would be refused. The boxes and the reasons: `docs/plans/switch-ledger/notes/own-closed-days.md`.
+
+## The rules file, apart from the rest. NOT APPLIED
+
+`RULES-ONLY-NOT-APPLIED-A-DISTRICT-READS-ITS-CALENDAR.patch`, sha256 `7495942455bb0de8a48f0db2be7603431073b4d0acd96eac63dc6d338d99862b`.
+On the base: `e0e6a530627c` -> `63b84a481c49`. It applies unchanged over the trial's 02 to 60 and after A, B and D.
+
+- One line of `firestore.rules`: a district's own people may read `districts/{id}/settings/calendar`, one document at a time, as they read
+  its bell schedule. Another district's people, a sign-in with no district and somebody signed out are refused. Nobody writes it from a
+  browser. It has no switch.
+- It is the integrator's file, and deploying rules needs the owner's yes for that one thing. **Nothing else here depends on it.**
+- **Without it,** the calendar comes with the server's answer at sign-in. A teacher's page asks that question already, so it costs one more
+  document read. A student's does not, so it costs one more call to the server each time a student's page opens, with two document reads,
+  and a short wait. With the rule it is one document read for each person and no call.
+- Held by `tests/rules/districtCalendarRules.test.mjs`: 9 tests, 3 of them failing before the line; 6 of 6 breaks red. The 1,310 unit tests in
+  files that read the rules pass. The whole rules suite is still running.

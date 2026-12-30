@@ -1,0 +1,117 @@
+diff --git a/firestore.rules b/firestore.rules
+index 3f643c16d43ae880c8105b641cd97c21f1d930f4..8f290374e5183dbd14e7a7cee66324b329d4b183 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -3101,11 +3101,13 @@ service cloud.firestore {
+     // teachers save it, as they do the shared ones at /settings. Asked of the
+     // sign-in alone, whether the district switch is on or off: a sign-in with
+     // no district, or another one, is refused, the root administrator's too
+-    // (tests/rules/districtOwnSettings.test.mjs).
++    // (tests/rules/districtOwnSettings.test.mjs). Its calendar (closed days and
++    // course list) is read the same way, and saved by the server alone
++    // (tests/rules/districtCalendarRules.test.mjs).
+     match /districts/{districtId} {
+       allow read, write: if false;
+       match /settings/{settingId} {
+-        allow get: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && signedIn();
++        allow get: if isCallerDistrict(districtId) && (teacherManagedSettingsDoc(settingId) || settingId == 'calendar') && signedIn();
+         allow create, update, delete: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && teacher() && noDistrictKey();
+       }
+       match /status/{statusId} { allow read, write: if false; }
+diff --git a/tests/rules/districtCalendarRules.test.mjs b/tests/rules/districtCalendarRules.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9b7162da38e26c40c2d2a0e288d01bfde28a81d
+--- /dev/null
++++ b/tests/rules/districtCalendarRules.test.mjs
+@@ -0,0 +1,91 @@
++import test, { after, before, beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { collection, deleteDoc, doc, documentId, getDoc, getDocs, onSnapshot, query, setDoc, setLogLevel, updateDoc, where } from 'firebase/firestore';
++
++import { DISTRICT_A, DISTRICT_B } from './helpers/districtIsolationMatrix.mjs';
++import { emulatorAddress } from './helpers/districtIsolationRunner.mjs';
++
++// A DISTRICT'S OWN CALENDAR, districts/{id}/settings/calendar (its closed days and its course list), through the real
++// Security Rules in the Firestore emulator: read by that district's own people, one document at a time, as they read
++// its bell schedule. Refused to every other district, to a sign-in with no district and to somebody signed out. NOBODY
++// writes it from a browser, its own administrator included: the server does. The same whether the district switch is
++// absent, off or on.
++//
++// Synthetic identities only. Own projectId: rules suites run in parallel against one emulator.
++
++const FLAG = 'platformFlags/districtTenancy';
++const SWITCH = { absent: null, off: { enforced: false }, on: { enforced: true, sharedSettingsDistrict: DISTRICT_A } };
++const ROLES = {
++  'a student': { role: 'student', studentId: 'S_1' },
++  'a teacher': { role: 'teacher' },
++  'a district administrator': { role: 'teacher', districtAdmin: true },
++  'the root administrator': { role: 'teacher', admin: true, rootAdmin: true },
++};
++let env;
++let made = 0;
++const signIn = (token) => env.authenticatedContext(`uid-${made += 1}`, { email_verified: true, email: 'person@example.test', ...token }).firestore();
++const calendar = (db, district) => doc(db, 'districts', district, 'settings', 'calendar');
++const server = (work) => env.withSecurityRulesDisabled((context) => work(context.firestore()));
++const watched = (reference) => new Promise((resolve, reject) => { const stop = onSnapshot(reference, (snapshot) => { stop(); resolve(snapshot); }, reject); });
++const writes = (db, district) => [
++  () => setDoc(calendar(db, district), { of: 'changed' }), () => setDoc(calendar(db, district), { of: 'changed' }, { merge: true }),
++  () => updateDoc(calendar(db, district), { more: 1 }), () => deleteDoc(calendar(db, district)),
++];
++
++before(async () => {
++  setLogLevel('silent');
++  const { host, port } = emulatorAddress();
++  env = await initializeTestEnvironment({ projectId: 'mathmaster-district-calendar', firestore: { rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8'), host, port } });
++});
++after(async () => { await env?.cleanup(); });
++beforeEach(async () => {
++  await env.clearFirestore();
++  await server(async (db) => {
++    for (const district of [DISTRICT_A, DISTRICT_B]) for (const name of ['calendar', 'policy', 'calendars']) await setDoc(doc(db, 'districts', district, 'settings', name), { of: district });
++    await setDoc(doc(db, 'settings', 'calendar'), { of: 'shared' });
++  });
++});
++
++for (const [state, flag] of Object.entries(SWITCH)) {
++  const prepare = () => server((db) => (flag ? setDoc(doc(db, FLAG), flag) : deleteDoc(doc(db, FLAG))));
++
++  test(`the switch ${state}: a district's own people read its calendar, once and live, and not another's`, async () => {
++    await prepare();
++    for (const [mine, other] of [[DISTRICT_A, DISTRICT_B], [DISTRICT_B, DISTRICT_A]]) {
++      for (const [who, token] of Object.entries(ROLES)) {
++        const db = signIn({ ...token, district: mine });
++        assert.deepEqual((await assertSucceeds(getDoc(calendar(db, mine)))).data(), { of: mine }, who);
++        assert.deepEqual((await assertSucceeds(watched(calendar(db, mine)))).data(), { of: mine }, who);
++        await assertFails(getDoc(calendar(db, other)));
++        await assertFails(watched(calendar(db, other)));
++      }
++    }
++    for (const token of Object.values(ROLES)) for (const none of [{}, { district: '' }, { district: null }]) await assertFails(getDoc(calendar(signIn({ ...token, ...none }), DISTRICT_A)));
++    await assertFails(getDoc(calendar(env.unauthenticatedContext().firestore(), DISTRICT_A)));
++  });
++
++  test(`the switch ${state}: nobody writes one from a browser, whatever they are and wherever they are from`, async () => {
++    await prepare();
++    const people = [...Object.values(ROLES).flatMap((token) => [DISTRICT_A, DISTRICT_B, undefined].map((district) => signIn({ ...token, ...(district ? { district } : {}) }))), env.unauthenticatedContext().firestore()];
++    for (const db of people) for (const write of writes(db, DISTRICT_A)) await assertFails(write());
++    await server(async (db) => {
++      assert.deepEqual((await getDoc(calendar(db, DISTRICT_A))).data(), { of: DISTRICT_A });
++      await deleteDoc(calendar(db, DISTRICT_A));
++    });
++    for (const db of people) await assertFails(setDoc(calendar(db, DISTRICT_A), { of: 'made' }));
++  });
++
++  test(`the switch ${state}: nothing else is opened with it, and it is never listed`, async () => {
++    await prepare();
++    for (const token of Object.values(ROLES)) {
++      const db = signIn({ ...token, district: DISTRICT_A });
++      const settings = collection(db, 'districts', DISTRICT_A, 'settings');
++      for (const name of ['policy', 'calendars']) await assertFails(getDoc(doc(settings, name)));
++      await assertFails(getDoc(doc(db, 'districts', DISTRICT_A, 'settings', 'calendar', 'history', 'h1')));
++      await assertFails(getDocs(settings));
++      await assertFails(getDocs(query(settings, where(documentId(), '==', 'calendar'))));
++    }
++  });
++}

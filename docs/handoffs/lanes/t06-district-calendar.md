@@ -23,6 +23,21 @@
 
 **Not run:** the whole unit suite to its end; the other emulator suites the planner names; any browser job; the sealed rig.
 
+### The rules file, apart from the rest. NOT APPLIED
+
+`RULES-ONLY-NOT-APPLIED-A-DISTRICT-READS-ITS-CALENDAR.patch`, sha256 `7495942455bb0de8a48f0db2be7603431073b4d0acd96eac63dc6d338d99862b`.
+On the base: `e0e6a530627c` -> `63b84a481c49`. It applies unchanged over the trial's 02 to 60 and after A, B and D.
+
+- One line of `firestore.rules`: a district's own people may read `districts/{id}/settings/calendar`, one document at a time, as they read
+  its bell schedule. Another district's people, a sign-in with no district and somebody signed out are refused. Nobody writes it from a
+  browser. It has no switch.
+- It is the integrator's file, and deploying rules needs the owner's yes for that one thing. **Nothing else here depends on it.**
+- **Without it,** the calendar comes with the server's answer at sign-in. A teacher's page asks that question already, so it costs one more
+  document read. A student's does not, so it costs one more call to the server each time a student's page opens, with two document reads,
+  and a short wait. With the rule it is one document read for each person and no call.
+- Held by `tests/rules/districtCalendarRules.test.mjs`: 9 tests, 3 of them failing before the line; 6 of 6 breaks red. The 1,310 unit tests in
+  files that read the rules pass. The whole rules suite is still running.
+
 ## What is one district's today, and what reads it
 
 ### 1. Closed days: a constant in code. Nothing per district exists
@@ -87,7 +102,7 @@ The time zone is written into 43 files under `src` and `functions` as one zone. 
 | C | The browser is told its calendar with the sign-in's answer, and the administrator's screen | 1, 5, 6; trial 11 on the line |
 | E | A class names its school; closed days, bell times and courses per school | 3, 4, and the integrator's word on who owns school records; held |
 
-**Where it is kept:** `districts/{id}/settings/calendar`, a document the rules already refuse to every browser. So `firestore.rules` needs no change for A to D.
+**Where it is kept:** `districts/{id}/settings/calendar`, a document the rules already refuse to every browser. So A, B and D need no change of `firestore.rules`. For C there are two ways, with the rules file above and without it.
 
 ## Questions for the owner (posted as CAL1 to CAL8)
 
