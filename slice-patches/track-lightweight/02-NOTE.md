@@ -17,9 +17,11 @@ No file of the app and no `vite.config.js`: the three numbers stay 133,888 / 629
 
 ## Offered to the integrator: the workflow change that makes CI open them
 
-`02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, sha256 `992bb75e969d03eea05659cb596d756f4ba6df45879fda3367880478cdfc09cb`, on top of 02; end tree `35d6fc8fa017534047f37e304a35927777645ab0`. Not applied on this line. Three steps at the end of `district-id` in `student-teacher-journeys.yml`: build the teacher harness as production is built and serve it, then `actionCenterReopenJourneys` (teacher, 1440 and 390) and `dividingPolynomialsPhoneJourneys` (a student, `?questions=dividing`) on it.
+`02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, sha256 `e9ab573e2ebfbcfdea68f4b4150ddafdbbd468335f82c0a19118a0328c97d866`, on top of 02; end tree `edf5a8c4193a9792d2b0629b8c0ea7ec7f79ff6a`. Not applied on this line. Three steps at the end of `district-id` in `student-teacher-journeys.yml`: build the teacher harness as production is built and serve it, then `actionCenterReopenJourneys` (teacher, 1440 and 390) and `dividingPolynomialsPhoneJourneys` (a student, `?questions=dividing`) on it.
 
 Run on the rig, the whole job each time: with 02 as it is, 7 of 7 commands pass, the two new ones in 22 and 96 seconds; with everything joined, as in the first cut below, the student's command goes red and the other six pass. The job has 20 minutes and took about seven here. `ciWorkflow`, `ciPlan`, `pass3BrowserDriversInCi` and `workflowTestRunsAreGuarded`: 172 tests, 0 fail. GitHub itself has not run it.
+
+It also adds three files to the area of `student-teacher-journeys` in `scripts/lib/ciAreas.mjs`: `scripts/lib/firstLoadChunks.mjs`, `scripts/lib/modulePreload.mjs` and `scripts/serve-static-spa.mjs`. Audit three found that without them a pull request that changes only the join would not have started the job that guards it. Added after the rig's run above; the workflow file is the same as in that run.
 
 ## One file is left as it was, and why
 

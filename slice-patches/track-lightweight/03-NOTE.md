@@ -16,4 +16,4 @@ The same parse over the built files, inside `scripts/check-first-load-budget.mjs
 
 ## Suite
 
-On `1e8ef2215cbe`: waits its turn behind 02's, no result yet. Audit three: asked, no word yet.
+On `1e8ef2215cbe`: waits its turn behind 02's, no result yet. **Audit three: TAKE**, 30 December 2026.

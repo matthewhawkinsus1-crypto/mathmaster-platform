@@ -31,3 +31,18 @@ index fe66240b5..68984cb7f 100644
        # A journey that stops keeps a picture of the screen as it stood. Kept
        # only when the job failed: a passing run uploads nothing.
        - uses: actions/upload-artifact@v4
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6e976599c..0c4e7f506 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -472,6 +472,10 @@ export const CI_AREAS = {
+     'tests/browser/teamsFailureNotices*',
+     'functions/lib/ccmrAssignmentBank.js',
+     'tests/browser/teacherWorkflow/**',
++    // What builds and serves the teacher harness as production is built (job district-id).
++    'scripts/lib/firstLoadChunks.mjs',
++    'scripts/lib/modulePreload.mjs',
++    'scripts/serve-static-spa.mjs',
+     // The teacher harness swaps two services with it (NV14).
+     'tests/browser/emulator/swapModules.mjs',
+     'tests/browser/accessibilityAppHarness*',
