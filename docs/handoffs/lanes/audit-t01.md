@@ -8,7 +8,11 @@ The lanes lead asked for the pair to go alone; 01 is held for the integrator's w
 
 Run on `2f9f1541bc78`: switch off, 830 built files, none differs; first load 138,273 / 663,035 / 789,202, no change; ledger 0 in one step; lint 0; 68 near test files, 938 of 938. The whole unit suite on that tree is the lane's own run, by its word at 19:06 UTC and not seen by me: `tests/platform` 25,567 of 25,569 passed, 0 failed, 2 skipped; `tests/tools` 2,165 of 2,165. **Nothing is owed on the pair but CI's browser jobs, left by the lanes lead's word.**
 
-**04 since then:** the lane's list now says it mends the usual view only, and gives the new view a row of its own (16). That is the other way out named in change 3, so nothing is owed on its lines. It waits for its whole unit suite, which is in my run on all four together.
+**04 since then:** the lane's list now says it mends the usual view only, and gives the new view a row of its own (16). That is the other way out named in change 3, so nothing is owed on its lines. **TAKE,** for the usual view, switched off, with nothing owed but CI's browser jobs. Its whole unit suite is in my run on all four together, below.
+
+## The whole unit suite, my run on 01 to 04 together (tree `6880ccfff0de`)
+
+`tests/platform`: 25,711 tests, 25,686 passed, 2 skipped, 23 red in three files. None is the patches' doing: seven (`practiceHistorySolution`, `workHistorySpeaksEquations`) are 60-second load timeouts from when I had overloaded this machine; sixteen are one file (`studentScreensInTeacherPages`) that hung and that I stopped by hand after 47 minutes. Each file run again alone on the same tree passes: 7 of 7 and 16 of 16. `tests/tools`: 2,165 of 2,165.
 
 ## Verdicts (30 December 2026), on the lane's commit `d3d103523`
 
@@ -66,7 +70,6 @@ Also seen as the list says: the first administrator is refused a teacher, a clas
 
 ## Not run
 
-- **The whole unit suite on the four together:** still running. So far seven tests in two files (`practiceHistorySolution`, `workHistorySpeaksEquations`) are red: each is a 60-second load timeout from when I had overloaded this machine. Run again on the same tree, both files pass, 7 of 7. The lane's own whole run was on 01 to 03 before 01's sentence changed.
 - CI's browser jobs. The lane ran `district-id` and `real-rules-browser` on an earlier tree; the rest were left by the lanes lead's word.
 - 01 to 03 were driven with 04 and the trial beneath them, not on the bare base.
 - Firefox, Safari's engine, Google sign-in, the rules suite.
