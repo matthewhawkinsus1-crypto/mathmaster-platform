@@ -2,6 +2,27 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 04:49 UTC: track 3, step 2, four small ones on the Library and Assignments: 01 and 03 CONFIRMED, 02 TAKE once the owner says yes, 04 TAKE
+
+**Covers:** `slice-patches/track-sleek-look-step-2/`, `claude/lane-polish-fixes-assignments-library` at `d88a7b1a09`. I built the ground from the base `c7d76ab2144f`: track 2's 01 to 07 (`963fba04c65b`), then 0001 to 0103 of `track-sleek-look/`, which gives the lane's `2d06479e6cf5`. Every tree below is the lane's. Ledger from the base in one step 0 after each.
+
+| File | sha256 | Tree | Word |
+|---|---|---|---|
+| `01-LIBRARY-OPENS-ITS-LESSON` | `09f7502387e7207f458e63c10d8d59dde041d5f8a766a6b680dfa4ce3b4ae053` | `1e6170b18aa5` | **CONFIRMED** |
+| `02-MOVE-TO-FOLDER-SAYS-IF-IT-FAILED` | `fd48af3b816f1f11847013ce86c45446e207c335d47007ecfb5ada29f0dd4dcc` | `5f4bb540c558` | **CONFIRMED; TAKE once the owner says yes** |
+| `03-PLANE-SPACE-NAMED-IN-CASE-REVIEW` | `5082ee7fe7cb3b29c876351dd36edb2fcea35f6ce2d6696e2e961f0c4234ae69` | `e06f76b83a45` | **CONFIRMED** |
+| `04-LIBRARY-FOLDER-SAID` | `cf2b11dbcb7ee2c5d0147c05ca3c004b3cc1f30948c619892ccb5d4d8cb5ae5a` | `dabaf7734011` | **TAKE** |
+
+- **01, 02, 03** against `c4ead43708ed`, `03ecb6c8906e` and `14d4b1a5e563`, which I took: no line of code or test differs. In 01 two lines of its note now give the owner's yes (O49) in place of "HELD". Track 2's two lines at the top of `assignmentsTabView.jsx` stand as they were. The rest is ledger records, and where a record was joined both reasons are kept.
+- **04 is right, and so is the word it uses.** The chosen folder is marked "current", not "pressed". I would do the same: a second press of a chosen folder does not turn it off, which I tried, while the filters above it do turn off. One entry is marked at a time.
+- **Driven at 1366 by 768 on the end tree, both teacher views.** By keyboard: "Uncategorized" chosen, the mark moves to it and the keyboard stays on it; a lesson pressed in the Library opens Assignments with the keyboard on that lesson, in sight. A move that is refused says so with the box still open; a move that is saved shows the new folder. No page error of the page's own.
+- **Tests:** 259 of 259 near tests in 30 files, none skipped. Four breaks of mine in 04, each red.
+- **First load, measured by me:** 138,273 / 662,938 / 787,230 before, 138,273 / 662,939 / 787,232 after the four: 0, 1 and 2 bytes more. 04 adds none.
+
+**For the owner:** the sentence of 02, as asked before: "When a lesson cannot be moved to a folder, may the app say 'The lesson was not moved. Something went wrong on our side. Try again in a moment.'? Today it says nothing." And, by the rule on additions: "May student Home be 1 byte and teacher Home 2 bytes heavier for these?" The line under them is lighter than the base by 102 and 1,975.
+
+**Not run by me:** the whole suite and `tests/tools`, which the lane reports green on the full end `9a1be2058fc0`; the browser jobs, which it is running; the server files after these; a screen reader itself.
+
 ## 30 December 2026, 03:27 UTC: track 4, the CI job that opens joined files, cut again: TAKE
 
 **Covers:** `02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, `claude/track-lightweight` at `deee4bad2`, sha256 `c2d626d6b960e22635c2e30a84c7365f8ee035c01a7e9ef8b4620b8b9bdec11a`, base `c7d76ab2144f`. On patch 02: `e1a57bea4b46`. On 02 and 03: `7b1d801d2671`. Both trees are the lane's. Ledger 0. It takes the place of `992bb75e969d`: do not use that one.
