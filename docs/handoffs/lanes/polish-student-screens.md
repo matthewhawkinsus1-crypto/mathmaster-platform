@@ -1123,7 +1123,7 @@ Tree `fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`, rebuilt here and exact. The own
 | honors-ccmr | 2 | 6 |
 | student-grade-journeys | 8 | 14 |
 
-Not covered: the calculator, which goes on later. If it changes a student screen, these jobs speak only for the tree above.
+**The calculator (0103) came on after these.** At the finisher's ask, `student-runtime-2` ran once more on the last full end `dfe325c7aaabf5d6fb39eb26e2d657da9f8cbb2e` (30 December, 03:30 UTC, built here and exact, rig proved): 1 asked, 1 ran, 8 steps, 0 failed, 23 minutes; `assignmentGraphingCalculator.mjs`, which opens the four-function calculator, passes. The other seven ran only on the tree above.
 
 ## Patches 21 to 28: what the owner has answered and what is still open (30 December, 03:05 UTC)
 
