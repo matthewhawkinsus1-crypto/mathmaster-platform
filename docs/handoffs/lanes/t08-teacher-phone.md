@@ -1,6 +1,6 @@
 # Track 8: a phone's own layout for the teacher's pages
 
-Branch `claude/lane-t08-teacher-phone`. **Base: `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when this lane started, 30 December 2026.** No app file is changed yet; no patch is cut.
+Branch `claude/lane-t08-teacher-phone`. **Base: `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` when this lane started, 30 December 2026.** Patches: `slice-patches/t08-teacher-phone/`.
 
 ## Step 1: the walk
 
@@ -72,6 +72,19 @@ B and C start once A's switch and shared parts are pushed.
 - **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
 - **PH4** Class grid on a phone as one lesson at a time, as drawn? Recommended: yes.
 
+## Piece 1: the switch and the Gradebook, cut, NOT READY (audit and one browser job owed)
+
+`slice-patches/t08-teacher-phone/01-SWITCH-AND-GRADEBOOK.patch`, sha256 `20afc3e79ccfbe604e9e04adcefd952f628dd7cd1a4fe52b81f5c38e00ef1db2`, tree `080a61e5bd47` from `e0e6a530627c`.
+
+- **How:** one stylesheet, fetched when the Gradebook opens. The same table, students, scores and buttons; pressing a student's block presses "Details", the name still opens the student. No page's code is changed but one line in the new view's navigation.
+- **Off:** the whole build is the base's, byte for byte (`diff -r`, same stamp). First load, sign-in / student Home / teacher Home: 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
+- **On, at 601, 768 and 1366 wide (768 and 600 high), and the usual view at 390:** full-page pictures are the base's to the pixel. Only the Gradebook was compared; no other page has a layout yet.
+- **On, at 390 and 360:** 29 of 29 browser checks, light and dark, sealed rig, no real phone.
+- **A cost to weigh:** a student's block is taller than a table row (145 against 91 px), so 30 students take 7.4 screens, not 5.1. Student ID, condition and activity are kept, as two of the three are nowhere else on the page in full. The drawing sent with PH2 left them out and was shorter.
+- **Broken on purpose:** 10 breaks in the code, 10 red in the unit test; 5 in the stylesheet, 5 red in the browser check (one of them by stopping on a press that could not land).
+- **Ledger** from the base in one step: 0. **Lint:** exit 0.
+- **The browser check is in no CI job yet:** that needs a line in `.github/`, which is asked for, not taken.
+
 ## Run and not run
 
-Run: the walk only. Not run: any test, lint, build check, ledger or first-load measure; nothing in the app has changed. The walk's scripts are in `t08-teacher-phone/walk/`.
+In progress: the whole unit suite and the `teacher-new-view` browser job on piece 1. Not run: the other jobs CI's planner names (88, as `vite.config.js` is touched), the emulator suites, large text, a real phone. The walk's scripts are in `t08-teacher-phone/walk/`.

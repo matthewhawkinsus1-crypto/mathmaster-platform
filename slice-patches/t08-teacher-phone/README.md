@@ -1,0 +1,9 @@
+# Track 8: a phone's own layout for the teacher's pages
+
+Base `ad2e1ba374aa` (tree `e0e6a530627c`). Each file by `git am`, in number order. sha256 in `SHA256SUMS`. OFF: `TEACHER_PHONE_LAYOUT` is false.
+
+| # | Tree after | What | Waits for |
+| --- | --- | --- | --- |
+| `01-SWITCH-AND-GRADEBOOK` | `080a61e5bd47` | the switch, off; the Gradebook on a phone as one block a student | the audit; turning on waits for the owner (PH1, PH2) |
+
+Pictures: `pictures/gradebook-before-after.jpg` (390 off, 390 on, 360 on).
