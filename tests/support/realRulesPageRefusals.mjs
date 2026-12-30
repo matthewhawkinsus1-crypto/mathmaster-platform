@@ -11,6 +11,10 @@
  * runs on 28 December 2026, for three students, about when a lesson is first saved; the reason the draft was already there is
  * not known, so each one is printed with the record's name and the server's own answer.
  *
+ * WHY A JOURNEY WAITS (`settled`). The library sends the draft again after a pause of its own, up to about a second and a
+ * half after the 409. A journey that judged inside that pause called a draft refused that was about to be saved. So a
+ * journey first waits, up to a limit, while a repeat has no answer yet. Nothing else is waited for.
+ *
  * WHAT STILL FAILS. A repeat never saved afterwards; any other code, permission-denied first; any other collection; a
  * commit that writes another record too; and a line whose request cannot be read whole. The journey itself checks that
  * what the student typed is in the stored draft.
@@ -39,7 +43,14 @@ export const repeatedDraft = (text) => {
 export const createPageRefusals = () => {
   const lines = [];
   const lastAnswer = new Map();
+  const unsaved = (path) => lastAnswer.get(path) !== 200;
+  // The answer and the logged line arrive apart: either one says that a second save is on its way.
+  const repeatWaits = () => lines.some(({ draft }) => draft && unsaved(draft)) || [...lastAnswer].some(([path, status]) => status === 409 && DRAFT.test(path));
   return {
+    /** Wait while a repeated draft has not been saved, `limitMs` at most: judge after this. */
+    async settled(limitMs = 10_000, pauseMs = 100) {
+      for (const end = Date.now() + limitMs; repeatWaits() && Date.now() < end;) await new Promise((resolve) => { setTimeout(resolve, pauseMs); });
+    },
     /** A line the page logged. */
     logged(text) {
       if (REFUSED.test(text)) lines.push({ text: text.replace(/\s+/g, ' ').slice(0, 300), draft: repeatedDraft(text) });
@@ -50,7 +61,7 @@ export const createPageRefusals = () => {
     },
     /** What was refused, as of now. */
     get refusals() {
-      return lines.filter(({ draft }) => !draft || lastAnswer.get(draft) !== 200).map(({ text }) => text);
+      return lines.filter(({ draft }) => !draft || unsaved(draft)).map(({ text }) => text);
     },
   };
 };
