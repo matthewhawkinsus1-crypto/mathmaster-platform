@@ -4,8 +4,8 @@
 
 | Patch | sha256 | Tree after |
 | --- | --- | --- |
-| `01-CLOSED-WRITES-NOTHING-LOSES-NOTHING` | `e2db64b96a8c460618534406acf98a4ad0ecb00b635de778929715eb52c88da9` | `adfbc5a57992` |
-| `02-NAMES-THE-JOBS-A-CLOSING-SKIPS` | `a9bf59d737d5be8b8f62f03e8e3ebd83bd3f83b411b744c723e0fd1610abd3c9` | `b63c55cf206e` |
+| `01-CLOSED-WRITES-NOTHING-LOSES-NOTHING` | `37238302b197457a536a13d54373a68be91c715c80e40994e636b861fa184a90` | `107fb834489d` |
+| `02-NAMES-THE-JOBS-A-CLOSING-SKIPS` | `a9bf59d737d5be8b8f62f03e8e3ebd83bd3f83b411b744c723e0fd1610abd3c9` | `8bb7526d2cea` |
 
 **Nothing the site or the server loads is changed:** no file under `src/`, `functions/`, `functions-path-admin/`, `public/`, `.github/`, no rules, no `vite.config.js`. So the built site is the base's, and the first load moves by 0 / 0 / 0. Both maintenance switches stay off.
 
