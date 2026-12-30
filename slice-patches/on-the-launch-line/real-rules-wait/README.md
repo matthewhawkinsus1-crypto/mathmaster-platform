@@ -22,3 +22,5 @@ Lint 0. Six platform tests, three of them new, and each fails when its rule is t
 | The first save sent twice, so the server answers 409, and the draft is then saved | 4 of 4 runs green, two 409s in each (without the mend: 3 of 8 red) |
 | The same, and the draft is never saved | red, on the already-exists line |
 | `real-rules-browser` and `district-switches-browser` with the first cut of the switch on too | both green |
+
+Why the draft was already there, and a fault at Log Out found on the way: [WHAT-WAS-FOUND.md](WHAT-WAS-FOUND.md).
