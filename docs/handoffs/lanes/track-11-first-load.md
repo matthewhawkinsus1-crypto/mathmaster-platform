@@ -40,11 +40,11 @@ So there are two kinds of saving, and the table keeps them apart:
 
 | # | What | Home sooner: student / teacher | Fewer bytes in 30 s: student / teacher | What a person would notice | Risk |
 |---|---|---|---|---|---|
-| 1 | The list of which questions the server can mark is loaded with the question screen, which is the only place that asks | **24,657 / 23,131, measured** | none: 1,932 more / 2,369 more, measured | Nothing: the question screen already brings it | Low. It is the code that keeps an answer before a deadline, so its tests come first |
+| 1 | The list of which questions the server can mark is loaded with the question screen, which is the only place that asks | **24,657 / 23,131, measured** | none: 1,932 more / 2,369 more, measured | Nothing: the question screen already brings it | Low in code, but **the owner decided earlier that this code stays in the first load. OWNER-GATED: not built until the owner says yes** |
 | 2 | Spotlight's code (with the math-drawing library) is not fetched at rest | 0 / 0 | 0 / **about 228,000**, estimate | A teacher's first press of Spotlight waits a moment | Low |
 | 3 | The assignment-making code is fetched when a teacher goes to a screen that uses it, not on Home | 0 / 0 | 0 / **about 1,020,000**, estimate | The first assignment action of the day waits: about 1 second on a 10 Mbit line, 5 or more on a slow one | Medium |
 | 4 | Two teacher pieces that only a press opens: dialogs, and the exit ticket's class controls | 0 / 6,750, estimate | none | Nothing, unless pressed in the first moments | Low |
-| 5 | The live class tiles arrive just after the rest of teacher Home | 0 / 17,550, estimate | none | **The live tiles appear a moment after the page** | Medium: it is what a teacher looks at |
+| 5 | The live class tiles arrive just after the rest of teacher Home | 0 / 17,550, estimate | none | **The live tiles appear a moment after the page** | Medium: it is what a teacher looks at, and a test keeps it on Home on purpose |
 | 6 | "Recommended skills" and what works it out arrive just after student Home | 12,650 / 5,460, estimate | none | **The card appears a moment later** | Medium |
 | 7 | An open assignment's screen is loaded on demand in today's view | 18,050 / 18,010, estimate | none for a student; about 18,000 for a teacher | Nothing usually; a wait on a very quick press | Medium. The new student view already does it |
 | 8 | Weekly Path's planner out of teacher Home | 0 / 6,700, estimate | none | Nothing until Weekly Path is used | **Blocked:** needs `useTeacherLearningPaths.js`, held until EV-2 |
@@ -54,9 +54,13 @@ So there are two kinds of saving, and the table keeps them apart:
 
 ## How 30 KB is reached
 
-- **Teacher Home:** 1 and 4 together, about 29,900, and nobody notices. With the new student view on, about 60,000.
-- **Student Home:** 1 gives 24,657. The last 5,300 needs 6 or 7.
+- **Teacher Home:** 1 (owner's yes) and 4 together, about 29,900, and nobody notices. With the new student view on, about 60,000. Without 1: 4 alone, about 6,750.
+- **Student Home:** 1 (owner's yes) gives 24,657. The last 5,300 needs 6 or 7. Without 1, 6 and 7 together give about 30,000 at most.
 
 ## Order proposed
 
-1, 2, 4; then 3, 5 and 6 if the owner says yes. 9 only as a question of its own.
+4 first: it needs no answer. 1, 2, 3 and 6 each after the owner's yes. 9 only as a question of its own.
+
+## Correction, 30 December 2026
+
+This page first said candidate 1 needed no owner answer. That was wrong. Three tests (`firstLoadStudentScreens`, `studentHomeFirstLoad`, `homeWithoutGraders`) keep the code that saves an answer in the first load, two of them naming it the owner's call. The figures come from a trial build in scratch; nothing of it is delivered. The reason behind the decision, that saving an answer never waits for code, would still hold: only the question screen takes an answer, and it already brings this code with it. But the change is the owner's to allow, and those three tests would have to say so.
