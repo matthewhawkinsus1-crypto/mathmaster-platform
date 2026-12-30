@@ -252,7 +252,7 @@ Other lanes already hold much of it, so this lane takes only the last column. Th
 
 Five patches (the fifth is tests only) in [`slice-patches/on-the-launch-line/visitor/`](../../../slice-patches/on-the-launch-line/visitor/README.md), new view only. Audit nine: TAKE on all five, in both cuts, nothing owed. They touch `administrationView.jsx`, the TEAMS panel and card, four files in `components/teacher/next/`, and six screens' words.
 
-**For the owner, Q739 (not answered yet):** may these words and looks ship? Recommended: yes.
+**Q739: the owner said yes on 30 December, with the TEAMS words as built.** Handed to the after-release lane the same day.
 
 **For the track 3 lane** (`claude/lane-polish-fixes-assignments-library`; a message to its session could not be delivered): the integrator ruled on 30 December that track 3 goes first. `visitor/after-track-3/` is cut on its full end `aa114ec44e07`. Its button "Add it on the Sync tab" on each unlinked class's card becomes one card for all of them, so patch C changes its journey `unlinked` to ask the same of that card. If track 3 is cut again, these are too.
 
@@ -260,4 +260,4 @@ Two polish rows from audit nine, not done here: keyboard focus falls to the page
 
 Not done, and why: "Pre-production reset" is not moved, because the live school does not offer it. "Google Classroom Manager" keeps its name, because other messages send teachers to it.
 
-**The held patch that makes the new view the standard** (`7f9f89c876b2`): audit nine's word is TAKE. It still waits for the owner's own yes; Q213 said "not yet".
+**The held patch that makes the new view the standard** (`7f9f89c876b2`): audit nine's word is TAKE. Q736, 30 December: the owner's yes to it going on the line after the visitor set, as its own step. Its release is still the owner's own yes, by number.

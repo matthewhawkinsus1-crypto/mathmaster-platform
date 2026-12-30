@@ -1,6 +1,6 @@
 # What a visitor meets first in the new teacher view: five patches (30 December 2026)
 
-**Every one waits for the owner's yes, Q739.** A to D show only in the new teacher view; E is tests only. The classic view is the same.
+**The owner said yes to Q739 on 30 December, with the TEAMS words as built** (told to this lane by the integrator). It is a yes to these going on the line; a release is its own yes. A to D show only in the new teacher view; E is tests only. The classic view is the same.
 
 **Audit nine:** TAKE on all five, in both cuts, nothing owed. D had one change on the way: in a Windows contrast theme its chosen tab lost its fill. E adds the two checks the audit suggested for C.
 
@@ -24,7 +24,21 @@ The list has grown since. They apply unchanged on its newer ends too:
 
 On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The four CI jobs below ran on the end tree with E, `384c3d4db62b`.
 
-**If track 3 lands first, take all five from `after-track-3/` instead.** Cut on track 3's full end on the launch line at `82562bd0f8bb`, first step (tree `aa114ec44e07`). Trees: A `842beb8f62d8`, B `dfb599f7c97b`, C `62f47c6a5d23`, D `19b5eb166037`, E `2f44600f096e`. If either track 3 or this set changes, these are cut again.
+## Use this: after track 3, `after-track-3/`
+
+The integrator's ruling: track 3 goes first. The five files apply unchanged, `git apply --index`, on its newest full end `9273dc6bcb06` (its README's table of 30 December, 12:59 UTC; rebuilt here from its files, same trees).
+
+| Patch | Tree on `9273dc6bcb06` | On the older end `aa114ec44e07`, where they were cut |
+|---|---|---|
+| A | `34792fc5b575` | `842beb8f62d8` |
+| B | `5f6e4246047b` | `dfb599f7c97b` |
+| C | `dbc82b26e241` | `62f47c6a5d23` |
+| D | `4b4f7a628c73` | `19b5eb166037` |
+| E | `d28eabf7acee` | `2f44600f096e` |
+
+On `9273dc6bcb06`: switch ledger 0 over the whole set, lint 0, 948 near platform tests pass, first load the same bytes before and after (432,161 / 132,934; 1,997,687 / 622,094; 2,367,175 / 745,933). Four browser jobs are running there.
+
+**After it, as its own step:** `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, tree `131287eeba2d`. Q736 is the owner's yes to it going on the line. Its release is still the owner's own yes, by number. It is the audited patch `7f9f89c876b2` with the same added and removed lines in `src` and `tests`; its notes page keeps both sides and one ledger record is joined. Ledger 0, lint 0, 1,242 related tests pass.
 
 ## What each does
 
