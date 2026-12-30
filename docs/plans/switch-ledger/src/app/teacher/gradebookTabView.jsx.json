@@ -1,10 +1,13 @@
 [
 {"key":"0f9e7e5e6970fe59","at":"+262","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
 {"key":"22f0758383f1e23a","at":"+229","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
+{"key":"2600a0b3c89c045d","at":"+58,11","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes, given as Q501 (notes/gradebook-says-what-it-found.md)"},
 {"key":"2e31130883eaea2d","at":"+229","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
 {"key":"33037687fdf6f076","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES. F7: flushSync, so the target is drawn before it is focused"},
 {"key":"360d1994fefda36f","at":"+66","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+{"key":"3b1199dfd6ab9737","at":"+135","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes, given as Q501 (notes/gradebook-says-what-it-found.md)"},
 {"key":"404e1efb0afae294","at":"+155","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+{"key":"4de92c86f62e94c9","at":"+277","box":"a","what":"An empty group has words under the headings and Show everyone; worked examples are not drawn while no student is looked at, for the owner's yes, given as Q501 (notes/gradebook-says-what-it-found.md)"},
 {"key":"52467256a064393e","at":"+119,8","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back draws the list, then focuses the student's own Details button (WCAG 2.4.3)"},
 {"key":"561f566e916f805c","at":"+75","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
 {"key":"74890a09fe809297","at":"+225","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
@@ -12,6 +15,7 @@
 {"key":"84008cea45539d49","at":"+41","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
 {"key":"8afc3732d9b0abe7","at":"+25,2","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
 {"key":"8ca687788073ffd3","at":"+225","box":"a","what":"NEEDS THE OWNER'S YES. F7, F16: the table has an id to go to when a row is gone; the student cell is the row's header (WCAG 1.3.1)"},
+{"key":"909cb4ed3ddc8e08","at":"+236","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes, given as Q501 (notes/gradebook-says-what-it-found.md)"},
 {"key":"90ecbc8ce3d66359","at":"+258","box":"a","what":"NEEDS THE OWNER'S YES. F7: the student's heading takes the keyboard as it arrives; Back uses the function above"},
 {"key":"9fcd09dec89e715f","at":"+198","box":"a","what":"The gradebook's table can be read, for the owner's yes (notes/gradebook-table.md)"},
 {"key":"a487ef41931958cb","at":"+52,3","box":"a","what":"NEEDS THE OWNER'S YES. F7: the function that does it"},
@@ -19,5 +23,7 @@
 {"key":"ba640ff30d5c9460","at":"+231","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
 {"key":"de0e3723ae43c18d","at":"+139","box":"a","what":"Grades opens on a lesson the class has begun, for the owner's yes (notes/grades-opens-on-work.md)"},
 {"key":"e32e3478b611db67","at":"+251","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
-{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"}
+{"key":"ea2f7d3b4cfc8a00","at":"+179","box":"a","what":"NEEDS THE OWNER'S YES. F7: Back does too"},
+{"key":"f36f5ef14eb94ad7","at":"+228","box":"a","what":"After a press that finds no answer, the rigor line says what was found or that it could not be read, and the button reads Check again, for the owner's yes, given as Q501 (notes/gradebook-says-what-it-found.md)"},
+{"key":"f9042012593ddb11","at":"+268,8","box":"a","what":"An empty group has words under the headings and Show everyone; worked examples are not drawn while no student is looked at, for the owner's yes, given as Q501 (notes/gradebook-says-what-it-found.md)"}
 ]

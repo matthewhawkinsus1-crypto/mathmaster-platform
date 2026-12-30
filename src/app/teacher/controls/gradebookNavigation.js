@@ -103,10 +103,8 @@ export function createGradebookNavigation(
       // Settled, not all: one student with an unreadable history must not cost
       // the teacher the answer for the other twenty-nine.
       const results = await Promise.allSettled(ids.map((id) => fetchEvidenceEventsForTeacher(id)));
-      setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [
-        ids[index],
-        result.status === 'fulfilled' ? result.value : [],
-      ])));
+      // One that could not be read is kept with no value: it is not an empty history.
+      setClassEvidenceByStudentId(Object.fromEntries(results.map((result, index) => [ids[index], result.value])));
     } finally {
       setClassEvidenceLoading(false);
     }

@@ -55,6 +55,17 @@ const DISTRICT_HAS_LMS = districtScreenOn('teacher.classroom');
 // The student's heading, as it arrives (one function for good, so it runs then and not on every render).
 const takeKeyboard = (heading) => heading?.focus();
 
+// What a press of "Check delivered rigor" found when there is no answer: '' before a press, and wherever there is one.
+// "Recent": only a student's newest events are read (evidencePersistence.js).
+const rigorCheckedWords = (rigor, readByStudentId = {}, students = []) => {
+  const read = students.filter((student) => Object.hasOwn(readByStudentId, student.id));
+  if (rigor.state !== COMPARABILITY.UNKNOWN || !read.length) return '';
+  const failed = read.filter((student) => !readByStudentId[student.id]).length;
+  return failed
+    ? `The delivery history could not be read for ${failed} student${failed === 1 ? '' : 's'}. Try again.`
+    : 'Checked. Fewer than two students have a recent delivery record for this lesson, so there is nothing to compare.';
+};
+
 export function renderGradebookTab(scope) {
   const {
     AssignmentGradeOverrideControls,
@@ -121,6 +132,7 @@ export function renderGradebookTab(scope) {
     weeklyPathWeekComplete,
     weeklyPathWeekKey,
   } = scope;
+  const rigorChecked = rigorCheckedWords(gradebookRigor, classEvidenceByStudentId, selectedClassStudents);
   // One student and the class list take each other's place, and the button that was pressed goes with the one that
   // leaves. The keyboard goes to what came instead: the student's heading, then their own row's button again (the
   // table, where a filter has since dropped the row).
@@ -213,7 +225,7 @@ export function renderGradebookTab(scope) {
                   <span style={{ padding: '3px 8px', borderRadius: 999, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, background: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-soft)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-bg)' : 'var(--mm-surface-control)', color: gradebookRigor.state === COMPARABILITY.VARIED ? 'var(--mm-accent-text)' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'var(--mm-success-text)' : 'var(--mm-text-muted)' }}>
                     {gradebookRigor.state === COMPARABILITY.VARIED ? 'RIGOR VARIED' : gradebookRigor.state === COMPARABILITY.IDENTICAL ? 'SAME RIGOR' : 'RIGOR UNKNOWN'}
                   </span>
-                  <span style={{ flex: 1, minWidth: 220, textAlign: 'left', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>{gradebookRigor.note}</span>
+                  <span role="status" style={{ flex: 1, minWidth: 220, textAlign: 'left', color: 'var(--mm-text)', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.45 }}>{rigorChecked || gradebookRigor.note}</span>
                   {gradebookRigor.state === COMPARABILITY.UNKNOWN && (
                     <button
                       type="button"
@@ -221,7 +233,7 @@ export function renderGradebookTab(scope) {
                       disabled={classEvidenceLoading}
                       style={{ padding: '7px 12px', border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, fontSize: 'calc(12.5 * var(--mm-px))', cursor: classEvidenceLoading ? 'wait' : 'pointer' }}
                     >
-                      {classEvidenceLoading ? 'Reading delivery history…' : 'Check delivered rigor'}
+                      {classEvidenceLoading ? 'Reading delivery history…' : rigorChecked ? 'Check again' : 'Check delivered rigor'}
                     </button>
                   )}
                 </div>
@@ -253,8 +265,16 @@ export function renderGradebookTab(scope) {
                   {gradeExplanation && <div style={{ marginTop: 4, fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)', lineHeight: 1.4, minWidth: 136, maxWidth: 280 }}>{gradeExplanation}</div>}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.warmup.attempted ? `${sectionGrades.warmup.score}%` : '—'}{recoveredMark('warmup')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.classwork.attempted ? `${sectionGrades.classwork.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.practice?.excused ? <span title="The student used a Practice Pass: Practice is excused — not scored and not required." style={{ color: 'var(--mm-accent-text)' }}>Excused (Pass)</span> : sectionGrades.practice.attempted ? `${sectionGrades.practice.score}%` : '—'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>{sectionGrades.dol.attempted ? `${sectionGrades.dol.score}%` : '—'}{recoveredMark('dol')}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))' }}>{modified ? `Modified: ${(usage.modifications || []).join(', ')}` : (usage.accommodations || []).length ? `Accommodated: ${usage.accommodations.join(', ')}` : 'Standard'}</td><td style={{ fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{activity.totalTimeSeconds ? <>Total {formatTime(activity.totalTimeSeconds)}<br />On time {formatTime(activity.onTimeSeconds || 0)} · Late {formatTime(activity.lateSeconds || 0)}</> : activity.lastActiveBeforeDue || activity.lastActiveLate ? 'Time not recorded' : '—'}{activity.lastActiveBeforeDue ? <><br />Last on-time: {formatTimeStamp(activity.lastActiveBeforeDue)}</> : null}{activity.lastActiveLate ? <><br />Last late: {formatTimeStamp(activity.lastActiveLate)}</> : null}</td><td><button id={`gradebook-details-${student.id}`} aria-label={`Details for ${formatStudentName(student)}`} onClick={() => setGradebookFilter((current) => ({ ...current, student }))} style={{ padding: '8px 12px', border: 0, borderRadius: '6px', background: '#1a73e8', color: '#fff', fontWeight: 'bold' }}>Details</button></td></tr>; })}</tbody></table></div>
               )}
 
+              {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && !gradebookVisibleStudents.length && gradebookProgressFilter !== 'all' && (
+                <p style={{ margin: '12px', textAlign: 'left', fontSize: 'calc(14 * var(--mm-px))' }}>
+                  No students in this group.{' '}
+                  {/* The button goes with the message, so the keyboard is put on the table it fills. */}
+                  <button type="button" className="tw-link" onClick={() => { setGradebookProgressFilter('all'); document.getElementById('gradebook-scores')?.focus(); }}>Show everyone</button>
+                </p>
+              )}
+
               {/* Per skill: who opened a worked example, and how the next question on it was marked (WE-G). A name opens that student's results, where the worth-a-conversation notes are. */}
-              {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && (
+              {selectedGradebookPeriod && selectedAssignment && !gradebookFilter.student && gradebookVisibleStudents.length > 0 && (
                 <WorkedExamplesBySkill assignment={selectedAssignment} students={gradebookVisibleStudents.map((student) => ({ id: student.id, name: formatStudentName(student), tracker: projectedAssignmentTrackerFor({ student, assignment: selectedAssignment }) || {}, omitted: studentRequiredQuestions({ assignment: selectedAssignment, profile: student.profile || null, tracker: student.gradesByAssignment?.[selectedAssignment.id] || null }).omitted }))} onOpenStudent={(studentId) => { const student = gradebookVisibleStudents.find((entry) => entry.id === studentId); if (student) setGradebookFilter((current) => ({ ...current, student })); }} />
               )}
 
