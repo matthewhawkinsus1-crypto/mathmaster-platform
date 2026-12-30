@@ -25,4 +25,11 @@ The integrator's order for whatever rebuilds the release identity: the question 
 
 ## Gates
 
-One full suite is running on the tree that holds both sets (`f0c7b1525`). The switch ledger passes for each file on its own base, and from the base over each set in one step.
+On the tree that holds both sets (`f0c7b1525`), on 30 December:
+
+- **Full suite:** 25,613 tests, 25,610 passed, 2 skipped, 1 failed. The failure is `recordsWithoutDistrict.test.mjs`, "every kind the server writes without a district is on the list". It fails the same way on the bare base `c24eba13a3`, and neither set touches it. The launch line mended it in `5e8730b0c`; it passes on the line's tip `6d31bab28`.
+- Lint, build, writing check and first load pass. First load is within its baseline.
+- **Switch ledger** passes for each file on its own base, and from the base over each set in one step.
+- **Still running:** the `polish-screens` commands, the tools and audits job, and the emulator tests.
+
+The last cut gets its own full run.
