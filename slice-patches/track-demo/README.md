@@ -44,10 +44,10 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 | # | Patch | sha256 | Tree after |
 | --- | --- | --- | --- |
 | 16 | `16-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, lane 1c's (`10d2cee23`) | `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa` | `662a749522501e3a3ed89bbbe9cc8fb4a595252b` |
-| 17 | `17-NOT-YET-NO-TWO-CLASSES-ALIKE.patch`, lane 1b's `07B` (`9b4fe0c58`), under `tests/` only. **NOT TO BE TAKEN until audit two has read it** | `42034330f78931980dacd06b9f523466e2627c0697eb5f0f36f4d85285bd4202` | `8a9d7f814ae169bdac939e78861cb912f3b5c1e9` |
-| 18 | `18-NOT-YET-FOUND-BY-EVERY-SERVER.patch`, lane 1b's `07C` (`a55736a08`), under `tests/` only: the mend of the red browser job. **NOT TO BE TAKEN until audit two has read it** | `c316699f9e5d681bfbd5542f667607b62350d4edb329ce37c1993363b60d1954` | `6f754c38ba3a965c7ac5848e57e0af1a0d63463e` |
+| 17 | `17-NO-TWO-CLASSES-ALIKE.patch`, lane 1b's `07B` (`9b4fe0c58`), under `tests/` only. Audit two: TAKE, on condition of lane 1b's suite and browser jobs on its own end | `42034330f78931980dacd06b9f523466e2627c0697eb5f0f36f4d85285bd4202` | `8a9d7f814ae169bdac939e78861cb912f3b5c1e9` |
+| 18 | `18-FOUND-BY-EVERY-SERVER.patch`, lane 1b's `07C` (`a55736a08`), under `tests/` only: the mend of the red browser job. Audit two: TAKE, on condition of lane 1b's suite and browser jobs on its own end | `c316699f9e5d681bfbd5542f667607b62350d4edb329ce37c1993363b60d1954` | `6f754c38ba3a965c7ac5848e57e0af1a0d63463e` |
 
-**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (16 is on it; 17 and 18 wait for their audit). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
+**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** ; **with all 18 it is `6f754c38ba3a965c7ac5848e57e0af1a0d63463e`**. The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
 
 | DM3 | DM4 | End tree |
 | --- | --- | --- |
@@ -93,6 +93,8 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
+**With all 18, the line's end `6f754c38ba3a`, so far:** ledger from the base in one step 0. First load, both switches off: 138,273 / 663,040 / 789,300, and every built file the same as after 16. `demoSchoolAdministrator.test.mjs` with the clock at 23:50 and at 00:05 UTC, red before 17: green. The app's own server started alone: its opening scan is clean; on the tree before 18 it fails, naming `virtual:demo-district`. `tests/tools`: exit 0.
+
 **With 16 on it, `662a74952250`:** ledger from the base in one step 0. The app built with both switches off is the same, byte for byte, as after 15, so the first load is too. Sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 117 of 117. The demo track's nine platform test files, 65 tests, with the clock set to six times: green at four, and at two near midnight UTC one test red, the one 17 is for. Lane 1c ran the whole suite there: 25,433 pass, 2 skipped, 1 fail, the same test.
 
 **On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite: 25,435 tests, 25,433 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165.** In the browser, sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 115 of 115. CI's four browser jobs that open a screen of 1 to 3, by `ci.mjs`: 4 of 4 green, no alarm.
@@ -117,11 +119,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- **RED, lane 1b's, from 7 on; 18 is its mend, not yet proved on the job itself. Do not take 7 to 18 before that and audit two's word.** CI's browser job `work-view-browser-matrix/work-view-matrix` fails on lane 1b's end (`cd27235803d7`), at `durableOutboxRecovery.mjs`: a page file of the made-up school named a module only the teacher harness's own Vite knows, so the app's own test server reloaded the page mid-open. Tests' tooling, not the app. **1 to 6 do not hold it.**
-- **Running on the end with 18, `6f754c38ba3a`** (ledger 0): the whole suite, then the guide's walk, lane 1c's check and `work-view-matrix`. They count if audit two takes these bytes.
-- **Two more patches, then one run on the new end:** 16, lane 1c's, is placed; 17, lane 1b's, is here and waits for its audit's word. With 17 on, `8a9d7f814ae1`: ledger 0; `demoSchoolAdministrator.test.mjs` 10 of 10 with the clock at 23:50 and 00:05 UTC, at 23:55 in February, and at two ordinary times; the whole suite was begun there and moved to the end with 18. 17 also moves seven made-up classes' numbers apart; the class of 22 is the same.
-- **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c, and the same here with the clock set: red at 23:50 and 00:05 UTC, green at 23:42, 00:20 and 12:00). The whole suite above ran when it was green. 17 mends it in the test.
-- Lane 1b's 27 browser jobs, on its own end tree.
+- **Running on the line's end, `6f754c38ba3a`:** the whole suite, then the guide's walk, lane 1c's check and CI's job `work-view-matrix`.
+- **`work-view-browser-matrix/work-view-matrix` green with 18.** It was red with lane 1b's patches and without 18: a page file of the made-up school named a module only the teacher harness's own Vite knows, so other test servers reloaded a page mid-open. Tests' tooling, not the app. **Do not take 7 to 17 without 18.** 1 to 6 never held it.
+- Lane 1b's suite and browser jobs on its own new end; audit two's TAKE on 17 and 18 rests on them.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 DS1, the student guide's words: the owner said yes. His one point, the teacher's name on its sign-in card, is ruled right as it is (lanes lead's board, 23:38 UTC, 29 December).
