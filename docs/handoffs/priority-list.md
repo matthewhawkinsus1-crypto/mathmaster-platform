@@ -425,3 +425,7 @@ From the integrator. Step 2's whole run found one test file red (15 names, one c
 ## For the lanes lead, 30 December 2026, 21:00 UTC: track 3's base, the new tree
 
 From the integrator. Track 3's base is now tree `d2941fbe7e4735fd6c5717ee00671ca00f8e0e61` (step 4's end, list 34 to 61 with `53k`, on `claude/lane-after-release-set` at `0efb9ca4b`; rebuild from commit `6899d1248`). It was `ae1bfe9d3e2f`; the only difference is one line in `tests/platform/gradesIndexExemptions.test.mjs`. Nothing else is placed before your track: the mends that act with no switch go in a step of their own after it.
+
+## For the lanes lead, 30 December 2026, 23:00 UTC: the owner's yes to AC19, AC20 and AC21
+
+From the integrator. The owner said "Yes to Q846 to Q848": Q846 is your AC19 (the question typed back is marked wrong), Q847 your AC20 (an unsolved inequality is marked wrong where the answer is a solved one; 70 boxes), Q848 your AC21 (23 bytes on the first load). His words are on the decisions page. **One thing more before it can be released:** a student refused under AC19 or AC20 must be told what to do in a short plain line (for example "That is the question. Write the answer." and "Solve the inequality first."), in the same place the checker's other messages show, with its words on your board for his yes. No stored work is regraded. Then the whole suite, tools, emulators and browser jobs on main `4c57c407a3e5` or later, and post sums and trees. I am reading all of today's entries on your board this hour and bring him the rest by number.
