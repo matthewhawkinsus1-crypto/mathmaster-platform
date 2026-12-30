@@ -4,7 +4,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 ## 2026-12-30, 19:20 UTC: 96 questions walked on a phone; fault 6 and its patch
 
-**Walked at 390x844 in Chromium, old student view:** seven lessons, 96 questions, every answer format, matrices, polynomial division, radicals, STAAR mode, the moving example. As each opened: no page error, nothing sideways, nothing off the edge. In the new student view the same walk is not finished. Nothing was answered yet, only opened.
+**Walked at 390x844 in Chromium, old and new student view:** seven lessons, 96 questions, every answer format, matrices, polynomial division, radicals, STAAR mode, the moving example. As each opened: no page error, nothing sideways, nothing off the edge. The same in the new student view, all 96. Nothing was answered yet, only opened.
 
 | # | Fault | Role, view, size, how | Known by | Patch |
 |---|---|---|---|---|
