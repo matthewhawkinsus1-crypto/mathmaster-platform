@@ -460,6 +460,7 @@ Raised only; none of these holds a patch.
 | Records lane, pilot patch 3, third cut: the start check and the end check | `0653dc16d` | `2af7fe4f16aa` on `6ebeadf93e14` | TAKE. All four mends are in: a student sees nothing of their start check, on the card, in the review or by a release, until their own end check is turned in or the teacher has opened it for them by name. One suggestion went to the lane, about when that opening is offered. |
 | Records lane, pilot patch 5, second cut: growth | `0653dc16d` | `85ff5af45e58` on `2af7fe4f16aa` | RECUT. The two mends of the first cut are still open. New: a start check opened for one student stops the count waiting for any other class that shares it. |
 | Records lane, pilot patch 6: the tool for the switches that keep every answer | `0653dc16d` | `8675e9f50288` on `23f5bdcca7c9` | TAKE. It reads by default, changes one switch at a time, and leaves what the server's own function leaves. |
+| Blank-submit lane, when the platform pauses a Test (01, 02, 03), second cut | `2127477ad` | `4df734c5ff94` on `23f5bdcca7c9` | TAKE, all three. The mends of the first cut are in, each with a test. The copies for the launch list hold the same change; they were compared, not run. |
 
 An answer that a grader never finishes: mend audited, TAKE, sum c5ec1b42c8bf3ff7a3fc7ec37fcfc1b7210c9d2e9525fde29b1e83e7b8b67c7b.
 
