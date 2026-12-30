@@ -159,6 +159,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:19 UTC: track 16: patch 1 also cut over the trial; one permission refusal reported (working rule 3)
+
+Branch `claude/lane-answer-checker-survey` at `b7a8ddada`. NOT READY (whole suite running; browser jobs queued behind it; audit two to read both files).
+
+- Patch 1 on the base: sha256 `7b4b17288ed2` (as posted). Copy over the integrator's trial: `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-trial-3c48a26a.patch`, sha256 `fe52a8e513387e9edf2645aaf29a5f3f8b4e4a655b9e97020e5814476ce2ce5a`. On the line's tip `3c48a26ae7e4` with trial files 02 to 61 applied (tree `c6e8e9b791d1`), tree after `dada08604f83395e05944053b2c82cd63307c33b`. The added and removed lines are the first cut's; one ledger record and the places in `vite.config.js` moved.
+- On that tree: ledger 0 in one step; own tests 63 of 63; switch off, the same verdicts as without the patch on 267,964 answers; switch on, the same 6,981 changes, all from wrong to right.
+- Browser jobs queued behind the whole suite on rig `8590bdb9345e`, switch off then on: student-runtime, pass3-student-screens, pass3-student-screens-2, response-formats, question-family-cases-browser, then challenge-finish and callable-boundaries.
+- **Permission refusal, for the integrator (rule 3):** the lane's own safety check refused one command because it held a clean-up line (a delete on a pattern in the lane's own scratch folder, outside the repository). Nothing was deleted; the files did not yet exist, so the lane left the line out and ran the rest. It did not try the delete another way. Nothing is owed.
+
 ## 30 December 2026, 16:17 UTC: track 6 audit on the newest sums (`db84d1b5870d`); track 15 exams ledger
 
 **Track 6.** That cut was made before the full verdict reached the lane.
