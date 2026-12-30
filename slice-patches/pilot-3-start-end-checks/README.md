@@ -24,7 +24,7 @@
 - the growth between the two checks, in the report (`slice-patches/pilot-5-growth`);
 - the questions themselves.
 
-**First load:** sign-in −1 byte, student Home +1,159 and teacher Home +1,223 (compressed), 85 more than the first cut the owner allowed (Q829). Both Homes stay under the limit the checks hold them to, by about 28 and 22 KB. The bytes are the words for a check in the student's list and on the card.
+**First load:** sign-in −1 byte, student Home +1,159 and teacher Home +1,223 (compressed), allowed by the owner (Q887). Both Homes stay under the limit the checks hold them to, by about 28 and 22 KB. The bytes are the words for a check in the student's list and on the card.
 
 **Release:** functions and the website together. No rule, index, new function or schedule.
 

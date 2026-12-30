@@ -1,0 +1,433 @@
+From 5b98af06e7527a6127db90e4c2f774a3306ebb54 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 22:52:02 +0000
+Subject: [PATCH] Start a pilot from the terminal
+
+Says what the pilot's record would hold, in counts, and writes it only when
+told to. It writes what the function createPilot writes, and refuses a class
+that is missing, archived or another district's.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../functions/lib/pilotReportGatherer.js.json |   2 +-
+ .../notes/pilot-start-command.md              |   7 +
+ functions/lib/pilotReportGatherer.js          |  17 ++-
+ scripts/lib/pilotStartCommand.mjs             |  63 +++++++++
+ scripts/start-pilot.mjs                       | 124 +++++++++++++++++
+ .../pilotReport/startPilotCommand.test.mjs    | 129 ++++++++++++++++++
+ .../operatorToolConfirmProject.test.mjs       |   1 +
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ 8 files changed, 342 insertions(+), 2 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/pilot-start-command.md
+ create mode 100644 scripts/lib/pilotStartCommand.mjs
+ create mode 100644 scripts/start-pilot.mjs
+ create mode 100644 tests/integration/pilotReport/startPilotCommand.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
+index 83d380e74e..cce47e40c0 100644
+--- a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
++++ b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"79813ae167f9c21f","at":"+1,515 (added)","box":"b","what":"what the pilot report reads: loaded only by its functions, which refuse first while pilotReport is off; notes/pilot-growth.md"}
++{"key":"6bd03587dfb3213c","at":"+1,530 (added)","box":"b","what":"what the pilot report reads: loaded only by its functions, which refuse first while pilotReport is off; notes/pilot-growth.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/pilot-start-command.md b/docs/plans/switch-ledger/notes/pilot-start-command.md
+new file mode 100644
+index 0000000000..f746242c96
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pilot-start-command.md
+@@ -0,0 +1,7 @@
++# Starting a pilot from the terminal
++
++The owner's yes to Q888 (30 December 2026). `scripts/start-pilot.mjs` writes a pilot's record, once. The function that does it, `createPilot`, has no button.
++
++**What a student or teacher sees:** nothing.
++
++- **b:** the pilot report's reading file gains one read for this command: what is wrong with a class it is about to name, and how many students it has. No function calls it.
+diff --git a/functions/lib/pilotReportGatherer.js b/functions/lib/pilotReportGatherer.js
+index 1a8323ae7f..2549ece68f 100644
+--- a/functions/lib/pilotReportGatherer.js
++++ b/functions/lib/pilotReportGatherer.js
+@@ -512,4 +512,19 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs =
+   return { report, reads };
+ }
+ 
+-module.exports = { gatherPilotReport, gatherPilotWeek, gatherPilotGrowth, readPilotReportInput, PilotReportRefusal, PARALLEL_STUDENTS };
++/**
++ * THE CLASSES A PILOT IS ABOUT TO NAME, for the command that starts one (scripts/start-pilot.mjs): what is wrong with
++ * each, if anything (a class there is none of is left out of every week without a word), and how many students are in it.
++ */
++async function readClassesForPilot({ db, district, classIds }) {
++  const meter = readMeter();
++  const foreign = foreignTo(district);
++  return inBatches(classIds, PARALLEL_STUDENTS, async (classId) => {
++    const snapshot = await meter.doc(db.collection("classes").doc(classId));
++    const record = snapshot.data() || {};
++    const problem = !snapshot.exists ? "there is no such class" : foreign(record) ? "is another district's" : record.status === "archived" ? "is archived" : null;
++    return { classId, problem, students: problem ? 0 : (await studentsOf({ db, foreign, classId, meter })).length };
++  });
++}
++
++module.exports = { readClassesForPilot, gatherPilotReport, gatherPilotWeek, gatherPilotGrowth, readPilotReportInput, PilotReportRefusal, PARALLEL_STUDENTS };
+diff --git a/scripts/lib/pilotStartCommand.mjs b/scripts/lib/pilotStartCommand.mjs
+new file mode 100644
+index 0000000000..18c54e6fae
+--- /dev/null
++++ b/scripts/lib/pilotStartCommand.mjs
+@@ -0,0 +1,63 @@
++// THE COMMAND THAT STARTS A PILOT, ITS OWN PARTS (scripts/start-pilot.mjs; the owner's yes to Q888, 2026-12-30): the
++// record asked for, the plan's fingerprint, and what is said. The record is written by writePilotRecord
++// (functions/lib/pilotSnapshotStore.js), which the function createPilot calls too.
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { DEFAULT_WEEKLY_TARGET, NOT_SHOWN, SMALL_GROUP, pilotWeeks, roundToFive } from '../../functions/shared/pilotReport.mjs';
++
++export const TOOL_NAME = 'start-pilot';
++export const RECEIPT_FILE = 'pilot-start-receipt.json';
++
++/** The record these words ask for, and what is wrong with them. A pilot's record cannot be changed, so a slip is caught here. */
++export const readRecord = ({ firstWeek, lastWeek, skipWeeks = [], classIds = [], target = null, replaces = null, reason = null }) => {
++  const problems = [];
++  if (!firstWeek || !lastWeek) problems.push('--first-week and --last-week are needed: the Mondays of the pilot\'s first and last weeks (YYYY-MM-DD).');
++  if (!classIds.length) problems.push('--class <class-id> is needed, once for each class.');
++  const twice = [...new Set(classIds.filter((id, index) => classIds.indexOf(id) !== index))];
++  if (twice.length) problems.push('A class is given twice.');
++  const percent = target === null ? null : Number(target);
++  if (percent !== null && !(/^\d{1,3}$/.test(target) && percent >= 1 && percent <= 100)) problems.push('--target is a whole percent, 1 to 100: the share of students a week aims to have active.');
++  if (Boolean(replaces) !== Boolean(reason)) problems.push('--replaces <pilot-id> and --reason "<why>" go together.');
++  let weeks = [];
++  if (firstWeek && lastWeek) {
++    try {
++      const all = pilotWeeks({ firstWeek, lastWeek });
++      const outside = skipWeeks.filter((week) => !all.includes(week));
++      if (outside.length) problems.push(`--skip-week ${outside.join(', ')}: not a Monday of this pilot.`);
++      weeks = pilotWeeks({ firstWeek, lastWeek, skipWeeks });
++      if (!weeks.length) problems.push('Every week is skipped: nothing would be counted.');
++    } catch (error) {
++      problems.push(error.message);
++    }
++  }
++  const record = {
++    firstWeek, lastWeek, classIds: [...classIds].sort(),
++    ...(skipWeeks.length ? { skipWeeks: [...new Set(skipWeeks)].sort() } : {}),
++    ...(percent === null ? {} : { target: percent / 100 }),
++    ...(replaces ? { replaces, reason } : {}),
++  };
++  return { record, weeks, problems };
++};
++
++/** Over the record as it would be written. */
++export const fingerprintOf = ({ project, path: place, document }) => createHash('sha256')
++  .update(JSON.stringify({ tool: TOOL_NAME, project, place, document })).digest('hex').slice(0, 16);
++
++/** What the record says, in counts. `sizes`: { [classId]: how many students are in it now }. */
++export const recordWords = ({ document, weeks, sizes, showIds = false }) => [
++  `Weeks: ${document.firstWeek} to ${document.lastWeek}, ${weeks.length} counted${document.skipWeeks ? `; with no school: ${document.skipWeeks.join(', ')}` : ''}.`,
++  `Aim: ${Math.round(100 * (document.target ?? DEFAULT_WEEKLY_TARGET))}% of students active each week.`,
++  ...(document.replaces ? [`Replaces the pilot ${document.replaces}. Reason: ${document.reason}`] : []),
++  `Classes: ${document.classIds.length}`,
++  ...Object.entries(document.classKeys).sort(([, left], [, right]) => Number(left.slice('class-'.length)) - Number(right.slice('class-'.length))).map(([classId, key]) => {
++    const size = sizes[classId] ?? 0;
++    return `  ${key}${showIds ? ` (${classId})` : ''}: ${size < SMALL_GROUP ? `fewer than ${SMALL_GROUP} students now, so its weeks would say "${NOT_SHOWN}"` : `about ${roundToFive(size)} students now`}`;
++  }),
++];
++
++export const writeReceipt = (outDir, receipt) => {
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  fs.writeFileSync(path.join(outDir, RECEIPT_FILE), `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
++};
+diff --git a/scripts/start-pilot.mjs b/scripts/start-pilot.mjs
+new file mode 100644
+index 0000000000..bada7c58fc
+--- /dev/null
++++ b/scripts/start-pilot.mjs
+@@ -0,0 +1,124 @@
++#!/usr/bin/env node
++/*
++ * START A PILOT: write its record, once, before its first Monday's count.
++ *
++ *   node scripts/start-pilot.mjs --project <project-id> --confirm-project <project-id> \
++ *        --district <district-id> --pilot <pilot-id> --first-week <Monday> --last-week <Monday> \
++ *        [--skip-week <Monday>]... --class <class-id> [--class <class-id>]...
++ *       # THE DRY RUN, the default. Says what the record would hold, in counts, and a PLAN FINGERPRINT. Writes nothing.
++ *
++ *   ... the same command ... --execute --plan <fingerprint> --operator "<your full name>" --out <new folder> \
++ *        --i-understand-this-writes
++ *       # WRITES the record. It cannot be changed afterwards. A receipt goes in --out.
++ *
++ *   --target 80                          the percent of students a week aims to have active (80 unless given)
++ *   --replaces <pilot-id> --reason "..." a corrected pilot: a new record under a new id, saying which one it replaces
++ *   --show-class-ids                     which class each key (class-1) is
++ *
++ * It writes what the function createPilot writes (writePilotRecord, functions/lib/pilotSnapshotStore.js): one record,
++ * districts/{district}/pilots/{pilot}, with no student in it. The weekly count is scripts/store-pilot-weeks.mjs.
++ *
++ * It refuses, before anything is written: while the pilot report is off for the district; a class there is none of,
++ * another district's or archived; a pilot already written; a plan that no longer matches; and, at --execute against a
++ * live project, a checkout that is not exactly the commit the deployed functions run, clean.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++
++import { decideBackend, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { deploymentVouches, readCheckout } from './lib/deploymentVouches.mjs';
++import { districtFeatureOnFor } from '../functions/shared/districtFeatureGate.mjs';
++import { completedPilotWeeks } from '../functions/shared/pilotReport.mjs';
++import { fingerprintOf, readRecord, recordWords, writeReceipt } from './lib/pilotStartCommand.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--execute', '--i-understand-this-writes', '--show-class-ids'],
++  values: ['--project', '--confirm-project', '--district', '--pilot', '--first-week', '--last-week', '--target', '--replaces', '--reason', '--plan', '--operator', '--out'],
++  repeated: ['--class', '--skip-week'],
++});
++const value = (flag) => args.values[flag] ?? null;
++const execute = args.flags.has('--execute');
++const showIds = args.flags.has('--show-class-ids');
++const project = value('--project') ?? '';
++const district = value('--district') ?? '';
++const pilotId = value('--pilot') ?? '';
++const { record, weeks, problems: recordProblems } = readRecord({
++  firstWeek: value('--first-week'), lastWeek: value('--last-week'), skipWeeks: args.lists['--skip-week'], classIds: args.lists['--class'].map((id) => id.trim()),
++  target: value('--target'), replaces: value('--replaces'), reason: value('--reason'),
++});
++const problems = [...args.problems, ...recordProblems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && value('--confirm-project') !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (!district) problems.push('--district <district-id> is needed.');
++if (!pilotId) problems.push('--pilot <pilot-id> is needed.');
++if (execute) {
++  if (!value('--operator')) problems.push('--execute needs --operator "<your full name>".');
++  if (!value('--plan')) problems.push('--execute needs --plan <fingerprint>, the one the dry run printed.');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++  if (!value('--out')) problems.push('--execute needs --out <new folder> for the receipt.');
++  else if (outputPlaceProblem(value('--out'))) problems.push(outputPlaceProblem(value('--out')));
++  else if (fs.existsSync(value('--out')) && fs.readdirSync(value('--out')).length) problems.push(`--out ${value('--out')} is not empty: give a new folder, so no receipt is overwritten.`);
++} else {
++  const meaningless = ['--plan', '--operator', '--out'].filter((flag) => value(flag) !== null);
++  if (meaningless.length) problems.push(`${meaningless.join(', ')} mean nothing without --execute: a dry run writes nothing.`);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/start-pilot.mjs for the forms of this command.');
++  process.exit(2);
++}
++const refuse = (...reasons) => {
++  console.error(`REFUSED. Nothing was written:\n  - ${reasons.join('\n  - ')}`);
++  process.exit(1);
++};
++
++let on = false;
++try { on = districtFeatureOnFor('pilotReport', district); } catch (error) { refuse(error.message); }
++if (!on) refuse(`The pilot report is off for ${district} in this checkout. Nothing was read.`);
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++if (execute && decision.backend === 'live') {
++  const vouched = await deploymentVouches({ project, ...readCheckout(fileURLToPath(new URL('..', import.meta.url))) });
++  if (!vouched.vouches) refuse(vouched.problem);
++}
++console.log(decision.notice);
++const { db } = openDatabase(project);
++const load = createRequire(import.meta.url);
++const { PilotStoreRefusal, writePilotRecord } = load('../functions/lib/pilotSnapshotStore.js');
++const { readClassesForPilot } = load('../functions/lib/pilotReportGatherer.js');
++try {
++  const classes = await readClassesForPilot({ db, district, classIds: record.classIds });
++  // The classes are named as they were typed: which one is wrong is what the operator must learn.
++  const wrong = classes.filter((entry) => entry.problem);
++  if (wrong.length) refuse(...wrong.map(({ classId, problem }) => `--class ${classId}: ${problem}.`));
++  const planned = await writePilotRecord({ db, district, pilotId, record, execute: false });
++  const fingerprint = fingerprintOf({ project, ...planned });
++  const said = recordWords({ document: planned.document, weeks, sizes: Object.fromEntries(classes.map(({ classId, students }) => [classId, students])), showIds });
++  if (!execute) {
++    console.log(`\nPilot ${pilotId} would be started:\n${said.join('\n')}`);
++    const { length: over } = completedPilotWeeks(weeks, Date.now());
++    if (over) console.log(`NOTE: ${over} of its weeks ${over === 1 ? 'is' : 'are'} already over. Each would be counted from the class lists as they are now.`);
++    console.log(`\nONCE WRITTEN IT CANNOT BE CHANGED: read the dates and the classes.\n\nPLAN FINGERPRINT for project ${project}: ${fingerprint}\nDry run: nothing was written.`);
++  } else {
++    if (value('--plan') !== fingerprint) refuse('--plan does not match the plan made now: what is asked, or what is stored, changed since the dry run. Run the dry run again and read it.');
++    const { classIds, classKeys, ...rest } = planned.document;
++    const receipt = {
++      tool: toolVersion('scripts/start-pilot.mjs'), project, record: planned.path, plan: fingerprint, ...rest, classes: classIds.length,
++      operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`,
++    };
++    writeReceipt(value('--out'), { state: 'pending: begun before the first write', ...receipt });
++    await writePilotRecord({ db, district, pilotId, record, execute: true });
++    writeReceipt(value('--out'), { state: 'written', ...receipt });
++    console.log(`\nSTARTED: pilot ${pilotId}\n${said.join('\n')}\n\nReceipt in ${value('--out')}.`);
++  }
++} catch (error) {
++  if (error instanceof PilotStoreRefusal) refuse(error.message);
++  console.error(`STOPPED: ${error.message}`);
++  process.exit(1);
++}
+diff --git a/tests/integration/pilotReport/startPilotCommand.test.mjs b/tests/integration/pilotReport/startPilotCommand.test.mjs
+new file mode 100644
+index 0000000000..fa89cbb48a
+--- /dev/null
++++ b/tests/integration/pilotReport/startPilotCommand.test.mjs
+@@ -0,0 +1,129 @@
++// THE COMMAND THAT STARTS A PILOT (scripts/start-pilot.mjs), on the Firestore emulator: the real command, run as a
++// person runs it, beside the function it stands in for (createPilot). Made-up names only.
++//
++//   npm run test:pilot-report:emulator
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath, pathToFileURL } from 'node:url';
++
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++import { standInDistrictFeaturesForTest } from '../../../functions/shared/districtFeatureGate.mjs';
++import { currentDistrictFeatures } from '../../../functions/shared/districtFeatures.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { readRecord } from '../../../scripts/lib/pilotStartCommand.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-pilot-report';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && PROJECT.startsWith('demo-'), 'Run through npm run test:pilot-report:emulator.');
++const load = createRequire(path.join(root, 'functions/index.js'));
++const { getApps, initializeApp } = load('firebase-admin/app');
++const { getFirestore } = load('firebase-admin/firestore');
++const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
++const { createPilot } = load('./pilotReportFunctions.js');
++
++const DISTRICT = resolveDistrictProfile().id;
++const PILOT = 'spring-2027';
++const PLACE = `districts/${DISTRICT}/pilots`;
++const ON = pathToFileURL(path.join(root, 'tests/integration/pilotReport/pilotReportOn.mjs')).href;
++const ROOT = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true } };
++const CLASSES = ['--class', 'rivera-room-1', '--class', 'okafor-room-2'];
++const DATES = ['--first-week', '2097-02-18', '--last-week', '2097-04-08'];
++const ASKED = [...DATES, '--skip-week', '2097-03-11', ...CLASSES];
++
++beforeEach(async () => {
++  const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++  assert.ok(response.ok);
++  const batch = db.batch();
++  for (const [classId, size] of [['rivera-room-1', 14], ['okafor-room-2', 6]]) {
++    batch.set(db.doc(`classes/${classId}`), { classId, name: `Made-up ${classId}`, teacherOfRecord: 't@example.org', status: 'active' });
++    for (let i = 0; i < size; i += 1) batch.set(db.doc(`grades/${classId}-s${i}`), { studentId: `${classId}-s${i}`, classId, firstName: 'Made', lastName: 'Up' });
++  }
++  batch.set(db.doc('classes/old-room'), { classId: 'old-room', status: 'archived' });
++  batch.set(db.doc('classes/far-room'), { classId: 'far-room', status: 'active', district: 'district-other' });
++  await batch.commit();
++});
++const run = (args, { on = true, pilot = PILOT } = {}) => {
++  const env = { ...process.env, NODE_OPTIONS: [process.env.NODE_OPTIONS, on ? `--import=${ON}` : ''].filter(Boolean).join(' ') };
++  const done = spawnSync(process.execPath, ['scripts/start-pilot.mjs', '--project', PROJECT, '--confirm-project', PROJECT, '--district', DISTRICT, '--pilot', pilot, ...args], { cwd: root, encoding: 'utf8', env });
++  return { ...done, all: done.stdout + done.stderr };
++};
++const newFolder = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pilot-start-')), 'receipt');
++const execute = (plan, out = newFolder()) => ['--execute', '--plan', plan, '--operator', 'Made-Up Operator', '--out', out, '--i-understand-this-writes'];
++const fingerprintIn = (text) => /PLAN FINGERPRINT for project [\w-]+: ([0-9a-f]{16})/.exec(text)?.[1];
++const pilots = async () => Object.fromEntries((await db.collection(PLACE).get()).docs.map((doc) => [doc.id, doc.data()]));
++const NAMES = /rivera|okafor|Made-up|t@example/;
++
++test('the dry run writes nothing and says the weeks and the classes in counts; the run it plans writes the record, once, with a receipt', async () => {
++  const dry = run(ASKED);
++  assert.equal(dry.status, 0, dry.all);
++  assert.deepEqual(await pilots(), {});
++  assert.match(dry.stdout, /2097-02-18 to 2097-04-08, 7 counted; with no school: 2097-03-11/);
++  assert.match(dry.stdout, /Aim: 80%/);
++  assert.match(dry.stdout, /class-1: fewer than 10 students now, so its weeks would say "not shown"\n {2}class-2: about 15 students now/);
++  assert.match(dry.stdout, /CANNOT BE CHANGED/);
++  assert.doesNotMatch(dry.all, NAMES);
++  assert.match(run([...ASKED, '--show-class-ids']).stdout, /class-2 \(rivera-room-1\)/);
++
++  const out = newFolder();
++  const done = run([...ASKED, ...execute(fingerprintIn(dry.stdout), out)]);
++  assert.equal(done.status, 0, done.all);
++  const receipt = fs.readFileSync(path.join(out, 'pilot-start-receipt.json'), 'utf8');
++  assert.deepEqual([JSON.parse(receipt).state, JSON.parse(receipt).classes], ['written', 2]);
++  assert.doesNotMatch(done.all + receipt, NAMES);
++  const written = await pilots();
++  assert.deepEqual(Object.keys(written), [PILOT]);
++
++  const again = run([...ASKED, '--target', '70']);
++  assert.equal(again.status, 1);
++  assert.match(again.stderr, /already written/);
++  assert.deepEqual(await pilots(), written);
++});
++
++test('it leaves exactly what the function leaves', async () => {
++  const words = [...ASKED, '--target', '75'];
++  assert.equal(run([...words, ...execute(fingerprintIn(run(words).stdout))]).status, 0);
++  const byCommand = await pilots();
++  await db.recursiveDelete(db.collection(PLACE));
++  const undo = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
++  try {
++    await createPilot.run({ auth: ROOT, data: { pilotId: PILOT, record: { firstWeek: '2097-02-18', lastWeek: '2097-04-08', skipWeeks: ['2097-03-11'], classIds: ['okafor-room-2', 'rivera-room-1'], target: 0.75 } } });
++  } finally { undo(); }
++  assert.deepEqual(await pilots(), byCommand);
++});
++
++test('it refuses while the report is off, a class that is missing, archived or another district\'s, and a plan for something else', async () => {
++  assert.match(run(ASKED, { on: false }).stderr, /The pilot report is off[\s\S]*Nothing was read/);
++  const wrong = run([...ASKED, '--class', 'no-such-room', '--class', 'old-room', '--class', 'far-room']);
++  assert.equal(wrong.status, 1);
++  assert.match(wrong.stderr, /far-room: is another district's[\s\S]*no-such-room: there is no such class[\s\S]*old-room: is archived/);
++  const plan = fingerprintIn(run(ASKED).stdout);
++  assert.match(run([...DATES, ...CLASSES, ...execute(plan)]).stderr, /does not match the plan made now/);
++  assert.equal(run(ASKED, { pilot: 'Spring 2027' }).status, 1);
++  assert.deepEqual(await pilots(), {});
++});
++
++test('a corrected pilot is a new record that names the one it replaces, and its classes keep their keys', async () => {
++  assert.equal(run([...ASKED, ...execute(fingerprintIn(run(ASKED).stdout))]).status, 0);
++  const words = [...DATES, '--class', 'rivera-room-1', '--replaces', PILOT, '--reason', 'One class left the pilot'];
++  assert.equal(run([...words, ...execute(fingerprintIn(run(words, { pilot: 'spring-2027-b' }).stdout))], { pilot: 'spring-2027-b' }).status, 0);
++  const next = (await pilots())['spring-2027-b'];
++  assert.deepEqual([next.replaces, next.reason, next.classKeys], [PILOT, 'One class left the pilot', { 'rivera-room-1': 'class-2' }]);
++});
++
++test('a slip in what is typed is caught before anything is read', () => {
++  const asked = (more) => readRecord({ firstWeek: '2027-02-22', lastWeek: '2027-04-19', classIds: ['a'], ...more }).problems.join(' ');
++  assert.equal(asked({ skipWeeks: ['2027-03-15'], target: '80' }), '');
++  assert.match(asked({ skipWeeks: ['2027-03-16'] }), /not a Monday of this pilot/);
++  assert.match(asked({ skipWeeks: ['2027-05-03'] }), /not a Monday of this pilot/);
++  assert.match(asked({ firstWeek: '2027-02-23' }), /Monday/);
++  assert.match(asked({ lastWeek: '2027-02-15' }), /ends after it starts/);
++  assert.match(asked({ classIds: [] }), /--class/);
++  assert.match(asked({ classIds: ['a', 'a'] }), /given twice/);
++  assert.match(asked({ target: '0.8' }), /whole percent/);
++  assert.match(asked({ reason: 'x' }), /go together/);
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index 9f042896b1..6b95d11e6d 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -26,6 +26,7 @@ const WRITES = {
+   'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
+   'store-pilot-weeks.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--pilot', 'p', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'start-pilot.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--pilot', 'p', '--first-week', '2027-02-22', '--last-week', '2027-04-19', '--class', 'c', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
+ };
+ 
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index 53eae60e41..fd7bad3bca 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -90,6 +90,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/set-district-messaging-switches.mjs': 'refuses',
+   'scripts/write-demo-people.mjs': 'refuses',
+   'scripts/store-pilot-weeks.mjs': 'refuses',
++  'scripts/start-pilot.mjs': 'refuses',
+ });
+ const NOT_RUN = Object.keys(OPERATOR_TOOLS).filter((file) => OPERATOR_TOOLS[file].endsWith(': not run'));
+ 
+-- 
+2.43.0
+

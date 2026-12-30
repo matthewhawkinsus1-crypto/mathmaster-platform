@@ -8,7 +8,7 @@
 
 ## Where it stands: 30 December, late evening
 
-You said yes to Q783 to Q788, Q824 to Q833, and Q835. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
+You said yes to Q783 to Q788, Q824 to Q833, Q835, and Q886 to Q888. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
 
 | | What | Patch (`slice-patches/`) | Its switch |
 |---|---|---|---|
@@ -18,12 +18,13 @@ You said yes to Q783 to Q788, Q824 to Q833, and Q835. Everything below is a patc
 | | The start check and the end check | `pilot-3-start-end-checks` | `pilotReport`, off |
 | | Growth between the two checks | `pilot-5-growth` | `pilotReport`, off |
 | Q835 | The Monday command | `pilot-7-monday-command` | None: it does nothing until you run it, and refuses while `pilotReport` is off |
+| Q888 | The command that starts a pilot | `pilot-8-start-a-pilot` | The same |
 | Q787 | One page of steps for pilot teachers | A draft: `docs/plans/pilot-teacher-steps.md` | |
 | Q788 | Keep every answer | The code is on main. `pilot-6-answer-switch-tool` is the way to turn it on | Two live settings |
 
 ### The weekly count is by hand for the pilots (Q825)
 
-Each pilot's week is counted and stored by hand, each Monday, with a command you run (Q835; `pilot-7-monday-command`). Run plainly, it says what it would store, in counts, and changes nothing. A second command stores it and keeps a receipt. There is no scheduled job. Starting a pilot (`createPilot`, once for each pilot) has no button or command yet. **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
+Each pilot's week is counted and stored by hand, each Monday, with a command you run (Q835; `pilot-7-monday-command`). Run plainly, it says what it would store, in counts, and changes nothing. A second command stores it and keeps a receipt. There is no scheduled job. Starting a pilot, once for each, is a command of the same kind (Q888; `pilot-8-start-a-pilot`). **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
 
 ### Two dates for a study's data
 
@@ -57,7 +58,7 @@ It is kept from the moment it is on. Tries before that are gone.
 
 - Each school year's days are deleted on 31 July (Q830). A nightly job that already runs does it, so there is no new schedule.
 
-**Before it goes on, you approve the words** (Q831). It stays off until you do. The drafts:
+**The words are approved** (Q831, Q886). **Before it goes on, counsel decides whether families must be told first.** It stays off until then, and until your yes by number to turn it on. The words:
 
 > **For the family page,** in the list of what we keep about your child: "A list of the days your child opened MathMaster, with no times; each year's list is deleted on 31 July."
 
@@ -67,7 +68,7 @@ It is kept from the moment it is on. Tries before that are gone.
 |---|---|---|---|---|
 | Application use | The dates on which a student opened the application, with the student's account ID, class and the application's version. No time of day, device, network address or location | To report use of the application to the district, and for a pilot study the district has agreed to | Optional: collected only while switched on | 31 July after the school year; sooner if the student or the district's data is deleted |
 
-The exhibit's own name for this kind of data must be read from the version of the agreement the district sends. Whether families must be told before it goes on is a question for counsel.
+The exhibit's own name for this kind of data must be read from the version of the agreement the district sends.
 
 ## The answer
 

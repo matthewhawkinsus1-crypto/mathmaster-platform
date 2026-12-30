@@ -16,7 +16,7 @@
 
 **A district's export** carries the day and leaves out when the record was written, which would have been a time of day. The purge at the end of a contract still deletes these records.
 
-**Still for the owner:** the words for families and for the data exhibit (Q831; drafts in `docs/plans/pilot-capture-before-22-february.md`). It does not go on before he approves them.
+**The words for families and for the data exhibit are approved** (Q886; `docs/plans/pilot-capture-before-22-february.md`). Counsel decides whether families are told before it goes on. Turning it on is still the owner's yes by number.
 
 **First load:** sign-in −1 byte, student Home +11, teacher Home +12 (compressed). The owner allowed it (Q833).
 

@@ -1,6 +1,6 @@
-From 57f0ed45dc6eafe9c625e15ba2dfc8dc8ab9beae Mon Sep 17 00:00:00 2001
+From 721d0a6ca6515aed215d2ed16f27fc907fafe489 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 22:45:29 +0000
+Date: Wed, 30 Dec 2026 23:13:54 +0000
 Subject: [PATCH] The Monday command: store a pilot's ended weeks from the
  terminal
 
@@ -10,19 +10,21 @@ receipt.
 
 Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
 ---
+ .../2026-12-11-pilot-results-report-design.md |   2 +-
  .../functions/lib/pilotWeekRun.js.json        |   3 +
  .../functions/pilotReportFunctions.js.json    |   2 +-
  .../notes/pilot-monday-command.md             |   7 +
- functions/lib/pilotWeekRun.js                 |  65 +++++++
- functions/pilotReportFunctions.js             |  53 +-----
- scripts/lib/pilotWeekCommand.mjs              |  70 ++++++++
- scripts/store-pilot-weeks.mjs                 | 131 ++++++++++++++
+ functions/lib/pilotWeekRun.js                 |  67 +++++++
+ functions/pilotReportFunctions.js             |  55 +-----
+ scripts/lib/pilotWeekCommand.mjs              |  70 +++++++
+ scripts/store-pilot-weeks.mjs                 | 131 +++++++++++++
+ .../pilotReport/pilotGrowth.test.mjs          |  10 +-
  .../integration/pilotReport/pilotReportOn.mjs |   5 +
- .../storePilotWeeksCommand.test.mjs           | 161 ++++++++++++++++++
+ .../storePilotWeeksCommand.test.mjs           | 180 ++++++++++++++++++
  .../operatorToolConfirmProject.test.mjs       |   1 +
  tests/platform/operatorToolDefaults.test.mjs  |   1 +
  tests/platform/pilotReport.test.mjs           |   6 +-
- 12 files changed, 454 insertions(+), 51 deletions(-)
+ 14 files changed, 486 insertions(+), 54 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
  create mode 100644 docs/plans/switch-ledger/notes/pilot-monday-command.md
  create mode 100644 functions/lib/pilotWeekRun.js
@@ -31,23 +33,36 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/integration/pilotReport/pilotReportOn.mjs
  create mode 100644 tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
 
+diff --git a/docs/plans/2026-12-11-pilot-results-report-design.md b/docs/plans/2026-12-11-pilot-results-report-design.md
+index 6b8f84be07..0b3cf99a43 100644
+--- a/docs/plans/2026-12-11-pilot-results-report-design.md
++++ b/docs/plans/2026-12-11-pilot-results-report-design.md
+@@ -378,7 +378,7 @@ The calculation is `functions/shared/pilotGrowth.mjs`; the reading is in `functi
+ 
+ - **Which checks.** The start check and the end check a class was given (`assessmentPolicy.check`). An end check counts only where its start check's own server record lists it.
+ - **Who counts.** The students on the class's roster, when growth is counted, who turned in both. A student who changed class between the two is counted in the class they are in now if both classes were given the same check. If the classes were given different checks, the student took another class's start check, and is not counted.
+-- **When.** Once, by the same step that stores the pilot's weeks (`storePilotWeeks`): after the last week is stored, and once each end check's answers are out: its teacher has released them, and nobody given it has still to take it. An end check reset after the release is waited for again. Until then the step's answer names each class it waits for, and why. A class whose start or end check is archived, with no other full pair, is waited for and named too (`archivedCheck`): restore the check, or leave the class out. A class whose end check will never be done can be left out by name (`growthWithoutClassIds`), and then says "not shown". A class with no end check, whose start check the teacher opened without one for that class's own students (Q828), is not waited for, and says "not shown" too. A student it was opened for is not counted, even if they take an end check later: they could read the answers first.
++- **When.** Once, by the same step that stores the pilot's weeks (`storePilotWeeks`), in a later run than the one that stores the last week, so that a dry run always says first that growth will be counted; and once each end check's answers are out: its teacher has released them, and nobody given it has still to take it. An end check reset after the release is waited for again. Until then the step's answer names each class it waits for, and why. A class whose start or end check is archived, with no other full pair, is waited for and named too (`archivedCheck`): restore the check, or leave the class out. A class whose end check will never be done can be left out by name (`growthWithoutClassIds`), and then says "not shown". A class with no end check, whose start check the teacher opened without one for that class's own students (Q828), is not waited for, and says "not shown" too. A student it was opened for is not counted, even if they take an end check later: they could read the answers first.
+ - **What is kept.** The figures as they print, on the pilot's own record. No student's ID, list or number, and no exact count.
+ - **What prints.** The two averages, the points between them, how many took both, and the share who gained. The page's own rules hold: fewer than 10 who took both prints "not shown", that class is in no figure of the pilot, and a class that stopped printing its weeks does not print its growth.
+ - **How exact the averages are.** They print to the nearest 5, and the points are the difference of the two printed averages. Two groups that differ by one student would otherwise give that student's scores. An average that would print 100 or 0 prints "95 or more" or "5 or less", and counts as 95 or 5 in the points. So the points can be up to 5 away from the exact change, or up to 10 at the ends of the scale.
 diff --git a/docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json b/docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
 new file mode 100644
-index 0000000000..bc174ac865
+index 0000000000..ee340418f1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/pilotWeekRun.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"517e870c7e8d8c20","at":"+1,65 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
++{"key":"ba430d2f3250d69d","at":"+1,67 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json b/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
-index 107988f9a9..387b0b15ef 100644
+index 107988f9a9..9e6f63c145 100644
 --- a/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/pilotReportFunctions.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"ef01a0052ccba336","at":"+1,200 (added)","box":"b","what":"createPilot, storePilotWeeks and getPilotReport: each refuses before it reads anything while pilotReport is off; notes/pilot-report-slice-q.md; growth: notes/pilot-growth.md"}
-+{"key":"65dec6297e6f872a","at":"+1,155 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
++{"key":"75449cf79af51fda","at":"+1,155 (added)","box":"b","what":"the pilot report's own functions and the code they share with the Monday command: they refuse while pilotReport is off; notes/pilot-monday-command.md"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/pilot-monday-command.md b/docs/plans/switch-ledger/notes/pilot-monday-command.md
 new file mode 100644
@@ -64,10 +79,10 @@ index 0000000000..8bbc5563a5
 +- **b:** the body of `storePilotWeeks` moved to `functions/lib/pilotWeekRun.js`, so that the function and the command run the same code. The function answers what it did before. Both refuse while `pilotReport` is off, as it is for every district.
 diff --git a/functions/lib/pilotWeekRun.js b/functions/lib/pilotWeekRun.js
 new file mode 100644
-index 0000000000..716f2c9aaa
+index 0000000000..5637f11dd2
 --- /dev/null
 +++ b/functions/lib/pilotWeekRun.js
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,67 @@
 +"use strict";
 +
 +/**
@@ -86,11 +101,12 @@ index 0000000000..716f2c9aaa
 + * THE PILOT'S GROWTH, ONCE ITS WEEKS ARE ALL STORED: `counted` (or, on a dry run, that it would be), `already`,
 + * `none` (no class was given a check), or `waits` with each class it waits for and why. A class whose end
 + * check will never be done is named in `leftOut`, and its growth says "not shown".
++ *
++ * Growth is kept once and for good, so it is never counted in the run that stores the last week: `lastWeek` is that
++ * week as it was stored BEFORE this run. A dry run could not have said it would be counted; the next one can.
 + */
-+async function countGrowth({ db, district, pilotId, record, weeks, execute, leftOut }) {
++async function countGrowth({ db, district, pilotId, record, lastWeek, execute, leftOut }) {
 +  if (record.growth) return { state: "already" };
-+  const stored = await store.readWeekSnapshots({ db, district, pilotId, weeks: weeks.slice(-1) });
-+  const lastWeek = stored[weeks[weeks.length - 1]];
 +  if (!lastWeek) return { state: "waits", for: [{ why: "weeksNotAllStored" }] };
 +  const { waits, growth } = await gatherPilotGrowth({ db, district, pilotId, lastWeek, leftOut });
 +  if (waits.length) return { state: "waits", for: waits };
@@ -101,7 +117,7 @@ index 0000000000..716f2c9aaa
 +
 +/**
 + * Store every ended week not stored yet, oldest first; a stored week is left as it is (written once). Then the
-+ * growth. `snapshots`: what each week stored now holds, counts only, for the command to say.
++ * growth, in a run that found every week stored already. `snapshots`: what each week stored now holds, counts only, for the command to say.
 + */
 +async function storeEndedWeeks({ db, district, pilotId, leftOut = [], nowMs = Date.now(), execute = false }) {
 +  const { pilotWeeks, completedPilotWeeks } = await import("../shared/pilotReport.mjs");
@@ -109,7 +125,8 @@ index 0000000000..716f2c9aaa
 +  if (!pilot.exists) throw new store.PilotStoreRefusal("not-found", `This district has no pilot ${pilotId}.`);
 +  const record = pilot.data() || {};
 +  const timeZone = typeof record.timeZone === "string" && record.timeZone.trim() ? record.timeZone.trim() : undefined;
-+  const ended = completedPilotWeeks(pilotWeeks(record), nowMs, { timeZone });
++  const weeks = pilotWeeks(record);
++  const ended = completedPilotWeeks(weeks, nowMs, { timeZone });
 +  const already = await store.readWeekSnapshots({ db, district, pilotId, weeks: ended });
 +  const stored = [];
 +  const notStored = [];
@@ -128,15 +145,24 @@ index 0000000000..716f2c9aaa
 +      break;
 +    }
 +  }
-+  const growth = await countGrowth({ db, district, pilotId, record, weeks: pilotWeeks(record), execute, leftOut });
++  const growth = await countGrowth({ db, district, pilotId, record, lastWeek: already[weeks[weeks.length - 1]] || null, execute, leftOut });
 +  return { written: execute, pilotId, alreadyStored: Object.keys(already).sort(), stored, notStored, growth, snapshots };
 +}
 +
 +module.exports = { storeEndedWeeks };
 diff --git a/functions/pilotReportFunctions.js b/functions/pilotReportFunctions.js
-index 2ce6e67eb9..0c13f280c8 100644
+index 2ce6e67eb9..5240326781 100644
 --- a/functions/pilotReportFunctions.js
 +++ b/functions/pilotReportFunctions.js
+@@ -6,7 +6,7 @@
+  *
+  *   createPilot({ pilotId, record, dryRun? })      the root administrator writes a pilot's record, once
+  *   storePilotWeeks({ pilotId, dryRun?,            the root administrator counts and stores the pilot's ended weeks
+- *     growthWithoutClassIds? })                    and, once all are stored and the end checks are done, its growth
++ *     growthWithoutClassIds? })                    and, in a later call once all are stored and the end checks are done, its growth
+  *   getPilotReport({ pilotId, teacherClassIds? })  the report: a teacher's own classes, or the root
+  *                                                  administrator's class-by-class and whole-pilot versions
+  *
 @@ -29,7 +29,8 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
  const { withCallerDistrict } = require("./lib/districtRequest");
  const { CLASS_COLLECTION, callerEmail, requireDistrictFeature, requireRootAdmin, requireTeacher } = require("./functionsCommon");
@@ -213,7 +239,7 @@ index 2ce6e67eb9..0c13f280c8 100644
  exports.getPilotReport = onCall(withCallerDistrict("getPilotReport", async (request) => {
 diff --git a/scripts/lib/pilotWeekCommand.mjs b/scripts/lib/pilotWeekCommand.mjs
 new file mode 100644
-index 0000000000..b82b3256e9
+index 0000000000..169a17ece6
 --- /dev/null
 +++ b/scripts/lib/pilotWeekCommand.mjs
 @@ -0,0 +1,70 @@
@@ -275,7 +301,7 @@ index 0000000000..b82b3256e9
 +  if (growth.state === 'already') return ['Growth: already counted. It is counted once.'];
 +  if (growth.state === 'none') return ['Growth: no class was given a start check. Nothing to count.'];
 +  if (growth.state === 'counted') return [execute ? 'Growth: counted and kept.' : 'Growth: every class is ready. It would be COUNTED AND KEPT NOW, ONCE: it cannot be counted again.'];
-+  if (growth.for.some((wait) => wait.why === 'weeksNotAllStored')) return ['Growth: waits until the pilot\'s last week is stored.'];
++  if (growth.for.some((wait) => wait.why === 'weeksNotAllStored')) return ['Growth: not counted in this run. Once the pilot\'s last week is stored, run this again to look at it.'];
 +  return ['Growth: not counted yet. It waits for:', ...growth.for.map(({ classId, why }) => `  ${keyOf(classId)}: ${WAITS[why] ?? why}`)];
 +};
 +
@@ -424,6 +450,76 @@ index 0000000000..23d8b0c6cb
 +  console.error(`STOPPED: ${withoutClassIds(error.message, classKeys)}`);
 +  process.exit(1);
 +}
+diff --git a/tests/integration/pilotReport/pilotGrowth.test.mjs b/tests/integration/pilotReport/pilotGrowth.test.mjs
+index 6964e0bf6c..cad7447b61 100644
+--- a/tests/integration/pilotReport/pilotGrowth.test.mjs
++++ b/tests/integration/pilotReport/pilotGrowth.test.mjs
+@@ -117,7 +117,8 @@ test('growth waits for the end check, saying which classes; then it is counted o
+   await withPilot(async () => {
+     const first = await store();
+     assert.deepEqual(first.stored, WEEKS);
+-    assert.deepEqual(first.growth, { state: 'waits', for: [{ classId: 'class-a', why: 'endCheckNotDone' }, { classId: 'class-b', why: 'endCheckNotDone' }] });
++    assert.deepEqual(first.growth, { state: 'waits', for: [{ why: 'weeksNotAllStored' }] }, 'never in the run that stores the last week');
++    assert.deepEqual((await store()).growth, { state: 'waits', for: [{ classId: 'class-a', why: 'endCheckNotDone' }, { classId: 'class-b', why: 'endCheckNotDone' }] });
+     assert.equal('growth' in await reportFor(ROOT), false, 'nothing is said before it is counted');
+ 
+     await endCheckDone();
+@@ -137,6 +138,7 @@ test('growth waits for the end check, saying which classes; then it is counted o
+ test('counted once: a class that empties afterwards moves no figure, and what is kept names no student', async () => {
+   await withPilot(async () => {
+     await endCheckDone();
++    await store(); // the weeks; growth is looked at from the next run on
+     await store();
+     const before = (await reportFor(ROOT)).growth;
+     for (let i = 0; i < 12; i += 1) {
+@@ -153,6 +155,7 @@ test('counted once: a class that empties afterwards moves no figure, and what is
+ test('an end check reset after its release: growth waits until that student has taken it again', async () => {
+   await withPilot(async () => {
+     await endCheckDone();
++    await store(); // the weeks; growth is looked at from the next run on
+     const record = db.doc(`testCycleRecords/${END}__${idOf('class-a', 0)}`);
+     const taken = (await record.get()).data();
+     await record.set({ ...taken, test: { state: 'not_started', attempt: 2 } });
+@@ -166,6 +169,7 @@ test('an end check reset after its release: growth waits until that student has
+ test('a start check that is archived: its classes are named and waited for, not counted as given none', async () => {
+   await withPilot(async () => {
+     await endCheckDone();
++    await store(); // the weeks; growth is looked at from the next run on
+     await db.doc(`assignments/${START}`).update({ archived: true });
+     assert.deepEqual((await store()).growth, { state: 'waits', for: ['class-a', 'class-b'].map((classId) => ({ classId, why: 'archivedCheck' })) });
+     assert.equal((await db.doc(`districts/${DISTRICT}/pilots/${PILOT}`).get()).data().growth, undefined);
+@@ -177,6 +181,7 @@ test('a start check that is archived: its classes are named and waited for, not
+ test('a student being deleted is not counted; a class whose end check will never be done can be left out', async () => {
+   await withPilot(async () => {
+     await endCheckDone();
++    await store(); // the weeks; growth is looked at from the next run on
+     await db.doc(`assignments/${END}`).update({ assignedClassIds: ['class-a'] });
+     assert.deepEqual((await store()).growth, { state: 'waits', for: [{ classId: 'class-b', why: 'noEndCheck' }] });
+     // Three of the twelve in class a are being deleted: nine are left, so it is not shown.
+@@ -208,6 +213,7 @@ test('a start check opened without an end check: nothing waits for its class, an
+     await db.doc(`assignments/${START}`).update({ assignedClassIds: ['class-a'] });
+     await db.doc('assignments/start-b').set({ assignedClassIds: ['class-b'], district: DISTRICT, title: 'Start check', assessmentPolicy: policy({ kind: 'start' }) });
+     await endCheckDone();
++    await store(); // the weeks; growth is looked at from the next run on
+     assert.deepEqual((await store()).growth, { state: 'waits', for: [{ classId: 'class-b', why: 'noEndCheck' }] });
+     await db.doc('testCycleAnswerReleases/start-b').set({ noEndCheck: { openedAt: 1, openedBy: 'uid-b', coveredKeys: Array.from({ length: 12 }, (_, i) => `${idOf('class-b', i)}#1`) } });
+     await db.doc(`testCycleAnswerReleases/${START}`).set({ noEndCheck: { openedAt: 1, openedBy: 'uid-a', coveredKeys: [`${idOf('class-a', 0)}#1`] } }, { merge: true });
+@@ -222,6 +228,7 @@ test('one start check for both classes, opened for a student of class a: class b
+   await withPilot(async () => {
+     await db.doc(`assignments/${END}`).update({ assignedClassIds: ['class-a'] });
+     await endCheckDone();
++    await store(); // the weeks; growth is looked at from the next run on
+     await db.doc(`testCycleAnswerReleases/${START}`).set({ noEndCheck: { openedAt: 1, openedBy: 'uid-a', coveredKeys: [`${idOf('class-a', 0)}#1`] } }, { merge: true });
+     assert.deepEqual((await store()).growth, { state: 'waits', for: [{ classId: 'class-b', why: 'noEndCheck' }] });
+   });
+@@ -230,6 +237,7 @@ test('one start check for both classes, opened for a student of class a: class b
+ test('a pilot given no check says so and keeps nothing', async () => {
+   await withPilot(async () => {
+     await Promise.all([START, END, 'not-linked'].map((id) => db.doc(`assignments/${id}`).delete()));
++    await store();
+     assert.deepEqual((await store()).growth, { state: 'none' });
+     assert.equal('growth' in await reportFor(ROOT), false);
+   });
 diff --git a/tests/integration/pilotReport/pilotReportOn.mjs b/tests/integration/pilotReport/pilotReportOn.mjs
 new file mode 100644
 index 0000000000..5bc87e562c
@@ -437,10 +533,10 @@ index 0000000000..5bc87e562c
 +standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: true });
 diff --git a/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs b/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
 new file mode 100644
-index 0000000000..c4050216cd
+index 0000000000..454a474267
 --- /dev/null
 +++ b/tests/integration/pilotReport/storePilotWeeksCommand.test.mjs
-@@ -0,0 +1,161 @@
+@@ -0,0 +1,180 @@
 +// THE MONDAY COMMAND (scripts/store-pilot-weeks.mjs), on the Firestore emulator: the real command, run as a person
 +// runs it, beside the function it stands in for (storePilotWeeks). Made-up names only.
 +//
@@ -585,7 +681,7 @@ index 0000000000..c4050216cd
 +  await db.doc('testCycleAnswerReleases/end').set({ test: { releasedAt: '2026-11-20T18:00:00.000Z', coveredKeys: [] } });
 +  const students = Array.from({ length: 14 }, (_, i) => `rivera-room-1-s${String(i).padStart(2, '0')}`);
 +  await Promise.all(students.flatMap((studentId) => [['start', 40], ['end', 60]].map(([assignmentId, rawScore]) => db.doc(`testCycleRecords/${assignmentId}__${studentId}`).set({ assignmentId, studentId, recordId: `${assignmentId}__${studentId}`, test: { state: 'released', rawScore } }))));
-+  assert.match(run().stdout, /Growth: waits until the pilot's last week is stored/);
++  assert.match(run().stdout, /Growth: not counted in this run/);
 +  assert.equal(run(execute(fingerprintIn(run().stdout))).status, 0);
 +
 +  const waits = run();
@@ -601,6 +697,25 @@ index 0000000000..c4050216cd
 +  const { growth } = (await db.doc(PLACE).get()).data();
 +  assert.equal(growth.pilot.growthPoints, 20);
 +  assert.match(run().stdout, /Growth: already counted/);
++});
++
++test('the last Monday, with every class ready: the week is stored and growth is left for the next run, which warns first', async () => {
++  await seed();
++  const given = { assignedClassIds: ['rivera-room-1'], district: DISTRICT };
++  await db.doc('assignments/start').set({ ...given, assessmentPolicy: { mode: 'testCycle', check: { kind: 'start' } } });
++  await db.doc('assignments/end').set({ ...given, assessmentPolicy: { mode: 'testCycle', check: { kind: 'end', startCheckId: 'start' } } });
++  await db.doc('testCycleAnswerReleases/start').set({ endCheckIds: ['end'] });
++  await db.doc('testCycleAnswerReleases/end').set({ test: { releasedAt: '2026-11-20T18:00:00.000Z', coveredKeys: Array.from({ length: 14 }, (_, i) => `rivera-room-1-s${String(i).padStart(2, '0')}#1.1`) } });
++  const dry = run();
++  assert.match(dry.stdout, /Growth: not counted in this run/);
++  const done = run(execute(fingerprintIn(dry.stdout)));
++  assert.equal(done.status, 0, done.all);
++  assert.match(done.stdout, /STORED[\s\S]*Growth: not counted in this run/);
++  assert.equal((await db.doc(PLACE).get()).data().growth, undefined, 'nothing is kept that the dry run did not say');
++  const next = run();
++  assert.match(next.stdout, /COUNTED AND KEPT NOW, ONCE/);
++  assert.match(run(execute(fingerprintIn(next.stdout))).stdout, /Growth: counted and kept/);
++  assert.ok((await db.doc(PLACE).get()).data().growth);
 +});
 diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
 index e892ff54a4..9f042896b1 100644

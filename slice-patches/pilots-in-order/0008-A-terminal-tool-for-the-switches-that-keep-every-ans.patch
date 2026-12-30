@@ -1,0 +1,414 @@
+From df58e82d123b9c85ddc61d2b791cd7d7732131b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:23:23 +0000
+Subject: [PATCH 8/8] A terminal tool for the switches that keep every answer
+
+Reads what is on now. A change is a dry run first, one switch at a time, with
+a receipt and a line in the audit log.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../notes/student-data-capture-tool.md        |   5 +
+ scripts/lib/studentDataCaptureSwitches.mjs    | 113 +++++++++++++++++
+ scripts/set-student-data-capture.mjs          | 103 +++++++++++++++
+ .../studentDataCaptureSwitches.test.mjs       | 120 ++++++++++++++++++
+ .../operatorToolConfirmProject.test.mjs       |   1 +
+ tests/platform/operatorToolDefaults.test.mjs  |   1 +
+ 6 files changed, 343 insertions(+)
+ create mode 100644 docs/plans/switch-ledger/notes/student-data-capture-tool.md
+ create mode 100644 scripts/lib/studentDataCaptureSwitches.mjs
+ create mode 100644 scripts/set-student-data-capture.mjs
+ create mode 100644 tests/integration/districtMessagingSwitches/studentDataCaptureSwitches.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/student-data-capture-tool.md b/docs/plans/switch-ledger/notes/student-data-capture-tool.md
+new file mode 100644
+index 0000000000..c434963d30
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/student-data-capture-tool.md
+@@ -0,0 +1,5 @@
++# Turning on the record of every answer, from the terminal
++
++The owner's yes to Q788 (30 December 2026): every answer a student gives is kept, not only the last.
++
++`scripts/set-student-data-capture.mjs` reads the live switches and, with `--execute`, changes one. The function that changes them had no button and no command. No source file under `functions/` or `src/` changes, so the ledger has no box for it.
+diff --git a/scripts/lib/studentDataCaptureSwitches.mjs b/scripts/lib/studentDataCaptureSwitches.mjs
+new file mode 100644
+index 0000000000..e0ec19623f
+--- /dev/null
++++ b/scripts/lib/studentDataCaptureSwitches.mjs
+@@ -0,0 +1,113 @@
++// THE SWITCHES THAT KEEP EVERY ANSWER, READ AND CHANGED FROM THE TERMINAL
++// (scripts/set-student-data-capture.mjs; the owner's yes to Q788, 2026-12-30).
++//
++// The switches are live settings, for the whole platform: fields of
++// platformFlags/studentDataCapture, on only while exactly `true`
++// (functions/shared/studentAnswerHistory.mjs). The function that changes them,
++// setStudentDataCaptureSwitch, has no button. This is the same change, by the
++// same decision (decideCaptureSwitchChange), with the same line in the audit
++// log and the same fields written.
++//
++// READS BY DEFAULT. One switch at a time. The way back is the other word: a
++// switch turned off again stops new records within a minute, and leaves the
++// ones already kept.
++//
++// The decision and the fingerprint read nothing; readSwitches and
++// changeSwitch take the Admin SDK's Firestore as `db`.
++
++import { createHash } from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import {
++  CAPTURES, CAPTURE_FLAG_COLLECTION, CAPTURE_FLAG_DOCUMENT, CaptureSwitchError, captureSwitchesFromFlag, decideCaptureSwitchChange,
++} from '../../functions/shared/studentAnswerHistory.mjs';
++import { deploymentVouches } from './deploymentVouches.mjs';
++
++export const TOOL_NAME = 'set-student-data-capture';
++export const FLAG_PATH = `${CAPTURE_FLAG_COLLECTION}/${CAPTURE_FLAG_DOCUMENT}`;
++export const RECEIPT_FILE = 'student-data-capture-receipt.json';
++/** The callable's own words for the audit line, so the log reads the same whoever changed a switch. */
++export const AUDIT_ACTION = 'student_data_capture_switch_changed';
++
++export class CaptureChangeRefused extends Error {
++  constructor(problems) {
++    super(`REFUSED. Nothing was written:\n  - ${problems.join('\n  - ')}`);
++    this.name = 'CaptureChangeRefused';
++  }
++}
++
++/** What is asked: { capture, on }, or null to read only; and what is wrong with it. */
++export const readRequest = ({ capture = null, on = false, off = false } = {}) => {
++  const known = Object.keys(CAPTURES).join(', ');
++  if (capture === null) return { request: null, problems: on || off ? [`--on and --off need --capture: ${known}.`] : [] };
++  const problems = [];
++  if (!Object.hasOwn(CAPTURES, capture)) problems.push(`--capture is one of: ${known}.`);
++  if (on === off) problems.push('Say --on or --off, one of them.');
++  return { request: problems.length ? null : { capture, on }, problems };
++};
++
++/** The switches as stored now. Reads one document. */
++export const readSwitches = async (db) => {
++  const snapshot = await db.doc(FLAG_PATH).get();
++  return { exists: snapshot.exists, switches: captureSwitchesFromFlag(snapshot.exists ? snapshot.data() : null) };
++};
++
++/** At --execute against a live project, this checkout must be what the deployed functions run: it says which switches there are, and whether new records get their district. */
++export const deploymentProblems = async ({ execute, backend, project, checkout, fetchImpl = globalThis.fetch }) => {
++  if (!execute || backend !== 'live') return [];
++  const vouched = await deploymentVouches({ project, ...checkout, fetchImpl });
++  return vouched.vouches ? [] : [vouched.problem];
++};
++
++const decided = (input) => {
++  try {
++    return decideCaptureSwitchChange(input);
++  } catch (error) {
++    if (error instanceof CaptureSwitchError) throw new CaptureChangeRefused([error.message]);
++    throw error;
++  }
++};
++
++/** The change, and the fingerprint over it and over what is stored now. */
++export const planChange = ({ project, request, stored, stampNewWrites, operatorEmail }) => {
++  const { before, after, changed } = decided({ current: stored, capture: request.capture, on: request.on, stampNewWrites });
++  const body = { tool: TOOL_NAME, project, capture: request.capture, on: request.on, before, after, operatorEmail };
++  return { ...body, changed, fingerprint: createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 16) };
++};
++
++const writeReceipt = (outDir, receipt) => {
++  const file = path.join(outDir, RECEIPT_FILE);
++  fs.writeFileSync(file, `${JSON.stringify(receipt, null, 2)}\n`, { mode: 0o600 });
++};
++
++/**
++ * The change. The receipt is begun before anything is written, so a run that cannot keep one changes nothing.
++ * One transaction reads the switches again, refuses if they are not what the plan saw, and writes them and the
++ * audit line together.
++ */
++export const changeSwitch = async ({ db, plan, planGiven, stampNewWrites, district, serverTime, outDir, operator, tool }) => {
++  if (!plan.changed) return { written: false, plan };
++  if (planGiven !== plan.fingerprint) throw new CaptureChangeRefused(['--plan does not match the plan made now: what is asked, or what is stored, changed since the dry run. Run the dry run again and read it.']);
++  const auditRef = db.collection('adminAuditLog').doc();
++  const receipt = { tool, project: plan.project, document: FLAG_PATH, capture: plan.capture, on: plan.on, before: plan.before, after: plan.after, plan: plan.fingerprint, operator, auditLine: auditRef.path };
++  fs.mkdirSync(outDir, { recursive: true, mode: 0o700 });
++  writeReceipt(outDir, { state: 'pending: begun before the first write', ...receipt });
++  const flagRef = db.doc(FLAG_PATH);
++  await db.runTransaction(async (transaction) => {
++    const snapshot = await transaction.get(flagRef);
++    const now = decided({ current: snapshot.exists ? snapshot.data() : null, capture: plan.capture, on: plan.on, stampNewWrites });
++    if (JSON.stringify(now.before) !== JSON.stringify(plan.before)) throw new CaptureChangeRefused(['A switch changed while this ran. Run the dry run again and read it.']);
++    // The callable's own write: the switches and the time, and never who (every signed-in browser may read the flags).
++    transaction.set(flagRef, { ...now.after, updatedAt: serverTime });
++    transaction.set(auditRef, {
++      actorUid: null, actorEmail: plan.operatorEmail, action: AUDIT_ACTION, target: plan.capture,
++      details: { on: plan.on, before: plan.before[plan.capture], tool: TOOL_NAME, plan: plan.fingerprint },
++      createdAt: serverTime, [DISTRICT_FIELD]: district,
++    });
++  });
++  const { switches } = await readSwitches(db);
++  writeReceipt(outDir, { state: 'written', ...receipt, readBack: switches });
++  return { written: true, plan, readBack: switches };
++};
+diff --git a/scripts/set-student-data-capture.mjs b/scripts/set-student-data-capture.mjs
+new file mode 100644
+index 0000000000..37f6169e8a
+--- /dev/null
++++ b/scripts/set-student-data-capture.mjs
+@@ -0,0 +1,103 @@
++#!/usr/bin/env node
++/*
++ * THE SWITCHES THAT KEEP EVERY ANSWER A STUDENT GIVES: read them, or change one
++ * (scripts/lib/studentDataCaptureSwitches.mjs says how).
++ *
++ *   assignmentAnswerHistory   every attempt's answer on assignments and Recovery
++ *   pathAnswerHistory         every attempt's answer on My Math Path
++ *
++ *   node scripts/set-student-data-capture.mjs --project <project-id> --confirm-project <project-id>
++ *       # WHAT IS ON NOW. Reads one document, writes nothing.
++ *
++ *   ... --capture <switch> --on|--off --operator-email <your email>
++ *       # THE DRY RUN, the default. Prints the switches before and after, and a PLAN FINGERPRINT. Writes nothing.
++ *
++ *   ... the same command ... --execute --plan <fingerprint> --operator "<your full name>" --out <new folder> \
++ *        --i-understand-this-writes
++ *       # WRITES, for the whole platform. A receipt in --out says what was there before.
++ *
++ * The way back is the same command with the other word. Off stops new records within a minute and keeps the old.
++ *
++ * It refuses, before anything is written: turning a switch on while new records are not given their district; a plan
++ * that no longer matches; and, at --execute against a live project, a checkout that is not exactly the commit the
++ * deployed functions run, clean.
++ */
++import './lib/operatorLoadGuard.mjs';
++import fs from 'node:fs';
++import { fileURLToPath } from 'node:url';
++
++import { decideBackend, firestoreValues, keepOutputPrivate, machineUser, openDatabase, outputPlaceProblem, readArguments, toolVersion } from './lib/districtDataCli.mjs';
++import { readCheckout } from './lib/deploymentVouches.mjs';
++import { districtTenancy } from '../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../functions/shared/districtProfile.mjs';
++import { CaptureChangeRefused, FLAG_PATH, changeSwitch, deploymentProblems, planChange, readRequest, readSwitches } from './lib/studentDataCaptureSwitches.mjs';
++
++const args = readArguments(process.argv.slice(2), {
++  flags: ['--on', '--off', '--execute', '--i-understand-this-writes'],
++  values: ['--project', '--confirm-project', '--capture', '--operator-email', '--plan', '--operator', '--out'],
++});
++const value = (flag) => args.values[flag] ?? null;
++const execute = args.flags.has('--execute');
++const project = value('--project') ?? '';
++const { request, problems: requestProblems } = readRequest({ capture: value('--capture'), on: args.flags.has('--on'), off: args.flags.has('--off') });
++const problems = [...args.problems, ...requestProblems];
++keepOutputPrivate();
++if (!project) problems.push('--project <project-id> is needed, typed out.');
++if (project && value('--confirm-project') !== project) problems.push('--confirm-project <project-id> is needed: the same project typed a second time.');
++if (value('--capture') !== null && !value('--operator-email')) problems.push('--operator-email is needed: the audit line names who changed the switch.');
++if (execute) {
++  if (value('--capture') === null) problems.push('--execute needs --capture with --on or --off.');
++  if (!value('--operator')) problems.push('--execute needs --operator "<your full name>".');
++  if (!value('--plan')) problems.push('--execute needs --plan <fingerprint>, the one the dry run printed.');
++  if (!args.flags.has('--i-understand-this-writes')) problems.push('--execute needs --i-understand-this-writes, typed out.');
++  if (!value('--out')) problems.push('--execute needs --out <new folder> for the receipt.');
++  else if (outputPlaceProblem(value('--out'))) problems.push(outputPlaceProblem(value('--out')));
++  else if (fs.existsSync(value('--out')) && fs.readdirSync(value('--out')).length) problems.push(`--out ${value('--out')} is not empty: give a new folder, so no receipt is overwritten.`);
++} else {
++  const meaningless = ['--plan', '--operator', '--out'].filter((flag) => value(flag) !== null);
++  if (meaningless.length) problems.push(`${meaningless.join(', ')} mean nothing without --execute: a dry run writes nothing.`);
++}
++if (problems.length) {
++  problems.forEach((problem) => console.error(problem));
++  console.error('\nNothing was read or written. See the top of scripts/set-student-data-capture.mjs for the forms of this command.');
++  process.exit(2);
++}
++
++const decision = decideBackend({ project, services: ['firestore'] });
++if (decision.problems.length) {
++  decision.problems.forEach((problem) => console.error(problem));
++  process.exit(2);
++}
++const deployment = await deploymentProblems({ execute, backend: decision.backend, project, checkout: execute && decision.backend === 'live' ? readCheckout(fileURLToPath(new URL('..', import.meta.url))) : null });
++if (deployment.length) {
++  console.error(new CaptureChangeRefused(deployment).message);
++  process.exit(1);
++}
++console.log(decision.notice);
++const { db } = openDatabase(project);
++const words = (switches) => Object.entries(switches).map(([name, on]) => `  ${on ? 'ON ' : 'off'}  ${name}`).join('\n');
++try {
++  const { exists, switches } = await readSwitches(db);
++  console.log(`\n${FLAG_PATH} now${exists ? '' : ' (never written: every switch is off)'}:\n${words(switches)}`);
++  if (!request) {
++    console.log('\nRead only: nothing was written.');
++  } else {
++    const stampNewWrites = districtTenancy().stampNewWrites === true;
++    const plan = planChange({ project, request, stored: switches, stampNewWrites, operatorEmail: value('--operator-email').trim().toLowerCase() });
++    if (!plan.changed) {
++      console.log(`\n${request.capture} is already ${request.on ? 'on' : 'off'}: nothing to write.`);
++    } else if (!execute) {
++      console.log(`\nAfter:\n${words(plan.after)}\n\nFor every district on this platform, within a minute.\n\nPLAN FINGERPRINT for project ${project}: ${plan.fingerprint}\nDry run: nothing was written, not even the audit line.`);
++    } else {
++      const { FieldValue } = firestoreValues();
++      const result = await changeSwitch({
++        db, plan, planGiven: value('--plan'), stampNewWrites, district: resolveDistrictProfile().id, serverTime: FieldValue.serverTimestamp(), outDir: value('--out'),
++        operator: `${value('--operator')} (${machineUser() || 'unknown machine user'})`, tool: toolVersion('scripts/set-student-data-capture.mjs'),
++      });
++      console.log(`\nWRITTEN, and read back:\n${words(result.readBack)}\n\nReceipt in ${value('--out')}.`);
++    }
++  }
++} catch (error) {
++  console.error(error instanceof CaptureChangeRefused ? error.message : `STOPPED: ${error.message}`);
++  process.exit(1);
++}
+diff --git a/tests/integration/districtMessagingSwitches/studentDataCaptureSwitches.test.mjs b/tests/integration/districtMessagingSwitches/studentDataCaptureSwitches.test.mjs
+new file mode 100644
+index 0000000000..a6f48c957e
+--- /dev/null
++++ b/tests/integration/districtMessagingSwitches/studentDataCaptureSwitches.test.mjs
+@@ -0,0 +1,120 @@
++// THE SWITCHES THAT KEEP EVERY ANSWER, CHANGED FROM THE TERMINAL (scripts/set-student-data-capture.mjs,
++// scripts/lib/studentDataCaptureSwitches.mjs), on the Firestore emulator: the real command, run as a person runs it.
++// Run through `npm run test:district-messaging-switches:emulator`, with the other tool that changes live switches.
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import os from 'node:os';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++import { CAPTURES_ALL_OFF } from '../../../functions/shared/studentAnswerHistory.mjs';
++import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
++import { deploymentProblems, planChange, readRequest } from '../../../scripts/lib/studentDataCaptureSwitches.mjs';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-messaging-switches';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && PROJECT.startsWith('demo-'), 'Run through npm run test:district-messaging-switches:emulator.');
++const load = createRequire(path.join(root, 'functions/index.js'));
++const { getApps, initializeApp } = load('firebase-admin/app');
++const { getFirestore } = load('firebase-admin/firestore');
++const db = getFirestore(getApps()[0] || initializeApp({ projectId: PROJECT }));
++const FLAG = 'platformFlags/studentDataCapture';
++const DISTRICT = resolveDistrictProfile().id;
++
++beforeEach(async () => {
++  const response = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' });
++  assert.ok(response.ok);
++});
++const run = (...args) => {
++  const done = spawnSync(process.execPath, ['scripts/set-student-data-capture.mjs', '--project', PROJECT, '--confirm-project', PROJECT, ...args], { cwd: root, encoding: 'utf8', env: process.env });
++  return { ...done, all: done.stdout + done.stderr };
++};
++const change = (capture, word) => ['--capture', capture, word, '--operator-email', 'Operator@Example.org'];
++const newFolder = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'capture-switch-')), 'receipt');
++const execute = (plan, out) => ['--execute', '--plan', plan, '--operator', 'Made-Up Operator', '--out', out, '--i-understand-this-writes'];
++const fingerprintIn = (text) => /PLAN FINGERPRINT for project [\w-]+: ([0-9a-f]{16})/.exec(text)?.[1];
++const stored = async () => (await db.doc(FLAG).get()).data();
++const auditLines = async () => (await db.collection('adminAuditLog').get()).docs.map((doc) => doc.data());
++const without = (record, ...keys) => Object.fromEntries(Object.entries(record).filter(([key]) => !keys.includes(key)));
++
++test('asked nothing, it says what is on now and writes nothing', async () => {
++  const never = run();
++  assert.equal(never.status, 0, never.all);
++  assert.match(never.stdout, /never written: every switch is off/);
++  await db.doc(FLAG).set({ assignmentAnswerHistory: true, pathAnswerHistory: 'true' });
++  const before = await stored();
++  const now = run();
++  assert.match(now.stdout, /ON {3}assignmentAnswerHistory/);
++  assert.match(now.stdout, /off {2}pathAnswerHistory/, 'only exactly true is on');
++  assert.deepEqual(await stored(), before);
++  assert.deepEqual(await auditLines(), []);
++});
++
++test('a dry run writes nothing; the run it plans turns on that switch alone, with a receipt and one audit line', async () => {
++  const dry = run(...change('assignmentAnswerHistory', '--on'));
++  assert.equal(dry.status, 0, dry.all);
++  assert.equal(await stored(), undefined);
++  assert.deepEqual(await auditLines(), []);
++  const out = newFolder();
++  const done = run(...change('assignmentAnswerHistory', '--on'), ...execute(fingerprintIn(dry.stdout), out));
++  assert.equal(done.status, 0, done.all);
++  assert.match(done.stdout, /WRITTEN, and read back/);
++  assert.deepEqual(without(await stored(), 'updatedAt'), { ...CAPTURES_ALL_OFF, assignmentAnswerHistory: true });
++  const receipt = JSON.parse(fs.readFileSync(path.join(out, 'student-data-capture-receipt.json'), 'utf8'));
++  assert.equal(receipt.state, 'written');
++  assert.deepEqual([receipt.before.assignmentAnswerHistory, receipt.after.assignmentAnswerHistory], [false, true]);
++  const lines = await auditLines();
++  assert.equal(lines.length, 1);
++  assert.deepEqual([lines[0].actorEmail, lines[0].target, lines[0].details.on, lines[0].district], ['operator@example.org', 'assignmentAnswerHistory', true, DISTRICT]);
++  // Again: nothing to write.
++  assert.match(run(...change('assignmentAnswerHistory', '--on')).stdout, /already on: nothing to write/);
++});
++
++test('it leaves what the callable leaves: the same switches, the same fields, the same audit words', async () => {
++  const { setStudentDataCaptureSwitch } = load('./platformFunctions.js');
++  const auth = { uid: 'uid-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district: DISTRICT } };
++  await setStudentDataCaptureSwitch.run({ auth, data: { capture: 'pathAnswerHistory', on: true } });
++  const callable = { flag: await stored(), line: (await auditLines())[0] };
++  await db.recursiveDelete(db.collection('platformFlags'));
++  await db.recursiveDelete(db.collection('adminAuditLog'));
++  const plan = fingerprintIn(run(...change('pathAnswerHistory', '--on')).stdout);
++  assert.equal(run(...change('pathAnswerHistory', '--on'), ...execute(plan, newFolder())).status, 0);
++  const tool = { flag: await stored(), line: (await auditLines())[0] };
++  assert.deepEqual(without(tool.flag, 'updatedAt'), without(callable.flag, 'updatedAt'));
++  assert.deepEqual(Object.keys(tool.flag).sort(), Object.keys(callable.flag).sort());
++  assert.deepEqual([tool.line.action, tool.line.target, tool.line.district, tool.line.details.on, tool.line.details.before], [callable.line.action, callable.line.target, callable.line.district, callable.line.details.on, callable.line.details.before]);
++});
++
++test('a switch changed since the dry run is refused, and turning one off leaves the others as they are', async () => {
++  const plan = fingerprintIn(run(...change('pathAnswerHistory', '--on')).stdout);
++  await db.doc(FLAG).set({ assignmentAnswerHistory: true });
++  const refused = run(...change('pathAnswerHistory', '--on'), ...execute(plan, newFolder()));
++  assert.equal(refused.status, 1);
++  assert.match(refused.stderr, /does not match the plan made now/);
++  assert.deepEqual(await stored(), { assignmentAnswerHistory: true });
++  await db.doc(FLAG).set({ ...CAPTURES_ALL_OFF, assignmentAnswerHistory: true, pathAnswerHistory: true });
++  const off = fingerprintIn(run(...change('assignmentAnswerHistory', '--off')).stdout);
++  assert.equal(run(...change('assignmentAnswerHistory', '--off'), ...execute(off, newFolder())).status, 0);
++  assert.deepEqual(without(await stored(), 'updatedAt'), { ...CAPTURES_ALL_OFF, pathAnswerHistory: true });
++});
++
++test('what is asked must be whole; turning on needs district stamping; a live project needs the deployed commit', async () => {
++  assert.match(readRequest({ capture: 'everything', on: true }).problems.join(' '), /--capture is one of/);
++  assert.match(readRequest({ capture: 'pathAnswerHistory' }).problems.join(' '), /--on or --off/);
++  assert.match(readRequest({ capture: 'pathAnswerHistory', on: true, off: true }).problems.join(' '), /one of them/);
++  assert.match(readRequest({ on: true }).problems.join(' '), /need --capture/);
++  const plan = (on, stampNewWrites) => planChange({ project: PROJECT, request: { capture: 'pathAnswerHistory', on }, stored: { pathAnswerHistory: !on }, stampNewWrites, operatorEmail: 'o@example.org' });
++  assert.throws(() => plan(true, false), /REFUSED[\s\S]*stamping is off/);
++  assert.equal(plan(false, false).changed, true, 'turning off is never refused');
++  const head = 'c'.repeat(40);
++  const checkout = { headSha: head, porcelain: '', hidden: [], differs: [], unexpectedIgnored: [], untracked: [] };
++  const answering = (gitSha) => async () => ({ ok: true, json: async () => ({ result: { gitSha, treeClean: true } }) });
++  const live = { execute: true, backend: 'live', project: 'made-up-live', checkout };
++  assert.deepEqual(await deploymentProblems({ ...live, fetchImpl: answering(head) }), []);
++  assert.equal((await deploymentProblems({ ...live, fetchImpl: answering('d'.repeat(40)) })).length, 1);
++  assert.deepEqual(await deploymentProblems({ ...live, execute: false, fetchImpl: answering('d'.repeat(40)) }), []);
++});
+diff --git a/tests/platform/operatorToolConfirmProject.test.mjs b/tests/platform/operatorToolConfirmProject.test.mjs
+index 6b95d11e6d..23d2764790 100644
+--- a/tests/platform/operatorToolConfirmProject.test.mjs
++++ b/tests/platform/operatorToolConfirmProject.test.mjs
+@@ -22,6 +22,7 @@ const WRITES = {
+   'copy-district-settings.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--plan', 'p', '--operator', 'O', '--out', out],
+   'write-district-record.mjs': ['--execute', '--project', 'demo-x', '--plan', 'p'],
+   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
++  'set-student-data-capture.mjs': ['--execute', '--project', 'demo-x', '--capture', 'pathAnswerHistory', '--off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
+   'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
+   'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
+   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
+diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
+index fd7bad3bca..6ba63c6d4a 100644
+--- a/tests/platform/operatorToolDefaults.test.mjs
++++ b/tests/platform/operatorToolDefaults.test.mjs
+@@ -88,6 +88,7 @@ export const OPERATOR_TOOLS = Object.freeze({
+   'scripts/undo-district-backfill.mjs': 'refuses',
+   'scripts/write-district-record.mjs': 'plan',
+   'scripts/set-district-messaging-switches.mjs': 'refuses',
++  'scripts/set-student-data-capture.mjs': 'refuses',
+   'scripts/write-demo-people.mjs': 'refuses',
+   'scripts/store-pilot-weeks.mjs': 'refuses',
+   'scripts/start-pilot.mjs': 'refuses',
+-- 
+2.43.0
+

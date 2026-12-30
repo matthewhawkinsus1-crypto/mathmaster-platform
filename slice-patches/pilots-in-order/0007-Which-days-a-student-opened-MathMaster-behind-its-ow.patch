@@ -1,0 +1,1150 @@
+From ed29751a1e163c458a4c16782c5ef9d963e10ff7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 21:51:58 +0000
+Subject: [PATCH 7/8] Which days a student opened MathMaster, behind its own
+ switch
+
+One record for a student on a school day: the day and the website's version,
+with no time of day. Off until the main administrator turns it on. Each school
+year's days are deleted on 31 July, and a district's export leaves out when a
+record was written.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ docs/commercial/data-map.md                   |   7 +-
+ ...-which-days-a-student-opened-mathmaster.md |  73 ++++++++++
+ .../switch-ledger/functions/lib/admin.js.json |   2 +
+ .../functions/lib/growthRewards.js.json       |   1 +
+ .../functions/lib/studentUseDayStore.js.json  |   3 +
+ .../functions/platformFunctions.js.json       |   3 +
+ .../shared/studentAccountMerge.mjs.json       |   1 +
+ .../shared/studentAnswerHistory.mjs.json      |   3 +
+ .../functions/shared/studentUseDays.mjs.json  |   3 +
+ .../switch-ledger/notes/pilot-days-opened.md  |  11 ++
+ .../rewards/useGrowthRewardSync.js.json       |   4 +
+ functions/lib/admin.js                        |   3 +
+ functions/lib/growthRewards.js                |   5 +
+ functions/lib/studentUseDayStore.js           |  87 ++++++++++++
+ functions/platformFunctions.js                |   6 +-
+ functions/shared/studentAccountMerge.mjs      |   2 +-
+ functions/shared/studentAnswerHistory.mjs     |   2 +
+ functions/shared/studentUseDays.mjs           |  67 +++++++++
+ scripts/lib/districtDataMapNotes.mjs          |   9 ++
+ scripts/lib/districtExport.mjs                |  13 +-
+ scripts/lib/districtPurge.mjs                 |  14 +-
+ src/platform/rewards/useGrowthRewardSync.js   |   4 +-
+ .../studentAnswerHistoryCapture.test.mjs      |   2 +-
+ .../studentAnswerHistoryReduction.test.mjs    |   7 +
+ .../studentDeletion/studentDeletionSeed.json  |  11 ++
+ tests/integration/studentUseDays.test.mjs     | 129 ++++++++++++++++++
+ tests/platform/districtPurge.test.mjs         |  13 +-
+ tests/platform/districtStamping.test.mjs      |   1 +
+ tests/platform/studentAnswerHistory.test.mjs  |   2 +-
+ tests/platform/studentUseDays.test.mjs        |  80 +++++++++++
+ tests/platform/tenancy/tenancyInventory.mjs   |   2 +
+ ...rictIsolationMatrix.enforced.expected.json |  43 ++++++
+ .../districtIsolationMatrix.expected.json     |  43 ++++++
+ .../rules/helpers/districtIsolationSeeds.mjs  |   1 +
+ .../rules/serverOnlyCollectionsRules.test.mjs |   1 +
+ 35 files changed, 643 insertions(+), 15 deletions(-)
+ create mode 100644 docs/plans/2026-12-30-which-days-a-student-opened-mathmaster.md
+ create mode 100644 docs/plans/switch-ledger/functions/lib/studentUseDayStore.js.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/studentUseDays.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/pilot-days-opened.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/rewards/useGrowthRewardSync.js.json
+ create mode 100644 functions/lib/studentUseDayStore.js
+ create mode 100644 functions/shared/studentUseDays.mjs
+ create mode 100644 tests/integration/studentUseDays.test.mjs
+ create mode 100644 tests/platform/studentUseDays.test.mjs
+
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index e2691de677..9c2dfee67c 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -6,8 +6,8 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ 
+ ## Summary
+ 
+-- **182 collections** in all: **167 belong to a district** and **15 belong to the platform**.
+-- **113 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 110; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
++- **183 collections** in all: **168 belong to a district** and **15 belong to the platform**.
++- **114 of the district's collections hold a student's personal data.** By kind: a student's name or email in 26; a student identifier in 111; student work or activity in 36; grades, scores or points in 54; messages or free-text notes in 19.
+ - **No platform collection holds a student's personal data.** A test fails if that stops being true.
+ - A district's collections are what a district export contains and what a district deletion removes. The platform's are in neither. See [data-export-and-deletion.md](data-export-and-deletion.md).
+ 
+@@ -18,7 +18,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ - **(to confirm)** after a name means the description was read from the security rules or a code comment, not from the code that writes the record. It errs on the side of saying data is present.
+ - **Kept how long** says what the software does today. It is not a promise to a district; the agreement with the district is.
+ 
+-## A district's collections (167)
++## A district's collections (168)
+ 
+ | Collection | What one record is | Student data | Other personal or sensitive data | Kept how long |
+ | --- | --- | --- | --- | --- |
+@@ -165,6 +165,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentSessionSummaries` | A summary of one student work session on one assignment: time active, questions answered and correct, focus losses. Record id: session key (student + assignment + start time). | name, ID, work, grades | authorised teacher emails | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentSubmissionReceipts` | A receipt that one submitted action from a student's device was received and how it was handled, with the answer itself when it arrived after the close and waits for the teacher, or the teacher did not count it. Record id: studentId__actionId. | ID, work | class id; the email of the teacher who decided a late answer | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentSupportEvents` | One support or intervention event about a student: a platform signal, a teacher note, an attendance or integrity record. Record id: random id. | name, ID, work, messages | teacher emails; teacher summary and note; attendance and integrity incidents | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentUseDays` | That one student opened MathMaster on one day: the day only, with no time of day, no device, no network address and no place; their class that day; and which version of the website they had. The first opening of a day writes it. Written only by the server, only while its switch is on (platformFlags/studentDataCapture; off as shipped). Record id: student id + day. | ID | none | Deleted on the first 31 July after its day, by the nightly job that cuts the answer history (reduceStudentAnswerHistory). |
+ | `studentWorkspaceDrafts` | A server copy of one student's in-progress work on one assignment, so it can be recovered on another device. Record id: studentId__assignmentId. | ID, work | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `teacherDirectory` | One teacher account: email, access level, active flag and last sign-in. Record id: teacher email. | none | teacher email and Firebase uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `teacherIntegrations` | One teacher's Google Classroom connection: the Google OAuth tokens and Google account email. Record id: teacher Firebase uid (legacy: default). | none | OAuth tokens (access and refresh); teacher Google account email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-30-which-days-a-student-opened-mathmaster.md b/docs/plans/2026-12-30-which-days-a-student-opened-mathmaster.md
+new file mode 100644
+index 0000000000..7eafb22fd7
+--- /dev/null
++++ b/docs/plans/2026-12-30-which-days-a-student-opened-mathmaster.md
+@@ -0,0 +1,73 @@
++# Which days a student opened MathMaster
++
++**For:** the owner. **Decided:** yes to Q784, Q786 and Q830 on 30 December 2026, which replaces the decision of 11 December against a log of sign-ins. **Status:** built, off. The merge, the release and turning it on each wait for their own yes by number.
++
++## What is kept
++
++One record for one student on one school day, in `studentUseDays`:
++
++| Kept | Example |
++|---|---|
++| The student's account ID | `s-1001` |
++| Their class that day | `algebra-period-2` |
++| The day, by the school's clock | `2027-02-22` |
++| The date it is deleted | `2027-07-31` |
++| The version of the website they had | `0123456…`, a release's own name |
++| Their district | as on every record |
++
++The first opening of a day writes it. Later openings that day change nothing, and the visits are not counted.
++
++**Never kept:** the time of day, how long, the device, the network address, the place.
++
++One thing to know: the database itself notes when any record was written. MathMaster does not read that note or show it, and leaves it out of a district's export. It exists, and someone running the database by hand could see it.
++
++## What it costs in privacy
++
++- It is a new dated record about a child. Before it, MathMaster kept only the last time a student's app opened, and wrote over it.
++- It shows days with no school too. A record for a Saturday says the student opened MathMaster that Saturday.
++- Nobody sees it in MathMaster: not the student, not a teacher, not an administrator. No screen reads it and no browser may.
++- It is in the data map (`docs/commercial/data-map.md`), so a district can be told of it. The pilot agreement or a district's privacy terms may need a line: a question for counsel.
++
++## What it is for
++
++- Telling "never opened it" from "opened it and did nothing".
++- Counting how many days each student came.
++- Seeing a class that could not get in.
++- Knowing which version of the website a student had, because a tab left open keeps running an older one.
++
++It is not a measure of learning, and opening MathMaster is not the same as using it.
++
++## How it works
++
++- The student's app already asks the server something each time it opens, and about every 45 minutes while it stays open. The day is written then. It is not written at sign-in, because a remembered device opens MathMaster without one.
++- An app left open into the next day counts as opened that day.
++- A teacher looking at MathMaster as a student writes nothing.
++- If the day cannot be written, the student notices nothing. The day is lost, and the server's log says so without a name.
++- Deleting a student for good deletes their days. A district's days go with the district's data.
++- When two accounts of one student are combined, the days stay with the account that is retired.
++
++## When it is deleted
++
++**Each school year's days are deleted on 31 July** (Q830). A record carries its own date: the first 31 July after its day. A day in June or July goes with the school year just ended, and a day from 31 July on is kept until the next 31 July.
++
++The nightly job that already cuts the answer history does it, at 4:23 in the morning. It deletes whether the switch is on or off. A night that is missed is made up the next night. There is no new schedule, rule or index.
++
++**A study must take its copy before 31 July 2027.**
++
++## The switch
++
++`studentUseDays` in `platformFlags/studentDataCapture`, beside the two that keep every answer. It is a live setting, for the whole platform, and off until the main administrator turns it on. Turning it on or off needs no release, and takes effect within a minute. While it is off nothing is written.
++
++It cannot go on while new records are not given their district.
++
++## Still for the owner
++
++The words for families and for the data exhibit (Q831). It does not go on before the owner approves them.
++
++## Order
++
++Release the functions and the website, in either order. An app from before the release writes the day with no version. Then turn the switch on and check with a made-up student on two days.
++
++**Latest safe date:** on by Friday 12 February 2027. Days before it is on cannot be recovered.
++
++**Back out:** turn the switch off. Days already kept stay until their 31 July.
+diff --git a/docs/plans/switch-ledger/functions/lib/admin.js.json b/docs/plans/switch-ledger/functions/lib/admin.js.json
+index 3b06264421..a585d40d74 100644
+--- a/docs/plans/switch-ledger/functions/lib/admin.js.json
++++ b/docs/plans/switch-ledger/functions/lib/admin.js.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"00586d45d74efa3f","at":"+132","box":"c","what":"deleting a student, and clearing test data, also delete the days they opened MathMaster; there are none while the switch is off; notes/pilot-days-opened.md"},
+ {"key":"2213e81e3a536577","at":"+70,2","box":"a","what":"a permanently deleted student's move job is deleted with them (npm run test:student-deletion:emulator)"},
+ {"key":"47d439a2140aa35b","at":"+159,5","box":"a","what":"resetPreproductionTestData also clears studentGoals, studentGoalCheckIns and studentGoalWords (the integrator's ruling Q1 (a), S1b): an existing function whose answer changes with the switch off, three more zero-count lines in the root-only reset preview; named to the owner with the pull request as Q75 (the questions page; not yet answered)"},
++{"key":"5c72bc5801658d50","at":"+46,2","box":"c","what":"deleting a student, and clearing test data, also delete the days they opened MathMaster; there are none while the switch is off; notes/pilot-days-opened.md"},
+ {"key":"732114025ffa080f","at":"+20,4","box":"c","what":"permanentlyDeleteStudent also deletes a student's goals, look-backs and words: with none present (as today; nothing writes them while studentGoals is off) three more queries find nothing, and the answer and the writes are unchanged (an empty query adds no key: recursiveDeleteQuery); deletion suite 46 of 46 with them seeded"},
+ {"key":"8eaf4ef63088490e","at":"+175","box":"d","what":"Secure Test questions stay out of practice and live games: they are imported to, and read from, a collection no client reads"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/growthRewards.js.json b/docs/plans/switch-ledger/functions/lib/growthRewards.js.json
+index 1befa33a08..1323b4ba9c 100644
+--- a/docs/plans/switch-ledger/functions/lib/growthRewards.js.json
++++ b/docs/plans/switch-ledger/functions/lib/growthRewards.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"43a2fb9a2679f0ce","at":"+497,5","box":"b","what":"when a student's app opens, the day is recorded, only while studentUseDays is on; it never throws; notes/pilot-days-opened.md"},
+ {"key":"b7f359485804de48","at":"+190","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"},
+ {"key":"d8baca0f4ac5a843","at":"+131","box":"a","what":"a points or pass record names the teacher the student has now, wherever the class it came from (tests/integration/accessMoves.test.mjs)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentUseDayStore.js.json b/docs/plans/switch-ledger/functions/lib/studentUseDayStore.js.json
+new file mode 100644
+index 0000000000..0a95cde48c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/studentUseDayStore.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1ae60ec321a48784","at":"+1,85 (added)","box":"b","what":"the days a student opened MathMaster, kept only while studentUseDays is on, and deleted on 31 July; notes/pilot-days-opened.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/platformFunctions.js.json b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+index 3aea1bc91d..31ec095e2d 100644
+--- a/docs/plans/switch-ledger/functions/platformFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/platformFunctions.js.json
+@@ -1,9 +1,12 @@
+ [
+ {"key":"0620cdb1420bd224","at":"+257","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"649a9e08f904dc69","at":"+143","box":"c","what":"the nightly job also deletes the days a student opened MathMaster once their 31 July has come; with none kept, one read that finds nothing; notes/pilot-days-opened.md"},
+ {"key":"70f585b40b7e3017","at":"+208,2","box":"c","what":"R1: a comment only, the creation stamp still returns at once: requestDistrictFromAccount is off as shipped"},
+ {"key":"8c78b4feebdeceac","at":"+275","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"a7991a1402afb591","at":"+137,2","box":"c","what":"the nightly job also deletes the days a student opened MathMaster once their 31 July has come; with none kept, one read that finds nothing; notes/pilot-days-opened.md"},
+ {"key":"aa875d1fbad3c438","at":"+139","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"bfdfb4b52a112cd5","at":"+15","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"c9b561f3f488343a","at":"+153","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
++{"key":"d4cb13c4bf1f4de6","at":"+128,2","box":"c","what":"the nightly job also deletes the days a student opened MathMaster once their 31 July has come; with none kept, one read that finds nothing; notes/pilot-days-opened.md"},
+ {"key":"fbd0dd543e0c37de","at":"+283,2","box":"c","what":"R2 join: a comment only, what the switches R2 turns on do, and that they are no longer off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+index 382abef44b..cb9ece876f 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentAccountMerge.mjs.json
+@@ -3,6 +3,7 @@
+ {"key":"53662301c651c66a","at":"+216,19","box":"b","what":"the goals' entry in what a merge leaves with the retired account, shown only when studentGoals is on for the caller's district (collectionsThatStayFor; off, COLLECTIONS_THAT_STAY itself)"},
+ {"key":"55622ee1c9c3c40b","at":"+768,9","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"},
+ {"key":"86dd22e549b8300a","at":"+154,2","box":"c","what":"combining accounts names the new collection, empty while HELD_RESULTS_WAIT is off"},
++{"key":"a2812c40427bcef9","at":"+214","box":"c","what":"the days opened are named among what stays with a retired account, in a list only the main administrator reads; notes/pilot-days-opened.md"},
+ {"key":"ed5e666ee85cee9d","at":"+791,5","box":"c","what":"a comment only (S1c; the S1b audit's note): the undo steps do not undo the goals' handling at a merge; UNDO_STEPS itself, stored in every merge record, is unchanged"},
+ {"key":"f00f667780f00448","at":"+811","box":"d","what":"Combining two accounts, and undoing it: the undo record also holds signInOff and the joining time, and the way back puts both on the retired account again, so it is exactly as it was. Nothing on any screen changes. Q444, Q445 and Q475; live only with a functions release the owner approves"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+new file mode 100644
+index 0000000000..d34e13272b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentAnswerHistory.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f8cab0f87b5bacc3","at":"+54,2","box":"b","what":"the switch itself, off, beside the two answer captures; notes/pilot-days-opened.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentUseDays.mjs.json b/docs/plans/switch-ledger/functions/shared/studentUseDays.mjs.json
+new file mode 100644
+index 0000000000..f750bea52b
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/studentUseDays.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"5a40f768c66af6b5","at":"+1,67 (added)","box":"b","what":"the days a student opened MathMaster, kept only while studentUseDays is on, and deleted on 31 July; notes/pilot-days-opened.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/pilot-days-opened.md b/docs/plans/switch-ledger/notes/pilot-days-opened.md
+new file mode 100644
+index 0000000000..8cff153c01
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/pilot-days-opened.md
+@@ -0,0 +1,11 @@
++# Which days a student opened MathMaster
++
++The owner's yes to Q784 and Q786 (30 December 2026). The page is `docs/plans/2026-12-30-which-days-a-student-opened-mathmaster.md`.
++
++**What a student or teacher sees:** nothing. No screen shows it.
++
++- **b:** the record and its writer, behind `studentUseDays` in `platformFlags/studentDataCapture`, off until the main administrator turns it on. With it off, the check a student's app already makes reads that setting at most once a minute on each server instance, and writes nothing.
++- **c:** the nightly job that cuts the answer history also deletes each day once its 31 July has come; with no day kept it is one read that finds nothing. A district's export leaves out when such a record was written, and the purge deletes it without that time; every other record is exported and purged as before.
++- **c:** the lists every collection is held to: deleting a student, clearing test data, combining two accounts. The list shown before two accounts are combined names the days opened among what stays; only the main administrator reads it. The website sends its own version with that same check.
++
++**Back out:** turn the switch off.
+diff --git a/docs/plans/switch-ledger/src/platform/rewards/useGrowthRewardSync.js.json b/docs/plans/switch-ledger/src/platform/rewards/useGrowthRewardSync.js.json
+new file mode 100644
+index 0000000000..c113d61224
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/rewards/useGrowthRewardSync.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"6e5692bae71e240b","at":"+3","box":"c","what":"the website sends its own version with a check it already makes; the server drops it while the switch is off; notes/pilot-days-opened.md"},
++{"key":"a7fdcb6b3d670089","at":"+75,2","box":"c","what":"the website sends its own version with a check it already makes; the server drops it while the switch is off; notes/pilot-days-opened.md"}
++]
+diff --git a/functions/lib/admin.js b/functions/lib/admin.js
+index 49e11bc259..72ff5fe6bd 100644
+--- a/functions/lib/admin.js
++++ b/functions/lib/admin.js
+@@ -43,6 +43,8 @@ const STUDENT_QUERY_COLLECTIONS = Object.freeze([
+   // Every attempt's answer (captures C1 and C2, shared/studentAnswerHistory.mjs):
+   // the student's own typed work, one record per question, with `studentId`.
+   "studentAnswerHistory",
++  // Which days the student opened MathMaster (shared/studentUseDays.mjs), one record a day, with `studentId`.
++  "studentUseDays",
+   // The student's own work and what it produced, one record per student, each with a
+   // `studentId` (the owner's deletion rule, 2026-12-12, group 1 of
+   // docs/plans/2026-12-11-student-deletion-trace.md): their Test Cycle records,
+@@ -127,6 +129,7 @@ const PREPRODUCTION_RESET_COLLECTIONS = Object.freeze([
+   "studentCcmrPlans",
+   // Every attempt's answer (captures C1 and C2): student work, cleared with the test data.
+   "studentAnswerHistory",
++  "studentUseDays",
+   // Class Points runtime state. `classPointAnnouncements` is deliberately NOT
+   // here -- it is nested under the preserved `classes/{classId}` documents,
+   // so the reset clears that subcollection separately (collection-group
+diff --git a/functions/lib/growthRewards.js b/functions/lib/growthRewards.js
+index 1f97d3d8cf..e4489d0307 100644
+--- a/functions/lib/growthRewards.js
++++ b/functions/lib/growthRewards.js
+@@ -498,6 +498,11 @@ async function syncStudentGrowthRewardsHandler(request, { db = null, nowMs = Dat
+   }
+ 
+   const firestore = db || require("firebase-admin/firestore").getFirestore();
++  // The day the student opened MathMaster (studentUseDayStore.js): off as shipped, and it never throws. Before the
++  // throttle: a visit just after midnight, or after a day that could not be written, is still a day.
++  await require("./studentUseDayStore").recordStudentUseDay(firestore, {
++    studentId, websiteVersion: request.data?.websiteVersion, auth: request.auth, nowMs,
++  });
+   const stamp = await districtStampFor(request.auth);
+   if (throttleMs > 0) {
+     const stateRef = firestore.collection(GROWTH_STATE).doc(studentId);
+diff --git a/functions/lib/studentUseDayStore.js b/functions/lib/studentUseDayStore.js
+new file mode 100644
+index 0000000000..58d0b81150
+--- /dev/null
++++ b/functions/lib/studentUseDayStore.js
+@@ -0,0 +1,87 @@
++"use strict";
++
++/**
++ * WHICH DAYS A STUDENT OPENED MATHMASTER, WRITTEN (functions/shared/studentUseDays.mjs
++ * says what the record holds and what it never holds).
++ *
++ * Called where the student's app already asks the server something each time it
++ * opens (syncStudentGrowthRewards, functions/lib/growthRewards.js), not at
++ * sign-in: a remembered device opens MathMaster without a sign-in.
++ *
++ *   1. OFF MEANS NOTHING IS WRITTEN. The switch is read at most once a minute
++ *      on a server instance, and one that cannot be read is off.
++ *   2. THE STUDENT NEVER WAITS ON IT OR SEES IT FAIL. It never throws; a day
++ *      that could not be written is logged, with no name.
++ *   3. A STUDENT BEING DELETED IS NEVER WRITTEN BACK. The roster row is read in
++ *      the same transaction, and a row that is gone or marked gets nothing.
++ */
++
++const logger = require("firebase-functions/logger");
++const { districtStampFor } = require("./districtStamp");
++const { captureIsOn } = require("./studentAnswerHistoryStore");
++
++const CAPTURE = "studentUseDays";
++
++/** Answers "off", "recorded", "already", "nobody" (no such student now) or "missed". Never throws. */
++async function recordStudentUseDay(db, { studentId, websiteVersion = null, auth = null, nowMs = Date.now() } = {}) {
++  try {
++    if (!(await captureIsOn(db, CAPTURE, { nowMs }))) return "off";
++    const [useDays, deletion] = await Promise.all([
++      import("../shared/studentUseDays.mjs"),
++      import("../shared/studentDeletionMark.mjs"),
++    ]);
++    const day = useDays.useDayOf(nowMs);
++    const id = useDays.useDayId({ studentId, day });
++    if (!id) return "nobody";
++    const ref = db.collection(useDays.STUDENT_USE_DAYS_COLLECTION).doc(id);
++    // Most calls are not the day's first: one read, and no transaction.
++    if ((await ref.get()).exists) return "already";
++    const stamp = await districtStampFor(auth);
++    return await db.runTransaction(async (transaction) => {
++      const [existing, roster] = [await transaction.get(ref), await transaction.get(db.collection("grades").doc(String(studentId)))];
++      if (existing.exists) return "already";
++      if (!deletion.rosterRowAcceptsEffects(roster)) return "nobody";
++      transaction.create(ref, stamp(ref, useDays.newUseDay({ studentId, classId: roster.data()?.classId, day, websiteVersion })));
++      return "recorded";
++    });
++  } catch (error) {
++    logger.warn("a day a student opened MathMaster was not recorded", {
++      event: "studentUseDayMissed", code: error?.code || null, message: error?.message || String(error),
++    });
++    return "missed";
++  }
++}
++
++/**
++ * THE YEARLY DELETION (the owner's yes to Q830): every record whose `deleteOn`
++ * has come, on and after 31 July. Run each night by reduceStudentAnswerHistory
++ * (platformFunctions.js), whatever the switch says; most nights it is one read
++ * that finds nothing. It stops after `maxMs`, and the next night goes on.
++ * `walkDistrict` (jobWalkDistrict) scopes it to one district, as that job's own
++ * walk: both conditions are equalities, so no index is needed.
++ */
++async function deleteEndedUseDays(db, { nowMs = Date.now(), walkDistrict = null, pageSize = 2000, batchSize = 500, maxMs = 150_000 } = {}) {
++  const useDays = await import("../shared/studentUseDays.mjs");
++  let query = db.collection(useDays.STUDENT_USE_DAYS_COLLECTION)
++    .where("deleteOn", "in", useDays.deletionDatesReached(useDays.useDayOf(nowMs)));
++  if (walkDistrict) query = query.where("district", "==", walkDistrict);
++  const startedAt = Date.now();
++  let deleted = 0;
++  for (;;) {
++    // eslint-disable-next-line no-await-in-loop
++    const page = await query.select().limit(pageSize).get();
++    const batches = [];
++    for (let start = 0; start < page.docs.length; start += batchSize) {
++      const batch = db.batch();
++      page.docs.slice(start, start + batchSize).forEach((entry) => batch.delete(entry.ref));
++      batches.push(batch.commit());
++    }
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(batches);
++    deleted += page.size;
++    if (page.size < pageSize) return { deleted, finished: true };
++    if (Date.now() - startedAt > maxMs) return { deleted, finished: false };
++  }
++}
++
++module.exports = { recordStudentUseDay, deleteEndedUseDays };
+diff --git a/functions/platformFunctions.js b/functions/platformFunctions.js
+index 2fbb21b2e6..aa05140d10 100644
+--- a/functions/platformFunctions.js
++++ b/functions/platformFunctions.js
+@@ -127,6 +127,8 @@ exports.setStudentDataCaptureSwitch = onCall({ maxInstances: 2 }, withCallerDist
+ // per-district year end yet, so every district uses the same date. Before the
+ // first known year has ended (2027-05-21) the job reads nothing. Bounded per
+ // night; a backlog finishes on later nights.
++// The same night's pass deletes the days a student opened MathMaster once their 31 July has come
++// (deleteEndedUseDays), first, so a year's reduction cannot use up its time.
+ exports.reduceStudentAnswerHistory = onSchedule({
+   schedule: "23 4 * * *",
+   timeZone: "America/Chicago",
+@@ -134,11 +136,13 @@ exports.reduceStudentAnswerHistory = onSchedule({
+   invoker: "private",
+ }, withEachDistrict("reduceStudentAnswerHistory", undefined, async () => {
+   const walkDistrict = await jobWalkDistrict();
++  const useDays = await require("./lib/studentUseDayStore").deleteEndedUseDays(getFirestore(), { walkDistrict });
++  if (useDays.deleted) logger.info("Days a student opened MathMaster deleted after their 31 July", useDays);
+   const result = await require("./lib/studentAnswerHistoryStore").reduceEndedAnswerHistory(getFirestore(), {
+     walkDistrict,
+     district: walkDistrict,
+   });
+-  countRun(() => ({ reduced: result.reduced }));
++  countRun(() => ({ reduced: result.reduced, useDaysDeleted: useDays.deleted }));
+   if (result.reduced) logger.info("Answer history reduced for ended school years", result);
+ }));
+ 
+diff --git a/functions/shared/studentAccountMerge.mjs b/functions/shared/studentAccountMerge.mjs
+index 57525c6436..5b7d5df61f 100644
+--- a/functions/shared/studentAccountMerge.mjs
++++ b/functions/shared/studentAccountMerge.mjs
+@@ -211,7 +211,7 @@ export const COLLECTIONS_THAT_STAY = Object.freeze([
+   Object.freeze({ collection: 'testCycleRecords, testCycleCorrectionPlans, testCycleRetestPlans, examSessions, examSubmissions, examIntegrityEvents', why: 'Secure Test Cycle sittings and records of the retired ID. A Test Cycle is not copied; move its result by hand if it is needed.' }),
+   Object.freeze({ collection: 'modelingLabSubmissions', why: 'Modeling lab markers of the retired ID, looked up by a hash of its account ID.' }),
+   Object.freeze({ collection: 'studentResponseCheckpoints, studentWorkspaceDrafts, studentSubmissionReceipts, studentDevicePersistenceReports, studentPersistenceResolutions', why: 'Unfinished answers and the delivery trail of the retired ID\'s devices. The dry run counts unfinished answers still waiting.' }),
+-  Object.freeze({ collection: 'studentSupportEvents, studentSessionSummaries, parentContactLogs, askTeacherQuestions, helpAcknowledgements, presence', why: 'Support history, session summaries, family contacts, questions to the teacher and live presence of the retired ID.' }),
++  Object.freeze({ collection: 'studentSupportEvents, studentSessionSummaries, studentUseDays, parentContactLogs, askTeacherQuestions, helpAcknowledgements, presence', why: 'Support history, session summaries, the days MathMaster was opened, family contacts, questions to the teacher and live presence of the retired ID.' }),
+   Object.freeze({ collection: 'disciplineIncidents, familyMessages', why: 'Behavior records and family messages about the retired ID.' }),
+   Object.freeze({ collection: 'liveChallengeInvites, liveChallengeMatchResults, liveChallengeReports, liveChallengeRooms/liveChallengePrivate players, liveSpotlightRequests, liveSpotlightFrames', why: 'Live Challenge and Spotlight history of the retired ID. A Warm-Up result that counts as a grade is in warmupChallengeByAssignment and is copied with its assignment.' }),
+   Object.freeze({ collection: 'gradeTransferSnapshots, teamsSyncTargets, teamsSyncLedger, adminAuditLog', why: 'What was exported or sent to TEAMS before, and the audit log: history, never rewritten.' }),
+diff --git a/functions/shared/studentAnswerHistory.mjs b/functions/shared/studentAnswerHistory.mjs
+index 6030c78ea3..c6bd6f7389 100644
+--- a/functions/shared/studentAnswerHistory.mjs
++++ b/functions/shared/studentAnswerHistory.mjs
+@@ -51,6 +51,8 @@ export const CAPTURES = Object.freeze({
+   assignmentAnswerHistory: 'assignmentAnswerHistory',
+   /** C2: every attempt's answer on My Math Path. */
+   pathAnswerHistory: 'pathAnswerHistory',
++  /** Which days a student opened MathMaster (studentUseDays.mjs): not an answer, but the same kind of switch. */
++  studentUseDays: 'studentUseDays',
+ });
+ export const CAPTURE_IDS = Object.freeze(Object.keys(CAPTURES));
+ export const CAPTURES_ALL_OFF = Object.freeze(Object.fromEntries(CAPTURE_IDS.map((id) => [id, false])));
+diff --git a/functions/shared/studentUseDays.mjs b/functions/shared/studentUseDays.mjs
+new file mode 100644
+index 0000000000..ab666b30a6
+--- /dev/null
++++ b/functions/shared/studentUseDays.mjs
+@@ -0,0 +1,67 @@
++/*
++ * WHICH DAYS A STUDENT OPENED MATHMASTER (the owner's yes to Q784 and Q786,
++ * 2026-12-30; docs/plans/2026-12-30-which-days-a-student-opened-mathmaster.md).
++ *
++ *   studentUseDays/{student}__{day}   one record for one student on one day
++ *
++ * It says the DAY and nothing finer: no time of day, no count of visits, no
++ * device, no network address, no place. The first opening of a day writes it
++ * and nothing changes it after. It carries the version of the website that
++ * opening ran, because a tab left open keeps running an older one.
++ *
++ * KEPT UNTIL 31 JULY (the owner's yes to Q830, 2026-12-30). Each record carries
++ * the date it is deleted on: the first 31 July after its day. The nightly job
++ * that already cuts the answer history deletes it then
++ * (deleteEndedUseDays in studentUseDayStore.js), whether the switch is on or off.
++ *
++ * Written only by the server (functions/lib/studentUseDayStore.js), only while
++ * its switch is on (platformFlags/studentDataCapture `studentUseDays`, beside
++ * the answer captures' in studentAnswerHistory.mjs; off as shipped).
++ *
++ * Pure: no database here.
++ */
++import { SCHOOL_TIME_ZONE } from './sectionDeadline.mjs';
++
++export const STUDENT_USE_DAYS_COLLECTION = 'studentUseDays';
++export const USE_DAY_SCHEMA_VERSION = 1;
++
++const clean = (value) => String(value ?? '').trim();
++
++let dayFormat = null;
++/** The school day at `nowMs`, as YYYY-MM-DD. The server's clock, never the student's device's. */
++export const useDayOf = (nowMs) => {
++  dayFormat ||= new Intl.DateTimeFormat('en-CA', { timeZone: SCHOOL_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
++  const parts = Object.fromEntries(dayFormat.formatToParts(new Date(nowMs)).map((part) => [part.type, part.value]));
++  return `${parts.year}-${parts.month}-${parts.day}`;
++};
++
++const DELETION_DAY = '07-31';
++/** The day a record of `day` is deleted on: the first 31 July after it. Days as YYYY-MM-DD compare in order. */
++export const deleteOnFor = (day) => {
++  const year = Number(day.slice(0, 4));
++  return `${day < `${year}-${DELETION_DAY}` ? year : year + 1}-${DELETION_DAY}`;
++};
++/** The deletion dates that have come by `today`, newest first: this many years back, should nights have been missed. */
++export const deletionDatesReached = (today, years = 3) => {
++  const next = Number(deleteOnFor(today).slice(0, 4));
++  return Array.from({ length: years }, (_, back) => `${next - 1 - back}-${DELETION_DAY}`);
++};
++
++/** The website's version as its build names it (a commit id), or null for anything else a browser says. */
++export const websiteVersionOf = (value) => (typeof value === 'string' && /^[0-9a-f]{7,40}$/.test(value) ? value : null);
++
++/** The record's id, or null for a student id that cannot be part of one. */
++export const useDayId = ({ studentId, day }) => {
++  const student = clean(studentId);
++  return student && !student.includes('/') && day ? `${student}__${day}` : null;
++};
++
++/** The whole record. A field not named here is never kept. */
++export const newUseDay = ({ studentId, classId = null, day, websiteVersion = null }) => ({
++  schemaVersion: USE_DAY_SCHEMA_VERSION,
++  studentId: clean(studentId),
++  classId: clean(classId) || null,
++  day,
++  deleteOn: deleteOnFor(day),
++  websiteVersion: websiteVersionOf(websiteVersion),
++});
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 5fe45f3882..5bd4abbc8b 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -44,6 +44,7 @@ export const RETENTION_NOTES = Object.freeze({
+   platformHealthReporters: 'Kept 2 days, then deleted automatically (prunePlatformHealth).',
+   presence: 'Deleted automatically a few minutes after the student stops being active (expireStaleStudentPresence).',
+   scheduledJobRuns: 'Kept 14 days (expireAt), then deleted by a time-to-live policy. The policy is deployed apart from the code (firestore.indexes.json); until it is, records are kept.',
++  studentUseDays: 'Deleted on the first 31 July after its day, by the nightly job that cuts the answer history (reduceStudentAnswerHistory).',
+   studentGoalWords: 'Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14).',
+ });
+ 
+@@ -1203,6 +1204,14 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     readFrom: 'the studentGoals functions only; nobody reads it from a browser (firestore.rules)',
+     confirmed: true,
+   },
++  studentUseDays: {
++    holds: 'That one student opened MathMaster on one day: the day only, with no time of day, no device, no network address and no place; their class that day; and which version of the website they had. The first opening of a day writes it. Written only by the server, only while its switch is on (platformFlags/studentDataCapture; off as shipped).',
++    keyedBy: 'student id + day',
++    studentData: ['ids'],
++    other: '',
++    readFrom: 'no reader yet; nobody reads it from a browser (no rule allows it)',
++    confirmed: true,
++  },
+   studentGoalWords: {
+     holds: 'A student\'s own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal\'s end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time.',
+     keyedBy: 'the goal id',
+diff --git a/scripts/lib/districtExport.mjs b/scripts/lib/districtExport.mjs
+index ae578f602b..99cc24a8da 100644
+--- a/scripts/lib/districtExport.mjs
++++ b/scripts/lib/districtExport.mjs
+@@ -39,6 +39,8 @@
+ //
+ // A line is one JSON object with sorted keys:
+ //   { "createTime", "data", "id", "path", "updateTime" }
++// In a DAY-ONLY collection (DAY_ONLY_COLLECTIONS) both times are null: the record says a day and promises no
++// time of day, and when it was written would say one.
+ // `data` is the document. Values JSON cannot say are written as
+ // { "__type": "timestamp" | "reference" | "bytes" | "geopoint" | "double" | "integer" | "vector" | "map", ... }
+ // (see encodeFirestoreValue). The same database always gives the same bytes:
+@@ -57,6 +59,7 @@ import {
+   DISTRICT_SETTINGS_DOCS, PLATFORM_COLLECTION_REASONS, PLATFORM_SETTINGS_DOCS, TENANCY_COLLECTIONS, TENANCY_SCOPES,
+ } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+ import { SHARED_SETTINGS_DOCS } from '../../functions/shared/sharedSettingsDocs.mjs';
++import { STUDENT_USE_DAYS_COLLECTION } from '../../functions/shared/studentUseDays.mjs';
+ import { decideBackend } from './districtDataCli.mjs';
+ import { DEMO_DISTRICT_ID, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION } from './districtRecordWriter.mjs';
+ 
+@@ -200,9 +203,17 @@ export const collectionPathOf = (documentPath) => String(documentPath).split('/'
+ /** The file a collection path is written to, relative to the export directory. */
+ export const exportFileFor = (collectionPath) => `${EXPORT_COLLECTIONS_DIR}/${collectionPath.split('/').map(encodeURIComponent).join('/')}.jsonl`;
+ 
++/**
++ * The collections whose records say a day and never a time of day: which days a student opened MathMaster. When
++ * such a record was written is the time that student first opened it that day, so the export leaves it out. A record
++ * is written once and never changed, so the purge deletes it without the time (districtPurge.mjs).
++ */
++export const DAY_ONLY_COLLECTIONS = Object.freeze([STUDENT_USE_DAYS_COLLECTION]);
++export const isDayOnlyRecord = (documentPath) => DAY_ONLY_COLLECTIONS.includes(collectionPathOf(documentPath));
++
+ /** One line of an export file, without its newline. */
+ export const exportLine = ({ path: documentPath, id, data, createTime = null, updateTime = null }) => canonicalJson({
+-  path: documentPath, id, createTime: timestampText(createTime), updateTime: timestampText(updateTime), data: encodeFirestoreValue(data, documentPath),
++  path: documentPath, id, createTime: isDayOnlyRecord(documentPath) ? null : timestampText(createTime), updateTime: isDayOnlyRecord(documentPath) ? null : timestampText(updateTime), data: encodeFirestoreValue(data, documentPath),
+ });
+ 
+ /** A fingerprint of the inventory an export was made against. */
+diff --git a/scripts/lib/districtPurge.mjs b/scripts/lib/districtPurge.mjs
+index 022df3a0d1..d6ec773973 100644
+--- a/scripts/lib/districtPurge.mjs
++++ b/scripts/lib/districtPurge.mjs
+@@ -51,7 +51,7 @@ import path from 'node:path';
+ import { TENANCY_SCOPES } from '../../tests/platform/tenancy/tenancyInventory.mjs';
+ import {
+   DEFAULT_INVENTORY, DISTRICT_RECORDS_COLLECTION, DISTRICT_SETTINGS_DOC, DISTRICT_SETTINGS_SUBCOLLECTION, NOT_COVERED_BY_EXPORT,
+-  canonicalJson, digestDistrictData, exportFileFor, firestoreBackendOf, sha256,
++  canonicalJson, digestDistrictData, exportFileFor, firestoreBackendOf, isDayOnlyRecord, sha256,
+ } from './districtExport.mjs';
+ import { firestoreValues } from './districtDataCli.mjs';
+ import { readExportFile, verifyDistrictExport } from './districtExportVerify.mjs';
+@@ -349,9 +349,12 @@ export const purgeDistrictData = async ({
+   const Timestamp = timestampClass ?? adminTimestamp();
+   const kept = new Set(keptByPurge(district).map((entry) => entry.path));
+   const changedSinceExport = [];
++  // A day-only record is exported without its times (isDayOnlyRecord); it is written once and never changed, and the
++  // database was checked against the export just above, so it is deleted with no precondition.
++  const unchanged = (record) => (record.updateTime ? { lastUpdateTime: new Timestamp(record.updateTime.seconds, record.updateTime.nanoseconds) } : {});
+   const deleteOne = async (record) => {
+     const batch = db.batch();
+-    batch.delete(db.doc(record.path), { lastUpdateTime: new Timestamp(record.updateTime.seconds, record.updateTime.nanoseconds) });
++    batch.delete(db.doc(record.path), unchanged(record));
+     try {
+       await batch.commit();
+     } catch (error) {
+@@ -364,8 +367,9 @@ export const purgeDistrictData = async ({
+     const records = readExportFile(path.join(exportDir, exportFileFor(entry.collection)))
+       .filter((record) => !kept.has(record.path))
+       .map((record) => ({ path: record.path, updateTime: exportedUpdateTime(record.updateTime) }));
+-    records.filter((record) => !record.updateTime).forEach((record) => changedSinceExport.push(record.path));
+-    const deletable = records.filter((record) => record.updateTime);
++    const mayDelete = (record) => record.updateTime || isDayOnlyRecord(record.path);
++    records.filter((record) => !mayDelete(record)).forEach((record) => changedSinceExport.push(record.path));
++    const deletable = records.filter(mayDelete);
+     for (let start = 0; start < deletable.length; start += DELETE_BATCH) {
+       const slice = deletable.slice(start, start + DELETE_BATCH);
+       const batch = db.batch();
+@@ -373,7 +377,7 @@ export const purgeDistrictData = async ({
+         // Checked once more at the point of deleting: nothing reaches a delete without passing this.
+         const problem = purgePathProblem(record.path, district, inventory);
+         if (problem) throw new Error(`Stopped before deleting: ${problem}`);
+-        batch.delete(db.doc(record.path), { lastUpdateTime: new Timestamp(record.updateTime.seconds, record.updateTime.nanoseconds) });
++        batch.delete(db.doc(record.path), unchanged(record));
+       });
+       try {
+         await batch.commit();
+diff --git a/src/platform/rewards/useGrowthRewardSync.js b/src/platform/rewards/useGrowthRewardSync.js
+index e6dc66b160..a5d78f05d8 100644
+--- a/src/platform/rewards/useGrowthRewardSync.js
++++ b/src/platform/rewards/useGrowthRewardSync.js
+@@ -1,5 +1,6 @@
+ import { useEffect } from 'react';
+ import { accountTabStorageKey, tabStorage } from '../../auth/accountTabStorage.js';
++import { getMathMasterBuildInfo } from '../runtime/buildInfo.js';
+ 
+ /*
+  * ASK THE SERVER TO PAY ANY GROWTH REWARDS THIS STUDENT HAS EARNED.
+@@ -71,7 +72,8 @@ const defaultCallSync = async () => {
+     import('firebase/functions'),
+     import('../../firebase.js'),
+   ]);
+-  const result = await httpsCallable(functions, 'syncStudentGrowthRewards')({});
++  // The version is kept only while the record of days opened is on (functions/lib/studentUseDayStore.js).
++  const result = await httpsCallable(functions, 'syncStudentGrowthRewards')({ websiteVersion: getMathMasterBuildInfo().gitSha });
+   return result?.data || {};
+ };
+ 
+diff --git a/tests/integration/studentAnswerHistoryCapture.test.mjs b/tests/integration/studentAnswerHistoryCapture.test.mjs
+index e3de03ea1f..4b8f6f1d3a 100644
+--- a/tests/integration/studentAnswerHistoryCapture.test.mjs
++++ b/tests/integration/studentAnswerHistoryCapture.test.mjs
+@@ -256,7 +256,7 @@ test('setStudentDataCaptureSwitch: only the root administrator; ON refused while
+   try {
+     assert.equal((await refusal(fns.setStudentDataCaptureSwitch.run(teacherRequest({ capture: 'assignmentAnswerHistory', on: false }, TEACHER_EMAIL))))?.code, 'permission-denied');
+     const off = await fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: false }));
+-    assert.deepEqual(off, { capture: 'assignmentAnswerHistory', on: false, changed: true, switches: { assignmentAnswerHistory: false, pathAnswerHistory: true } });
++    assert.deepEqual(off, { capture: 'assignmentAnswerHistory', on: false, changed: true, switches: { assignmentAnswerHistory: false, pathAnswerHistory: true, studentUseDays: false } });
+     const refused = await refusal(fns.setStudentDataCaptureSwitch.run(rootRequest({ capture: 'assignmentAnswerHistory', on: true })));
+     assert.equal(refused?.code, 'failed-precondition');
+     assert.match(refused.message, /stamping is off/i);
+diff --git a/tests/integration/studentAnswerHistoryReduction.test.mjs b/tests/integration/studentAnswerHistoryReduction.test.mjs
+index 97ed980326..c46aea34cb 100644
+--- a/tests/integration/studentAnswerHistoryReduction.test.mjs
++++ b/tests/integration/studentAnswerHistoryReduction.test.mjs
+@@ -101,8 +101,15 @@ test('the scheduled job, run on the real clock, reduces only a year that has end
+     await otherDistrictRecord.set(record('ahreduce-job-year-other', { schoolYear: JOB_ONLY_YEAR, attempts: 4 }));
+     const otherBefore = (await otherDistrictRecord.get()).data();
+     assert.notEqual(otherBefore.district, CURRENT_DISTRICT_ID);
++    // The same night deletes the days a student opened MathMaster whose 31 July has come, and no other.
++    const useDays = await import('../../functions/shared/studentUseDays.mjs');
++    const [come] = useDays.deletionDatesReached(useDays.useDayOf(Date.now()));
++    const dayRecords = [come, useDays.deleteOnFor(useDays.useDayOf(Date.now()))].map((deleteOn, i) => [db.collection('studentUseDays').doc(`ahreduce-day-${i}`), deleteOn]);
++    await Promise.all(dayRecords.map(([ref, deleteOn]) => ref.set({ studentId: 'ahreduce-day', deleteOn, district: CURRENT_DISTRICT_ID })));
+     const before = await snapshot();
+     await fns.reduceStudentAnswerHistory.run({});
++    assert.deepEqual(await Promise.all(dayRecords.map(async ([ref]) => (await ref.get()).exists)), [false, true]);
++    await dayRecords[1][0].delete();
+     assert.deepEqual((await otherDistrictRecord.get()).data(), otherBefore, 'another district\'s record of the same ended year: the scoped job does not reach it');
+     const after = await snapshot();
+     assert.deepEqual(after['ahreduce-later'], before['ahreduce-later']);
+diff --git a/tests/integration/studentDeletion/studentDeletionSeed.json b/tests/integration/studentDeletion/studentDeletionSeed.json
+index 23436d4a5d..276831fc09 100644
+--- a/tests/integration/studentDeletion/studentDeletionSeed.json
++++ b/tests/integration/studentDeletion/studentDeletionSeed.json
+@@ -2114,6 +2114,17 @@
+    "summary": "Needed help with slope"
+   }
+  },
++ "studentUseDays/zz-probe-7731__2026-12-01": {
++  "collection": "studentUseDays",
++  "data": {
++   "classId": "zzp-class-1",
++   "day": "2026-12-01",
++   "deleteOn": "2027-07-31",
++   "schemaVersion": 1,
++   "studentId": "zz-probe-7731",
++   "websiteVersion": "0123456789abcdef0123456789abcdef01234567"
++  }
++ },
+  "studentWorkspaceDrafts/zz-probe-7731__zzp-assign-1": {
+   "collection": "studentWorkspaceDrafts",
+   "data": {
+diff --git a/tests/integration/studentUseDays.test.mjs b/tests/integration/studentUseDays.test.mjs
+new file mode 100644
+index 0000000000..df33bc3a0f
+--- /dev/null
++++ b/tests/integration/studentUseDays.test.mjs
+@@ -0,0 +1,129 @@
++// Which days a student opened MathMaster, against a real Firestore and the
++// real handler the student's app calls when it opens. Run through
++// `npm run test:challenge-finish`. Made-up names only.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const admin = require('../../functions/node_modules/firebase-admin');
++if (!admin.apps.length) admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'mathmaster-finish-harness' });
++const firestore = admin.firestore();
++// The capture switches are one document, and studentAnswerHistoryCapture.test.mjs turns it on and off in the same
++// emulator at the same time. So this file reads its own switches, and everything else from the real database.
++let switchesNow = {};
++const db = new Proxy(firestore, {
++  get: (target, name) => {
++    if (name === 'collection') {
++      return (collection) => (collection === 'platformFlags'
++        ? { doc: () => ({ get: async () => ({ exists: true, data: () => switchesNow }) }) }
++        : target.collection(collection));
++    }
++    return typeof target[name] === 'function' ? target[name].bind(target) : target[name];
++  },
++});
++const { syncStudentGrowthRewardsHandler } = require('../../functions/lib/growthRewards.js');
++const { resetCaptureSwitchCache } = require('../../functions/lib/studentAnswerHistoryStore.js');
++const { resolveDistrictProfile } = await import('../../functions/shared/districtProfile.mjs');
++
++const currentDistrictId = resolveDistrictProfile().id;
++const OLD = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
++const NEW = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
++// Far ahead, so the nightly job another file runs on today's clock never deletes a day kept here.
++const OPENED = Date.parse('2097-02-22T14:30:00Z');
++const HOUR = 3_600_000;
++const DAY = 24 * HOUR;
++
++let counter = 0;
++const student = async (fields = {}) => {
++  const id = `use-day-${Date.now().toString(36)}-${(counter += 1)}`;
++  await db.collection('grades').doc(id).set({ classId: 'use-class', status: 'active', displayName: 'Ana Sample', district: currentDistrictId, ...fields });
++  return id;
++};
++const turn = async (switches) => { switchesNow = switches; resetCaptureSwitchCache(); };
++const signedIn = (studentId) => ({ uid: `student_${studentId}`, token: { role: 'student', studentId, district: currentDistrictId } });
++const open = (studentId, nowMs, websiteVersion = NEW) => syncStudentGrowthRewardsHandler({
++  auth: signedIn(studentId),
++  data: { websiteVersion },
++}, { db, nowMs });
++const daysOf = async (studentId) => (await db.collection('studentUseDays').where('studentId', '==', studentId).get()).docs.map((doc) => doc.data()).sort((a, b) => a.day.localeCompare(b.day));
++
++test('off, or with only the answer captures on, opening the app writes no day and answers as before', async () => {
++  const id = await student();
++  for (const switches of [{}, { assignmentAnswerHistory: true, pathAnswerHistory: true }]) {
++    await turn(switches);
++    assert.equal((await open(id, OPENED)).success, true);
++    assert.deepEqual(await daysOf(id), []);
++    await db.collection('growthRewardState').doc(id).delete();
++  }
++});
++
++test('on: one record a day, with the first opening\'s version and no time in it', async () => {
++  await turn({ studentUseDays: true });
++  const id = await student();
++  await open(id, OPENED, OLD);
++  await open(id, OPENED + 5 * 60_000, NEW);
++  await open(id, OPENED + 3 * HOUR, NEW);
++  assert.deepEqual(await daysOf(id), [{ schemaVersion: 1, studentId: id, classId: 'use-class', day: '2097-02-22', deleteOn: '2097-07-31', websiteVersion: OLD, district: currentDistrictId }]);
++  await open(id, OPENED + DAY, NEW);
++  assert.deepEqual((await daysOf(id)).map((entry) => [entry.day, entry.websiteVersion]), [['2097-02-22', OLD], ['2097-02-23', NEW]]);
++});
++
++test('several tabs opened at once make one record, and none of them fails', async () => {
++  await turn({ studentUseDays: true });
++  const id = await student();
++  const answers = await Promise.all([1, 2, 3, 4].map(() => open(id, OPENED)));
++  assert.ok(answers.every((answer) => answer.success));
++  assert.equal((await daysOf(id)).length, 1);
++});
++
++test('an app from before this release, or words in place of a version: the day is kept with no version', async () => {
++  await turn({ studentUseDays: true });
++  const id = await student();
++  await open(id, OPENED, null);
++  await open(id, OPENED + DAY, 'a note');
++  assert.deepEqual((await daysOf(id)).map((entry) => entry.websiteVersion), [null, null]);
++});
++
++test('a student being deleted, or already gone, is never written back', async () => {
++  await turn({ studentUseDays: true });
++  const marked = await student({ permanentDeletionStartedAt: new Date(OPENED) });
++  const { recordStudentUseDay } = require('../../functions/lib/studentUseDayStore.js');
++  for (const id of [marked, 'use-day-never-was']) {
++    assert.equal(await recordStudentUseDay(db, { studentId: id, websiteVersion: NEW, nowMs: OPENED, auth: signedIn(id) }), 'nobody');
++    assert.deepEqual(await daysOf(id), []);
++  }
++});
++
++test('turned off again: no new day, and the days already kept stay', async () => {
++  await turn({ studentUseDays: true });
++  const id = await student();
++  await open(id, OPENED);
++  await turn({ studentUseDays: false });
++  await open(id, OPENED + DAY);
++  assert.equal((await daysOf(id)).length, 1);
++});
++
++test('31 July: the year\'s days go, for one district, and the new year\'s stay; the night before, nothing does', async () => {
++  const { deleteEndedUseDays } = require('../../functions/lib/studentUseDayStore.js');
++  const { newUseDay } = await import('../../functions/shared/studentUseDays.mjs');
++  // A district and years no other file writes.
++  const district = `use-days-${Date.now().toString(36)}`;
++  const put = (studentId, day, of = district) => db.collection('studentUseDays').doc(`${studentId}__${day}`).set({ ...newUseDay({ studentId, day }), district: of });
++  await Promise.all([...Array.from({ length: 7 }, (_, i) => put(`${district}-a${i}`, '2031-02-10')), put(`${district}-b`, '2031-07-30'), put(`${district}-b`, '2031-07-31'), put(`${district}-c`, '2031-02-10', `${district}-other`)]);
++  const left = async (of) => (await db.collection('studentUseDays').where('district', '==', of).get()).docs.map((doc) => doc.data().day);
++  const run = (at) => deleteEndedUseDays(db, { nowMs: Date.parse(at), walkDistrict: district, pageSize: 3, batchSize: 2 });
++  assert.deepEqual(await run('2031-07-31T04:59:00Z'), { deleted: 0, finished: true }, 'still 30 July at school');
++  assert.equal((await left(district)).length, 9);
++  assert.deepEqual(await run('2031-07-31T09:23:00Z'), { deleted: 8, finished: true });
++  assert.deepEqual(await left(district), ['2031-07-31']);
++  assert.equal((await left(`${district}-other`)).length, 1, 'another district\'s is not reached');
++});
++
++test('a database that fails costs the student nothing', async () => {
++  await turn({ studentUseDays: true });
++  const { recordStudentUseDay } = require('../../functions/lib/studentUseDayStore.js');
++  const failing = { collection: (name) => (name === 'platformFlags' ? db.collection(name) : { doc: () => ({ get: async () => { throw new Error('unavailable'); } }) }) };
++  assert.equal(await recordStudentUseDay(failing, { studentId: 'any', nowMs: OPENED }), 'missed');
++});
+diff --git a/tests/platform/districtPurge.test.mjs b/tests/platform/districtPurge.test.mjs
+index 5c9dddae12..088337fcd8 100644
+--- a/tests/platform/districtPurge.test.mjs
++++ b/tests/platform/districtPurge.test.mjs
+@@ -58,7 +58,8 @@ const DISTRICT_PATHS = [
+   'settings/classSchedule',
+ ];
+ 
+-const endedSchool = (record = endedRecord()) => new FakeDistrictDatabase({
++const endedSchool = (record = endedRecord(), more = {}) => new FakeDistrictDatabase({
++  ...more,
+   'grades/stu-1': { name: 'Ada', average: 91 },
+   'grades/stu-1/attemptSignals/sig-1': { kind: 'pause' },
+   'grades/stu-1/scratchpads/pad-1': { strokes: [1, 2, 3] },
+@@ -220,6 +221,16 @@ test('an ended district past its retention period, with its export: every export
+   await refused(db, exportDir, { outDir }, /already holds a deletion certificate/);
+ });
+ 
++test('a day a student opened MathMaster is exported with no time, and the purge still deletes it', async () => {
++  const db = endedSchool(endedRecord(), { 'studentUseDays/stu-1__2026-08-20': { studentId: 'stu-1', day: '2026-08-20', deleteOn: '2027-07-31' } });
++  const exportDir = await exportOf(db);
++  const [record] = fs.readFileSync(path.join(exportDir, exportFileFor('studentUseDays')), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
++  assert.deepEqual([record.createTime, record.updateTime], [null, null]);
++  const { certificate } = await purge(db, exportDir);
++  assert.equal(certificate.complete, true);
++  assert.equal(db.documents.has('studentUseDays/stu-1__2026-08-20'), false);
++});
++
+ test('it refuses without every typed confirmation, and says all of them at once', async () => {
+   const db = endedSchool();
+   const exportDir = await exportOf(db);
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index be15e6f5ee..ad480cf271 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -225,6 +225,7 @@ const WIRED = Object.freeze({
+   'functions/lib/outsideIdStore.js': ['outsideIds', 'adminAuditLog'],
+   'functions/lib/schoolStore.js': ['schools', 'adminAuditLog'],
+   'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
++  'functions/lib/studentUseDayStore.js': ['studentUseDays'],
+   // A goal and its words, stamped with the caller's own sign-in (the goal-setting build, S1; the audit's defect A).
+   'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
+   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
+diff --git a/tests/platform/studentAnswerHistory.test.mjs b/tests/platform/studentAnswerHistory.test.mjs
+index f24fe4f87a..89468b08a9 100644
+--- a/tests/platform/studentAnswerHistory.test.mjs
++++ b/tests/platform/studentAnswerHistory.test.mjs
+@@ -134,7 +134,7 @@ test('turning a capture ON is refused while district stamping is off; OFF is nev
+   assert.equal(off.changed, true);
+   assert.equal(off.after.assignmentAnswerHistory, false);
+   const on = history.decideCaptureSwitchChange({ capture: 'pathAnswerHistory', on: true, stampNewWrites: true });
+-  assert.deepEqual(on.after, { assignmentAnswerHistory: false, pathAnswerHistory: true });
++  assert.deepEqual(on.after, { assignmentAnswerHistory: false, pathAnswerHistory: true, studentUseDays: false });
+   assert.throws(() => history.decideCaptureSwitchChange({ capture: 'everything', on: true, stampNewWrites: true }), (error) => error.code === 'invalid-argument');
+   assert.throws(() => history.decideCaptureSwitchChange({ capture: 'pathAnswerHistory', on: 'yes', stampNewWrites: true }), (error) => error.code === 'invalid-argument');
+ });
+diff --git a/tests/platform/studentUseDays.test.mjs b/tests/platform/studentUseDays.test.mjs
+new file mode 100644
+index 0000000000..92fa759f5b
+--- /dev/null
++++ b/tests/platform/studentUseDays.test.mjs
+@@ -0,0 +1,80 @@
++/*
++ * WHICH DAYS A STUDENT OPENED MATHMASTER: what the record holds, what it never
++ * holds, its switch and its lists. The writer is proved against the real
++ * handler in tests/integration/studentUseDays.test.mjs. Made-up names only.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { createRequire } from 'node:module';
++
++import * as useDays from '../../functions/shared/studentUseDays.mjs';
++import { exportLine } from '../../scripts/lib/districtExport.mjs';
++import * as history from '../../functions/shared/studentAnswerHistory.mjs';
++import { COLLECTIONS_THAT_STAY } from '../../functions/shared/studentAccountMerge.mjs';
++
++const require = createRequire(import.meta.url);
++const admin = require('../../functions/lib/admin.js');
++const VERSION = '0123456789abcdef0123456789abcdef01234567';
++
++test('the record holds the day, the class and the website version, and nothing else a caller adds', () => {
++  const record = useDays.newUseDay({
++    studentId: ' s-1 ', classId: 'c-1', day: '2027-02-22', websiteVersion: VERSION,
++    openedAt: 1, time: '08:15', device: 'Chromebook', ip: '192.0.2.1', place: 'home', visits: 3,
++  });
++  assert.deepEqual(record, { schemaVersion: 1, studentId: 's-1', classId: 'c-1', day: '2027-02-22', deleteOn: '2027-07-31', websiteVersion: VERSION });
++  assert.equal(useDays.newUseDay({ studentId: 's-1', day: '2027-02-22' }).classId, null);
++});
++
++test('the day is the school\'s, by the server\'s clock: an evening is the same day, across the clock changes too', () => {
++  assert.equal(useDays.useDayOf(Date.parse('2027-02-23T05:59:59Z')), '2027-02-22');
++  assert.equal(useDays.useDayOf(Date.parse('2027-02-23T06:00:00Z')), '2027-02-23');
++  assert.equal(useDays.useDayOf(Date.parse('2027-03-15T04:59:59Z')), '2027-03-14');
++  assert.equal(useDays.useDayOf(Date.parse('2027-03-15T05:00:00Z')), '2027-03-15');
++});
++
++test('the version is a build\'s own name or nothing: no other words a browser sends are kept', () => {
++  assert.equal(useDays.websiteVersionOf(VERSION), VERSION);
++  assert.equal(useDays.websiteVersionOf('0123456'), '0123456');
++  for (const other of ['unknown', '', null, undefined, 7, {}, 'Ana Sample', `${VERSION}0`, VERSION.toUpperCase()]) assert.equal(useDays.websiteVersionOf(other), null);
++  assert.equal(useDays.useDayId({ studentId: 's-1', day: '2027-02-22' }), 's-1__2027-02-22');
++  assert.equal(useDays.useDayId({ studentId: 'a/b', day: '2027-02-22' }), null);
++  assert.equal(useDays.useDayId({ studentId: '', day: '2027-02-22' }), null);
++});
++
++test('each record is deleted on the first 31 July after its day, summer days with the year that follows', () => {
++  for (const [day, on] of [['2026-08-10', '2027-07-31'], ['2027-05-21', '2027-07-31'], ['2027-07-30', '2027-07-31'], ['2027-07-31', '2028-07-31'], ['2027-12-31', '2028-07-31']]) {
++    assert.equal(useDays.deleteOnFor(day), on, day);
++  }
++  assert.deepEqual(useDays.deletionDatesReached('2027-07-30'), ['2026-07-31', '2025-07-31', '2024-07-31'], 'the day before: the year just ended is kept');
++  assert.deepEqual(useDays.deletionDatesReached('2027-07-31'), ['2027-07-31', '2026-07-31', '2025-07-31']);
++});
++
++test('a district\'s export carries the day and no time of day: not when the record was written either', () => {
++  const written = { createTime: new Date('2027-02-22T14:30:07Z'), updateTime: new Date('2027-02-22T14:30:07Z') };
++  const line = exportLine({ path: 'studentUseDays/s-1__2027-02-22', id: 's-1__2027-02-22', data: useDays.newUseDay({ studentId: 's-1', day: '2027-02-22' }), ...written });
++  assert.doesNotMatch(line, /14:30|T\d\d/);
++  assert.deepEqual([JSON.parse(line).createTime, JSON.parse(line).updateTime, JSON.parse(line).data.day], [null, null, '2027-02-22']);
++  assert.match(exportLine({ path: 'grades/s-1', id: 's-1', data: {}, ...written }), /14:30:07/, 'every other record says when');
++});
++
++test('its switch is its own: off unless exactly true, and turning on another capture leaves it off', () => {
++  assert.equal(history.CAPTURES_ALL_OFF.studentUseDays, false);
++  assert.equal(history.captureSwitchesFromFlag({ studentUseDays: 'true' }).studentUseDays, false);
++  const answers = history.decideCaptureSwitchChange({ capture: 'assignmentAnswerHistory', on: true, stampNewWrites: true });
++  assert.equal(answers.after.studentUseDays, false);
++  const days = history.decideCaptureSwitchChange({ current: answers.after, capture: 'studentUseDays', on: true, stampNewWrites: true });
++  assert.deepEqual(days.after, { assignmentAnswerHistory: true, pathAnswerHistory: false, studentUseDays: true });
++  assert.throws(() => history.decideCaptureSwitchChange({ capture: 'studentUseDays', on: true, stampNewWrites: false }), { code: 'failed-precondition' });
++});
++
++test('it goes with the student, with the test data, and is named where two accounts are combined', () => {
++  assert.ok(admin.STUDENT_QUERY_COLLECTIONS.includes(useDays.STUDENT_USE_DAYS_COLLECTION));
++  assert.ok(admin.PREPRODUCTION_RESET_COLLECTIONS.includes(useDays.STUDENT_USE_DAYS_COLLECTION));
++  assert.ok(COLLECTIONS_THAT_STAY.some((entry) => entry.collection.split(', ').includes(useDays.STUDENT_USE_DAYS_COLLECTION)));
++});
++
++test('the browser sends the build\'s version with the check it already makes when the app opens, and nothing else', () => {
++  const source = readFileSync(new URL('../../src/platform/rewards/useGrowthRewardSync.js', import.meta.url), 'utf8');
++  assert.match(source, /httpsCallable\(functions, 'syncStudentGrowthRewards'\)\(\{ websiteVersion: getMathMasterBuildInfo\(\)\.gitSha \}\)/);
++});
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 4684ea13d4..aea503104f 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -176,6 +176,8 @@ export const TENANCY_COLLECTIONS = Object.freeze({
+   studentAliases: 'district',
+   // Every attempt's answer (captures C1 and C2), server-written only: functions/shared/studentAnswerHistory.mjs.
+   studentAnswerHistory: 'district',
++  // Which days a student opened MathMaster, server-written only: functions/shared/studentUseDays.mjs (off as shipped).
++  studentUseDays: 'district',
+   studentAssignmentOverrides: 'district',
+   scheduledJobRuns: 'district',
+   studentCcmrPlans: 'district',
+diff --git a/tests/rules/districtIsolationMatrix.enforced.expected.json b/tests/rules/districtIsolationMatrix.enforced.expected.json
+index c159375aec..25706bd905 100644
+--- a/tests/rules/districtIsolationMatrix.enforced.expected.json
++++ b/tests/rules/districtIsolationMatrix.enforced.expected.json
+@@ -6801,6 +6801,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "studentUseDays": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "studentWorkspaceDrafts": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/districtIsolationMatrix.expected.json b/tests/rules/districtIsolationMatrix.expected.json
+index 9b6a09d87c..92efaa8e4d 100644
+--- a/tests/rules/districtIsolationMatrix.expected.json
++++ b/tests/rules/districtIsolationMatrix.expected.json
+@@ -6801,6 +6801,49 @@
+         "signedOut": { "districtA": "refused", "districtB": "refused" }
+       }
+     },
++    "studentUseDays": {
++      "scope": "district",
++      "get": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "list": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "create": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "update": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      },
++      "delete": {
++        "student": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "teacher": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "administrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "districtAdministrator": { "districtA": "refused", "districtB": "refused", "districtBOther": "refused" },
++        "rootAdministrator": { "districtA": "refused", "districtB": "refused" },
++        "signedOut": { "districtA": "refused", "districtB": "refused" }
++      }
++    },
+     "studentWorkspaceDrafts": {
+       "scope": "district",
+       "get": {
+diff --git a/tests/rules/helpers/districtIsolationSeeds.mjs b/tests/rules/helpers/districtIsolationSeeds.mjs
+index fea8bfdb89..c7a3693e4c 100644
+--- a/tests/rules/helpers/districtIsolationSeeds.mjs
++++ b/tests/rules/helpers/districtIsolationSeeds.mjs
+@@ -438,6 +438,7 @@ export const ISOLATION_SEEDS = Object.freeze({
+   'studentAccountMerges/parts': generic(SERVER_ONLY),
+   studentAliases: generic(SERVER_ONLY),
+   studentAnswerHistory: generic(SERVER_ONLY),
++  studentUseDays: generic(SERVER_ONLY),
+   // A student's goal, its weekly look-backs and their own words: the studentGoals functions only (the goal-setting design, 5.6).
+   studentGoalCheckIns: generic(SERVER_ONLY),
+   studentGoalWords: generic(SERVER_ONLY),
+diff --git a/tests/rules/serverOnlyCollectionsRules.test.mjs b/tests/rules/serverOnlyCollectionsRules.test.mjs
+index 819b868062..ea54dc06d3 100644
+--- a/tests/rules/serverOnlyCollectionsRules.test.mjs
++++ b/tests/rules/serverOnlyCollectionsRules.test.mjs
+@@ -100,6 +100,7 @@ const SERVER_ONLY = [
+   'teamsSyncLedger', // what MathMaster wrote to each TEAMS cell
+   'studentAccountMerges', // what combining a student's two accounts overwrote, kept to undo it by hand
+   'studentAnswerHistory', // every attempt's answer (captures C1 and C2): the student's own typed work
++  'studentUseDays', // which days a student opened MathMaster
+ ];
+ 
+ before(async () => {
+-- 
+2.43.0
+
