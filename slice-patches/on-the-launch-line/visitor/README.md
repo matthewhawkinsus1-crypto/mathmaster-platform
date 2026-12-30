@@ -28,7 +28,44 @@ On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 
 
 **The integrator's ruling of 30 December, 15:37 UTC, in place of the earlier one: track 3 comes after the launch list, and joins onto these.** A to E are on the after-release lane's list as 57r to 57v, unchanged (`3c48a26ae`; tree `eadd2d82bc7a` after 57v).
 
-**After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `c9a5531b3c55`: tree `0969360d22a0` after 57v, `fe20bba3803d` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. Outside `docs` it is the audited `7f9f89c876b2` and three lines of test setup, no line of the app.
+## After them: the small patch first, the switch last
+
+**The owner's answer, 30 December, told to this lane by the integrator: "Yes to 769, patch first".** The 61 bytes are cleared (Q769). Both patches are in `after-the-visitor-set/without-track-3/classic-choice-kept/`.
+
+| Patch | Where | Sum | Tree after 57v | Tree after 61 |
+|---|---|---|---|---|
+| `1-CLASSIC-CHOICE-IS-SAVED` | the third step, once audit nine takes it and its browser runs are clean | `3c05e50c219d` | `f9c56be1122c` | `17803196a948` |
+| `2-HELD-new-view-is-the-standard` | its own last step, released later on the owner's own yes | `4d8191449905` | `173ab1466bab` | `97494664016d` |
+
+**1** saves "Classic view" as a choice. Until now, going back to Classic deleted the saved choice and left no mark. Nothing a teacher sees changes. **2** makes the new view the standard: a teacher who never chose starts on it, and Classic is one press away.
+
+One browser profile per teacher, carried through the releases in Chromium:
+
+| The teacher | After patch 1 | After patch 2 |
+|---|---|---|
+| Went back to Classic before patch 1 | Classic, no mark | **the new view, once** |
+| Went back to Classic with patch 1 live | Classic, saved | Classic |
+| Never chose | Classic | the new view |
+
+### When patch 2 may be released
+
+**Not before the tenth school day after patch 1 went live.** The day it went live is not counted, nor is a day without school.
+
+1. On the day patch 1 is released, run `node scripts/release-firebase.mjs --whats-live`. Take the commit on the `Hosting` line. `git merge-base --is-ancestor <patch 1's commit> <that commit>` must exit 0: then patch 1 is live.
+2. Write that date and commit in the table below, and the tenth school day after it, counted on the district's calendar. The calendar is not in this repository.
+3. Patch 2 is not released while a cell is empty, or before the date in the last one. If patch 1 is rolled back, clear the row and start again.
+
+| Patch 1 live on | Live commit | Patch 2 not before |
+|---|---|---|
+| not released yet | | |
+
+Ten school days, two school weeks, is this lane's proposal; the owner may set another number when he gives his yes to patch 2. The date does not show who is covered: nothing counts how many teachers went back, and a teacher who was already on Classic gets no mark by waiting. The wait covers the teachers who try the new view and go back during it.
+
+Ledger 0 for both on both ends, lint 0, and after 61 the related tests pass (1,234 with patch 1; 1,236 with both). Patch 2 ends on the same `src` and `tests` as `c9a5531b3c55`, which audit nine took, but for a two-line comment.
+
+### The switch without patch 1, not to be used now
+
+`after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `c9a5531b3c55`, was cut before the owner's answer. It does not go on after patch 1. What was found with it still stands:
 
 Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turned two real-rules journeys red, `late-sign-in-answer` and `student-first-sign-in`. Both let the emulator choose the staff's account ids, so the harness did not open Classic for them, and in the new view "Log out" is inside the account menu. Their staff now have the ids the harness knows. `d05b72e99a96` is not to be used.
 
@@ -42,19 +79,6 @@ Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turn
 | The first save sent twice, so the server answers 409 | 2 of 4 red | 1 of 4 red |
 
 Each forced run opens the lesson twice. The draft was saved after the 409 in all 16, 0.4 to 1.3 seconds later, and the server held it. The journey goes red when it judges, a fixed 2.5 seconds after the question opens, before that second save is answered. So the red is a false alarm in the journey, on this list with or without the patch. A journey that waits for the second save, and still fails when none comes, would end it; not built here. Why the first save sometimes meets a draft already there is still not known.
-
-## The other form: a teacher who chose Classic keeps Classic, `classic-choice-kept/`
-
-For the owner's Q770, so that either answer is ready. Two patches in `after-the-visitor-set/without-track-3/classic-choice-kept/`, in place of the one above.
-
-| Patch | Sum | Tree after 57v | Tree after 61 |
-|---|---|---|---|
-| `1-CLASSIC-CHOICE-IS-SAVED` | `3c05e50c219d` | `f9c56be1122c` | `17803196a948` |
-| `2-HELD-new-view-is-the-standard` | `4d8191449905` | `173ab1466bab` | `97494664016d` |
-
-**What it can and cannot do.** Today, choosing Classic removes the saved choice and leaves no mark, on the device or on the server. So a teacher who has already gone back looks the same as one who never chose, and no patch can keep them on Classic without also keeping every teacher who never chose there. Patch 1 saves the choice from the day it is released, and shows nothing new. A teacher who presses "Classic view" after that day keeps Classic when patch 2 is released. So patch 1 helps only if it is released before patch 2, and the longer before, the more teachers it covers.
-
-Patch 2 ends on the same `src` and `tests` as the audited patch, but for a two-line comment. Ledger 0 on both ends, lint 0, and after 61 the related tests pass (1,234 with patch 1; 1,236 with both). No browser run of patch 1 yet, and the audit has read neither.
 
 ## For the record: on track 3's end, `after-track-3/`
 

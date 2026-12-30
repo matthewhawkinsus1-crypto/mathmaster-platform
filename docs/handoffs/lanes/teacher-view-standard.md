@@ -260,4 +260,4 @@ Two polish rows from audit nine, not done here: keyboard focus falls to the page
 
 Not done, and why: "Pre-production reset" is not moved, because the live school does not offer it. "Google Classroom Manager" keeps its name, because other messages send teachers to it.
 
-**The held patch that makes the new view the standard** (`7f9f89c876b2`): audit nine's word is TAKE. Q736, 30 December: the owner's yes to it going on the line after the visitor set, as its own step. Its release is still the owner's own yes, by number.
+**The held patch that makes the new view the standard** (`7f9f89c876b2`): audit nine's word is TAKE. Q736, 30 December: the owner's yes to it going on the line after the visitor set, as its own step. **"Yes to 769, patch first": a small patch that saves the Classic choice goes first, on the third step. The switch is released last, not before the tenth school day after that patch went live.** The rule, the steps and the date to fill in: [the visitor set's page](../../../slice-patches/on-the-launch-line/visitor/README.md#when-patch-2-may-be-released). Its release is still the owner's own yes, by number.
