@@ -12,7 +12,7 @@ Sign-in / student Home / teacher Home, gzip bytes, by `slice-patches/first-load-
 
 ## Next
 
-The suite of `02w` (audit three: TAKE on all three). Then rest.
+Nothing owed. 01, 02, 03 and the offered `02w` each have audit three's TAKE and a whole suite without a failure. At rest.
 
 
 - Cut 2, the open assignment's screen on demand: DROPPED by the lanes lead (29 December). The integrator's 91 covers the new view. See the end of `01-NOTE.md`.
