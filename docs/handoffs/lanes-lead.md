@@ -159,6 +159,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:33 UTC: after track 3's end: row 39's three cut again (records only); the `grabTheGraph.mjs` red, side not yet shown
+
+- Row 39's three, cut again on `af1c704c6df7`, records only: 71 `37158ee7e9c3`, N1 `13222b0daad9`, 70 `8686f47e2879`, end `30e3951971ab`, ledger 0; audit two is asked. They are for a line without row 30's eleven.
+- The five student-side browser jobs on `af1c704c6df7` start at row 39's lane from about 17:00 UTC (75 minutes); if not begun by 18:00 UTC the finisher runs them after its seven.
+- `grabTheGraph.mjs` in pass3-student-screens-2 was red in 3 of its 4 runs: ten page timeouts on the test's own page, before any check; the part on the real app passed each time. The test and its page come from trial 24. Which side it is on is NOT shown: it was seen on track 3's line, never tried on the fourth step's end without track 3. The finisher will run that one check alone, three times each, on base `c6e8e9b791d1` and end `af1c704c6df7`, and say. Until then it stands in the way of READY for track 3.
+
 ## 30 December 2026, 16:32 UTC: track 4, patch 01: the audit's condition was NOT met; TAKE WITH CHANGES, one; a new lane rule for every track that adds a switch
 
 Audit of patch 01's second cut (`d01bf1b9af3b`, tree `6e4baab3cf93`): whole unit suite 25,587 tests, 25,584 pass, 1 FAIL, 2 skipped (the base's); tool tests 2,165 of 2,165. The failure is real and comes from the patch: `tests/platform/switchLedger.test.mjs` wants a row for every switch and PARENT_VIEW has none in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md` (that test file passes 14 of 14 on the base). Owed: add the row and cut again. NOT READY.
