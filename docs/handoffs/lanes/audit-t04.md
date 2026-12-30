@@ -2,6 +2,25 @@
 
 Branch `claude/lane-audit-t04`. The lane: `claude/lane-t04-parent-view`. Newest first.
 
+## 2026-12-30, 16:52 UTC: PATCH 01, THIRD CUT: TAKE, nothing owed
+
+**Read:** `ba2643672` on `claude/lane-t04-parent-view`. Patch sha256 `b133e0f46c7991f84b2573147181ced897e6fca80f2795e8301e035393faf3f1`; on `ad2e1ba374aa` (tree `e0e6a530627c`) it gives tree `3e9fcff0f765`, the lane's. It also applies cleanly on the launch line's newer tip, `3c48a26ae`.
+
+**Changed since the second cut:** the row for `PARENT_VIEW`, one comment line, and the ledger key that follows. No line of code.
+
+| Check, on this tree | Result |
+| --- | --- |
+| `switchLedger.test.mjs` and its own tests | 36 pass, 0 fail |
+| The 316 test files that read that document or scan the source | 3,405 pass, 0 fail, 0 skipped |
+| My own 25 breaks | 25 red |
+| Built site, base against patch | the same, byte for byte |
+| First load, sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202, before and after |
+| Whole lint; switch ledger in one step | 0; 0 |
+
+**The whole suite was not repeated here on this tree.** On the second cut, the same code, its one failure was the missing row. The lane is running it whole on this tree; anything red there undoes this verdict.
+
+**Not run:** browser jobs and emulator suites. No screen to drive.
+
 ## 2026-12-30, 16:32 UTC: PATCH 01, SECOND CUT: THE SUITE IS NOT GREEN, SO TAKE WITH CHANGES (one)
 
 This replaces the verdict below. On tree `6e4baab3cf93`:
