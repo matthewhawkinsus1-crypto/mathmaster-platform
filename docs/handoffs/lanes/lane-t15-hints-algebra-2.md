@@ -47,7 +47,7 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 
 - Patch 4's new lesson test: 4 breaks of 4 turn it red.
 
-- **Switch ledger: 0, counted by the auditor** on tree `6e2f0f974fa9`, with its own mended copy of the rebuild script. The first lane's trusted version (`5d8a8d11af60`) refuses this clean cut by a fault of its own; the auditor says that lane has the cure. Release id `course-path-v2-653fd71d0f7b7182`.
+- **Switch ledger: 0,** with the first lane's `rebuild.mjs` at sha256 `492bff62d9db`, the copy the auditor trusts, on tree `6e2f0f974fa9`. Release id `course-path-v2-653fd71d0f7b7182`.
 
 - The 26 older tests that name a changed family, or record a version: all pass on this cut.
 
@@ -56,7 +56,7 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 - **Build, and first load:** 138,273 / 663,035 / 789,202 bytes (sign-in, student Home, teacher Home), the same as the base.
 - **Emulator:** `test:path-release:emulator` 4 of 4, `test:my-path-journey:emulator` 54 of 54.
 
-**Not run:** the other emulator suites and every browser job. For these files the planner chooses `full-platform-suite`, `accessibility-certification`, `answer-acceptance-audit`, `interactive-capability-certification`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates`, `student-teacher-journeys` and `theme-certification`. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
+**Not run, by the lanes lead's ruling:** the browser jobs, because these patches change words in the bank and one lesson file, and no screen code. The other emulator suites were not run either. For these files the planner chooses `full-platform-suite`, `accessibility-certification`, `answer-acceptance-audit`, `interactive-capability-certification`, `live-challenge-option-b`, `student-pass3-emulator-journeys`, `student-runtime-browser-gates`, `student-teacher-journeys` and `theme-certification`. The walk below stands in for them.
 
 ## A fault the auditor found: hints that led to a form the box refuses
 
@@ -66,6 +66,21 @@ I then looked at the equation boxes in the 143 families and ran 52 likely answer
 
 **For the lanes lead:** the refusal itself was there before this work. Whether those boxes should accept a true equation in another form is a grading question, outside this track.
 
+## Seen in the app
+
+On the sealed rig (`8590bdb9345e`, ended in "proved"), with the final tree and the emulators. The bank was published with the app's own `refreshBuiltInCoursePathBank`: 1,178 questions accepted, none refused, and all 240 Algebra II families held the new hints and versions. Made-up students then signed in and missed twice.
+
+| Family | From | 1366 x 768 | 390 x 844 |
+| --- | --- | --- | --- |
+| `4F_v2_multistep-square-root` | the twelve | hint word for word, nothing cut off | the same |
+| `6B_v2_scaled-linear-radicand` | found by reading | hint word for word, nothing cut off | the same |
+| `2A_v2_reciprocal-graph-attributes` | the graph questions | **sent by the server word for word, NOT shown** | **the same** |
+
+No hint was offered after the first miss, and there was no page error in any of the six. The one console error is a missing `mathmaster-build.json`, which the rig does not serve. Pictures were looked at and not kept here.
+
+**A fault in the app, older than this work: a question answered in a tool never shows its hint in My Math Path.** The server sends the hint after the second miss, and the screen for tool questions does not draw it (`PathSessionPlayer.jsx`: only the typed-answer screen uses `lastSupport`; `QuestionEngine.jsx` turns its own hints off when the server grades). By the server's own test of what is a tool question, that is 35 of 240 families in Algebra II, 66 of 245 in Algebra I, and 29 of 693 in grades 6 to 8. Of the 143 families changed here, 25 are among them: 1 of the twelve, 9 in patch 2 and 15 in patch 3. Their new hints are safe and correct, but no student sees them on that screen until the screen is mended. I changed no screen code.
+
 ## Questions for the owner
 
 1. May the new Algebra II hints go in, once their audit has passed? Recommendation: yes. They reach students only when the question bank is published.
+2. A graph or other tool question in My Math Path never shows its hint. May a lane mend that screen? Recommendation: yes. It is a fault, and the hints are already written.
