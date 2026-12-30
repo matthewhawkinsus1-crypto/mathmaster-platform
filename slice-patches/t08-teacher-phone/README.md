@@ -15,6 +15,8 @@ Pictures: `pictures/gradebook-before-after.jpg` (390 off, 390 on, 360 on).
 `pictures/class-grid-before-after.jpg` (390 off, 390 on, 360 on in dark).
 `pictures/students-before-after.jpg` (390 off, 390 on, 360 on in dark). `pictures/mastery-tests.jpg` (all with it on: Item Analysis, the matrix slid to its end, Tests).
 
-**TO BE TAKEN FROM `on-the-line-afc3f8d44/`,** the cut on the launch line's tip. The files in this folder are the ones the audit read, on `ad2e1ba374aa`.
+**TO BE TAKEN FROM `on-the-line-afc3f8d44/`,** the cut on the launch line's tip. The files in this folder are the ones the audit read, on `ad2e1ba374aa`; `05` here is WITHDRAWN.
 
 **On the launch line at `745464a64`:** 01 stops at one import line of `vite.config.js`, to be joined by hand (keep both sides); everything else of 01 to 04 applies unchanged. Nothing was run there.
+
+`pictures/proctor-every-state.jpg`: the live proctor table on a phone, in every state, made-up students on the emulators.

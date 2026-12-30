@@ -131,13 +131,25 @@ B and C start once A's switch and shared parts are pushed.
 
 - **TAKE, nothing owed,** 30 December, 19:19 UTC, switched off, all four together, never 02 without 04 (`docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`, `ff88d0cd6`). Its run, with track 9 below: `tests/platform` 25,577, 0 fail; `tests/tools` 2,165 of 2,165; `teacher-new-view` 3 of 3.
 - **Cut again on the tip `afc3f8d442e6`:** `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `847c12d5511c`. No app code differs but the join in `vite.config.js`. NOT READY there until both suites have run on it.
-- **05 will be cut again:** its audit found that the check "the proctor's other buttons answer" could not fail. And the proctor table must be seen with a test in every state.
 
-## The whole unit suite: green on 01 to 03
+## 05 again, on the launch line: the proctor table seen in every state
+
+`on-the-line-afc3f8d44/05-MASTERY-AND-TESTS.patch`, sha256 `8da7ffdc22a7407cd85b6656dab34520ecde17dd135a2b2d2b6f82138adf068e`, tree `da09958ff70c`. **`9c9383ebb58b` is withdrawn:** one of its checks could not fail. The stylesheets are unchanged.
+
+- **The check now:** a test is started, "Pause" must say "Locked by a teacher", "Unlock" must say "In progress", "+5 min" must add 300 seconds. Each button's action taken away: red, 3 of 3. The whole check: 36 of 36.
+- **Seen in every state, the real app on the emulators through the real functions,** seven made-up students, switch on (`walk/proctor-live.mjs`, 32 of 32; picture `pictures/proctor-every-state.jpg`): not started, under way, paused, locked after leaving three times, submitted and held, submitted and released, and a very long name with one leaving.
+  - At 390 light and 360 dark, at 100, 150 and 200% text: the same facts and buttons as on a laptop, in the same order; every button on the screen, uncovered and 44px; the integrity count under its heading for every student.
+  - By keyboard, Tab reaches every button in order, each in sight. "Submit" by keyboard asks, and ends that test when answered.
+  - By touch, "Pause", "Unlock", "+5 min", "Submit" with "Keep it open", and "Release" each did what it says in the database. "Pause" changed that student's test and left the other one under way.
+  - Practice tests only: a course Test's longer release button was not seen.
+- **The 34 pixels at 601 wide:** not from these sheets. Repeated five times, three off and two on: all the same picture, and the same as the first "on" one. The first "off" picture was the odd one.
+- **The rig:** `8590bdb9345e` refuses to start on this tip, as it should (the demo school's build there holds the live settings). `946e22f43098`, named on the lanes lead's board, starts and ends "proved".
+
+## The whole unit suite, on `ad2e1ba374aa`: green
 
 - On the tree of 03, `0d7eb59b8c5d`, alone on the machine, ended before 18:12 UTC: **25,570 tests, 25,568 pass, 0 fail, 2 skipped.**
+- On the tree of 05's withdrawn cut, `1b5fac0853d7`, alone: `tests/platform` 25,570 tests, 25,568 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165.
 - **Browser job `teacher-new-view`,** sealed rig: passes on the withdrawn 01 (same code), and with the workflow patch, whose new step runs piece 1's check. Not run on 02 to 04.
-- **Auditor:** track 9's auditor has taken all of track 8. No verdict yet.
 - **The launch line at `745464a64`:** 01 stops at one import line of `vite.config.js`; all else applies.
 
 ## Run and not run

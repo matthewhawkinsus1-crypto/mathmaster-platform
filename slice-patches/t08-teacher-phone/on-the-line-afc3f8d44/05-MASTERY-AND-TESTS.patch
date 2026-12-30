@@ -1,0 +1,310 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 18:29:59 +0000
+Subject: [PATCH] Teacher pages on a phone, piece 5: Mastery and Tests
+
+Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
+---
+ .../switch-ledger/notes/teacher-phone.md      |   4 +
+ .../teacher/phone/masteryPhone.css.json       |   3 +
+ .../teacher/phone/testsPhone.css.json         |   3 +
+ .../teacher/phone/phoneLayouts.js.json        |   2 +-
+ src/components/teacher/phone/masteryPhone.css |  32 ++++
+ src/components/teacher/phone/testsPhone.css   |  23 +++
+ src/platform/teacher/phone/phoneLayouts.js    |   2 +
+ .../teacherPhoneMasteryTestsJourneys.mjs      | 160 ++++++++++++++++++
+ 8 files changed, 228 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/masteryPhone.css.json
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/testsPhone.css.json
+ create mode 100644 src/components/teacher/phone/masteryPhone.css
+ create mode 100644 src/components/teacher/phone/testsPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone.md b/docs/plans/switch-ledger/notes/teacher-phone.md
+index d940d7d4aa958be00ab104ea9a9d7bb28c44eab2..92678c789b47840f02958cec31222264da1ae6be 100644
+--- a/docs/plans/switch-ledger/notes/teacher-phone.md
++++ b/docs/plans/switch-ledger/notes/teacher-phone.md
+@@ -20,3 +20,7 @@ The same table as one block a student, by a stylesheet alone; the block presses
+ ## Piece 4: two faults the audit found in piece 2
+ 
+ With the switch on: if the list's own file does not arrive, the grid stays, on a laptop too, where the page was lost before. And an arrow at the first or last lesson stays and does nothing, so the keyboard keeps its place. Both are held by `teacherPhoneClassGridJourneys.mjs`.
++
++## Piece 5: Mastery and Tests
++
++By stylesheets alone. Item Analysis is one block a question and the live proctor table one block a test, each fact under the table's own heading. In the Student Matrix the student's name stays while the standards slide. Submit still stands apart from the proctor's other buttons and still asks first. Held by `tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/masteryPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/masteryPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..91f147b6e4cd18e51f13e672ac470d35d34a6dcc
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/masteryPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c9beb0bae4ce8af1","at":"+1,32 (added)","box":"b","what":"TEACHER-PHONE: Mastery's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/testsPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/testsPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a4f912c51786b5e4a09ab3c2fbbf21da28ea3354
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/testsPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d0350e730194475d","at":"+1,23 (added)","box":"b","what":"TEACHER-PHONE: The proctor table's phone layout: fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index 0603fc57e027a6aedd0dba445a380d2e42d06712..e237434629bb31b2f57010b05b1391c4647678c7 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"23f818b8f6c0c37b","at":"+1,13 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"be49cf61c9344744","at":"+1,15 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/masteryPhone.css b/src/components/teacher/phone/masteryPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..3efe5958c885c719e58dca56e04c83838c0b13a4
+--- /dev/null
++++ b/src/components/teacher/phone/masteryPhone.css
+@@ -0,0 +1,32 @@
++/*
++ * MASTERY ON A PHONE. Loaded only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js); the same tables, moved by this sheet
++ * alone. Item Analysis is one block a question. The Student Matrix still slides, as its columns are the course's
++ * standards and change with it, but the student's name stays in sight while it does.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] { overflow-x: visible !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] table { display: block; min-width: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] tbody { display: block; }
++  /* The headings stay for a screen reader; each fact carries its own on screen. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td { display: block; min-width: 0; padding: 0 !important; border: 0 !important; }
++  /* As many columns as whole words fit in: three, and with large text two or one. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] tbody tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(88 * var(--mm-px)), 1fr)); gap: 8px 10px; padding: 10px; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(2), html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td[colspan] { grid-column: 1 / -1; font-size: calc(14 * var(--mm-px)); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(2) { order: -1; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:not([colspan])::before { display: block; color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 600; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(1):not([colspan])::before { content: 'Course'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(3):not([colspan])::before { content: 'TEKS'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(4):not([colspan])::before { content: 'DOK'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(5):not([colspan])::before { content: 'Intended'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(6):not([colspan])::before { content: 'Purpose'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(7):not([colspan])::before { content: 'Responses'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(8):not([colspan])::before { content: '1st attempt'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(9):not([colspan])::before { content: 'Eventual'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(10):not([colspan])::before { content: 'Avg attempts'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Question item analysis'] td:nth-child(11):not([colspan])::before { content: 'Observed'; }
++
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Student mastery matrix'] th:first-child, html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Student mastery matrix'] td:first-child {
++    position: sticky; left: 0; z-index: 1; box-sizing: border-box; width: 38%; min-width: 118px; max-width: 150px; background: inherit; box-shadow: 1px 0 0 var(--mm-border);
++  }
++}
+diff --git a/src/components/teacher/phone/testsPhone.css b/src/components/teacher/phone/testsPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..33ce53a04e384cdfa5b0f2855f660fd9d868c436
+--- /dev/null
++++ b/src/components/teacher/phone/testsPhone.css
+@@ -0,0 +1,23 @@
++/*
++ * TESTS ON A PHONE: the live proctor table as one block a test, with the proctor's buttons in sight. Loaded only behind
++ * TEACHER_PHONE_LAYOUT (phoneLayouts.js); the same table, moved by this sheet alone. Submit ends a student's test, so it
++ * stands at the far side from Pause and +5 min, as it stands apart from them on a laptop, and it still asks first.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] { overflow-x: visible !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] table { display: block; min-width: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] tbody { display: block; }
++  /* The headings stay for a screen reader; each fact carries its own on screen. */
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td { display: block; min-width: 0; padding: 0 !important; border: 0 !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] tbody tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(88 * var(--mm-px)), 1fr)); gap: 8px 10px; padding: 12px 4px; border-bottom: 1px solid var(--mm-border); }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(1), html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(2), html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(6), html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td[colspan] { grid-column: 1 / -1; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(1):not([colspan]) { font-size: calc(15 * var(--mm-px)); font-weight: 700; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:not([colspan])::before { display: block; color: var(--mm-text-muted); font-size: calc(12 * var(--mm-px)); font-weight: 600; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(3):not([colspan])::before { content: 'Status'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(4):not([colspan])::before { content: 'Progress'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(5):not([colspan])::before { content: 'Integrity'; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(6) > div { flex-wrap: wrap !important; white-space: normal !important; gap: 8px !important; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(6) button { min-height: 44px !important; padding: 8px 14px; }
++  html[data-teacher-view='new'] .mm-dashboard-content [role='region'][aria-label='Live proctor monitor sessions'] td:nth-child(6) button.tw-btn--danger { margin-left: auto !important; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 13fa9e2c4cfb409870c2b59b45a5f4190dfa05f3..686b60f3656634924a0ba7d1f2d3e4d472cefd1c 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -7,6 +7,8 @@ export const PHONE_LAYOUTS = {
+   // The gradebook, and the class grid, which is a view of the same tab.
+   grades: () => Promise.all([import('../../../components/teacher/phone/gradebookPhone.css'), import('../../../components/teacher/phone/classGridPhone.css')]),
+   students: () => import('../../../components/teacher/phone/studentsPhone.css'),
++  standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
++  exams: () => import('../../../components/teacher/phone/testsPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..66ea8485a3bebc4d1ec99aae461dee0958bdad21
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs
+@@ -0,0 +1,160 @@
++// MASTERY AND TESTS ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08-teacher-phone.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneMasteryTestsJourneys.mjs
++//
++// At 390 and 360 wide. Item Analysis and the live proctor table: the facts a laptop has, each under the table's own
++// heading, on the screen and whole at 100 to 200% text. The Student Matrix: the name stays while the standards slide.
++// The proctor: Pause and +5 min work, and Submit stands apart and still asks first. At 601 wide and on a laptop: the
++// tables, as they were. Exit code 1 on any finding.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&gradeExport=scale&fullClass=1&p3StartMin=20`;
++const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++const shot = (page, name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) : null);
++
++const openAt = async (width, height, colorScheme = 'light') => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).waitFor({ timeout: 60_000 });
++  const tab = async (name) => {
++    await page.locator('nav[aria-label="Teacher places"] button[data-place="grading"]').first().evaluate((button) => button.click());
++    await page.locator('.tn-tabs').getByRole('button', { name, exact: true }).evaluate((button) => button.click());
++  };
++  const region = (name) => page.getByRole('region', { name, exact: true });
++  const mastery = async (view, name) => {
++    await tab('Mastery');
++    await page.getByRole('button', { name: 'Algebra I', exact: true }).click();
++    await page.getByRole('button', { name: view, exact: true }).click();
++    await region(name).locator('tbody tr').nth(5).waitFor({ timeout: 60_000 });
++    await page.waitForTimeout(800);
++    return region(name);
++  };
++  const proctor = async () => {
++    await tab('Tests');
++    const student = page.locator('label').filter({ hasText: /^Student/ }).locator('select').first();
++    await student.waitFor({ timeout: 60_000 });
++    await student.selectOption({ index: 1 });
++    await page.getByRole('button', { name: 'Create session' }).click();
++    await region('Live proctor monitor sessions').getByRole('button', { name: 'Submit', exact: true }).first().waitFor({ timeout: 30_000 });
++    await page.waitForTimeout(500);
++    return region('Live proctor monitor sessions');
++  };
++  return { context, page, mastery, proctor };
++};
++const facts = (table) => table.locator('tbody tr').evaluateAll((rows) => rows.map((row) => [...row.cells].map((cell) => cell.textContent.replace(/\s+/g, ' ').trim())));
++const isTable = (table) => table.locator('table').evaluate((node) => getComputedStyle(node).display === 'table');
++// What each cell's label says, beside the table's own headings; '' where the block needs none.
++const labels = (table) => table.evaluate((region) => [[...region.querySelectorAll('thead th')].map((head) => head.textContent), [...region.querySelector('tbody tr').cells].map((cell) => { const { content } = getComputedStyle(cell, '::before'); return content === 'none' ? '' : content.slice(1, -1); })]);
++const faults = (table) => table.evaluate((region) => {
++  const wide = document.documentElement.clientWidth;
++  const span = (node, from, to) => { const range = document.createRange(); range.setStart(node, from); range.setEnd(node, to); return [...range.getClientRects()]; };
++  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
++  const broken = [];
++  const laid = [...region.querySelectorAll('tbody tr')].filter((row) => {
++    const cells = [...row.cells].map((cell) => {
++      const seen = [...cell.querySelectorAll('*')].filter((node) => !node.childElementCount && node.tagName !== 'BR').flatMap((node) => [...node.getClientRects()]);
++      const text = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
++      while (text.nextNode()) {
++        const { data } = text.currentNode;
++        seen.push(...span(text.currentNode, 0, data.length));
++        for (const word of data.matchAll(/\S+/g)) if (new Set(span(text.currentNode, word.index, word.index + word[0].length).map((box) => Math.round(box.top))).size > 1 && !word[0].includes('-')) broken.push(word[0]);
++      }
++      return seen.filter((box) => box.width);
++    });
++    return cells.some((lines, i) => lines.some((box) => box.left < 0 || box.right > wide || cells.slice(i + 1).some((others) => others.some((other) => over(box, other)))));
++  }).length;
++  return { broken: [...new Set(broken)], laid, slides: region.scrollWidth - region.clientWidth, page: document.documentElement.scrollWidth - wide };
++});
++const look = (table) => table.getByRole('button', { name: 'Submit', exact: true }).first().evaluate((node) => { const style = getComputedStyle(node); return [style.color, style.backgroundColor, style.borderTopColor].join(' '); });
++const ITEMS = 'Question item analysis'; const MATRIX = 'Student mastery matrix';
++
++const laptop = await openAt(1366, 768);
++const itemTable = await laptop.mastery('Item Analysis', ITEMS);
++const items = await facts(itemTable);
++check(items.length > 5 && await isTable(itemTable), 'laptop: Item Analysis is the table, as it was');
++const proctorTable = await laptop.proctor();
++check(await isTable(proctorTable), 'laptop: the proctor\'s table, as it was');
++const submitLook = await look(proctorTable);
++await laptop.context.close();
++
++for (const [width, height, scheme] of [[390, 844, 'light'], [360, 740, 'dark']]) {
++  const { context, page, mastery, proctor } = await openAt(width, height, scheme);
++  const whole = async (table, name) => {
++    for (const percent of [100, 150, 200]) {
++      await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, percent);
++      await page.waitForTimeout(200);
++      const read = await faults(table);
++      check(!read.broken.length && !read.laid && read.slides <= 0 && read.page <= 0, `${width}: ${name}: at ${percent}% text everything is on the screen, whole, and nothing lies over anything`, JSON.stringify(read));
++    }
++    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
++  };
++  const list = await mastery('Item Analysis', ITEMS);
++  check(JSON.stringify(await facts(list)) === JSON.stringify(items), `${width}: Item Analysis: the same questions and numbers as on a laptop`);
++  const [heads, said] = await labels(list);
++  check(said.every((label, at) => label === (at === 1 ? '' : heads[at])), `${width}: Item Analysis: each number stands under the table's own heading`, said.join('|'));
++  await list.scrollIntoViewIfNeeded(); await shot(page, `items-${width}`);
++  await whole(list, 'Item Analysis');
++
++  const matrix = await mastery('Student Matrix', MATRIX);
++  const slid = await matrix.evaluate((region) => {
++    region.scrollLeft = region.scrollWidth;
++    const box = region.getBoundingClientRect(); const row = region.querySelectorAll('tbody tr')[2]; const name = row.cells[0].getBoundingClientRect(); const last = row.cells[row.cells.length - 1].getBoundingClientRect();
++    row.scrollIntoView({ block: 'center' });
++    const now = row.querySelector('button').getBoundingClientRect();
++    return { moved: region.scrollLeft, name: Math.round(name.left - box.left), clear: last.left >= name.right - 1, last: last.right <= box.right + 1, top: document.elementFromPoint(now.left + 4, now.top + now.height / 2)?.tagName, ground: getComputedStyle(row.cells[0]).backgroundColor };
++  });
++  check(slid.moved > 40 && Math.abs(slid.name) <= 1 && slid.last && slid.clear && slid.top === 'BUTTON' && !/rgba\(.*, 0\)|transparent/.test(slid.ground), `${width}: Student Matrix: slid to its end, the student's name is still there, in front`, JSON.stringify(slid));
++  await shot(page, `matrix-${width}`);
++
++  const tests = await proctor();
++  const [proctorHeads, proctorSaid] = await labels(tests);
++  check(proctorSaid.join('|') === ['', '', ...proctorHeads.slice(2, 5), ''].join('|'), `${width}: the proctor's facts stand under the table's own headings`, proctorSaid.join('|'));
++  if (scheme === 'light') check(await look(tests) === submitLook, `${width}: Submit has the colours it has on a laptop`, `${await look(tests)} for ${submitLook}`);
++  await whole(tests, 'the proctor\'s block');
++  await tests.scrollIntoViewIfNeeded(); await shot(page, `tests-${width}`);
++  const row = tests.locator('tbody tr').first();
++  const boxes = await row.getByRole('button').evaluateAll((buttons) => buttons.map((button) => { const box = button.getBoundingClientRect(); return { name: button.textContent, left: box.left, right: box.right, height: box.height, top: box.top }; }));
++  const submit = boxes.find(({ name }) => name === 'Submit');
++  check(boxes.every(({ height: tall, right }) => tall >= 44 && right <= width) && boxes.filter((box) => box !== submit).every((box) => box.right + 18 <= submit.left || box.top !== submit.top), `${width}: the proctor's buttons are 44px and on the screen, and Submit stands apart`, JSON.stringify(boxes));
++  await row.getByRole('button', { name: 'Submit', exact: true }).tap();
++  const question = page.getByRole('alertdialog');
++  await question.waitFor({ timeout: 8_000 }).catch(() => {});
++  check(await question.count() === 1, `${width}: Submit still asks first`);
++  await question.getByRole('button', { name: 'Keep it open' }).click();
++  // The other buttons do what they say, read from the made-up exam service itself: +5 min changes no word on the screen.
++  const service = (work) => page.evaluate(async (what) => {
++    const exams = await import('/src/services/secureExamService.js');
++    const [session] = (await exams.listProctorExamSessions({})).sessions;
++    if (what === 'start') await exams.startSecureExamSession({ examSessionId: session.examSessionId });
++    return session;
++  }, work);
++  await service('start');
++  await page.getByRole('button', { name: 'Refresh', exact: true }).tap();
++  const says = (words) => row.getByText(words, { exact: true }).waitFor({ timeout: 8_000 }).then(() => true, () => false);
++  const press = (name) => row.getByRole('button', { name, exact: true }).tap({ timeout: 8_000 }).catch(() => {});
++  check(await says('In progress'), `${width}: a test under way says so`);
++  await press('Pause');
++  check(await says('Locked by a teacher'), `${width}: Pause pauses the test`);
++  await press('Unlock');
++  check(await says('In progress'), `${width}: Unlock puts it on again`);
++  const had = Number((await service()).addedTimeSeconds || 0);
++  await press('+5 min');
++  await page.waitForTimeout(600);
++  const has = Number((await service()).addedTimeSeconds || 0);
++  check(has === had + 300, `${width}: +5 min adds five minutes`, `${had} to ${has}`);
++  await context.close();
++}
++const tablet = await openAt(601, 844);
++check(await isTable(await tablet.mastery('Item Analysis', ITEMS)) && await isTable(await tablet.proctor()), '601: the tables, as they were');
++await tablet.context.close();
++await browser.close();
++if (failures.length) { console.log(`\n${failures.length} finding(s)`); process.exit(1); }
++console.log('\nMastery and Tests fit a phone.');
+-- 
+2.43.0
+
