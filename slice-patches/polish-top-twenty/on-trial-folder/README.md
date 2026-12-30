@@ -16,4 +16,8 @@ Under it: `claude/lane-after-release-set` at `d84b42b9a5`, with `slice-patches/l
 
 - Ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`, the start the folder's own page names.
 - Own and near tests on the tree after 3: 167 files, 1,894 of 1,894.
-- **Not run on this tree:** the whole suite, first load, emulator suites, and the other nine browser jobs (they ran on the bare tip `6fcc301dc36a`, below).
+- Browser job `real-rules-browser` on the tree after 2, `87bda281b7d3`, CI's fonts: 1 asked, 1 ran, 1 passed, all eight commands. It was the one red of the ten on the bare tip.
+- First load, by content, names still, against the folder's own tree: sign-in 0, student Home -2, **teacher Home +15 bytes**, all from patch 1; 2 and 3 add 0. On the bare line patch 1 took 10 bytes off teacher Home: the source lines are the same, but the folder's build packs the files otherwise. The budget check passes, teacher Home 0.7 KB under its baseline. **The rule is that nothing is added, so this waits for the lead's word.**
+- **Not run on this tree:** the whole suite, emulator suites, and the other nine browser jobs (they passed on the bare tip `6fcc301dc36a`).
+
+**Audit two, 30 December, 09:21 UTC: patch 1 CONFIRMED on this tree, records only; 3,644 near tests pass, 0 fail.**
