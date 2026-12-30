@@ -1,0 +1,300 @@
+From e0a79851e54b6a58cd8ed6570c8ed4943a18fceb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 20:15:29 +0000
+Subject: [PATCH] Teacher pages on a phone, lane C piece 1: TEAMS, Files (CSV)
+
+Claude-Session: https://claude.ai/code/session_01L3q7PPJyLqZmErv71h72kZ
+---
+ .../notes/teacher-phone-live-day.md           |  7 ++
+ .../teacher/phone/filesPhone.css.json         |  3 +
+ .../teacher/phone/phoneLayouts.js.json        |  2 +-
+ src/components/teacher/phone/filesPhone.css   | 33 +++++++
+ src/platform/teacher/phone/phoneLayouts.js    |  1 +
+ .../teacherPhoneFilesJourneys.mjs             | 89 ++++++++++++++++++
+ .../teacherWorkflow/teacherPhonePage.mjs      | 93 +++++++++++++++++++
+ 7 files changed, 227 insertions(+), 1 deletion(-)
+ create mode 100644 docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
+ create mode 100644 src/components/teacher/phone/filesPhone.css
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
+ create mode 100644 tests/browser/teacherWorkflow/teacherPhonePage.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/teacher-phone-live-day.md b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..be8313eb6947d5858097f669e0a3fcd318d35aa3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-phone-live-day.md
+@@ -0,0 +1,7 @@
++# A phone's own layout: the live day, TEAMS, Families and Setup
++
++Lane `claude/lane-t08c-teacher-phone-live`. Every hunk is box **b**: behind `TEACHER_PHONE_LAYOUT`, off as shipped, by the same rules as `teacher-phone.md`.
++
++## Files (CSV)
++
++By a stylesheet alone, fetched when TEAMS opens. A lesson's lines take the whole width, its mark and its buttons share one line, the classes and the counts are each one row that slides, and the bar that exports what is ticked stands above the places at the foot. No word, box or button is added or taken away. Held by `tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json b/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..d5f4e5421443087981165beff0e32cbdb5e4ad3e
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phone/filesPhone.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b68f30e34838aefb","at":"+1,33 (added)","box":"b","what":"TEACHER-PHONE: The phone layout of TEAMS, Files (CSV): a stylesheet fetched only behind TEACHER_PHONE_LAYOUT, off as shipped: in no file of the build; notes/teacher-phone-live-day.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+index e237434629bb31b2f57010b05b1391c4647678c7..69f77b2724c1dbd46024563f55dfa221b96b49c8 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"be49cf61c9344744","at":"+1,15 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
++{"key":"b095c410e82c491c","at":"+1,16 (added)","box":"b","what":"TEACHER-PHONE: Which stylesheet each teacher page fetches on a phone: used only behind TEACHER_PHONE_LAYOUT, off as shipped: folded out of the build; notes/teacher-phone.md"}
+ ]
+diff --git a/src/components/teacher/phone/filesPhone.css b/src/components/teacher/phone/filesPhone.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..9a121d4798a0c1fb3e4d35eacd4dad4fb5dacb74
+--- /dev/null
++++ b/src/components/teacher/phone/filesPhone.css
+@@ -0,0 +1,33 @@
++/*
++ * TEAMS, FILES (CSV), ON A PHONE: shorter lessons and a shorter top. Loaded
++ * only behind TEACHER_PHONE_LAYOUT (phoneLayouts.js). The same words, boxes
++ * and buttons, moved by this sheet alone: a lesson's lines take the whole
++ * width, its mark and its buttons share one line, and the classes and the
++ * counts are each one row that slides.
++ */
++@media (max-width: 600px) {
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] [aria-label='Export scope'] { padding: 6px 12px; gap: 6px !important; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] [aria-label='Export scope'] > [role='group'] { flex-wrap: nowrap; overflow-x: auto; margin-inline: -12px; padding: 4px 12px; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] [aria-label='Export scope'] > [role='group'] > * { flex: 0 0 auto; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] [aria-label='Export scope'] :is(.tw-chip, .tw-select),
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] [aria-label='Export scope'] .tw-input:not([type='checkbox']):not([type='radio']) { min-height: 44px !important; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] [aria-label='Export scope'] .tw-input { flex: 1 1 100% !important; max-width: none !important; min-width: 0; box-sizing: border-box; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tn-help > summary { min-height: 44px !important; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-btn { min-height: 44px !important; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] :is(.tw-class-group__header, .tw-selection-bar) > .tw-spacer { display: none; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-class-group__header { justify-content: space-between; }
++
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 10px 4px; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row > div:not(.tw-export-row__actions), html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row > div > .tw-row { display: contents; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row input[type='checkbox'] { flex: none; width: 32px; height: 32px; margin: 0 4px 0 0; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row__title { flex: 1 1 calc(100% - 60px); min-width: 0; min-height: 32px; display: flex; align-items: center; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row :is(.tw-export-row__meta, details) { flex: 1 1 100%; margin-top: 0 !important; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row summary { display: flex !important; align-items: center; min-height: 44px !important; }
++  /* The mark stands at the start of the buttons' line. */
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row .tw-pill { order: 1; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-export-row__actions { order: 2; flex: 1 1 auto; justify-content: flex-end; }
++
++  /* The bar that exports what is ticked, above the places at the foot (teacherNext.css .tn-rail), which grow with the text. */
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar { bottom: calc(50px + 23 * var(--mm-px) + env(safe-area-inset-bottom)); padding: 6px 10px; }
++  html[data-teacher-view='new'] [aria-labelledby='grade-transfer-heading'] .tw-selection-bar > .tw-small { flex: 1 1 auto; }
++}
+diff --git a/src/platform/teacher/phone/phoneLayouts.js b/src/platform/teacher/phone/phoneLayouts.js
+index 686b60f3656634924a0ba7d1f2d3e4d472cefd1c..4071794b8355ff4f13850d3e7557d7275dc0ec85 100644
+--- a/src/platform/teacher/phone/phoneLayouts.js
++++ b/src/platform/teacher/phone/phoneLayouts.js
+@@ -9,6 +9,7 @@ export const PHONE_LAYOUTS = {
+   students: () => import('../../../components/teacher/phone/studentsPhone.css'),
+   standards: () => import('../../../components/teacher/phone/masteryPhone.css'),
+   exams: () => import('../../../components/teacher/phone/testsPhone.css'),
++  gradeTransfer: () => import('../../../components/teacher/phone/filesPhone.css'),
+ };
+ 
+ /** Fetches a page's phone layout. A failed fetch leaves the page as it is on a laptop, and usable. */
+diff --git a/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs b/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d17ea989b4a612646d5e3dfd0547bb8aafa0da83
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
+@@ -0,0 +1,89 @@
++// TEAMS, FILES (CSV), ON A PHONE, WITH TEACHER_PHONE_LAYOUT ON (docs/handoffs/lanes/t08c-teacher-phone-live.md).
++//
++//   npx vite --config tests/browser/teacherWorkflow/teacherPhoneLayout.vite.config.mjs --port 5298 &
++//   TEACHER_HARNESS_ORIGIN=http://127.0.0.1:5298 node tests/browser/teacherWorkflow/teacherPhoneFilesJourneys.mjs
++//
++// At 390 and 360 wide: the same words as on a laptop, whole and on the screen at 100 to 200% text; every button a
++// thumb's size; the choices above the list are two rows that slide; one class takes at most 8 screens (10.1 before); a ticked lesson shows the bar that
++// exports it, clear of the places at the foot. At 601, on a laptop and in the usual view: as it was. Exit 1 on any finding.
++import { PHONES, check, checkAtTextSizes, chooseClass, finish, goTo, openHome, screens, shot, textSize, wordsOf } from './teacherPhonePage.mjs';
++
++const openFiles = async (width, height, options = {}) => {
++  const opened = await openHome(width, height, options);
++  const { page, sheets } = opened;
++  const onHome = sheets.length;
++  if (options.view === 'usual') await page.locator('nav[aria-label="Teacher dashboard navigation"] button[title="Grade Export"]').click();
++  else { await chooseClass(page); await goTo(page, 'teams', 'Files (CSV)'); }
++  const region = page.locator('section[aria-labelledby="grade-transfer-heading"]');
++  await region.locator('.tw-export-row').nth(30).waitFor({ timeout: 60_000 });
++  await page.waitForTimeout(800);
++  return { ...opened, onHome, region };
++};
++const rowShape = (region) => region.locator('.tw-export-row').first().evaluate((row) => getComputedStyle(row).display);
++
++const laptop = await openFiles(1366, 768);
++const known = await wordsOf(laptop.region);
++check(await rowShape(laptop.region) === 'grid', 'laptop: a lesson is drawn as it was');
++await laptop.context.close();
++
++for (const [width, height, colorScheme] of PHONES) {
++  const { context, page, region, sheets, onHome } = await openFiles(width, height, { colorScheme });
++  check(onHome === 0 && sheets.includes('filesPhone'), `${width}: the layout is fetched with the page, not with Home`, `${onHome} on Home; ${sheets}`);
++  check(await wordsOf(region) === known, `${width}: the same words as on a laptop`);
++  await shot(page, `files-${width}`);
++  const long = await screens(page);
++  check(long <= (width === 390 ? 8 : 9), `${width}: 37 lessons take at most ${width === 390 ? '8 screens, where they took 10.1' : '9 screens, where they took 12.7'}`, long.toFixed(1));
++  const above = await region.evaluate((root) => ['Classes', 'Show'].map((name) => { const row = root.querySelector(`[role=group][aria-label="${name}"]`); const tops = [...row.querySelectorAll('button')].map((button) => Math.round(button.getBoundingClientRect().top)); return new Set(tops).size === 1 && row.scrollWidth > row.clientWidth; }));
++  check(above.every(Boolean), `${width}: the classes are one row that slides, and so are the counts`, above.join());
++  // A lesson's name is words that open it, 32px high and the width of the screen.
++  await checkAtTextSizes(page, region, `${width}`, { except: 'input[type=checkbox], .tw-export-row__title' });
++
++  // Every tick box: 32px, and nothing else within a thumb of its middle.
++  const ticks = await region.locator('.tw-export-row').evaluateAll((rows) => rows.filter((row) => {
++    const box = row.querySelector('input').getBoundingClientRect();
++    return box.width < 32 || box.height < 32 || [...row.querySelectorAll('button')].some((button) => { const at = button.getBoundingClientRect(); return at.left < box.left + box.width / 2 + 22 && at.top < box.top + box.height / 2 + 22; });
++  }).length);
++  check(ticks === 0, `${width}: a tick box is 32px with nothing else under the same thumb`, `${ticks}`);
++
++  // A row that has all it can have: the lesson exported before, with four buttons.
++  const again = region.locator('.tw-export-row', { has: page.getByRole('button', { name: 'Export again' }) }).first();
++  check(await again.getByRole('button').count() >= 3 && await again.getByText('Changed since export').isVisible(), `${width}: an exported lesson keeps its mark and all its buttons`);
++
++  // Ticking: by touch, and the bar that exports stands clear of the places at the foot.
++  const box = region.locator('.tw-export-row input:enabled').first();
++  await box.scrollIntoViewIfNeeded();
++  await box.tap();
++  const bar = page.getByRole('region', { name: 'Selected exports' });
++  await bar.waitFor({ timeout: 5_000 });
++  for (const percent of [100, 200]) {
++    await textSize(page, percent);
++    const clear = await bar.evaluate((node) => {
++      const at = node.getBoundingClientRect(); const foot = document.querySelector('nav[aria-label="Teacher places"]').getBoundingClientRect();
++      return { gap: Math.round(foot.top - at.bottom), top: Math.round(at.top), pressed: [...node.querySelectorAll('button')].every((button) => { const b = button.getBoundingClientRect(); return button.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)); }) };
++    });
++    check(clear.gap >= 0 && clear.top > 0 && clear.pressed, `${width}: at ${percent}% text "Clear" and "Review export…" are clear of the places at the foot`, JSON.stringify(clear));
++  }
++  await textSize(page, 100);
++  await shot(page, `files-ticked-${width}`);
++  await bar.getByRole('button', { name: 'Review export…' }).tap();
++  const review = page.getByRole('dialog');
++  await review.waitFor({ timeout: 10_000 });
++  check(await review.getByRole('button', { name: 'Download ZIP' }).isVisible(), `${width}: the review opens from the bar`);
++  await review.getByRole('button', { name: 'Cancel' }).tap();
++  await bar.getByRole('button', { name: 'Clear' }).tap();
++  check(await bar.count() === 0, `${width}: "Clear" lets the lesson go`);
++
++  // The counts still filter, and the search still finds.
++  await region.getByRole('group', { name: 'Show', exact: true }).getByRole('button', { name: /^Not ready yet/ }).tap();
++  await page.waitForTimeout(300);
++  check(await region.locator('.tw-export-row').count() === 5, `${width}: a count still filters the list`);
++  await context.close();
++}
++
++const tablet = await openFiles(601, 844);
++check(await rowShape(tablet.region) === 'grid', '601: a lesson is drawn as it was');
++await tablet.context.close();
++const usual = await openFiles(390, 844, { view: 'usual' });
++check(await rowShape(usual.region) === 'grid' && usual.sheets.length === 0, 'the usual view on a phone: as it was, and no phone layout fetched');
++await usual.context.close();
++await finish('Files (CSV) fits a phone.');
+diff --git a/tests/browser/teacherWorkflow/teacherPhonePage.mjs b/tests/browser/teacherWorkflow/teacherPhonePage.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..09631b4b91c9226b8fde0ab2ef28e6867ffedbfc
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/teacherPhonePage.mjs
+@@ -0,0 +1,93 @@
++// What the phone checks of the live day, TEAMS, Families and Setup share (docs/handoffs/lanes/t08c-teacher-phone-live.md):
++// opening a teacher's page at a size, and what a person would find wrong with it there.
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.TEACHER_HARNESS_ORIGIN || 'http://127.0.0.1:5298';
++const PAGE = `${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&weeklyPath=ok&gradeExport=scale&fullClass=1&p3StartMin=20`;
++export const PHONES = [[390, 844, 'light'], [360, 740, 'dark']];
++export const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
++const failures = [];
++let checks = 0;
++export const check = (ok, label, detail = '') => { checks += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${!ok && detail ? `: ${detail}` : ''}`); if (!ok) failures.push(label); };
++
++/** Home, in the new teacher view (or the usual one). `sheets` fills with the phone stylesheets the page asks for. */
++export const openHome = async (width, height, { view = 'new', colorScheme = 'light' } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, hasTouch: width < 1100, colorScheme });
++  if (view === 'new') await context.addInitScript(() => { try { window.localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on'); } catch { /* not remembered */ } });
++  const page = await context.newPage();
++  page.setDefaultTimeout(10_000);
++  const sheets = [];
++  page.on('request', (request) => { const sheet = /teacher\/phone\/(\w+)\.css/.exec(request.url()); if (sheet) sheets.push(sheet[1]); });
++  page.on('pageerror', (error) => failures.push(`${width}: page error ${error.message}`));
++  await page.goto(PAGE, { waitUntil: 'load', timeout: 180_000 });
++  await page.getByRole('heading', { name: /^Good (morning|afternoon|evening)$/ }).first().waitFor({ timeout: 60_000 });
++  return { context, page, sheets };
++};
++export const chooseClass = (page, classId = 'c-alg2-p3') => page.locator('.tn-class__select').selectOption(classId);
++export const goTo = async (page, place, tab) => {
++  await page.locator(`nav[aria-label="Teacher places"] button[data-place="${place}"]`).first().evaluate((button) => button.click());
++  const button = page.locator('.tn-tabs').getByRole('button', { name: tab, exact: true });
++  await button.waitFor({ state: 'attached', timeout: 30_000 });
++  await button.evaluate((node) => node.click());
++};
++export const textSize = async (page, percent) => { await page.evaluate((size) => { document.documentElement.style.fontSize = size === 100 ? '' : `${size}%`; }, percent); await page.waitForTimeout(250); };
++
++/**
++ * Of every part of `region` that can be seen: words cut in two by a line's end, words or controls off the screen's
++ * sides, words lying over other words, controls lying over controls, and controls smaller than `least` px.
++ * What stands in a box that slides sideways is not off the screen; words shortened to fit one line are cut.
++ */
++export const faults = (region, { least = 44, except = 'input[type=checkbox]' } = {}) => region.evaluate((root, { least: smallest, except: skip }) => {
++  const wide = document.documentElement.clientWidth;
++  const slider = (node) => { for (let at = node; at && at !== root.parentElement; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowX) && at.scrollWidth > at.clientWidth + 1) return at; return null; };
++  const seen = (node) => node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
++  const hidden = (node) => node.closest('.tw-sr-only, [aria-hidden=true]') || (node.clientWidth <= 1 && node.clientHeight <= 1);
++  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
++  const said = (node) => (node.getAttribute?.('aria-label') || node.innerText || node.data || node.type || '').replace(/\s+/g, ' ').trim().slice(0, 50);
++  const broken = []; const off = []; const lines = [];
++  const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
++  while (words.nextNode()) {
++    const node = words.currentNode; const holder = node.parentElement;
++    if (!node.data.trim() || !seen(holder) || hidden(holder) || holder.closest('option, script, style')) continue;
++    const range = document.createRange();
++    for (const word of node.data.matchAll(/[^\s—–\-/]+/g)) {
++      range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length);
++      if (new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size > 1) broken.push(word[0]);
++    }
++    range.selectNodeContents(node);
++    for (const box of range.getClientRects()) { if (!box.width) continue; if (!slider(holder)) { if (box.left < 0 || box.right > wide + 1) off.push(said(node)); lines.push([box, said(node)]); } }
++    const style = getComputedStyle(holder);
++    if (style.overflowX !== 'visible' && !slider(holder) && holder.scrollWidth > holder.clientWidth + 1) broken.push(`${said(node)} (shortened)`);
++  }
++  const laid = [];
++  lines.sort((a, b) => a[0].top - b[0].top);
++  for (let i = 0; i < lines.length; i += 1) for (let j = i + 1; j < lines.length && lines[j][0].top < lines[i][0].bottom; j += 1) if (over(lines[i][0], lines[j][0])) laid.push(`${lines[i][1]} / ${lines[j][1]}`);
++  const controls = [...root.querySelectorAll('button, a[href], input, select, textarea, summary')].filter((node) => seen(node) && !hidden(node) && node.getClientRects().length);
++  const boxes = controls.map((node) => ({ node, box: node.getBoundingClientRect() })).sort((a, b) => a.box.top - b.box.top);
++  for (const { node, box } of boxes) if (!slider(node) && (box.left < -1 || box.right > wide + 1)) off.push(said(node));
++  for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length && boxes[j].box.top < boxes[i].box.bottom; j += 1) if (!boxes[i].node.contains(boxes[j].node) && !boxes[j].node.contains(boxes[i].node) && over(boxes[i].box, boxes[j].box)) laid.push(`${said(boxes[i].node)} / ${said(boxes[j].node)}`);
++  const small = boxes.filter(({ node, box }) => !node.matches(skip) && Math.min(box.width, box.height) < smallest - 0.5).map(({ node, box }) => `${said(node)} ${Math.round(box.width)}x${Math.round(box.height)}`);
++  const once = (list) => [...new Set(list)].slice(0, 6);
++  return { broken: once(broken), off: once(off), laid: once(laid), small: once(small), sideways: Math.max(0, document.documentElement.scrollWidth - wide) };
++}, { least, except });
++
++/** Large text: at each size, nothing cut, off, over anything, or too small for a thumb. */
++export const checkAtTextSizes = async (page, region, label, options) => {
++  for (const percent of [100, 150, 200]) {
++    await textSize(page, percent);
++    const read = await faults(region, options);
++    check(!read.broken.length && !read.off.length && !read.laid.length && !read.small.length && !read.sideways, `${label}: at ${percent}% text every word is whole and on the screen, nothing lies over anything, every button is a thumb's size`, JSON.stringify(read));
++  }
++  await textSize(page, 100);
++};
++/** A page's words in order, for "the same as on a laptop". */
++export const wordsOf = (region) => region.evaluate((root) => root.textContent.replace(/\s+/g, ' ').trim());
++export const screens = (page) => page.evaluate(() => document.documentElement.scrollHeight / window.innerHeight);
++export const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
++export const finish = async (good) => {
++  await browser.close();
++  console.log(`\n${checks - failures.length} of ${checks} checks passed.`);
++  if (failures.length) process.exit(1);
++  console.log(good);
++};
+-- 
+2.43.0
+
