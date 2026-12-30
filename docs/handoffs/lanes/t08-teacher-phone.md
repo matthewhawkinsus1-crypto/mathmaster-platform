@@ -70,6 +70,7 @@ B and C start once A's switch and shared parts are pushed.
 - **PH1** Phone layout for the new teacher view only, the usual view left as it is? Recommended: yes.
 - **PH2** Gradebook on a phone as one line a student, as drawn? Recommended: yes.
 - **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
+- **PH6** Item Analysis and the proctor's list on a phone as blocks, as in `pictures/mastery-tests.jpg`? Recommended: yes.
 - **PH5** Students on a phone as one block a student, as in `pictures/students-before-after.jpg`? Recommended: yes.
 - **PH4** Class grid on a phone as one lesson at a time, as drawn? Recommended: yes.
 
@@ -114,6 +115,17 @@ B and C start once A's switch and shared parts are pushed.
 - With the switch on, if the phone list's file did not arrive, the whole Class grid was lost, on a laptop too. Now the grid stays.
 - At the first or last lesson the arrow in hand was taken away, and the keyboard's place with it. Now it stays and does nothing.
 - **Run:** Class grid check 33 of 33, sealed rig; 3 breaks, 3 red; off, the build is the base's byte for byte; 601, 768 and 1366 wide the same off and on; ledger 0; lint exit 0; near tests 109 of 109 (11 files). The whole suite was not run on this tree.
+
+## Piece 5: Mastery and Tests, cut, NOT READY (audit and whole suite owed)
+
+`slice-patches/t08-teacher-phone/05-MASTERY-AND-TESTS.patch`, after 04, sha256 `9c9383ebb58ba0526fe351e49630e2f56e1e43b4eac70e04b1be626c6c0004c5`, tree `1b5fac0853d7`. The last pages of lane A.
+
+- **On, on a phone:** Item Analysis is one block a question, and the live proctor table one block a test with its buttons in sight, 44px, Submit apart from the rest and still asking first. In the Student Matrix the name stays while the standards slide. Two stylesheets; no page's code changed.
+- **Off:** the whole build is the base's, byte for byte. **Ledger** 0, **lint** exit 0, `switchLedger` and the phone unit test 19 of 19.
+- **Sealed rig, on the repository's development server** (the made-up exam service is only there): 30 of 30. 5 breaks, 5 red.
+- **Full-page pictures off and on:** the same at 601, 768 and 1366 wide on Mastery, and at 768 and 1366 on Tests. **On Tests at 601 they differ** in 34 pixels by 1 shade in 255, on the border of the class box in the top bar, which these sheets do not touch. To be repeated.
+- **Not seen:** a test under way or paused, "Unlock", "Release results".
+- **PH6, for the owner:** Mastery's Item Analysis and the Tests list on a phone as blocks, as in `pictures/mastery-tests.jpg`? Recommended: yes.
 
 ## The whole unit suite: green on 01 to 03
 
