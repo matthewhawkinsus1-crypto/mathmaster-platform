@@ -1,6 +1,6 @@
 # A No clock game pays nothing for speed
 
-**Not applied here.** The owner said yes on 30 December 2026 (Q763). It joins the other three as step 4 of 4; audit nine: TAKE on `11e27646450e`, which had one test fewer.
+**Not applied here.** The owner said yes on 30 December 2026 (Q763). It joins the other three as step 4 of 4; audit nine: TAKE.
 
 | Patch | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@
 **Checks**
 
 - The test was written first and failed: the server stored the page's 35% for a No clock game. With the rule it passes.
-- Four server tests were added: No clock pays nothing for speed; a game with a pace still pays; a No clock game made before the rule still pays; a game with a pace made with speed off can still be given speed in its lobby. Taking out any part of the lobby rule turns one of them red. The last test came from audit nine's reading.
+- Four server tests were added: No clock pays nothing for speed; a game with a pace still pays; a No clock game made before the rule still pays; a game with a pace made with speed off can still be given speed in its lobby. Each part of the lobby rule taken out turns one of them red, but for the check that the pace setting is on, which matters only if that setting is turned off again. The last test came from audit nine's reading.
 - One unit test was added. No test name was changed or removed. Two source tests were restated for the new setup lines.
 - Live Challenge server tests: 205 of 205 before the last test was added, and the 13 of the pace with it. Related platform tests: 3,155 of 3,155. The setup and the No clock game were played in a browser with no findings, and nothing outside this machine was asked. The ledger passes from `c501c212b`.
 - On the after-release lane's trial list, after its 60 (tree `374de85ae3c2`), this same file applies unchanged with `git apply --index` and gives tree `9fc01a6050ff`. There the 3,201 related platform tests and 32 server tests of the pace, scoring and clock pass, and the ledger passes from that list's base.

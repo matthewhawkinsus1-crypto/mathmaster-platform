@@ -121,7 +121,7 @@ Patches 1 to 7 are one step each, behind a switch, off as shipped. The one marke
 | Projector: whole names and a whole lobby | `projector-names-and-lobby/LC-PROJECTOR-NAMES-AND-LOBBY.patch` | none; a visible change, the owner's yes: Q760 | the launch line `c501c212b` | n/a | `fbcc7e869c08` | `26a315fd21d0…` | `projector-names-and-lobby/README.md`; audit nine: TAKE |
 | LC-22, three switches on | `switch-on/LC-THREE-SWITCHES-ON.patch` | turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`: the owner's yes: Q761 | the launch line `c501c212b`, with the display patch above | n/a | `079c1ec96870` | `ff32cb215bb5…` | `switch-on/README.md`, and the report with pictures `switch-on/REPORT.md`; audit nine: TAKE |
 | LC-22, the pace words | `pace-words/LC-PACE-WORDS.patch` | none; new words a teacher and a student see, the owner's yes: Q762 | the switch-on above | n/a | `6b59c51d060a` | `280584b0c8f3…` | `pace-words/README.md`; audit nine: TAKE |
-| LC-22, no speed points with no clock | `no-clock-speed/LC-NO-CLOCK-NO-SPEED-POINTS.patch` | none; a rule and new words, the owner's yes: Q763 | the pace words above | n/a | `f905f3683b09` | `6c7c7cdb7820…` | `no-clock-speed/README.md`; audit nine reads it |
+| LC-22, no speed points with no clock | `no-clock-speed/LC-NO-CLOCK-NO-SPEED-POINTS.patch` | none; a rule and new words, the owner's yes: Q763 | the pace words above | n/a | `f905f3683b09` | `6c7c7cdb7820…` | `no-clock-speed/README.md`; audit nine: TAKE |
 
 Full hashes are in the notes.
 
