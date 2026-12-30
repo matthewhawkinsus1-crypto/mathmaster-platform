@@ -126,6 +126,7 @@ const SHARED_FILTER = { name: 'studentsOfClassFilter', file: 'functions/shared/r
 const SHARED_FILTER_CALL_SITES = [
   { file: 'functions/accountsFunctions.js', clause: 'where(...studentsOfClassFilter(entry.id))' },
   { file: 'functions/gradingFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },
+  { file: 'functions/lib/goalEvidenceStore.js', clause: 'where(...membership.studentsOfClassFilter(classId))' },
   { file: 'functions/shared/latePointsReturn.mjs', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/lib/teamsMirrorAudience.js', clause: 'where(...studentsOfClassFilter(classId))' },
   { file: 'functions/testCycleFunctions.js', clause: 'where(...studentsOfClassFilter(classId))' },

@@ -66,8 +66,8 @@ export const WRAPPED = Object.freeze([
   'allowLatePassAfterSolutions', 'awardClassPoints', 'awardRewardGrant', 'checkLatePassUse', 'checkPracticePassUse', 'finishLatePass', 'getLatePassClassSummary',
   'getStudentRewards', 'redeemClassReward', 'redeemPracticePass', 'resolveClassRewardRequest', 'reverseClassPointAward', 'revokeRewardGrant',
   'saveClassRewardCatalog', 'setLatePassClassPolicy', 'syncStudentGrowthRewards', 'undoLatePassUse', 'undoPracticePassRedemption', 'useLatePass',
-  // functions/mathPathFunctions.js: thirty-one callables, two scheduled jobs and the evidence trigger.
-  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
+  // functions/mathPathFunctions.js: thirty-two callables, two scheduled jobs and the evidence trigger.
+  'diagnosePathSkill', 'expireAskTeacherQuestions', 'getGoalEvidenceReport', 'getMyGoal', 'getMyMathPathSkillProgress', 'getMyPathSessionRecap', 'getMyWeeklyPathCompletions',
   'getMyWeeklyPathHistory', 'getPathRuntimeStatus', 'getStudentWeeklyPathGoalSnapshot', 'getTeacherWeeklyPathCompletions', 'getWeeklyPathClassroomSync',
   'hydrateAssignmentCcmr', 'initializeStarterPathQuestionBank', 'issueNextQuestion', 'promoteQuestionToPathBank', 'publishWeeklyPathGrades',
   'rebuildPathCoverage', 'refreshBuiltInCoursePathBank', 'refreshReleasedAsvabPathBank', 'refreshReleasedCcmrPathBanks', 'resolveWeeklyPathGoalSnapshot',
@@ -193,7 +193,7 @@ test('every deployed function, its kind, and whether it runs under the request w
     if (wrapper) byKind[kind].wrapped += 1;
   });
   assert.deepEqual(byKind, {
-    callable: { functions: 259, wrapped: 259 },
+    callable: { functions: 260, wrapped: 260 },
     event: { functions: 12, wrapped: 11 },
     schedule: { functions: 17, wrapped: 17 },
     https: { functions: 3, wrapped: 1 },

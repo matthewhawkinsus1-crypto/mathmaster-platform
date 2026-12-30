@@ -31,6 +31,7 @@
 {"key":"723cdfd6dd1c27ea","at":"+16","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
 {"key":"8518acd15160188a","at":"+1030,4","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; My Math Path's mastery failure falls back to the owner's sentence for the student, only with QUERIES_ASK_BY_DISTRICT on; off, and in a teacher's view, main's own line"},
 {"key":"85b1c8d8852481a3","at":"+961","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): waiting records are left out of what the Path beside it reads"},
+{"key":"85cce4fce85b5f22","at":"+909","box":"b","what":"E2: the one prop handed to My Progress, inside a test of the build constant __STUDENT_GOALS__ (off); never in a teacher's read-only view or the Path Simulator"},
 {"key":"85d8c09361ed23b0","at":"+557","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
 {"key":"8efce85dd2b13e2e","at":"+12","box":"a","what":"My Math Path shows no database text, for the owner's yes (notes/no-database-text.md)"},
 {"key":"a3a9a7e5a419bf6d","at":"+477,4","box":"d","what":"A teacher's read-only My Math Path counts the week the student was given, from the answer it already asks for, and shows no count until that answer arrives; the student's own screen is unchanged."},
