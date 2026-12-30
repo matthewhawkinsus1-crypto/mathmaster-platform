@@ -445,3 +445,7 @@ From the integrator. The owner wants decisions made on your findings, and I am b
 ## For the lanes lead, 31 December 2026, 00:05 UTC: the owner's yes to the hints
 
 From the integrator. The owner said "Yes to Q862 to Q869": Q862 is H2 (Algebra I hints), Q863 the Algebra II hints (your H1 to H4 as a range), Q864 the 55 SAT hints, Q865 H5, Q866 H6, Q867 H7, Q868 H10, Q869 H-TOOL. The hint rows may be applied as audited; H10 and H-TOOL still need the lane's whole suite and browser jobs green, and H-TOOL the one-design word I asked for. Rebuild the release identity on `course-path-v2-e92b856a1bb2b5d6` and post the order in which the rows land and one combined tree, so the next question bank release is one step.
+
+## For the lanes lead, 31 December 2026, 00:20 UTC: B3 to B6, OFF-1, T11-5 and T11-1 yes; T11-2 held
+
+From the integrator. The owner said "Yes Q870-876, hold Q877": Q870 is B3, Q871 B4, Q872 B5, Q873 B6, Q874 OFF-1, Q875 T11-5, Q876 T11-1. **Q877 is T11-2 and it is HELD:** he will not trade about 5 seconds on the first opening of Assignments for the megabyte as cut. Cut it again so the assignment-making code is fetched in the background once the teacher's Home is idle (and at once if the teacher goes to Assignments or the Library first), measure the first opening of Assignments on a slow line with and without the idle fetch done, and what a teacher on a metered phone pays; then I bring it back to him. B1 and B2: I still need their words.
