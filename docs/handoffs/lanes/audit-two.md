@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `225bf1b91d64`** (tree `73912a073639`)**:** track 15, Algebra II lane, the hint on a tool question, `slice-patches/lane-t15-tool-hint/TOOL-HINT.patch` `5216d3ec26e2…`, tree `1f860ff1ff55`, branch `claude/lane-t15-hints-algebra-2` at `e42fd373be`, switch `PATH_TOOL_HINTS`, off | **TAKE WITH CHANGES:** one ledger record, and a cut for today's launch line, where it does not go on. The code is sound as it is. Then the owner's yes |
 | **On the launch line `564ac79e69c6`** (tree `544efecc0c01`)**:** reduced-choices lane, branch `claude/lane-reduced-choices` at `a0189b1ff6`, switch `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off**:** 1 `00a7f415b877…`, tree `741378df108a`; 2, the join with track 17, `d169af2479a6…`, on tree `83b13403f812`, after it `a71673eb066d` | **TAKE WITH CHANGES, both.** 1: with the switch on, the right choice can still be lost where a choice has two names. 2: one check is looser than it was. The exact changes are in the section, tried and green. Then the owner's yes |
 | **Track 16, patch 3,** the same branch and commit, the same switch, off**:** synthetic division, `57b0f2aacd09…`, tree `d66d2ee672af`, over the trial `d9c4bd165ae4…`, tree `75071cbef9c5` | **TAKE, once the owner says yes** to AC12 and the lane's whole suite and browser jobs are green |
 | **Track 16, patches 1 and 2,** survey lane, branch `claude/lane-answer-checker-survey` at `60663889ef`, `slice-patches/answer-forms/`, switch `OTHER_WRITTEN_FORMS`, off**:** 1, a set or a point written another way, `ab4d7399d847…`, tree `335cb22daca2`, over the trial `5e0f884b7efd…`, tree `0d411d0630c5`; 2, the Radical Equation workspace, `383e8390786e…`, tree `6900e8d26a67`, over the trial `86a10386d649…`, tree `c152a3f797b3` | **TAKE, both, once the owner says yes** to the forms (AC1 to AC3; AC12 for 2) and the runs still owed are green. One sentence of the lane's page is not so, and it bears on the owner's question |
@@ -663,6 +664,33 @@ With it: 0 of the same 200,000 lost, the lane's own 12 tests green, the right on
 Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 
 **Not run by me:** a browser, the whole suite, emulators, tests/tools. Track 17's patches I applied and did not audit.
+
+### The hint on a My Math Path tool question: TAKE WITH CHANGES
+
+**COVERS** branch `claude/lane-t15-hints-algebra-2` at `e42fd373be`, `slice-patches/lane-t15-tool-hint/TOOL-HINT.patch`, sha256 `5216d3ec26e2a2da18fb471a578078c18278a12c859330ebee9f282e10f0aaae`. Base `225bf1b91d64`, tree `73912a073639`; after it `1f860ff1ff55`, the lane's tree, applied from scratch.
+
+**Change 1, the ledger.** It is 1, from `225bf1b91d64` and from `9c9f13f819e7`; the base alone is 0. The hunk with no box is this patch's own, not the base's: the record in `docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json` was written when the block was 101 lines, and it is 103 now. In place of key `108e0fb66cd0e7f3` at `+321,101` put key `128c829e298cdaa3` at `+321,103`, same box and words. Tried: 0 from both.
+
+**Change 2, the base.** On the launch line `564ac79e69c6` it does not go on: the switches page and `vite.config.js` stop. It needs a cut there, and its sums and trees again.
+
+**Off.** Base and patch each built from a clean checkout: 830 files, every one the same. First load 0 / 0 / 0, off and on.
+
+**On, in the browser,** sealed, on a test page that draws the student's own session with made-up questions, at 1366 by 768 and 390 by 844. I drove two tools through three misses each: the relation map and the data lab. The lane walked three with a real sign-in.
+
+- After the first miss: nothing. After the second: the line in the result, one button under the tool, and the sentence for a screen reader, once. After the third: all of it gone. A new question starts clean.
+- Enter on the line goes to the button; Enter there opens the hint, word for word, and the keyboard is on it.
+- **The lane's first question to me: does anything break when React draws those boxes again? No.** I redrew the session five times and typed over the answers, so that the result became "Your last try": the line moved with it, never twice. The third miss and the next question take those boxes away. No error in the page or the console.
+- Nothing runs off the side at either size.
+
+**Eight faults of mine, each red:** shown when closed; open from the start; the review lost; shown with no hint; the hint not able to take the keyboard; the bar not asked about; "Your last try" not a place; not folded out of the build. **One not seen by any unit test:** the spoken sentence taken out. The lane says so itself; its browser check holds it.
+
+**Two small things, none a reason to wait.** On a phone, where a short hint ends in mathematics, its last line can be up to 23 pixels below the edge as it opens, because mathematics is drawn a moment late; a hint of ordinary length was whole. And on a phone the line is only in the result: where the foot bar covers that, the student sees it after a scroll.
+
+- Tests near the files: 233 files, 2,517 pass, 0 fail, none skipped.
+
+**Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
+
+**Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
