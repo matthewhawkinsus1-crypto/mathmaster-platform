@@ -160,6 +160,21 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:24 UTC: track 6 audit on lane commit `3b5eb9e3115b`: verdicts piece by piece (all to be cut again on the cured A)
+
+Page `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06`. NOTHING IS READY.
+
+| Piece | Sum read | Verdict |
+| --- | --- | --- |
+| A | `3c295d7604f4` (over the trial `6a3a452ae957`) | NO as it stands: the planner fault. The auditor's whole suite on A's tree: 24,637 tests, that one red, 2 skipped by the suite itself. The one-line cure is tried and works |
+| B | `d18b4fbad0fa` | nothing owed; stands on A, waits for its re-cut |
+| D1 | `5afcb30aa35c` | nothing owed; waits for A |
+| C1, the server's calendar call | `906de80a4bd1` | nothing owed; waits for A |
+| C2, the "Closed days & courses" page | `dd4fd00bc17b` | TAKE WITH CHANGES, three small; the one that matters: it can say "Not saved" when the save worked. Its words need the owner's yes (CAL1, CAL6 to CAL8) |
+| D2-AFTER-C | `e1e50f3d7fb9` | nothing owed; waits for the integrator on `functions/accountsFunctions.js` |
+
+The sealed rig is proved on the end tree `a1816326d971`, with the page walked at laptop and phone size, light and dark. Callable isolation passes. Not run: the whole suite on the end tree (running), CI's browser jobs, Firefox and Safari engines, the planner's other emulator suites. The lane re-cuts all six once, with the cure in A, after its whole suite has finished on the cured A alone.
+
 ## 30 December 2026, 17:22 UTC: stand-in auditors, corrected: track 17's second cut goes to the company sign-in auditor
 
 The 17:1x table said track 17's second cut would be read by the auditor of tracks 19 and 18; that message was only stored. It is now with the company sign-in auditor, `session_01L3q7PSpA6d3ktb4wW3GaaB`, delivered and running. Track 3's three joined files (0052, SERVER-01, SERVER-08) and track 16 patch 1 are with audit two. Track 10's batch 1 waits for its own auditor (stored). Track 17's whole suite on `87bb2af13c11` (with 12w): part 1 of 4 done, 0 failed.
