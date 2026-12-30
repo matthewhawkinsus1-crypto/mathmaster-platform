@@ -4,7 +4,18 @@ Branch `claude/lane-ll-audit-worksheets`. The patches are on `claude/lane-worksh
 
 All rebuilt on `main` `e9327740ce0d`, in order: 1, 2, 2B, 3, 4, 5, 5B, 6, 7. Every sha256 matched, and each tree from patch 4 on is the one the lane's README names.
 
-## 24 to 29 December: every verdict since patch 22 R5 (read this first)
+## 30 December: row 63, `pass3-student-screens-2` as two jobs, cut again for track 3 (read this first)
+
+**WORKFLOW-03 `bf16dc607025` with WORKFLOW-04 `7745b6548bb0`: TAKE, the two together; it needs the integrator's word.** It takes the place of `244fc55bb47c` in the table below.
+
+- **Trees, built by me** from `c7d76ab2144f`, track 2's 01 to 07 and track 3's line: on `fb27995c347f` `2dc0472e11db`, then `15721e4313bc`; on the final full end `dfe325c7aaab` `df1de8b5c630`. All as named. Ledger 0 in one step from the base.
+- **Nothing lost.** The workflow read as data, before and after, on both ends: 22 commands before, 17 and 5 after, each once. No other job changes. Limit 35 minutes each. One setting differs: "Feedback reasons, part 2" is now the first check of its job, so it no longer says "run even if one before it failed".
+- **The planner names both jobs.** 153 tests in the three files that hold jobs and areas, 0 fail.
+- **Broken on purpose:** a step dropped is red in both test files; a step in both jobs, and a limit of 45 minutes, are red in `ciLongJobSplits.test.mjs`; 03 without 04 is red in `pass3BrowserDriversInCi.test.mjs`. That second file alone would not see a doubled step or a row taken out of its own list; the first one holds those.
+- **Small, not in the way:** four comments still name the old job, in `ciAreas.mjs`, `blankSubmit.mjs`, `newStudentViewBarText.mjs` and `newStudentViewSecureTest.mjs`. The older cut had put them right.
+- **Not run by me on this tree:** the two browser jobs. Track 3's finisher reports 18 min 42 s and 17 min 27 s, all steps passing. My own run of the older cut, 26 December: 1,176 s and 1,124 s.
+
+## 24 to 29 December: every verdict since patch 22 R5
 
 This page stood still from 24 December 10:13 UTC to 29 December. A permission check had refused my first draft of the 22 R6 entry, and rightly: it said "tools 2,035 of 2,035" before I had read the result, which is 2,034 pass and 1 skipped. The owner has now said yes to writing here. The verdicts went to the lanes lead by message meanwhile. Every figure below was read from the run's own output or from the message sent when it ended.
 
