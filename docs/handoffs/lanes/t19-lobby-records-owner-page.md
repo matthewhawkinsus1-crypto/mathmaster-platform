@@ -4,7 +4,7 @@ For the owner, or the one person the owner names. **It only reads.** It changes 
 
 ## What it looks for
 
-Every Live Challenge game is one record. A game is meant to end: finished, or cancelled. The command lists the games that **never ended** and in which **nothing has happened for 12 hours** (12 hours is the app's own measure of a lobby gone stale). Most were opened before the server learned, in November 2026, to end a game nobody comes back to: it only looks after games made since.
+Every Live Challenge game is one record. A game is meant to end: finished, or cancelled. The command lists the games that **never ended** and in which **nothing has happened for 12 hours** (12 hours is the app's own measure of a lobby gone stale). In November 2026 the server learned to end a game nobody comes back to, but it only looks after games made since, so we expect most of these to be older than that. The list will show whether they are.
 
 ## The command
 

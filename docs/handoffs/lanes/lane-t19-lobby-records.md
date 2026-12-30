@@ -1,7 +1,7 @@
 # Lane, track 19: the old Live Challenge records left open
 
 - **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627ce74d8b6dc4fb6a40b2bc006f3957`), the tip of `claude/lane-after-release-set` when I started, 30 December 2026.
-- **Patch:** `slice-patches/t19-lobby-records/01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sha256 `895494fa2e7ddedcf638e2d2fe5eae603e353f6515836b41c8eb1cc7e98f85b5`, tree after `8ec6c86be4d7ee837f57adde2aa481fe65ea67c9`. The same change is applied on this branch.
+- **Patch:** `slice-patches/t19-lobby-records/01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sha256 `62b952aac1e53a3664aeb6a6282e84e96239dd85358a10e4d3a1d78183789925`, tree after `71e8383a8e9508013a9c78f10a586105443970c0`. The same change is applied on this branch.
 - **For the owner:** `docs/handoffs/lanes/t19-lobby-records-owner-page.md`.
 - **State:** with its auditor. The command has NOT been run on anything real.
 
