@@ -2,6 +2,17 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 19:25 UTC: track 18's fourth cut, TAKE; track 17's third cut, my word stands
+
+**Track 18, fourth cut: TAKE.** `claude/lane-t17-shared-graders` at `e1173e62b`, `slice-patches/t18-readiness-counts-fourth-cut/01-READINESS-COUNTS-FOURTH-CUT.patch`, sha256 `f2cd1acd2c07f70e83d1987a0b201c8062d4d8aaee3f16ecb637b61314599309`, base `ad2e1ba374aa`, tree `57c2cb29a0aa`. The third cut (`25c9c8cb3989`) was withdrawn before I read it, so there is no word on it.
+
+- Both changes I asked for on the second cut are made: a tool shows only what it wrote itself, in the count, the clean-up and the undo; any other error is a fixed sentence and a code from a fixed list.
+- Run by me: the ledger 0; the district-readiness emulator suite 34 of 34; near tests 131 of 131; plain checks 17 of 17; six breaks of mine, all red; a million made-up errors, none of which showed its words (a code of 0 to 16 is shown, as meant).
+- No first-load change: nothing under `src/`, `functions/` or `public/`. Tests edited on the base: operatorToolConfirmProject, operatorToolDefaults and operatorToolPrivacy gain the tools' names.
+- Not run: the whole suite on this tree (the lane's, still to come). Nothing was run against anything real.
+
+**Track 17, third cut: TAKE stands.** The lane corrected its page: CI's planner names 102 jobs for the whole cut with 12w, most of them browser jobs, and none has been run. I ran none of them either. No patch changed. Whether the lane's comparison of the built site stands in their place is the lead's and the integrator's to rule. The lane's whole suite on `4cb8668577ad`: 25,600 tests, 0 failed, 2 skipped.
+
 ## 2026-12-30 18:04 UTC: track 17's third cut TAKE; track 18's second cut TAKE WITH CHANGES
 
 claude/lane-t17-shared-graders at a0d5e3649, base ad2e1ba374aa. The server keeps a device's verdict: detail with the owner.
