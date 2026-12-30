@@ -19,12 +19,13 @@ Each file is one plain change. `git apply --index` and `git am` give the same tr
 | `02-THE-PLAYER-SHOWS-ONE.patch` | `a8f3c856fcae40730504e3db102f4aecf9e0c0c2eda227ad71d33fc4485f36d4` | `d6b829a83459` | a question shows the example written for it |
 | `03-ALGEBRA-1-M3-T1-L1.patch` | `7dc9e1be421b586a7c5abf895b32ad3721723d5031dc8a65f3d8c8fa14690c97` | `fcb58bcf5d27` | 34 examples for 66 questions of Algebra 1, Module 3, Topic 1, Lesson 1 and its Honors copy |
 
-**After them, each a file of its own, neither audited yet:**
+**After them, each a file of its own, none audited yet:**
 
 | File | sha256 | Tree after | What it is |
 | --- | --- | --- | --- |
 | `04-TEST-BELOW-MINUS-60.patch` | `0008e4ca0e0f4d6ada05991377f9325f8abba5c436a30037e027b67460b6a97e` | `fd9d02ac502c` on 03 | tests only: the gap the audit named. Red with that half of the walk taken out |
-| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `5ac6a60f652e` on 04 | **for the integrator to place, not before 02; needs the owner's yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs`. With the step gone, or sent to the wrong server, that test is red. The whole job has not run with it yet: queued |
+| `05-FORM-READS-A-LETTER-BEFORE-A-BRACKET.patch` | `93521126f6bbdaaad43bd913273e715b8f73e37754f89786b7aa4d2e3772832b` | `311f45cf8d69` on 04 | asked for by lane 13c. `4x(x - 1)` and `x\sqrt{2x}` had no value, so true lines were refused; now the letter multiplies. `f(3)` with a rule for `f` is still a call. It refuses no less |
+| `workflow/WORKFLOW-WRITTEN-MOVING-EXAMPLES.patch` | `cf807cce5201b0b647220e6ba39ededed65127170d2eeeda4991e1cf83eacf17` | `1b6c2ab5696f` on 05, `5ac6a60f652e` on 04 | **for the integrator to place, not before 02; needs the owner's yes.** One step more in job `student-replays`, about a minute, its row in `pass3BrowserDriversInCi.test.mjs`, and its driver in `scripts/lib/ciAreas.mjs`. With the step gone, or sent to the wrong server, that test is red. The whole job has not run with it yet: queued |
 
 - **Switch:** `MOVING_EXPLANATIONS`, off. **No server function.**
 - **Changed in the app, by 02:** `QuestionEngine.jsx`, `examplePlayer.js`, `WorkedExamplePlayer.jsx`. `MovingBoard.jsx` and `movingStage.js` are not touched. No existing test was changed.
@@ -46,9 +47,11 @@ Its "not conditions" are made too, but for the CI line, which is with the lanes 
 ## Ran on the cuts of 21:10 UTC
 
 - Ledger 0 after each file, from both bases. The three tests named above: 14 of 14.
-- **On the launch line's posted end** (`ae1bfe9d3e2f`, `eb49e40c0`): all five apply as they are, `731d6a34c207` after 03 and `9b91ad3bead0` after the workflow file, ledger 0 from `23f5bdcca`.
-- **Running:** the switch-off build against the base's, 217 near test files, lint.
-- **Queued, on the end tree `5ac6a60f652e`:** the whole job `student-replays` with the new step, then the whole suite with `tests/tools`.
+- **Switch off: the built site is the base's, byte for byte,** 746 files (measured on `5ac6a60f652e`; not yet with 05).
+- **Every test that reads a file these patches change:** 224 files, 2,621 of 2,621 on `5ac6a60f652e`. Lint 0.
+- **05:** its test is red without the change, and with each of its six parts broken. With it: 263 of 263 near tests, the checker 0 faults on the 34 examples, ledger 0. **On 01 alone** it goes on with `git apply --index --exclude='docs/plans/switch-ledger/src/*'` (its ledger record is written on 02's), to `13be6e27301b`; the form's tests pass there, 9 of 9.
+- **On the launch line's posted end** (`d2941fbe7e47`, `0efb9ca4b`): all six apply as they are, `35e20e299f3d` after 03, `afe5a2fa8aa5` after 05, `79480a49b6ce` after the workflow file; ledger 0 from `23f5bdcca`, which is main.
+- **Queued, on the end tree `1b6c2ab5696f`:** the whole job `student-replays` with the new step, then the whole suite with `tests/tools`.
 
 ## Ran on the cuts before (03's tree `40b4b467884b`)
 

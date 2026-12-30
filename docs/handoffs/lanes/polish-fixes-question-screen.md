@@ -1,5 +1,14 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 21:45 UTC: 05, a form fix asked for by lane 13c; everything restated on the end that moved
+
+- **05 `93521126f6bb`**, to `311f45cf8d69` on 04 and `13be6e27301b` on 01 alone: `4x(x - 1)` is read as multiplying. Not audited.
+- **Near tests on the cuts of 21:10:** 2,621 of 2,621 in 224 files; the switch-off site is the base's, 746 files; lint 0. The end tree with 05 and the workflow file is `1b6c2ab5696f`; `student-replays` and the whole suite run on that one.
+- **Rows 71, N1, 70 on `48cb80b8d047`:** unchanged, to `b3c7ad67e7e3`, ledger 0 from main. **Track 13 on `d2941fbe7e47`:** `35e20e299f3d` after 03, `79480a49b6ce` after all.
+- **The rig:** track 3's five jobs started at 21:21 UTC on `88ea35479521`. The second round of the five, with my three on top, runs on `b3c7ad67e7e3`.
+
+**The lanes lead, 20:59 UTC, in full:** "LANES LEAD: the integrator moved its end by ONE TEST LINE (tests/platform/gradesIndexExemptions.test.mjs; base now tree d2941fbe7e47, at 0efb9ca4b), and track 3's end on it is now 48cb80b8d047bef11d339da80d3640375e9b9f7a (same patch files; built site byte for byte the same as on 88ea35479521). No new cut. Run track 3's five student-side browser jobs as planned (on either tree: say which, they build the same site). When free, restate rows 71, N1, 70 on 48cb80b8d047 (apply unchanged, new end tree, ledger from main 0) and track 13's rehearsal end on d2941fbe7e47. Track 13's re-cut of 02 to 05 for the red comes first."
+
 ## 30 December, 21:20 UTC: track 13's whole suite found one red, mine; 02, 03 and the workflow file cut again; NOT READY
 
 - **The red:** 28,326 tests on `40b4b467884b`, 1 fail, 2 skipped. `workedExamplePlayedWhenWanted.test.mjs` reads a list in `QuestionEngine.jsx` that 02 had nested. My line changed, the test did not. My near tests had missed it because they did not include every test that reads a file I changed; they do now, and that found two more slips of mine, both mended.

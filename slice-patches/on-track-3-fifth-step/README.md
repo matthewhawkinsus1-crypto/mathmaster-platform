@@ -2,6 +2,8 @@
 
 The three approved patches (owner's yes, Q710: N97, N1, N96). **They apply plain on track 3's final end, and no file here has changed since audit two confirmed them** (30 December, 17:51 UTC, on the provisional end: "CONFIRMED, records only").
 
+**Restated 30 December, 21:40 UTC, on the end that moved by one test line.** Posted end `d2941fbe7e47` (`0efb9ca4b`), track 3's end on it `48cb80b8d047`: the three files apply as they are, to `ef2d37f494a1`, `936a48f3a3dd` and **`b3c7ad67e7e3`**. Ledger 0 from `23f5bdcca`, which is main. The trees below are the same files on the end before.
+
 **Base:** track 3's END, tree `88ea35479521a0e6f0ad2609bb72b120786979a4`: `6899d1248` with the launch list's 34 to 61 (tree `ae1bfe9d3e2f`), then `slice-patches/track-3-fifth-step/` on `claude/lane-polish-fixes-assignments-library` at `0ace1eeb76`. Rebuilt here from the files; every tree equal to that lane's.
 
 `git am`, in this order:
