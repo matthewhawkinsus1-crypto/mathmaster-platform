@@ -213,7 +213,7 @@ index 0000000000..a2f4687054
 +});
 diff --git a/tests/platform/districtRequestNarrowSignIn.test.mjs b/tests/platform/districtRequestNarrowSignIn.test.mjs
 new file mode 100644
-index 0000000000..cbd99e8093
+index 0000000000..1527b36a38
 --- /dev/null
 +++ b/tests/platform/districtRequestNarrowSignIn.test.mjs
 @@ -0,0 +1,73 @@
@@ -245,7 +245,7 @@ index 0000000000..cbd99e8093
 +
 +const signedIn = (token) => ({ uid: 'u-1', token: { email: EMAIL, email_verified: true, ...token } });
 +const coordinator = () => signedIn({ ...coordinatorClaims(), district: HERE });
-+const visit = () => signedIn({ companyVisit: 'district-two' });
++const visit = () => signedIn({ madeUpVisit: 'district-two' });
 +
 +/** Calls `name` through the wrapper; { ran: whose request the handler saw, or null; refused: what the caller is told }. */
 +const call = async (name, auth) => {
@@ -259,8 +259,8 @@ index 0000000000..cbd99e8093
 +    standInCoordinatorSwitchesForTest({ giveRole: true }), standInCoordinatorQuestionsForTest([ASKED]),
 +    standInStaffRecordReaderForTest(async () => ({ email: EMAIL, district: HERE, ...coordinatorAppointment({ nowMs: Date.now() - 1000 }) })),
 +    standInNarrowKindForTest({
-+      is: (token) => token.companyVisit !== undefined, lists: async () => ({ always: [], asks: [ASKED] }), notOnTheList: 'not in a visit',
-+      check: async (name, request) => ({ district: request.auth.token.companyVisit }),
++      is: (token) => token.madeUpVisit !== undefined, lists: async () => ({ always: [], asks: [ASKED] }), notOnTheList: 'not in a visit',
++      check: async (name, request) => ({ district: request.auth.token.madeUpVisit }),
 +    }),
 +  ];
 +  try { await run(); } finally { undo.reverse().forEach((put) => put()); }

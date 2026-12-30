@@ -6,6 +6,28 @@ Design: `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign
 |---|---|---|
 | `01-THE-ROLE-AS-RULES` | `1127645667e7` | `functions/shared/coordinatorRole.mjs`: the role and its guards as pure rules. The switch `COORDINATOR_SWITCHES.giveRole` is off. No code loads it. |
 | `02-A-SIGN-IN-HELD-TO-A-SHORT-LIST` | `a1bb25f9e97b` | `functions/lib/narrowSignIn.js`: a sign-in that may ask only a short list of functions. No code loads it. The company's visit (track 3) is to be its second kind. |
-| `03-THE-HOOK` | `3c73d1b543bc` | `functions/lib/districtRequest.js`, `withCallerDistrict` only: asks 02 before a function starts. **WAITS for the integrator's go-ahead by file: do not apply before it.** |
+| `05-GIVING-THE-ROLE` | on 02: `92b355c33f7d` | One new server function, `setCoordinator` (new file `functions/coordinatorFunctions.js`): today's administrator gives or takes the role. Refused while the switch is off. It needs 01 and 02 only. |
+| `03-THE-HOOK` | on 02: `84d152cac5a9` | `functions/lib/districtRequest.js`, `withCallerDistrict` only: asks 02 before a function starts. **WAITS for the integrator's go-ahead by file: do not apply before it.** |
 
-No new server function, trigger, database write or rule. No file under `src/` is changed. What ran, and what did not: `docs/handoffs/lanes/coordinator-reports-design.md`.
+05 goes on 02 with or without 03 (with 03 under it, the tree after is `c2fe537b7f5c`). 04, the sign-in, is not here: it changes `functions/accountsFunctions.js`, stands on 03 and 05, and waits for the integrator.
+
+**Replaced:** the 03 first put here, sha256 `bede67e5d090` (tree `3c73d1b543bc`), is withdrawn. The new one differs only by a name used in its test, changed for track 3.
+
+## What 05 moves in lists and counts every lane shares (joins)
+
+| File | Moves |
+|---|---|
+| `functions/index.js` | one line more: loads the new file |
+| `functions/shared/rolePolicy.mjs` | the administrator's own functions: `setCoordinator` added |
+| `tests/platform/rolePolicy.test.mjs` | 35 to 36 |
+| `tests/platform/districtRequestCoverage.test.mjs` | functions and wrapped, 260 to 261; one name |
+| `tests/platform/districtSignInClaims.test.mjs` | calls that write labels, 11 to 12; those that clear them, 2 to 3 |
+| `tests/platform/districtStamping.test.mjs`, `districtStampStoredUnmerged.test.mjs`, `callableIsolationCoverage.test.mjs`, `districtRequest.test.mjs`, `tenancy/tenancyInventory.mjs` | one entry more in each; no count |
+| `tests/integration/callableIsolation/` | one case; the switch stood in as on in the runner; one row in each of the two expected files, measured, not typed |
+| `docs/plans/2026-12-11-touched-before-refusing.md` | functions 177 to 178; refused calls 739 to 745 (571 to 576 for who the caller is, 168 to 169 by relationship); one row |
+
+## On a later tip of the line
+
+Cut and tested on `ad2e1ba37` only. On `73b01bb66e4b`, 01 clashes on one row (the last of the table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`) and 03 on its record in `docs/plans/switch-ledger/functions/lib/districtRequest.js.json`: both joined by hand. The set was not built or tested there.
+
+One new server function (`setCoordinator`), which writes `teacherDirectory`, `adminAuditLog` and the person's sign-in account; no trigger and no rule. No file under `src/` is changed. What ran, and what did not: `docs/handoffs/lanes/coordinator-reports-design.md`.

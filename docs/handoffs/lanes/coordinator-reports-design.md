@@ -2,6 +2,37 @@
 
 Branch `claude/lane-coordinator-reports-design`, from `main` at `3c11bfcef`. Reports to the lanes lead. Newest first.
 
+## 30 December 2026: piece 5, giving and taking the role, is cut for audit; 03 is cut again
+
+Base `ad2e1ba37`, tree `e0e6a530627c`. The line has since moved to `73b01bb66e4b`; by the lane rules this piece is finished on the commit it was started on. What clashes there: `slice-patches/coordinator-role/README.md`.
+
+| Patch | sha256 | Tree before | Tree after |
+|---|---|---|---|
+| 01 | `6d94fe78d111` | `e0e6a530627c` | `1127645667e7` |
+| 02 | `44cd0db079d8` | `1127645667e7` | `a1bb25f9e97b` |
+| 05 | `79bdcc80551d` | `a1bb25f9e97b` | `92b355c33f7d` |
+| 03, waits for the integrator | `46f839286ec2` | `a1bb25f9e97b` | `84d152cac5a9` |
+
+01 and 02 are as pushed before. The earlier 03, `bede67e5d090`, is withdrawn: one name in its test changed. 04 is not on this branch; it is seated on 03 and 05 (`e06ef83269e9`, tree `dce68d726fcf`).
+
+**What 05 is:** one new server function, `setCoordinator`, in its own file. Off, the administrator is told it is not on yet. On, today's administrator only, for people of their own district; the staff record and a line in the administrators' record are written together, and a person who does not teach has their labels and earlier sign-ins ended at once.
+
+**Ran, on 01 + 02 + 05:** the whole unit suite after fresh installs: `tests/platform` 25,582 of 25,584 (2 skipped, 0 failed) and `tests/tools` 2,165 of 2,165; the callable emulator suite 176 of 176, with this piece's 8; 22 of 22 breaks red; the callable isolation suite 5 of 5; lint 0; ledger 0 in one step from `9c9f13f819e7`, as on the base; the built site is the base's byte for byte (830 files); first load 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
+
+**Ran on the others:** 03, its own tests again, 4 of 4. 04 on 03 and 05: near tests 17,226 of 17,228 (2 skipped, 0 failed); the callable emulator suite 181 of 181; ledger 0.
+
+**Not run:** the other emulator suites; any browser job; the whole unit suite on 03 and 04.
+
+**Found on the way:** the first cut of 05 left out one pinned count (35 to 36 administrator's functions). With 03 in place a coordinator is refused one step earlier and in other words, so that one case of the test takes either wording; the refusal's kind and "nothing written" are held as before.
+
+**The lanes lead, 16:23 UTC:**
+
+> Piece 04: posted for the integrator with your exact seven lines (the fourth spot named as new). Keep it in scratch until the word comes. Piece 05 (setCoordinator): YES, write it in scratch now, in its own new file, refused while the switch is off, today's administrator only, every use leaving a record. functions/index.js and the lists and tests that count every callable are not on the ask-first list, so the patch may carry them; but they are join points for every lane adding a callable (tracks 3, 6, 7 too), so keep your lines there to the fewest, say in the README exactly which counts move and by how much, and I name them to the integrator as joins. Do not push 05 to your auditor before 04 can go, since 05 stands on it; if 05 can stand without 04's lines in accountsFunctions.js, cut it that way and it can go to audit now.
+
+**The lanes lead, 16:32 UTC:** a patch that adds a switch adds its row to `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, and `tests/platform/switchLedger.test.mjs` is run on the patch's own tree. 01 carries the row; that test is green in the whole suite above.
+
+**Track 3, 19:00 UTC:** its 01 (`2526d8f0af28`) and 02 (`785cc0ed45ca`) have their audit's TAKE; its 02 lands after this lane's 01 and 02. It asks for the new sums if those two are cut again. They are not.
+
 ## 30 December 2026, 16:22 UTC: piece 4, the sign-in, is ready in scratch and waits for the integrator
 
 **Not on this branch:** it changes `functions/accountsFunctions.js`, which needs the integrator's go-ahead by file. Built and tested in scratch on 03.
