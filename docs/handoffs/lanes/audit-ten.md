@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Teacher settings, the one paste, third cut (`8bfdef4ee795`), copy `c4de9e2b990a` | **TAKE** | Done as asked. It replaces `d805b17e9938` and `06f9cdfd88c8`, which are not to be run. |
 | Teacher settings, `06` the proof mended (`23bb1f1c2aa7`), trees `2a02602dff4d` and, on the line `745464a64f62`, `73740e7f840e` | **TAKE** | Both unfair marks are cured. Nothing owed. `05` is taken back. |
 | Teacher settings, the one paste, second cut (`06f9cdfd88c8`), copy `c4de9e2b990a` | **TAKE WITH CHANGES, before the owner runs it** | One thing left: a key pasted at the wrong moment still shows. |
 | Teacher settings, the one paste: `run-the-proof.sh` (`d805b17e9938`), copy `18dbd12ebc15` | **TAKE WITH CHANGES, before the owner runs it** | A key pasted at the wrong moment shows on the screen, and it pins a proof that still has two unfair marks. |
@@ -99,6 +100,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
 | The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed, since done** | `57k` made the every-call isolation check red. The next row mends it. |
 | 12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING (`0cf08f979519`), on the third step's end `1e519f6047f2` | **TAKE** | Nothing owed in the patch. The end tree on its page is wrong. |
+| PLANE-SPACE-17-SCREEN-CHECK-IN-CI (`a6770c36e243`), after 16, end tree `0928548c53f4` | **TAKE** | Pays what 16 owed. No app file. On the lane's full suite, and the owner's yes to Q775, which the lane says is being asked. |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (`5478c9b90b99`), after 9 to 15, end tree `591b7b138136` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
 | Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
 | Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
@@ -1474,6 +1476,27 @@ At `2646b5c1f022` and `d74c76630825`. Made-up key, stand-in for the AI, network 
 **Polish:** after a stop at the SEND question it still says to send the integrator the report, which holds nothing.
 
 **Not run:** `--send` with a key, the removal of the copy (read only), the whole suites.
+
+## Teacher settings: the paste, third cut (30 December): TAKE
+
+`run-the-proof.sh` at `eb4df39bf1fd`, `8bfdef4ee795`; the paste on `THE-ONE-PASTE.md` at `7c825c09503d` names that commit and that sha256. Typing is hidden from the start and put back at every end; what was not asked for is thrown away.
+
+**Run 15 ways** in a pretend terminal with a shell, a made-up key and a stand-in for the AI, the network cut in the program that sends: pasted once; too early, with and without Enter; after an empty line; twice; joined; not a key; at the SEND question; right after SEND; while sending; Enter alone at each question; Ctrl and C while building, at the key, at SEND and while sending. **The key was never on the screen, on a command line, in the shell's history, in a file or in what is sent.** Nothing went to the shell. Typing shows again after every one, and in the six where I compared the terminal's settings they were the same as before. It builds the tree it names.
+
+**Not covered, as the lane says:** a key pasted before the runner starts or after it ends. The page tells the owner to wait for the question.
+
+**Not run:** the removal of the copy (changed to a printed line in what I ran; the lane ran it), and `--send` with a key, the owner's alone.
+
+## Plane Space 17, the screen check in a workflow (30 December): TAKE
+
+`a6770c36e243` on `591b7b138136`, tree as stated. Three files, no app file.
+
+- **The workflow:** the same jobs in the same order; `polish-screens-2` has two steps more, none lost or moved, nothing else changed. That job took 10 to 13 minutes of its 30 in its last five full runs; this adds about one.
+- **The check, run here against the server it starts:** exit 0 in 52 seconds. With the words on how the planes meet let through in every role, it fails.
+- **Its test:** five faults in the wiring, all red: the step taken out, the step allowed to fail, the server without the switch, the area line taken out, the Quiz dropped from the check.
+- 618 of 618 related tests, ledger 0, lint 0, test names removed 0, added 3.
+
+**Not run:** on a GitHub runner, by the lane or by me. Look at that job's first run. The whole suite is the lane's, going now.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
