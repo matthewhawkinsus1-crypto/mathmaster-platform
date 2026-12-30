@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:15 UTC: track 14: piece 1's sum is VOID; a second piece is being cut; two shared files asked of the integrator
+
+- Piece 1 on `claude/lane-t14-same-numbers`: sha256 `e75443871e21` is VOID. The lane found its own reader skipped some lines, mended it with a test (counts unchanged, 21 of 24) and restarts the whole suite on the final files. New sum to follow. NOT READY.
+- Piece 2, on top of piece 1: a new switch `EXAMPLES_KEEP_CLEAR`, off, OWNER-GATED, NOT APPLIED. When on, an example shown to a student is never one of that student's own questions. Its own 7 tests pass. Why it is wanted: detail with the owner.
+- **For the integrator:** piece 2 touches two shared files. `src/QuestionEngine.jsx`: one import, one new prop, and the lines at one memo. `src/app/student/assignmentWorkspaceView.jsx`: one block and one prop. May the patch carry them, yours to place? (The first of these is already on my list of file go-aheads.)
+- The small content patch I had ordered for this track is DROPPED on the lane's advice and my ruling: it would turn three of the repository's own tests red and the second piece covers the same ground.
+
 ## 30 December 2026, 16:14 UTC: track 6 audit, first verdicts (on the cut BEFORE the one posted at 16:1x; the re-cut is with the auditor)
 
 Audit page: `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06` at `725060f2d`. NONE IS READY.
