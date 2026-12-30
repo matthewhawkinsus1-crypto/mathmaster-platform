@@ -129,7 +129,7 @@ The first audit's four changes:
 3. **The fallback hint has its direct check again.** With that fallback taken away it goes red.
 4. **`rebuild.mjs`:** see the next section.
 
-**The whole suite, run and reported by the lane on this cut with the files rebuilt:** 25,572 tests, 25,570 passed, 0 failed, 2 skipped. The release it names, `course-path-v2-b3b1a7830fef5de7`, is the one I built. The two skipped tests are the grade ones that need an emulator, not this cut's. I did not run the whole suite on this cut myself; the test files that read its bank, drafts and lesson are still running here, with no failure so far.
+**The whole suite, run and reported by the lane on this cut with the files rebuilt:** 25,572 tests, 25,570 passed, 0 failed, 2 skipped. The release it names, `course-path-v2-b3b1a7830fef5de7`, is the one I built. The two skipped tests are the grade ones that need an emulator, not this cut's. I did not run the whole suite on this cut myself; the test files that read its bank, drafts and lesson were run here: 2,341 tests, 0 failed, 0 skipped.
 
 **Not run by me:** the build, first load, the browser jobs and the emulator suites. The lane has the first three in work, and they are owed for READY.
 
