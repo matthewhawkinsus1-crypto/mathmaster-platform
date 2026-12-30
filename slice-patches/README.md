@@ -226,10 +226,10 @@ On main already: #961 with `CORRECTIONS-STEP-CHECK`. In #1005: `TOOLS-CLEAR-OF-F
 - Seen by audit eight, not of this patch and not built: on an upright phone (390 with larger text, and 320) a reopened lesson's status is cut at its date.
   Pressing it opens the whole line.
 
-## 49 and 50: the two follow-ups (30 December; at audit eight)
+## 49 and 50: the two follow-ups (30 December; audit eight: TAKE both on the first cut, reading the difference now)
 
 Cut on the polish fixes lane's patches 1 to 7 of `slice-patches/new-student-view/` (launch line `c24eba13a3`, tree `b83684f04120`), at that lane's asking.
-Before this they were cut on its patch 6, with the same code and tests line for line; only 50's ledger record moved. The runs on this cut are going.
+Before this they were cut on its patch 6, with the same code and tests line for line; only 50's ledger record moved. On this cut: `newStudentViewQuestion` 302, `newStudentViewFrame` 130, 170 related tests, ledger 0 each, lint 0, the switched-off build the same as patch 7's.
 The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line; only 49's ledger record moved. New student view only, behind NEW_STUDENT_VIEW.
 
 | Patch | sha256 | Tree after it |
@@ -247,3 +247,10 @@ The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line
 - On the cut after patch 6: `newStudentViewQuestion` 302 of 302, `newStudentViewFrame` 128, 168 related tests, ledger 0 for each patch, lint 0. Switched off, the build is
   the one their patch 6 gives, byte for byte. Switched on, a student's first load goes from 633,284 to 632,959 as downloaded (325 less) and from 1,919,186 to 1,918,612
   as written (574 less). No full suite.
+
+## 51: a calculator opened before the frame comes (30 December; full runs on, then audit eight)
+
+`51-05-M-calculator-before-the-frame.patch`, sha256 `aed90299e3ca3bcf05894f08182293d323952feced9683558ae0e0fa693bffb9`, after 50 (tree `2e8d49129485`); tree `56db2bbc69a4`. New student view only.
+Found by audit eight, older than 49 and 50. On a slow connection, a graphing calculator opened before the frame's file came stayed over Submit and the tools until it was
+closed. The frame now has it drawn again as it arrives, so it goes beside the work. One the student has moved stays. Its check is red without the line.
+Before building: no open pull request and none of the polish fixes lane's patches touches that calculator's file, and this patch does not either.

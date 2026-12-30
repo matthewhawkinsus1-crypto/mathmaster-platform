@@ -1,0 +1,57 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index 9dbdfe3b2..cd4cf2676 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -4,5 +4,6 @@
+ {"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"a4be7c1fc1b72fe4","at":"+266,3","box":"b","what":"05-M: a graphing calculator opened before the question frame's file came goes beside the work when the frame arrives, not over Submit and the tools; one the student has moved stays. NEW_STUDENT_VIEW is false: it is not in the build. tests/browser/newStudentViewQuestion.mjs, a calculator opened before the frame comes."},
+ {"key":"b0dadb50c7edbe3f","at":"+200","box":"b","what":"05-L: where the calculator opens in the new view's question frame is said by the frame's own file, no longer by the slot, so it is not in the first load with the switch on. tests/platform/studentQuestionFrame.test.mjs, the slot's imports. NEW_STUDENT_VIEW is false: it is not in the build."}
+ ]
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index 906891ac1..043702c2a 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -263,6 +263,9 @@ export default function StudentQuestionFrame({ host, touched }) {
+     document.querySelectorAll('.mathmaster-question-stage, .mathmaster-assignment-unified-nav').forEach((part) => observer.observe(part));
+     window.addEventListener('resize', tell);
+     window.addEventListener('scroll', follow, { passive: true });
++    // A graphing calculator opened before this file came is over Submit and the tools. It asks for its place only when
++    // it is drawn, and it is drawn again when the window's size changes.
++    if (document.querySelector('[data-graphing-calculator="floating"]')) window.dispatchEvent(new Event('resize'));
+     return () => {
+       observer.disconnect();
+       window.removeEventListener('resize', tell);
+diff --git a/tests/browser/newStudentViewQuestion.mjs b/tests/browser/newStudentViewQuestion.mjs
+index c1e89fdf9..14302b1a8 100644
+--- a/tests/browser/newStudentViewQuestion.mjs
++++ b/tests/browser/newStudentViewQuestion.mjs
+@@ -454,6 +454,27 @@ const frame = () => [
+       await close();
+     }));
+   }],
++  ['frame: a calculator opened before the frame comes', async () => {
++    // It goes beside the work with the frame, not over Submit and the tools; one the student has moved stays theirs.
++    await Promise.all([false, true].map(async (moved) => {
++      const place = (page) => page.evaluate(() => { const { left, top, right } = document.querySelector('[data-graphing-calculator]').getBoundingClientRect(); return { left, top, right }; });
++      let before = null;
++      const { page, errors, close } = await openQuestion('classwork/1', { whileLate: async (target) => {
++        await target.waitForTimeout(1500);
++        await press(target, /[Gg]raphing calculator/);
++        await target.locator('[data-graphing-calculator="floating"]').waitFor({ timeout: 15_000 });
++        await target.waitForTimeout(1200);
++        if (moved) { await press(target, '[data-graphing-move]', 'ArrowUp'); await keys(target, 'ArrowUp'); await target.waitForTimeout(300); }
++        before = await place(target);
++      } });
++      const after = await place(page);
++      const [work, tools] = await page.evaluate(() => ['.math-tool-workspace', '.mathmaster-desktop-action-bar'].map((part) => document.querySelector(part).getBoundingClientRect().left));
++      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `calculator-first-${moved ? 'moved' : 'as-opened'}.png`) });
++      if (moved) check(Math.abs(after.top - before.top) <= 1 && errors.length === 0, 'frame: a calculator the student has moved stays where it is when the frame comes', JSON.stringify([before, after, errors]));
++      else check(before.right > tools && after.right <= work && errors.length === 0, 'frame: a calculator opened before the frame comes goes beside the work with it', JSON.stringify([before, after, work, tools, errors]));
++      await close();
++    }));
++  }],
+   ['frame: full screen is remembered', async () => {
+     // One saved choice for the whole view (studentFullScreen.js): closing a question ends full screen and keeps it.
+     const { page, errors, close } = await openQuestion('classwork/1');
