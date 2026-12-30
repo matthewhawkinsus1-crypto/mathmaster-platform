@@ -7,7 +7,8 @@
 //
 // Such a record is a district's only when it names one of that district's people: a counter for a student ID typed
 // before the student was added is that student's. Naming nobody the district has, it is no district's: the export says
-// it was left, and is complete all the same.
+// it was left, and is complete all the same. A counter for a class code is the district's when the code is one of its
+// classes' codes.
 
 import { DISTRICT_FIELD } from '../../functions/shared/districtScope.mjs';
 
@@ -30,6 +31,12 @@ const peopleOfAccount = async ({ db, key, once }) => {
   return (await once.directory).filter((entry) => entry.uid === key);
 };
 
+/** The class this join code belongs to, and so its district (functions/accountsFunctions.js, first-time set-up). */
+const classOfJoinCode = async ({ db, key }) => {
+  const snapshot = await db.doc(`classJoinCodes/${key}`).get();
+  return snapshot.exists ? [snapshot.data()] : [];
+};
+
 /**
  * By collection: why its records may carry no district, the only fields such a record has (numbers, every one), and
  * its kinds by how their ids begin. `people` answers the records of whoever the rest of the id names.
@@ -41,6 +48,7 @@ export const WITHOUT_DISTRICT_BY_DESIGN = Object.freeze({
     kinds: Object.freeze({
       student_: Object.freeze({ what: 'wrong guesses at a typed student ID', people: peopleOfStudentKey }),
       googleLink_: Object.freeze({ what: 'wrong guesses by a Google account not linked to a student yet', people: peopleOfAccount }),
+      classSetup_: Object.freeze({ what: 'first-time set-ups that failed with one class code', people: classOfJoinCode }),
     }),
   }),
 });

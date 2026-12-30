@@ -81,12 +81,18 @@ test('every kind the server writes without a district is on the list, and the li
   // The ways the stamp hands a record back as given. The third is a staff record at sign-in, while claims are not required.
   const stamp = files.find(([file]) => file === 'functions/lib/districtStamp.js')[1];
   assert.deepEqual([...stamp.matchAll(/=> record;|\? record\b/g)].length, 3, 'a new way past the stamp: is it a new kind of record without a district?');
-  // Each counter's id is made in one place, as `prefix_${who}`; every counted guess uses one of them.
-  const calls = files.flatMap(([file, text]) => [...text.matchAll(/recordFailedAttempt\(\s*\w+,\s*([^)]+)\)/g)].filter(([whole]) => !/now = /.test(whole)).map(([, key]) => [file, key.trim()]));
-  assert.ok(calls.length >= 4);
-  assert.deepEqual(calls.filter(([, key]) => key !== 'throttleKey'), [], 'a counter whose id is not made as throttleKey: this test cannot see its kind');
-  const prefixes = files.flatMap(([, text]) => [...text.matchAll(/\bthrottleKey = ([^;]+);/g)].map(([, made]) => /^`([A-Za-z]+_)\$\{[^}]+\}`$/.exec(made)?.[1] ?? made));
-  assert.deepEqual([...new Set(prefixes)].sort(), Object.keys(WITHOUT_DISTRICT_BY_DESIGN.authThrottle.kinds).sort(), 'a new kind of counter: name it in scripts/lib/recordsWithoutDistrict.mjs');
+  // Each counter's id is a constant of its file, made as `prefix_${who}` there or by one of auth.js's two makers.
+  const text = Object.fromEntries(files);
+  const templated = (made) => /^`([A-Za-z]+_)\$\{[^}]+\}`$/.exec(made)?.[1] ?? null;
+  const madeByAuth = (maker) => templated(new RegExp(`\\bconst ${maker} = \\(\\w+\\) => ([^;]+);`).exec(text['functions/lib/auth.js'])?.[1] ?? '');
+  const calls = files.flatMap(([file, source]) => [...source.matchAll(/recordFailedAttempt\(\s*\w+,\s*([^,)]+)/g)].filter((found) => source.slice(0, found.index).slice(-9) !== 'function ').map(([, key]) => [file, key.trim()]));
+  assert.ok(calls.length >= 6);
+  const kindsOf = ([file, key]) => {
+    const made = [...text[file].matchAll(new RegExp(`\\bconst ${key.replace(/\W/g, '\\$&')} = ([^;]+);`, 'g'))].map(([, value]) => value.replace(/^\w+ \? null : /, ''));
+    return made.length ? made.map((value) => templated(value) ?? madeByAuth(/^authLib\.(\w+)\(\w+\)$/.exec(value)?.[1])) : [null];
+  };
+  assert.deepEqual(calls.filter((call) => kindsOf(call).includes(null)), [], 'a counter whose id this test cannot follow to its kind');
+  assert.deepEqual([...new Set(calls.flatMap(kindsOf))].sort(), Object.keys(WITHOUT_DISTRICT_BY_DESIGN.authThrottle.kinds).sort(), 'a new kind of counter: name it in scripts/lib/recordsWithoutDistrict.mjs');
 });
 
 test('a counter has the fields the list says, as the server writes it', async () => {
@@ -137,6 +143,17 @@ test('each place a student\'s ID is kept is enough to say the counter is theirs'
     const db = world({ [`${place}/AB12`]: { district: OURS }, 'authThrottle/student_AB12': COUNTER });
     assert.equal((await exported(db)).counters, 1, place);
   }
+});
+
+test('a counter of a class code is the district\'s when the code is one of its classes\', and is left when it is not', async () => {
+  const db = world({
+    'classJoinCodes/OURS22': { classId: 'c-ours', district: OURS }, 'classJoinCodes/THEIR3': { classId: 'c-theirs', district: 'other-district' },
+    'authThrottle/classSetup_OURS22': COUNTER, 'authThrottle/classSetup_THEIR3': COUNTER, 'authThrottle/classSetup_GONE44': COUNTER,
+  });
+  const { outDir, manifest, counters } = await exported(db);
+  assert.deepEqual([manifest.complete, manifest.incompleteBecause, counters], [true, [], 1]);
+  assert.equal((await purge(db, outDir)).certificate.complete, true);
+  assert.deepEqual([...db.documents.keys()].filter((entry) => entry.startsWith('authThrottle/')).sort(), ['authThrottle/classSetup_GONE44', 'authThrottle/classSetup_THEIR3']);
 });
 
 test('anything else without a district stops the export as before', async () => {
