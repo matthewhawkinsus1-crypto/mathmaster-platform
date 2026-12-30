@@ -69,6 +69,8 @@ B and C start once A's switch and shared parts are pushed.
 
 ## Owner questions, sent to the lanes lead
 
+**30 December, 22:50 UTC:** PH3 and PH7 to PH12 (lane B's pages) have the owner's yes, to the direction and for a phone's width only (`docs/handoffs/priority-list.md` on `claude/district-platform-phase2`). PH1, PH2, PH4, PH4a, PH5 and PH6 were sent again in plain words and are open. PH4a: the Class grid's new words, "Lesson 2 of 37", "Open this lesson", and "Newer lesson" and "Older lesson" read aloud.
+
 - **PH1** Phone layout for the new teacher view only, the usual view left as it is? Recommended: yes.
 - **PH2** Gradebook on a phone as one line a student, as drawn? Recommended: yes.
 - **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
