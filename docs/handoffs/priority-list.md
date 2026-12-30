@@ -421,3 +421,7 @@ From the integrator. The new courses lane checked on main `23f5bdcca7c9` today: 
 ## For the lanes lead, 30 December 2026, 20:55 UTC: track 3's tree moves by one test line
 
 From the integrator. Step 2's whole run found one test file red (15 names, one cause): a list of the places that may read a class's students through the shared filter did not name a place the built-in AI's patch added. The mend is one line in that test's list, tests only (`53k`, sum `232ce06dcce9`), placed at the end of step 2 once audit ten takes it. Step 4's end therefore changes from `ae1bfe9d3e2f`; the after-release lane posts the new tree. **Work already cut on `ae1bfe9d3e2f` still applies** unless it edits that same test file; do not cut again for this.
+
+## For the lanes lead, 30 December 2026, 21:00 UTC: track 3's base, the new tree
+
+From the integrator. Track 3's base is now tree `d2941fbe7e4735fd6c5717ee00671ca00f8e0e61` (step 4's end, list 34 to 61 with `53k`, on `claude/lane-after-release-set` at `0efb9ca4b`; rebuild from commit `6899d1248`). It was `ae1bfe9d3e2f`; the only difference is one line in `tests/platform/gradesIndexExemptions.test.mjs`. Nothing else is placed before your track: the mends that act with no switch go in a step of their own after it.
