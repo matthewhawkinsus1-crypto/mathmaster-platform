@@ -108,6 +108,16 @@ Most lines are from `docs/commercial/district-papers/` and its own notes, and fr
 - The blue dot in the clips is the pointer, added so a viewer can follow it. Nothing else was changed. The red bar on the switched-off picture was added.
 - The switched-off student view was turned on only in that copy.
 
+## The five clips for the second website video
+
+- **The copy:** `d2f9ed119`, the same seven made-up school patches, and `slice-patches/practice-spelling/PRACTICE-SPELLING.patch`. It was a production build, in the harness's district with none of the optional features (`district=plain`).
+- **The recording:** the real screens at 1920 x 1080. The side menu was cut off the edge of the picture, not hidden in the page. The arrow and its click ring were drawn on, because a recorded browser shows no pointer.
+- **Clip 1:** nobody was working in the made-up class. One student's live record was changed by hand during the clip to three wrong tries, the record a student's page sends. The screen did the rest. The student's gradebook line reads "No Gradebook average yet", the server's answer for a class linked to no gradebook. The made-up school's own stand-in gave a different answer, so it was corrected in the copy.
+- **Clip 3:** the student's card shows three of the five standards in full. All five are in the table when it slides.
+- **Clip 4:** the made-up school cannot start a practice session. So the real server functions ran on this machine, with a local test database and the repository's own Algebra I question bank, and answered the page. The question is a real one.
+- **Clip 5:** seven right answers were given before the recording. The eighth, on camera, unlocks it. The harness runs the server's own Recovery rules.
+- **Checked:** a program read the words on screen during each recording for test words, email addresses, named outside systems, "Insufficient Evidence" and the old spelling, and found none. Frames of each clip were looked at every two seconds, and every second for clip 2.
+
 ## Not tried
 
 - The live website, its settings and its data.

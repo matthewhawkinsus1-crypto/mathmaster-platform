@@ -8,7 +8,7 @@
 | --- | --- |
 | [1. Feature sheet](1-feature-sheet.md) | What is live now, what comes at launch, what is only planned |
 | [2. Approved wording](2-approved-wording.md) | Sentences to use on privacy, security, accessibility and AI, with the ones not to use beside them |
-| [3. Pictures and clips](3-pictures-and-clips.md) | 19 pictures to use, 3 short clips, and three pictures to hold back |
+| [3. Pictures and clips](3-pictures-and-clips.md) | 19 pictures and 6 short clips to use. Three pictures and two clips to hold back |
 | [4. Do not say](4-do-not-say.md) | The list to check every page against |
 | [Notes](notes.md) | The file or test behind each line. **For our own review. Not for the writer to quote** |
 
@@ -23,7 +23,7 @@
 | # | Question | What I recommend |
 | --- | --- | --- |
 | 1 | **Goal setting is planned on at launch: your yes of 29 December.** The student's and teacher's screens are built and were walked from end to end, but they are **not yet in the launch version**, and your yes to turn it on is still to come | Let the writer prepare pages that lead with it. Publish them only after it is on |
-| 2 | **T-TESS wording.** Your own list says a lawyer sees it before it is used in sales | Hold every T-TESS sentence until then. The safe sentence is ready on page 2. **The teacher's printed goal page also has a line that names T-TESS.** The lawyer should see it before goal setting is on |
+| 2 | **T-TESS wording.** Your own list says a lawyer sees it before it is used in sales | Hold every T-TESS sentence until then. The safe sentence is ready on page 2. The teacher's printed goal page named T-TESS too. A change that takes the name off is ready, and ships with goal setting |
 | 3 | **The STAAR-style practice screen** copies the look of the state's online test. May we publish a picture of it? | Not until the lawyer has looked. I left the picture out and described it in words |
 | 4 | **Naming the AI company** | Do not name one in marketing. The district's papers will name it (decision 4 of the papers) |
 | 5 | **Several districts.** One district uses MathMaster today. May we say so? | Say nothing about how many. Never let the wording suggest several |

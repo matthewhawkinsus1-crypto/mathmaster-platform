@@ -15,6 +15,20 @@
 | [pictures/teacher-student-steps.jpg](pictures/teacher-student-steps.jpg) | The steps a student took, as the teacher reads them | **Now** |
 | [pictures/teacher-home.jpg](pictures/teacher-home.jpg) | The class in session. The exit ticket is waiting to open by itself | **Now** |
 
+## For the second website video
+
+Five clips, 1920 x 1080, no sound, pointer visible, no side menu.
+
+| File | Shows | A client has it |
+| --- | --- | --- |
+| [clips/1-need-you.mp4](clips/1-need-you.mp4), 19 seconds | Home during class, newer teacher view. A student moves into "need you", and the teacher opens that student's work | **Now.** The teacher chooses this view with a button |
+| [clips/2-item-analysis.mp4](clips/2-item-analysis.mp4), 15 seconds | One lesson's questions. The pointer stops on question 4, the lowest first try: 38% | **Now** |
+| [clips/3-student-matrix.mp4](clips/3-student-matrix.mp4), 18 seconds | Across five standards, then one student's results by standard. **The levels are estimates, not STAAR scores: say so beside it** | **Now** |
+| [clips/4-practice-weakest-skill.mp4](clips/4-practice-weakest-skill.mp4), 14 seconds | Test results by skill. The student presses Practice on the weakest one, and the first question opens | The feature: **now. HOLD the clip** until the new spelling ships |
+| [clips/5-warm-up-recovery.mp4](clips/5-warm-up-recovery.mp4), 16 seconds | The last practice question unlocks a Warm-Up Recovery, and the student opens it | The feature: **now. HOLD the clip** until the new spelling ships |
+
+**Why two are on hold:** they show "Practice" and "practicing". The launch version still says "Practise" and "practising" on those screens until the owner approves the change. **No clip needs a feature that is switched off.** Two older pictures, [student-math-path](pictures/student-math-path.jpg) and [student-test-results](pictures/student-test-results.jpg), show the old spelling. They match the launch version today, and need a new shot once the change ships.
+
 ## Student
 
 | File | Shows | A client has it |
@@ -46,7 +60,7 @@
 
 | File | Shows | A client has it |
 | --- | --- | --- |
-| [coordinator-algebra1-coverage](pictures/coordinator-algebra1-coverage.jpg) | All 49 Algebra I standards can be practised. The counts are real | **At launch, but only MathMaster's administrator can open it.** Do not show it as a coordinator's screen. Say "our own count" |
+| [coordinator-algebra1-coverage](pictures/coordinator-algebra1-coverage.jpg) | All 49 Algebra I standards can be practiced. The counts are real | **At launch, but only MathMaster's administrator can open it.** Do not show it as a coordinator's screen. Say "our own count" |
 
 ## Not to publish
 
@@ -58,7 +72,7 @@
 
 ## Left out on purpose
 
-- **The teacher's printed goal page.** It names T-TESS, so it waits for the lawyer.
+- **The teacher's printed goal page.** The launch version of it names T-TESS. The change that takes the name off ships with goal setting. A new picture can be taken then.
 - **The STAAR-style screen.** It looks like the state's own test. The owner decides (README, decision 3).
 - **The student's Rewards page.** It names one gradebook system.
 - **The teacher's side menu.** It lists optional features a new district does not have, so every teacher picture is cut to the page beside it.

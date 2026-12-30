@@ -59,7 +59,7 @@
 | Ask for a hint, see a similar problem worked out, or leave the teacher a question. Hints never lower a grade | A student who struggles with hard questions gets practice and review at course level | Short moving explanations (**built, off**) |
 | My Math Path: a few short practice sessions a week, chosen from the student's own work | On a shared computer, each student starts at their own Home page | A parent can see progress |
 | See the current MathMaster grade, how it is worked out and ways to raise it | | |
-| See the answer to each test question, and practise that skill, once the teacher releases results | | |
+| See the answer to each test question, and practice that skill, once the teacher releases results | | |
 | Practice questions in the style of the SAT, ACT, TSIA2 and ASVAB | | |
 | Math words and some lesson help in Spanish, for a student whose teacher turned it on | | |
 | Use it on a phone-sized or laptop-sized screen | | |
