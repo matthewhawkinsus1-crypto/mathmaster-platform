@@ -32,6 +32,7 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 | `2-HINTS-SAT-NEXT-41` | `76337ace651659c5e0ad9107884d9836168eca5045cb04519539b8ac68a134e8` | `642c8ea2e6ed` | `e6ce148666b9` | with the auditor |
 | `3-HINTS-SAT-NEXT-43` | `2c4b3e6a7929427c5d94630ba9b0c68bfb9f5b802f8f8305c12e793bfb0db0db` | `e6ce148666b9` | `9d43ee2e7a90` | with the auditor |
 | `4-HINTS-SAT-LAST-42` | `15563884508bae4234dfd4f903f69b3d65fa061be89ac3806c039e2276832c11` | `9d43ee2e7a90` | `38dcf19f2b92` | with the auditor |
+| `5-SAT-TABLES-PRINT-NO-CODE` | `36fe213820b9b4d5104ea9a2a8964d74feaed4d7c3081141355bb52ea02ca4d6` | `38dcf19f2b92` | `9d1c36a5b2d2` | with the auditor |
 
 The trees are without the files a tool writes. The first lane's `rebuild.mjs` adds those. **That script is being mended** (its auditor found it boxes changes it should stop), so its result here, ledger at 0, is to be run again with the mended one. Two checks do not rest on it: this lane boxed its own 92 hunks and the repository's ledger tool ended at 0, and a comparison of each bank copy with the base found 46 families changed, in `supportHints` and `familyVersion` alone, each version up by one. With the script: release id `course-path-v2-65a44afd38ab611f`, the same as the base's.
 
@@ -52,6 +53,8 @@ Run on all four patches together with the ledger record, or on each where it say
 
 **Not run:** the first-load figures (no file under `src/` changes), the browser jobs CI would choose, and the emulator suites.
 
+**Patch 5, six SAT tables that print `\hline`:** its new test `pathNoRawMathCode.test.mjs` failed on those six before the change and is 10 of 10 after. It also checks itself: a table with the command put back is caught. Near tests 145 of 145, and both SAT release checks. All six were opened before and after on the sealed rig: the code was there before and is gone after. The whole suite has not been run with patch 5.
+
 ## For whoever joins the patches
 
 - The four lesson files above are outside this lane's list, but the tests need them to match the bank. `T1_L3`, the DOL #5 review, the DOL #2 review and the Thanksgiving packet are built from more than one bank: build them again after the Algebra lanes' patches go in.
@@ -61,3 +64,4 @@ Run on all four patches together with the ledger record, or on each where it say
 ## Questions for the owner
 
 1. May the 46 new SAT hints go in, once their audit has passed? Recommendation: yes.
+2. May the six SAT tables lose the raw code they show students (patch 5), once its audit has passed? Recommendation: yes.

@@ -39,6 +39,15 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 
 **Wait for the mended script before you rely on it:** its auditor found that it boxes changes it should stop. The first form was run on these four, and is to be run again: 46 families, 92 ledger records, ledger at 0. The release id stays `course-path-v2-65a44afd38ab611f`, because that release holds no exam bank.
 
+## Patch 5: six SAT tables print raw code
+
+`5-SAT-TABLES-PRINT-NO-CODE.patch`, OWNER-GATED, not applied. It goes on after patches 1 to 4; tree after `9d1c36a5b2d2`. To send it first, it must be cut again on the base, because one question is in both.
+
+- **The fault.** In My Math Path, six SAT questions show `\hline` beside a table row. MathLive, which draws the mathematics, has no such command and prints it. See `5-tables-before-and-after.png`: before on the left, after on the right.
+- **The cure is in the content.** The command is taken out of the six prompts. No player file changes. The numbers, keys and choices stay, and the words a screen reader speaks are the same.
+- **Assignments were never wrong.** They turn these tables into real ones, and give the same table before and after.
+- **No other bank has it.** The new test asks MathLive about every formula in every version of every question in all nine banks. It failed on these six alone.
+
 ## For the auditor
 
 - `sheet-batch-1.md` to `sheet-batch-4.md`: every family of the batch, changed or not. First the questions, then the hints (new where they changed), then the keys. Work the questions before reading on.
