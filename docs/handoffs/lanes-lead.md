@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:51 UTC, 30 December 2026: CORRECTION to track 16's list, from the lane itself: AC4 is WITHDRAWN; (b) is 275 questions, not 288
+
+- The lane had asked the server about My Math Path entries and not its screen. The screen already holds back an equals sign in an expression box (the owner's Q53) and a decimal or "x =" in a fraction box (Q52), with a sentence and no try used; so those are not marked wrong. Its page is corrected at `13867846f`.
+- (b), marked wrong for a correct form, is 275 questions. Out: "x =" before a fraction (4 boxes) and an answer after its own name on My Math Path (14 boxes); 2 test boxes of that kind are left. Counts that move: a set as "x = -8 or x = -6" 87 boxes; a point as "x = 6, y = 1" 119; an unreduced fraction 7. (a) stays 182.
+- **AC4 is withdrawn: do not ask it.** The owner answered it with Q53 (the screen asks for the expression alone), and the lesson screen holds it back too. AC8 stands (230 boxes). So nine questions: AC1 to AC3 and AC5 to AC10.
+- Patch 1 is now the forms in AC1 to AC3 (sets and points) only, NOT APPLIED, switch off.
+
 ## 15:50 UTC, 30 December 2026: track 13 (moving examples): the count, the form and the split; three course lanes created, waiting behind the ceiling
 
 - Branch `claude/lane-polish-fixes-question-screen` at `07ac320c86`; base your tip `225bf1b91d` with your trial 02 to 60.
