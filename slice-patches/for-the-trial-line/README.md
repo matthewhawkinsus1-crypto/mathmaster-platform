@@ -1,6 +1,6 @@
 # One small patch for the trial line, after the new student view's patches (34 to 45)
 
-Tests and CI only: no line of the app, nothing a user sees. **It moves a workflow step, so it may need the owner's yes by number, as Q746 does.** No audit has read it yet.
+Tests and CI only: no line of the app, nothing a user sees. **It moves a workflow step, so it may need the owner's yes by number, as Q746 does.** **Audit eleven: TAKE** (its page, round 136). The polish fixes lane: no clash, 30 December.
 
 `NEW-STUDENT-VIEW-PLACES-CI-JOB-AND-HIDE-CORNER.patch`, sha256 `7465da43ae5c466d758e1c5d637e634eb82704f5eff241928eb12cfedaabdbbf`, plain `git apply --index`.
 
