@@ -2,9 +2,25 @@
 
 Branch `claude/lane-demo-school-filled`. Base `c7d76ab2144fbb693adca84636d7f500e1953a82` (tree `eb25ffd68496`). Newest first.
 
+## 30 December 2026, 04:40 UTC: on the end tree `6a5a6604a05f`, everything green but the browser jobs still running
+
+| Run | Result |
+| --- | --- |
+| Whole suite, normal clock | 25,366 platform tests pass, 0 fail, 2 skip themselves; `tests/tools` 2,165 of 2,165 |
+| Whole suite, clock shifted to 2026-12-29T23:50Z | 20 red in seven files, none of them this lane's, none caused by it (below) |
+| The demo's own tests | 45 of 45 at six clock times, here and on the demo line with 07B and 07C (`6f754c38ba3a`) |
+| The demo's walk | 36 of 36 steps |
+| Access rules; the 18 plain checks, the ledger among them | green |
+| First load | +0 / +0 / +0 bytes |
+| Browser jobs, 60 | `work-view-matrix` and `work-view-opener-cover` PASS; 58 running since 04:36 |
+
+**The seven red files, each run again with a mended clock tool, on the end tree and on the base:** `classroomCheckpointScans`, `teamsExtensionAdapter`, `canonicalRecordReconciliation`, `stepAlgebraOperationEdit` and `toolDraftPersistence` are green on both (the tool had overridden tests that set their own clock). `ciPlan` has the same one red on both: it starts a child process the shift does not reach. `districtWrappedTestCycle` runs out of memory on both, only under the shifted clock; why is not known, so that file has no evening result here.
+
+**Audit two, 02:21 UTC:** TAKE on 07B and 07C, on condition of this suite and the browser jobs.
+
 ## 30 December 2026: a browser job red, and it was mine. Mended by 07C; checks running on the new end
 
-**`work-view-browser-matrix/work-view-matrix`, red on `cd27235803d7`** at "Certify IndexedDB reload recovery": `page.goto: net::ERR_ABORTED`. The steps after it were skipped, so they have no result yet. **Cause:** `demoDistrictPage.js` imported `virtual:demo-district`, a name only the teacher harness's own server knows. The app's own server reads every page under `tests/` before it starts, and stopped there; a dependency was then prepared late and the page reloaded while it was being opened. **Shown with the server alone:** the base reads clean, the school with 07B fails, with 07C it reads clean. It has been there since 01. The shipped app never had it.
+**`work-view-browser-matrix/work-view-matrix`, red on `cd27235803d7`** at "Certify IndexedDB reload recovery": `page.goto: net::ERR_ABORTED`. The steps after it were skipped there; all pass on the new end. **Cause:** `demoDistrictPage.js` imported `virtual:demo-district`, a name only the teacher harness's own server knows. The app's own server reads every page under `tests/` before it starts, and stopped there; a dependency was then prepared late and the page reloaded while it was being opened. **Shown with the server alone:** the base reads clean, the school with 07B fails, with 07C it reads clean. It has been there since 01. The shipped app never had it.
 
 | Place | Patch | sha256 | Tree after it |
 | --- | --- | --- | --- |
