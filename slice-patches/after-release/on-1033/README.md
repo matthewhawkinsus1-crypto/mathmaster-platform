@@ -1,8 +1,8 @@
 # On pull request 1033's head `d0691f3778bc` (tree `79845c380fd0`)
 
-Two content patches, in this order. The second needs the first. Both also apply on 1033's newer head `f65ef8a4c561`: trees `4dbeb5f08be70542d7858263b488fe659a065e6d` after 01 and `016765cae1a333009d8899f340a67fbdb625b385` after both; the ledger from main `9c66336b559e` is 0 there.
+Two content patches, in this order. The second needs the first. **On main `98d633ee78cd`** (1033 merged, tree `7df50e3edc6e`) both apply: trees `4dbeb5f08be70542d7858263b488fe659a065e6d` after 01 and `016765cae1a333009d8899f340a67fbdb625b385` after both; the ledger is 0 and 2,715 nearby tests pass there.
 
-**Audit seven:** 01 TAKE, 30 December. 02 was changed on its advice (second cut below); back with it.
+**Audit seven:** TAKE both, 30 December. 02 was cut again on its advice (below).
 
 | File | sha256 | Tree after it |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Two content patches, in this order. The second needs the first. Both also apply 
 - **01:** 300 draws of each question through the server's grader, every choice pressed. Before: 300 of 300 wrong, both. After: 0 of 300, both. Red before, green after: `pathBankKeysSolveTheirQuestion.test.mjs`.
 - **02:** `pathTableQuestionsServeTheirTable.test.mjs` takes all 331 tables in the nine banks through storing, drawing, issuing and serving. Red before (57), green after. A second test there turns red for any question, in any bank, whose table lists the choices with the right one in a fixed place, unless it is named; red on the first cut. In the simulation's own route: 57 of 57 without the table before; in the first cut 0. One draw of each of the 57 was worked by hand with its table, and the 13 that moved in the second cut were read again: every marked answer is right.
 - **Ledger** 0 for 01, and 0 for the two together. If 01 lands alone and is on the base first, run the ledger's `--prune` once for 02 (two repeated lines are numbered across the whole change).
-- **Lint** 0. **Whole suites and build:** on the first cut, 25,020 platform tests and 2,165 tools tests, 0 fail, and the build passes. On the second cut: still running when this was pushed. On 01 alone: 2,699 nearby tests, 0 fail. CI was not run.
+- **Lint** 0. **Whole suites and build:** on the first cut, 25,020 platform tests and 2,165 tools tests, 0 fail, and the build passes. On the second cut (tree `21d136fd2416`): 25,021 platform tests, 0 fail, 2 skipped; 2,165 tools tests, 0 fail; the build passes. On 01 alone: 2,699 nearby tests, 0 fail. CI was not run.
 - **Difference from the older patch** (`PATH-BANK-KEYS-WRONG-EVERY-VERSION`): its change to `scripts/lib/asvabAuthoring.mjs` is on main already and is left out; its note about old copies in assignments is left out, because no ASVAB question can be copied into one.
 
 **The wider look** at ASVAB, Digital SAT, ACT and TSIA2 for a marked choice that is wrong in every version: none beyond the two in 01.
@@ -46,3 +46,5 @@ Two content patches, in this order. The second needs the first. Both also apply 
 - Grade 6, `mm_gen_6_6_4B_compare-unit-rates`: Store A is the cheaper one in every draw. A course question, so a mend needs a course release.
 - Grade 7, `mm_gen_7_7_11B_candidate-table`: the middle candidate of three is right in every draw. The same.
 - ASVAB, `mm_asvab_mk_A_3F_between_which_rows_the_lines_cross`: the lines cross in the middle gap of three in every draw read.
+
+**Open, does not hold 02:** within each of the twelve questions the right row stays in one place, so a student who meets the same question again could remember it. A table has no shuffle today.

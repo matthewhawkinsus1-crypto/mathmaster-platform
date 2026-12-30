@@ -300,7 +300,9 @@ Q531 and Q532 are on main (#1014, Q558).
 
 **The approved work of 23 and 24 December, five patches: READY.** Audit six: TAKE all five, 27 December, 17:06 UTC. Yeses: Q340 and Q400, Q353 and Q381, Q354 and Q393, Q287, Q431 (its functions release is a separate yes). Files, sha256 and trees for main `7205e19b49f0` and for the next main `54ecf00dcbd1`: `slice-patches/december-24/README.md`.
 
-**MIDDLE-SCHOOL-KEYS-STAY-RIGHT: READY, waits for a yes to merge.** One test file, nothing else. Audit seven: TAKE, 30 December. sha256 `932b94e29889…`, tree `156cf75ef96d` on main `9c66336b559e`.
+MIDDLE-SCHOOL-KEYS-STAY-RIGHT is on main (#1033).
+
+**ASVAB-KEYS-SOLVE-THEIR-QUESTION and ASVAB-TABLES-ARE-SERVED: READY, wait for the owner's yes to merge.** Audit seven: TAKE both, 30 December. On main `98d633ee78cd`: sha256 `613a2dbd2f6a…`, tree `4dbeb5f08be7`, then `cb84ff349355…`, tree `016765cae1a3`. Functions package only; first load +0. `slice-patches/after-release/on-1033/README.md`.
 
 **STEP-KEPT-AS-THE-STUDENT-LEAVES: READY, waits for the owner's two yeses (first-load bytes; merge).** Audit seven: TAKE, 27 December. sha256 `c674d882aba7…`, tree `2d7a5e851132` on the next main `54ecf00dcbd1`. Lands after the CI set, together with that set's patch 16: `slice-patches/after-release/README.md`.
 
@@ -318,7 +320,7 @@ A test that holds two repaired questions, Grade 6 and Grade 7, asked for by the 
 
 ## Claim, 30 December 2026 (pull request 1033's head `d0691f3778bc`)
 
-ASVAB, two content patches asked for by the integrator: two marked answers put right, and the questions written with a table shown with it. Built: `slice-patches/after-release/on-1033/`. Audit seven: the first TAKE; the second recut on its advice and back with it.
+ASVAB, two content patches asked for by the integrator: two marked answers put right, and the questions written with a table shown with it. Built: `slice-patches/after-release/on-1033/`. Audit seven: TAKE both, 30 December. Three tables on main where the right choice has a fixed place are listed in its README, not changed.
 
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
@@ -333,3 +335,4 @@ Set A, files 5 to 11, the held screen line and the live tile maths are on main (
 ## For the owner
 
 1. `STEP-KEPT-AS-THE-STUDENT-LEAVES`: may it add 26 bytes (compressed) to the student Home's first load and 49 to the teacher's? Recommended: yes. It keeps a student's step.
+2. The two ASVAB patches: may they merge? Recommended: yes. Two questions mark a wrong answer right today, and 57 are shown without their table. They reach students with a functions release, and in My Math Path after **Refresh ASVAB release**. Marks already given stay as they are.
