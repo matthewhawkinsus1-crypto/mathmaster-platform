@@ -1,4 +1,4 @@
-From db6d25e484f66bcbdc5216c994897793790bffff Mon Sep 17 00:00:00 2001
+From dda2c3e8c54dd48d9b8b5e2928dab304b562988f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 15:56:28 +0000
 Subject: [PATCH] On a phone a teacher may choose full screen, or a laptop's
@@ -17,12 +17,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
  .../teacher/phoneView/phoneViewSwitch.js.json |   3 +
  src/components/teacher/next/TeacherTopBar.jsx |  11 +-
  .../teacher/phoneView/PhoneViewChoices.jsx    |  64 ++++++++
- src/platform/teacher/phoneView/desktopView.js |  62 ++++++++
+ src/platform/teacher/phoneView/desktopView.js |  62 +++++++
  .../teacher/phoneView/phoneViewSwitch.js      |   8 +
  .../teacherWorkflow/phoneView.vite.config.mjs |  14 ++
- .../teacherWorkflow/phoneViewChoices.mjs      | 141 ++++++++++++++++++
+ .../teacherWorkflow/phoneViewChoices.mjs      | 152 ++++++++++++++++++
  tests/platform/phoneViewChoices.test.mjs      |  74 +++++++++
- 13 files changed, 395 insertions(+), 3 deletions(-)
+ 13 files changed, 406 insertions(+), 3 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/phone-view-choices.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json
@@ -79,12 +79,12 @@ index 139aaa21b..9228b3ad0 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
 new file mode 100644
-index 000000000..443ca351a
+index 000000000..a859ce082
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a604a06dda9ed942","at":"+1,64 (added)","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"}
++{"key":"bed0f9e4bc30c5ae","at":"+1,64 (added)","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json b/docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json
 new file mode 100644
@@ -141,7 +141,7 @@ index c723b5e1f..4aa5412fc 100644
              <button type="button" className="tn-menu__item tn-menu__item--danger" onClick={run(onLogout)}>Log out</button>
 diff --git a/src/components/teacher/phoneView/PhoneViewChoices.jsx b/src/components/teacher/phoneView/PhoneViewChoices.jsx
 new file mode 100644
-index 000000000..e960a6204
+index 000000000..323732ff0
 --- /dev/null
 +++ b/src/components/teacher/phoneView/PhoneViewChoices.jsx
 @@ -0,0 +1,64 @@
@@ -169,7 +169,7 @@ index 000000000..e960a6204
 +      const { unit, left, bottom } = footOfWhatIsSeen();
 +      Object.assign(ref.current.style, {
 +        left: `${left}px`, top: `${bottom - 60 * unit}px`, minHeight: `${48 * unit}px`, padding: `0 ${22 * unit}px`,
-+        borderWidth: `${2 * unit}px`, borderRadius: `${24 * unit}px`, fontSize: `${16 * unit}px`,
++        borderWidth: `${2 * unit}px`, borderRadius: `${24 * unit}px`, fontSize: `calc(${16 * unit} * var(--mm-px))`,
 +      });
 +    };
 +    place();
@@ -313,10 +313,10 @@ index 000000000..9fbcdc154
 +};
 diff --git a/tests/browser/teacherWorkflow/phoneViewChoices.mjs b/tests/browser/teacherWorkflow/phoneViewChoices.mjs
 new file mode 100644
-index 000000000..f0a270b37
+index 000000000..28ef3be26
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/phoneViewChoices.mjs
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,152 @@
 +// A TEACHER'S TWO CHOICES ON A PHONE, IN THE REAL APP: Full screen, and Desktop view.
 +//
 +//   npx vite --config tests/browser/teacherWorkflow/phoneView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort &
@@ -396,6 +396,17 @@ index 000000000..f0a270b37
 +  check(now.laptop === true && now.sideways <= 0, `${at}: Desktop view draws the laptop's layout, nothing off the side`, JSON.stringify(now));
 +  check(now.leave?.height >= 44 && now.leave.pressed && now.leave.inSight, `${at}: "Phone view" is a finger's size and can be pressed`, JSON.stringify(now.leave));
 +  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `desktop-${at}.png`) });
++  // With the browser's own text at 200% its words grow with it, and it is still whole.
++  const sizes = await context.newCDPSession(page);
++  const words = () => page.locator('[data-leave-desktop-view]').evaluate((button) => ({ font: parseFloat(getComputedStyle(button).fontSize) * window.visualViewport.scale, whole: button.scrollWidth <= button.clientWidth + 1 && button.scrollHeight <= button.clientHeight + 1 }));
++  const plain = await words();
++  await sizes.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
++  await page.waitForTimeout(500);
++  const large = await words();
++  now = await state(page);
++  check(Math.round(plain.font) === 16 && Math.round(large.font) === 32 && large.whole && now.leave.pressed && now.leave.inSight, `${at}: with text at 200% its words are twice as large, and whole`, JSON.stringify([plain, large, now.leave]));
++  await sizes.send('Page.setFontSizes', { fontSizes: { standard: 16, fixed: 13 } });
++  await page.waitForTimeout(400);
 +  // Pinched in, somewhere else on the page.
 +  const whole = now.scale;
 +  await pinchIn(context, page, width, height);
