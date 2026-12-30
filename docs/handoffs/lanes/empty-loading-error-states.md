@@ -2,6 +2,18 @@
 
 Branch `claude/lane-empty-loading-error-states`. Audit: audit one. What every screen of the new teacher view and the new student view says when there is nothing, when a read is slow, refused, or has no connection, and when a save fails. Newest entry on top.
 
+## 30 December 2026, 06:52 UTC: E1 to E6 restated for the owner; none of the files fits the launch line as cut
+
+E1 to E6 were sent to the lanes lead as one plain yes-or-no sentence each. None is answered on `docs/commercial/owner-decisions.md`; three are answered in part:
+
+- E5: Q430 (the sentence when a class control does not save) and Q535 (the offline line on Home and Classes). Still open: the same on the other screens.
+- E6: FD2, 29 December (the empty Library of a teacher's first day, another lane's patch). Still open: the Gradebook, and the Library where that lesson is not offered.
+- E4: Q611 (one notice when a school's settings cannot be read). Still open: the setting shown as not read, and no save until it is read.
+
+This page has no E7.
+
+**Fit only, on `claude/lane-after-release-set` at `7e54fc738c6c`, nothing cut:** none of the five files applies as it is; each needs one new cut there. The fourth set is not on that line. Joins needed in code or tests: the guard, one test helper; `NOT-READ-IS-NOT-NONE`, none by hand; `STUDENT-NOT-READ-IS-NOT-NONE`, one import; `REFUSED-SAVES-SAID-PLAINLY`, five files, imports but for one message in `workspaceAssignmentActions.js`; `EMPTY-SCHOOL-SENTENCES`, none by hand. The ledger records are made again in all five. No test has run there.
+
 ## 28 December 2026, 01:40 UTC: cut again on the fourth set on `main` `e621c17f0`
 
 `main` is `e621c17f0d0d` (tree `ed3346ee1ea3`). The fourth set on it ends at tree `f80367512598`. The goal lane's 437 (tree after `d5775fc802ef`) and 417 (`de4b2b2c1713`) apply unchanged, then these six, each with a plain `git apply`. The trees in the entries below no longer count.
