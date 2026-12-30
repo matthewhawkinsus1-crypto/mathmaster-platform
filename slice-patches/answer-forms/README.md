@@ -1,0 +1,51 @@
+# Answer forms (track 16): one checker per patch, each behind a switch that is off
+
+Base: `225bf1b91d64` (`claude/lane-after-release-set`, tree `69f365799b5a`). Apply with `git apply --index`. **Not applied anywhere.**
+The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. Which forms count is the owner's (AC1 to AC3).
+
+| # | sha256 | Tree after | What |
+| --- | --- | --- | --- |
+| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY` | `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d` | `e3b166a97b8af5e8c5c0308ae41e1b5d5ada3395` | W1 to W5 of the list |
+
+## 01
+
+**Switch:** `OTHER_WRITTEN_FORMS`, `functions/shared/otherWrittenFormsSwitch.mjs`, false.
+
+**On:** `-8, -6`, `x = -8 or x = -6`, `x = -8, -6` and `-8 or -6` are {-8, -6}. `±5` is {-5, 5} and `2 ± √3` is its two numbers. `6, 1`
+and `x = 6, y = 1` are (6, 1). A wrong, missing or extra value stays wrong. `x = -8 and x = -6` stays wrong: no number is both.
+An interval box is never read this way, because (-2, 3) there is not a point.
+
+**How:** one function puts the entry in the key's own brackets, and the comparison the box already has marks that. The lesson
+grader, the My Math Path grader (it marks the tests too), the teacher's preview and a set's part credit ask it. It can only make
+an answer right.
+
+**Files:** `functions/shared/answerEquivalence.mjs` (99 lines at the end), `answerUtils.mjs`, `numericSetCredit.mjs`,
+`functions/lib/mathPath.js`, `src/platform/simulation/teacherPathRuntime.js`, `vite.config.js`, two tests with their cases, the ledger.
+
+**Proof**
+
+- **Off:** 267,964 answers marked on the base and on this tree: not one verdict or credit differs. 158,000 of them are made up. The
+  built site is the base's in every file, name and byte, so the first load moves by 0 / 0 / 0 bytes (138,273 / 663,035 / 789,202).
+- **On:** 6,981 verdicts change, every one from wrong to right, every one in a set or a point box. `compare.py` judges each again
+  from the key and the entry with a reader of its own: all 6,981 are right. None goes from right to wrong.
+- **Failing first:** without the calls in the four graders, 28 of the first 62 tests failed.
+- **Broken on purpose:** 24 breaks, 24 seen by the tests.
+- **Ledger** 0 in one step. **Lint** 0.
+
+`changes.jsonl` is the list of changes for My Math Path and the lessons (1,512). The tests' 5,469 are counted, not listed; the script
+below prints them.
+
+```
+export TREE=<this tree, with node_modules> FORMS=docs/handoffs/lanes/answer-checker-survey-track16
+node verdicts.mjs off.jsonl
+node --import $TREE/tests/platform/helpers/otherWrittenFormsSwitchOn.mjs verdicts.mjs on.jsonl
+python3 compare.py off.jsonl on.jsonl changes.jsonl
+```
+
+**Stored grades:** nothing marks a stored answer again when the switch is turned on. An answer that a teacher's tool or a repair marks
+again later is marked by the rule then in force, so it could go up, never down.
+
+**To turn it on:** the website and the functions together.
+
+**With the integrator's trial** (`launch-trial-other-side`, 02 to the end, 84 files on this base): two clashes, no grading code. One
+ledger record (`answerEquivalence.mjs.json`) and the import lines of `vite.config.js`. A copy for it when it is wanted.

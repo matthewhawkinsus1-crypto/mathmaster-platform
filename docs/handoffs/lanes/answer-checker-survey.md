@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 16:07 UTC. Track 16, patch 1 is CUT, not applied, switch off: `slice-patches/answer-forms/01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.patch`,** `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d`. Base `225bf1b91d64`, tree before `69f365799b5a`, after `e3b166a97b8af5e8c5c0308ae41e1b5d5ada3395`. Proof in the folder's README.
+  - Off: 267,964 verdicts the same as the base's; the built site is the base's byte for byte. On: 6,981 change, all from wrong to right, none the other way.
+  - Its own tests 63, 0 fail; 24 of 24 breaks seen; ledger 0; lint 0. **The whole suite is running.** Not run yet: emulator suites, browser jobs.
+  - Waits for audit two and for the owner (AC1 to AC3).
 - **2026-12-30 15:50 UTC. Track 16, a correction to the list `4842e1df1`: (b) is 275 questions, not 288.** I had asked the server and not the My Math Path screen. The screen already holds back an equals sign in an expression box (Q53) and a decimal or `x =` in a fraction box (Q52), with a sentence and no try used. Those 18 boxes are out. (a) stays at 182.
 - **2026-12-30 15:45 UTC. TRACK 16 (the lanes lead's order of 15:20 UTC). Step 1, the list, is written:** `answer-checker-survey-track16.md`, data in `answer-checker-survey-track16/list.json`. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`, tree `69f365799b5a`). Nothing in the app changed; no patch yet.
   - (a) Marked right without the work asked for: 182 questions. Detail with the owner.
