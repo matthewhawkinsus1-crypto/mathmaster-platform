@@ -28,4 +28,6 @@ By track 4's auditor, on the lanes lead's word. The lane: `claude/lane-t07-setup
 
 `56161b74e29a` differs from the end tree by four lines of one emulator test file.
 
-**Not repeated by me:** the lane's whole unit suite, 25,567 of 25,569 with none red. **Still running here:** my own whole unit suite, export and purge, and the two-district rehearsal; a red one will be written here. **Not run by me:** browser jobs, and the other emulator suites the lane names.
+**The long runs, ended since, on `56161b74e29a`:** whole unit suite 25,567 of 25,569 pass, none red, 2 skipped (they need an emulator); one file of it was stopped by this machine for want of memory and passes 6 of 6 alone. `tests/tools` 2,165 of 2,165. Export and purge 6, two-district rehearsal 28, all pass.
+
+**Not run by me:** browser jobs, and the other emulator suites the lane names.
