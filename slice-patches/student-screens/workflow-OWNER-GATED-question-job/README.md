@@ -51,10 +51,10 @@ Plain `git am`, alone or after track 3's `WORKFLOW-01` to `04` (row 63 divides t
 
 | On | End tree |
 | --- | --- |
-| track 3's end `48cb80b8d047` | `196fead7adccad330715a895abfdfaf9e9b94c18` |
-| the same after WORKFLOW-01 to 04 (`59a6b1e15db2`) | `ea509bcd0b4bef3670ce934aa85390d47fbca72f` |
-| this lane's end `f8e9426c8788` | `9a20a4bd5ac4cbf7ebc639a8aa273ca87cef0e42` |
-| the same after WORKFLOW-01 to 04 | `33a7742af94e4f4fb0fae34c25c2a1e9c1865618` |
+| track 3's end `48cb80b8d047` | `0287d7674bee3424998e00b2cf9e348a041dee25` |
+| the same after WORKFLOW-01 to 04 (`59a6b1e15db2`) | `50075240b592221a77702fe06a99a81e24fa8217` |
+| this lane's end `f8e9426c8788` | `c050f491495e6ed645b8d146804406e5fd01f4d2` |
+| the same after WORKFLOW-01 to 04 | `59cfdde520a73c2e82d45367e219e2ab28fb6a45` |
 
 It needs the launch list's four new steps under it: it does not apply on today's `main`, which has neither them nor the
 time problem. Ledger from `23f5bdcca` on the last: 0.
@@ -65,3 +65,9 @@ The two tests pass on all four ends; the 639 tests in files that read the workfl
 Broken on purpose, each red: a dropped step, a step in both jobs, a 45-minute limit, no server for the ten, a step that
 stops when the one before it fails, a changed command, no browser, the tests without the workflow. **One is not red:**
 the workflow without the new test lines; so the file is one piece.
+
+**Audit (student-polish auditor, 30 December, 23:34 UTC, `docs/handoffs/lanes/audit-r30-ci-split.md` on
+`claude/lane-audit-t15c`): TAKE** of the first form, `4f515c1f1dc4`. It found that `if: false` on the new job, or on its
+step, turned no test red. One line in the new test holds both now, each red when tried; that is the only difference
+between the first form and this one, and the audit is asked to read it. The timing runs were on the first form's tree
+`33a7742af94e`: the same workflow and the same browser checks.
