@@ -1,0 +1,156 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs.json
+new file mode 100644
+index 000000000..17f95bfab
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"78f6aff39aadb24d","at":"+1134","box":"a","what":"Spelled practice, not practise: If the question should practice elimination or substitution. Q700 (notes/practice-spelling.md)"}
++]
+diff --git a/docs/plans/switch-ledger/notes/practice-spelling.md b/docs/plans/switch-ledger/notes/practice-spelling.md
+index 6021fcb39..eaf08a232 100644
+--- a/docs/plans/switch-ledger/notes/practice-spelling.md
++++ b/docs/plans/switch-ledger/notes/practice-spelling.md
+@@ -1,6 +1,6 @@
+-# "Practice" on the student's screens, not "practise" (lane: demo district rehearsal)
++# "Practice" on every screen, not "practise" (lane: demo district rehearsal)
+ 
+-Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge. The owner asked for it on 29 December 2026:
++Box **a**, a visible change of words with no switch. **The owner said yes on 30 December 2026** (Q700), to ship with the launch releases. He asked for it on 29 December 2026:
+ "change 'Practise' and 'Practising' to 'Practice' and 'Practicing' on the student screens".
+ 
+ **What changes:** the spelling, in 42 places in 24 files, and nothing else. "Practised" became "practiced" too: it stands on the same screens, often in the same
+@@ -10,14 +10,14 @@ and "Practice one like this". Three of the 42 are what a teacher reads on a stud
+ 
+ **What did not change:** names in the code, and two stored-looking keys (`practised`, `ready_not_practised`) no one sees.
+ 
+-**Left for the owner to choose:** four sentences only a teacher or an author reads.
++**The four sentences a teacher or an author reads** follow in a second patch. The owner said yes to them too on 30 December 2026: "Yes to Q700".
+ 
+-| Where | Words |
++| Where | Words now |
+ | --- | --- |
+-| Teacher, skill inspector of an exam (`AssessmentSkillInspector.jsx`) | Not practised |
+-| Teacher, preview of a Test Cycle (`TestCyclePreview.jsx`) | ... one entry per weak skill, practised on parallel questions ... |
+-| The same preview (`testCyclePreviewModel.js`) | Practised on parallel questions, never the Test item itself. |
+-| Author of a systems question, a warning (`algebraicSystemsEngine.mjs`) | If the question should practise elimination or substitution ... |
++| Teacher, skill inspector of an exam (`AssessmentSkillInspector.jsx`) | Not practiced |
++| Teacher, preview of a Test Cycle (`TestCyclePreview.jsx`) | ... one entry per weak skill, practiced on parallel questions ... |
++| The same preview (`testCyclePreviewModel.js`) | Practiced on parallel questions, never the Test item itself. |
++| Author of a systems question, a warning (`algebraicSystemsEngine.mjs`) | If the question should practice elimination or substitution ... |
+ 
+ No email, printed page, built-in question bank or page template in this repository has the British spelling. Lessons teachers wrote are in the database and were not read.
+ 
+diff --git a/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json b/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json
+index 509d20a13..13414961d 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/AssessmentSkillInspector.jsx.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"7fd7664824578375","at":"+41","box":"a","what":"Spelled practice, not practise: Not practiced. Q700 (notes/practice-spelling.md)"},
+ {"key":"b90e532e0146ed53","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json
+new file mode 100644
+index 000000000..66657184b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ebd96e77c0d9700a","at":"+333","box":"a","what":"Spelled practice, not practise: one entry per weak skill, practiced on parallel questions. Q700 (notes/practice-spelling.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
+new file mode 100644
+index 000000000..7e5564613
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/testCyclePreviewModel.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6e45edd54e9ac13c","at":"+144","box":"a","what":"Spelled practice, not practise: Practiced on parallel questions, never the Test item itself. Q700 (notes/practice-spelling.md)"}
++]
+diff --git a/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs b/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs
+index 864158801..0023d70e4 100644
+--- a/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs
++++ b/functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs
+@@ -1131,7 +1131,7 @@ export const validateAlgebraicSystemAuthoring = (questionData = {}) => {
+         // The workspace has students solve each equation on its own and check
+         // the three values, whatever method is set: advice, because the item
+         // then practises no elimination or substitution.
+-        warnings.push('systemsWorkspace 3×3 algebraic system: every equation holds just one variable, so there is nothing to eliminate or substitute between them. Students solve each equation on its own and check the three values, whatever method is set. If the question should practise elimination or substitution, write a system whose equations share variables.');
++        warnings.push('systemsWorkspace 3×3 algebraic system: every equation holds just one variable, so there is nothing to eliminate or substitute between them. Students solve each equation on its own and check the three values, whatever method is set. If the question should practice elimination or substitution, write a system whose equations share variables.');
+       }
+     }
+     // A system that is not exactly one solution is NOT refused for a method
+diff --git a/src/components/teacher/AssessmentSkillInspector.jsx b/src/components/teacher/AssessmentSkillInspector.jsx
+index 03a2600b7..25c0f1b46 100644
+--- a/src/components/teacher/AssessmentSkillInspector.jsx
++++ b/src/components/teacher/AssessmentSkillInspector.jsx
+@@ -38,7 +38,7 @@ const STATUS_TEXT = {
+   [READINESS.STRONG]: 'Strong',
+   [READINESS.CHALLENGE_READY]: 'Challenge ready',
+   [READINESS.MAINTENANCE]: 'Challenge complete',
+-  [READINESS.NOT_PRACTICED]: 'Not practised',
++  [READINESS.NOT_PRACTICED]: 'Not practiced',
+   [READINESS.READY]: 'Ready',
+   [READINESS.NOT_AVAILABLE]: 'Not available',
+ };
+diff --git a/src/components/teacher/TestCyclePreview.jsx b/src/components/teacher/TestCyclePreview.jsx
+index 58b990206..44ea58daa 100644
+--- a/src/components/teacher/TestCyclePreview.jsx
++++ b/src/components/teacher/TestCyclePreview.jsx
+@@ -330,7 +330,7 @@ export const TestCyclePreview = ({ assignment, onClose, onPreviewReview = null,
+               <section style={{ background: 'var(--mm-surface)', border: '1px solid var(--mm-border)', borderRadius: 14, padding: 18, display: 'grid', gap: 10 }}>
+                 <h2 style={{ margin: 0, color: 'var(--mm-text-strong)' }}>Corrections</h2>
+                 <p style={{ margin: 0, lineHeight: 1.55 }}>
+-                  Each student's corrections are built from the Test questions THEY missed: one entry per weak skill, practised on
++                  Each student's corrections are built from the Test questions THEY missed: one entry per weak skill, practiced on
+                   parallel questions (never the Test item), with hints and three tries per question. A skill is finished after
+                   the required number of correct answers. Corrections never change the recorded grade; finishing them opens the retest.
+                 </p>
+diff --git a/src/platform/teacher/testCyclePreviewModel.js b/src/platform/teacher/testCyclePreviewModel.js
+index c3c13eb51..b03999349 100644
+--- a/src/platform/teacher/testCyclePreviewModel.js
++++ b/src/platform/teacher/testCyclePreviewModel.js
+@@ -141,7 +141,7 @@ export const buildTestCyclePreviewCard = ({ assignment = {}, scenario = 'review'
+       planId: 'preview-plan', secure: false, hintsAllowed: true, gradeImpact: 'none', complete: false,
+       targets: [
+         { correctionId: 'preview-1', order: 1, label: 'A skill this student missed', diagnosis: 'standard', diagnosisDetail: 'Built from each student\'s own missed Test questions.', missed: 2, requiredCorrectResponses: 2, correctResponses: 2, complete: true },
+-        { correctionId: 'preview-2', order: 2, label: 'Another missed skill', diagnosis: 'standard', diagnosisDetail: 'Practised on parallel questions, never the Test item itself.', missed: 3, requiredCorrectResponses: 2, correctResponses: 0, complete: false },
++        { correctionId: 'preview-2', order: 2, label: 'Another missed skill', diagnosis: 'standard', diagnosisDetail: 'Practiced on parallel questions, never the Test item itself.', missed: 3, requiredCorrectResponses: 2, correctResponses: 0, complete: false },
+       ],
+     }
+     : null;
+diff --git a/tests/platform/studentWordsPractice.test.mjs b/tests/platform/studentWordsPractice.test.mjs
+index 4546d9326..fe0417fce 100644
+--- a/tests/platform/studentWordsPractice.test.mjs
++++ b/tests/platform/studentWordsPractice.test.mjs
+@@ -1,8 +1,8 @@
+-// American spelling on the student's screens: "practice", "practicing", "practiced" (the owner, 29 December 2026).
++// American spelling on every screen: "practice", "practicing", "practiced" (the owner: the student's screens on
++// 29 December 2026, the teacher's and author's four sentences on 30 December).
+ //
+ // Every string, template and line of JSX text under src/ and functions/ is read from the parsed code, so a comment or a
+-// name in the code is not counted. What is left with an "s" is listed: two keys nobody sees, and four sentences only a
+-// teacher or an author reads, which the owner has not been asked about yet.
++// name in the code is not counted. What is left with an "s" is listed: two keys nobody sees.
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync, readdirSync } from 'node:fs';
+@@ -38,16 +38,12 @@ const spelledWithS = (file, text) => {
+   return found;
+ };
+ 
+-test('no student screen spells practice with an "s"', () => {
++test('no screen spells practice with an "s"', () => {
+   const left = ['src', 'functions'].flatMap(filesUnder).flatMap((file) => spelledWithS(file, readFileSync(new URL(file, root), 'utf8')).map(() => file)).sort();
+   assert.deepEqual(left, [
+-    'functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs', // a warning to the author of a question
+-    'src/components/teacher/AssessmentSkillInspector.jsx', // a teacher's screen
+-    'src/components/teacher/TestCyclePreview.jsx', // a teacher's screen
+     'src/platform/ccmr/domainReadiness.js', // a key: 'ready_not_practised'
+     'src/platform/mastery/progressPresentation.js', // a key: 'practised'
+     'src/platform/mastery/progressPresentation.js', // the same key
+-    'src/platform/teacher/testCyclePreviewModel.js', // a teacher's screen
+   ]);
+ });
+ 

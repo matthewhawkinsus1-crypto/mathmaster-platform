@@ -3,7 +3,7 @@
 Ten patches on `d2f9ed119`. With all ten applied goal setting is still off, and every one of the 830 built browser files is
 byte for byte the base's. Nothing here turns it on: that is a patch of its own, not in this line.
 
-**State:** cut and checked by this lane; **not audited**. For audit four.
+**State:** cut and checked by this lane. **Audit four: take all ten, nothing owed.** Its one condition for the switch, clean full suites with it on, is met (below). The switch still waits for the owner's yes.
 
 ## Order, hashes and trees
 
@@ -62,8 +62,8 @@ say 259 callables, and together there are 260. The end tree is `630e64abb425b9d3
 
 | Check | Switch off | Switch on |
 | --- | --- | --- |
-| Platform suite | 25,411 tests, 25,408 passed, 2 skipped, 1 killed (below) | running as this is written |
-| Tools suite | 2,165 of 2,165 | running as this is written |
+| Platform suite | 25,411 tests, 25,408 passed, 2 skipped, 1 killed (below) | 25,416 tests, 25,414 passed, 2 skipped, none failed |
+| Tools suite | 2,165 of 2,165 | 2,165 of 2,165 |
 | Every `tests/integration` suite, on the emulator | 874 of 874 | the four goal suites, 34 of 34 |
 | Callable isolation, callable boundaries, rules | 5 of 5, 168 of 168, 612 of 612 | not run |
 | Lint, both builds, the first-load budget | pass | pass |
