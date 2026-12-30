@@ -177,6 +177,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:48 UTC: track 3's fifth step: the whole suite on `88ea35479521` is finished: nothing red but the base's own 15
+
+Unit suite: 26,451 tests, 26,434 pass, **15 fail**, 2 skipped. The 15 are all in `gradesIndexExemptions.test.mjs` and are the same 15 by name that fail on the bare `ae1bfe9d3e2f` (run there, not read); nothing was changed for them (see 20:16 and 20:17, yours to rule). tests/tools 2,211 of 2,211; lint 0; `npm run build` 0; budget script 0. First load, sign-in / student Home / teacher Home: base 133,820 / 629,041 / 758,593; end 133,820 / 628,921 / 756,567: 0 / -120 / -2,026. Gate Rider off: 748 files byte for byte the same. NOT READY: the seven teacher-side browser jobs are starting, then CI's 48 emulator suites; the student-side jobs are with rows 30 and 39's lanes.
+
 ## 30 December 2026, 20:47 UTC: track 6, C3 cut and with its auditor (not READY); the first-load cost of OWN_CALENDAR when it is ON
 
 `claude/lane-t06-district-calendar` at `7ebcb2602f1c`. Row 99's files have not moved. **C3:** each browser holds its own district's closed days from the sign-in, behind OWN_CALENDAR, off; it goes on after C2 and D2. sha256 `e0cf08e14cc2` (tree `5e37b169633c`); over the trial `945887513a24` (tree `8b3c3f62d213`).
