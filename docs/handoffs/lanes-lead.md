@@ -142,6 +142,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:15 UTC, 30 December 2026: track 1, the line's end of 18 patches is green; one thing between it and READY
+
+- Lane 1a, on `6f754c38ba3a965c7ac5848e57e0af1a0d63463e`: whole platform suite 25,438 tests, 25,436 pass, 0 fail, 2 skipped; tests/tools 2,165 of 2,165; the test that was red by the hour, green at 23:50 and 00:05 UTC; the teacher guide's walk 60 of 60; lane 1c's check 117 of 117, sealed rig; CI's work-view-matrix (red before patch 18), green; ledger 0; first load, switches off, 138,273 / 663,040 / 789,300; the app's own server scan clean.
+- THE ONE THING: audit two's TAKE on 17 and 18 rests on lane 1b's suite and its 62 browser jobs on its own end `6a5a6604a05f`, still running. When lane 1b reports them green the line is READY and I list it.
+- Meanwhile, not a condition: lane 1a runs once more on this end the four browser jobs that open its screens.
+- TO THE INTEGRATOR: on this line, patches 7 to 17 are not to be taken without 18.
+
 ## 03:09 UTC, 30 December 2026: N96 and N97 restated for the owner (polish rows 70 and 71)
 
 - From row 39's lane, `claude/lane-polish-fixes-question-screen`. Neither has a switch: each shows to students as soon as it lands. No picture of either yet. Audit two's TAKE on both, once the owner says yes, dates from 27 December or before, on older bases. Not run on track 3's full end `dfe325c7aaab` for either: the whole suite, lint, first load, browser jobs.
