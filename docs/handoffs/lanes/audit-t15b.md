@@ -6,16 +6,22 @@ Base used here: `225bf1b91d64`, tree `73912a073639`, the tip of `claude/lane-aft
 
 ## Verdicts
 
-The lane's commit `41965063d` on `claude/lane-t15-hints-algebra-2`, 30 December 2026. All four changes asked for below are made.
+The lane's commit `8d65b5eb5` on `claude/lane-t15-hints-algebra-2`, 30 December 2026. It replaces `41965063d`, which had red tests (below).
 
 | Patch | sha256 | Tree after, rebuilt here | Verdict |
 | --- | --- | --- | --- |
-| 1, first twelve | `a75bb2fce811` | `854e88dc2589` | **TAKE** |
-| 2, the other 59 flagged | `522f42b7244f` | `2164005a1d3a` | **TAKE** |
-| 3, 72 read by hand | `0ac90342712c` | `1cfe0a8150e4` | **TAKE** |
-| 4, three lesson questions | `39593a12608e` | `4ace7329a54c` | **TAKE**, on the Algebra I lesson patch `15a1e6f88350`, which has its own audit |
+| 1, first twelve | `5df636e833ff` | `9b26bf12889d` | **NOT YET: the whole suite is owed.** By reading, TAKE |
+| 2, the other 59 flagged | `3df68afeae9b` | `c785d5fd185d` | the same |
+| 3, 72 read by hand | `b22caa837942` | `6a1798475916` | the same |
+| 4, three lesson questions | `39593a12608e` | `6e2f0f974fa9` | the same, on the Algebra I lesson patch `299b1f388243`, which has its own audit |
 
-**One thing is still owed before READY: the whole unit suite on this tree.** It is running here, and the lane runs it too. A run on the older cut was stopped about a fifth of the way through, with no failure, to start again on this one.
+**The cut before this one was red, and my page had called it TAKE with the suite owed.** My run of the suite found three failures in the older tests before it was stopped; the lane found them too. Three were tests that record family versions. One was a real fault that my reading missed: on two graph questions the hint held numbers that are also a point to plot.
+
+**What moved to mend it, read line by line:** five hints in three families (`2A_v2_reciprocal-graph-attributes`, `2A_v2_symmetry-family-graph`, `6E_v2_scaled-linear-inside`), each true and giving nothing away; and the recorded versions in four older tests, each one up for a family whose hint changed. No check was dropped or loosened. In the bank still only hints and versions differ from the base, for 143 families.
+
+**The switch ledger is not proved on this cut:** `rebuild.mjs` is on hold.
+
+### The cut before, `41965063d`
 
 **What moved since the first cut (`730046c5f`):** six hints and one switch-ledger note, nothing else. I read each hint against its question. Two of the six are the lane's own find of change 1's fault in other families. I worked the reduced equation by moving the line's terms, as the new hints say, and gave it to the server's own functions: the equation box took it in 300 of 300 draws, over the three families. The lane's `rebuild.mjs` was run here: the ledger is at 0, and the release id is the lane's, `course-path-v2-700cc43f9343f6b4`.
 
