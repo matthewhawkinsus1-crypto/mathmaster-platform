@@ -66,3 +66,15 @@ The shared rig `8590bdb9345e`, "proved" before any page. The built demo school (
 - **A Live Challenge round:** its page needs a server bridge.
 - **The live app on the emulators:** these are the demo school's builds, whose stand-ins and lessons add to every total. The differences are the app's own.
 - A Path practice question and a secure Test were measured on their own test pages, not inside the app.
+
+## Suites and browser jobs, tree `a1a788f586fc`
+
+- Whole unit suite, finished: `tests/platform` exit 0, 25,593 tests, 25,591 passed, 0 failed, 2 skipped; `tests/tools` exit 0, 2,165 passed. The 2 skipped are the repository's own: they run only beside the database emulator (`{ skip: !process.env.FIRESTORE_EMULATOR_HOST }`).
+- CI's planner names 84 browser jobs for these files, because `src/App.jsx` is one of them. 60 were chosen with the lead and are **running, not finished**; results follow here.
+- Emulator suites not run: no file here is server code.
+
+**The other 24 are NOT RUN:**
+
+- `accessibility-certification`: `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-large-text/1`, `browser-large-text/2`, `browser-large-text/3`, `browser-teacher-large-text/1`, `browser-teacher-large-text/2`, `browser-teacher-large-text/3`, `browser-teacher-a11y-sweep/1`, `browser-teacher-a11y-sweep/2`, `browser-teacher-a11y-sweep/3`, `browser-keyboard-sweep/phone-1`, `browser-keyboard-sweep/phone-2`, `browser-keyboard-sweep/phone-3`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`.
+- `interactive-capability-certification`: `certify/capabilities`.
+- `theme-certification`: `browser-readability`, `forced-colours/desktop`, `forced-colours/phone`, `forced-colours-lab/desktop`, `forced-colours-lab/phone`.
