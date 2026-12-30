@@ -2,6 +2,20 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: the launch line with track 3, step 2's end `5dfd33d9f276` (30 December 2026, 08:54 UTC)
+
+Base rebuilt here from the files, every tree the same as `slice-patches/track-sleek-look-on-launch-line/README.md` says (assignments lane's branch, `a1455e98c8`): base `3dcca99e9a0a`, website end `081eeb8a17ad`, **step 2's end `5dfd33d9f27604c4dbfb2b2fc09d8aedbbbaa7e0`**, full end `03906f8da25b`.
+
+**Cut on it: `TEKS-FILES-TEXT-COLUMNS`** (row 31), the only file here that waits for no answer. It touches `TexasStandardsDashboard.jsx`, which track 3 also changes. sha256 `e2fe5cea91639f9cae4a60fdcf038b9e30280acc218ebaf76e9d4b44680ce911`; end tree `b75e8d300cd1699e4ce414a61bf7296a1763762a`. It also applies plain on track 3's full end: tree `5c52f09e5102`.
+
+- **Against the audited cut `28c4a6f51ebe`:** no product, test or note line differs; one ledger record file moved.
+- **Ran:** ledger exit 0 from its parent and in one step from `9c9f13f819e7`, on both ends; 162 of 162 tests in the 21 near files, the order test among them; with the cure taken out its test is red; lint exit 0; first load 0 by content at sign-in and on both Homes. No server function, no switch.
+- **Not run on this tree:** the whole unit suite, because no product line changed; browser jobs. The three browser jobs passed on tree `0138138ff1e8` on 26 December.
+
+**Already in track 3, nothing to cut:** the owner's four approved here. Q347 and O64 are `0030` to `0035`; O51 is `0058` and `0059`; O50 is `SERVER-03` and `SERVER-04`, so its words come with track 3's server part.
+
+**Not built:** the patches for his open questions, `CASE-REVIEW-FOUND-AND-SAID-ONCE` and `SET-2-OWNER-GATED-AFTER-ROW-18`. They stay as cut on the older base.
+
 ## THE OWNER'S OPEN QUESTIONS, AND WHAT FITS THE AFTER-RELEASE LINE (30 December 2026, 06:53 UTC)
 
 **The lead's word, 06:54 UTC:** the tip of `origin/claude/lane-after-release-set` is the base for new cuts. This lane cuts once, on top of the fourth set, when the finisher names its end there and the owner has answered. Until then nothing is cut.

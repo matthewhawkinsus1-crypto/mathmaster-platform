@@ -1,4 +1,4 @@
-From f2af5e4c06cce18219efdf5892a5994d06fbd00d Mon Sep 17 00:00:00 2001
+From d5d9f42cd3147a1773dbd5e0c8214c15d13d6125 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:02:16 +0000
 Subject: [PATCH 1/2] The text columns of TEKS & Mastery's files are written
@@ -27,10 +27,10 @@ index 0000000000..418298ada2
 +
 +Held by `tests/platform/teksFilesTextColumns.test.mjs`.
 diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
-index d5cc8ae7a4..52db4688bc 100644
+index 0807b3288a..8728d4a77a 100644
 --- a/src/TexasStandardsDashboard.jsx
 +++ b/src/TexasStandardsDashboard.jsx
-@@ -33,7 +33,9 @@ import CcmrDashboard from './components/teacher/CcmrDashboard.jsx';
+@@ -38,7 +38,9 @@ import { signedInEmail } from './services/goalEvidenceService.js';
  // A stored code by its own label (functions/shared/questionMetadata.mjs), never the code itself.
  const labelOf = (list, key) => list.find((entry) => entry.key === key)?.label || questionKindWords(key);
  const pct = (value) => `${Math.round(Number(value) || 0)}%`;
@@ -98,7 +98,7 @@ index 0000000000..a5a320dd05
 2.43.0
 
 
-From f1c36755dd2f1db3bbacf212fca0e2d63ecb9b4c Mon Sep 17 00:00:00 2001
+From fa3a32519e1517f32b5bf40eef18a0b3575ae544 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 14:13:57 +0000
 Subject: [PATCH 2/2] Ledger: The text columns of TEKS & Mastery's files are
@@ -110,10 +110,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PPa99SVXNGavpporeK
  1 file changed, 1 insertion(+)
 
 diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-index 7fc70f287c..6934f4a5b3 100644
+index 3c6086ab33..9c810eef51 100644
 --- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
 +++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
-@@ -19,6 +19,7 @@
+@@ -22,6 +22,7 @@
  {"key":"6f59c4a6d28dba36","at":"+348,4","box":"a","what":"TEKS & Mastery wears the product's own buttons, for the owner's yes (notes/teks-screen-buttons.md)"},
  {"key":"6f861e41e5f79bdc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
  {"key":"7769dcea33095a71","at":"+344,3","box":"a","what":"The class grid and TEKS & Mastery say what a blank question does (polish walk row N69); waits for the owner's yes; notes/blank-questions-said.md"},
