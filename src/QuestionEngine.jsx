@@ -319,6 +319,13 @@ const barActionLabel = (label) => {
 // can "no tool work" be said of an attempt (teacher signals).
 const ANSWER_BOX_TYPES = ['multiAnswer', 'fraction', 'orderedPair', 'system', 'table', 'literal'];
 
+// What a question says and which version it is: equal for two builds of the
+// same question. The rest of the delivery record is not part of what it says.
+const questionAsShown = (question) => {
+  const { familyDelivery, familyPinNotice, ...shown } = question || {};
+  return stableStringify([shown, familyDelivery?.fingerprint]);
+};
+
 function QuestionEngineBody({
   question,
   onGrade,
@@ -956,11 +963,17 @@ function QuestionEngineBody({
    * again could not be submitted until the student changed an answer. The
    * question this state belongs to is remembered, not a first-run flag, so
    * React's development double mount is not mistaken for a new question.
+   *
+   * A question built again unchanged (`questionAsShown`) is the same question:
+   * the answer typed into it and what the student has open stay. Another
+   * problem (`generationKey`) is new, whatever it says.
    */
-  const resetForQuestionRef = useRef(processedQuestion);
+  const resetForQuestionRef = useRef({ question: processedQuestion, generationKey });
   useEffect(() => {
-    if (resetForQuestionRef.current === processedQuestion) return;
-    resetForQuestionRef.current = processedQuestion;
+    const was = resetForQuestionRef.current;
+    if (was.question === processedQuestion) return;
+    resetForQuestionRef.current = { question: processedQuestion, generationKey };
+    if (was.generationKey === generationKey && questionAsShown(was.question) === questionAsShown(processedQuestion)) return;
     setAnswerState(EMPTY_ANSWER_STATE);
     setFeedback(null);
     setLastSubmittedResponseKey(record.lastResponseKey || '');
