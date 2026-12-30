@@ -137,7 +137,11 @@ The first audit's four changes:
 
 Tree `a03d0ee31f2b` to `dc46d0947a52`, rebuilt here. One family, `5A_v2_distribution`; only its number ranges and its version change. Over 1,000 draws of each version: before, the constant was 0 in 65 and 87, and the number in front was 1 in 73 of the first; after, none. My own solution of every draw agrees with its key, before and after. Its new test is red in three of four when the old bank is put back; the fourth guards a fault that version never had. The ledger asks for six boxes, all expected: the version, three ranges and two of the release identity. They are the joiner's to write. The whole suite is owed.
 
-## The ledger helper `rebuild.mjs`: TRUSTED at `5d8a8d11af60`, with one false stop to mend
+## The ledger helper `rebuild.mjs`: TRUSTED at `492bff62d9db`
+
+`26fc5d99c` on `claude/lane-t15-hints`. It differs from `5d8a8d11af60`, judged below, only by the cure for the false stop. All 28 planted faults stop it with no box, two clean patches end at 0, and so do the real Algebra II cut (release `course-path-v2-653fd71d0f7b7182`) and SAT patches 1 to 4. The lane's own test passes here, 29 of 29. The word is for this sha256 only.
+
+### `5d8a8d11af60`: trusted, with one false stop, now mended
 
 `254dbf3bc` on `claude/lane-t15-hints`. **When this version ends at 0, it can be believed.** All 28 planted faults stop it with no box: the first 22, and six new ones (hints deleted, or emptied, in bank and drafts together; a key written twice; a bank that is a link; a hint moved down to one version; a server file made runnable). Two clean patches end at 0. The lane's own test passes here, 28 of 28.
 
