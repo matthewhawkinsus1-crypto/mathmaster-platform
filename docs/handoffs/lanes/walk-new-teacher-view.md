@@ -2,6 +2,13 @@
 
 Branch `claude/lane-walk-new-teacher-view`. A visitor walk of the NEW teacher view, made-up demo school only. Newest entry on top.
 
+## 2026-12-30 06:52 UTC: fit on the new line, tried and not cut; W3 to W16 are still open
+
+- **New line:** `origin/claude/lane-after-release-set` at `7e54fc738c6c`. All new work is cut from it. It holds neither set 1 nor the lanes' fourth set.
+- **Tried in order, set 1 first, then patches 4 to 17, without the rest of the fourth set.** 3 of set 1 and patches 6, 8 and 17: clean. Patches 4, 5, 7, 9, 11, 12, 13, 14, 15 and 16: code clean, ledger rows to join. **Patch 10: one line of code to join,** the message after "Assign to class" in `TeacherWorkspace.jsx`, which has a second form there for a district with no Google Classroom (behind a switch that is off). My sentence fits both forms.
+- The set files as they are do not apply there, because of those rows and the journeys file; each needs one new cut. **Nothing was cut, no test was run.**
+- **The owner's answers:** none of W3 to W16 is on `docs/commercial/owner-decisions.md` (read to Q724, 30 December).
+
 ## 2026-12-28 01:20 UTC: the fourth set mended its test; my files stand; the audit takes all six
 
 - **The fourth set's end tree is `d7fe73f8391b` now** (its file 0060 mended the test I reported). My six files apply there unchanged. Trees after sets 2 to 7: `7bd543337389`, `e51f4d660946`, `dd9be2a6e984`, `ce2979179821`, `1d21e62d93ca`, `11a39bf69f8d`. Ledger in one step from `main`: exit 0. `gradeExportReasonWords.test.mjs` passes there: 3 of 3.
