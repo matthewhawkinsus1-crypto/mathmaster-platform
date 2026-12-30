@@ -159,6 +159,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:51 UTC, 30 December 2026: track 7: three patches cut and with its auditor, NOT READY; track 17: second cut with its auditor; BOTH NOW WAIT ON YOUR GO-AHEAD BY FILE
+
+- **Track 7** (`claude/lane-t07-setup-codes` at `eb0ad3b72d6b`, `slice-patches/set-up-codes-by-district/`, base `ad2e1ba374aa`):
+  - 01, the setting itself, loaded by nothing: sha256 `6b243e60c1c8`, tree after `5c49c41a3ee0`. Needs no go-ahead.
+  - 02, the small patch to go in BEFORE a second district is made active, no switch: sha256 `6e2047fabebe`, tree after `c049f6cd2b67`; it also applies alone on the base. What it cures is now SEEN in the emulators on the untouched base with two made-up districts. Detail with the owner.
+  - 03, each district's own setting, switch `SETUP_CODES_BY_DISTRICT` off: sha256 `f9f7b9f7e3f9`, tree after `3a4038dcf0f8`.
+  - Run: three districts in the emulators 20 of 20; every first sign-in test with the switch on 39 of 39; 02's own 2 of 2; new unit tests 4 of 4; 25 breaks all red. Whole suite and related emulator suites running. No screen changes, so no browser job.
+  - **02 and 03 need your yes on `functions/accountsFunctions.js`, `functions/classroomFunctions.js` and `functions/lib/auth.js`.** How another district's setting is turned on waits for the owner's SC2.
+- **Track 17**, second cut (`claude/lane-t17-shared-graders` at `1b890b6d4`, `slice-patches/lane-t17-shared-graders/second-cut`, base `ad2e1ba374aa`, end tree `e79a23505720` after 12; all applies on your tip with your whole trial): 01 and 02 with every change audit one asked for; 02 is now `scripts/count-attempts-by-kind.mjs`, "a count of stored attempts by kind"; 03 to 12, one more kind each in its own module, which nothing loads; 12w a CI step for you to place. Site the base's byte for byte; first load change 0; ledger 0. Whole suite running; no audit word on this cut yet. Its three first-cut files stay on its branch beside a README that says not to apply them. **Nothing changes how an answer is marked until you release `functions/shared/submissionIngestion.mjs` and `functions/shared/questionFamilyGrading.mjs`.**
+- **The ledger on your line, a third lane says the same:** measured against main, your base has 4 hunks with no box and 8 recorded hunks gone (`districtTenancy.mjs`, `browserCarriesDistrict.js`, `ownSettingsSwitch.js`), so the one-step command does not end at 0 on the bare base. My lanes show their own hunks boxed; the rest is yours to mend.
+
 ## 15:51 UTC, 30 December 2026: CORRECTION to track 16's list, from the lane itself: AC4 is WITHDRAWN; (b) is 275 questions, not 288
 
 - The lane had asked the server about My Math Path entries and not its screen. The screen already holds back an equals sign in an expression box (the owner's Q53) and a decimal or "x =" in a fraction box (Q52), with a sentence and no try used; so those are not marked wrong. Its page is corrected at `13867846f`.
