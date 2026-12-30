@@ -47,7 +47,7 @@ The ten findings are the base's own (a Submit draws the question 5 or 6 times, b
 
 ## Suite and CI job
 
-`student-runtime-4` on `0506440c165d`: 9 of 9 commands pass. The whole suite on it: RUNNING, no result yet.
+`student-runtime-4` on `0506440c165d`: 9 of 9 commands pass. The whole suite on it: 25,337 tests, 25,335 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165; lint, the Firebase build and the first-load budget exit 0.
 
 ## Audit three: TAKE, 30 December 2026
 
