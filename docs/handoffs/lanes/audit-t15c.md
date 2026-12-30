@@ -1,6 +1,6 @@
 # Audit, track 15, the exams: SAT hints
 
-30 December 2026. The lane's second cut, `751333b2a` on `claude/lane-t15-hints-exams`. Base `3c48a26ae7e4`, tree `b2ba46937cc0`.
+30 December 2026. The lane's third cut, `ebfd89b93` on `claude/lane-t15-hints-exams`. Base `3c48a26ae7e4`, tree `b2ba46937cc0`.
 
 ## Verdicts
 
@@ -8,13 +8,16 @@
 | --- | --- | --- | --- |
 | 1, first 40 | `31b07f99d04f` | `642c8ea2e6ed` | **TAKE** |
 | 2, next 41 | `99e70f2be95a` | `57c03f63d360` | **TAKE** |
-| 3, next 43 | `ef1a45465c8a` | `0b6018fdda48` | **TAKE WITH CHANGES**: one recorded hint, below |
-| 4, last 42 | `9070b7d54642` | `d04f6aaed3b0` | **TAKE**, on a mended patch 3 |
-| 5, six tables | `d229e1ef90fc` | `8ca3348a23a5` | **TAKE**, on a mended patch 3 |
+| 3, next 43 | `6e76493ea1f0` | `a823c6996ae9` | **TAKE** |
+| 4, last 42 | `9070b7d54642` | `56d82838ac6c` | **TAKE** |
+| 5, six tables | `d229e1ef90fc` | `fcd91a4720c1` | **TAKE** |
 
-**One thing is owed.** `practiceLikeThisPolynomials.test.mjs` is red from patch 3 on, and green on the base. Its record, `tests/platform/fixtures/module2SupportSurfaces.json`, still holds the old hint of `dol2r-pr-11` in two rows. Put the new hint there. Every other field of the four lessons it records is as before, so the test itself stays as it is.
+No change is owed. **One run is still owed before READY: the whole unit suite on tree `fcd91a4720c1`.** The lane has it in hand; it was not run here.
 
-The nine hints and the README line asked for below are done. Between the two cuts only those nine hints moved, with their versions, digests, one lesson's version number and the `NOT_AGAIN` list.
+What moved between the cuts:
+
+- **First to second:** the nine hints below, with their versions, digests, one lesson's version number and the `NOT_AGAIN` list; and the README line for patch 5.
+- **Second to third:** two lines of `tests/platform/fixtures/module2SupportSurfaces.json`. It held the old hint of `dol2r-pr-11`, so `practiceLikeThisPolynomials.test.mjs` was red from patch 3 on. It is green now, and the test itself was not touched. 19 test files on the third cut: 239 of 239, none skipped. Ledger 0.
 
 The two "Change" sections below are the first reading, of `71d8e90c9`.
 
@@ -72,7 +75,7 @@ The mended `rebuild.mjs` (`aa029d5e5`) refuses patch 5, with the four or on top 
 - **The pinned digests** (counted on the first cut): 83 values move, and every one belongs to a family these patches change. None is added or taken away.
 - Lint: no error.
 
-- **521 near test files** on the second cut, rebuilt: 6,086 tests, 6,085 pass, none skipped. The one red is above.
+- **521 near test files** on the second cut, rebuilt: 6,086 tests, 6,085 pass, none skipped. The one red is the record above, mended in the third cut.
 - **Sealed rig, "proved".** All 55 hints and the six tables, at phone (390) and laptop (1366) width, in a copy of the student's hint box: nothing too wide, no stray marks, no page error. MathLive marks an error in all six old tables and in none of the six new ones.
 - No file under `src/` changes, and the release files do not move.
 
