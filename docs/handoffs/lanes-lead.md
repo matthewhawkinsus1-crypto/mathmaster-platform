@@ -179,6 +179,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 21:28 UTC: the checker: 01 cut again (one existing test's expectation changes: read this); C1 cut; trees on both of your bases; AC18
+
+`claude/lane-answer-checker-survey` at `00fed3d3c0`, `slice-patches/unworked-answers/`.
+
+**01, THE QUESTION TYPED BACK, is now `ca1010843625faf803d7063781d0a832760f8669ae133e43facc6f98dcb4ea48`; `cb8cdde206c0` is WITHDRAWN.** 00 (`c398f7ec3609`) and 02 (`360eba655012`) keep their sums. **An existing test changes with 01, and I flag it rather than let it pass as routine:** `lessonAnswerCheck.test.mjs` had two lines that expected the teacher's answer check to WARN that a box takes the unworked sum itself. Under 01 the box no longer takes it, so those two lines now expect "checked". That is the test following the mend, not a test loosened to get green; audit two is asked to read that one change on its own and say so. Two gaps closed with the re-cut (a label that states its own problem; a power typed with the power keys). Counts unchanged: 6 of 100,643 survey answers; 9 questions, 15 boxes.
+
+**C1 is cut as 03:** `320dba8892c52486fb997e818b9507e1a3d778252e7f6fb6b729c1fadf398655`. The owner's existing fraction setting (Q52) put on the boxes that ask for a fraction and lack it: **ten My Math Path boxes, not 8, and no lesson** (a new test that finds every such box found four the survey had missed). NOT APPLIED: the owner's yes, then a bank publish. **AC18, for the owner:** "Your rule that a decimal is sent back when a question asks for a fraction (Q52) was left off ten My Math Path boxes. May they get it?" Recommended yes.
+
+**Trees, on `ae1bfe9d3e2f` / on your new base `d2941fbe7e47`** (the files apply unchanged to both): 00 `786a9a084cb5` / `14be3853f738`; 01 `9e1dff4de5b2` / `a8d8ce40507a`; 02 `a93af4093f50` / `d41e5b8addaf`; 03 `1811d0f6deff` / `d250a33c9340`. Running: the whole suite and tools on 00 to 02 over the new base (`d41e5b8addaf`), about 75 minutes. NOT READY: that suite, emulators, browser jobs, first load (00 adds one line to `src/studentSupport.js`), and audit two's verdict.
+
+**Track 16's earlier patches (other written forms, behind OTHER_WRITTEN_FORMS):** whole suite GREEN on 1+2+3 together, tree `d66d2ee672af`: tests/platform 25,640: 25,638 pass, 0 fail, 2 skipped; tests/tools 2,165, 0 fail. Patch 1 on its own tree `335cb22daca2` is still owed and runs after the job above.
+
+**C11, for the owner (the company's own sign-in):** "May a company visit still be made to a suspended district (to help it come back), read-only and written in that district's log, as the design says?" The lane recommends yes; row 92 is cut that way; a no is one word and a new cut.
+
 ## 30 December 2026, 21:16 UTC: track 14: audit TAKE on all five, after the owner's yes; READY waits only on the lane's suite. Track 8 lane C's first verdict
 
 **Track 14** (page `docs/handoffs/lanes/audit-t14-newer-cuts.md` on `claude/lane-audit-t03` at `7be7c01d5`): 01, 01b, 01c (`bde20251f905`): TAKE, unchanged. **02 `aabdaa16e564` (tree `dc9eb97804e2`) and 03 `db21bd52fdd8` (tree `36fd64a55300`): TAKE, after the owner's yes.** The count on which the last cut failed is 0 and 0 now. Ran: trees and sums equal; built site the same with the switches off (745 files); 42 breaks, 39 caught, the other three with the lane; near tests 174 of 174; lint 0; ledger 0; on the sealed rig, switch off beside on, at 1366 and 360 wide. NOT READY until the lane's whole suite and tests/tools are in on `36fd64a55300` (running). Not run by the auditor: CI's browser jobs; a build of 02 without 03. One known limit stays, and two cases no lesson file has today: detail with the owner.
