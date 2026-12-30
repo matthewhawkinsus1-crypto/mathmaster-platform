@@ -10,6 +10,12 @@
 | The second design: `docs/plans/2026-12-29-coordinator-role.md` (Q689) | Pushed. **Audit one: TAKE, for the owner to read** (`136567fac1e3`). Asks for K1 to K13, R1 (shared with the company design), R5 and I2 (its section 10). Ten questions for the owner (its section 13) |
 | Code, patches | None. This lane builds nothing |
 
+## Track 3 (30 December 2026): the build, off
+
+- **Base:** `ad2e1ba374aa`, tip of `claude/lane-after-release-set`. Auditor: the track's own.
+- **Questions:** C1 to C10, posted by the lanes lead for the owner. None answered yet.
+- **Patch 01, A-VISIT-LEAVES-A-LINE:** cut, not READY. Its hash, trees, what was run and what waits: `slice-patches/company-sign-in/README.md`.
+
 ## How the facts were read
 
 - Read from the code on `9c9f13f819e7`. **This lane ran no test suite, emulator or browser**, and nothing against a live project.

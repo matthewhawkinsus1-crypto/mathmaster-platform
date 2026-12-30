@@ -1,0 +1,958 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 28b86c072..6cc9fa831 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -24,7 +24,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | --- | --- | --- | --- | --- |
+ | `accessMoves` | A job, written when a student's teacher changes, to make their records readable by the new teacher only. Record id: student id. | ID | teacher email | Deleted automatically once every record names the student's current teacher, usually within 15 minutes (finishAccessMoves). |
+ | `activePathLocks` | A lock that marks one student as having an open My Math Path practice session for one skill and one week slot or retention check, pointing at that session. Record id: hash of student id + target skill + framework + week slot. | ID | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `adminAuditLog` | One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. Record id: random id. | name, ID | admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `adminAuditLog` | One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. A visit by the company's own sign-in (off, and nobody holds it) is a line here too: who, when, why and until when, and which student's record was opened. Record id: random id. | name, ID | admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `aiLessonImports` | One teacher's lesson import, made with Create from my lesson: the uploaded PDF's record, its status, the course and kind chosen, a short note, and where the file is kept; later the draft. Kept 30 days, then the file and the record are deleted. Record id: generated import id. | none | teacher uid; the teacher's note (up to 500 characters); the file itself is in Cloud Storage under lessonImports/{district}/{import id}/. A teacher may upload a file with student information in it; the screen says not to. | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `aiUsageBudgets` | One district's monthly AI budget, in millionths of a dollar. Written by an operator; absent means the fixed default. Record id: district id. | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `aiUsageLedger` | One line per AI request: the district, the part (the import), the model tier, tokens in and out, the cost, the outcome and the teacher's account id. No request text and no email. Record id: generated id (made when the spend is reserved). | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+@@ -195,7 +195,7 @@ The same for every district. Never part of a district's export or deletion.
+ 
+ | Collection | What one record is | Why no district owns it | Student data | Other personal data | Kept how long |
+ | --- | --- | --- | --- | --- | --- |
+-| `adminControl` | The platform administrator's control document for the whole deployment: whether the pre-production reset is locked, and when and by whom it was locked. | The platform administrator's own control document for the whole deployment (the pre-production reset and its lock). Not in 2.5. Reached only by its whole path, which the scan did not read until 2026-12-10. | none | the uid and email of the administrator who locked it | The platform's own. Not part of any district's export or deletion. |
++| `adminControl` | The platform administrator's control document for the whole deployment: whether the pre-production reset is locked, and when and by whom it was locked. And, once the company's own sign-in is used (off, and nobody holds it), one document for that account: whether it is on, and its one open visit to a district (which, and until when; no student is named here). | The platform administrator's own control document for the whole deployment (the pre-production reset and its lock). Not in 2.5. Reached only by its whole path, which the scan did not read until 2026-12-10. | none | the uid and email of the administrator who locked it; a fingerprint of the company account's address | The platform's own. Not part of any district's export or deletion. |
+ | `classroomPushQueueState` | The lease that keeps two runs of the scheduled Google Classroom grade push from overlapping: one time stamp. | The lease that keeps two runs of the one scheduled Classroom push from overlapping: one for the whole deployment, about no district's people. Not in 2.5. Reached only by its whole path. | none | none | The platform's own. Not part of any district's export or deletion. |
+ | `pathBankReleases` | A marker of which release of the shared My Math Path question bank has been applied. | Releases of the shared question bank. Not in 2.5: classified with the bank it describes. | none | none | The platform's own. Not part of any district's export or deletion. |
+ | `pathContentReleases` | The release manifest saying which content release of each assessment framework is current. | Release manifests of the shared question bank. Not in 2.5: classified with the bank it describes. | none | the administrator’s id who last changed it | The platform's own. Not part of any district's export or deletion. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f29..3f63cef7c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -154,6 +154,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `TEST_BLANK_ANSWER_SWITCHES.useToolRule` | `functions/lib/testBlankAnswer.js` | off | on a secure Test or Retest, read a tool the student never touched as unanswered, by the tool's own rule, where today a value the tool opened with counts as an answer: the "no answer yet" label, the answered count and the teacher's "left blank" follow, and that item writes no mastery evidence at release; no score, and nothing already stored, changes | `secureTestBlankAnswer.test.mjs` ("off as shipped", every tool's score the same off and on), `tests/integration/secureTestBlankAnswer.test.mjs` (two students through the callables) |
+ | `PATH_ACTIVE_TIME_SWITCHES.record` | `functions/lib/pathActiveTime.js` (the owner's F7, 2026-12-11) | off | have `submitPathResponse` keep a My Path session's active time (what the browser reports, at most 15 minutes an answer and never more than the real time since the last counted answer) on the session, and show the week's sum in the history and the teacher's rows; no new callable | `pathActiveTime.test.mjs` ("the switch is off as shipped", "writes active time only with the switch on"), the journey suite's `classWeek` (off: no session holds active time) |
+ | `SCHOOL_SWITCHES.records` | `functions/lib/schoolStore.js` | off | read, list and create school records, and let an outside id link to a school | `schoolStore.test.mjs` ("the switch is off as shipped", "off means off", "nothing else loads the school store") |
++| `COMPANY_SIGN_IN.visits` | `functions/shared/companyAccount.mjs` (`docs/plans/2026-12-29-company-sign-in.md` on `claude/lane-company-sign-in-design`) | off | let the company's own account start a visit to one district, written first in that district's own log; it also needs an address on `COMPANY_ACCOUNT_FINGERPRINTS`, empty as shipped, and an account record that says it is on, which nothing here writes; no callable reaches it yet | `companyVisits.test.mjs` ("as shipped it is off, and nobody is on the list", "off, or with nobody on the list, every function refuses before it touches the database", "nothing loads the visits") |
+ | `ROLE_SWITCHES.issueRoleClaims` | `functions/shared/platformRoles.mjs` | off | put `platformAdmin` on a platform administrator's sign-in (an address on `PLATFORM_ADMIN_EMAILS`, empty as shipped; with no role and no district) and `districtAdmin` on a teacher whose own staff record lists it, beside the district label | `platformRoles.test.mjs` ("off as shipped", "signInClaims: off, the very object given", "resolveSignedInRole off") |
+ | `TEACHER_GUIDES` | `src/platform/teacher/guides/teacherGuidesSwitch.js` (the build defines `globalThis.__TEACHER_GUIDES__` from it, `vite.config.js`; `docs/plans/2026-12-22-built-in-ai-design.md`, part B) | off | `true`: help in the new teacher view, with the guides the owner has checked and no other (the test refuses `true` until every guide has the owner's date). `'preview'`: every guide, unchecked ones marked, for the owner's check and the browser checks, never a release. No AI, no server function, no request and nothing stored | `teacherGuides.test.mjs` ("teacher help ships off, and cannot ship on with a guide the owner has not checked"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in each slice's report) |
+ | `YOUR_SCHOOL` | `src/platform/admin/yourSchoolSwitch.js` (the build defines `globalThis.__YOUR_SCHOOL__` from it, `vite.config.js`; `docs/plans/2026-12-23-school-page-design.md`) | off | `true`: Administration has a first tab, "Your school", for the root administrator only: the school's settings, counts of classes, teacher accounts and students, and what is missing. Read-only. It reads the list Classes & rosters already reads and keeps only the counts. No new server function, rule, role or stored record | `yourSchool.test.mjs` ("it ships off: no tab, no address, and the build folds it out"); off, the build is byte for byte `main`'s (`diff -r` of two exact builds, in the slice's report) |
+diff --git a/docs/plans/switch-ledger/functions/lib/companyVisits.js.json b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
+new file mode 100644
+index 000000000..b567f9bf4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/companyVisits.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"d6f887c86a2cb4e2","at":"+1,232 (added)","box":"b","what":"New file: the company's visits and the line each leaves; loaded by nothing, and COMPANY_SIGN_IN.visits off refuses before the database is touched"}
++]
+diff --git a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+index 2da30cba5..2cc793dfd 100644
+--- a/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
++++ b/docs/plans/switch-ledger/functions/lib/studentKeptRecords.js.json
+@@ -17,6 +17,7 @@
+ {"key":"b910c8e1001e631a","at":"+74,289","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"c22984d9c0e94ed5","at":"+381,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
+ {"key":"d2b182bd54cd54a5","at":"+59,2","box":"d","what":"Fix: every audit entry is kept without a deleted student, taken only from where ids are kept; every other word, and who did it, stays."},
++{"key":"da2c89554ec92db8","at":"+89,6","box":"b","what":"A log line marked company: true keeps who, when and why when its student is deleted with their kept records; no line carries the mark while COMPANY_SIGN_IN.visits is off, so every line is treated as before"},
+ {"key":"e0147ff0e30a953a","at":"+303,2","box":"d","what":"Speed only: audit entries are rewritten several at a time, each entry's text made once for all the students."},
+ {"key":"e0410884f408ddb4","at":"+8,4","box":"d","what":"Header: which records a deletion keeps, and how."},
+ {"key":"e59f6a26f8b6bb3d","at":"+44","box":"d","what":"Fix: every audit entry that names a deleted student is kept without them; others in it, a longer id on the roster included, and who did it, stay."}
+diff --git a/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
+new file mode 100644
+index 000000000..ceabf81d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/companyAccount.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a4d212230a352eb2","at":"+1,127 (added)","box":"b","what":"New file: who may hold the company account (nobody: an empty list) and the switch COMPANY_SIGN_IN.visits, off"}
++]
+diff --git a/docs/plans/switch-ledger/notes/company-visits.md b/docs/plans/switch-ledger/notes/company-visits.md
+new file mode 100644
+index 000000000..2980072b3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/company-visits.md
+@@ -0,0 +1,6 @@
++# The company's own sign-in, piece 1: the visit and its line
++
++Lane `claude/lane-company-sign-in-design` (the owner's Q685 and Q686). Off: `COMPANY_SIGN_IN.visits` is false, nobody is on the list, and nothing loads `functions/lib/companyVisits.js`.
++
++- **`functions/shared/companyAccount.mjs`, `functions/lib/companyVisits.js`:** new files, box (b).
++- **`functions/lib/studentKeptRecords.js`:** a line of the administrative log marked `company: true` is not emptied when a student is deleted with their kept records; it loses the student, as every line does by default. No line carries that mark while the switch is off, so every line there is today is treated exactly as before (`studentDeletion` and `studentPurge` emulator suites, unchanged). Box (b).
+diff --git a/functions/lib/companyVisits.js b/functions/lib/companyVisits.js
+new file mode 100644
+index 000000000..260a57305
+--- /dev/null
++++ b/functions/lib/companyVisits.js
+@@ -0,0 +1,232 @@
++"use strict";
++
++/**
++ * THE COMPANY'S VISITS TO A DISTRICT, AND THE LINE EACH ONE LEAVES
++ * (docs/plans/2026-12-29-company-sign-in.md on claude/lane-company-sign-in-design,
++ * sections 2 to 5; the owner's Q685 and Q686).
++ *
++ *   startVisit(db, { auth, district, reason })            a visit: its line and its place, in one step
++ *   readInVisit(db, { auth }, read)                       the ONE way to read anything during a visit
++ *   openStudentRecord(db, { auth, studentId, reason })    the line for one student's record, and its place
++ *   readStudentInVisit(db, { auth, studentId }, read)     the one way to read that student's record
++ *   endVisit(db, { auth })                                the visitor ends it: its line, in one step
++ *
++ * THE LINE IS THE DISTRICT'S. It goes in that district's own administrative
++ * log (adminAuditLog), with its label, so it leaves with the district's export
++ * and is deleted with the district's records, and the page that shows that log
++ * shows it.
++ *
++ * NO LINE, NO VISIT:
++ *   - the line and the visit are written together or not at all, before
++ *     anything of the district is read for the visitor;
++ *   - every read asks for the line again. A visit whose line is not there
++ *     reads nothing, whatever the account's record says.
++ *
++ * A LINE IS WRITTEN ONCE. Each has an id made from its visit, and is only ever
++ * created: written twice, it is refused. The end of a visit is a line of its
++ * own and leaves the first as it was. Nothing in this file changes or deletes
++ * a line, and no browser may (firestore.rules, adminAuditLog). One change is
++ * made elsewhere, by the owner's rule for every line of this log: a student
++ * who is permanently deleted is taken out of it, and who came, when and why
++ * stay (studentKeptRecords.js).
++ *
++ * ONE VISIT AT A TIME. adminControl/companyAccount-{uid} says whether the
++ * account is on, and holds the one open visit. Starting another ends the first
++ * and says so in the first district's log. It is read fresh each time and
++ * never kept, so an account turned off is refused at its next question.
++ *
++ * VIEW ONLY. This file writes lines and the account's own record, and nothing
++ * else. It cannot see what `read` does: the callables that will use it are a
++ * later piece, each with its own fields and its own test.
++ *
++ * LOADED BY NOTHING (a test holds it), and off: with
++ * COMPANY_SIGN_IN.visits off, or nobody on the list, every function here
++ * refuses before it reads or writes. Nothing here turns an account on.
++ */
++const crypto = require("node:crypto");
++const { FieldValue } = require("firebase-admin/firestore");
++const { HttpsError } = require("firebase-functions/v2/https");
++
++const LOG = "adminAuditLog";
++const DISTRICTS = "districts";
++const ROSTER = "grades";
++const ACTIONS = Object.freeze({
++  started: "company_visit_started",
++  ended: "company_visit_ended",
++  studentOpened: "company_student_record_opened",
++});
++const ENDED_BY = Object.freeze({ visitor: "the visitor", anotherVisit: "another visit" });
++/** Districts a visit may help. One whose contract has ended is closed. */
++const OPEN_TO_VISITS = Object.freeze(["setup", "active", "suspended"]);
++const DISTRICT_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
++
++const WORDS = Object.freeze({
++  ended: "This visit has ended. Start another from the company page.",
++  noDistrict: "There is no such district.",
++  closed: "This district is closed.",
++  approval: "This district approves each visit, and that is not available yet.",
++  notHere: "There is no such student in this district.",
++  notOpen: "Open this student's record first, and say why.",
++});
++
++let company = null;
++let tenancy = null;
++let recordRules = null;
++const load = async () => {
++  if (!company) company = await import("../shared/companyAccount.mjs");
++  if (!tenancy) tenancy = await import("../shared/districtTenancy.mjs");
++  if (!recordRules) recordRules = await import("../shared/districtRecord.mjs");
++};
++
++/** Refusals reach the browser as a callable's. */
++const asRefusal = (error) => (error?.name === "CompanyVisitError" ? new HttpsError(error.code, error.message) : error);
++const deciding = (decide) => {
++  try {
++    return decide();
++  } catch (error) {
++    throw asRefusal(error);
++  }
++};
++
++const accountRef = (db, uid) => db.collection("adminControl").doc(`companyAccount-${uid}`);
++const lineRef = (db, id) => db.collection(LOG).doc(id);
++const startedLineId = (number) => `company-visit-${number}`;
++const endedLineId = (number) => `company-visit-${number}-ended`;
++const studentLineId = (number, opened) => `company-visit-${number}-student-${opened}`;
++const isoOf = (ms) => new Date(ms).toISOString();
++
++/** A line, as every line of this log is written, with the district it belongs to said outright. */
++const line = (district, who, action, target, details) => {
++  const record = {
++    actorUid: who.uid,
++    actorEmail: who.email,
++    company: true,
++    action,
++    target,
++    details,
++    createdAt: FieldValue.serverTimestamp(),
++  };
++  // Named, never the request's district or the current one: it is the district visited that keeps the line.
++  const stamped = tenancy.stampDistrict(LOG, record, district);
++  if (stamped.district !== district) throw new HttpsError("failed-precondition", "The visit was not started, because it could not be recorded.");
++  return stamped;
++};
++
++/** The account's record, if it says this very account is on; else a refusal that says no more. */
++const accountThatIsOn = (snapshot, who) => {
++  const account = snapshot.exists ? snapshot.data() : null;
++  if (account?.on !== true || account.fingerprint !== who.fingerprint) {
++    throw new HttpsError("permission-denied", company.NOT_THE_COMPANY_ACCOUNT);
++  }
++  return account;
++};
++
++const isOpen = (visit, nowMs) => Boolean(visit) && Number.isFinite(visit.untilMs) && nowMs < visit.untilMs;
++
++const refuseClosedDistrict = (id, recordSnapshot, settingsSnapshot) => {
++  const record = recordSnapshot.exists ? recordSnapshot.data() : null;
++  const settings = settingsSnapshot.exists ? settingsSnapshot.data() : null;
++  // Read here and not through the list of known districts: one being set up is not on that list, and must not be.
++  if (!record || record.id !== id || recordRules.districtRecordProblems({ record, settings }).length) throw new HttpsError("not-found", WORDS.noDistrict);
++  if (!OPEN_TO_VISITS.includes(record.status)) throw new HttpsError("failed-precondition", WORDS.closed);
++  if (record.staffAccess?.mode !== "audited") throw new HttpsError("failed-precondition", WORDS.approval);
++};
++
++/**
++ * START A VISIT. The visit it answers exists, and its line is in the district's log, or it throws and neither does.
++ * Answers { number, district, untilMs }: what a sign-in for the visit is to carry. It mints none.
++ */
++async function startVisit(db, { auth, district, reason, nowMs = Date.now() } = {}) {
++  await load();
++  const { who, why } = deciding(() => ({ who: company.requireCompanyAccount(auth, { nowMs }), why: company.visitReason(reason) }));
++  if (typeof district !== "string" || !DISTRICT_ID.test(district)) throw new HttpsError("not-found", WORDS.noDistrict);
++  const visit = { number: crypto.randomBytes(10).toString("hex"), district, startedMs: nowMs, untilMs: nowMs + company.VISIT_MS, student: null, opened: 0 };
++  await db.runTransaction(async (transaction) => {
++    const ref = accountRef(db, who.uid);
++    const account = accountThatIsOn(await transaction.get(ref), who);
++    const [record, settings] = await transaction.getAll(db.doc(`${DISTRICTS}/${district}`), db.doc(`${DISTRICTS}/${district}/settings/policy`));
++    refuseClosedDistrict(district, record, settings);
++    if (isOpen(account.visit, nowMs)) endIn(transaction, db, who, account.visit, ENDED_BY.anotherVisit);
++    transaction.create(lineRef(db, startedLineId(visit.number)), line(district, who, ACTIONS.started, `company-visit:${visit.number}`, {
++      visit: visit.number, reason: why, until: isoOf(visit.untilMs),
++    }));
++    transaction.update(ref, { visit });
++  });
++  return { number: visit.number, district, untilMs: visit.untilMs };
++}
++
++/** The end line of an open visit, in the log of the district visited. */
++function endIn(transaction, db, who, visit, by) {
++  transaction.create(lineRef(db, endedLineId(visit.number)), line(visit.district, who, ACTIONS.ended, `company-visit:${visit.number}`, { visit: visit.number, endedBy: by }));
++}
++
++/** The visit this sign-in is in, read now, with the lines it stands on; else a refusal. `get(...refs)` reads. */
++const visitNow = async (db, auth, nowMs, get) => {
++  const who = deciding(() => company.visitSignIn(auth));
++  const [snapshot, started] = await get(accountRef(db, who.uid), lineRef(db, startedLineId(who.number)));
++  const { visit } = accountThatIsOn(snapshot, who);
++  if (!isOpen(visit, nowMs) || visit.number !== who.number || visit.district !== who.district) throw new HttpsError("permission-denied", WORDS.ended);
++  refuseWithoutLine(started, visit, ACTIONS.started);
++  return { who, visit };
++};
++const refuseWithoutLine = (snapshot, visit, action) => {
++  const stored = snapshot.exists ? snapshot.data() : null;
++  if (stored?.action !== action || stored.district !== visit.district || stored.details?.visit !== visit.number) throw new HttpsError("permission-denied", WORDS.ended);
++};
++
++/** Run `read({ district, visit })` inside a visit that is open now and has its line. Answers what it answers. */
++async function readInVisit(db, { auth, nowMs = Date.now() } = {}, read) {
++  await load();
++  const { visit } = await visitNow(db, auth, nowMs, (...refs) => db.getAll(...refs));
++  return read({ district: visit.district, visit: visit.number });
++}
++
++/**
++ * OPEN ONE STUDENT'S RECORD. Its line first, saying which student and why; nothing of the record is answered here. A
++ * student of another district, one with no district and one who is not there are refused in the same words, and no
++ * line is written. Only the student's district is looked at to decide it.
++ */
++async function openStudentRecord(db, { auth, studentId, reason, nowMs = Date.now() } = {}) {
++  await load();
++  const why = deciding(() => company.visitReason(reason));
++  const id = typeof studentId === "string" ? studentId.trim() : "";
++  let untilMs;
++  await db.runTransaction(async (transaction) => {
++    const { who, visit } = await visitNow(db, auth, nowMs, (...refs) => transaction.getAll(...refs));
++    if (!id || id.includes("/") || id === "." || id === ".." || /^__.*__$/.test(id)) throw new HttpsError("not-found", WORDS.notHere);
++    const [student] = await transaction.getAll(db.collection(ROSTER).doc(id), { fieldMask: ["district"] });
++    if (!student.exists || student.data()?.district !== visit.district) throw new HttpsError("not-found", WORDS.notHere);
++    const opened = visit.opened + 1;
++    untilMs = Math.min(nowMs + company.STUDENT_RECORD_MS, visit.untilMs);
++    // `target` is the student's own id, as in every line of this log about one student, so a deletion finds it.
++    transaction.create(lineRef(db, studentLineId(visit.number, opened)), line(visit.district, who, ACTIONS.studentOpened, id, { visit: visit.number, reason: why, until: isoOf(untilMs) }));
++    transaction.update(accountRef(db, who.uid), { "visit.opened": opened, "visit.student": { opened, untilMs } });
++  });
++  return { studentId: id, untilMs };
++}
++
++/** Run `read({ district, visit, studentId })` for the one student whose record is open now and has its line. */
++async function readStudentInVisit(db, { auth, studentId, nowMs = Date.now() } = {}, read) {
++  await load();
++  const { visit } = await visitNow(db, auth, nowMs, (...refs) => db.getAll(...refs));
++  const { student } = visit;
++  if (!student || typeof studentId !== "string" || !Number.isFinite(student.untilMs) || nowMs >= student.untilMs) throw new HttpsError("permission-denied", WORDS.notOpen);
++  const opened = await lineRef(db, studentLineId(visit.number, student.opened)).get();
++  refuseWithoutLine(opened, visit, ACTIONS.studentOpened);
++  // Which student is the line's to say. The account's record holds no student's id, so a deletion leaves none there.
++  if (opened.data().target !== studentId) throw new HttpsError("permission-denied", WORDS.notOpen);
++  return read({ district: visit.district, visit: visit.number, studentId });
++}
++
++/** The visitor ends the visit: its line, and its place given up, in one step. A visit that is over already is refused. */
++async function endVisit(db, { auth, nowMs = Date.now() } = {}) {
++  await load();
++  await db.runTransaction(async (transaction) => {
++    const { who, visit } = await visitNow(db, auth, nowMs, (...refs) => transaction.getAll(...refs));
++    endIn(transaction, db, who, visit, ENDED_BY.visitor);
++    transaction.update(accountRef(db, who.uid), { visit: null });
++  });
++  return { ended: true };
++}
++
++module.exports = { ACTIONS, endVisit, openStudentRecord, readInVisit, readStudentInVisit, startVisit };
+diff --git a/functions/lib/studentKeptRecords.js b/functions/lib/studentKeptRecords.js
+index 892d05c51..746baaba8 100644
+--- a/functions/lib/studentKeptRecords.js
++++ b/functions/lib/studentKeptRecords.js
+@@ -86,8 +86,12 @@ const targetIs = (data, id, others = []) => {
+ };
+ /** The entries findKeptRecords already finds for this student: their target, or the account they were combined from. */
+ const foundByTarget = (data, id, others = []) => targetIs(data, id, others) || data.details?.retireStudentId === id;
+-/** Whether an entry is about this student and nobody else, so that it is emptied when the kept records go too. */
+-const isEmptied = (data, id, others = []) => targetIs(data, id, others) && !data.details?.retireStudentId;
++/**
++ * Whether an entry is about this student and nobody else, so that it is emptied when the kept records go too. A line of a
++ * company visit (companyVisits.js) is not: it is about who came into the district and why, so it loses the student and
++ * keeps the rest, as every entry does by default.
++ */
++const isEmptied = (data, id, others = []) => targetIs(data, id, others) && !data.details?.retireStudentId && data.company !== true;
+ 
+ const isMap = (value) => Boolean(value) && typeof value === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+ const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+diff --git a/functions/shared/companyAccount.mjs b/functions/shared/companyAccount.mjs
+new file mode 100644
+index 000000000..1f75748bb
+--- /dev/null
++++ b/functions/shared/companyAccount.mjs
+@@ -0,0 +1,127 @@
++// THE COMPANY'S OWN SIGN-IN: what it is, as pure functions of a verified
++// sign-in (docs/plans/2026-12-29-company-sign-in.md on
++// claude/lane-company-sign-in-design; the owner's Q685 and Q686).
++//
++// SERVER ONLY. Nothing in src/ imports this module (a test holds that).
++//
++// One company account helps one district at a time, by a VISIT: a reason, a
++// line in that district's own log, and an end. This module says who may hold
++// the account, how long things last and what a reason is. The visits
++// themselves, and the lines, are functions/lib/companyVisits.js.
++//
++// OFF AS SHIPPED, TWICE: the switch is off, and nobody is on the list. Nothing
++// under functions/ loads the visits yet, and no callable reaches them.
++
++import { createHash } from 'node:crypto';
++
++/** THE SWITCH. Turning it on is the owner's go-ahead, in a change of its own. */
++export const COMPANY_SIGN_IN = Object.freeze({ visits: false });
++
++/**
++ * WHO MAY EVER HOLD THE COMPANY ACCOUNT, as fingerprints (the SHA-256 of an
++ * address, trimmed and in lower case, as rolePolicyIdentity.cjs keeps the
++ * administrator's). EMPTY: the owner alone adds one, in a reviewed release.
++ * Being on it is not enough: the account's record must say it is on.
++ */
++export const COMPANY_ACCOUNT_FINGERPRINTS = Object.freeze([]);
++
++let switchesForTest = null;
++let fingerprintsForTest = null;
++
++/** TESTS ONLY: run as if these switches were set, until the returned function is called. */
++export const standInCompanySignInForTest = (switches) => {
++  switchesForTest = switches && typeof switches === 'object' ? { ...COMPANY_SIGN_IN, ...switches } : null;
++  return () => { switchesForTest = null; };
++};
++/** TESTS ONLY: run as if the list held these addresses, until the returned function is called. */
++export const standInCompanyAddressesForTest = (addresses) => {
++  fingerprintsForTest = Array.isArray(addresses) ? Object.freeze(addresses.map(companyFingerprintOf)) : null;
++  return () => { fingerprintsForTest = null; };
++};
++
++export const companyVisitsOn = () => (switchesForTest || COMPANY_SIGN_IN).visits === true;
++const fingerprints = () => fingerprintsForTest || COMPANY_ACCOUNT_FINGERPRINTS;
++
++/** An address's fingerprint, or null for nothing at all. */
++export function companyFingerprintOf(value) {
++  const address = typeof value === 'string' ? value.trim().toLowerCase() : '';
++  return address ? createHash('sha256').update(address).digest('hex') : null;
++}
++
++const MINUTE = 60 * 1000;
++/** A visit ends by itself after this long, and one opened student record after this long, never past its visit. */
++export const VISIT_MS = 120 * MINUTE;
++export const STUDENT_RECORD_MS = 30 * MINUTE;
++/** A visit starts only from a Google sign-in at most this old. */
++export const FRESH_SIGN_IN_MS = 10 * MINUTE;
++/** A sign-in's time and ours may differ by this much. */
++const CLOCK_SKEW_MS = MINUTE;
++
++export const REASON_MIN = 10;
++export const REASON_MAX = 300;
++
++/** The labels of a visit's sign-in. It carries no role. */
++export const VISIT_LABEL = 'companyVisit';
++export const VISIT_UNTIL_LABEL = 'visitUntil';
++/** A visit's number, as companyVisits.js makes it. */
++const VISIT_NUMBER = /^[0-9a-f]{20}$/;
++
++export class CompanyVisitError extends Error {
++  constructor(code, message) {
++    super(message);
++    this.name = 'CompanyVisitError';
++    this.code = code;
++  }
++}
++
++const has = (token, label) => token[label] !== undefined && token[label] !== null;
++
++/** The fingerprint of a sign-in whose verified address is on the list; null for any other. */
++const listedFingerprint = (auth) => {
++  const token = auth?.token || {};
++  if (!auth?.uid || token.email_verified !== true) return null;
++  const fingerprint = companyFingerprintOf(token.email);
++  return fingerprint && fingerprints().includes(fingerprint) ? fingerprint : null;
++};
++
++export const NOT_THE_COMPANY_ACCOUNT = 'This account cannot use the company page.';
++export const SIGN_IN_AGAIN = 'Sign in again to start a visit.';
++
++/**
++ * Whether this sign-in may START a visit: on the list, by Google, a few minutes old, and an ordinary sign-in of that
++ * account: one with a role, a district or a visit of its own is somebody's place in a district, never the company's.
++ * Returns { uid, fingerprint, email }, or throws. The words are the same whichever of the first checks says no.
++ */
++export const requireCompanyAccount = (auth, { nowMs }) => {
++  const fingerprint = companyVisitsOn() ? listedFingerprint(auth) : null;
++  const token = auth?.token || {};
++  if (!fingerprint || ['role', 'district', 'admin', 'rootAdmin', VISIT_LABEL].some((label) => has(token, label))) {
++    throw new CompanyVisitError('permission-denied', NOT_THE_COMPANY_ACCOUNT);
++  }
++  const signedInMs = Number.isFinite(token.auth_time) ? token.auth_time * 1000 : null;
++  if (token.firebase?.sign_in_provider !== 'google.com' || signedInMs === null
++    || nowMs - signedInMs > FRESH_SIGN_IN_MS || signedInMs - nowMs > CLOCK_SKEW_MS) {
++    throw new CompanyVisitError('unauthenticated', SIGN_IN_AGAIN);
++  }
++  return { uid: auth.uid, fingerprint, email: token.email.trim().toLowerCase() };
++};
++
++/** What a visit's own sign-in says: { uid, fingerprint, email, number, district }, or throws. Its record decides the rest. */
++export const visitSignIn = (auth) => {
++  const fingerprint = companyVisitsOn() ? listedFingerprint(auth) : null;
++  const token = auth?.token || {};
++  if (!fingerprint || has(token, 'role') || typeof token[VISIT_LABEL] !== 'string' || !VISIT_NUMBER.test(token[VISIT_LABEL])
++    || typeof token.district !== 'string' || !token.district) {
++    throw new CompanyVisitError('permission-denied', NOT_THE_COMPANY_ACCOUNT);
++  }
++  return { uid: auth.uid, fingerprint, email: token.email.trim().toLowerCase(), number: token[VISIT_LABEL], district: token.district };
++};
++
++/** A reason the district will read: one plain line, long enough to say something. */
++export const visitReason = (value) => {
++  // eslint-disable-next-line no-control-regex -- the control characters are what is taken out
++  const reason = typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim() : '';
++  if (reason.length < REASON_MIN) throw new CompanyVisitError('invalid-argument', `Say why, in at least ${REASON_MIN} characters. The district will read this.`);
++  if (reason.length > REASON_MAX) throw new CompanyVisitError('invalid-argument', `Keep the reason to ${REASON_MAX} characters.`);
++  return reason;
++};
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index 30fe1a07f..ba2379378 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -65,7 +65,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   adminAuditLog: {
+-    holds: 'One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details.',
++    holds: 'One administrative action (create/rename/delete student, reset PIN, change teacher access): who did it, what it was done to, and details. A visit by the company\'s own sign-in (off, and nobody holds it) is a line here too: who, when, why and until when, and which student\'s record was opened.',
+     keyedBy: 'random id',
+     studentData: ['name', 'ids'],
+     other: 'admin/teacher uid and email; target is often a student id; details may include student names (a deleted student is taken out of both)',
+@@ -1017,11 +1017,11 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   adminControl: {
+-    holds: "The platform administrator's control document for the whole deployment: whether the pre-production reset is locked, and when and by whom it was locked.",
+-    keyedBy: 'fixed name (preproductionReset)',
++    holds: "The platform administrator's control document for the whole deployment: whether the pre-production reset is locked, and when and by whom it was locked. And, once the company's own sign-in is used (off, and nobody holds it), one document for that account: whether it is on, and its one open visit to a district (which, and until when; no student is named here).",
++    keyedBy: 'fixed name (preproductionReset; companyAccount-{uid})',
+     studentData: [],
+-    other: 'the uid and email of the administrator who locked it',
+-    readFrom: 'functions/lib/admin.js, functions/accountsFunctions.js',
++    other: 'the uid and email of the administrator who locked it; a fingerprint of the company account\'s address',
++    readFrom: 'functions/lib/admin.js, functions/accountsFunctions.js, functions/lib/companyVisits.js',
+     confirmed: true,
+   },
+   classroomPushQueueState: {
+diff --git a/tests/integration/callableBoundaries/companyVisits.test.mjs b/tests/integration/callableBoundaries/companyVisits.test.mjs
+new file mode 100644
+index 000000000..5ebc102e8
+--- /dev/null
++++ b/tests/integration/callableBoundaries/companyVisits.test.mjs
+@@ -0,0 +1,247 @@
++/*
++ * A COMPANY VISIT LEAVES A LINE THE DISTRICT CAN READ, OR IT DOES NOT HAPPEN (functions/lib/companyVisits.js; the
++ * owner's Q685 and Q686), against the real database software.
++ *
++ * HOW TO RUN: npm run test:callable-boundaries:emulator
++ *
++ * The switch and the list are stood in: both are empty as shipped (tests/platform/companyVisits.test.mjs). Each case
++ * uses districts and accounts of its own. Synthetic identities only.
++ */
++import test, { after } from 'node:test';
++import assert from 'node:assert/strict';
++import crypto from 'node:crypto';
++import { createRequire } from 'node:module';
++
++const { changesBetween, db, projectSnapshot, shutdown } = await import('./callableHost.mjs');
++const { STUDENT_RECORD_MS, VISIT_MS, companyFingerprintOf, standInCompanyAddressesForTest, standInCompanySignInForTest } = await import('../../../functions/shared/companyAccount.mjs');
++const { districtRecordFromProfile } = await import('../../../functions/shared/districtRecord.mjs');
++const { buildDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
++const { standInDistrictTenancyForTest } = await import('../../../functions/shared/districtTenancy.mjs');
++const requireHere = createRequire(import.meta.url);
++const { auditMentions, deleteKeptRecords } = requireHere('../../../functions/lib/studentKeptRecords.js');
++const { endVisit, openStudentRecord, readInVisit, readStudentInVisit, startVisit } = requireHere('../../../functions/lib/companyVisits.js');
++
++const COMPANY = 'visits.helper@company.example';
++const undo = [standInCompanySignInForTest({ visits: true }), standInCompanyAddressesForTest([COMPANY])];
++after(async () => { undo.forEach((back) => back()); await shutdown(); });
++
++const NOW = Date.UTC(2027, 0, 12, 15, 0, 0);
++const MINUTE = 60 * 1000;
++const WHY = 'Classroom sync has stopped';
++const lines = async (district) => (await db.collection('adminAuditLog').where('district', '==', district).get()).docs.map((entry) => ({ id: entry.id, ...entry.data() })).filter((entry) => entry.company === true);
++const accountOf = async (uid) => (await db.doc(`adminControl/companyAccount-${uid}`).get()).data();
++
++let made = 0;
++/** Two districts and an account that is on, of this case's own. */
++const place = async ({ status = 'active', mode = 'audited', on = true, endedAt = null } = {}) => {
++  made += 1;
++  const here = `visits-here-${made}`;
++  const elsewhere = `visits-elsewhere-${made}`;
++  const uid = `visits-company-${made}`;
++  for (const id of [here, elsewhere]) {
++    const { record, settings } = districtRecordFromProfile(buildDistrictProfile(id, { name: `Visits ${id}`, shortName: id, state: 'TX' }), { status: id === here ? status : 'active', staffAccessMode: id === here ? mode : 'audited', endedAt: id === here ? endedAt : null });
++    await db.doc(`districts/${id}`).set(record); // eslint-disable-line no-await-in-loop
++    await db.doc(`districts/${id}/settings/policy`).set(settings); // eslint-disable-line no-await-in-loop
++  }
++  await db.doc(`adminControl/companyAccount-${uid}`).set({ on, fingerprint: companyFingerprintOf(COMPANY), visit: null });
++  await db.doc(`grades/visits-student-${made}`).set({ district: here, name: 'Made Up' });
++  await db.doc(`grades/visits-other-${made}`).set({ district: elsewhere, name: 'Made Up' });
++  await db.doc(`grades/visits-unlabelled-${made}`).set({ name: 'Made Up' });
++  const token = { email: COMPANY, email_verified: true, auth_time: NOW / 1000 - 60, firebase: { sign_in_provider: 'google.com' } };
++  const inVisit = (visit, labels = {}) => ({ uid, token: { ...token, firebase: { sign_in_provider: 'custom' }, companyVisit: visit.number, district: visit.district, ...labels } });
++  return { here, elsewhere, uid, auth: { uid, token }, inVisit, student: `visits-student-${made}`, other: `visits-other-${made}`, unlabelled: `visits-unlabelled-${made}` };
++};
++const start = (at, given = {}) => startVisit(db, { auth: at.auth, district: at.here, reason: WHY, nowMs: NOW, ...given });
++const refuses = (promise, code, message) => assert.rejects(promise, (error) => error.code === code && (!message || message.test(error.message)));
++const mustNotRead = () => assert.fail('something was read');
++
++test('a visit writes its line in the district visited, before anything can be read, and nothing else but the account\'s record', async () => {
++  const at = await place();
++  const before = await projectSnapshot();
++  const visit = await start(at);
++  const changed = changesBetween(before, await projectSnapshot());
++  assert.deepEqual(JSON.stringify(changed).match(/(adminAuditLog|adminControl|grades|districts|teacherDirectory)\/[\w-]+/g)?.filter((entry, index, all) => all.indexOf(entry) === index).sort(), [`adminAuditLog/company-visit-${visit.number}`, `adminControl/companyAccount-${at.uid}`]);
++  assert.match(visit.number, /^[0-9a-f]{20}$/);
++  assert.deepEqual(visit, { number: visit.number, district: at.here, untilMs: NOW + VISIT_MS });
++  const [line, ...more] = await lines(at.here);
++  assert.equal(more.length, 0);
++  const { createdAt, ...said } = line;
++  assert.ok(createdAt.toMillis() > 0, "the server's own time");
++  assert.deepEqual(said, {
++    id: `company-visit-${visit.number}`, district: at.here, company: true, actorUid: at.uid, actorEmail: COMPANY, action: 'company_visit_started', target: `company-visit:${visit.number}`,
++    details: { visit: visit.number, reason: WHY, until: new Date(NOW + VISIT_MS).toISOString() },
++  });
++  assert.deepEqual(await lines(at.elsewhere), [], 'no other district has it');
++  assert.deepEqual(await readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW + MINUTE }, async (given) => given), { district: at.here, visit: visit.number });
++});
++
++test('the line cannot be written: there is no visit, and nothing is read', async (t) => {
++  const at = await place();
++  // The number is already another line's: the create is refused by the database itself.
++  const bytes = crypto.randomBytes(10);
++  t.mock.method(crypto, 'randomBytes', () => bytes);
++  const taken = db.doc(`adminAuditLog/company-visit-${bytes.toString('hex')}`);
++  await taken.set({ district: at.here, kept: true });
++  await assert.rejects(start(at));
++  assert.equal((await accountOf(at.uid)).visit, null, 'no visit was left behind');
++  assert.deepEqual((await taken.get()).data(), { district: at.here, kept: true }, 'and the line there was not written over');
++  await refuses(readInVisit(db, { auth: at.inVisit({ number: bytes.toString('hex'), district: at.here }), nowMs: NOW }, mustNotRead), 'permission-denied');
++});
++
++test('with the district label off no line could say whose it is, so there is no visit', async (t) => {
++  const at = await place();
++  t.after(standInDistrictTenancyForTest({ stampNewWrites: false }));
++  await refuses(start(at), 'failed-precondition', /could not be recorded/);
++  assert.equal((await accountOf(at.uid)).visit, null);
++});
++
++test('a visit whose line is not there reads nothing, whatever the account\'s record says', async () => {
++  const at = await place();
++  const visit = await start(at);
++  const line = db.doc(`adminAuditLog/company-visit-${visit.number}`);
++  const stored = (await line.get()).data();
++  for (const change of [() => line.delete(), () => line.set({ ...stored, district: at.elsewhere }), () => line.set({ ...stored, action: 'company_visit_ended' }), () => line.set({ ...stored, details: { visit: 'another' } })]) {
++    await change(); // eslint-disable-line no-await-in-loop
++    await refuses(readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW }, mustNotRead), 'permission-denied', /has ended/); // eslint-disable-line no-await-in-loop
++    await refuses(openStudentRecord(db, { auth: at.inVisit(visit), studentId: at.student, reason: WHY, nowMs: NOW }), 'permission-denied', /has ended/); // eslint-disable-line no-await-in-loop
++  }
++  await line.set(stored);
++  assert.equal(await readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW }, () => 'read'), 'read');
++});
++
++test('who may not start one, and where', async () => {
++  const on = await place();
++  for (const district of ['no-such-district', '', '../x', 'A B', undefined, 7]) await refuses(start(on, { district }), 'not-found', /no such district/); // eslint-disable-line no-await-in-loop
++  await refuses(start(on, { reason: 'help' }), 'invalid-argument');
++  await refuses(start(on, { auth: { ...on.auth, uid: 'visits-not-given-the-role' } }), 'permission-denied', /cannot use the company page/);
++  await db.doc(`adminControl/companyAccount-${on.uid}`).update({ fingerprint: companyFingerprintOf('another@company.example') });
++  await refuses(start(on), 'permission-denied');
++  const off = await place({ on: false });
++  await refuses(start(off), 'permission-denied');
++  const ended = await place({ status: 'ended', endedAt: '2026-12-01' });
++  await refuses(start(ended), 'failed-precondition', /closed/);
++  const asks = await place({ mode: 'approvalRequired' });
++  await refuses(start(asks), 'failed-precondition', /approves each visit/);
++  const broken = await place();
++  await db.doc(`districts/${broken.here}`).update({ features: 'none' });
++  await refuses(start(broken), 'not-found');
++  for (const at of [on, off, ended, asks, broken]) assert.deepEqual(await lines(at.here), []); // eslint-disable-line no-await-in-loop
++  for (const status of ['setup', 'suspended']) assert.ok((await start(await place({ status }))).number, status); // eslint-disable-line no-await-in-loop
++});
++
++test('one visit at a time: the second ends the first, says so in the first district\'s log, and the first reads nothing more', async () => {
++  const at = await place();
++  const first = await start(at);
++  const second = await start(at, { district: at.elsewhere, nowMs: NOW + MINUTE });
++  assert.deepEqual((await lines(at.here)).map(({ action, details }) => [action, details.endedBy ?? null]).sort(), [['company_visit_ended', 'another visit'], ['company_visit_started', null]]);
++  assert.deepEqual((await lines(at.elsewhere)).map(({ action }) => action), ['company_visit_started']);
++  await refuses(readInVisit(db, { auth: at.inVisit(first), nowMs: NOW + MINUTE }, mustNotRead), 'permission-denied', /has ended/);
++  await refuses(readInVisit(db, { auth: at.inVisit(second, { district: at.here }), nowMs: NOW + MINUTE }, mustNotRead), 'permission-denied', /has ended/);
++  assert.equal((await readInVisit(db, { auth: at.inVisit(second), nowMs: NOW + MINUTE }, (given) => given)).district, at.elsewhere);
++});
++
++test('two started at the same moment: one is left open, and every start has its line', async () => {
++  const at = await place();
++  const both = await Promise.all([start(at), start(at, { district: at.elsewhere })]);
++  const open = (await accountOf(at.uid)).visit;
++  const reads = await Promise.allSettled(both.map((visit) => readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW }, () => visit.number)));
++  assert.deepEqual(reads.filter(({ status }) => status === 'fulfilled').map(({ value }) => value), [open.number]);
++  const all = [...await lines(at.here), ...await lines(at.elsewhere)];
++  assert.equal(all.filter(({ action }) => action === 'company_visit_started').length, 2);
++  assert.equal(all.filter(({ action }) => action === 'company_visit_ended').length, 1);
++});
++
++test('it ends by itself, and the line written at the start already says when', async () => {
++  const at = await place();
++  const visit = await start(at);
++  const auth = at.inVisit(visit);
++  assert.equal(await readInVisit(db, { auth, nowMs: visit.untilMs - 1 }, () => 'read'), 'read');
++  await refuses(readInVisit(db, { auth, nowMs: visit.untilMs }, mustNotRead), 'permission-denied', /has ended/);
++  await refuses(openStudentRecord(db, { auth, studentId: at.student, reason: WHY, nowMs: visit.untilMs }), 'permission-denied');
++  await refuses(endVisit(db, { auth, nowMs: visit.untilMs }), 'permission-denied');
++  await start(at, { auth: { ...at.auth, token: { ...at.auth.token, auth_time: visit.untilMs / 1000 } }, nowMs: visit.untilMs });
++  assert.equal((await lines(at.here)).filter(({ action }) => action === 'company_visit_ended').length, 0, 'a visit that ran its time gets no second line');
++});
++
++test('the visitor ends it: a line of its own, the first left as it was, and nothing more is read', async () => {
++  const at = await place();
++  const visit = await start(at);
++  const [before] = await lines(at.here);
++  await endVisit(db, { auth: at.inVisit(visit), nowMs: NOW + MINUTE });
++  const after_ = await lines(at.here);
++  assert.deepEqual(after_.find(({ id }) => id === before.id), before);
++  assert.deepEqual(after_.filter(({ id }) => id !== before.id).map(({ id, action, details }) => ({ id, action, details })), [{ id: `${before.id}-ended`, action: 'company_visit_ended', details: { visit: visit.number, endedBy: 'the visitor' } }]);
++  await refuses(readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW + MINUTE }, mustNotRead), 'permission-denied');
++  await refuses(endVisit(db, { auth: at.inVisit(visit), nowMs: NOW + MINUTE }), 'permission-denied');
++});
++
++test('an account turned off reads nothing at its next question', async () => {
++  const at = await place();
++  const visit = await start(at);
++  await db.doc(`adminControl/companyAccount-${at.uid}`).update({ on: false });
++  await refuses(readInVisit(db, { auth: at.inVisit(visit), nowMs: NOW }, mustNotRead), 'permission-denied', /cannot use the company page/);
++  await refuses(endVisit(db, { auth: at.inVisit(visit), nowMs: NOW }), 'permission-denied');
++});
++
++test('one student\'s record: its own reason and its own line first, that student only, and not for long', async () => {
++  const at = await place();
++  const visit = await start(at);
++  const auth = at.inVisit(visit);
++  const read = (studentId, nowMs = NOW + MINUTE, using = mustNotRead) => readStudentInVisit(db, { auth, studentId, nowMs }, using);
++  await refuses(read(at.student), 'permission-denied', /Open this student/);
++  await refuses(openStudentRecord(db, { auth, studentId: at.student, reason: '', nowMs: NOW }), 'invalid-argument');
++  for (const studentId of [at.other, at.unlabelled, 'visits-nobody', '', 'a/b', '..', '__x__', undefined]) {
++    await refuses(openStudentRecord(db, { auth, studentId, reason: WHY, nowMs: NOW }), 'not-found', /no such student in this district/); // eslint-disable-line no-await-in-loop
++  }
++  assert.equal((await lines(at.here)).length, 1, 'a refusal writes no line');
++
++  const opened = await openStudentRecord(db, { auth, studentId: at.student, reason: 'A grade looks wrong', nowMs: NOW });
++  assert.deepEqual(opened, { studentId: at.student, untilMs: NOW + STUDENT_RECORD_MS });
++  assert.equal(JSON.stringify(await accountOf(at.uid)).includes(at.student), false, 'the account\'s own record names no student');
++  const line = (await lines(at.here)).find(({ action }) => action === 'company_student_record_opened');
++  assert.equal(line.target, at.student);
++  assert.deepEqual(line.details, { visit: visit.number, reason: 'A grade looks wrong', until: new Date(NOW + STUDENT_RECORD_MS).toISOString() });
++  assert.deepEqual(await read(at.student, NOW + MINUTE, (given) => given), { district: at.here, visit: visit.number, studentId: at.student });
++  await refuses(read(at.other), 'permission-denied', /Open this student/);
++  await refuses(read(at.student, NOW + STUDENT_RECORD_MS), 'permission-denied', /Open this student/);
++
++  // Opened again: a line of its own. Near the end of a visit, never past it.
++  const again = await openStudentRecord(db, { auth, studentId: at.student, reason: 'The same grade again', nowMs: visit.untilMs - MINUTE });
++  assert.equal(again.untilMs, visit.untilMs);
++  const both = (await lines(at.here)).filter(({ action }) => action === 'company_student_record_opened');
++  assert.deepEqual(both.map(({ id }) => id).sort(), [1, 2].map((n) => `company-visit-${visit.number}-student-${n}`));
++
++  // Its line gone, or saying another student: nothing is read.
++  await db.doc(`adminAuditLog/company-visit-${visit.number}-student-2`).update({ target: at.other });
++  await refuses(read(at.student, visit.untilMs - MINUTE), 'permission-denied');
++  await db.doc(`adminAuditLog/company-visit-${visit.number}-student-2`).delete();
++  await refuses(read(at.student, visit.untilMs - MINUTE), 'permission-denied');
++});
++
++for (const deleteKept of [false, true]) {
++  test(`a student is permanently deleted, ${deleteKept ? 'their kept records too' : 'their kept records left'}: the line loses the student and keeps who, when and why`, async () => {
++    const at = await place();
++    const visit = await start(at);
++    const auth = at.inVisit(visit);
++    await openStudentRecord(db, { auth, studentId: at.student, reason: `A grade of ${at.student} looks wrong`, nowMs: NOW });
++    const ordinary = db.doc(`adminAuditLog/visits-ordinary-${made}`);
++    await ordinary.set({ district: at.here, action: 'student_passcode_reset', target: at.student, details: { note: 'x' } });
++    const before = await lines(at.here);
++    const receipt = `visits-receipt-${made}`;
++    const student = { studentId: at.student, receipt, personal: [], others: [], deleted: {} };
++    await auditMentions({ db, deleteKept, students: [student] });
++    if (deleteKept) await deleteKeptRecords({ db, studentId: at.student, receipt, deleted: {}, others: [], personal: [] });
++    const now = await lines(at.here);
++    const opened = ({ action }) => action === 'company_student_record_opened';
++    const { target, details, ...rest } = now.find(opened);
++    const was = before.find(opened);
++    assert.equal(target, `deleted-student:${receipt}`);
++    assert.deepEqual(details, { ...was.details, reason: `A grade of deleted-student:${receipt} looks wrong` });
++    assert.deepEqual({ ...rest, target: was.target, details: was.details }, was, 'who, when, the visit and the district are as they were');
++    assert.deepEqual(now.filter((entry) => !opened(entry)), before.filter((entry) => !opened(entry)), 'the visit\'s first line is untouched');
++    assert.equal(JSON.stringify([now, await accountOf(at.uid)]).includes(at.student), false, 'and the student is nowhere in what the visit left');
++    // Every other line of the log is treated as it was before this change.
++    assert.deepEqual((await ordinary.get()).data().details, deleteKept ? { redactedForDeletion: receipt } : { note: 'x' });
++    await refuses(readStudentInVisit(db, { auth, studentId: at.student, nowMs: NOW }, mustNotRead), 'permission-denied');
++  });
++}
+diff --git a/tests/platform/companyVisits.test.mjs b/tests/platform/companyVisits.test.mjs
+new file mode 100644
+index 000000000..842519f47
+--- /dev/null
++++ b/tests/platform/companyVisits.test.mjs
+@@ -0,0 +1,123 @@
++// THE COMPANY'S OWN SIGN-IN, OFF (functions/shared/companyAccount.mjs, functions/lib/companyVisits.js; the owner's
++// Q685 and Q686). The visits and their lines are held against the real database software in
++// tests/integration/callableBoundaries/companyVisits.test.mjs; here: that it is off, that nothing reaches it, and who
++// is let start a visit. Made-up addresses only.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++import {
++  COMPANY_ACCOUNT_FINGERPRINTS, COMPANY_SIGN_IN, FRESH_SIGN_IN_MS, NOT_THE_COMPANY_ACCOUNT, REASON_MAX, REASON_MIN, SIGN_IN_AGAIN, STUDENT_RECORD_MS, VISIT_MS,
++  companyFingerprintOf, companyVisitsOn, requireCompanyAccount, standInCompanyAddressesForTest, standInCompanySignInForTest, visitReason, visitSignIn,
++} from '../../functions/shared/companyAccount.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const visits = createRequire(import.meta.url)('../../functions/lib/companyVisits.js');
++const NOW = Date.UTC(2027, 0, 12, 15, 0, 0);
++const COMPANY = 'helper@company.example';
++const NUMBER = '0123456789abcdef0123';
++const signIn = (labels = {}, uid = 'company-1') => ({
++  uid, token: { email: COMPANY, email_verified: true, auth_time: NOW / 1000 - 60, firebase: { sign_in_provider: 'google.com' }, ...labels },
++});
++const standIn = (t, { on = true, addresses = [COMPANY] } = {}) => {
++  const undo = [standInCompanySignInForTest({ visits: on }), standInCompanyAddressesForTest(addresses)];
++  t.after(() => undo.forEach((back) => back()));
++};
++const refused = (run, message) => assert.throws(run, (error) => error.name === 'CompanyVisitError' && error.message === message);
++
++test('as shipped it is off, and nobody is on the list', () => {
++  assert.deepEqual(COMPANY_SIGN_IN, { visits: false });
++  assert.deepEqual(COMPANY_ACCOUNT_FINGERPRINTS, []);
++  assert.ok(Object.isFrozen(COMPANY_SIGN_IN) && Object.isFrozen(COMPANY_ACCOUNT_FINGERPRINTS));
++  assert.equal(companyVisitsOn(), false);
++  refused(() => requireCompanyAccount(signIn(), { nowMs: NOW }), NOT_THE_COMPANY_ACCOUNT);
++});
++
++test('off, or with nobody on the list, every function refuses before it touches the database', async (t) => {
++  const untouched = new Proxy({}, { get: (_, name) => { throw new Error(`the database was asked for ${String(name)}`); } });
++  const calls = {
++    startVisit: { auth: signIn(), district: 'north-district', reason: 'Classroom sync has stopped', nowMs: NOW },
++    readInVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), nowMs: NOW },
++    openStudentRecord: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), studentId: 'u-ada', reason: 'A grade looks wrong', nowMs: NOW },
++    readStudentInVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), studentId: 'u-ada', nowMs: NOW },
++    endVisit: { auth: signIn({ companyVisit: NUMBER, district: 'north-district' }), nowMs: NOW },
++  };
++  assert.deepEqual(Object.keys(calls).sort(), Object.keys(visits).filter((name) => typeof visits[name] === 'function').sort(), 'every function it offers');
++  // openStudentRecord decides inside its transaction, so the transaction itself must not have been begun by then: a
++  // database that runs one and refuses every read says so.
++  const running = { runTransaction: async (run) => run(untouched) };
++  const all = async (what) => {
++    for (const [name, given] of Object.entries(calls)) {
++      const db = ['startVisit', 'openStudentRecord', 'endVisit'].includes(name) ? running : untouched;
++      await assert.rejects(visits[name](db, given, () => assert.fail('read')), (error) => error.code === 'permission-denied' && error.message === NOT_THE_COMPANY_ACCOUNT, `${name}, ${what}`); // eslint-disable-line no-await-in-loop
++    }
++  };
++  await all('as shipped');
++  const undo = standInCompanySignInForTest({ visits: true });
++  await all('on, with nobody on the list');
++  undo();
++  standIn(t, { on: false });
++  await all('off, with somebody on the list');
++});
++
++test('a visit is started only by a listed address, verified, by Google, a few minutes old, with no place in a district', (t) => {
++  standIn(t);
++  const ok = { uid: 'company-1', fingerprint: companyFingerprintOf(COMPANY), email: COMPANY };
++  assert.deepEqual(requireCompanyAccount(signIn(), { nowMs: NOW }), ok);
++  assert.deepEqual(requireCompanyAccount(signIn({ email: ` ${COMPANY.toUpperCase()} ` }), { nowMs: NOW }), ok, 'case and padding aside');
++  for (const auth of [
++    null, {}, { token: signIn().token }, signIn({ email: 'other@company.example' }), signIn({ email: undefined }), signIn({ email: '' }),
++    signIn({ email_verified: false }), signIn({ email_verified: undefined }),
++    signIn({ role: 'teacher' }), signIn({ role: 'student' }), signIn({ district: 'north-district' }), signIn({ admin: true }), signIn({ rootAdmin: true }), signIn({ companyVisit: NUMBER }),
++  ]) refused(() => requireCompanyAccount(auth, { nowMs: NOW }), NOT_THE_COMPANY_ACCOUNT);
++  for (const labels of [
++    { auth_time: (NOW - FRESH_SIGN_IN_MS) / 1000 - 1 }, { auth_time: NOW / 1000 + 120 }, { auth_time: undefined }, { auth_time: 'now' },
++    { firebase: { sign_in_provider: 'password' } }, { firebase: { sign_in_provider: 'custom' } }, { firebase: undefined },
++  ]) refused(() => requireCompanyAccount(signIn(labels), { nowMs: NOW }), SIGN_IN_AGAIN);
++  assert.ok(requireCompanyAccount(signIn({ auth_time: (NOW - FRESH_SIGN_IN_MS) / 1000 }), { nowMs: NOW }), 'at the limit');
++});
++
++test("a visit's own sign-in names its visit and its district, and no role", (t) => {
++  standIn(t);
++  assert.deepEqual(visitSignIn(signIn({ companyVisit: NUMBER, district: 'north-district' })), { uid: 'company-1', fingerprint: companyFingerprintOf(COMPANY), email: COMPANY, number: NUMBER, district: 'north-district' });
++  for (const labels of [
++    {}, { companyVisit: NUMBER }, { district: 'north-district' }, { companyVisit: '', district: 'north-district' }, { companyVisit: 'a/b', district: 'north-district' },
++    { companyVisit: true, district: 'north-district' }, { companyVisit: NUMBER, district: '' }, { companyVisit: NUMBER, district: 'north-district', role: 'teacher' },
++    { companyVisit: NUMBER, district: 'north-district', email: 'other@company.example' }, { companyVisit: NUMBER, district: 'north-district', email_verified: false },
++  ]) refused(() => visitSignIn(signIn(labels)), NOT_THE_COMPANY_ACCOUNT);
++});
++
++test('a reason is one plain line that says something', () => {
++  assert.equal(visitReason('  Classroom   sync\nhas stopped  '), 'Classroom sync has stopped');
++  assert.equal(visitReason(`a\u0000b\u2028c ${'x'.repeat(8)}`), `a b c ${'x'.repeat(8)}`);
++  assert.equal(visitReason('x'.repeat(REASON_MIN)).length, REASON_MIN);
++  assert.equal(visitReason('x'.repeat(REASON_MAX)).length, REASON_MAX);
++  for (const value of [undefined, null, 7, {}, '', '   ', 'x'.repeat(REASON_MIN - 1), ` ${'x '.repeat(4)}\n\n\n`, 'x'.repeat(REASON_MAX + 1)]) assert.throws(() => visitReason(value), { name: 'CompanyVisitError', code: 'invalid-argument' });
++  assert.ok(STUDENT_RECORD_MS < VISIT_MS);
++});
++
++const codeFiles = (directory) => fs.readdirSync(path.join(repoRoot, directory), { withFileTypes: true }).flatMap((entry) => {
++  if (entry.name === 'node_modules' || entry.name.startsWith('.')) return [];
++  const file = path.join(directory, entry.name);
++  if (entry.isDirectory()) return codeFiles(file);
++  return /\.(c?js|mjs|jsx)$/.test(entry.name) ? [file] : [];
++});
++
++test('nothing loads the visits, and nothing in the browser names the company account', () => {
++  const naming = ['functions', 'functions-path-admin', 'src'].flatMap(codeFiles)
++    .filter((file) => /\/companyVisits\b|companyAccount\b/.test(executableSource(fs.readFileSync(path.join(repoRoot, file), 'utf8')))).sort();
++  assert.deepEqual(naming, ['functions/lib/companyVisits.js'], 'a callable that uses it is a later piece, and names itself here');
++});
++
++test('the visits write lines and the account\'s own record, create a line and never change or remove one', () => {
++  const source = executableSource(fs.readFileSync(path.join(repoRoot, 'functions/lib/companyVisits.js'), 'utf8'));
++  assert.doesNotMatch(source, /\.delete\(|recursiveDelete|FieldValue\.delete|\.set\(|\.add\(|bulkWriter|\.batch\(/, 'nothing is set over, added loose or deleted');
++  const calls = [...source.matchAll(/\.(create|update)\(([^\n]*)/g)].map(([, call, given]) => [call, given.split('(')[0].split(',')[0]]);
++  assert.deepEqual(calls.filter(([call]) => call === 'create').map(([, first]) => first), ['lineRef', 'lineRef', 'lineRef'], 'every create is a line');
++  assert.deepEqual([...new Set(calls.filter(([call]) => call === 'update').map(([, first]) => first))].sort(), ['accountRef', 'ref'], 'every update is the account\'s record');
++  assert.match(source, /const ref = accountRef\(db, who\.uid\);/);
++});
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 5e107b38d..53019e0fb 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -672,6 +672,7 @@ test('with the stamp taken out a wired file names no stamp, and loses nothing el
+ // EVERY WRITER OF THE BACKEND IS WIRED, OR SAYS WHY NOT. A file with a create or
+ // set that is in neither list fails here: a new writer cannot arrive unstamped.
+ const NOT_WIRED = Object.freeze({
++  'functions/lib/companyVisits.js': 'Every line it creates is stamped by stampDistrict with the district visited, which the visit names (never the caller\'s: the company account belongs to none), and refused if the stamp is off. Proven by tests/integration/callableBoundaries/companyVisits.test.mjs.',
+   'functions/lib/gradeDetailStore.js': 'Writes only grades/{id}/responseDetail: documents under a student\'s record, which are never stamped. It is on the path of every graded answer, and is left as it is.',
+   'functions/lib/heldResults.js': 'Takes the stamp as an argument: its one create is `transaction.create(ref, stamp(ref, record))`, a waiting evidence record copied as it was written, under the same student\'s record. Its caller, countReleasedResults, fetches the stamp (tests/integration/heldResults.test.mjs).',
+   'functions/lib/studentKeptRecords.js': 'Its one set adds a part to studentAccountMerges/{id}/parts, a document under a merge record, which is never stamped; it copies what the first part says, so whatever that says of a district the new one says too.',
+diff --git a/tests/rules/companyVisitLines.test.mjs b/tests/rules/companyVisitLines.test.mjs
+new file mode 100644
+index 000000000..5c2c2b687
+--- /dev/null
++++ b/tests/rules/companyVisitLines.test.mjs
+@@ -0,0 +1,63 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
++
++// THE LINE A COMPANY VISIT LEAVES, AND THE COMPANY ACCOUNT'S OWN RECORD, ARE THE SERVER'S ALONE, through the real
++// Security Rules (`npm run test:rules`). functions/lib/companyVisits.js writes both. Nobody reads, makes, changes or
++// removes either from a browser: not the visitor, who made the visit, and not the district's own people, who read it
++// through the server. With the district rules on and off. Made-up people only.
++const PROJECT = 'mathmaster-company-visit-lines';
++const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++const HERE = 'district-here';
++const NUMBER = '0123456789abcdef0123';
++const LINE = `adminAuditLog/company-visit-${NUMBER}`;
++const ACCOUNT = 'adminControl/companyAccount-visitor';
++const line = { district: HERE, company: true, actorUid: 'visitor', action: 'company_visit_started', target: `company-visit:${NUMBER}`, details: { visit: NUMBER, reason: 'A made-up reason' } };
++const base = { email: 'someone@people.example', email_verified: true };
++const PEOPLE = {
++  'the visitor, in the visit': ['visitor', { ...base, companyVisit: NUMBER, district: HERE }],
++  'the visitor, before it': ['visitor', base],
++  'a teacher of the district': ['teacher', { ...base, role: 'teacher', district: HERE }],
++  "the district's administrator": ['leader', { ...base, role: 'teacher', district: HERE, districtAdmin: true }],
++  'the root administrator': ['root', { ...base, role: 'teacher', district: HERE, admin: true, rootAdmin: true }],
++  'a student': ['student', { ...base, role: 'student', studentId: 'u-ada', district: HERE }],
++  'a teacher of another district': ['elsewhere', { ...base, role: 'teacher', district: 'district-elsewhere' }],
++};
++let environment;
++before(async () => {
++  environment = await initializeTestEnvironment({ projectId: PROJECT, firestore: { host: HOST, port: Number(PORT), rules: await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8') } });
++});
++after(async () => { await environment?.cleanup(); });
++const seed = (enforced) => environment.withSecurityRulesDisabled(async (context) => {
++  const db = context.firestore();
++  await setDoc(doc(db, LINE), line);
++  await setDoc(doc(db, ACCOUNT), { on: true, visit: { number: NUMBER, district: HERE } });
++  await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced });
++});
++
++for (const enforced of [true, false]) {
++  test(`no browser reads, makes, changes or removes a visit's line or the account's record (district rules ${enforced ? 'on' : 'off'})`, async () => {
++    await seed(enforced);
++    for (const [who, [uid, token]] of [...Object.entries(PEOPLE), ['nobody signed in', []]]) {
++      const db = (uid ? environment.authenticatedContext(uid, token) : environment.unauthenticatedContext()).firestore();
++      const tries = {
++        'read the line': () => getDoc(doc(db, LINE)),
++        'list the district\'s lines': () => getDocs(query(collection(db, 'adminAuditLog'), where('district', '==', HERE))),
++        'change its reason': () => updateDoc(doc(db, LINE), { 'details.reason': 'Another' }),
++        'write over it': () => setDoc(doc(db, LINE), { ...line, details: {} }),
++        'merge into it': () => setDoc(doc(db, LINE), { company: false }, { merge: true }),
++        'remove it': () => deleteDoc(doc(db, LINE)),
++        'make one': () => setDoc(doc(db, 'adminAuditLog/company-visit-made-up'), line),
++        'read the account\'s record': () => getDoc(doc(db, ACCOUNT)),
++        'turn the account on': () => setDoc(doc(db, ACCOUNT), { on: true }, { merge: true }),
++        'remove the account\'s record': () => deleteDoc(doc(db, ACCOUNT)),
++      };
++      for (const [what, run] of Object.entries(tries)) await assertFails(run()).catch((error) => assert.fail(`${who}: ${what} was allowed (${error.message})`)); // eslint-disable-line no-await-in-loop
++    }
++    await environment.withSecurityRulesDisabled(async (context) => {
++      assert.deepEqual((await getDoc(doc(context.firestore(), LINE))).data(), line, 'the line is as it was');
++    });
++  });
++}
