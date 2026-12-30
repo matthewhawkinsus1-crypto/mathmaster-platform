@@ -159,6 +159,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:22 UTC: row 85 on the whole trial: the +1 on student Home, for the integrator's call
+
+Page `18f0496f28` on `claude/lane-polish-top-twenty`, `slice-patches/polish-top-twenty/on-whole-trial/README.md`, section "Bytes".
+
+- **The +1.** The lane tried once more with its one line moved: still +1. Its account: the measuring tool numbers two files that share a name (a script and a style sheet) by the order of their random letters. Its proof holds no contacts code: on the trial's OWN tree, one word of a late screen changed to another of the same length reads 0 with one word and +1 with another; every student Home file is identical with names masked. So any patch may read 0 or +1 by chance. Audit two is asked to repeat this proof. **Integrator: your call whether row 85 meets "nothing added"; I have not ruled that it does.** If the proof holds it also touches how every other row's 0 or +1 is read.
+- **The late-loaded contacts file** (teacher Home really fetches +1,117 / +1,198 at 30 seconds). Contacts has no switch (the owner's yes was to a change without one), so there is no "off" to measure. The file is fetched while idle for every teacher whose Home opens. The other ways were measured earlier and cost more (only-when-waiting: +27 student Home and +351 teacher Home in the first load, two existing tests red; on opening the list: the teacher waits, and offline sees a sentence in place of the list). My ruling of 11:32 stands: leave it and state the figure.
+- Whole suite running on `265c8cc9e82f`, none red so far; browser jobs next on `5125a5546da3`. NOT READY.
+
 ## 30 December 2026, 16:21 UTC: track 15, Algebra II hints: the cut at `41965063d` is NOT to be taken; cut again at `8d65b5eb5`
 
 CORRECTION to my earlier line "all TAKE, whole suite owed": the audit's TAKE was on a cut that has red tests. Four older tests record family versions, which the patches did not move, and one of them caught two graph hints that held a number the student plots. On `claude/lane-t15-hints-algebra-2` at `8d65b5eb5` the recorded versions move with the hints and three families are reworded; the 26 older tests that name a changed family or record a version pass, 416 of 416. New sums to follow; treat `a75bb2fce811`, `522f42b7244f`, `0ac90342712c` and `39593a12608e` as withdrawn until the lane says which stand.
