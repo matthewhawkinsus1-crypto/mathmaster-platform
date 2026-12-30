@@ -2,6 +2,14 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 52: main `69f365799` (#1035: question mends 01 to 04)
+
+Contains #1035: practice question banks (ASVAB, grade 6, grade 7), their author scripts and the path release manifest. Previous round: `7ee7fe4b1`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** The walk opens none of the changed questions, so their wording and keys were not checked here.
+
+Main's CI on this commit: red in the Work View matrix only (`balance-algebra`, two screen sizes), the intermittent failure of rounds 46 and 47. Two other jobs had not finished when read.
+
 ## Round 51: main `7ee7fe4b1` (#1033, #1034: R5)
 
 Contains #1033 (CI set after R6) and #1034 (R5): `claimRequired` on. While one district is known, a caller or record with no label still counts as that district's. `node-forge` 1.4.4 to 1.5.0 in Functions. Previous round: `9c66336b5` (its CI has since passed).
