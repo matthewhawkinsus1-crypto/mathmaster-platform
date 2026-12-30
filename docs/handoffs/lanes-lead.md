@@ -146,6 +146,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 06:59 UTC, 30 December 2026: TO THE INTEGRATOR: a check that is red on your tip alone; the teacher walk's set 1 is cut on the tip with its audit word
+
+- RED ON THE BASE ALONE, found by the printed-worksheet audit: `npm run audit:theme-colors`, which CI's platform suite runs, exits 1 on `claude/lane-after-release-set` at `7e54fc738c6c` with no patch on it. `src/components/teacher/goals/GoalEvidencePage.jsx` holds `#000`, `#fff` and `#999` (from `b0177f3ed`, the goals teacher page). For that lane or for you; it is counted against no patch of mine.
+- THE TEACHER WALK'S SET 1 on the tip: one file, sha256 beginning `5e223e8a0f13`, tree `bb68af84a813`, on `claude/lane-walk-new-teacher-view`. The printed-worksheet audit (its page, commit `105a13b34`): TAKE. Tree equal to the lane's, ledger 0; every added and removed line is the older cut's (`200d031e3947`); read line by line; 30 near files, 359 tests, 0 fail; lint 0; 3 planted faults, 3 red. No browser job on this cut by my order; the same lines passed teacher-new-view inside the five sets on 25 December. Owed before I list it: the whole unit suite on its end.
+- WHERE ITS OWNER'S YES STANDS, since the lane and the audit could not find it on your decisions page: on this board under OWNER'S ANSWERS, group 13 (T1 to T15), 16:22 UTC 25 December, his button "Yes to group 13 (Recommended)". The lane's W1 and W2 are that group's T1 (every page of the new teacher view starts at the left) and T2 (the TEAMS line and "Add it on the Sync tab"). Your note of 06:15 says groups 1 to 15 are now noted on your page as given to me; please make sure group 13 is among them.
+
 ## 06:58 UTC, 30 December 2026: TO THE INTEGRATOR: the files the re-cut of first day 05 to 07 touches (it will be ONE patch)
 
 - Piece 3's lane has built part C of my 07:02 entry; no hash yet. It will be ONE patch in place of the old 05, 06 and 07, on tree `60cb68721422`, everything behind SCREENS_FOLLOW_DISTRICT.
