@@ -1,6 +1,6 @@
 # Answer forms (track 16): one checker per patch, each behind a switch that is off
 
-Base: `225bf1b91d64` (`claude/lane-after-release-set`, tree `69f365799b5a`). Apply with `git apply --index`. **Not applied anywhere.**
+Base: `225bf1b91d64` (`claude/lane-after-release-set`, tree `73912a073639`; an earlier version of this line named a wrong tree). Apply with `git apply --index`. **Not applied anywhere.**
 The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. Which forms count is the owner's (AC1 to AC3).
 
 | # | sha256 | Tree after | What |
@@ -11,6 +11,8 @@ The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. W
 | `02-….on-trial-78bd469b` | `86a10386d649bdda4c6096b67c9f6a05e52a2e8b9837945e66e8c270517d1304` | `c152a3f797b3ab4b6aa9188f6505d816311c2c14` | the same, over the newer trial and 01 |
 | `03-SYNTHETIC-DIVISION-FORMS-WRITTEN-ANOTHER-WAY` | `57b0f2aacd09a347bd0bdab52fa7c31a43bcfab694c06c67d5978a83d887ad0d` | `d66d2ee672af0bab09e5d301dd184eb4b4e68899` | T3 and T6 of the list; on 02 |
 | `03-….on-trial-78bd469b` | `d9c4bd165ae4929b00c365d5b92ed0ab8abb898b24c56968b77055721ffcfd82` | `75071cbef9c5326bcd9021908f058579b44139cb` | the same, over the newer trial, 01 and 02 |
+| `04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY` | `058c11fb604cebdacad53157cc4426cbee0048529eb4f44be9b5af57aacc19c3` | `15681af8623e5e6368338e5020b95d7eb96e0d34` | T2 and T7 of the list, in two tools; on 03 |
+| `04-….on-trial-78bd469b` | `affbb571703138a0a234f18b880a6066218a6aa9ded66a72c0226a9d3fd01f70` | `19d0d3cb7c6b02f43c4f0b1145a8cb83497eedf6` | the same, over the newer trial, 01, 02 and 03 |
 
 **WITHDRAWN: `7b4b17288ed2` (tree `e3b166a97b8a`) and `fe52a8e51338` (tree `dada08604f83`).** They lacked the switch's row in
 `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so `switchLedger.test.mjs` failed. The two above are the same with that
@@ -138,3 +140,22 @@ cases, the switch's table row, the ledger.
 - **On the trial** only the ledger's records differ from the first cut; no code or test line does.
 
 **Not run yet:** the whole unit suite, a browser, and the wider near tests. **Stored grades:** as for 01.
+
+## 04
+
+**Goes on 03, behind the same switch.** The Representations board (worksheet boxes and Process Mode) and the Matrix Lab. Which forms count is
+the owner's (AC12, AC14).
+
+**On:** both tools read a mixed number, and the board reads a point written `x = 6, y = 1`, in either order.
+
+**Proof, on both trees**
+
+- **Off:** 119,369 answers (20 lesson boards, 35 matrix questions, 700 made up) are marked as on 03.
+- **On:** 18,980 answers change. The rule: every form of a value is marked exactly as that value written plainly is marked today. 0 exceptions.
+- **Right to wrong:** 25 entries that passed only because the board misread them (lesson 1, made up 24). Another 2,200 wrong entries lose some
+  partial credit, as the same value written plainly does today (lesson 1). The lead ruled both acceptable; the owner is asked (AC14).
+- **Failing first:** 5 of the 7 tests failed before the change. **Broken on purpose:** 30 breaks, 30 seen.
+- **Ledger** 0 in one step from `9c9f13f819e7`. The answer-forms and ledger tests: 96, 0 fail.
+
+**Not run yet:** the comparison of the built site, the wider near tests, the whole unit suite, a browser, and an audit.
+Scripts: `board-matrix-verdicts.mjs`, `board-matrix-compare.py`.

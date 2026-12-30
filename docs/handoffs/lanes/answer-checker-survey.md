@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 19:57 UTC. Track 16, patch 4 cut: the Representations board and the Matrix Lab.** `slice-patches/answer-forms/04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY.patch`, on patch 3, same switch, off; also over the newer trial. Off: 119,369 answers as before. On: 18,980 change, each to what the same value written plainly gets today. Not run yet: the built site, the whole suite, a browser, an audit.
+  - **Correction:** the README named a wrong tree for the base of patch 1. It is `73912a073639`; the commit and every tree after were right.
+  - **Patch 1 is not ready:** the whole suite ran on the withdrawn cut, one table row away, and not on its own tree.
 - **2026-12-30 19:44 UTC. Track 16: every run owed for patch 1 is green.** Nothing is owed on it now but the owner's yes to the forms (AC1 to AC3, AC13).
   - **Browser jobs:** five of five with the switch off, five of five with it on. The two that were red with timeouts passed when run again alone, so the memory was the cause.
   - **Emulator suites:** challenge-finish 897 of 897 and callable-boundaries 168 of 168, off and on.
