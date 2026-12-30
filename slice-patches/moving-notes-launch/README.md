@@ -165,13 +165,15 @@ Checked: 12 new tests, one of which works more than 300 equations through and ch
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
-| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `2d7da87ca36e3d3741bc57f79ae65dbd2aa0dd2da3fcbbef04f36f2103471b9c` | `05aecaf49e67b131ae0f298f381134ae00694610` |
+| `not-applied/ALL-THREE-ON.patch` | `03-WATCH-COUNTS-AS-HELP` | `9bc3928ed91c806ff096942a11260d9fa370719a2e239a16786e673910428943` | `baf420b9fce1801aafa191c75084768a3ae39a29` |
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 
+**`ALL-THREE-ON` must not go on without `03`.** Without it, watching from Notes on a question would not be marked as help, against the owner's yes to Q726. It is now cut on top of 03 and does not apply below it. It leaves "who finished the notes" off. Before it goes on: a whole run on its tree, and `tests/browser/notesWatchIt.mjs`, which alone holds two of the ways the mark could be lost.
+
 **Whole suites:** the fourth cut of `01-WATCH-IT` ran whole: 25,429 passed and 1 failed (the names mended in the fifth cut); tools 2,165 of 2,165. 
 A run of `02-WHO-FINISHED` was stopped about 10,500 tests in, with 1 failure: a test counts the callers of the class check exactly, and `02` adds one. This cut changes that count from 2 to 3, still exact. **The code is the same as the cut audit four read; only that test changed.**
-Running now, whole: `04` (which holds all four), then `02`. Still to run: `01` as it is now, `03`, and each switch-on.
+Audit four took `03` on 30 December, with nothing owed once it has a clean whole run, and says one clean run on `03` covers `01`, `02` and `03` with everything off. Running now, whole: `03`, then `04`. Still to run: each switch-on.
 
 ## For the owner: seven choices
 
