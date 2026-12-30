@@ -22,7 +22,7 @@ No file of the app and no `vite.config.js`: the three numbers stay 133,888 / 629
 - `student-teacher-journeys.yml`: one new job, `joined-first-load`. It builds the teacher harness as production is built, serves it, and runs `actionCenterReopenJourneys` (a teacher, 1440 and 390) and `dividingPolynomialsPhoneJourneys` (a student, `?questions=dividing`) on it.
 - `scripts/lib/ciAreas.mjs`: that workflow also starts when `scripts/lib/firstLoadChunks.mjs`, `scripts/lib/modulePreload.mjs` or `scripts/serve-static-spa.mjs` changes. Audit three found that a change to the join alone did not start it.
 
-On the rig: 2 of 2 commands pass, 24 and 101 seconds; with everything joined, as in the first cut below, the student's goes red. Every platform and tools test file that names a workflow or the CI plan: 788 tests, 0 fail. The whole suite with it: waits its turn, no result yet. GitHub itself has not run it.
+On the rig: 2 of 2 commands pass, 24 and 101 seconds; with everything joined, as in the first cut below, the student's goes red. Every platform and tools test file that names a workflow or the CI plan: 788 tests, 0 fail. The whole suite with it: waits its turn, no result yet. GitHub itself has not run it. **Audit three: TAKE** on this version, 30 December 2026.
 
 The earlier versions put the steps in the job `district-id`, whose five journeys `districtIdJourneyPictures.test.mjs` pins: three platform tests went red.
 
