@@ -14,13 +14,13 @@ a Quiz. Deploy: the site.
   AUDIT-SERVER-MARKED-ONLY. That patch is on neither line, so a repair there can still write such a question.
 - One test case is new: a question the teacher left out is let by when every question is looked at.
 
-**B. The owner's yes is still to be asked.** Pre-Flight warns that a power written as a fraction can leave a student stuck, and shows
+**B. The owner's yes: Q712 (30 December, as the integrator relayed it).** Pre-Flight warns that a power written as a fraction can leave a student stuck, and shows
 the root to write. The program is as audit ten read it in December. Deploy: the site.
 - Looked at in a browser, laptop and phone, on the made-up school: `root-warning-in-review.png`. It fits, and nothing scrolls sideways.
 - **To know:** in the review window it is folded away under "4 authoring notes", with every other note. The teacher opens that to read
   it. The window still says "Ready to create".
 
-**C. The owner's yes is still to be asked.** While a Test is on hold, a student who never began it reads "On hold" on its Corrections,
+**C. The owner's yes: Q712, the same.** While a Test is on hold, a student who never began it reads "On hold" on its Corrections,
 and gets no question. The program is as audit ten read it. Deploy: Functions.
 
 ## Checks
