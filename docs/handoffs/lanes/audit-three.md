@@ -2,6 +2,17 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 03:27 UTC: track 4, the CI job that opens joined files, cut again: TAKE
+
+**Covers:** `02w-ci-opens-joined-files-WORKFLOW-for-INTEGRATOR.patch`, `claude/track-lightweight` at `deee4bad2`, sha256 `c2d626d6b960e22635c2e30a84c7365f8ee035c01a7e9ef8b4620b8b9bdec11a`, base `c7d76ab2144f`. On patch 02: `e1a57bea4b46`. On 02 and 03: `7b1d801d2671`. Both trees are the lane's. Ledger 0. It takes the place of `992bb75e969d`: do not use that one.
+
+- **My change is in:** each of the three files now starts the workflow on a pull request, and a page of notes does not.
+- **A fault I missed in the cut before, found by the lane.** That cut turned three tests red in `districtIdJourneyPictures.test.mjs`, which holds the journeys of the job the steps were added to. I had run the CI plan and workflow tests, and not every test that reads a workflow. I have now seen the three go red on that cut. The lane left the test alone and gave the steps a job of their own, `joined-first-load`, which is the better place: it needs no dev server and has its own time.
+- **The commands are those I ran for the entry below,** where both drivers passed and the student's went red with a joined file taken away. I did not run them again.
+- **Tests:** 803 of 803 in every platform and tools test that reads a workflow or the CI plan (72 files), with the first-load tests, none skipped.
+
+**Still to come, the lane's:** the whole unit suite on 02, 03 and this one. **Not run by anybody yet:** the job on GitHub itself. The workflow and `ciAreas.mjs` are the integrator's to place.
+
 ## 30 December 2026, 03:08 UTC: track 4, a CI job that opens joined files: TAKE WITH CHANGES; no module waits as it loads: TAKE
 
 **Covers:** `claude/track-lightweight` at `d7c87a43bc`, each on patch 02 (tree `0506440c165d`), base `c7d76ab2144f`. Every tree is the lane's. Ledger 0 for each.
