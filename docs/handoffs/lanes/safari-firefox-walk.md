@@ -2,6 +2,46 @@
 
 Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. Findings only. Local build and emulators only, made-up people only.
 
+## 2026-12-30, 19:55 UTC: Track 10, the Firefox half: what Firefox alone gets wrong
+
+**Base** `225bf1b91d64`. **Tree** `223c3cfe13e9`: the integrator's trial list, then board rows 83, 81, 82, 78, 77 and 79, built with the track 10 lane's `make-tree.sh`, same hash as theirs. **Rig** `10102713930b` (`946e22f43098` or later), started with the demo school: "proved" in Chromium 159.0.8154.112 and in **Firefox 155.0**. Nothing got out. 1366x768 and 390x844. Firefox is Playwright's, on Linux: not a school's Firefox, and nothing here speaks for Safari. Nothing was installed.
+
+### Faults seen in Firefox, worst first
+
+| # | Where | What happens | Picture | How sure | Who |
+|---|---|---|---|---|---|
+| 1 | Grab the Graph (switch off), a student drags a handle, 1366 and 1280 wide, also 375, 360 and 320 | The equation over the grid takes a second line while the handle is held, the grid moves down under the mouse (8 px on a laptop, 23 px on a narrow phone), and the drag lands half a step off: a right answer is marked wrong. `GrabTheGraph.jsx`, the `data-grab-equation` line. In Chromium the grid moves 2 px at 1024 and stands still at the ten other widths tried: it hangs on the width of the letters, so another computer can differ | `pictures/firefox-grab-the-graph-grid-jumps.png` | 3 runs of 3 in CI's fonts | track 10 lane, told |
+| 2 | New student view (switch off), a question on a laptop, by keyboard | Submit is drawn first in the tools and Tab reached it last: 11 presses from the answer box. **Cured** by the track 10 lane's patch 1: 5 presses, seen here | `pictures/firefox-submit-last-by-tab.png` (Chromium left, Firefox right) | seen before and after | cured, with its audit |
+| 3 | The same screen | "Learning goal" is drawn under the work and is before the answer box for Tab. One press | the same picture | seen | left as it is by the lane |
+| 4 | The guided student demo (switch off), 1366x768, step 3, "Now answer it" | The hint panel is taller in Firefox and pushes the answer box under the edge of the window, so nothing is ringed. In Chromium the box ends 25 px above the edge: any window a little shorter would do the same | `pictures/firefox-guided-demo-no-ring.png` | 3 runs of 3 | track 10 lane |
+| 5 | Moving notes in the new student view (switch off), a graph example on a laptop | The drawing ends 3 px under the top of the buttons, 31 px in one step. In Chromium the same check is red on a phone, by 10 px, and not on a laptop | none | one run each | track 10 lane |
+| 6 | A question with the calculator open, a new problem | Once in 6 runs an error in the console from the maths editor as the calculator closed. Nothing to see on the screen, and all else in that check passed | none | once in 6 | nobody yet |
+
+### The track 10 lane's patches in Firefox
+
+| Patch | Result |
+|---|---|
+| 1, Submit first (`2138f62aee7e`) | works: its own check 1 of 2 with the cure out, 2 of 2 with it; the calculator stays open when the window is narrowed and widened |
+| 2, downloads (`a4bee9b44722`) | the contact history still saves, 5 of 5. The other seven places were not pressed |
+| 3, no words selected (`b55e80fc4139`) | drags as without it. Fault 1 is not its doing |
+| 4, the monitor's words (`ab5485d9eaa2`) | cut at 390 before, whole after, both views |
+| 5, contact buttons apart (`023bc712fbe0`) | 0 px before, 12 after, at 390 in both views and at 900 in the usual one |
+
+### What was walked
+
+- **The lane's `tour.mjs`,** every place and tab, five roles, both sizes, both browsers: the same marks, no page error, nothing sideways.
+- **Real sign-in** on the emulators, both sizes: ID and PIN, first time with a class code, a wrong PIN, a teacher's password: right in both. Google: not tested, the rig refuses its script. With all storage refused the form says nothing, in both (known).
+- **Every date and time box** a place, a tab or one press reaches: typed into by keyboard, all right in Firefox.
+- **Drivers in Firefox, green:** new student view (screens, frame, grades, answers, accessibility scan), goals' own screens apart from the lines below, moving notes (progress, examples, watch it), Plane Space (all five), the district administrator's screens, Your school, the demo path, Live Challenge (projector, shared device, hand-in when time ends).
+- **Red for the test's or this machine's reason, each looked into:** Chromium-only tools (larger text, a finger, printing to PDF); several windows dragging or in full screen at once (right when run one at a time); a headless Firefox that stops on Tab at the page's end; a mouse that Firefox numbers 0; full screen that takes the whole pretend monitor; requests the rig refused.
+
+### Two faults seen only in Chromium, by the way
+
+- **Path Simulator, "Simulated date":** typed by keyboard, the date never goes in; the box empties itself. Choosing it from the calendar was not tried.
+- **Contacts, "Date and time":** typed straight through, the year takes six figures ("202603") because the box has no last date. In Firefox both are right.
+
+**Not done:** the AI features (a package is not installed here); larger text in the drivers; a finger; a secure Test to its end one window at a time (202 checks passed, none red, when the time limit came). **Fonts:** my first comparison of words and places was drawn in this machine's fonts; it is being run again in CI's, with dark and 200% text, and the result will be added here.
+
 ## 2026-12-24, 14:56 UTC: a correction, and the new cut of the Firefox option
 
 - **I wrote that a Test Cycle taken to the end passes in Firefox. That was one run.** Run seven times (`main` `45f9341d7e24` once, `8397800f19fe` six times), it is red twice, at "a Test in progress can be locked for review". In Chromium it has never been red here. The cause is part of the matter for secure Tests that is with the lanes lead.
