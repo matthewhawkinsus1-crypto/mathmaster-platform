@@ -2,6 +2,24 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patches 15 and 16: the reworded sentence, and the flip (30 December)
+
+The owner said yes to both (Q767 the sentence, Q766 the flip), relayed by the integrator. The flip must land with or after patches 9 to 15; it goes to the after-release lane's third step.
+
+`PLANE-SPACE-15-OUTSIDE-THE-BOX.patch` applies after patch 14; tree after `8da08b012705df0c2bb5af9b37668ff661eff0f6`; sha256 `68c7330bc96680a04e2c2da77340dc5304519bc5ac459d999cae571740f3e714`; 5 files, +25 −7. Switch off; the graded-check flag not changed.
+- Was: "It crosses the x-axis at 7, outside the box, the y-axis at −7, outside the box and the z-axis at 3.5."
+- Now: "It crosses the x-axis at 7, the y-axis at −7 and the z-axis at 3.5. The x-axis and y-axis crossings are outside the box." One crossing: "The x-axis crossing is outside the box." Three: "The x-axis, y-axis and z-axis crossings are outside the box." It comes before "It does not cross …".
+- **Screen audit: take.** It ran the sentence against the arithmetic over 44,408 whole-number planes, 0 wrong.
+- **The accessibility lane listened to 9 to 15** (Orca 46.1, Chromium, eSpeak; the log read and the pauses measured, not by ear; not ChromeVox, NVDA, JAWS or VoiceOver): nothing against it. All three forms heard in the picture's list and the status box, one and two after a move (three cannot happen in that item). About 300 ms before the new sentence, against 100 to 160 ms inside the one before. Patch 14's heading space heard cured on the patch itself. Its one small note: read line by line, a line can break inside "y-axis", by the window's width.
+- Checked on a clean worktree of its commit: lint exit 0; tools tests 2170 of 2170; off build 830 files, every file the launch tip's; first-load budget within baseline off and on; bytes by `measure.mjs` off 0 / 0 / 0, on +6 / +5 / +307; `build:firebase` 0; 292 functions identical; `check:writing` 0; `npm run test:platform` 25578 tests, 25575 pass, 1 fail (the same base failure), 2 skipped; emulator 29 of 29; ledger clean over 9 to 15. The five Plane Space browser checks pass at 1366 by 768.
+
+`PLANE-SPACE-16-FIT-FOR-ONE-TRY.patch` is the flip. Applies after patch 15; tree after `1733d92c50ad2a6fcfbc8f4507c0bf6fb786d435`; sha256 `b446dbc5558b5b41eef27e48203a21256f69169d70b52d79f154066112acc3b3`; 10 files, +96 −78. `PLANE_SPACE` itself stays off. **Its full gate had not finished when this was written; the counts are added below when it has.**
+- `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` and the tool's declared `supportsAssessmentMode` become true together.
+- Pre-Flight then passes a Plane Space item in an Exit Ticket or a Quiz, and a Warm-Up or Exit Ticket item that Section Recovery can deal again (Q237's refusal was built to lift with Q226's).
+- **A Test section is still refused**, by a new rule that does not read the constant ("… is a Plane Space item in a Test section. Plane Space is never on a Test. …"), as a Test Cycle and an assessment context already are. This keeps the owner's "never in a Test" (Q211).
+- One existing file that is not the lane's own is changed: `src/tools/toolCapabilities.js`, the `planeSpace` line only (false to true).
+- Six tests that held the refusal now hold the new rule; none is skipped. The refusals the constant lifts are still in the source, and a test reads that they are. With the Test rule taken out, five tests fail.
+
 ## Patch 14: the space after the status heading (30 December)
 
 **Screen audit, patch 13: take.** One note for polish: where verdicts are withheld the box says the plane's name twice ("Plane B is chosen. Plane B: y + z = 0."). Left; it is in the table below.
