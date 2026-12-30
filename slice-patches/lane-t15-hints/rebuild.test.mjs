@@ -5,12 +5,12 @@
  *   REBUILD=<another rebuild.mjs> node --test ...      the same faults against another copy
  *
  * It makes a scratch worktree on the patches' base, puts patch 1 in, plants one fault at a time, and takes the
- * worktree away again. Your own files and branch are not touched. Needs node_modules in this checkout. About a minute.
+ * worktree away again. Your own files and branch are not touched. Needs node_modules in this checkout.
  */
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,17 +55,18 @@ const rebuild = (base = BASE) => {
   const boxes = git('diff', 'HEAD', '--', 'docs/plans/switch-ledger').split('\n').filter((line) => /^\+.*"box":"[a-d]"/.test(line)).length;
   return { ...run, boxes };
 };
-const refuses = (name, plant) => test(`stops, and boxes nothing: ${name}`, () => {
+const refuses = (name, why, plant) => test(`stops, and boxes nothing: ${name}`, () => {
   git('reset', '-q', '--hard', patched);
   const { status, stdout, stderr, boxes } = rebuild(plant());
   assert.equal(status, 1, `ended with ${status}\n${stdout}\n${stderr}`);
-  assert.match(stderr, /STOPPED/);
+  assert.match(stderr, /^STOPPED: /m);
+  assert.match(stderr, why, 'for its own reason');
   assert.equal(boxes, 0, 'no box');
 });
 
 // The auditor's five.
-refuses('server code changed', () => { appendFileSync(join(tree, 'functions/lib/mathPath.js'), '\n// planted\n'); commit(); });
-refuses('a release builder that writes another line into src/', () => {
+refuses('server code changed', /may not change functions/, () => { appendFileSync(join(tree, 'functions/lib/mathPath.js'), '\n// planted\n'); commit(); });
+refuses('a release builder that writes another line into src/', /changes in more than its id, hash and time/, () => {
   // On the base, so the patch itself looks clean.
   git('reset', '-q', '--hard', BASE);
   const line = '  builtAt: ${JSON.stringify(buildMetadata.builtAt)},\n';
@@ -75,15 +76,50 @@ refuses('a release builder that writes another line into src/', () => {
   git('cherry-pick', patched);
   return base;
 });
-refuses('supportHints inside an answer box', () => { edit((family) => { family('3A_v2_table-slope').responseFields[0].supportHints = ['It is 3.']; }, SEED, SERVED); commit(); });
-refuses('a prompt changed in a draft', () => { edit((family) => { family('5A_v2_two-step').prompt += ' Now.'; }, 'drafts/algebra1.json'); commit(); });
-refuses('a version of 99', () => { edit((family) => { family('2A_v2_bounded-range').familyVersion = 99; }, SEED, SERVED); commit(); });
+refuses('supportHints inside an answer box', /changes more than its families/, () => { edit((family) => { family('3A_v2_table-slope').responseFields[0].supportHints = ['It is 3.']; }, SEED, SERVED); commit(); });
+refuses('a prompt changed in a draft', /drafts\/algebra1\.json changes more/, () => { edit((family) => { family('5A_v2_two-step').prompt += ' Now.'; }, 'drafts/algebra1.json'); commit(); });
+refuses('a version of 99', /not up by one/, () => { edit((family) => { family('2A_v2_bounded-range').familyVersion = 99; }, SEED, SERVED); commit(); });
 // The lane's five.
-refuses('hints changed, version not raised', () => { edit((family) => { family('2A_v2_bounded-range').familyVersion -= 1; }, SEED, SERVED); commit(); });
-refuses('version raised, hints not changed', () => { edit((family) => { family('5A_v2_two-step').familyVersion += 1; }, SEED, SERVED); commit(); });
-refuses('a prompt changed in the bank', () => { edit((family) => { family('5A_v2_two-step').prompt += ' Now.'; }, SEED, SERVED); commit(); });
-refuses('one copy of the bank changed', () => { edit((family) => { family('2A_v2_bounded-range').supportHints = ['Start at one end.']; }, SEED); commit(); });
-refuses('patches not committed', () => { edit((family) => { family('2A_v2_bounded-range').supportHints = ['Start at one end.']; }, SEED, SERVED); });
+refuses('hints changed, version not raised', /its version is still/, () => { edit((family) => { family('2A_v2_bounded-range').familyVersion -= 1; }, SEED, SERVED); commit(); });
+refuses('version raised, hints not changed', /its hints did not/, () => { edit((family) => { family('5A_v2_two-step').familyVersion += 1; }, SEED, SERVED); commit(); });
+refuses('a prompt changed in the bank', /changes more than its families/, () => { edit((family) => { family('5A_v2_two-step').prompt += ' Now.'; }, SEED, SERVED); commit(); });
+refuses('one copy of the bank changed', /are not the same/, () => { edit((family) => { family('2A_v2_bounded-range').supportHints = ['Start at one end.']; }, SEED); commit(); });
+refuses('patches not committed', /commit the patches first/, () => { edit((family) => { family('2A_v2_bounded-range').supportHints = ['Start at one end.']; }, SEED, SERVED); });
+// The Algebra II auditor's six.
+refuses('--base beside HEAD, not under it', /is not under HEAD/, () => {
+  // The same accepted answer changed on both sides: against --base only hints differ, against the merge base a key does.
+  const key = (family) => { family('5A_v2_two-step').responseFields[0].accepted = ['x = {{x}}']; };
+  git('reset', '-q', '--hard', BASE);
+  edit(key, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.5A.json');
+  commit();
+  const beside = git('rev-parse', 'HEAD').trim();
+  git('reset', '-q', '--hard', patched);
+  edit(key, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.5A.json');
+  commit();
+  return beside;
+});
+const move = (from, to) => { mkdirSync(join(tree, to, '..'), { recursive: true }); git('mv', from, to); commit(); };
+refuses('the security rules moved into docs/', /deletes, moves and retypes no file: .*D firestore\.rules/, () => move('firestore.rules', 'docs/firestore.rules'));
+refuses('a server file moved into docs/', /deletes, moves and retypes no file: .*mathPath\.js/, () => move('functions/lib/mathPath.js', 'docs/mathPath.js'));
+refuses('a version written as text', /not a whole number/, () => { edit((family) => { const it = family('2A_v2_bounded-range'); it.familyVersion = String(it.familyVersion); }, SEED, SERVED); commit(); });
+refuses('a hint that is an object with a key in it', /not a list of words/, () => { edit((family) => { family('2A_v2_bounded-range').supportHints = [{ text: 'Look.', expected: '3' }]; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
+refuses('a draft left behind by its bank', /drafts\/algebra1\.json, .*does not any more/, () => { git('checkout', BASE, '--', 'drafts/algebra1.json'); commit(); });
+// Three more of the lane's.
+refuses('a test deleted', /D tests\/platform\/pathBankSeed/, () => { git('rm', '-q', 'tests/platform/pathBankSeed.test.mjs'); commit(); });
+refuses('a waiting draft that is no longer one version ahead', /no longer is/, () => {
+  // On the base a draft waits one version ahead, with a hint of its own; the patch leaves it where it was.
+  const wait = (family) => { const it = family('2A_v2_bounded-range'); it.familyVersion += 1; it.supportHints = ['A hint for the waiting form.']; };
+  git('reset', '-q', '--hard', BASE);
+  edit(wait, 'drafts/fidelity-v2/algebra1/A.2A.json');
+  commit();
+  const base = git('rev-parse', 'HEAD').trim();
+  git('checkout', patched, '--', SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2', 'tests', 'docs');
+  git('checkout', base, '--', 'drafts/fidelity-v2/algebra1/A.2A.json');
+  edit((family) => { family('2A_v2_context-domain-range').familyVersion += 1; family('2A_v2_table-domain-range').familyVersion += 1; }, 'drafts/fidelity-v2/algebra1/A.2A.json');
+  commit();
+  return base;
+});
+refuses('an empty hint', /not a list of words/, () => { edit((family) => { family('2A_v2_bounded-range').supportHints = [' ']; }, SEED, SERVED, 'drafts/algebra1.json', 'drafts/fidelity-v2/algebra1/A.2A.json'); commit(); });
 
 test('a clean hint patch is boxed whole, and the ledger is at 0', () => {
   git('reset', '-q', '--hard', patched);

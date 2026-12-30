@@ -16,7 +16,7 @@ They change no file in common, so either can go alone. No prompt, number, key, a
 - `check-hints.mjs`: the count, the check and the auditor's sheet, for any course.
 
 - `rebuild.mjs`: rebuilds what the patches leave out, for any hint lane.
-- `rebuild.test.mjs`: plants ten faults in a scratch worktree, the auditor's five and five more. Each must stop the script with no box written; a clean patch must end at 0. All 11 pass. Against the script as first audited (`8b4493786`), the auditor's five were red and the other six passed.
+- `rebuild.test.mjs`: plants nineteen faults in a scratch worktree, eleven of them the two auditors'. Each must stop the script for its own reason, with no box written; a clean patch must end at 0. All 20 pass.
 
 **The patches carry no built files.** After applying and committing them, run `node slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name HINTS-ALGEBRA-1` and commit what it stages. On the base above it gives release `course-path-v2-b3b1a7830fef5de7` and a switch ledger at 0.
 

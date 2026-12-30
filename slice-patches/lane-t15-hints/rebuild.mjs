@@ -14,13 +14,17 @@
  *   4. the switch-ledger records of the banks and the release identity
  *
  * It writes ledger boxes by itself, so it first proves the change is what the boxes say, against --base:
- *   - only banks, drafts, lesson files, tests, documents and slice-patches/ are changed: no code, no built file
+ *   - --base is under HEAD, because the ledger compares with the merge base
+ *   - no file is deleted or moved, and only banks, drafts, lesson files, tests, documents and slice-patches/
+ *     are changed: no code, no built file
  *   - a bank or a draft differs only in the supportHints and familyVersion of a family, and the supportHints of
- *     its versions; the same key anywhere else counts as a change
- *   - a family whose hints changed is exactly one version up, in the bank and in every draft that holds it. Two
- *     patches can both raise a family from 4 to 5, and git joins that without a clash
+ *     its versions; the same key anywhere else counts as a change. A hint is words, a version a whole number
+ *   - a family whose hints changed is exactly one version up. Two patches can both raise a family from 4 to 5, and
+ *     git joins that without a clash
+ *   - every draft in drafts/ that holds a changed family went with it: a draft that was the bank's copy still is,
+ *     and one that waits a version ahead with its own hint is still a version ahead
  *   - the release build changed only its own files, and in src/ only the release id, hash and time
- * Anything else stops it: the first three before it writes a file, the last before it writes a box.
+ * Anything else stops it: the last before it writes a box, the others before it writes a file.
  * It does not read lesson files or tests. Those are the auditor's.
  *
  * The release identity holds the time it was built, so two runs do not give the same tree. Compare the release id.
@@ -48,7 +52,13 @@ if (git('status', '--porcelain').trim()) stop('commit the patches first: the led
 
 const FUNCTIONS_BANKS = 'functions/seeds/pathQuestionBank';
 const RELEASE = 'src/platform/path/pathReleaseManifest.generated.js';
-const changed = git('diff', '--name-only', base, 'HEAD').split('\n').filter(Boolean);
+const under = spawnSync('git', ['merge-base', '--is-ancestor', base, 'HEAD']);
+if (under.status !== 0) stop(`${base} is not under HEAD. Give the commit the patches were put on`);
+const moves = git('diff', '--no-renames', '--name-status', '-z', base, 'HEAD').split('\0').filter(Boolean);
+const changes = moves.flatMap((status, index) => (index % 2 ? [] : [{ status, file: moves[index + 1] }]));
+const gone = changes.filter(({ status }) => !['A', 'M'].includes(status));
+if (gone.length) stop(`a hint patch deletes, moves and retypes no file: ${gone.map(({ status, file }) => `${status} ${file}`).join(', ')}`);
+const changed = changes.map(({ file }) => file);
 const banks = changed.filter((file) => file.startsWith(`${FUNCTIONS_BANKS}/`) && file.endsWith('_seed.json'));
 if (!banks.length) stop(`no bank under ${FUNCTIONS_BANKS} differs from ${base}`);
 const ALLOWED = [/^seed\/pathQuestionBank\/\w+_seed\.json$/, /^functions\/seeds\/pathQuestionBank\/\w+_seed\.json$/, /^drafts\/.+\.json$/, /^teacher-import-jsons\/.+\.json$/, /^tests\//, /^docs\/(?!plans\/switch-ledger\/(?!notes\/)|platform\/writing-standard\/)/, /^slice-patches\//];
@@ -75,6 +85,13 @@ const checkFamilies = (file) => {
   const after = read(file);
   if (!Array.isArray(before.documents) || !Array.isArray(after.documents)) stop(`${file} is not a list of families`);
   if (bare(before) !== bare(after)) stop(`${file} changes more than its families' hints and versions. Is --base right?`);
+  after.documents.forEach((family) => {
+    if (!Number.isInteger(family.familyVersion)) stop(`${file}, ${family.id}: its version is not a whole number`);
+    [family, ...(family.variants || [])].forEach(({ supportHints }) => {
+      if (supportHints === undefined) return;
+      if (!Array.isArray(supportHints) || !supportHints.every((hint) => typeof hint === 'string' && hint.trim())) stop(`${file}, ${family.id}: supportHints is not a list of words`);
+    });
+  });
   return after.documents.filter((family, index) => {
     const old = before.documents[index];
     const moved = hintsOf(old) !== hintsOf(family);
@@ -95,6 +112,23 @@ banks.forEach((file) => {
 changed.filter((file) => file.startsWith('seed/') && !banks.includes(`functions/${file.replace('seed/', 'seeds/')}`)).forEach((file) => stop(`${file} is changed and its copy under functions/ is not`));
 const drafts = changed.filter((file) => file.startsWith('drafts/'));
 drafts.forEach(checkFamilies);
+
+// Every draft, changed or not: it must have gone with its bank.
+const familiesOf = (bank) => new Map((Array.isArray(bank.documents) ? bank.documents : []).filter((family) => served.has(family.id)).map((family) => [family.id, family]));
+const bankBefore = new Map(banks.flatMap((file) => [...familiesOf(readBase(file))]));
+const bankAfter = new Map(banks.flatMap((file) => [...familiesOf(read(file))]));
+git('ls-files', '-z', '--', 'drafts').split('\0').filter((file) => file.endsWith('.json')).forEach((file) => {
+  const now = familiesOf(read(file));
+  if (!now.size) return;
+  const old = familiesOf(readBase(file));
+  now.forEach((family, id) => {
+    if (!old.has(id)) return;
+    const wasCopy = hintsOf(old.get(id)) === hintsOf(bankBefore.get(id));
+    if (wasCopy && hintsOf(family) !== hintsOf(bankAfter.get(id))) stop(`${file}, ${id}: it had the bank's hints and does not any more`);
+    const ahead = old.get(id).familyVersion - bankBefore.get(id).familyVersion;
+    if (family.familyVersion - bankAfter.get(id).familyVersion !== ahead) stop(`${file}, ${id}: it was ${ahead} version(s) ahead of its bank, and its version ${family.familyVersion} no longer is`);
+  });
+});
 console.log(`${banks.length} bank(s), ${served.size} families, ${drafts.length} drafts: only hints and versions differ from ${base}.`);
 
 /* ------------------------------------------------------------ the files */
