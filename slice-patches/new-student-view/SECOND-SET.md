@@ -44,16 +44,15 @@ For the integrator, audit six and the after-release lane. **Audit six: TAKE for 
 | C21 | `todays-screens/21-PHONE-SUBMIT-IN-SIGHT.patch` | On a phone, Submit is in sight as a My Path or Recovery question opens. Picture: `pictures/phone-submit-todays-view-before-after.jpg` | `e16313ae13013809cca25383e34b20b3396f67428c283416791d62370f8a5555` | `c071363c1bf865a3b6a67e348ccbb05d81e41b07` |
 | C22 | `todays-screens/22-RECORDS-IF-TAKEN-TOGETHER.patch` | No code: three ledger records that two patches share. Take it only when 07 to 11 go together | `73094b4a27c0dbfcad245dc0c5b87112326190a0c42c68fe44794de5fd214711` | `918f97119e0f158b13f0260e8ffd261c3aba5889` |
 
-## D. The exit ticket's notice, Q821. New view only, switch off. After C22, so nothing above moves
+## D. The exit ticket's notice, Q821, and the phone's timer, Q823. New view only, switch off. After C22, so nothing above moves
 
 | | Patch | What a student sees, with the switch on | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
 | D1 | `after-44/14-NO-EXIT-TICKET-NOTICE.patch` | No exit ticket notice over the page while the top bar names the open exit ticket. It still comes where that bar is not drawn, and while the bar names a Warm-Up that closes sooner. Picture: `pictures/exit-ticket-notice-before-after.jpg` | `5f8376fcdcb29265bc5dd22142a10c66fc1beca297ab45824a38017195d135cd` | `33e9fd2f3f1c0272d00af2c2068d4dcb5419c1d8` |
 | D2 | `after-44/15-RECORDS-IF-13-AND-14-GO-TOGETHER.patch` | No code: ledger records that B2 and D1 share | `29eeaed6f9c975c6a8bfb6163ff0881bb212c7247680ddbdc00f164b4ee06a5f` | `d7127aae9dcd4c20202195f18123322eb4e52c0b` |
+| D3 | `after-44/16-TIMER-NAMED-ON-A-PHONE.patch` | On a phone the top bar says "Exit ticket 2:53" or "Warm-Up 2:53", not the time alone. Picture: `pictures/phone-timer-named-before-after.jpg` (the time alone, the two names, and at 200% text) | `0f0b688567a84a9182fc163877e79672ad7b3629542be9fb21d32bdd9fe17b89` | `e379ce091c30318f0e43d1f553e46a1be486f5e0` |
 
-D1 waits for audit six. Its Frame check: 142 pass; without the change, both of its "no notice" lines go red. The long checks on D2's tree are running. The switch-on patch applies after D2, tree `9cb510784fbe`, ledger 0.
-
-**One thing to know:** on a phone, away from Home, the top bar shows a dot and the time left, without the words "Exit ticket open" (they are there for a screen reader). It is the same for a Warm-Up.
+D1 and D3 wait for audit six. Frame passes on D3's tree; without D1's change, both of its "no notice" lines go red. The long checks on D3's tree are running. The switch-on patch applies after D3, tree `4853a99d269a`, ledger 0.
 
 **The eighteen** are C1 to C17 (S14 is two patches, C10 and C11), C21 and the calculator, A. C18 to C20 were ready and are cut here with them; the integrator says they go with the set.
 
