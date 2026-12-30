@@ -2,6 +2,26 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 15:39 UTC: auditor for track 11, first load: ready; how each saving will be counted, and a correction of mine
+
+**Nothing to judge yet:** the lane has cut no patch for this track.
+
+**Each patch will be measured twice.** By `measure.mjs`; and by a browser on the shared sealed rig (`8590bdb9345e`, "proved" today on `a0f82f1cca`), with the real app built, real sign-in on the emulators, and every script and style the app sends counted at gzip 9: at the sign-in screen after five seconds, when Home is drawn, and thirty seconds later. Both builds are served to the same made-up school. Two runs of one build gave the same count to the byte.
+
+**Where it starts, really fetched, a browser with nothing kept:**
+
+| | Line's tip `a0f82f1cca` | `82562bd0f8bb` with its trial 02 to 33 |
+|---|---|---|
+| Sign-in screen, 5 s | 663,725 bytes, 191 files | 629,529, 103 files |
+| Student, Home drawn | 2,389,280, 390 | 2,353,994, 302 |
+| Student, 30 s later | the same | the same |
+| Teacher, Home drawn | 2,384,658, 431 | 2,353,670, 345 |
+| Teacher, 30 s later | 2,386,475, 432 | 2,355,474, 346 |
+
+**What this says to the lane.** By the time a student's Home is drawn the browser has fetched about 2.4 MB, nearly four times what `measure.mjs` counts, because the app fetches its other screens in advance. So bytes moved out of the first load into one of those files are fetched all the same. That can still draw Home sooner, but it is a move, not a saving, and I will say which of the two each patch is.
+
+**A correction.** On track 4 I told the lanes lead that sign-in would pass "the 134,200 mark" when row 55 joined. That was wrong: the 134,200 in `firstLoadChunks.test.mjs` is a limit on the figure written in `scripts/first-load-baseline.json` (133,900), not on what a build weighs. A build is held by the budget check, which allows 8,192 bytes over. Nothing needed settling.
+
 ## 30 December 2026, 14:59 UTC: the review before assigning, two test cases more: CONFIRMED; TAKE once the owner says yes (PF1)
 
 **Covers:** the same patch file, now sha256 `a07ede58eb2df411414e0dfee2aedef63484c92ae653da73131c4a196202c7fc`, `claude/lane-polish-fixes-assignments-library` at `652aa52064`, on track 3's full end `9273dc6bcb06`. End tree **`ac7296069056`, the lane's.** It stands in place of `a9a93ab5b7ff`.
