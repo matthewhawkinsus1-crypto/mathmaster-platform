@@ -1,6 +1,6 @@
 # R5, an unmarked sign-in counts only while there is one district: the prompt for the owner's terminal
 
-**It is not ready to paste.** Only the commit to release is still missing, `<R5_COMMIT>`. The integrator fills it in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**Filled in on 30 December**, after the merge. The integrator gives it to the owner.
 
 **This page is not a yes.** It releases R5, the switch `claimRequired`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -19,7 +19,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | | |
 |---|---|
 | Live before it | `9c66336b559e99ab2a5b130501ab909295211c06`: R6 |
-| The commit to release | `<R5_COMMIT>` |
+| The commit to release | `7ee7fe4b1eadfd8e52806f0e8027277406610ac8` |
 | Its tree | starts `fdfa6f175641`. **Another tree means `main` holds something else: this page is measured again first** |
 | Pull requests, in order | `1033` (the safety update of `node-forge`, a longer time limit for the checks, and tests) and `1034` (R5) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `oneKnownDistrict.js`; and from 1033 the two lists of parts, `functions/package-lock.json` and `functions-path-admin/package-lock.json` |
@@ -67,7 +67,7 @@ export PATH="GCLOUD_DIR:$PATH"
 export NOTES="$HOME/mathmaster-r5"
 export CHECKOUT="$HOME/mathmaster-platform"
 export OLD='9c66336b559e99ab2a5b130501ab909295211c06'
-export NEW='<R5_COMMIT>'
+export NEW='7ee7fe4b1eadfd8e52806f0e8027277406610ac8'
 export DISTRICT=tx-desoto
 cd "$CHECKOUT" || return 1
 export LIVE="$(node -p 'JSON.parse(require("fs").readFileSync(".firebaserc", "utf8")).projects.default')"
