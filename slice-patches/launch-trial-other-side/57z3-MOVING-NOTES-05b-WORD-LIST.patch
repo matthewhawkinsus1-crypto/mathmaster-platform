@@ -1,0 +1,424 @@
+diff --git a/docs/platform/writing-standard/long-explanations.txt b/docs/platform/writing-standard/long-explanations.txt
+index 0d2382f47..e5f3593e3 100644
+--- a/docs/platform/writing-standard/long-explanations.txt
++++ b/docs/platform/writing-standard/long-explanations.txt
+@@ -1203,8 +1203,8 @@ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-3  hint:0ef0f0eb120c  22  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-3  hint:2d33b27ba19d  18  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-3  hint:8cea1a6680f4  17  lesson
+-teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-3  screen:448c24235232  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-3  screen:cf222d8c8aea  32  platform
++teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-3  screen:e1791861100e  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-4  hint:80c37d61f773  16  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-5  hint:6dfea4003878  16  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-cw-5  tip:d4bb40e3bb55  31  lesson
+@@ -1238,8 +1238,8 @@ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-14  feedback:7b0bdb6b7652  20  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-14  hint:dbd247ef0659  25  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-14  hint:fef40d20c37e  18  lesson
+-teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-14  screen:448c24235232  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-14  screen:cf222d8c8aea  32  platform
++teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-14  screen:e1791861100e  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-2  feedback:c068280dbc19  27  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-2  hint:0ef0f0eb120c  22  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-2  hint:8cea1a6680f4  17  lesson
+@@ -1274,7 +1274,7 @@ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-8  step:fc603b1301a9  16  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-9  feedback:61e590c40c7f  22  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-pr-9  hint:75f75771805e  18  lesson
+-teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-wu-1  screen:448c24235232  31  platform
++teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-wu-1  screen:ccffb64552f7  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-wu-1  screen:cf222d8c8aea  32  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-wu-2  step:24f927aae48f  17  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json  m3l1-wu-3  hint:116ab9171beb  17  lesson
+@@ -1332,8 +1332,8 @@ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-3  hint:0ef0f0eb120c  22  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-3  hint:2d33b27ba19d  18  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-3  hint:8cea1a6680f4  17  lesson
+-teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-3  screen:448c24235232  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-3  screen:cf222d8c8aea  32  platform
++teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-3  screen:e1791861100e  31  platform
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-4  hint:80c37d61f773  16  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-5  feedback:0df502a32d7b  26  lesson
+ teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations_Honors.json  m3l1h-cw-5  step:6ca8781b1772  21  lesson
+@@ -5502,12 +5502,11 @@ teacher-import-jsons/algebra2-polynomials-radicals/5_Solving_Radical_Equations.j
+ teacher-import-jsons/algebra2-polynomials-radicals/5_Solving_Radical_Equations.json  sr-p-7  step:81666c8296fc  21  platform
+ teacher-import-jsons/algebra2-polynomials-radicals/5_Solving_Radical_Equations.json  sr-p-7  step:8de3677c99ae  24  platform
+ teacher-import-jsons/algebra2-polynomials-radicals/5_Solving_Radical_Equations.json  sr-wu-1  hint:91171754290e  17  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q1  screen:abca6753f580  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q1  step:0115e45a0b07  25  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q1  tip:0a74077db212  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q1  why:1e35c5ef5414  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q1  why:f0627697ae35  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q2  screen:641478249286  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q2  screen:26d91b4cb7fd  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q2  step:5aa595657f7a  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q2  step:73b68c84da24  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q2  tip:1a2ea8962647  25  lesson
+@@ -5528,37 +5527,37 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q5  step:4e89f2187fc0  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q5  step:6fea0cfb5bc6  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u1-q5  why:6615a8e9fb84  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q1  screen:119d605276df  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q1  screen:03b6eaffe1c9  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q1  step:aeef3e32527f  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q1  tip:cd55e68cd709  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q1  why:0a7ffcd2d773  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q2  hint:445ded714133  21  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q2  screen:119d605276df  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q2  screen:03b6eaffe1c9  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q2  step:5e108b8ea3aa  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q2  why:0a7ffcd2d773  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q3  hint:b145dc4880e3  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q3  screen:119d605276df  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q3  screen:03b6eaffe1c9  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q3  step:574804264ed3  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q3  why:0a7ffcd2d773  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  hint:e01eb8605a82  17  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  screen:d9d99d26bed5  37  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  screen:8120b26c3e6c  35  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  step:2b6e3eb99b3d  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  step:b32b2abf4f42  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  step:b33bb0e1d7dc  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  tip:64d7da7d9c4f  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  tip:6fbe69f597a1  26  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q4  why:0dda91993304  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q5  screen:43a42bb4c46e  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q5  screen:7972bfb283b9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q5  step:ab9930a9d7d2  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q5  tip:7268d818f846  24  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q6  screen:43a42bb4c46e  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q6  screen:7972bfb283b9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u10-q6  step:e73bbf06e719  26  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q1  hint:7f1367f9c5cc  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q1  step:7713275d8d72  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q1  tip:663adfd3e410  24  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q1  tip:ca8167742d67  24  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q1  why:d65f5c5508fc  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q2  screen:a3198d3596a8  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q2  screen:30bdcb2f5409  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q2  step:5ffc1f6cb9ed  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q2  step:e165f43f3acd  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q2  tip:3300318f9115  22  lesson
+@@ -5568,7 +5567,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q3  tip:1ac6b996ca5b  28  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q3  why:10c0f18b6fc9  13  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q3  why:ddfa431a2ab4  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q4  screen:c7353b5726a6  38  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q4  screen:189ae5c7d3e9  36  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q4  step:c5b141cee9c6  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q4  step:ef4d8521f2cd  29  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q4  tip:7e5ab826f475  20  lesson
+@@ -5577,7 +5576,6 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q5  step:1b99b279f4fc  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q5  step:ec0a3397a158  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q5  tip:e3763182720d  23  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q6  screen:c199bc38095a  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q6  tip:24733206c121  30  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q7  tip:97647ac8fc63  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u2-q7  why:2f02ddcb1134  16  lesson
+@@ -5602,29 +5600,29 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u3-q4  hint:7416a8f1fc76  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u3-q4  step:d014675c607a  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u3-q4  tip:62bd15989218  36  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q1  screen:693192978d94  37  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q1  screen:2309ce3a7c1e  35  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q1  step:67160762117b  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q1  tip:a90bca390f73  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q2  step:c6628cea4348  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q2  tip:8750212a6b82  30  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q2  why:45fab2e40e87  16  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q3  screen:9332c5567690  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q3  screen:e262f0b72a3a  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q3  step:3e135a86f43a  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q3  step:d6623a0b38b8  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q3  tip:b1d2dc479c9a  45  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q4  tip:32c0ea0f7c39  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u4-q4  tip:fb8e598644c4  23  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q1  screen:87bff7144fc3  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q1  screen:9874ca9c1515  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q1  why:a878ddb6abac  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q1  why:fa2495bd332c  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q2  screen:87bff7144fc3  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q2  screen:9874ca9c1515  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q2  step:3172a6ff2be7  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q2  why:a878ddb6abac  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q2  why:fa2495bd332c  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q3  step:1bcf2cde51b2  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q3  step:6b50fe0c135c  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q3  tip:4399ae2581b7  27  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q4  screen:4b8ddccbebd9  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q4  screen:afa6ae338dfe  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q4  step:5a5da18efbd5  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q4  tip:0dd046c3331e  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u5-q4  why:a8175f441cae  13  lesson
+@@ -5674,7 +5672,6 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q4  tip:ef851c00c818  29  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q4  why:40dfaa579e9f  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q5  hint:54806faad782  17  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q5  screen:fabb526f1870  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q5  tip:2fc4e5fd2ed7  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q5  tip:75522481c7bf  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet.json  tg-u8-q5  why:0c75046fccc0  14  lesson
+@@ -5693,12 +5690,11 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-h1  step:98129881fe86  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-h1  step:e7c3046ce49d  24  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-h1  why:6615a8e9fb84  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q1  screen:abca6753f580  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q1  step:0115e45a0b07  25  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q1  tip:0a74077db212  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q1  why:1e35c5ef5414  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q1  why:f0627697ae35  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q2  screen:641478249286  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q2  screen:26d91b4cb7fd  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q2  step:5aa595657f7a  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q2  step:73b68c84da24  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q2  tip:1a2ea8962647  25  lesson
+@@ -5719,36 +5715,36 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q5  step:4e89f2187fc0  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q5  step:6fea0cfb5bc6  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u1-q5  why:6615a8e9fb84  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h1  screen:43a42bb4c46e  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h1  screen:7972bfb283b9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h1  step:bc429ade0d27  24  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h2  screen:43a42bb4c46e  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h2  screen:7972bfb283b9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h2  step:8a95f9a3cf51  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h2  step:b59a08c4f8e5  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-h2  step:c09c7a24501f  29  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q1  screen:119d605276df  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q1  screen:03b6eaffe1c9  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q1  step:aeef3e32527f  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q1  tip:cd55e68cd709  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q1  why:0a7ffcd2d773  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q2  hint:445ded714133  21  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q2  screen:119d605276df  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q2  screen:03b6eaffe1c9  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q2  step:5e108b8ea3aa  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q2  why:0a7ffcd2d773  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q3  hint:b145dc4880e3  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q3  screen:119d605276df  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q3  screen:03b6eaffe1c9  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q3  step:574804264ed3  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q3  why:0a7ffcd2d773  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  hint:e01eb8605a82  17  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  screen:d9d99d26bed5  37  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  screen:8120b26c3e6c  35  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  step:2b6e3eb99b3d  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  step:b32b2abf4f42  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  step:b33bb0e1d7dc  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  tip:64d7da7d9c4f  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  tip:6fbe69f597a1  26  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q4  why:0dda91993304  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q5  screen:43a42bb4c46e  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q5  screen:7972bfb283b9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q5  step:ab9930a9d7d2  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q5  tip:7268d818f846  24  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q6  screen:43a42bb4c46e  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q6  screen:7972bfb283b9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u10-q6  step:e73bbf06e719  26  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-h1  hint:671b04e3454b  24  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-h1  step:2270b3e78a07  19  lesson
+@@ -5759,7 +5755,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q1  tip:663adfd3e410  24  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q1  tip:ca8167742d67  24  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q1  why:d65f5c5508fc  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q2  screen:a3198d3596a8  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q2  screen:30bdcb2f5409  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q2  step:5ffc1f6cb9ed  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q2  step:e165f43f3acd  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q2  tip:3300318f9115  22  lesson
+@@ -5769,7 +5765,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q3  tip:1ac6b996ca5b  28  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q3  why:10c0f18b6fc9  13  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q3  why:ddfa431a2ab4  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q4  screen:c7353b5726a6  38  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q4  screen:189ae5c7d3e9  36  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q4  step:c5b141cee9c6  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q4  step:ef4d8521f2cd  29  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q4  tip:7e5ab826f475  20  lesson
+@@ -5778,7 +5774,6 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q5  step:1b99b279f4fc  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q5  step:ec0a3397a158  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q5  tip:e3763182720d  23  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q6  screen:c199bc38095a  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q6  tip:24733206c121  30  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q7  tip:97647ac8fc63  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q7  why:2f02ddcb1134  16  lesson
+@@ -5786,7 +5781,6 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q8  hint:bed073579356  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q8  step:fa4db1d85d32  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u2-q8  why:d65f5c5508fc  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-h1  screen:6a726c3a826e  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-h1  step:a78c2aead907  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-h1  tip:1abcedb908c3  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-h1  tip:ca36064ce928  24  lesson
+@@ -5808,16 +5802,16 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-q4  hint:7416a8f1fc76  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-q4  step:d014675c607a  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u3-q4  tip:62bd15989218  36  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-h1  screen:693192978d94  37  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-h1  screen:2309ce3a7c1e  35  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-h1  step:35df51cad0ab  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-h1  step:70e5cda01ad3  25  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q1  screen:693192978d94  37  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q1  screen:2309ce3a7c1e  35  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q1  step:67160762117b  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q1  tip:a90bca390f73  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q2  step:c6628cea4348  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q2  tip:8750212a6b82  30  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q2  why:45fab2e40e87  16  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q3  screen:9332c5567690  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q3  screen:e262f0b72a3a  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q3  step:3e135a86f43a  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q3  step:d6623a0b38b8  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u4-q3  tip:b1d2dc479c9a  45  lesson
+@@ -5826,17 +5820,17 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-h1  hint:813b943ad7e6  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-h1  step:a33cb86f1493  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-h1  tip:43dbc03f80b1  27  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q1  screen:87bff7144fc3  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q1  screen:9874ca9c1515  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q1  why:a878ddb6abac  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q1  why:fa2495bd332c  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q2  screen:87bff7144fc3  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q2  screen:9874ca9c1515  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q2  step:3172a6ff2be7  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q2  why:a878ddb6abac  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q2  why:fa2495bd332c  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q3  step:1bcf2cde51b2  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q3  step:6b50fe0c135c  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q3  tip:4399ae2581b7  27  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q4  screen:4b8ddccbebd9  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q4  screen:afa6ae338dfe  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q4  step:5a5da18efbd5  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q4  tip:0dd046c3331e  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u5-q4  why:a8175f441cae  13  lesson
+@@ -5894,13 +5888,12 @@ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q4  tip:ef851c00c818  29  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q4  why:40dfaa579e9f  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q5  hint:54806faad782  17  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q5  screen:fabb526f1870  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q5  tip:2fc4e5fd2ed7  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q5  tip:75522481c7bf  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q5  why:0c75046fccc0  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u8-q5  why:f837779a74fc  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u9-h1  hint:94c3398aa091  50  platform
+-teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u9-h1  screen:94454b0f12a0  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u9-h1  screen:b5c8ea0425d8  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u9-h1  step:7ab74bd82050  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u9-h1  tip:b9c993fd930c  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra1_Thanksgiving_Packet_Honors.json  tg-u9-h1  tip:e45a5ceec758  24  lesson
+@@ -5919,12 +5912,11 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-sat-5  step:1b599e29ad56  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-sat-6  feedback:6cc74a45111b  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-1  hint:698badd4306b  22  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-1  screen:399f7533e615  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-1  tip:05ca05850f02  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-1  why:2f6c97171592  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-2  why:d25c42458cdd  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-3  tip:9f1d5497b7dc  32  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-4  screen:aaabf8d0f8cf  36  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-4  screen:913a976d9ab7  34  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-4  step:170d88a515bd  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-4  step:1e1c85691a0d  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-4  step:a54f15c63de3  16  lesson
+@@ -5941,13 +5933,11 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-6  tip:ad2709982d04  50  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-6  why:ae84ec7b493f  15  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u1-6  why:eaae36a6b375  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-1  screen:e7c5761f5e80  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-1  tip:ced95da03680  28  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-1  why:b7cec717d317  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-2  tip:51133002bffe  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-3  why:2aeff8dad3c3  13  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-3  why:46950f204e1d  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-4  screen:8b7eea1cad3d  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-4  tip:20e6395166bd  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-4  tip:a68f6e47a3c6  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u10-5  hint:7e66a3bf7335  20  lesson
+@@ -5960,7 +5950,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-4  tip:b2de911d8edf  25  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-4  why:3b1fe2c8be1f  14  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-5  hint:29792c8d446e  22  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-5  screen:61250ba121f7  39  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-5  screen:099311def957  37  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-5  screen:e843562ca6a7  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-5  step:561c53f7f537  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u11-5  step:f3ac06b6f282  22  lesson
+@@ -5986,7 +5976,6 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-3  why:5443eac47d16  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-4  hint:3488d584c55c  29  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-4  hint:3acec5db319d  16  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-4  screen:12d88ba697cd  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-4  step:bd168ac1ba91  21  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-4  step:fbbd761632c2  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-4  tip:032f1f69ddd1  30  lesson
+@@ -5998,7 +5987,6 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  hint:24b5dce1876f  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  hint:fd34ed2cf4d4  18  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  hint:fdb42906d32e  23  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  screen:5e9a1fdd8ef9  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  screen:af42a4a5a684  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  step:3776ba264049  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u2-6  tip:23449c8fb450  57  lesson
+@@ -6020,7 +6008,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-1  why:3891ff38d189  13  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  hint:06d2134013b4  22  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  hint:141cc878ee35  18  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  screen:e42178fb1729  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  screen:493e4de7311f  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  tip:a15dec8d347f  55  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  tip:ab319d1920a8  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u4-2  why:660a08b4d4e0  18  lesson
+@@ -6043,16 +6031,15 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-1  hint:704b4f0cb50a  44  platform
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-1  tip:59cfb63fb0f5  36  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-2  hint:290ce14f34d0  16  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-2  screen:68da3ab50ddf  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-2  screen:0ea05833bb60  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-2  step:c86ee1ef10e8  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-2  tip:3eb7674fdbbf  60  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-2  why:dc7d91399a45  13  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-3  hint:594dc0d42261  18  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-3  screen:68da3ab50ddf  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-3  screen:0ea05833bb60  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-3  step:9b3187225d8c  19  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-3  tip:3eb7674fdbbf  60  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-3  why:dc7d91399a45  13  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-4  screen:b94b63db044f  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-4  step:b684f22af353  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-4  tip:788530a18e38  23  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-4  tip:dfb4c3b5cf03  55  lesson
+@@ -6062,12 +6049,11 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-5  tip:67df6ceae6f1  29  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-5  tip:fc877b0e40e8  57  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-5  why:9bb72d8c2de3  14  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-6  screen:2c2e15f3a948  34  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-6  screen:7798df33bcc7  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-6  step:1bcde5b81683  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-6  tip:0d22d81ba4ab  27  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-6  tip:b6bee53ab18f  64  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-6  why:b4dfff8a602d  15  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-7  screen:644bb774cbe8  32  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-7  step:1bcde5b81683  20  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-7  step:8da3c1af507e  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u5-7  tip:070e19e1fad9  67  lesson
+@@ -6083,7 +6069,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u6-5  tip:568d9f333df4  26  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-1  tip:1ebfe6916a6f  44  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-2  tip:957dbc20f1f6  45  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-4  screen:4483bcd58847  33  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-4  screen:498b16f5f0c4  31  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-4  step:ef908001c480  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-4  tip:18b8b2e3d139  49  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u7-4  why:6a169f264301  13  lesson
+@@ -6128,7 +6114,7 @@ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.jso
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u8-7  why:692abdde0d7a  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u8-7  why:ab66546882a5  17  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u9-1  hint:0db4478e702e  21  lesson
+-teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u9-1  screen:2667782f4eaa  35  lesson
++teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u9-1  screen:c9693bd1b910  33  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u9-1  step:db671fba3e79  16  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u9-1  tip:7b429c09012b  28  lesson
+ teacher-import-jsons/thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json  tgp-u9-1  why:43b81defd87e  17  lesson
