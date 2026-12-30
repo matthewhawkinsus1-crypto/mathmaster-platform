@@ -142,6 +142,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 03:06 UTC, 30 December 2026: the student screens lane's eight older questions (21 to 28) and N54, put to the owner
+
+- From row 30's lane, `claude/lane-polish-student-screens`, folder `slice-patches/student-screens/on-main-e621c17f/waits-for-the-owner/`. The same for all eight: NO SWITCH, so students see each once it lands; the audit's word is TAKE once the owner says yes. The lane and I recommend yes to each. Asked in my chat with the lane's pictures. S8 (the main part of 21) and S4 (the main part of 22) were answered on 25 December; only the one extra thing each does is asked.
+  - **21** `4d723cd3c827…`: "On Tests & Exams, 'My Course Tests' touches the sentence above it: may there be a small space (18 pixels) between them?"
+  - **22** `59badf4c630d…`: "In Live Challenge, where a question cannot be shown and the student is told to tell the teacher, may the red label 'Invalid for Live Challenge', which is meant for teachers, go too?"
+  - **23** `417cd6067350…`: "On a Number Line question that asks for no graph, may the message stop speaking of a graph: a wrong answer says 'The interval notation is not right yet.' or 'The inequality is not right yet. Check each endpoint, and whether it is included.' instead of 'The graph is right but…', and a right one says 'Correct — your interval notation is right.', 'Correct — your inequality is right.' or 'Correct — the interval notation and the inequality agree.'?"
+  - **24** `9eb885c0dbb5…`: "On a phone, may the number keys under an answer box stand as on a calculator, 7 8 9 over 4 5 6 over 1 2 3 with 0 beside the 3, although ( and ) then no longer always stand side by side?"
+  - **25** `3ccd8c0ddadd…` (with 25a `45b1c8748b8e…`, ledger records only): "When a student presses Submit again on a one-box question with nothing changed, may MathMaster ask first, 'Your answer has not changed. This is the same answer as your last try. Submitting it again uses another try. Submit anyway?', with 'Go Back' and 'Submit the same answer', instead of using the try at once?" It goes after row 50, so it needs N54 too.
+  - **26** `16b8e6abf25d…`: "When a question is closed and an earlier one was skipped, may there be one 'Go back to…' button instead of two, with the card above it only saying which question is next?"
+  - **27** `f1d56427b107…`: "In Live Challenge on a slow connection, once time is up, may 'You can still answer — your time is taken when your answer arrives.' go away, leaving 'Your connection is slow right now.'?"
+  - **28** `b431a81a1111…`: "On a laptop, when a student opens a question from Overview with the keyboard, may the keyboard go to that question, with an outline around it until the next Tab?"
+  - **N54** (row 50, `917bf5edc868…`, audit two TAKE): "May a held Enter key send one Submit, not one at every repeat?" A fault on main today in the tools with their own Submit and the exit ticket; no word on a screen changes.
+- Fit on track 3's line, checked by the lane on `fc3d062eb302`, nothing run: 21, 22, 23 and 26 apply as they are; 24, 25, 27 and 28 each stop on one ledger record (no code or test line), so their hashes change if they go on that line. Nothing is cut until the owner answers.
+
 ## 03:03 UTC, 30 December 2026: track 3, row 30's lane: 8 student browser jobs green with SP1 to SP3 on the line
 
 - Row 30's lane, on `fc3d062eb302` (track 3's full end with the cure, row 583 and SP1 to SP3, before the calculator): asked 8, ran 8, 92 steps, 0 failed, sealed rig.
