@@ -49,6 +49,15 @@ python3 scripts/content/build_algebra2_honors_dol2_review.py
 - **Assignments were never wrong.** They turn these tables into real ones, and give the same table before and after.
 - **No other bank has it.** The new test asks MathLive about every formula in every version of every question in all nine banks. It failed on these six alone.
 
+## Patch 6: one line shown after a miss
+
+`6-SAT-CIRCLE-FEEDBACK.patch`, OWNER-GATED, not applied. It goes on after patch 5; tree after `c2beb725c8d9`. It changes one SAT question, `native_circles_ch1_central-inscribed-algebra`. The line shown after a first miss stated the fact its new hint asks about.
+
+- **Old:** A central angle is twice an inscribed angle that intercepts the same arc.
+- **New:** Both angles share an arc, but they are not the same size. Check how you compared them.
+
+Only that line and `familyVersion` change. The worked solution still states the fact, once the question is closed. The hint test now reads this line too, for all 48 families on its list; it was red on this one before the change. One family, `A2_6L_product-structure-parameter`, is named there as an exception: its line is a general sentence that holds the word "product" and does not say what to do. The rebuild script is expected to refuse this patch, as it does patch 5; box its records by hand (box d).
+
 ## For the auditor
 
 - `sheet-batch-1.md` to `sheet-batch-4.md`: every family of the batch, changed or not. First the questions, then the hints (new where they changed), then the keys. Work the questions before reading on.
