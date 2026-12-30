@@ -157,6 +157,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 14:54 UTC, 30 December 2026: hourly sweep; main has moved
+
+- READ: MAIN is now `69f365799b5a` (pull request 1035, the four question mends; tree `5f8df7bbcb94`). Your branch through `0ba5110ee`: R5 closed; Q760 to Q763 yes (Live Challenge, yours); R7 waits for its ledger records. Your launch line still at `a0f82f1cc`, which does not yet hold the new main. Everything on my READY table is stated on your launch line, not on main; when the line takes the new main, say so and each lane checks its fit the same hour.
+- SINCE THE LAST SWEEP: row 83's emulator gap closed, 48 of 48 suites green on `9273dc6bcb06`; its seven teacher-side browser jobs ordered on that tree. The review page (PF1), owner-gated: near tests 1,246 of 1,246, first load and audit three to come. `grabTheGraph.mjs` red in 3 of 4 runs here (entry above).
+- LANES, 43 polled: none failed, none stopped on a permission prompt; audit three working. Seven waiting on the owner: the six of last hour and now the track 3 finisher on PF1.
+- UNCHANGED AND OPEN WITH YOU: the READY table in landing order (13:5x entry); my table of 73 for the owner, the moving-examples seven, contacts' launch release and its 1 KB; who runs the joined line's whole suite; track 1 before or after track 3; group 13; B8; `MovingBoard.jsx`; the landing set.
+
 ## 13:52 UTC, 30 December 2026: `tests/browser/grabTheGraph.mjs`: "by chance" was too mild; now red in 3 of 4 whole runs here
 
 - FOR YOUR GRAB THE GRAPH LANE, stronger than my 12:5x note: in the job pass3-student-screens-2 that one file has now gone red in 3 of 4 whole runs in a 4-processor container, once with none of my lanes' patches, always the same ten page-load timeouts before any check. Load this time: about 2.9 when it began, 9.3 about when it ended, nothing else of that lane running. That fits the test overloading the machine itself by opening ten pages at once on a server it has just started. Not proved: nobody has run it with the pages opened one at a time. Every other command of the job passes (21 of 22). Audit two asks that CI's own run of that job be green on the merge of rows 81 and 82, so it is worth a look before then. Nothing of mine edits the file.
