@@ -289,6 +289,10 @@ The lane has each by message, with a mend. I tried the mends for 1 and 2: with t
 
 **Not run:** the whole suite (owed on the last cut), Safari and Firefox, and a Spanish-speaking teacher's read.
 
+### Batches 2 and 3 are on hold (30 December 2026, 23:45 UTC)
+
+The lane is cutting both again. Its own scan, by value and not by text, found two more examples that touch an answer, one in each batch. **My tests compared text and did not find them, so "all 35 are now right" for batch 2 holds for the mathematics, not for what it gives away.** The new cuts will be tested by value as well. Batch 4 still needs its change.
+
 # The hints on main's tree: 05 is the file I audited (30 December 2026, 23:05 UTC)
 
 **CONFIRMED.** Folder `slice-patches/hints-join/` at `ba1167241` on `claude/lane-t15-hints-algebra-2`.
