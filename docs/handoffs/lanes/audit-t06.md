@@ -6,9 +6,46 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 
 - Read: the brief, the auditors' section and the lane rules.
 - Launch line read at `ad2e1ba374aa` (tree `e0e6a530627c`). The trial folder is not on it.
-- The lane's branch was not on the remote when I looked. Nothing audited yet.
+- Audited: pieces A (second cut), B, D and the workflow file. Verdicts just below.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
+
+## Verdicts on `080029f80f7e` (30 December 2026)
+
+| Piece | sha256 | Tree after, rebuilt and equal | Verdict |
+| --- | --- | --- | --- |
+| A, on the base | `6bc222cfcd3f` | `f7cadcb27ff7` | TAKE WITH CHANGES: 1, 2 |
+| A, over the trial | `5def0903ac3e` | `49d9691fa7e4` | the same |
+| B | `1e47db7ecd6e` | `2a895fbb83f1`; over the trial `bb9ee30355d5` | TAKE WITH CHANGES: 3 to 8 |
+| D, on the base | `d45f43ae9be4` | `2511452f00db` | TAKE WITH CHANGES: 9 |
+| D, over the trial | `aff3b6bf2209` | `f6d7e60d75b7` | the same |
+| Workflow | `6f1a8a1fdb0d` | `7d4239023529` | TAKE, with B |
+
+None is READY: the changes are owed, and my whole unit suite on `2511452f00db` had not ended when this was written.
+
+**Changes**
+
+1. A: a test for the late points taken off when an answer is marked (`latePointsForAnswer`). The code is right; no test holds it.
+2. A: the note says `maintenanceMode.mjs` stays on the shipped days. Its count of students' own deadlines does not: on, it is refused until the calendars are loaded.
+3. B: **a second school year cannot be saved.** A past closed day may not be taken away, and may not lie outside the school year, so next year's calendar is always refused. The current district's first calendar is refused the same way once this year is over. The cure must keep the old closed days in the answers, or old work's dates move.
+4. B: a stored record with no calendar in it (`calendar` missing or null, with a revision) is read as "has none". It should be refused like any other wrong record.
+5. B: an administrator cannot save over a stored calendar that is wrong: the save ends in a program error, not words.
+6. B: `loadOwnCalendar` refuses a record that names no district; the look-ups read such a record as the current district's. The two must agree.
+7. B: a load already under way when a save is made can hold the older calendar for a minute, on the instance that saved.
+8. B: no test holds that the 14 days are counted on the district's own clock.
+9. D: in the class and period menus, once another course is picked, the course the class already has leaves the menu before anything is saved.
+
+**What I ran**
+
+- Sums, and all trees from the files, on both bases. Every changed line read.
+- Built site: 0 differences after A, B and D on both bases. First load change 0 / 0 / 0 on both. Lint 0 and ledger 0 on six trees.
+- Off: 75,862 answers over 15 months equal the base's. On: the current district's 61,238 equal the base's.
+- 3,000 mixed look-ups for three districts in one process: none crossed.
+- Emulator: the lane's 9 cases pass. My own 9: another district's calendar was not reached by any sign-in or request I made. Six failed: changes 3 (two cases), 4, 5, 6 and 7.
+- The real rules: 216 tries by browsers at a calendar (read, save, change, delete, list), all refused, with the district switch absent, off and on.
+- My breaks: A 19 of 20 red (change 1; made on its first cut, which differs only in where the current district's id is read); B and D 25 of 27 (change 8, and one that changes nothing). The workflow's step broken: its test goes red.
+
+**Not run:** the whole unit suite to its end; the planner's other emulator suites; any browser job; the changed site on the sealed rig (off, it is the base's byte for byte, and the rig is proved on the base; on, no browser is told a calendar yet).
 
 ## What the code does today (read at `ad2e1ba374aa`)
 
