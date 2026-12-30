@@ -50,7 +50,7 @@ No page error, no sideways scroll and no button under 44 px was seen in the walk
 | Off | 138,273 | 663,035 | 789,202 |
 | Moving examples on | 0 | 0 | −2 |
 | Notes on (the same with both on) | +15 | +1,732 | +1,747 |
-| Both, and Watch it | +71 | +2,751 | +2,925 |
+| Both, and Watch it | +71 | +2,753 | +2,929 |
 
 All four are within the first-load budget. The example player itself grows from 6.9 to 9.5 KB and loads only when an example opens.
 
@@ -78,17 +78,26 @@ Found by running the platform suite with both on. I stopped that run a little ov
 - **Its numbers differ** from the example that opens before the first question, so a student does not watch the same one twice.
 - **Its limit:** of the 56 cards the tips make, only 9 match a moving example by question or standard. For most cards the teacher picks by hand, and 40 of 55 lessons have nothing to pick.
 
-Checks: `tests/platform/notesWatchIt.test.mjs` 9 of 9; `tests/browser/notesWatchIt.mjs` 26 of 26 (keyboard only, reduced motion, 360 px phone, 200% text, dark).
+Checks: `tests/platform/notesWatchIt.test.mjs` 9 of 9; `tests/browser/notesWatchIt.mjs` 27 of 27 (keyboard only, reduced motion, 360 px phone, 200% text, dark).
+
+**Second cut.** Recording the clips showed two faults, now fixed: "This card is done." stayed under the player, and on a short screen the
+step's sentence was below the fold. The first cut (`f8dd5dff…`) is withdrawn.
+
+### Two clips for the owner (made-up school, 1920x1080, no sound)
+
+- [`clips/watch-it-student.mp4`](clips/watch-it-student.mp4), 26 seconds: a student fills in the word, presses Watch it, and the example plays to its answer.
+- [`clips/watch-it-teacher.mp4`](clips/watch-it-teacher.mp4), 22 seconds: a teacher ticks the notes, types two cards and picks an example. The recorder cannot
+  film a browser's own drop-down, so the list is shown opened out on the page; in use it drops down as any list does.
 
 ## Files, hashes and trees
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
-| `01-WATCH-IT.patch` | the base | `f8dd5dff52a4f3eca535208e86578fc52096dd1320212fcbeffb74614a80a327` | `a3ae1b4f188bd8769065b7cd556b03732cc87e9a` |
+| `01-WATCH-IT.patch` | the base | `622f3752e24438278b4b1a5f745d1ec9847c7b394e8ff70e6826a04d36d33a04` | `43843ec816f1fcd647863755ece8e091fba645d9` |
 | `not-applied/MOVING-ON.patch` | the base | `5fb2bafbabc38ac90d1cc87581630749943566e780a453561956c9527f0059b4` | `eada5cfadb34e537aa14fff604c8d80e2a88c9e4` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `921e8aed78ef31c8aa2d9108aac2333cdc791247985849998ef68fbb86906d1e` | `21808b28b1ddadeb0294fdc5bff03ff430afddd0` |
-| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `eb4b4985f1c25a5790933b4314a405555ad27289ea99cf05b16c6e9d0b070183` | `48df184bd83dfdd51f32d95efc4493c03382957e` |
+| `not-applied/ALL-THREE-ON.patch` | `01-WATCH-IT` | `eb4b4985f1c25a5790933b4314a405555ad27289ea99cf05b16c6e9d0b070183` | `6441bc94b74f92b43078fa2a9468b0b75415ec5f` |
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 

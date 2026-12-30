@@ -138,12 +138,12 @@ index d3df4c035..bb4476980 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json b/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
 new file mode 100644
-index 000000000..0a505a69b
+index 000000000..ffc64ae82
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4d6aba3da3014bdb","at":"+1,48 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"35c187fdc339f4a2","at":"+1,48 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
 index 449803bfc..6bf9bb4f5 100644
@@ -460,7 +460,7 @@ index e4a72f7bf..b7ff33e19 100644
                <>
 diff --git a/src/platform/notes/NotesWatch.jsx b/src/platform/notes/NotesWatch.jsx
 new file mode 100644
-index 000000000..200c9020f
+index 000000000..06be61645
 --- /dev/null
 +++ b/src/platform/notes/NotesWatch.jsx
 @@ -0,0 +1,48 @@
@@ -492,14 +492,14 @@ index 000000000..200c9020f
 +  const headingRef = useRef(null);
 +  const playerRef = useRef(null);
 +  const sectionRef = useRef(null);
-+  // The button pressed is gone: the example's name takes its place, and the buttons come next.
++  // The button pressed is gone (and the page is tall enough from the first step to bring the whole example up): the example's name takes its place, and the buttons come next.
 +  useEffect(() => { headingRef.current?.focus({ preventScroll: true }); sectionRef.current?.scrollIntoView?.({ block: 'start' }); }, []);
 +  // The press asked to watch, so its Play is pressed too. A device that asks for less motion has no Play: nothing starts.
 +  useEffect(() => { playerRef.current?.querySelector('[data-moving-play="play"]')?.click(); }, []);
 +  return (
-+    <section ref={sectionRef} data-notes-watch="" aria-label="Watch it" style={{ display: 'grid', gap: 12, minWidth: 0, scrollMarginTop: 170 }}>
-+      {/* One Back and one Next at a time: the notes' own row waits until the card is back. */}
-+      <style>{'[data-classwork-notes]:has(> [data-notes-watch]) > :last-child { display: none !important }'}</style>
++    <section ref={sectionRef} data-notes-watch="" aria-label="Watch it" style={{ display: 'grid', gap: 12, minWidth: 0, scrollMarginTop: 8, alignContent: 'start', minHeight: 'min(calc(100dvh - 190px), 540px)' }}>
++      {/* One Back and one Next at a time: the notes' own row, and what was last said of the card, wait until the card is back. */}
++      <style>{'[data-classwork-notes]:has(> [data-notes-watch]) > :is([data-notes-said], :last-child) { display: none !important }'}</style>
 +      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
 +        <p ref={headingRef} tabIndex={-1} style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Watch one worked out</p>
 +        <button type="button" data-notes-watch-close="" onClick={onClose} style={buttonStyle}>Close</button>
@@ -685,10 +685,10 @@ index c057fbeb5..322001f0a 100644
        />
 diff --git a/tests/browser/notesWatchIt.mjs b/tests/browser/notesWatchIt.mjs
 new file mode 100644
-index 000000000..e7330daaa
+index 000000000..dcf09ccc7
 --- /dev/null
 +++ b/tests/browser/notesWatchIt.mjs
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,161 @@
 +// "Watch it" on a note card, in a real browser, with the switches it needs on:
 +//
 +//   npx vite --config tests/browser/notesWatchIt.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort &
@@ -740,11 +740,13 @@ index 000000000..e7330daaa
 +  await page.locator('[data-classwork-notes]').waitFor();
 +  check(!(await page.locator('[data-notes-watch-it]').count()), 'a card with no example has no button');
 +  await secondCard(page);
++  await page.locator('[data-notes-word="slope"]').click();
 +  check(await page.locator('[data-notes-watch-it]').innerText() === '▶ Watch it', 'the card with one has Watch it');
 +  check(!fetched.some((file) => /NotesWatch|noteExamples|WorkedExamplePlayer/.test(file)), 'nothing of it is fetched before the press');
 +  const before = await drafts(page);
 +  await press(page);
 +  check(!(await page.locator('[data-notes-card]').count()) && !(await page.locator('[data-notes-next]').isVisible()), 'the example takes the card\'s place, with one Back and one Next');
++  check(!(await page.locator('[data-notes-said]').isVisible()), 'and nothing about the card is left under it');
 +  check(await focused(page) === 'Watch one worked out', 'focus goes to its name', await focused(page));
 +  check(await page.locator('[data-moving-play]').getAttribute('data-moving-play') === 'pause', 'it is playing');
 +  await page.waitForFunction(() => /^2 of/.test(document.querySelector('[data-notes-watch] [data-example-progress]').innerText));
