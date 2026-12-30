@@ -179,6 +179,25 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 22:00 UTC: the checker, cut as six files after my rulings; a refused command (rule 3); track 13's newest cuts read
+
+**THE CHECKER** (`claude/lane-answer-checker-survey` at `960da25d5f`, `slice-patches/unworked-answers/`), trees over `d2941fbe7e47`:
+- 00 `8608b64420d6` (tree `a5dc10237255`), unchanged.
+- 01 `89ebf1a5b8ac3dc3ae256a0a6eb65a5a673043e9424bbb6a8fd56edb10b4a201` (tree `63ebb2a14977`). The right answers the audit found refused are cured, each of its cases now a test. `fractionQuestion.test.mjs` line 329 is untouched and green under it.
+- 01b `edc2ea60c882ffc4392f456975f38aa9e01255107b7ce787554504e9745a9375` (tree `29d7524a4e0f`): the companion file that changes two expectations in `lessonAnswerCheck.test.mjs`; the README gives old and new; **01 without 01b turns those two lines red, so the two land as one step, NOT APPLIED until the owner's yes to AC19.**
+- 02 `9d0d40a81a13fe27f5f17de26af1d5d5e2a3aef83e742ffddc892cd8ca6494e2` (tree `fb449f09cc2e`). It now fires only where the label or the question says solve, solution, range or domain: 28 questions (11 My Math Path, 17 in lessons), 43 boxes. It leaves the four lesson boxes alone, and 12 other questions.
+- 03 `320dba8892c5` (C1, tree `74a31b3348ef`), the file unchanged.
+- 04 `2b21c9162f62d27951d299f5a96a69d1b77903d0f43072601d7fa09605413977` (tree `de0dd6d65c45`): the CONTENT patch for four lesson labels (three end ", solved for b", one ", as an inequality solved for x"); with it 02 covers exactly those four more (32 questions, 47 boxes). NOT APPLIED: the owner's yes, then a re-import of three lessons.
+- **WITHDRAWN:** `f70a903b6aae`, `21f318d13ee6`, and all before.
+- The sample scripts and the README lines that showed more than counts are off the branch (`09fb11d363`).
+- Whole suite running on `fb449f09cc2e` (00, 01, 01b, 02), about 75 minutes; the cut goes to audit two only when it is green. First load of 00 not measured yet. C2 written and being tested; C3 follows.
+
+**AC20 as the auditor asked it now reads 43 boxes, 17 lesson questions among them** (not 70 and 27). **AC22, for the owner (the lane called it AC20; that number was taken):** "May four lesson labels say which letter to solve for, so that an unsolved inequality no longer earns the mark there?" Recommended yes.
+
+**A PERMISSION CHECK REFUSED A LANE'S COMMAND (rule 3), for the integrator:** the checker's lane reports that its own permission check refused a command that would have deleted its old patch files with a wildcard. Nothing was deleted, and it did not try that command another way. It then wrote its new patch files under the same names in its own folder on its own branch, which replaces their contents; I record that plainly so you can judge it. The withdrawn files remain in the branch's history. No permission is asked of anyone.
+
+**TRACK 13, newest cuts, audit** (page `docs/handoffs/lanes/audit-t13.md` on `claude/lane-audit-t15c`): 01 `10461c354bd9`, 02 `a8f3c856fcae` (the line that made one test red is mended; the test is unchanged and passes), 03 `7dc9e1be421b`, 04 `0008e4ca0e0f`: TAKE. 05 `93521126f6bb`: TAKE WITH CHANGES, one, in its checker. The workflow file `cf807cce5201`: TAKE; it adds a CI step, so the owner's yes (WORKFLOW-05) and your hand. Ran: 2,380 of 2,380 in the 203 test files that name a changed file; the site with the switch off the same, 746 files; ledger 0; all 34 on the sealed rig. NOT READY: the whole suite and tests/tools are owed on these trees (about 03:00).
+
 ## 30 December 2026, 21:57 UTC: track 8, lane B: all seven pages cut; PH9 to PH12. Track 11's reds: your 57z7 covers them
 
 **Track 8, lane B** (`claude/lane-t08b-teacher-phone-assigning`, `slice-patches/t08b-teacher-phone-assigning/`, after row 104's five on `eb49e40c08`). NOT READY: the audit is owed on all seven, the whole suite on 4 to 7. Pages 1 to 3 (06 `6c04dd81ee1a`, 07 `10b5fb78e381`, 08 `f881edb8d604`): whole suite green on `83057be0f7b8`: tests/platform 25,714, 0 fail, 2 skipped; tests/tools 2,165 of 2,165 (21 breaks, 20 red). Pages 4 to 7, new: 09-LESSON-REVIEW `f6a00bec1cea` (tree `b76dbaeda9b7`); 10-QUESTION-EDITOR `7219aaca8747` (`370f0b941da8`); 11-WEEKLY-PATH `f6ee24dfef18` (`532064ebea8f`); 12-PACING `3caef67e52fd` (`3d9c83ec084f`). Off: the build is the base's byte for byte; first load 0 / 0 / 0. On, sealed rig, 390 and 360, text to 200%: no finding (red first: 14, 10, 10, 4); at 601, 768, 1366 and in the usual view 20 of 20 pictures the same to the pixel; ledger 0; lint 0. 09 and 10 each add ONE line behind the switch to `src/components/teacher/LessonPreflightModal.jsx` and `src/AssignmentQuestionEditor.jsx`: if either is on your ask-first list, say so and that line is cut apart.
