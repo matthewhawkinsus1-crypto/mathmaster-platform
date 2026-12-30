@@ -60,3 +60,16 @@ Needs 01, and track 2's `coordinator-role` 01 and 02 (`claude/lane-coordinator-r
 | Lint; switch ledger from the base in one step | 0; 0 | 0; 0 |
 
 **Not run:** CI's browser jobs. The planner names four workflows for these files because it goes by folder; the built website is the same byte for byte and no function in use loads the new files.
+
+## On the integrator's newer end, `d2941fbe7e47`
+
+Both patches apply unchanged, with the same sums, after track 2's new 01 (`4f23ef395543`) and its 02 (`44cd0db079d8`).
+
+| After | Tree |
+| --- | --- |
+| Track 2's 01 | `432fa0334435` |
+| Track 2's 02 | `65252f45a2c6` |
+| This 01 | `eb20dde16757` (alone on the end: `cf7812736a36`) |
+| This 02 | `d6272ff9178c` |
+
+Run on `d6272ff9178c`, all four patches together: whole platform suite 26,210 of 26,212 pass, 0 fail, 2 skipped; callable 226 of 226; student deletion 78 of 78; student purge 53 of 53; rules 618 of 618; switch ledger 0. The installed server packages were those of the older base, whose `functions/package-lock.json` differs slightly. Not run there: roster link, `tests/tools`, lint, the built website, CI's browser jobs.
