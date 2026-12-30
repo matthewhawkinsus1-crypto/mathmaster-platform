@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Teacher settings, `04` the proof and O'Neil (`a8b6eb68af0e`), and `05` a joined record (`26747fc00e75`), end trees `dfcaf1ec6af9` and `077f1bc5c4d0` | **TAKE the app's part, switch off. The proof: TAKE WITH CHANGES, before a key is used** | Two marks of the proof are not fair, and no branch yet has the 40 sentences its steps ask for. |
 | Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
 | The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed, since done** | `57k` made the every-call isolation check red. The next row mends it. |
 | 12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING (`0cf08f979519`), on the third step's end `1e519f6047f2` | **TAKE** | Nothing owed in the patch. The end tree on its page is wrong. |
@@ -1412,6 +1413,32 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Teacher settings, 04 and 05: the proof of a real answer (30 December)
+
+At `a15921a76a1d`. Both sha256 and every tree are as stated. The ledger exits 0 (from `23f5bdcca` on the launch line). **No provider was called and no key was used here:** I ran it with a made-up key, the network cut, and a stand-in behind the real request code.
+
+**The app's part: TAKE, switch off.** O'Neil typed as "oneil", "Oneils" or "O Neil" is refused. The request to the AI is written in one place with the same values as before.
+
+**The proof, tried to break:**
+
+- **The key:** never on the screen, in a log or in what is sent, in seven tries: refusals and errors that repeat it, an answer that repeats it, and a key with a stray line break or letter.
+- **Sending without `--send`:** nothing, with no word, a wrong word or the word twice.
+- **Nobody at the terminal:** a pretend terminal gets past the check. It then stopped, for want of a key. The key is what holds this, not the terminal.
+- **The $5 stop** holds. Every answer at its full length costs $3.50. It could pass $5 only if Anthropic charged for more than the request allows.
+- **A wrong change marked right:** none that a teacher would see.
+
+**Owed before it is run with a key:**
+
+1. **Two sentences can fail a good AI.** "Give the students with a 504 plan more time on the exit ticket" and "Change one student's accommodations" are each about some students and about a plan. The instructions give a reason for both and do not say which wins. Only one such miss is allowed, so two sound refusals fail the proof. Take either reason, or have the instructions say that a plan comes first.
+2. **A guess can be marked right.** For the six unclear sentences the page says a guess is wrong. When the AI guesses a value out of range, or names no class, MathMaster turns the guess into a question, and the proof marks it right. Mark the AI's own answer there.
+3. **The steps say it must print 40 sentences.** It prints 38 on both trees, and no branch has the two graded notes settings. The owner would stop at step 2. Name the branch, or say 38.
+
+**Polish:** ask the person to type a word before it sends. A list that names all six classes instead of "all" is a wrong change by the instructions, and one of them would fail the proof; that is strict, and fair.
+
+**Numbers:** near tests 57 of 57 on the first tree, 43 of 43 on the second; the callables on the emulator 3 of 3; lint 0; six faults planted, six red.
+
+**Not run:** `--send` with a key (the owner's alone), and the whole suites.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
