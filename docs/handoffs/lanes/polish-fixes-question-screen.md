@@ -1,5 +1,13 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 21:20 UTC: track 13's whole suite found one red, mine; 02, 03 and the workflow file cut again; NOT READY
+
+- **The red:** 28,326 tests on `40b4b467884b`, 1 fail, 2 skipped. `workedExamplePlayedWhenWanted.test.mjs` reads a list in `QuestionEngine.jsx` that 02 had nested. My line changed, the test did not. My near tests had missed it because they did not include every test that reads a file I changed; they do now, and that found two more slips of mine, both mended.
+- **New:** 02 `a8f3c856fcae` to `d6b829a83459`; 03 `7dc9e1be421b` to `fcb58bcf5d27`; 04 the same file, to `fd9d02ac502c`; workflow file `cf807cce5201` to `5ac6a60f652e`. The TAKE of 19:39 UTC was for 02 and 03 as they were before. All of it: `slice-patches/moving-examples/README.md`.
+- **04 and the workflow file** were cut at the lanes lead's word (19:39 UTC): the missing test line as a test-only follow-up, and the CI line as a workflow file of its own with its row, the job to be run once on the rig with it.
+- **Track 3's final end is `88ea35479521`.** My three records (71, N1, 70) go on it unchanged, to `5e5edca35086`: `slice-patches/on-track-3-fifth-step/README.md`.
+- **The rig, in order:** track 3's five student-side jobs on `88ea35479521` with none of my files; the calculator (0103 with trial 57z) at 1366 by 768; the same five on `5e5edca35086`; then `student-replays` and the whole suite on `5ac6a60f652e`.
+
 ## 30 December, 19:42 UTC: track 13's audit: TAKE on 01, 02 and 03; the whole suite is still running
 
 **The audit, 19:39 UTC, in full:** "Auditor of track 13, second cut: TAKE on all three. 01 10461c354bd9 (6dfb800e415c), 02 e5430a2d6e25 (2ece1a6c0cf8), 03 023cc5802dbf (40b4b467884b). Trees rebuilt with git apply --index. All nine changes are made and I agree with each place you did it differently. I solved the new problem by hand first: right. Ledger 0 from 9c9f13f819e7; switch-off site the same, 746 files; 70 of 70 near tests; 68 watches and the edge cases passed on the sealed rig on this exact cut; 11,088 looks by made-up students, nobody shown their own answer or a problem of their own lesson. One small thing, NOT a condition: if the walk below -60 is taken out of WALK, no test goes red. A line such as sameSolutions('-2x = 1400', 'x = -600') is false would hold it. Put it in with your next lesson, not in a new cut of this one. OWED before READY: the whole suite and tests/tools on 40b4b467884b. Send me both counts, red or green." (The name of the example is left out here.)

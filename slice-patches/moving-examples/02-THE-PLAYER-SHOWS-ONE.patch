@@ -1,6 +1,6 @@
-From 0378710dc2b96f27b0ebb2059207dbc78c6ca4c0 Mon Sep 17 00:00:00 2001
+From aa0986b1252283159a70ce45eaecdc7e9adac887 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 19:23:43 +0000
+Date: Wed, 30 Dec 2026 21:08:50 +0000
 Subject: [PATCH] Moving examples: a question shows the example written for it
 
 Behind MOVING_EXPLANATIONS, off as shipped. When a question is met, the
@@ -11,9 +11,9 @@ Whether one opens by itself is still asked of today's example.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
- ...026-12-30-moving-examples-writers-guide.md |  29 ++-
+ ...026-12-30-moving-examples-writers-guide.md |  33 ++-
  .../notes/moving-examples-plans.md            |   2 +-
- .../switch-ledger/src/QuestionEngine.jsx.json |   5 +
+ .../switch-ledger/src/QuestionEngine.jsx.json |   7 +-
  .../WorkedExamplePlayer.jsx.json              |   1 +
  .../workedExample/examplePlayer.js.json       |   4 +
  .../algebra1/module3-t1-l1.js.json            |   2 +-
@@ -26,7 +26,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  .../movingExamples/writtenWords.js.json       |   3 +
  scripts/build-moving-catalogue.mjs            |  38 ++++
  scripts/lib/movingExampleUnits.mjs            |  42 ++++
- src/QuestionEngine.jsx                        |  10 +-
+ src/QuestionEngine.jsx                        |  12 +-
  .../workedExample/WorkedExamplePlayer.jsx     |   2 +
  .../supports/workedExample/examplePlayer.js   |   9 +
  .../movingExamples/algebra1/module3-t1-l1.js  |   4 +-
@@ -41,9 +41,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  tests/browser/movingExamplesWritten.mjs       | 209 ++++++++++++++++++
  tests/browser/movingExamplesWrittenMain.jsx   |  68 ++++++
  .../platform/helpers/movingExamplesCheck.mjs  |  25 ++-
- .../movingExamplesInThePlayer.test.mjs        | 145 ++++++++++++
+ .../movingExamplesInThePlayer.test.mjs        | 148 +++++++++++++
  tests/platform/movingExamplesPlans.test.mjs   |  20 +-
- 32 files changed, 828 insertions(+), 26 deletions(-)
+ 32 files changed, 836 insertions(+), 29 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/examplePlayer.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/catalogue.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/loadWritten.js.json
@@ -65,10 +65,17 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  create mode 100644 tests/platform/movingExamplesInThePlayer.test.mjs
 
 diff --git a/docs/plans/2026-12-30-moving-examples-writers-guide.md b/docs/plans/2026-12-30-moving-examples-writers-guide.md
-index 4d0f3f4fa6..35e65553c9 100644
+index 4d0f3f4fa6..2e47b2e835 100644
 --- a/docs/plans/2026-12-30-moving-examples-writers-guide.md
 +++ b/docs/plans/2026-12-30-moving-examples-writers-guide.md
-@@ -7,7 +7,7 @@ A **plan** is plain data: one problem like the student's, with other numbers, an
+@@ -1,13 +1,13 @@
+ # Moving examples: the writer's guide
+ 
+ **Date:** 30 December 2026. **For:** the lanes that write moving examples, and their auditors. **Base:** `225bf1b91d` (the launch line's tip) with its trial, 02 to 60.
+-**Status:** the form and its checker are built, with a first two plans: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch` on `claude/lane-polish-fixes-question-screen`. **Start from that patch.** It is not audited yet, and not on any line. The switch, `MOVING_EXPLANATIONS`, is off.
++**Status:** the form and its checker are built, with a first two plans: `slice-patches/moving-examples/01-PLAN-FORM-AND-CHECKER.patch` on `claude/lane-polish-fixes-question-screen`. **Start from that patch.** Its audit's changes are in it; it is not on any line yet. The switch, `MOVING_EXPLANATIONS`, is off.
+ 
+ A **plan** is plain data: one problem like the student's, with other numbers, and the steps that solve it. You write no drawing code. The program builds the picture from the plan, and refuses a plan it cannot build.
  
  ## 1. Where a plan goes
  
@@ -77,7 +84,7 @@ index 4d0f3f4fa6..35e65553c9 100644
  - **Touch nothing else.** Not `movingPlan.js`, `movingStage.js`, `MovingBoard.jsx`, the form (`planForm.js`), or the checker. If the form cannot say what you need, tell track 13's first lane.
  - **One plan may cover many questions, and a question may have more than one plan** (section 5). A plan covers many questions when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
  
-@@ -54,32 +54,33 @@ export default {
+@@ -54,35 +54,36 @@ export default {
  
  Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
  
@@ -114,7 +121,11 @@ index 4d0f3f4fa6..35e65553c9 100644
 +- **See it on a screen,** on the sealed rig: `tests/browser/movingExamplesWritten.mjs --lessons=<folder> --unit=<unit> --shots`, with the switch on in its own server. It plays every step of every plan on a laptop and a phone.
  - `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. It is proved to fail on a false step, a wrong answer, and a student's answer shown.
  - **The switch ledger:** `node scripts/switch-ledger.mjs --base <your base> --write-pending` makes one record for each new plan file. Its box is `b`, and its note is `notes/moving-examples-plans.md`.
- - **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
+-- **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
++- **Send one lesson at a time:** one patch, cut as one plain change (one commit, its ledger record in it), its sha256, its tree, how many questions it covers, and which it leaves out and why.
+ 
+ ## 7. The split
+ 
 @@ -97,6 +98,20 @@ Counted on this base, for one made-up student. **1,664 questions:** 149 are exit
  
  Many are Honors copies or repeats, so there are fewer plans to write than questions: 1,200 different prompts, and one plan often covers several.
@@ -150,7 +161,7 @@ index cfa9dbc72a..295964b99b 100644
 +- `useWrittenExamples.js`, `loadWritten.js`, `questionMark.js` and `catalogue.js` find a question its plans; `writtenExamples.js` hands one to `examplePlayer.js`; `writtenWords.js` gives it its Spanish. `QuestionEngine.jsx`, `examplePlayer.js` and `WorkedExamplePlayer.jsx` use them only where the build defines the switch as true.
  - How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 6115bce458..d9af88bfd7 100644
+index 6115bce458..530c73692f 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -5,6 +5,7 @@
@@ -173,15 +184,15 @@ index 6115bce458..d9af88bfd7 100644
  {"key":"630cc6856796b625","at":"+3096,9","box":"b","what":"Classwork notes: -  const lessonNotesAvailable = (pinnedCards.length > 0 && !noBuiltInCards) || guidedNotesAvailable;"},
  {"key":"71bce8114d84dac4","at":"+1020,2","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
  {"key":"77b521da8f488a05","at":"+1834","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
-@@ -63,7 +66,9 @@
- {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+@@ -64,6 +67,8 @@
  {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
  {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
-+{"key":"f44f1470fbaef2f6","at":"+2394","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"},
  {"key":"fa0521c217e15b28","at":"+956,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
 +{"key":"fe1919c5b2050de9","at":"+34","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +import { useWrittenExamples } from './platform/supports/workedExample/movingExamples/useWrittenExamples.js';"},
  {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
- {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
+-{"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
++{"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"ffe2b1e0d29a4263","at":"+2394,3","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
 index 79021640cf..847bfc90b9 100644
@@ -370,7 +381,7 @@ index 0000000000..855ddda756
 +  'algebra2-honors/thanksgiving': ['thanksgiving-packet/Algebra2_Honors_Thanksgiving_Packet.json'],
 +});
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 6ce148ce77..6534d2a8d7 100644
+index 6ce148ce77..ef8f0977f8 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -31,6 +31,7 @@ import { buildQuestionHints, diagnosisHint, hintLadderView, hintRelease } from '
@@ -400,16 +411,18 @@ index 6ce148ce77..6534d2a8d7 100644
    const similarExample = useMemo(
      () => (exampleRule.offered ? workedExampleFor(processedQuestion, {
        seed: Number(record.variantIndex) || 0,
-@@ -2385,7 +2391,7 @@ function QuestionEngineBody({
+@@ -2385,7 +2391,9 @@ function QuestionEngineBody({
        subSkills: exampleRule.subSkills,
        playStepAlgebra: playStepAlgebraExample,
      }) : null),
 -    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
-+    [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, ...(globalThis.__MOVING_EXPLANATIONS__ ? [written] : [])],
++    globalThis.__MOVING_EXPLANATIONS__
++      ? [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample, written]
++      : [exampleRule.offered, exampleRule.subSkills, processedQuestion, record.variantIndex, workedExampleContext, playStepAlgebraExample],
    );
    // SPOT THE MISTAKE (WE-F): after an example, wherever the section shows one
    // (so never on a DOL, quiz or test), built from this question's own common
-@@ -2471,6 +2477,8 @@ function QuestionEngineBody({
+@@ -2471,6 +2479,8 @@ function QuestionEngineBody({
    });
    useEffect(() => {
      if (!exampleOpensNow) return;
@@ -1142,10 +1155,10 @@ index 0c188eb050..6319bbc526 100644
        return why.every(({ what }) => what) ? [{ viewer, why }] : [];
 diff --git a/tests/platform/movingExamplesInThePlayer.test.mjs b/tests/platform/movingExamplesInThePlayer.test.mjs
 new file mode 100644
-index 0000000000..fe9ee80fd1
+index 0000000000..89fe5e078b
 --- /dev/null
 +++ b/tests/platform/movingExamplesInThePlayer.test.mjs
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,148 @@
 +/*
 + * A WRITTEN MOVING EXAMPLE REACHES THE QUESTION IT WAS WRITTEN FOR, AND NO OTHER
 + * (docs/plans/2026-12-30-moving-examples-writers-guide.md).
@@ -1286,7 +1299,10 @@ index 0000000000..fe9ee80fd1
 +  assert.equal((engine.match(/useWrittenExamples/g) || []).length, 3, 'its import, its file\'s name, and that line');
 +  // Told before the example is built, and the example is built again when what is known changes.
 +  assert.ok(engine.indexOf('const written = useWritten?.(') < engine.indexOf('const similarExample = useMemo('));
-+  assert.match(engine, /playStepAlgebraExample, \.\.\.\(globalThis\.__MOVING_EXPLANATIONS__ \? \[written\] : \[\]\)\],/);
++  // Two whole lists, so that off is the plain list it was; they differ by the written example alone.
++  const [, on, off] = engine.match(/globalThis\.__MOVING_EXPLANATIONS__\s*\? \[([^\]]*)\]\s*: \[([^\]]*)\],/) || [];
++  assert.match(off || '', /playStepAlgebraExample$/);
++  assert.equal(on, `${off}, written`);
 +  assert.match(engine, /if \(!exampleOpensNow\) return;\s*if \(globalThis\.__MOVING_EXPLANATIONS__ && similarExample\.onlyAsked\) return;\s*setExampleOpenedByItself\(true\);/);
 +  assert.match(executableSource(read('src/platform/supports/workedExample/examplePlayer.js')), /if \(globalThis\.__MOVING_EXPLANATIONS__\) \{\s*const written = writtenExampleFor\(/);
 +  assert.match(executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx')), /globalThis\.__MOVING_EXPLANATIONS__ && !whyScreen && !whyFeedback \? example\?\.wordsFor\?\.\(at, translation\) : null/);

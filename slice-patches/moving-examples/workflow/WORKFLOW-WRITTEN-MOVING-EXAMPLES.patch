@@ -1,17 +1,19 @@
-From 6377c74674d96d9e0cd0c9741dc982ab945f1efd Mon Sep 17 00:00:00 2001
+From 842b44409ac2aa2d790b30f01bf6303789ab83b5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 19:41:20 +0000
+Date: Wed, 30 Dec 2026 21:10:19 +0000
 Subject: [PATCH] CI: the written moving examples are opened in job
  student-replays
 
-One step more, on the server the step before it started: about a minute. For
-the integrator to place, with or after the player.
+One step more, on the server the step before it started: about a minute. The
+workflow's area names the driver and its page, so a change to them alone runs
+it. For the integrator to place, with or after the player.
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  .github/workflows/student-teacher-journeys.yml  | 10 ++++++++++
+ scripts/lib/ciAreas.mjs                         |  1 +
  tests/platform/pass3BrowserDriversInCi.test.mjs |  5 +++++
- 2 files changed, 15 insertions(+)
+ 3 files changed, 16 insertions(+)
 
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
 index 84a505066a..0290bdda77 100644
@@ -34,6 +36,18 @@ index 84a505066a..0290bdda77 100644
        # WE-D: a radical equation example plays on the relation workspace's own
        # engine, with the factoring slides (in the sequence on Classwork, behind
        # "Show how" on Practice); an extraneous root is rejected on its own slide.
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6e2dce2323..92cbc54de8 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -515,6 +515,7 @@ export const CI_AREAS = {
+     'tests/browser/stepAlgebraReplay*',
+     'tests/browser/radicalReplay*',
+     'tests/browser/planeReplay*',
++    'tests/browser/movingExamplesWritten*',
+     'tests/browser/divisionReplay*',
+     'tests/browser/showTheStep*',
+     'tests/browser/readAloudTranslate*',
 diff --git a/tests/platform/pass3BrowserDriversInCi.test.mjs b/tests/platform/pass3BrowserDriversInCi.test.mjs
 index 95de1eaa2a..59a0b7b4f1 100644
 --- a/tests/platform/pass3BrowserDriversInCi.test.mjs
