@@ -1,0 +1,571 @@
+From 3a5225c8c4c5eb14b50e9409ae4c63a0ae022d37 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 17:06:04 +0000
+Subject: [PATCH 1/2] Moving examples: Algebra 1, Module 3, Topic 1, Lesson 1
+
+34 examples for 66 of the lesson's questions and its Honors copy's. One is
+left out: it asks why both sides may not be multiplied by 0, and any example
+of that would answer it.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../movingExamples/algebra1/module3-t1-l1.js  | 500 +++++++++++++++++-
+ 1 file changed, 493 insertions(+), 7 deletions(-)
+
+diff --git a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+index 2e2b3ad106..786ed32345 100644
+--- a/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
++++ b/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js
+@@ -1,4 +1,9 @@
+ // Algebra 1, Module 3, Topic 1, Lesson 1: solving linear equations. `a` is the lesson, `h` its Honors copy.
++// The words of a step: what is done and why, then both in Spanish.
++const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
++const check = (x) => ({ check: { put: { x } }, ...w(`Check. Put ${x} in for x.`, 'Both sides must come out the same.', `Comprueba. Pon ${x} en lugar de x.`, 'Los dos lados deben dar lo mismo.') });
++const divide = (by) => ({ move: { do: 'divide', by }, ...w(`Divide both sides by ${by}.`, `This undoes the ${by} that multiplies x.`, `Divide los dos lados entre ${by}.`, `Esto deshace el ${by} que multiplica a x.`) });
++
+ export default {
+   lessons: {
+     a: 'algebra1-module3/T1_L1_Solving_Linear_Equations.json',
+@@ -12,13 +17,27 @@ export default {
+       es: { problem: 'Resuelve $4(x - 9) = -12$ para $x$.' },
+       start: '4(x - 9) = -12',
+       steps: [
+-        { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions', say: 'Multiply each term inside by 4.', why: 'The 4 multiplies the whole group, so it multiplies both parts.', es: { say: 'Multiplica por 4 cada término de adentro.', why: 'El 4 multiplica todo el grupo, así que multiplica las dos partes.' } },
+-        { move: { do: 'add', by: '36' }, say: 'Add 36 to both sides.', why: 'Now the $x$-term is alone.', es: { say: 'Suma 36 a los dos lados.', why: 'Ahora el término con $x$ está solo.' } },
+-        { move: { do: 'divide', by: '4' }, say: 'Divide both sides by 4.', why: 'This undoes the 4 that multiplies x.', es: { say: 'Divide los dos lados entre 4.', why: 'Esto deshace el 4 que multiplica a x.' } },
+-        { check: { put: { x: '6' } }, say: 'Check. Put 6 in for x.', why: 'Both sides must come out the same.', es: { say: 'Comprueba. Pon 6 en lugar de x.', why: 'Los dos lados deben dar lo mismo.' } },
++        { line: { doing: '4 \\cdot x - 4 \\cdot 9 = -12', gives: '4x - 36 = -12' }, keeps: 'solutions', ...w('Multiply each term inside by 4.', 'The 4 multiplies the whole group, so it multiplies both parts.', 'Multiplica por 4 cada término de adentro.', 'El 4 multiplica todo el grupo, así que multiplica las dos partes.') },
++        { move: { do: 'add', by: '36' }, ...w('Add 36 to both sides.', 'Now the $x$-term is alone.', 'Suma 36 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('4'),
++        check('6'),
+       ],
+       answer: 'x = 6',
+     },
++    {
++      id: 'fraction-in-front',
++      covers: ['h:m3l1h-wu-1'],
++      problem: 'Solve $-\\frac{2}{5}(x + 1) = 4$ for $x$.',
++      es: { problem: 'Resuelve $-\\frac{2}{5}(x + 1) = 4$ para $x$.' },
++      start: '-\\frac{2}{5}(x + 1) = 4',
++      steps: [
++        { line: { doing: '5 \\cdot \\left(-\\frac{2}{5}\\right)(x + 1) = 5 \\cdot 4', gives: '-2(x + 1) = 20' }, keeps: 'solutions', ...w('Multiply both sides by 5.', 'This clears the fraction, because 5 times 2/5 is 2.', 'Multiplica los dos lados por 5.', 'Esto quita la fracción, porque 5 por 2/5 es 2.') },
++        { line: { doing: '\\frac{-2(x + 1)}{-2} = \\frac{20}{-2}', gives: 'x + 1 = -10' }, keeps: 'solutions', ...w('Divide both sides by -2.', 'This undoes the -2 in front of the group.', 'Divide los dos lados entre -2.', 'Esto deshace el -2 que está delante del grupo.') },
++        { move: { do: 'subtract', by: '1' }, ...w('Subtract 1 from both sides.', 'Now x is alone.', 'Resta 1 de los dos lados.', 'Ahora x está sola.') },
++        check('-11'),
++      ],
++      answer: 'x = -11',
++    },
+     {
+       id: 'is-it-a-solution',
+       covers: ['a:m3l1-wu-3', 'h:m3l1h-wu-3'],
+@@ -26,14 +45,481 @@ export default {
+       es: { problem: '¿Es $x = 4$ una solución de $3x - 2 = x + 8$?', answer: 'Los lados dan 10 y 12, así que $x = 4$ no funciona.' },
+       start: '3x - 2 = x + 8',
+       steps: [
+-        { line: { from: '3x - 2', doing: '3(4) - 2', gives: '10' }, keeps: 'value', with: { x: 4 }, say: 'Put 4 in for x on the left side.', why: 'A solution must work in the first equation.', es: { say: 'Pon 4 en lugar de x en el lado izquierdo.', why: 'Una solución debe funcionar en la primera ecuación.' } },
+-        { line: { from: 'x + 8', doing: '4 + 8', gives: '12' }, keeps: 'value', with: { x: 4 }, say: 'Put 4 in for x on the right side.', why: 'Work each side by itself.', es: { say: 'Pon 4 en lugar de x en el lado derecho.', why: 'Calcula cada lado por separado.' } },
+-        { line: { from: '3x - 2 = x + 8', doing: '10 \\overset{?}{=} 12', gives: '10 \\ne 12' }, keeps: 'true', say: 'Compare the two values.', why: 'They are different, so 4 is not a solution here.', es: { say: 'Compara los dos valores.', why: 'Son diferentes, así que aquí 4 no es una solución.' } },
++        { line: { from: '3x - 2', doing: '3(4) - 2', gives: '10' }, keeps: 'value', with: { x: 4 }, ...w('Put 4 in for x on the left side.', 'A solution must work in the first equation.', 'Pon 4 en lugar de x en el lado izquierdo.', 'Una solución debe funcionar en la primera ecuación.') },
++        { line: { from: 'x + 8', doing: '4 + 8', gives: '12' }, keeps: 'value', with: { x: 4 }, ...w('Put 4 in for x on the right side.', 'Work each side by itself.', 'Pon 4 en lugar de x en el lado derecho.', 'Calcula cada lado por separado.') },
++        { line: { from: '3x - 2 = x + 8', doing: '10 \\overset{?}{=} 12', gives: '10 \\ne 12' }, keeps: 'true', ...w('Compare the two values.', 'They are different, so 4 is not a solution here.', 'Compara los dos valores.', 'Son diferentes, así que aquí 4 no es una solución.') },
+       ],
+       proof: 'words',
+       because: 'at x = 4 the left side is 10 and the right side is 12',
+       answer: 'x = 4 is not a solution',
+       answerSays: 'The sides are 10 and 12, so $x = 4$ does not work.',
+     },
++    {
++      id: 'values-in-two-equations',
++      covers: ['a:m3l1-cw-2'],
++      problem: 'Does $x = 6$ make both $2x + 5 = 23 - x$ and $x - 1 = \\frac{1}{2}x + 3$ true?',
++      es: { problem: '¿Hace $x = 6$ verdaderas a las dos ecuaciones, $2x + 5 = 23 - x$ y $x - 1 = \\frac{1}{2}x + 3$?', answer: 'Solo funciona en la primera ecuación: $17 = 17$, pero $5 \\ne 6$.' },
++      start: ['2x + 5 = 23 - x', 'x - 1 = \\frac{1}{2}x + 3'],
++      steps: [
++        { line: { from: '2x + 5 = 23 - x', doing: '2(6) + 5 \\overset{?}{=} 23 - 6', gives: '17 = 17' }, keeps: 'true', ...w('Put 6 in for x in the first equation.', 'Work out each side by itself, then compare.', 'Pon 6 en lugar de x en la primera ecuación.', 'Calcula cada lado por separado y luego compara.') },
++        { line: { from: 'x - 1 = \\frac{1}{2}x + 3', doing: '6 - 1 \\overset{?}{=} \\frac{1}{2}(6) + 3', gives: '5 \\ne 6' }, keeps: 'true', ...w('Put 6 in for x in the second equation.', 'Half of 6 is 3, and 3 + 3 is 6. The sides do not match.', 'Pon 6 en lugar de x en la segunda ecuación.', 'La mitad de 6 es 3, y 3 + 3 es 6. Los lados no coinciden.') },
++      ],
++      proof: 'words',
++      because: 'at x = 6 the first equation is 17 = 17, and the second is 5 on the left and 6 on the right',
++      answer: 'only the first',
++      answerSays: 'It works in the first equation only: $17 = 17$, but $5 \\ne 6$.',
++    },
++    {
++      id: 'what-was-done-to-both-sides',
++      covers: ['a:m3l1-cw-1', 'h:m3l1h-cw-1', 'a:m3l1-cw-5'],
++      problem: 'Someone started with $x = 5$ and wrote $x - 3 = 2$, then $7x - 21 = 14$. What was done to both sides each time?',
++      es: { problem: 'Alguien empezó con $x = 5$ y escribió $x - 3 = 2$, y luego $7x - 21 = 14$. ¿Qué se hizo a los dos lados cada vez?', answer: 'Primero se quitó 3 de los dos lados. Luego los dos lados se hicieron 7 veces mayores.' },
++      start: 'x = 5',
++      steps: [
++        { line: { doing: 'x - 3 = 5 - 3', gives: 'x - 3 = 2' }, keeps: 'solutions', ...w('Look at the left side: x became x - 3.', 'So 3 was taken away. The right side changed the same way.', 'Mira el lado izquierdo: x pasó a ser x - 3.', 'Así que se quitó 3. El lado derecho cambió igual.') },
++        { line: { doing: '7(x - 3) = 7 \\cdot 2', gives: '7x - 21 = 14' }, keeps: 'solutions', ...w('Now x - 3 became 7x - 21.', 'Every part is 7 times as big, on both sides.', 'Ahora x - 3 pasó a ser 7x - 21.', 'Cada parte es 7 veces mayor, en los dos lados.') },
++        { check: { in: '7x - 21 = 14', put: { x: '5' } }, ...w('Put 5 in the last equation.', 'It still works. The same change on both sides keeps the solution.', 'Pon 5 en la última ecuación.', 'Todavía funciona. El mismo cambio en los dos lados conserva la solución.') },
++      ],
++      proof: 'words',
++      because: 'x - 3 = 2 is x = 5 with 3 taken from both sides; 7x - 21 = 14 is that with both sides times 7',
++      answer: 'take 3, then times 7',
++      answerSays: 'First 3 was taken from both sides. Then both sides were made 7 times as big.',
++    },
++    {
++      id: 'decimals-on-both-sides',
++      covers: ['h:m3l1h-cw-6'],
++      problem: 'Solve $0.3(2x + 10) + 0.1x = 0.5(x + 8)$ for $x$.',
++      es: { problem: 'Resuelve $0.3(2x + 10) + 0.1x = 0.5(x + 8)$ para $x$.' },
++      start: '0.3(2x + 10) + 0.1x = 0.5(x + 8)',
++      steps: [
++        { line: { doing: '0.6x + 3 + 0.1x = 0.5x + 4', gives: '0.7x + 3 = 0.5x + 4' }, keeps: 'solutions', ...w('Multiply into each group. Then add the $x$-terms.', 'On the left, 0.6x and 0.1x make 0.7x.', 'Multiplica en cada grupo. Luego suma los términos con $x$.', 'A la izquierda, 0.6x y 0.1x hacen 0.7x.') },
++        { line: { doing: '10 \\cdot 0.7x + 10 \\cdot 3 = 10 \\cdot 0.5x + 10 \\cdot 4', gives: '7x + 30 = 5x + 40' }, keeps: 'solutions', ...w('Multiply every term by 10.', 'This moves each decimal point one place, so the decimals are gone.', 'Multiplica cada término por 10.', 'Esto mueve cada punto decimal un lugar, y ya no hay decimales.') },
++        { move: { do: 'subtract', by: '5x' }, ...w('Subtract 5x from both sides.', 'Now x is on one side only.', 'Resta 5x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '30' }, ...w('Subtract 30 from both sides.', 'Now the $x$-term is alone.', 'Resta 30 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('2'),
++        check('5'),
++      ],
++      answer: 'x = 5',
++    },
++    {
++      id: 'fractions-with-like-terms',
++      covers: ['a:m3l1-cw-7', 'a:m3l1-pr-4', 'h:m3l1h-pr-3'],
++      problem: 'Solve $\\frac{1}{3}x + 7 = 1 + (x + 2)$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{1}{3}x + 7 = 1 + (x + 2)$ para $x$.' },
++      start: '\\frac{1}{3}x + 7 = 1 + (x + 2)',
++      steps: [
++        { line: { doing: '\\frac{1}{3}x + 7 = x + 1 + 2', gives: '\\frac{1}{3}x + 7 = x + 3' }, keeps: 'solutions', ...w('Add the plain numbers on the right.', 'A plus sign in front of a group changes nothing inside.', 'Suma los números solos de la derecha.', 'Un signo más delante de un grupo no cambia nada adentro.') },
++        { line: { doing: '3 \\cdot \\frac{1}{3}x + 3 \\cdot 7 = 3 \\cdot x + 3 \\cdot 3', gives: 'x + 21 = 3x + 9' }, keeps: 'solutions', ...w('Multiply every term by 3.', 'This clears the fraction, because 3 times one third of x is x.', 'Multiplica cada término por 3.', 'Esto quita la fracción, porque 3 por un tercio de x es x.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '9' }, ...w('Subtract 9 from both sides.', 'Now the $x$-term is alone.', 'Resta 9 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('2'),
++        check('6'),
++      ],
++      answer: 'x = 6',
++    },
++    {
++      id: 'fractions-in-front-of-groups',
++      covers: ['h:m3l1h-cw-7', 'h:m3l1h-cw-9', 'h:m3l1h-pr-1'],
++      problem: 'Solve $\\frac{1}{2}(x + 6) = \\frac{1}{5}(x - 10) + 8$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{1}{2}(x + 6) = \\frac{1}{5}(x - 10) + 8$ para $x$.' },
++      start: '\\frac{1}{2}(x + 6) = \\frac{1}{5}(x - 10) + 8',
++      steps: [
++        { line: { doing: '10 \\cdot \\frac{1}{2}(x + 6) = 10 \\cdot \\frac{1}{5}(x - 10) + 10 \\cdot 8', gives: '5(x + 6) = 2(x - 10) + 80' }, keeps: 'solutions', ...w('Multiply every term by 10.', 'Both 2 and 5 go into 10, so both fractions clear at once.', 'Multiplica cada término por 10.', 'El 2 y el 5 caben en 10, así que las dos fracciones se quitan a la vez.') },
++        { line: { doing: '5x + 30 = 2x - 20 + 80', gives: '5x + 30 = 2x + 60' }, keeps: 'solutions', ...w('Multiply into each group. Then add the numbers.', 'On the right, -20 + 80 is 60.', 'Multiplica en cada grupo. Luego suma los números.', 'A la derecha, -20 + 80 es 60.') },
++        { move: { do: 'subtract', by: '2x' }, ...w('Subtract 2x from both sides.', 'Now x is on one side only.', 'Resta 2x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '30' }, ...w('Subtract 30 from both sides.', 'Now the $x$-term is alone.', 'Resta 30 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('3'),
++        check('10'),
++      ],
++      answer: 'x = 10',
++    },
++    {
++      id: 'two-first-steps',
++      covers: ['a:m3l1-cw-8', 'h:m3l1h-cw-8'],
++      problem: 'Solve $6(x + 2) = 3x + 27$ two ways. Do they agree?',
++      es: { problem: 'Resuelve $6(x + 2) = 3x + 27$ de dos maneras. ¿Dan lo mismo?', answer: 'Las dos maneras dan $x = 5$.' },
++      start: '6(x + 2) = 3x + 27',
++      steps: [
++        { line: { doing: '6x + 12 = 3x + 27', gives: '3x = 15' }, keeps: 'solutions', ...w('First way: multiply into the group. Then collect.', 'Take 3x from both sides, and 12 from both sides.', 'Primera manera: multiplica en el grupo. Luego agrupa.', 'Quita 3x de los dos lados, y 12 de los dos lados.') },
++        { line: { doing: '\\frac{3x}{3} = \\frac{15}{3}', gives: 'x = 5' }, keeps: 'solutions', ...w('Divide both sides by 3.', 'That is the end of the first way.', 'Divide los dos lados entre 3.', 'Ese es el final de la primera manera.') },
++        { line: { from: '6(x + 2) = 3x + 27', doing: '\\frac{6(x + 2)}{3} = \\frac{3x + 27}{3}', gives: '2(x + 2) = x + 9' }, keeps: 'solutions', ...w('Second way: start again. Make every part 3 times smaller.', '6, 3 and 27 can all be split into 3 equal parts.', 'Segunda manera: empieza otra vez. Haz cada parte 3 veces menor.', '6, 3 y 27 se pueden repartir en 3 partes iguales.') },
++        { line: { doing: '2x + 4 = x + 9', gives: 'x = 5' }, keeps: 'solutions', ...w('Multiply into the group. Then collect.', 'The numbers were smaller, and x came out the same.', 'Multiplica en el grupo. Luego agrupa.', 'Los números eran más pequeños, y x dio lo mismo.') },
++      ],
++      answer: 'x = 5',
++      answerSays: 'Both ways give $x = 5$.',
++    },
++    {
++      id: 'group-and-x-on-both-sides',
++      covers: ['a:m3l1-pr-2', 'a:m3l1-pr-5', 'a:m3l1-pr-15', 'h:m3l1h-pr-2', 'h:m3l1h-pr-4'],
++      problem: 'Solve $7(x - 2) + 3 = 2x + 24$ for $x$.',
++      es: { problem: 'Resuelve $7(x - 2) + 3 = 2x + 24$ para $x$.' },
++      start: '7(x - 2) + 3 = 2x + 24',
++      steps: [
++        { line: { doing: '7x - 14 + 3 = 2x + 24', gives: '7x - 11 = 2x + 24' }, keeps: 'solutions', ...w('Multiply into the group. Then add the numbers.', 'On the left, -14 + 3 is -11.', 'Multiplica en el grupo. Luego suma los números.', 'A la izquierda, -14 + 3 es -11.') },
++        { move: { do: 'subtract', by: '2x' }, ...w('Subtract 2x from both sides.', 'Now x is on one side only.', 'Resta 2x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'add', by: '11' }, ...w('Add 11 to both sides.', 'Now the $x$-term is alone.', 'Suma 11 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('5'),
++        check('7'),
++      ],
++      answer: 'x = 7',
++    },
++    {
++      id: 'a-group-inside-a-group',
++      covers: ['h:m3l1h-pr-7'],
++      problem: 'Solve $3(2(x + 1) - (x - 5)) = x + 31$ for $x$.',
++      es: { problem: 'Resuelve $3(2(x + 1) - (x - 5)) = x + 31$ para $x$.' },
++      start: '3(2(x + 1) - (x - 5)) = x + 31',
++      steps: [
++        { line: { doing: '3(2x + 2 - x + 5) = x + 31', gives: '3(x + 7) = x + 31' }, keeps: 'solutions', ...w('Work inside first. Then join like terms.', 'The minus sign changes both signs in its group.', 'Trabaja primero adentro. Luego junta los términos semejantes.', 'El signo menos cambia los dos signos de su grupo.') },
++        { line: { doing: '3 \\cdot x + 3 \\cdot 7 = x + 31', gives: '3x + 21 = x + 31' }, keeps: 'solutions', ...w('Multiply each term inside by 3.', 'The 3 multiplies the whole group.', 'Multiplica por 3 cada término de adentro.', 'El 3 multiplica todo el grupo.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '21' }, ...w('Subtract 21 from both sides.', 'Now the $x$-term is alone.', 'Resta 21 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('2'),
++        check('5'),
++      ],
++      answer: 'x = 5',
++    },
++    {
++      id: 'like-terms-on-one-side',
++      covers: ['a:m3l1-pr-1', 'a:m3l1-pr-3', 'a:m3l1-pr-6', 'h:m3l1h-wu-2'],
++      problem: 'Solve $x + 8 + 5 = -2x + 40$ for $x$.',
++      es: { problem: 'Resuelve $x + 8 + 5 = -2x + 40$ para $x$.' },
++      start: 'x + 8 + 5 = -2x + 40',
++      steps: [
++        { line: { doing: 'x + (8 + 5) = -2x + 40', gives: 'x + 13 = -2x + 40' }, keeps: 'solutions', ...w('Add the plain numbers on the left.', 'Make each side as short as you can first.', 'Suma los números solos de la izquierda.', 'Primero haz cada lado lo más corto posible.') },
++        { move: { do: 'add', by: '2x' }, ...w('Add 2x to both sides.', 'Now x is on one side only.', 'Suma 2x a los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '13' }, ...w('Subtract 13 from both sides.', 'Now the $x$-term is alone.', 'Resta 13 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('3'),
++        check('9'),
++      ],
++      answer: 'x = 9',
++    },
++    {
++      id: 'shorten-both-sides-first',
++      covers: ['a:m3l1-cw-11', 'a:m3l1-cw-13', 'h:m3l1h-cw-11', 'h:m3l1h-cw-12'],
++      problem: 'Solve $2x + 4(x - 1) = 3(x + 2) + 5$ for $x$.',
++      es: { problem: 'Resuelve $2x + 4(x - 1) = 3(x + 2) + 5$ para $x$.' },
++      start: '2x + 4(x - 1) = 3(x + 2) + 5',
++      steps: [
++        { line: { doing: '2x + 4x - 4 = 3x + 6 + 5', gives: '6x - 4 = 3x + 11' }, keeps: 'solutions', ...w('Multiply into each group. Then join like terms.', 'Now each side is one $x$-term and one number, ready to compare.', 'Multiplica en cada grupo. Luego junta los términos semejantes.', 'Ahora cada lado tiene un término con $x$ y un número, listos para comparar.') },
++        { move: { do: 'subtract', by: '3x' }, ...w('Subtract 3x from both sides.', 'Look at what is left: here an $x$-term stays.', 'Resta 3x de los dos lados.', 'Mira lo que queda: aquí se queda un término con $x$.') },
++        { move: { do: 'add', by: '4' }, ...w('Add 4 to both sides.', 'Now the $x$-term is alone.', 'Suma 4 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('3'),
++        check('5'),
++      ],
++      answer: 'x = 5',
++    },
++    {
++      id: 'what-is-left-after-x',
++      covers: ['a:m3l1-cw-14', 'h:m3l1h-cw-14', 'a:m3l1-pr-12', 'a:m3l1-cw-15', 'h:m3l1h-cw-15', 'a:m3l1-pr-10', 'a:m3l1-pr-16', 'h:m3l1h-pr-16'],
++      problem: 'How many values of $x$ work in $3(x + 2) - x = 5x - 9$?',
++      es: { problem: '¿Cuántos valores de $x$ funcionan en $3(x + 2) - x = 5x - 9$?', answer: 'Aquí funciona un valor: $x = 5$. Clasifica las tuyas por lo que queda.' },
++      start: '3(x + 2) - x = 5x - 9',
++      steps: [
++        { line: { doing: '3x + 6 - x = 5x - 9', gives: '2x + 6 = 5x - 9' }, keeps: 'solutions', ...w('Make each side as short as you can.', 'Then the two sides can be compared.', 'Haz cada lado lo más corto posible.', 'Así se pueden comparar los dos lados.') },
++        { line: { doing: '2x + 6 - 2x = 5x - 9 - 2x', gives: '6 = 3x - 9' }, keeps: 'solutions', ...w('Subtract 2x from both sides.', 'The $x$-terms were different, so an $x$-term is still here.', 'Resta 2x de los dos lados.', 'Los términos con $x$ eran diferentes, así que todavía queda un término con $x$.') },
++        { line: { doing: '\\frac{6 + 9}{3} = \\frac{3x}{3}', gives: '5 = x' }, keeps: 'solutions', ...w('Add 9. Then divide by 3.', 'One value is left for x.', 'Suma 9. Luego divide entre 3.', 'Queda un valor para x.') },
++      ],
++      answer: '5 = x',
++      answerSays: 'One value works here: $x = 5$. Sort yours by what is left.',
++    },
++    {
++      id: 'area-of-two-rectangles',
++      covers: ['a:m3l1-cw-16', 'h:m3l1h-cw-16', 'h:m3l1h-cw-17'],
++      problem: 'One rectangle is $4$ by $(x + 9)$. Another is $7$ by $(x + 3)$. Their areas are equal. Find $x$.',
++      es: { problem: 'Un rectángulo mide $4$ por $(x + 9)$. Otro mide $7$ por $(x + 3)$. Sus áreas son iguales. Halla $x$.' },
++      start: '4(x + 9) = 7(x + 3)',
++      steps: [
++        { line: { doing: '4 \\cdot x + 4 \\cdot 9 = 7 \\cdot x + 7 \\cdot 3', gives: '4x + 36 = 7x + 21' }, keeps: 'solutions', ...w('Area is width times length. Set the two equal, then multiply.', 'Each width multiplies its whole length.', 'El área es ancho por largo. Iguala las dos y luego multiplica.', 'Cada ancho multiplica todo su largo.') },
++        { move: { do: 'subtract', by: '4x' }, ...w('Subtract 4x from both sides.', 'The smaller $x$-term goes, so no minus sign appears.', 'Resta 4x de los dos lados.', 'Se va el término con $x$ más pequeño, y no aparece un signo menos.') },
++        { move: { do: 'subtract', by: '21' }, ...w('Subtract 21 from both sides.', 'Now the $x$-term is alone.', 'Resta 21 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('3'),
++        { check: { put: { x: '5' } }, ...w('Put 5 back in. Compare the two areas.', 'Both areas come out the same, as the problem says.', 'Vuelve a poner 5. Compara las dos áreas.', 'Las dos áreas dan lo mismo, como dice el problema.') },
++      ],
++      answer: 'x = 5',
++    },
++    {
++      id: 'two-perimeters',
++      covers: ['h:m3l1h-pr-13'],
++      problem: 'A triangle has sides $x$, $x + 3$ and $x + 6$. A shape with $5$ equal sides has sides $x - 1$. The distance around is the same. Find $x$.',
++      es: { problem: 'Un triángulo tiene lados de $x$, $x + 3$ y $x + 6$. Una figura de $5$ lados iguales tiene lados de $x - 1$. La distancia alrededor es la misma. Halla $x$.' },
++      start: 'x + (x + 3) + (x + 6) = 5(x - 1)',
++      steps: [
++        { line: { doing: '(x + x + x) + (3 + 6) = 5x - 5', gives: '3x + 9 = 5x - 5' }, keeps: 'solutions', ...w('Add the three sides. Take 5 times one side of the other shape.', 'The distance around is every side added up.', 'Suma los tres lados. Toma 5 veces un lado de la otra figura.', 'La distancia alrededor es la suma de todos los lados.') },
++        { move: { do: 'subtract', by: '3x' }, ...w('Subtract 3x from both sides.', 'Now x is on one side only.', 'Resta 3x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'add', by: '5' }, ...w('Add 5 to both sides.', 'Now the $x$-term is alone.', 'Suma 5 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('2'),
++        { check: { put: { x: '7' } }, ...w('Put 7 back in. Compare the two distances.', 'They match, and every side is more than 0.', 'Vuelve a poner 7. Compara las dos distancias.', 'Coinciden, y cada lado mide más de 0.') },
++      ],
++      answer: 'x = 7',
++    },
++    {
++      id: 'find-the-first-error',
++      covers: ['a:m3l1-pr-9'],
++      problem: 'Solve $5(x - 2) = 3x + 8$. Take care with the $5$, and test the answer.',
++      es: { problem: 'Resuelve $5(x - 2) = 3x + 8$. Ten cuidado con el $5$ y prueba la respuesta.' },
++      start: '5(x - 2) = 3x + 8',
++      steps: [
++        { line: { doing: '5 \\cdot x - 5 \\cdot 2 = 3x + 8', gives: '5x - 10 = 3x + 8' }, keeps: 'solutions', ...w('Multiply both terms inside by 5.', '5 groups of $(x - 2)$ hold 5 of each part.', 'Multiplica por 5 los dos términos de adentro.', '5 grupos de $(x - 2)$ tienen 5 de cada parte.') },
++        { line: { doing: '5x - 3x = 8 + 10', gives: '2x = 18' }, keeps: 'solutions', ...w('Collect the $x$-terms. Collect the numbers.', 'Take 3x from both sides, and add 10 to both sides.', 'Junta los términos con $x$. Junta los números.', 'Quita 3x de los dos lados y suma 10 a los dos lados.') },
++        { line: { doing: '\\frac{2x}{2} = \\frac{18}{2}', gives: 'x = 9' }, keeps: 'solutions', ...w('Divide both sides by 2.', 'This undoes the 2 that multiplies x.', 'Divide los dos lados entre 2.', 'Esto deshace el 2 que multiplica a x.') },
++        { check: { put: { x: '9' } }, ...w('Test it in the first equation.', 'Test any answer this way. A wrong step shows up here.', 'Pruébalo en la primera ecuación.', 'Prueba así cualquier respuesta. Un paso equivocado se nota aquí.') },
++      ],
++      answer: 'x = 9',
++    },
++    {
++      id: 'clear-a-fraction-from-every-term',
++      covers: ['h:m3l1h-pr-8'],
++      problem: 'Solve $\\frac{1}{4}(x + 12) = x - 6$ for $x$. Test the answer.',
++      es: { problem: 'Resuelve $\\frac{1}{4}(x + 12) = x - 6$ para $x$. Prueba la respuesta.', answer: '$x = 12$' },
++      start: '\\frac{1}{4}(x + 12) = x - 6',
++      steps: [
++        { line: { doing: '4 \\cdot \\frac{1}{4}(x + 12) = 4(x - 6)', gives: 'x + 12 = 4x - 24' }, keeps: 'solutions', ...w('Multiply both whole sides by 4.', 'On the right the 4 multiplies x and also the 6.', 'Multiplica por 4 los dos lados completos.', 'A la derecha, el 4 multiplica a x y también al 6.') },
++        { line: { doing: '12 + 24 = 4x - x', gives: '36 = 3x' }, keeps: 'solutions', ...w('Collect the numbers. Collect the $x$-terms.', 'Add 24 to both sides, and take x from both sides.', 'Junta los números. Junta los términos con $x$.', 'Suma 24 a los dos lados y quita x de los dos lados.') },
++        { line: { doing: '\\frac{36}{3} = \\frac{3x}{3}', gives: '12 = x' }, keeps: 'solutions', ...w('Divide both sides by 3.', 'This undoes the 3 that multiplies x.', 'Divide los dos lados entre 3.', 'Esto deshace el 3 que multiplica a x.') },
++        { check: { put: { x: '12' } }, ...w('Test it in the first equation.', 'Test any answer this way. A wrong step shows up here.', 'Pruébalo en la primera ecuación.', 'Prueba así cualquier respuesta. Un paso equivocado se nota aquí.') },
++      ],
++      answer: '12 = x',
++      answerSays: '$x = 12$',
++    },
++    {
++      id: 'two-plans-cost-the-same',
++      covers: ['a:m3l1-pr-13', 'h:m3l1h-pr-11'],
++      problem: 'One bike shop charges 30 dollars plus 3 dollars an hour. Another charges 6 dollars plus 5 dollars an hour. After how many hours, $t$, do they cost the same?',
++      es: { problem: 'Una tienda de bicicletas cobra 30 dólares más 3 dólares por hora. Otra cobra 6 dólares más 5 dólares por hora. ¿Después de cuántas horas, $t$, cuestan lo mismo?' },
++      start: '30 + 3t = 6 + 5t',
++      steps: [
++        { line: { from: '30 + 3t = 6 + 5t', doing: '30 + 3t - 3t = 6 + 5t - 3t', gives: '30 = 6 + 2t' }, keeps: 'solutions', ...w('Set the two costs equal. Subtract 3t from both sides.', 'The start fee is alone; the hourly price goes with t.', 'Iguala los dos costos. Resta 3t de los dos lados.', 'El cargo inicial va solo; el precio por hora va con t.') },
++        { line: { doing: '30 - 6 = 6 + 2t - 6', gives: '24 = 2t' }, keeps: 'solutions', ...w('Subtract 6 from both sides.', 'The first shop starts 24 dollars higher. The other gains 2 an hour.', 'Resta 6 de los dos lados.', 'La primera empieza 24 dólares arriba. La otra sube 2 por hora.') },
++        { line: { doing: '\\frac{24}{2} = \\frac{2t}{2}', gives: 't = 12' }, keeps: 'solutions', ...w('Divide both sides by 2.', 'It takes 12 hours to make up 24 dollars.', 'Divide los dos lados entre 2.', 'Se tardan 12 horas en igualar 24 dólares.') },
++        { check: { put: { t: '12' } }, ...w('Put 12 in for t. Compare the costs.', 'Both shops cost the same for 12 hours.', 'Pon 12 en lugar de t. Compara los costos.', 'Las dos tiendas cuestan lo mismo por 12 horas.') },
++      ],
++      answer: 't = 12',
++    },
++    {
++      id: 'four-numbers-in-a-row',
++      covers: ['h:m3l1h-pr-14'],
++      problem: 'Four odd numbers in a row add up to $57$ more than the first one. Find the first one, $n$.',
++      es: { problem: 'Cuatro números impares seguidos suman $57$ más que el primero. Halla el primero, $n$.' },
++      start: 'n + n + 2 + n + 4 + n + 6 = n + 57',
++      steps: [
++        { line: { doing: '(n + n + n + n) + (2 + 4 + 6) = n + 57', gives: '4n + 12 = n + 57' }, keeps: 'solutions', ...w('Write the four, each 2 more than the last. Then add them.', 'Odd numbers in a row are 2 apart.', 'Escribe los cuatro, cada uno 2 más que el anterior. Luego súmalos.', 'Los impares seguidos están a 2 de distancia.') },
++        { line: { doing: '4n - n = 57 - 12', gives: '3n = 45' }, keeps: 'solutions', ...w('Collect the $n$-terms. Collect the numbers.', 'Take n from both sides, and 12 from both sides.', 'Junta los términos con $n$. Junta los números.', 'Quita n de los dos lados, y 12 de los dos lados.') },
++        { line: { doing: '\\frac{3n}{3} = \\frac{45}{3}', gives: 'n = 15' }, keeps: 'solutions', ...w('Divide both sides by 3.', 'The four numbers are 15, 17, 19 and 21.', 'Divide los dos lados entre 3.', 'Los cuatro números son 15, 17, 19 y 21.') },
++        { check: { put: { n: '15' } }, ...w('Test the four numbers in the first equation.', 'Both sides must come out the same.', 'Prueba los cuatro números en la primera ecuación.', 'Los dos lados deben dar lo mismo.') },
++      ],
++      answer: 'n = 15',
++    },
++    {
++      id: 'the-question-asks-for-more-than-x',
++      covers: ['h:m3l1h-pr-15'],
++      problem: 'If $2(3x - 1) = 4x + 14$, what is the value of $x + 5$?',
++      es: { problem: 'Si $2(3x - 1) = 4x + 14$, ¿cuál es el valor de $x + 5$?' },
++      start: '2(3x - 1) = 4x + 14',
++      steps: [
++        { line: { doing: '2 \\cdot 3x - 2 \\cdot 1 = 4x + 14', gives: '6x - 2 = 4x + 14' }, keeps: 'solutions', ...w('Multiply each term inside by 2.', 'Find x first.', 'Multiplica por 2 cada término de adentro.', 'Primero halla x.') },
++        { line: { doing: '6x - 4x = 14 + 2', gives: '2x = 16' }, keeps: 'solutions', ...w('Collect the $x$-terms. Collect the numbers.', 'Take 4x from both sides, and add 2 to both sides.', 'Junta los términos con $x$. Junta los números.', 'Quita 4x de los dos lados y suma 2 a los dos lados.') },
++        { line: { doing: '\\frac{2x}{2} = \\frac{16}{2}', gives: 'x = 8' }, keeps: 'solutions', ...w('Divide both sides by 2.', 'This is x, but the question asks for something else.', 'Divide los dos lados entre 2.', 'Esto es x, pero la pregunta pide otra cosa.') },
++        { line: { from: 'x + 5', doing: '8 + 5', gives: '13' }, keeps: 'value', with: { x: 8 }, ...w('Go back to the question. Put 8 in x + 5.', 'Read the last line of the question again before you answer.', 'Vuelve a la pregunta. Pon 8 en x + 5.', 'Lee otra vez el final de la pregunta antes de contestar.') },
++      ],
++      proof: 'words',
++      because: '2(3x - 1) = 4x + 14 gives x = 8, and 8 + 5 is 13',
++      answer: '13',
++    },
++    {
++      id: 'third-of-x-on-one-side',
++      covers: ['a:m3l1-cw-4', 'h:m3l1h-cw-4'],
++      problem: 'Solve $4x = 39 - \\frac{1}{3}x$ for $x$.',
++      es: { problem: 'Resuelve $4x = 39 - \\frac{1}{3}x$ para $x$.' },
++      start: '4x = 39 - \\frac{1}{3}x',
++      steps: [
++        { line: { doing: '3 \\cdot 4x = 3 \\cdot 39 - 3 \\cdot \\frac{1}{3}x', gives: '12x = 117 - x' }, keeps: 'solutions', ...w('Multiply every term by 3.', 'This clears the fraction, because 3 times one third of x is x.', 'Multiplica cada término por 3.', 'Esto quita la fracción, porque 3 por un tercio de x es x.') },
++        { move: { do: 'add', by: 'x' }, ...w('Add x to both sides.', 'Now x is on one side only.', 'Suma x a los dos lados.', 'Ahora x está en un solo lado.') },
++        divide('13'),
++        check('9'),
++      ],
++      answer: 'x = 9',
++    },
++    {
++      id: 'half-of-a-group',
++      covers: ['a:m3l1-cw-6', 'a:m3l1-pr-7', 'h:m3l1h-pr-5'],
++      problem: 'Solve $0.5(10x - 8) = x + 24$ for $x$.',
++      es: { problem: 'Resuelve $0.5(10x - 8) = x + 24$ para $x$.' },
++      start: '0.5(10x - 8) = x + 24',
++      steps: [
++        { line: { doing: '0.5 \\cdot 10x - 0.5 \\cdot 8 = x + 24', gives: '5x - 4 = x + 24' }, keeps: 'solutions', ...w('Multiply each term inside by 0.5.', 'Half of 10x is 5x, and half of 8 is 4.', 'Multiplica por 0.5 cada término de adentro.', 'La mitad de 10x es 5x, y la mitad de 8 es 4.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'add', by: '4' }, ...w('Add 4 to both sides.', 'Now the $x$-term is alone.', 'Suma 4 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('4'),
++        check('7'),
++      ],
++      answer: 'x = 7',
++    },
++    {
++      id: 'a-fourth-of-x',
++      covers: ['a:m3l1-pr-4', 'h:m3l1h-pr-6', 'h:m3l1h-pr-3'],
++      problem: 'Solve $\\frac{1}{4}x + 20 = 2 + (x + 3)$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{1}{4}x + 20 = 2 + (x + 3)$ para $x$.' },
++      start: '\\frac{1}{4}x + 20 = 2 + (x + 3)',
++      steps: [
++        { line: { doing: '\\frac{1}{4}x + 20 = x + 2 + 3', gives: '\\frac{1}{4}x + 20 = x + 5' }, keeps: 'solutions', ...w('Add the plain numbers on the right.', 'A plus sign in front of a group changes nothing inside.', 'Suma los números solos de la derecha.', 'Un signo más delante de un grupo no cambia nada adentro.') },
++        { line: { doing: '4 \\cdot \\frac{1}{4}x + 4 \\cdot 20 = 4 \\cdot x + 4 \\cdot 5', gives: 'x + 80 = 4x + 20' }, keeps: 'solutions', ...w('Multiply every term by 4.', 'This clears the fraction, because 4 times one fourth of x is x.', 'Multiplica cada término por 4.', 'Esto quita la fracción, porque 4 por un cuarto de x es x.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '20' }, ...w('Subtract 20 from both sides.', 'Now the $x$-term is alone.', 'Resta 20 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('3'),
++        check('20'),
++      ],
++      answer: 'x = 20',
++    },
++    {
++      id: 'a-fourth-and-a-third-of-groups',
++      covers: ['h:m3l1h-pr-1'],
++      problem: 'Solve $\\frac{1}{4}(x + 8) = \\frac{1}{3}(x - 9) + 2$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{1}{4}(x + 8) = \\frac{1}{3}(x - 9) + 2$ para $x$.' },
++      start: '\\frac{1}{4}(x + 8) = \\frac{1}{3}(x - 9) + 2',
++      steps: [
++        { line: { doing: '12 \\cdot \\frac{1}{4}(x + 8) = 12 \\cdot \\frac{1}{3}(x - 9) + 12 \\cdot 2', gives: '3(x + 8) = 4(x - 9) + 24' }, keeps: 'solutions', ...w('Multiply every term by 12.', 'Both 4 and 3 go into 12, so both fractions clear at once.', 'Multiplica cada término por 12.', 'El 4 y el 3 caben en 12, así que las dos fracciones se quitan a la vez.') },
++        { line: { doing: '3x + 24 = 4x - 36 + 24', gives: '3x + 24 = 4x - 12' }, keeps: 'solutions', ...w('Multiply into each group. Then add the numbers.', 'On the right, -36 + 24 is -12.', 'Multiplica en cada grupo. Luego suma los números.', 'A la derecha, -36 + 24 es -12.') },
++        { move: { do: 'subtract', by: '3x' }, ...w('Subtract 3x from both sides.', 'Now x is on one side only.', 'Resta 3x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'add', by: '12' }, ...w('Add 12 to both sides.', 'Now x is alone.', 'Suma 12 a los dos lados.', 'Ahora x está sola.') },
++        check('36'),
++      ],
++      answer: 'x = 36',
++    },
++    {
++      id: 'a-fourth-and-an-eighth-of-groups',
++      covers: ['h:m3l1h-pr-1'],
++      problem: 'Solve $\\frac{1}{4}(x + 8) = \\frac{1}{8}(x - 16) + 9$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{1}{4}(x + 8) = \\frac{1}{8}(x - 16) + 9$ para $x$.' },
++      start: '\\frac{1}{4}(x + 8) = \\frac{1}{8}(x - 16) + 9',
++      steps: [
++        { line: { doing: '8 \\cdot \\frac{1}{4}(x + 8) = 8 \\cdot \\frac{1}{8}(x - 16) + 8 \\cdot 9', gives: '2(x + 8) = x - 16 + 72' }, keeps: 'solutions', ...w('Multiply every term by 8.', 'Both 4 and 8 go into 8, so both fractions clear at once.', 'Multiplica cada término por 8.', 'El 4 y el 8 caben en 8, así que las dos fracciones se quitan a la vez.') },
++        { line: { doing: '2 \\cdot x + 2 \\cdot 8 = x + (72 - 16)', gives: '2x + 16 = x + 56' }, keeps: 'solutions', ...w('Multiply into the group. Then add the numbers.', 'On the right, -16 + 72 is 56.', 'Multiplica en el grupo. Luego suma los números.', 'A la derecha, -16 + 72 es 56.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '16' }, ...w('Subtract 16 from both sides.', 'Now x is alone.', 'Resta 16 de los dos lados.', 'Ahora x está sola.') },
++        check('40'),
++      ],
++      answer: 'x = 40',
++    },
++    {
++      id: 'two-sevenths-of-x',
++      covers: ['a:m3l1-pr-4'],
++      problem: 'Solve $\\frac{2}{7}x + 50 = 4 + (x + 16)$ for $x$.',
++      es: { problem: 'Resuelve $\\frac{2}{7}x + 50 = 4 + (x + 16)$ para $x$.' },
++      start: '\\frac{2}{7}x + 50 = 4 + (x + 16)',
++      steps: [
++        { line: { doing: '\\frac{2}{7}x + 50 = x + 4 + 16', gives: '\\frac{2}{7}x + 50 = x + 20' }, keeps: 'solutions', ...w('Add the plain numbers on the right.', 'A plus sign in front of a group changes nothing inside.', 'Suma los números solos de la derecha.', 'Un signo más delante de un grupo no cambia nada adentro.') },
++        { line: { doing: '7 \\cdot \\frac{2}{7}x + 7 \\cdot 50 = 7 \\cdot x + 7 \\cdot 20', gives: '2x + 350 = 7x + 140' }, keeps: 'solutions', ...w('Multiply every term by 7.', 'This clears the fraction, because 7 times 2/7 is 2.', 'Multiplica cada término por 7.', 'Esto quita la fracción, porque 7 por 2/7 es 2.') },
++        { move: { do: 'subtract', by: '2x' }, ...w('Subtract 2x from both sides.', 'Now x is on one side only.', 'Resta 2x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '140' }, ...w('Subtract 140 from both sides.', 'Now the $x$-term is alone.', 'Resta 140 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('5'),
++        check('42'),
++      ],
++      answer: 'x = 42',
++    },
++    {
++      id: 'group-and-x-larger-numbers',
++      covers: ['a:m3l1-cw-9', 'a:m3l1-pr-2', 'a:m3l1-pr-5', 'h:m3l1h-pr-4'],
++      problem: 'Solve $9(x - 10) + 6 = x + 396$ for $x$.',
++      es: { problem: 'Resuelve $9(x - 10) + 6 = x + 396$ para $x$.' },
++      start: '9(x - 10) + 6 = x + 396',
++      steps: [
++        { line: { doing: '9x - 90 + 6 = x + 396', gives: '9x - 84 = x + 396' }, keeps: 'solutions', ...w('Multiply into the group. Then add the numbers.', 'On the left, -90 + 6 is -84.', 'Multiplica en el grupo. Luego suma los números.', 'A la izquierda, -90 + 6 es -84.') },
++        { move: { do: 'subtract', by: 'x' }, ...w('Subtract x from both sides.', 'Now x is on one side only.', 'Resta x de los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'add', by: '84' }, ...w('Add 84 to both sides.', 'Now the $x$-term is alone.', 'Suma 84 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('8'),
++        check('60'),
++      ],
++      answer: 'x = 60',
++    },
++    {
++      id: 'like-terms-larger-numbers',
++      covers: ['a:m3l1-pr-1'],
++      problem: 'Solve $x + 30 + 14 = -6x + 464$ for $x$.',
++      es: { problem: 'Resuelve $x + 30 + 14 = -6x + 464$ para $x$.' },
++      start: 'x + 30 + 14 = -6x + 464',
++      steps: [
++        { line: { doing: 'x + (30 + 14) = -6x + 464', gives: 'x + 44 = -6x + 464' }, keeps: 'solutions', ...w('Add the plain numbers on the left.', 'Make each side as short as you can first.', 'Suma los números solos de la izquierda.', 'Primero haz cada lado lo más corto posible.') },
++        { move: { do: 'add', by: '6x' }, ...w('Add 6x to both sides.', 'Now x is on one side only.', 'Suma 6x a los dos lados.', 'Ahora x está en un solo lado.') },
++        { move: { do: 'subtract', by: '44' }, ...w('Subtract 44 from both sides.', 'Now the $x$-term is alone.', 'Resta 44 de los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('7'),
++        check('60'),
++      ],
++      answer: 'x = 60',
++    },
++    {
++      id: 'shorten-both-sides-again',
++      covers: ['a:m3l1-cw-12'],
++      problem: 'Solve $5x + 4(x - 6) = 2(x + 8) + 9$ for $x$.',
++      es: { problem: 'Resuelve $5x + 4(x - 6) = 2(x + 8) + 9$ para $x$.' },
++      start: '5x + 4(x - 6) = 2(x + 8) + 9',
++      steps: [
++        { line: { doing: '5x + 4x - 24 = 2x + 16 + 9', gives: '9x - 24 = 2x + 25' }, keeps: 'solutions', ...w('Multiply into each group. Then join like terms.', 'Now each side is one $x$-term and one number, ready to compare.', 'Multiplica en cada grupo. Luego junta los términos semejantes.', 'Ahora cada lado tiene un término con $x$ y un número, listos para comparar.') },
++        { move: { do: 'subtract', by: '2x' }, ...w('Subtract 2x from both sides.', 'Look at what is left: here an $x$-term stays.', 'Resta 2x de los dos lados.', 'Mira lo que queda: aquí se queda un término con $x$.') },
++        { move: { do: 'add', by: '24' }, ...w('Add 24 to both sides.', 'Now the $x$-term is alone.', 'Suma 24 a los dos lados.', 'Ahora el término con $x$ está solo.') },
++        divide('7'),
++        check('7'),
++      ],
++      answer: 'x = 7',
++    },
++    {
++      id: 'what-changed-on-each-line',
++      covers: ['a:m3l1-pr-8', 'h:m3l1h-cw-5'],
++      problem: 'Here is $4(x + 7) - x = 58$, solved one line at a time. What changed on each line?',
++      es: { problem: 'Aquí está $4(x + 7) - x = 58$, resuelta una línea a la vez. ¿Qué cambió en cada línea?', answer: 'Primero pregunta: ¿cambió un lado o los dos? Aquí termina en $x = 10$.' },
++      start: '4(x + 7) - x = 58',
++      steps: [
++        { line: { doing: '4 \\cdot x + 4 \\cdot 7 - x = 58', gives: '4x + 28 - x = 58' }, keeps: 'solutions', ...w('The group is gone. Only the left side was rewritten.', 'The 4 went to x and to 7. The right side did not change.', 'El grupo ya no está. Solo se reescribió el lado izquierdo.', 'El 4 fue a la x y al 7. El lado derecho no cambió.') },
++        { line: { doing: '(4x - x) + 28 = 58', gives: '3x + 28 = 58' }, keeps: 'solutions', ...w('Two $x$-terms became one. Still only the left side.', '4 of them take away 1 of them leaves 3.', 'Dos términos con $x$ pasaron a ser uno. Otra vez, solo el lado izquierdo.', '4 de ellos menos 1 de ellos deja 3.') },
++        { line: { doing: '3x + 28 - 28 = 58 - 28', gives: '3x = 30' }, keeps: 'solutions', ...w('Now both sides changed: 28 was taken from each.', 'When both sides change, ask what was done to both.', 'Ahora cambiaron los dos lados: se quitó 28 de cada uno.', 'Cuando cambian los dos lados, pregunta qué se hizo a los dos.') },
++        { line: { doing: '\\frac{3x}{3} = \\frac{30}{3}', gives: 'x = 10' }, keeps: 'solutions', ...w('Both sides changed again: each was split into 3 equal parts.', 'One of those parts is x.', 'Otra vez cambiaron los dos lados: cada uno se repartió en 3 partes iguales.', 'Una de esas partes es x.') },
++      ],
++      answer: 'x = 10',
++      answerSays: 'First ask: did one side change, or both? Here it ends at $x = 10$.',
++    },
++    {
++      id: 'same-change-to-two-sentences',
++      covers: ['a:m3l1-cw-10', 'h:m3l1h-cw-10'],
++      problem: 'Add $4$ to both sides of the true sentence $7 = 7$, and of $7 = 9$, which is false. Then look at each one.',
++      es: { problem: 'Suma $4$ a los dos lados de la oración verdadera $7 = 7$, y de $7 = 9$, que es falsa. Luego mira cada una.', answer: 'La primera ahora es $11 = 11$. La segunda tiene $11$ en un lado y $13$ en el otro.' },
++      start: '7 = 7',
++      steps: [
++        { line: { from: '7 = 7', doing: '7 + 4 = 7 + 4', gives: '11 = 11' }, keeps: 'true', ...w('Add 4 to both sides of the true one.', 'Work out each side. Is it still true?', 'Suma 4 a los dos lados de la verdadera.', 'Calcula cada lado. ¿Sigue siendo verdadera?') },
++        { line: { from: '7 \\ne 9', doing: '7 + 4 \\ne 9 + 4', gives: '11 \\ne 13' }, keeps: 'true', ...w('Add 4 to both sides of the false one.', 'The two sides were 2 apart. How far apart are they now?', 'Suma 4 a los dos lados de la falsa.', 'Los dos lados estaban a 2 de distancia. ¿A qué distancia están ahora?') },
++      ],
++      proof: 'words',
++      because: '7 + 4 is 11 and 9 + 4 is 13',
++      answer: '11 and 11, then 11 and 13',
++      answerSays: 'The first is now $11 = 11$. The second has $11$ on one side and $13$ on the other.',
++    },
++    {
++      id: 'two-rules-side-by-side',
++      covers: ['h:m3l1h-pr-12'],
++      problem: 'Two rules are $f(x) = 2x + 9$ and $g(x) = x + 17$. For which $x$ do they give the same number?',
++      es: { problem: 'Dos reglas son $f(x) = 2x + 9$ y $g(x) = x + 17$. ¿Para qué $x$ dan el mismo número?' },
++      functions: { f: '2x + 9', g: 'x + 17' },
++      start: '2x + 9 = x + 17',
++      steps: [
++        { line: { from: 'f(6) \\overset{?}{=} g(6)', doing: '2(6) + 9 \\overset{?}{=} 6 + 17', gives: '21 \\ne 23' }, keeps: 'true', ...w('Try one row of a table: x is 6.', 'The rules give different numbers here, but they are close.', 'Prueba una fila de una tabla: x es 6.', 'Aquí las reglas dan números diferentes, pero están cerca.') },
++        { line: { from: '2x + 9 = x + 17', doing: '2x + 9 - x = x + 17 - x', gives: 'x + 9 = 17' }, keeps: 'solutions', ...w('Set the two rules equal. Subtract x from both sides.', 'The same number means the two rules are equal.', 'Iguala las dos reglas. Resta x de los dos lados.', 'El mismo número significa que las dos reglas son iguales.') },
++        { line: { doing: 'x + 9 - 9 = 17 - 9', gives: 'x = 8' }, keeps: 'solutions', ...w('Subtract 9 from both sides.', 'Now x is alone.', 'Resta 9 de los dos lados.', 'Ahora x está sola.') },
++        { line: { from: 'f(8) \\overset{?}{=} g(8)', doing: '2(8) + 9 = 8 + 17', gives: '25 = 25' }, keeps: 'true', ...w('Check that row of the table: x is 8.', 'Both rules give the same number.', 'Comprueba esa fila de la tabla: x es 8.', 'Las dos reglas dan el mismo número.') },
++      ],
++      answer: 'x = 8',
++    },
++    {
++      id: 'find-the-missing-number',
++      covers: ['h:m3l1h-pr-9', 'a:m3l1-pr-11', 'h:m3l1h-pr-10', 'h:m3l1h-cw-13'],
++      problem: 'What number goes in the box so that $8(x + 5) + x$ and $9x + \\square$ always match?',
++      es: { problem: '¿Qué número va en la caja para que $8(x + 5) + x$ y $9x + \\square$ siempre coincidan?', answer: 'La caja tiene $40$.' },
++      start: '8(x + 5) + x',
++      steps: [
++        { line: { doing: '8 \\cdot x + 8 \\cdot 5 + x', gives: '8x + 40 + x' }, keeps: 'value', ...w('Multiply each term in the group by 8.', 'You cannot compare the two until the group is gone.', 'Multiplica por 8 cada término del grupo.', 'No puedes comparar las dos hasta que el grupo ya no esté.') },
++        { line: { doing: '(8x + x) + 40', gives: '9x + 40' }, keeps: 'value', ...w('Join the $x$-terms.', 'Now both have an $x$-term and a plain number.', 'Junta los términos con $x$.', 'Ahora las dos tienen un término con $x$ y un número solo.') },
++        { line: { from: '9x + 40', doing: '9(1) + 40', gives: '49' }, keeps: 'value', with: { x: 1 }, ...w('Compare part by part. Then test with x = 1.', 'The $x$-terms match already, so the plain numbers must match too.', 'Compara parte por parte. Luego prueba con x = 1.', 'Los términos con $x$ ya coinciden, así que los números solos también deben coincidir.') },
++      ],
++      answer: '9x + 40',
++      answerSays: 'The box holds $40$.',
++    },
+   ],
+ };
+-- 
+2.43.0
+
+
+From 0171b72d7ef88f12af71021d23de231dce05fecd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 17:06:24 +0000
+Subject: [PATCH 2/2] Ledger: moving examples for Algebra 1 M3 T1 L1, box b
+
+Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
+---
+ .../workedExample/movingExamples/algebra1/module3-t1-l1.js.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+index 8db6977ea5..bcf2951487 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra1/module3-t1-l1.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"43ae22f671ae2cb4","at":"+1,39 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +export default {"}
++{"key":"4a56af444f4aa339","at":"+1,525 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
+ ]
+-- 
+2.43.0
+

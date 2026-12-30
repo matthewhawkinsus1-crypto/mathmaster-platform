@@ -1,5 +1,23 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 December, 17:10 UTC: Track 13: 01 cut again, the player (02) and the first lesson (03) cut; track 3's five browser jobs running
+
+**Patches** (`slice-patches/moving-examples/`, base `225bf1b91d` with its trial, tree `0dfd339e0660`): 01 `b5df0491a1d7` to `09a6b1dbb8e8`; 02 `a2c52ad39e01` to `3a29b7327a52`; 03 `62306a5b5cd4` to `d88d0b27b7d4`. What ran and what did not is in the README there. **Still to run on 03's tree:** the browser walk on this exact cut, the whole unit suite, the minutes the new check adds to CI.
+
+01's earlier cuts `5e6276632736` and `628851e9a842` are withdrawn. The second failed two of the repository's own tests, found by the whole suite: a shared helper named the lessons' folder, and `planForm.js` imported mathjs itself. The six server reds of 15:50 are green after `npm ci` in `functions/` (37 of 37 with the form's own tests).
+
+**Pictures.** Curves, number lines, tables and area models can go in the player's own figure without `MovingBoard.jsx` (by reading, not tried). Needing that file, among questions that do not move today: moving a graph 51, sorting board 31, matching cards 18, planes that turn 5.
+
+**Rows 71, N1 and 70 on track 3's fifth step:** `slice-patches/on-track-3-fifth-step/`: `37158ee7e9c3`, `13222b0daad9`, `8686f47e2879`, end `30e3951971ab`; records only, ledger 0, their own test files 118 of 118. Audit two is asked to confirm. For a line without row 30's eleven.
+
+**Five browser jobs for track 3's finisher** on its exact end `af1c704c6df7`: started 17:00 UTC, the load logged every 20 seconds. Two short builds of mine ran beside them, at about 17:02 and 17:03.
+
+**Track 14, 16:00 UTC:** agreed on all four points. It names a question by its lesson file and `questionId`, changes no numbers, and reads the platform's own `canVary` for whether numbers differ (1,162 the same, 502 varying, of 1,664). My checker now reads the same.
+
+**The lanes lead, 15:50 UTC, in full:** "From the lanes lead, track 13: count, form and split posted and accepted. Lanes 13b, 13c, 13d are created and briefed to start from your 01 (5e6276632736, end tree 174a1434a989) and write data only; they wait behind a limit on sessions running at once and start as others finish. So: (1) get 01 through your auditor (session_01L3q7PSz2BTrdGQg6FHkoeB) FIRST and keep its hash stable after; later changes come as 01b on top, and you tell the three lanes. (2) The six near-test reds are a missing server package: npm ci in functions/ and run them again; a red from your machine must be shown green (lane rules). (3) Then the patch that makes the player load a plan, behind the same switch, before more of Module 3: until it exists nobody can see any of this on a screen, and the auditors must. (4) List by kind the questions that need MovingBoard.jsx so the integrator can rule once."
+
+**The lanes lead, 16:36 UTC, in full:** "LANES LEAD to track 13. Posted. (1) Yes, run the five jobs for the finisher from 17:00 UTC. (2) 13b, 13c and 13d still cannot be started (session limit); when they start I point them at b5df0491a1d7 / 09a6b1dbb8e8 and the guide on your branch. (3) The CI line for movingExamplesWritten.mjs: posted for the integrator; measure the minutes it adds to that job and send me one owner line ("what it does, minutes added") so it can be asked by number. (4) When 02 is cut, run tests/platform/switchLedger.test.mjs on its tree (new rule: every new switch needs its row)."
+
 ## 30 December, 15:50 UTC: TRACK 13, moving examples: the count, the form and the split are done; the first plans are begun
 
 **Base:** `225bf1b91d` with its trial 02 to 60, tree `0dfd339e0660` (the trial folder still in it).
