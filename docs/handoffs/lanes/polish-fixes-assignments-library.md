@@ -20,7 +20,19 @@ Newest first.
 | a document | SERVER-06 |
 | ledger records only | 0002, 0020, 0042, 0046, 0047, 0051, 0054, 0056, 0057, 0089, 0090, 0101, SERVER-02, SERVER-07; also 0052's |
 
-None of SERVER-01 to 23 touches an excepted file. **Running:** lint, `tests/tools` and the whole suite on that scratch join. **Not run:** build, first load, ledger, browser jobs, emulators.
+None of SERVER-01 to 23 touches an excepted file. **Not run:** build, first load, ledger, browser jobs, emulators.
+
+**The whole suite on that scratch join, ended by 07:51 UTC:** 25,857 tests, 25,851 pass, 4 fail, 2 skipped; `tests/tools` green; lint 0. The four, for the re-cut:
+
+- `screensFollowDistrict`: 0026 must keep the switch and its sentence on one line. Green so.
+- `studentGoalPanelFold`, two tests: 0052's file grouping meets their one-screen build. The cure is the hunk for that file in `slice-patches/launch-trial-other-side/10-…` on the launch line. Green so.
+- `assignmentAverageSecureAtMost`: the fingerprint is `8ea8843ed519…`. With 0053's words put back to "Establishing Baseline" it is the launch line's own `aa0321fe07a1…`: words are all that moved.
+
+After the cures only the files of the first three ran again, 28 of 28.
+
+**The lead, 07:41 UTC:** the top-twenty lane's contacts patch and row 330, cut on the tip, meet 0052 in `gradebookTabView.jsx` and `ParentContactCenter.jsx`; say in the re-cut note which goes under which. The tip is now `6d31bab280fc` (its two new commits touch no file of this line). **Proposed to the lead:** the contacts patch under this line, row 330 on top, as it is owner-gated. **Waiting for:** piece 3's end tree, the word on contacts, and whether lightweight (row 72) goes under or over this line.
+
+**The question screen lane, 07:01 UTC, a correction:** 0057 (N96-SECTION-NAMES-WHOLE) is row 59's, not its own, and is not the owner's N96, which is row 70. Its own files here are 0060 to 0082 and 0103; none stopped.
 
 ## 2026-12-30, 03:46 UTC: step 2: items 3, 4, 1 and 5 are cut, audited and green; item 4 and the bytes have the owner's yes
 
