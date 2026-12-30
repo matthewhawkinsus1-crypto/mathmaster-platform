@@ -859,7 +859,13 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 ## ROW 55 ON THE RELEASE LINE, 30 December, 07:55 UTC
 
-`claude/lane-after-release-set` at `6d31bab280fc`. One ordered folder: [`slice-patches/row-55-on-6d31bab2/`](../../../slice-patches/row-55-on-6d31bab2/README.md), with the order, checksums, yeses and what moved. **End tree `ed8a2649e983`.** Ledger in one step 0, order 0 after each, lint 0; 2,014 tests in 178 platform files pass, 0 fail; first load by content -760, -785, -725 bytes. Under way: the whole unit suite, audit three's read, one look at the sign-in patches in a browser. Then `teacher-new-view` and the sign-in job.
+`claude/lane-after-release-set` at `6d31bab280fc`. One ordered folder: [`slice-patches/row-55-on-6d31bab2/`](../../../slice-patches/row-55-on-6d31bab2/README.md), with the order, checksums, yeses and what moved. **End tree `ed8a2649e983`.** Ledger in one step 0, order 0 after each, lint 0; 2,014 tests in 178 platform files pass, 0 fail; first load by content -760, -785, -725 bytes. 
+
+**The sign-in patches in a browser,** once, on the built app against the emulators, rig `8590bdb9345e`, proved first, CI's fonts, 07:56 to 08:01 UTC: **91 of 91 checks pass,** with `storage-refused-journeys.mjs`. Seen: "Enter your password."; "No connection. Check the network and try again." after Reset password; the teacher's form still there after a sign-in that fails halfway; "This is taking longer than usual." with "Try again" between 7 and 12 seconds; and, with the browser refusing storage, [the sentence in place of the tick box](review-teacher-first-hour/row55-storage-refused-sign-in.png), for a student and a teacher.
+
+**Two notes on the line itself, not from row 55:** `npm run ledger:switches` measured from today's main exits 1 on the bare tip too, because main has moved past it (`ownSettingsSwitch.js` and others); measured from the tip it is 0. `audit:theme-colors` is green here, on the tip and on row 55.
+
+Under way: the whole unit suite, audit three's read, `teacher-new-view` and `app-urls` (it opens the sign-in screen and saves the bell schedule).
 
 ## THE FIFTEEN NOW: after the fourth joined set, 26 December, 14:19 UTC
 
