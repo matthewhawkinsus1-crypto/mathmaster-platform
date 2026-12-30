@@ -32,9 +32,12 @@ The tree before each is the tree after the one above it; before 01, the base's.
 - 02's emulator suite, on the end tree `e79a23505720`: 4 of 4.
 - The built site is the base's, byte for byte (the build's stamp held still). First load 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
 - Switch ledger from the base in one step: exit 0 after each patch.
-- Breaks by hand: 4 of 4 red for the second cut's new lines. On the first cut: 14 of 16, 2 of 2, 3 of 3 and 8 of 8; the two that lived led to a rewritten check. 03: 5 of 6 on its own file, and the sixth is red in 01's. **05 to 12 have not been broken one by one.**
+- Breaks by hand: 4 of 4 red for the second cut's new lines. On the first cut: 14 of 16, 2 of 2, 3 of 3 and 8 of 8; the two that lived led to a rewritten check. 03: 5 of 6 on its own file, and the sixth is red in 01's. 05 to 12: 8 of 8 red, one break for each kind.
 
-**Running, not finished:** the whole unit suite, `tests/tools` and lint, on the end tree.
+**The whole unit suite, on `e79a23505720` (01 to 12, without 12w):** `tests/platform` in four parts: 25,597 tests, 25,594 pass, 2 skipped, **1 red**. `tests/tools`: 2,165 of 2,165. Lint: exit 0.
+
+- The red is `integrationSuiteCoverage.test.mjs`: CI must run 02's emulator suite, and only 12w adds that step. With 12w on (tree `87bb2af13c11`) that file and the three CI files are green, 56 of 56. The whole suite was not run again with 12w. **02 and 12w go together.**
+- The 2 skipped are the ones that ask for a real callable transaction.
 
 **Not run:** any browser job (CI's planner named none for the first cut), the other emulator suites, CI's release and audit scripts.
 

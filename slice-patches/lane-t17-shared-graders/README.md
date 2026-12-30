@@ -25,6 +25,6 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` on `claude/lane-after-release-s
 - **01 and 03 to 12:** one new module under `functions/shared`, loaded by nothing, and its tests. Nothing a person sees changes.
 - **02:** a read-only count for the owner's terminal. Run only by the owner, or the person the owner names. It writes nothing, has no writing form, and prints no name, id, class, lesson or answer.
   `node scripts/count-attempts-by-kind.mjs --project <project-id> --confirm-project <project-id>`
-- **12w:** WORKFLOW, the integrator's to place.
+- **12w:** WORKFLOW, the integrator's to place. **02 and 12w go together:** 02 without 12w leaves `tests/platform/integrationSuiteCoverage.test.mjs` red. 12w applies after 12, or straight after 02 (tree `228dd8db398f`).
 
 All thirteen also apply on the tip with the whole trial list (02 to 60) on it.
