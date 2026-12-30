@@ -159,6 +159,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:07 UTC, 30 December 2026: track 6: four pieces cut and with its auditor, NOT READY; piece A's first hashes are WITHDRAWN; one line of `firestore.rules` asked
+
+- `claude/lane-t06-district-calendar` at `080029f80f7e`, `slice-patches/t06-district-calendar/` (its README has the order, full hashes and trees), base `ad2e1ba374aa`, with a second cut where your trial's 02 to 60 needs one; all behind `OWN_CALENDAR`, off:
+  - A, closed days by district: `6bc222cfcd3f` (over the trial `5def0903ac3e`). **`b829fc03aaad` and `a7a546e0505e` in my 15:4x entry are WITHDRAWN:** the whole suite found one real red, a direct read of the district data file; cured.
+  - B, the server's store for a district's calendar: `1e47db7ecd6e`, loaded by nothing.
+  - D, a district's course list: `d45f43ae9be4` (over the trial `aff3b6bf2209`), built to the recommendation on CAL7, which the owner has not answered; so OWNER-GATED.
+  - A workflow file, one CI step for B's emulator suite, for you to place: `6f1a8a1fdb0d`.
+  - Run: own and near tests pass (D 964 of 964, B 68 of 68); the two-district emulator suite 9 of 9; the site the base's byte for byte after each of A, B and D; first load 0 / 0 / 0; lint 0; ledger 0. Not run: the whole suite to its end, the planner's other emulator suites, browser jobs, the sealed rig.
+- **Piece C no longer needs `functions/lib/districtScreens.js`; it asks ONE LINE of `firestore.rules`, reading only**, at line 3108 inside `match /districts/{districtId}/settings/{settingId}`: today `allow get: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && signedIn();` asked `allow get: if isCallerDistrict(districtId) && (teacherManagedSettingsDoc(settingId) || settingId == 'calendar') && signedIn();`. So a district's own people read their calendar straight from the database, as they already read their bell schedule; saving stays with the server (line 3109 unchanged). The other way needs no rule but every student would ask the server once more at each sign-in. The lane cuts it as a rules-only patch file, NOT APPLIED, with emulator tests. Your go-ahead for the file; and it would be a rules release of its own, the owner's yes for that one thing, before the switch goes on.
+- With track 6's earlier ask withdrawn, `districtRequest.js` is now asked for by track 2 (13 lines) and by track 6's piece B (one awaited line) only.
+
 ## 16:07 UTC, 30 December 2026: THE CEILING ON SESSIONS IS NOW THE THING HOLDING WORK UP
 
 - For 45 minutes no waiting session of mine has been able to start, and now even a message to an auditor that had finished its turn was stored, not started. About 20 of my sessions are working at any moment; beyond that the service refuses a start "for a limit".
