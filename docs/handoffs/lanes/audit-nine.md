@@ -33,6 +33,25 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## A kept sign-in is one in every tab: TAKE once one README sentence is corrected; and no support panel under the projected tiles: TAKE
+
+At `d6b7eaa19`. On top of the two in the next section, in this order.
+
+| Patch | Sum | Tree after | Verdict |
+|---|---|---|---|
+| `SUPPORT-PANEL-NOT-PROJECTED` (Q837) | `5a10e6a830ae` | `91dffe16debb` | TAKE |
+| `KEPT-SIGN-IN-IN-EVERY-TAB` (Q838) | `729732d2b121` | `e868e39f074d` | TAKE, the README sentence below first |
+
+- **Kept sign-in: the fault is there and the patch mends it.** With the old order put back, a second tab signs the first out and cannot load the account. With the patch both stay in, for a student and a teacher, and Log Out in one is Log Out in both.
+- **Owed, in the README:** it says nobody already signed in is signed out by the change. One case is. Someone has a tab open from before the release, loaded again since they signed in; they open a second tab after it. The old tab is signed out and the new one says "MathMaster could not load your account" (4 of 4). Today those two tabs both stay in. **What heals it:** loading the old tab again, or signing in there, then loading the new one. Loading only the new one does not. It can happen only while a tab from before the release is open. A person with one tab stays in.
+- **For the release:** put it out outside school hours, and tell whoever answers teachers that day those two steps.
+- **Google's sign-in window:** the button still sends for Google's script, as before. The window itself cannot be opened here. Someone should sign in with Google once on the preview, before the release.
+- **Not from this patch, seen on the way:** with the browser's `localStorage` completely full, the app stays at "Loading your MathMaster workspace…", with the old order too. The error is Firestore's. With 1,000 characters free it opens.
+- **Support panel:** gone while the large tiles are on, in both views, on a laptop and a phone, and back after. On the old code the check fails. **A note:** a teacher's half-written note in that panel is lost when the large tiles are turned on. Read in the code, not tried.
+- **First load gets smaller,** compressed: 997 bytes on sign-in, 970 on student Home, 989 on teacher Home, for the two together.
+- **Ran:** the ledger from `23f5bdcca` after each; lint; 1,192 related tests; the late sign-in journey twice, and once with the old order; eight other real-rules journeys. No test name removed.
+- **Not run:** a full suite, the CI browser jobs (the lane is running four), a real Chromebook.
+
 ## Log Out waits for the last answer, mended; and the integrity mark is not drawn on projected tiles: TAKE both
 
 At `f0fef0860`. In this order, on the fourth step's end `d2941fbe7e47` (list at `0efb9ca4b`).
@@ -46,9 +65,9 @@ At `f0fef0860`. In this order, on the fourth step's end `d2941fbe7e47` (list at 
 - **What I asked for in Log Out is done.** At the press, the sign-in is taken out of the browser's storage and kept by the open page alone, for the last save. A page loaded again, or closed and opened in a new tab, shows the sign-in screen, for a sign-in kept on the device too. Signing in again is kept as before. With that one call taken out, the browser check fails.
 - **A last save that fails is now tried again** with the lesson closed. With that taken out, a test fails.
 - **The integrity mark** is gone from the Large room tiles, in both teacher views, on a laptop and a phone, and stays on the teacher's own tiles. On the old code the new check fails.
-- **Suggested, one line:** Log Out should wait for the sign-in to have left the storage before it signs out. If a save were quicker than a slow Chromebook's storage, the two would overlap. Read in the code, not seen.
+- **A suggestion of mine, taken back:** I had asked Log Out to wait for the sign-in to have left the storage. Firebase already does the two in turn; the lane showed me, and I read it there.
 - **For the owner, about the first load,** compressed, by my measure: Log Out adds 75 bytes on sign-in, 285 on student Home and 310 on teacher Home; the lane has 72 and 275. That is more than the first cut's 27 and about 205. The integrity mark adds 2 at most.
-- **For the owner, one question:** while the large tiles are projected, should Home's "Student Support & Intervention" panel, lower on the same page, be hidden? It names the student with the review. Recommended: yes. By the lane's account; I did not open it.
+- **The support panel under the projected tiles:** answered by the owner (Q837); the patch is just above.
 - **Ran:** the ledger from `23f5bdcca` after each; lint; 3,299 related tests; the Log Out journey twice on the list's end and once on main; seven other real-rules journeys; the integrity check twice. No test name removed, six added.
 - **Not run:** a full suite, the CI browser jobs (the lane is running three), a real Chromebook.
 
