@@ -86,4 +86,5 @@ File names are not held still here, so a figure moves by up to about 250 bytes w
 - Near tests, 167 files, 1,891 tests: 1,890 passed; the one red was this lane's own pretend page, mended as above and green since (23 of 23 in the two files).
 - Whole suite on the last tree `265c8cc9e82f`: 26,205 tests, 26,203 passed, 0 failed, 2 skipped. `tests/tools`: 2,174 of 2,174.
 - Audit two, 17:51 UTC: 1, 2 and 3 CONFIRMED, TAKE once the suite and the browser jobs are green; 4 CONFIRMED, still for the owner's yes. Its page: `4d0529b06b`.
-- **Owed:** nine browser jobs on `5125a5546da3` (seven that open contacts, two for row 36), running.
+- Browser jobs on `5125a5546da3` (after 1, 2 and 3), CI's fonts: 9 asked, 9 ran, 9 passed, 18:42 UTC. Seven open contacts (`real-rules-browser`, `teacher`, `teacher-case-review`, `polish-screens`, `polish-screens-2`, `teacher-new-view`, `pass3-student-journeys`), two are for row 36 (`live-challenge-option-b/browser`, `pass3-live-challenge-shell`). Not run on the tree after 4.
+- **Nothing is owed by this lane.** Open: the integrator's ruling on the tool's +1; the owner's word on contacts in a launch release, and on 4.
