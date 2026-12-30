@@ -72,9 +72,9 @@ B and C start once A's switch and shared parts are pushed.
 - **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
 - **PH4** Class grid on a phone as one lesson at a time, as drawn? Recommended: yes.
 
-## Piece 1: the switch and the Gradebook, second cut, NOT READY (audit, whole suite and one browser job owed)
+## Piece 1: the switch and the Gradebook, third cut, NOT READY (audit, whole suite and one browser job owed)
 
-`slice-patches/t08-teacher-phone/01-SWITCH-AND-GRADEBOOK.patch`, sha256 `a40cbcd213c76a7e0b8464773df6e03e9fa54694293480fb8f1602b890c0380b`, tree `db5e19e5c704` from `e0e6a530627c`. **It replaces the first cut, `20afc3e79ccf` (tree `080a61e5bd47`), which is void:** with large text, or a mark such as "Held" on a 360 phone, it cut words in two, and a tap on a mark did nothing.
+`slice-patches/t08-teacher-phone/01-SWITCH-AND-GRADEBOOK.patch`, sha256 `c190adb215a4afb8095168b4ba6c07d59c4797e60fd8bd5202347c88b840bde4`, tree `b10e609fbc70` from `e0e6a530627c`. **The second cut, `a40cbcd213c7` (tree `db5e19e5c704`), is withdrawn:** it lacked the switch's row in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so `switchLedger.test.mjs` was red; that row is the only difference, and what is said below was run on the second cut's code, which is the same. **The first cut, `20afc3e79ccf` (tree `080a61e5bd47`), is void too:** with large text, or a mark such as "Held" on a 360 phone, it cut words in two, and a tap on a mark did nothing.
 
 - **How:** one stylesheet, fetched when the Gradebook opens. The same table, students, scores and buttons; pressing a student's block presses "Details", the name still opens the student. No page's code is changed but an import and one line in the new view's navigation.
 - **Off:** the whole build is the base's, byte for byte (`diff -r`, same stamp). First load, sign-in / student Home / teacher Home: 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
@@ -83,18 +83,23 @@ B and C start once A's switch and shared parts are pushed.
 - **A cost to weigh:** 30 students take 6.1 screens at 390 wide, against 5.1 for today's table that slides (7.4 against 5.9 at 360). ID, condition and activity are kept; the drawing sent with PH2 left them out.
 - **Broken on purpose:** 10 breaks in the code, 10 red in the unit test (made on the first cut; the same code and unit test); 6 in the stylesheet, 6 red in the browser check.
 - **Ledger** from the base in one step: 0. **Lint:** exit 0. **Fit:** applies unchanged on the line at `3c48a26ae` (tree `28b5a5d27770`), nothing run there; after the trial folder it stops at one import line of `vite.config.js`.
-- **The browser check is in no CI job until `WORKFLOW-TEACHER-PHONE-CHECK.patch` is placed** (sha256 `86f91e8cff32`, tree `9582aba007c4` after 01; one workflow file; for the integrator, by the lanes lead's word). 87 of 87 CI tests pass on it; the job itself is waiting to run on the rig.
+- **The browser check is in no CI job until `WORKFLOW-TEACHER-PHONE-CHECK.patch` is placed** (sha256 `86f91e8cff32`, tree `8a44e2f028d2` after 01; one workflow file; for the integrator, by the lanes lead's word). 87 of 87 CI tests pass on it; the job itself is waiting to run on the rig.
 - **A slip, put right:** commit `d5e5f017e` of this branch took in two app files by mistake. The next commit put them back to the base. The branch holds pages and patches only.
 
 ## Piece 2: the Class grid, cut, NOT READY (audit and whole suite owed)
 
-`slice-patches/t08-teacher-phone/02-CLASS-GRID.patch`, after 01, sha256 `0139f673ee3ee994bb74715e981ddd4973445a3cb1e1848bf02f3235b55b582a`, tree `152728a4d7af`.
+`slice-patches/t08-teacher-phone/02-CLASS-GRID.patch`, after 01, sha256 `0139f673ee3ee994bb74715e981ddd4973445a3cb1e1848bf02f3235b55b582a`, tree `d9f030ad8c1e`.
 
 - **On, on a phone:** the class for one lesson, newest first, with arrows, a list to jump and "Open this lesson". A grade, a name and the lesson open what they open on a laptop. New words: "Newer lesson", "Older lesson", "Lesson 2 of 37", "Open this lesson".
 - **Off:** the whole build is the base's, byte for byte, so the first load does not change. **Ledger** 0, **lint** exit 0, unit test 5 of 5.
 - **Sealed rig:** 27 of 27 at 390 light and 360 dark, text at 100, 150 and 200%, and at 601 and 1366. Piece 1's check still 37 of 37 with it on. Full-page pictures of the Class grid at 601, 768 and 1366 wide are the same off and on.
 - **Broken on purpose:** 6 of 6 red (2 in the unit test, 4 in the browser check).
 - **Not in any CI job:** its browser check needs a step beside piece 1's.
+
+## The whole unit suite: not green yet
+
+- Two reds on the second cut's tree. `switchLedger.test.mjs`: my missing row, cured; 19 of 19 with the phone test on the new trees of 01 and 02. `districtWrappedMathPath.test.mjs`: killed by the machine for lack of memory (SIGKILL) while I also ran the rig; to be run again by itself.
+- The whole suite runs once more, alone, on the last piece's tree before anything is called READY.
 
 ## Run and not run
 

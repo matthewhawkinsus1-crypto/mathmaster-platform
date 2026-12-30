@@ -1,11 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:50:55 +0000
+Date: Wed, 30 Dec 2026 16:33:44 +0000
 Subject: [PATCH] Teacher pages on a phone, piece 1: the switch, off, and the
  Gradebook as one block a student
 
 Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
 ---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
  .../switch-ledger/notes/teacher-phone.md      |  10 ++
  .../teacher/next/TeacherRail.jsx.json         |   4 +-
  .../teacher/phone/gradebookPhone.css.json     |   3 +
@@ -19,7 +20,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
  .../teacherPhoneLayoutJourneys.mjs            | 153 ++++++++++++++++++
  tests/platform/teacherPhoneLayout.test.mjs    |  70 ++++++++
  vite.config.js                                |   3 +
- 13 files changed, 348 insertions(+), 1 deletion(-)
+ 14 files changed, 349 insertions(+), 1 deletion(-)
  create mode 100644 docs/plans/switch-ledger/notes/teacher-phone.md
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/phone/gradebookPhone.css.json
  create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phone/phoneLayouts.js.json
@@ -31,6 +32,18 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQycoYDZzBoegAoxQW
  create mode 100644 tests/browser/teacherWorkflow/teacherPhoneLayoutJourneys.mjs
  create mode 100644 tests/platform/teacherPhoneLayout.test.mjs
 
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f298ee241d23cd88e46187bae8be3e1772..b72ecafc0901b991117e5fb0ae335f54c490589c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -209,6 +209,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
++| `TEACHER_PHONE_LAYOUT` | `src/platform/teacher/phone/teacherPhoneSwitch.js` (the build defines `globalThis.__TEACHER_PHONE_LAYOUT__` from it, `vite.config.js`; `docs/plans/switch-ledger/notes/teacher-phone.md`) | off | `true`: in the new teacher view, on a window 600px wide or less, a page that has a phone layout is drawn in it, from a stylesheet fetched when the page opens. Wider, and in the usual view, nothing changes. `tests/platform/teacherPhoneLayout.test.mjs` holds that a build with it off has none of it. |
+ 
+ ## Outside functions/ and src/
+ 
 diff --git a/docs/plans/switch-ledger/notes/teacher-phone.md b/docs/plans/switch-ledger/notes/teacher-phone.md
 new file mode 100644
 index 0000000000000000000000000000000000000000..aff26c0a585901b4f53f3eed5030d68f2b284d44
