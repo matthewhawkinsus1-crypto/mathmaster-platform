@@ -1,0 +1,63 @@
+# Audit of track 12: a low-memory Chromebook, five patches
+
+By track 1's auditor, standing in on the lanes lead's word of 30 December 2026. Branch of this page: `claude/lane-audit-t01`.
+**Read:** `claude/lane-review-student-chromebook-day` at `91927d1a9`, `slice-patches/low-memory-chromebook/`. Base `225bf1b91d64`, tree `73912a073639`.
+
+## Verdicts
+
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 1 SCRATCHPAD-STROKES-KEPT-ONCE | `56289defbaca` | **TAKE** |
+| 2 SCHOOL-CALENDAR-COUNTED-ONCE-A-DAY | `2a377aaa644b` | **TAKE** |
+| 3 OPENING-A-SCREEN-LETS-GO | `905ad5a5d208` | **TAKE** |
+| 4 STUDENT-LESSON-LIST-ONCE-PER-CHANGE | `cf6363604e89`; over the trial `f26b123a4426` | **TAKE** |
+| 5 TEACHER-HOME-LESSONS-ONCE-PER-CHANGE | `f68c3f97697f`; over the trial `d636d02c3d2d` | **TAKE** |
+
+**Owed before READY, by the lane:** its whole unit suite and CI's browser jobs on `a1a788f586fc`. I ran neither.
+
+No change is asked. The over-the-trial files of 4 and 5 have the same code and test lines as the others; only the ledger's rows differ.
+
+## Does anything change for a person?
+
+There is no switch, so this is what I tried hardest to break.
+
+- **Every kept answer against a fresh one.** I built the made-up school with my own check in it: each time a kept answer was used it was worked out afresh and compared, and the kept lists were frozen, so that any code writing into one would stop with an error.
+  - Patch 4, the student's list: more than 200 comparisons over six screens, a clock tick, a lesson renamed by the teacher, an answer submitted and the way back. None differed.
+  - Patch 5, teacher Home's lessons: 39, over students moving, a lesson renamed, extra time taken away and a clock tick. None differed.
+  - Patch 2, the calendar: used 15,120 times, one in forty compared, 378. None differed.
+  - No page error.
+- **Patch 2, the whole year.** Every skill of every course that has a calendar, every seven hours from August to the end of June: 222,324 answers, the same before and after, with the machine's clock on UTC and on US Central.
+- **Patch 3, the same walk on both builds side by side:** 21 steps through a teacher's screens, with words typed and not saved, a scrolled page, Live Challenge opened, left and opened again, Secure Exams, two screens pressed at once, and a class chosen while a screen was opening. At each step the words on the page, what was typed, the scroll, the focus and the number of live listeners were the same. (Words typed and not saved in Parent Contacts are lost on leaving it, before the patch and after.)
+- **Patch 1.** A finished stroke is let go by the pen before it is recorded, and nothing writes into it after.
+- **Patch 4's inputs.** I followed each thing the build is handed to what it reads. All of it is in the key, but for a question dealt again under the same key, which changes no count of tries until an answer is given, and an answer is in the key.
+
+## The savings, measured again
+
+The lane's own script, on my own builds of the base and of the five together. Middle of three runs, then lowest and highest.
+
+| Screen | What | Before | After |
+| --- | --- | --- | --- |
+| Lesson, scratchpad | JS memory after 5 minutes' use | 148 MB (144 to 168) | **35 MB** (35 to 35) |
+| Teacher Gradebook | JS memory after 5 minutes' use | 171 MB (169 to 174) | **34 MB** (34 to 34) |
+| Teacher Gradebook | a class opened, until usable | 4.7 s (4.4 to 5.3) | **3.4 s** (3.0 to 3.5) |
+| Student Assignments | until usable | 1.08 s (0.80 to 2.11) | **0.29 s** (0.28 to 0.31) |
+| Student Grades | until usable | 1.30 s (1.08 to 1.36) | **0.79 s** (0.64 to 0.82) |
+
+My times are longer than the lane's on both sides: another machine. Every run after is faster than every run before. My scratchpad figure before is lower than the lane's 210 MB; fewer strokes in the five minutes would explain it.
+
+## Also run
+
+- **Trees rebuilt from the files, all equal:** five in order, five alone, three over the trial's end (`69e988a3885d`). Sums right.
+- **First load:** 138,273 / 663,035 / 789,202 before, 138,273 / 662,925 / 789,103 after.
+- **Ledger 0** in one step; **lint 0.**
+- **My own breaks: 20.** 19 go red. The other, keeping the calendar's day by local midnight and not UTC's, goes red only where the machine's clock is not UTC, and CI's is UTC. The patch is right; one test with a US clock would hold it. Named, not asked.
+- **TT30** in `classLessonControls`, the one test changed in substance, is as strict: it asks for the class in session's own list, spelled out, where it asked for the name of a variable that held it.
+- **Near tests,** every file of `tests/platform` that names a changed source file but `App.jsx`: 367 files, 4,049 of 4,049.
+
+## Not run
+
+- The whole unit suite, CI's browser jobs, the emulator suites, the app on the emulators.
+- The two Homes' blocked time (`rest.mjs`) and Home's memory: the lane's figures, not repeated.
+- A Live Challenge round being played, a secure Test being sat. Patch 3 changes only how a teacher's screen is opened; I opened both screens and played neither.
+- A real 4 GB Chromebook. A new bell schedule reaching an open student page: the made-up school did not pass it on; the schedule is in patch 4's key.
+- Patch 2 with track 6's patches: the lane says no file is shared. Not checked.
