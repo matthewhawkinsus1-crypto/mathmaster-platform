@@ -1,0 +1,196 @@
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 4ab8e3be9..6e363253a 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -548,3 +548,16 @@ Each mutant alone, and the tests it turned red (`goalEvidencePage.test.mjs`):
+ | Said with initials or names too | while "No" is chosen, the screen says beside the choice that the copy  |
+ | Said for every class | while "No" is chosen, the screen says beside the choice that the copy  |
+ | The old sentence | nor when every student of a class of 10 or more is on the same line, w |
++
++## E2-OWN-WORDS-ARE-READ: the owner's sentence beside the box for a student's own words (Q232)
++
++E2 draws that box with nothing beside it. No student can meet it: it needs goals on, and the setting `studentGoalOwnWords`, off until the data
++agreement. The owner decided the sentence on 22 December and asked for it before goals are switched on. It is beside the box, word for word, and
++is read with it by a screen reader (`aria-describedby`). `studentGoalPanel.test.mjs` pins the words and the tie, and fails for any box in the goals
++screens without it. The student's words are kept and sent as before. `tests/browser/studentGoalPanel.mjs` has a new scene for it: the box and
++its sentence, phone and desk, light and dark, found by what a screen reader is told.
++
++| Mutant | Test it turned red |
++| --- | --- |
++| The sentence left out; a word of it changed; not tied to the box | typed words: a box only where the district turned them on |
++| A second box without it | every box a student can type in |
+diff --git a/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
+index b67c5016c..1fe9f2aac 100644
+--- a/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/goals/MyGoalPanel.jsx.json
+@@ -1,3 +1,7 @@
+ [
++{"key":"1c872be0736fb4fa","at":"+3","box":"b","what":"E2-OWN-WORDS-ARE-READ (the owner's Q232): the sentence beside the box for a student's own words; in the panel's files only, in no built file with the switch off"},
++{"key":"672c7fb1a866e5c6","at":"+253","box":"b","what":"E2-OWN-WORDS-ARE-READ (the owner's Q232): the sentence beside the box for a student's own words; in the panel's files only, in no built file with the switch off"},
++{"key":"67ebd29aa32797fd","at":"+249","box":"b","what":"E2-OWN-WORDS-ARE-READ (the owner's Q232): the sentence beside the box for a student's own words; in the panel's files only, in no built file with the switch off"},
++{"key":"d5591060bac293ab","at":"+251","box":"b","what":"E2-OWN-WORDS-ARE-READ (the owner's Q232): the sentence beside the box for a student's own words; in the panel's files only, in no built file with the switch off"},
+ {"key":"e576a315b30c4ff1","at":"+1,267 (added)","box":"b","what":"E2's panel: reached only through goalPanelSlot.js, itself drawn only inside the fold; in no built file with the switch off"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
+index c287acf7b..fe7baa087 100644
+--- a/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/studentGoalModel.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"3e718427ff54d11b","at":"+1,167 (added)","box":"b","what":"E2's words and choices: imported only by the panel; in no built file with the switch off"}
++{"key":"3e718427ff54d11b","at":"+1,167 (added)","box":"b","what":"E2's words and choices: imported only by the panel; in no built file with the switch off"},
++{"key":"6e155cb2c2eba6df","at":"+27,2","box":"b","what":"E2-OWN-WORDS-ARE-READ (the owner's Q232): the sentence beside the box for a student's own words; in the panel's files only, in no built file with the switch off"}
+ ]
+diff --git a/src/components/student/goals/MyGoalPanel.jsx b/src/components/student/goals/MyGoalPanel.jsx
+index 1798c22a6..5656687fe 100644
+--- a/src/components/student/goals/MyGoalPanel.jsx
++++ b/src/components/student/goals/MyGoalPanel.jsx
+@@ -1,6 +1,6 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import {
+-  GOAL_IS_KEPT, NO_SKILLS_YET, OWN_WORDS_MAX_LENGTH, TEACHER_SEES_GOALS, WHEN_CHOICES, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
++  GOAL_IS_KEPT, NO_SKILLS_YET, OWN_WORDS_ARE_READ, OWN_WORDS_MAX_LENGTH, TEACHER_SEES_GOALS, WHEN_CHOICES, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
+   describeGoal, describePastGoal, endOfGoalSetAt, goalRequest, newGoalDayLine, planSentence, saidNotNow, sayNotNow, skillChoices, targetChoices,
+ } from '../../../platform/student/studentGoalModel.js';
+ import { describeStudentErrorWords } from '../../../platform/student/studentErrorWords.js';
+@@ -246,10 +246,11 @@ export default function MyGoalPanel({ studentId, onPractice = null, goals = live
+                 {WILL_CHOICES.map((will) => <Choice key={will} name="goal-will" checked={choice.will === will} onChoose={() => choose({ will })}>{WILL_WORDS[will]}</Choice>)}
+               </fieldset>
+               {mine.ownWordsAllowed === true && (
+-                <label style={{ ...TEXT, display: 'block' }}>
++                <><label style={{ ...TEXT, display: 'block' }}>
+                   Why this matters to me (you can leave this empty)
+-                  <textarea value={choice.ownWords} maxLength={OWN_WORDS_MAX_LENGTH} disabled={setting} onChange={(event) => choose({ ownWords: event.target.value })} rows={2} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 60, marginTop: 6, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' }} />
++                  <textarea aria-describedby="my-goal-own-words-note" value={choice.ownWords} maxLength={OWN_WORDS_MAX_LENGTH} disabled={setting} onChange={(event) => choose({ ownWords: event.target.value })} rows={2} style={{ display: 'block', boxSizing: 'border-box', width: '100%', minHeight: 60, marginTop: 6, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 10, background: 'var(--mm-surface)', color: 'var(--mm-text)', font: 'inherit' }} />
+                 </label>
++                <p id="my-goal-own-words-note" style={NOTE}>{OWN_WORDS_ARE_READ}</p></>
+               )}
+               {choice.when && choice.will && <p style={TEXT}>My plan: {planSentence(choice)}</p>}
+               <p style={NOTE}>{GOAL_IS_KEPT} {newGoalDayLine(endOfGoalSetAt(clock()))}</p>
+diff --git a/src/platform/student/studentGoalModel.js b/src/platform/student/studentGoalModel.js
+index 234d35165..b7017c03f 100644
+--- a/src/platform/student/studentGoalModel.js
++++ b/src/platform/student/studentGoalModel.js
+@@ -24,6 +24,8 @@ import { studentLabelForTeks } from '../path/skillLabels.js';
+ export const GOAL_TIME_ZONE = 'America/Chicago';
+ 
+ export const OWN_WORDS_MAX_LENGTH = GOAL_RULES.ownWordsMaxLength;
++/** Beside any box a student types about a goal in, word for word the owner's (Q232). No such box is drawn without it. */
++export const OWN_WORDS_ARE_READ = 'Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.';
+ 
+ /** Said before a student sets any goal (the owner's Q140, item 6). */
+ export const TEACHER_SEES_GOALS = 'Your teacher can see your goals and may use them to show how our class is learning.';
+diff --git a/tests/browser/studentGoalPanel.mjs b/tests/browser/studentGoalPanel.mjs
+index e2ad1947f..3778338a4 100644
+--- a/tests/browser/studentGoalPanel.mjs
++++ b/tests/browser/studentGoalPanel.mjs
+@@ -11,13 +11,16 @@
+ //   3. "Not now" for one student does not put the panel away for the next on the same device, and lasts a reload.
+ //   4. A dropped connection shows one message, and nothing is asked for again until Try again.
+ //   5. No sideways scroll and no control under 44 px, at each size and theme; text on every surface at 4.5 to 1.
+-//   6. No page error, and no error or warning in the console.
++//   6. Where the district turned typed words on: the box has the owner's sentence beside it, read with it by a screen reader.
++//   7. No page error, and no error or warning in the console.
+ // NO PRODUCTION CONTACT: the service is a stand-in and every request that is not local is aborted.
+ import path from 'node:path';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5231';
+ const pictures = process.argv[2] || null;
++// Word for word the owner's (Q232), typed here so a change to the screen's copy is caught.
++const OWN_WORDS_ARE_READ = 'Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.';
+ const problems = [];
+ // Said on purpose: the network is shut (so Firestore and the other cards cannot load), and one scene makes the goal fail to load.
+ const EXPECTED = /^Failed to load resource|@firebase\/firestore|^My (?:goal|Progress) could not load:/;
+@@ -113,6 +116,19 @@ try {
+     await page.getByRole('button', { name: 'Set a goal' }).waitFor();
+     check(await page.locator('[data-goal-offer]').count() === 0, `${name}: Not now lasts a reload`);
+ 
++    await page.evaluate(() => { window.__mmGoals.ownWordsAllowed = true; });
++    await view('student', 's5');
++    await page.getByRole('button', { name: 'Set a goal' }).click();
++    for (const step of [2, 3]) {
++      await panel.locator('input[type=radio]').first().check();
++      await panel.getByRole('button', { name: 'Next' }).click();
++      await page.getByRole('heading', { name: `Step ${step} of 3` }).waitFor();
++    }
++    check(await panel.getByRole('textbox', { name: 'Why this matters to me (you can leave this empty)', description: OWN_WORDS_ARE_READ }).count() === 1
++      && await panel.getByText(OWN_WORDS_ARE_READ).isVisible(), `${name}: the box for typed words has the owner's sentence, on the screen and for a screen reader`);
++    await looks('step 3 with typed words');
++    await page.evaluate(() => { window.__mmGoals.ownWordsAllowed = false; });
++
+     await page.evaluate(() => { window.__mmGoals.calls.length = 0; window.__mmGoals.failNext = { code: 'internal', message: 'internal' }; });
+     await view('student', 's4');
+     await panel.getByRole('alert').waitFor();
+diff --git a/tests/browser/studentGoalPanelService.js b/tests/browser/studentGoalPanelService.js
+index 5b05b5b12..b35f65109 100644
+--- a/tests/browser/studentGoalPanelService.js
++++ b/tests/browser/studentGoalPanelService.js
+@@ -12,7 +12,7 @@ const tries = (code, count, right) => Array.from({ length: count }, (_, index) =
+ const FACTS = [...tries('A.3C', 8, 5), ...tries('A.5A', 4, 2), ...tries('A.2B', 6, 1)];
+ const DAY = 86400000;
+ 
+-const state = { calls: [], goals: {}, past: {}, failNext: null, slow: 60 };
++const state = { calls: [], goals: {}, past: {}, failNext: null, slow: 60, ownWordsAllowed: false };
+ window.__mmGoals = state;
+ const answered = async (name, studentId, run) => {
+   state.calls.push(name);
+@@ -35,6 +35,6 @@ state.pastGoals = () => {
+   }));
+ };
+ 
+-export const fetchMyGoals = (studentId) => answered('getMyGoal', studentId, () => ({ active: state.goals[student()] || null, past: state.past[student()] || [], ownWordsAllowed: false }));
++export const fetchMyGoals = (studentId) => answered('getMyGoal', studentId, () => ({ active: state.goals[student()] || null, past: state.past[student()] || [], ownWordsAllowed: state.ownWordsAllowed }));
+ export const fetchGoalSuggestions = () => answered('suggestMyGoals', null, () => ({ ...suggestGoals({ profiles: PROFILES, facts: FACTS }), hasActiveGoal: false }));
+ export const setMyGoal = (request) => answered('setMyGoal', null, () => { state.goals[student()] = make(request, Date.now()); return state.goals[student()]; });
+diff --git a/tests/platform/studentGoalPanel.test.mjs b/tests/platform/studentGoalPanel.test.mjs
+index 9f4ae6e96..1e2d3da00 100644
+--- a/tests/platform/studentGoalPanel.test.mjs
++++ b/tests/platform/studentGoalPanel.test.mjs
+@@ -7,15 +7,19 @@
+ // off, and never drawn for a teacher: studentGoalPanelFold.test.mjs.
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
+ import { RERENDERING_SHIM, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
+ import { GOAL_STATUS, GOAL_TARGET, PLAN_WHEN, PLAN_WILL, buildGoalRecord, publicGoal, suggestGoals, validateGoalInput } from '../../functions/shared/studentGoals.mjs';
+ import { MASTERY_STATUS, masteryStatusRank } from '../../functions/shared/masteryRule.mjs';
+ import { WEEK_TIME_ZONE } from '../../functions/shared/weeklyPathGrade.mjs';
+ import {
+-  GOAL_IS_KEPT, GOAL_TIME_ZONE, LEVELS, aimedLevel, NO_SKILLS_YET, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
++  GOAL_IS_KEPT, GOAL_TIME_ZONE, LEVELS, aimedLevel, NO_SKILLS_YET, OWN_WORDS_ARE_READ, RESULT_WORDS, TEACHER_SEES_GOALS, WHEN_WORDS, WILL_CHOICES, WILL_WORDS,
+   endOfGoalSetAt, goalRequest, lastDayLine, newGoalDayLine, saidNotNow, sayNotNow, skillChoices, targetChoices, weekLine,
+ } from '../../src/platform/student/studentGoalModel.js';
+ 
++const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+ const at = (iso) => Date.parse(iso);
+ const NOW = at('2027-01-13T18:00:00Z');
+ 
+@@ -327,11 +331,25 @@ test('typed words: a box only where the district turned them on, and never sent
+   await toLastStep(screen);
+   const [box] = all(screen.tree, (node) => node.type === 'textarea');
+   assert.equal(box.props.maxLength, 140);
++  // The owner's sentence (Q232), word for word, on the screen and tied to the box for a screen reader.
++  assert.equal(OWN_WORDS_ARE_READ, 'Your teacher can read this. Your parent or your school can ask to see it too. If something is worrying you, talk to your teacher or school counselor; this box is not watched all the time.');
++  const [note, ...others] = all(screen.tree, (node) => node.props?.id === box.props['aria-describedby']);
++  assert.deepEqual([note && textOf(note), others.length], [OWN_WORDS_ARE_READ, 0]);
++  const without = await open(service());
++  await toLastStep(without);
++  assert.deepEqual([all(without.tree, (node) => node.type === 'textarea').length, without.text.includes(OWN_WORDS_ARE_READ)], [0, false], 'no box, no sentence');
+   const chosen = { skill: { standard: 'A.3C', kind: 'skill' }, target: 'oneLevel', when: 'feelStuck', will: 'askMyTeacher', ownWords: ' mine ' };
+   assert.equal(goalRequest(chosen, { ownWordsAllowed: true }).ownWords, 'mine');
+   assert.equal('ownWords' in goalRequest(chosen), false);
+ });
+ 
++test('every box a student can type in, in the goals screens, has the owner\'s sentence beside it', () => {
++  const folder = path.join(repoRoot, 'src/components/student/goals');
++  const boxes = readdirSync(folder).flatMap((file) => [...readFileSync(path.join(folder, file), 'utf8').matchAll(/<textarea\b[^>]*|<input\b(?![^>]*type="(?:radio|checkbox)")[^>]*|contentEditable/g)].map(([tag]) => [file, tag]));
++  assert.equal(boxes.length, 1, 'a new box is a reviewed edit here');
++  for (const [file, tag] of boxes) assert.match(tag, /aria-describedby="my-goal-own-words-note"/, file);
++});
++
+ test('"Not now" puts the offer away and leaves a way back, which says the teacher sentence again', async () => {
+   const goals = service();
+   const screen = await open(goals);

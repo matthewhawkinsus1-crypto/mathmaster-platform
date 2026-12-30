@@ -1,0 +1,137 @@
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index 6e363253a..ba408e656 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -561,3 +561,10 @@ its sentence, phone and desk, light and dark, found by what a screen reader is t
+ | --- | --- |
+ | The sentence left out; a word of it changed; not tied to the box | typed words: a box only where the district turned them on |
+ | A second box without it | every box a student can type in |
++
++## E3-EVIDENCE-LINE: the last line of a printed copy, in the owner's words (Q216)
++
++The owner decided on 22 December that a printed copy ends "I may use this page as my own evidence for my appraisal. It is not a rating.", at the January restack, in place of the line that
++named T-TESS (Q140, item 5). It names no system. The checks that looked for "T-TESS" would have passed without checking anything, so they look for
++the new line, and for "appraisal" where nothing about it may be. One is stricter: the line is on the whole page once, on the copy.
++Turned red by: the old line; the line on the screen as well; the line off the copy.
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+index 85bfe4da1..8193c2f23 100644
+--- a/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/teacher/goalEvidenceModel.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"fbe23300bc2d6c6c","at":"+1,145 (added)","box":"b","what":"E3's words and what a printed copy holds, small numbers (Q186, Q206) included: imported only by the page and its fold; in no built file with the switch off"}
++{"key":"365ef40192196130","at":"+1,145 (added)","box":"b","what":"E3's words and what a printed copy holds, small numbers (Q186, Q206) and the last line (Q216) included: imported only by the page and its fold; in no built file with the switch off"}
+ ]
+diff --git a/src/platform/teacher/goalEvidenceModel.js b/src/platform/teacher/goalEvidenceModel.js
+index ece4e05d2..40edbb122 100644
+--- a/src/platform/teacher/goalEvidenceModel.js
++++ b/src/platform/teacher/goalEvidenceModel.js
+@@ -15,8 +15,8 @@
+ import { studentLabelForTeks } from '../path/skillLabels.js';
+ 
+ export const NOT_A_RATING = 'These are goals students chose for themselves. This page is not a rating, of a student or of a teacher.';
+-/** On the printed copy only (the owner's Q140, item 5): this line and nothing more about T-TESS. */
+-export const EVIDENCE_LINE = 'I may use this page as my own evidence, for example for T-TESS. It is not a rating.';
++/** On the printed copy only (the owner's Q140, item 5, in his words of Q216): this line, which names no system, and nothing more about appraisal. */
++export const EVIDENCE_LINE = 'I may use this page as my own evidence for my appraisal. It is not a rating.';
+ export const IN_ORDER = 'Shown in the order things happened. It does not say one caused the other.';
+ export const SMALL_SKILLS = 'Other skills, fewer than 3 students each';
+ export const PAGE_NOTES = Object.freeze([
+diff --git a/tests/browser/goalEvidencePage.mjs b/tests/browser/goalEvidencePage.mjs
+index 50b425af1..7db89f096 100644
+--- a/tests/browser/goalEvidencePage.mjs
++++ b/tests/browser/goalEvidencePage.mjs
+@@ -6,7 +6,7 @@
+ // The reports are the server rule's own answers (functions/shared/goalEvidence.mjs) over made-up goals. WHAT IT CHECKS:
+ //   1. The Goals button is there for a class's own teacher, and not for root or anyone else on another's class.
+ //   2. PAPER, by the browser's own Print: only the copy; no student until chosen, then initials or names, never an id;
+-//      the choice back at No after a print; the PDF's title names the class only; the T-TESS line on paper, not on screen.
++//      the choice back at No after a print; the PDF's title names the class only; the line about the teacher's own evidence on paper, not on screen.
+ //   3. A copy without students: a skill fewer than 3 chose is not named; a class of two has no numbers, skills or levels, and
+ //      the screen says so beside the choice, before the print, while "No" is chosen.
+ //   4. Switching class while the first class's report is on its way never shows its students.
+@@ -72,12 +72,12 @@ try {
+   await button.click();
+   await page.locator('[data-goal-evidence]').getByText('10 students in the class').waitFor();
+   const screen = await page.locator('[data-goal-evidence-page]').innerText();
+-  check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves T-TESS to the copy');
++  check(has(screen, PEOPLE.c1).length === 5 && !has(screen, ids).length && !/T-TESS|appraisal|%/.test(screen), 'the screen shows the class\'s students, no id, no percentage, and leaves the line about evidence to the copy');
+   check(screen.includes('This page is not a rating, of a student or of a teacher.'), 'the screen says it is not a rating');
+ 
+   let copy = await printed(page, pictures && path.join(pictures, 'copy-without-students.pdf'));
+   check(!has(copy.text, [...names, ...ids, 'R. M. L.']).length, `by default no student is on the paper: ${copy.text.slice(0, 120)}…`);
+-  check(copy.text.includes('This page is not a rating') && copy.text.includes('I may use this page as my own evidence, for example for T-TESS. It is not a rating.'), 'both "not a rating" lines and the T-TESS line are on the paper');
++  check(copy.text.includes('This page is not a rating') && copy.text.includes('I may use this page as my own evidence for my appraisal. It is not a rating.'), 'both "not a rating" lines and the line about evidence are on the paper');
+   check(!/Back to TEKS|Include students|My notes for this copy|Print or save/.test(copy.text), 'nothing of the screen is on the paper');
+   check(copy.text.includes('A.3C') && !copy.text.includes('A.5A') && copy.text.includes('Other skills, fewer than 3 students each'), 'a skill 2 students chose is not named');
+   check(copy.title === 'Goals: Period 3, Grade 8 Math', `the PDF is titled by the class only: "${copy.title}"`);
+diff --git a/tests/browser/goalJourney.mjs b/tests/browser/goalJourney.mjs
+index 8f4788930..431767b1a 100644
+--- a/tests/browser/goalJourney.mjs
++++ b/tests/browser/goalJourney.mjs
+@@ -97,7 +97,7 @@ try {
+   check(seen.includes('Slope from tables, opened (1 of 1 question)'), 'and the class work on it, without the question the teacher excluded');
+   check(JSON.stringify((await db.collection('studentGoals').get()).docs.map((doc) => doc.data())) === before, 'opening the page changed no goal');
+   let copy = await printed(page);
+-  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('T-TESS') && copy.text.includes('Too few students to show numbers without names.') && !/in the class|still running/.test(copy.text), 'the copy: no student, no id, and no numbers for a class of one');
++  check(!/Rosa|Lopez|9914501|8\.5I/.test(copy.text) && copy.text.includes('I may use this page as my own evidence for my appraisal. It is not a rating.') && copy.text.includes('Too few students to show numbers without names.') && !/in the class|still running/.test(copy.text), 'the copy: no student, no id, and no numbers for a class of one');
+   await page.getByLabel('Initials').check();
+   copy = await printed(page);
+   check(copy.text.includes('R. M. L.') && !/Rosa|9914501/.test(copy.text), 'with Initials: initials only');
+diff --git a/tests/platform/goalEvidencePage.test.mjs b/tests/platform/goalEvidencePage.test.mjs
+index 619dbaf83..6a20fc292 100644
+--- a/tests/platform/goalEvidencePage.test.mjs
++++ b/tests/platform/goalEvidencePage.test.mjs
+@@ -146,11 +146,11 @@ test('a copy with initials or names is not changed by any of the three', () => {
+   }
+ });
+ 
+-test('both "not a rating" lines and the one T-TESS line are on the copy, with the teacher\'s notes; no student is in its title', () => {
++test('both "not a rating" lines and the one line about the teacher\'s own evidence are on the copy, with the teacher\'s notes; no student is in its title', () => {
+   const copy = copyOf(full(), { include: 'names', notes: '  I regrouped them after this.  ' });
+   assert.deepEqual([copy.notARating, copy.evidence, copy.notes], [NOT_A_RATING, EVIDENCE_LINE, 'I regrouped them after this.']);
+   assert.match(NOT_A_RATING, /This page is not a rating, of a student or of a teacher\./);
+-  assert.equal(EVIDENCE_LINE, 'I may use this page as my own evidence, for example for T-TESS. It is not a rating.');
++  assert.equal(EVIDENCE_LINE, 'I may use this page as my own evidence for my appraisal. It is not a rating.');
+   assert.equal(copy.title, 'Goals: Period 3, Grade 8 Math');
+   assert.equal(copy.dates, 'Jan 12 to Mar 6, 2027', 'a copy is kept: the year is on it');
+   assert.doesNotMatch(JSON.stringify(copy), PERCENT);
+@@ -235,13 +235,14 @@ const openPage = (load, props = {}) => {
+   };
+ };
+ 
+-test('the page shows the report as the server gave it, says it is not a rating, and leaves the T-TESS line to the copy', async () => {
++test('the page shows the report as the server gave it, says it is not a rating, and leaves the line about evidence to the copy', async () => {
+   const asked = [];
+   const page = openPage(async (request) => { asked.push(request); return full(); });
+   await settle();
+   assert.deepEqual(asked, [{ classId: 'c1', from: null, to: null }]);
+   for (const words of ['10 students in the class. 4 set a goal in these dates.', '1 reached their goal', '3 not yet', 'Rosa Maria Lopez', '8.7C', IN_ORDER, 'Assignments you have unpublished are not listed.']) assert.ok(page.screen.includes(words), `${words} in ${page.screen}`);
+-  assert.equal(page.screen.includes('T-TESS'), false);
++  assert.doesNotMatch(page.screen, /T-TESS|appraisal|my own evidence/);
++  assert.equal(textOf(page.tree).split(EVIDENCE_LINE).length - 1, 1, 'once on the whole page: on the copy');
+   assert.doesNotMatch(page.screen, PERCENT);
+   for (const id of IDS) assert.equal(page.screen.includes(id), false, 'not on the screen either');
+   assert.ok(page.copy().includes(EVIDENCE_LINE));
+@@ -312,7 +313,7 @@ test('changing the dates takes the old report away, screen and copy, until the n
+   const change = all(page.tree, (node) => node.type === 'button' && textOf(node) === 'Change dates')[0].props.onClick;
+   change();
+   assert.match(textOf(page.tree), /Loading/);
+-  assert.doesNotMatch(textOf(page.tree), /Rosa|T-TESS/, 'no screen and no copy of the old dates');
++  assert.doesNotMatch(textOf(page.tree), /Rosa|T-TESS|appraisal/, 'no screen and no copy of the old dates');
+   change();
+   waiting[2](reportOf({ goals: [goalOf(IDS[1])] }));
+   await settle();
+diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
+index 2c235f47c..8adc6b28f 100644
+--- a/tests/platform/studentGoalPanelFold.test.mjs
++++ b/tests/platform/studentGoalPanelFold.test.mjs
+@@ -94,7 +94,7 @@ test('built with goals off, the Standards dashboard is exactly what it is withou
+   assert.equal(off, await built({ entry: DASHBOARD, goals: false, plugins: [without] }));
+   const on = await built({ entry: DASHBOARD, goals: true });
+   assert.ok(on.includes('getGoalEvidenceReport') && on.includes('Print or save as PDF'), 'the page and its call');
+-  assert.doesNotMatch(off, /getGoalEvidenceReport|goal-evidence|T-TESS/);
++  assert.doesNotMatch(off, /getGoalEvidenceReport|goal-evidence|T-TESS|my appraisal/);
+ });
+ 
+ test('the dashboard reaches the page only inside a test of the constant, for the teacher\'s own classes', () => {
