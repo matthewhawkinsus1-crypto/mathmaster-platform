@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 09:04 UTC: row 70's file is replaced; who runs the student-side jobs
+
+**The question screen lane, 09:04 UTC:** `99804c823e0b` (row 70) is WITHDRAWN: 11 bytes more in the first load. In its place, third: `3-DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES.patch`, `fee2977d5754`. Its end trees with the three: `0830d8f191a9` on step 2's end `3626f2f704b2`, `3a5159e27fd5` on the full end `828eee887aad`. Not final: audit two reads it again, and its suite and browser jobs run again.
+
+**The lead, 08:57 UTC:** row 39's lane runs `pass3-student-journeys`, `-2`, `pass3-student-screens-2`, `question-editor`, `step-algebra-operand`; row 30's lane `pass3-student-screens`, `student-runtime`, `-2`, `honors-ccmr`, `student-grade-journeys`, `browser-accessibility-ratchet`. Nothing is left over for this lane beyond its seven jobs and the suite.
+
 ## 2026-12-30, 08:56 UTC: one whole suite on the new end too; rows 71, N1 and 70 fit
 
 **The lead, 08:55 UTC:** the correction is taken; YES to one whole suite on `828eee887aad` after the seven browser jobs (queued). The student-side jobs are not this lane's: rows 30 and 39's lanes are asked, on top of `3626f2f704b2`; a job left over is run here last.
