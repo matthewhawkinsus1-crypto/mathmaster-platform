@@ -1,14 +1,50 @@
 # Audit, track 15, Algebra II: hints
 
-**Ready since 30 December 2026.** No patch from the Algebra II lane (`claude/lane-t15-hints-algebra-2`) has come yet, so nothing has been judged.
+**Ready since 30 December 2026.** The first four patches are judged below.
 
 Base used here: `225bf1b91d64`, tree `73912a073639`, the tip of `claude/lane-after-release-set`. (The writer's guide was cut on `ad2e1ba374aa`; only the trial's folder has moved since.)
 
 ## Verdicts
 
-None yet.
+The lane's commit `730046c5f` on `claude/lane-t15-hints-algebra-2`, 30 December 2026.
 
-## What was run
+| Patch | sha256 | Tree after, rebuilt here | Verdict |
+| --- | --- | --- | --- |
+| 1, first twelve | `a75bb2fce811` | `854e88dc2589` | **TAKE** |
+| 2, the other 59 flagged | `7836f377b8e1` | `b41746b3cab3` | **TAKE WITH CHANGES** (change 4) |
+| 3, 72 read by hand | `01765d1dff17` | `85371b4d1959` | **TAKE WITH CHANGES** (changes 1 to 3) |
+| 4, three lesson questions | `39593a12608e` | `520f49f085a3` | **TAKE**, on the Algebra I lesson patch `15a1e6f88350`, which has its own audit |
+
+All four wait for the whole unit suite, which is running here. No failure so far.
+
+### The changes
+
+1. **`3C_v2_no-real-solution`, version 2: this hint costs the student the question.** It asks "Can you divide every term by the same number?" Every draw can be divided by 2. A student who does it writes `x^2-x-12=0` where the key is `2x^2-2x-24=0`. By the server's own issue and grading functions the box is then wrong, and so is the whole question, in 30 of 30 draws with every other box right. The hint comes before the last try. The question also asks for a quadratic that is not monic. Drop that sentence.
+2. **`6D_v2_missing-absolute-error-repair`, version 1: it settles the diagnosis.** "Allows two values" and "keeps the size and drops the sign" leave one choice standing. Version 2's hint asks the same thing without telling: "Which two ... does the student's equation give both of them?"
+3. **`6F_v2_strict-or-two-rays`, version 3: no first move.** The old hint was kept: "Solve the two linear inequalities independently." Writing those two inequalities is what the student is stuck on. Version 2's hint fits it.
+4. **`5A_v2_logarithmic-reflection-combined-effects`: "that line" points at nothing.** No line has been named in the hint. Say what does not move.
+
+### The lane's three questions
+
+- `6J_v2_defined-candidate-missing-substitution-error`: good as it is. It asks for the check and does not name it.
+- `2D_v2_left-quadratic-root-composition`: good as it is. The student still decides above or below, and whether the end is included.
+- The 97 left alone: I read each hint beside one draw of each version. None is untrue there, and I would hold none back. Two are weak, for a later round: `5A_v2_log-attribute-error-repair` (it leans on the first box's right choice) and `3E_v2_budget-minimum-system` (it translates the words the question tests).
+
+### What was checked
+
+- Trees rebuilt from the files on `225bf1b91d64`: all equal the lane's. They also apply on the line's newer tip `3c48a26ae7e4`.
+- In the bank and drafts only `supportHints` and `familyVersion` (up by one) differ: 12, 59 and 72 families. Both bank copies are the same file, and the drafts agree with them.
+- By hand, before the hints were opened: the first draw of every version of the 72. My typed and picked answers agree with the keys. Then every new hint was read against its question.
+- What a hint takes for granted, 200 draws a version: the least zero is negative; the square-root table starts at (h, k); the numbers quoted are the drawn ones; the log's inside is a power of ten; and others. All hold.
+- My own breaks: 10 of the new bank test, 2 of the moved check, 2 of the lesson test. 14 of 14 red.
+- The edited older test (`algebra2FidelityV2Staged`) is not loosened. It asked one hint for the rule. It now asks the worked solution of every draw for it, and forbids it in the hint. Each half goes red when broken.
+- The two owed rebuilds were run here: the release builds, and the list of long texts loses 40 lines, as the lane says. Lint: no error.
+
+### Not run
+
+The build, the first-load figures, the switch ledger, the browser jobs, the emulator suites, and the lane's way of joining on top of PR-10 to PR-12. No page was opened, so how a hint looks on a phone was not seen.
+
+## What was run before the patches came
 
 - The shared sealed rig (`8590bdb9345e`) on this base: ended in "proved". Stopped again.
 - Thirteen hint and writing test files: 99 tests, 99 pass, none skipped.
@@ -59,7 +95,3 @@ Asked by the lanes lead. What the files show:
 ## Ruled by the lanes lead, 30 December 2026
 
 The lane does these 12 first, as a batch of their own, then the rest of the 71 and the three lesson questions, then reads the other 169 by hand. This audit covers what it changes.
-
-## Not run
-
-No whole suite, build, first-load measure or browser walk of a page: there is no patch yet. The 169 other families and the three lesson questions have not been read.
