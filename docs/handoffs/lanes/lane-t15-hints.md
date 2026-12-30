@@ -81,7 +81,11 @@ Run on both patches together, with the rebuilt files:
 - The writing check, and lint on the changed tests.
 - In the banks and drafts, only `supportHints` and `familyVersion` differ from the base.
 
-**In work, on this cut:** the whole unit suite, then the tool tests, audits, builds and lint, the Algebra I certification, the first-load figures and seven browser checks. An earlier cut's suite was stopped at about 19,500 tests with nine red: the eight above and the count named here. All nine files pass now.
+**The whole unit suite, on this cut:** 25,572 tests, 25,570 pass, 0 fail, 2 skipped (they need a Firestore emulator).
+
+**A signed-in student, a second miss,** on the sealed rig ("proved"), at 1366 and 390: the bank was loaded with the app's own administrator function (`refreshBuiltInCoursePathBank`, not the release's publish button), a made-up student signed in and opened My Math Path, and the server chose the question, `A_3A_v2_error-reciprocal-slope` at its new version. First miss: no hint in the reply or on the screen. Second miss: the reply holds the new hint, word for word, and the student opens it from its button. Nothing too wide, no page error. The scripts are `walk-*.mjs`.
+
+**In work, on this cut (the suite named first is done):** the whole unit suite, then the tool tests, audits, builds and lint, the Algebra I certification, the first-load figures and seven browser checks. An earlier cut's suite was stopped at about 19,500 tests with nine red: the eight above and the count named here. All nine files pass now.
 
 **Not run yet:** the emulator suites, and the planner's other browser jobs.
 
