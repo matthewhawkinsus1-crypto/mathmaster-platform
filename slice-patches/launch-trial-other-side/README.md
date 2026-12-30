@@ -45,6 +45,7 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | `32-SUPPORT-STATUS-LABEL` | `0811aa1ef24cde545a81de26dd38e8cdd539debf74c55e5e883ea6131a7df672` | `cf29e8ada983` | the same lane's 02, unchanged; the integrator's word; audit six TAKE (`db79e879d1e8`, as there) | nothing |
 | `33-THE-LAST-PLACES-FOLLOW-THE-DISTRICT` | `13cdbc315c31386911ef7e5a235a91db2060db645819d05e5176de6ffb7d4d33` | `88667b38bf42` | the re-cut of first day 05 to 07, unchanged; asks `SCREENS_FOLLOW_DISTRICT` only, off; Q705; audit three TAKE. Owed: that lane's ten browser jobs | nothing |
 
+The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 takes off: the list goes on the line only once the owner's yes to them is in by number (Q740).
 18 does not go on the line without the records lane's second part (Q725).
 
 **A pair kept OFF the line: `pair-off-the-line/`.** They apply after 32.
