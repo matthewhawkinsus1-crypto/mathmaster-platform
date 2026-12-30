@@ -2,7 +2,7 @@
 
 **It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
-**Its pull request opens only once R6, R5, R7 and the small set are on `main`** (the rules lane's word of 28 December: before that, one of its checks is red).
+**Its pull request opens only once the small set is on `main`** (the rules lane's word of 28 December: before that, one of its checks is red).
 
 **This page is not a yes.** It proves once more that both places hold the same, then releases the website and the functions together. Each writing step has its own typed yes. Not run by anybody yet.
 
@@ -22,14 +22,14 @@ It comes after the small set for a second district (`BEFORE-SECOND-DISTRICT-RELE
 |---|---|
 | Live before it | `<SMALL_COMMIT>`, website and functions |
 | The commit to release | `<SETTINGS2_COMMIT>` |
-| Its tree | starts `37e03589974a` |
+| Its tree | starts `9d4e4da99d34` |
 | Pull requests | `<SETTINGS2_PULL_REQUESTS>` |
 | Program files changed | four: `functions/shared/districtTenancy.mjs` (the switch `readDistrictSettings`), `src/platform/district/ownSettingsSwitch.js` (`readOwn`), and notes in `functions/lib/sharedSettings.js` and `functions/shared/sharedSettingsDocs.mjs` |
 | Functions, rules, index | 287 functions, every definition the same; no rule and no index changes |
-| What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours: the functions first, the website last |
-| The owner's yes | `<NUMBER>` |
+| What is sent | `functions,path-admin,hosting`. `path-admin` carries its own copy of `functions/shared/`. No `indexes` and no `rules`: nothing in them changes. About two and a half hours: the functions first, the website last |
+| The owner's yes | `<NUMBER>`. **It turns a switch:** `readDistrictSettings` from `false` to `true` on the server, and with it `OWN_SETTINGS` from `saveBoth` to `readOwn` in the website |
 
-Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit.
+Measured on 28 December on the rules lane's commit `9c9f13f819e7`, which stands on the small set. Audit four: take. Cut again on 30 December on R8 and the small set: every change of the program and of the tests is the audited one, line for line; new is only the records of `docs/plans/switch-ledger/`, which no audit has read yet. The lane's full test run, one line of a test file earlier: 27,223 tests, none failed; one of its 42 emulator jobs did not pass there and passes on this commit.
 
 Tried on an earlier commit with the same program files and tools (only tests differ), on the test emulators with made-up settings: every copy, compare and readiness command below; the functions' definitions are the small set's. **Not tried:** the release tool, the walk by a person, and anything against the real project.
 
@@ -45,14 +45,31 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable**, not even when a tool or a report prints a command with one. Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force. No rollback without a new yes from me.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
+- **Keep every file in `release-reports/` and in the folders of the releases before this one** (`~/mathmaster-r7`, `~/mathmaster-r8`, `~/mathmaster-small`): nothing deleted, moved or changed there.
 - Not in this prompt, each its own yes: every other release, a second district's record, `refuseInactiveDistrict`, any other switch.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
 - My computer stays on, awake and online.
 
+## Before step 1: is `main` green? (reads only)
+
+```
+cd ~/mathmaster-platform && git fetch origin && git rev-parse origin/main
+cd ~/mathmaster-platform && node --input-type=module -e "const g=await import('./scripts/lib/ciGateStatus.mjs');const r=await g.fetchCiGate({repo:'matthewhawkinsus1-crypto/mathmaster-platform',sha:'<SETTINGS2_COMMIT>'});console.log('MAIN GATE:',r.state,r.error||r.url||'')"
+```
+
+The checkout still stands on the small set's commit, `<SMALL_COMMIT>`. That is right: step 1 moves it. The integrator has read these checks already; this asks once more, on this computer.
+
+Expect: `<SETTINGS2_COMMIT>`, then `MAIN GATE: passed`. Go on only then.
+
+- `running` or `missing`: the checks of `main` are not finished. They take about 45 minutes. Do not start step 1; ask again later with the same command.
+- `failed`: STOP and tell the integrator, who puts it right. Never an override.
+- `unknown`: GitHub did not answer. Once more after five minutes; then STOP.
+- Another commit on the first line: `main` has moved. STOP and tell the integrator.
+
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: the page before this one says yes to all its points; no class is running; nobody merges to `main`.
+Ask me to confirm, and wait: the small set's page says yes to all its points; no class is running; nobody merges to `main`.
 
 ```
 mkdir -m 700 ~/mathmaster-settings2
@@ -86,12 +103,13 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-settings2/names.sh && node --input-type=module -e "const {DISTRICT_TENANCY:t}=await import('./functions/shared/districtTenancy.mjs');for(const k of Object.keys(t).filter((k)=>typeof t[k]==='boolean'))console.log(k+'='+t[k])"
 . ~/mathmaster-settings2/names.sh && git grep -hE '^(export )?const (BROWSER_CARRIES_DISTRICT|QUERIES_ASK_BY_DISTRICT|OWN_SETTINGS|LESSON_RULES|PASTED_LIST_ROSTERING|NEW_STUDENT_VIEW) = ' -- src functions
 . ~/mathmaster-settings2/names.sh && npm ci && npm ci --prefix functions && npm ci --prefix functions-path-admin
+. ~/mathmaster-settings2/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
 . ~/mathmaster-settings2/names.sh && npx firebase login:list
 . ~/mathmaster-settings2/names.sh && node scripts/release-firebase.mjs --whats-live
 . ~/mathmaster-settings2/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `37e03589974a`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `9d4e4da99d34`; the log shows exactly `<SETTINGS2_PULL_REQUESTS>`. `Provenance OK`, exit 0. In the first list **eight** switches are `true`, `readDistrictSettings` for the first time; only `refuseInactiveDistrict` is `false`. In the second list **`OWN_SETTINGS = 'readOwn'`**, `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, the other three `false`. Hosting and Functions both run `<SMALL_COMMIT>`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Before the copy (reads only)
 
@@ -196,16 +214,16 @@ Expect `Nothing differs.`; no refusal and no error with words. **`SOMETHING DIFF
 . ~/mathmaster-settings2/names.sh && git diff --stat "$OLD" HEAD -- src functions functions-path-admin firestore.rules firestore.indexes.json database.rules.json
 . ~/mathmaster-settings2/names.sh && node scripts/functions-manifest.mjs --compare "$OLD"
 . ~/mathmaster-settings2/names.sh && node scripts/check-deploy-provenance.mjs ; echo "exit $?"
-. ~/mathmaster-settings2/names.sh && node scripts/release-firebase.mjs --only indexes,functions,path-admin,rules,hosting | tee "$NOTES/plan.txt"
+. ~/mathmaster-settings2/names.sh && node scripts/release-firebase.mjs --only functions,path-admin,hosting | tee "$NOTES/plan.txt"
 ```
 
-Expect: only the four files of the table; `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `indexes,functions,path-admin,rules,hosting`; at the end `Plan only.` **STOP on any difference, and if `database` is named.**
+Expect: only the four files of the table; `Every function's definition is identical.`; `Provenance OK`, exit 0; the steps in the order of `functions,path-admin,hosting`; at the end `Plan only.` **STOP on any difference, and if `indexes`, `rules` or `database` is named.**
 
 **If it says `CI gate: FAILED` or `RUNNING`, or `Deploy refused`: STOP and tell the integrator, who puts it right. Never an override, whatever the tool prints.**
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, the second settings release (<NUMBER>), nothing differs`
+`yes, the second settings release (<NUMBER>): turn on readDistrictSettings, set OWN_SETTINGS to readOwn, nothing differs`
 
 **The comparison that decides,** right before the release, at most 30 minutes before I type the project's id:
 
@@ -222,7 +240,7 @@ STOP here. Tell me the commit, the pull requests, about how long, and the time. 
 ```
 . ~/mathmaster-settings2/names.sh && tmux new-session -d -s settings2 -c "$CHECKOUT" && tmux pipe-pane -t settings2 "cat >> $NOTES/release.log"
 . ~/mathmaster-settings2/names.sh && date -u +%Y-%m-%dT%H:%M:%SZ | tee "$NOTES/release-start.txt"
-tmux send-keys -t settings2 '. ~/mathmaster-settings2/names.sh && node scripts/release-firebase.mjs --execute --only indexes,functions,path-admin,rules,hosting' Enter
+tmux send-keys -t settings2 '. ~/mathmaster-settings2/names.sh && node scripts/release-firebase.mjs --execute --only functions,path-admin,hosting' Enter
 ```
 
 It prints the plan again and asks for the project's id. If it is the plan I said yes to, type the id. Then touch nothing. Expect `Release complete:` with the same parts.
@@ -246,7 +264,7 @@ Then:
 Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions verified` and `Browser access verified` above; exit 0; `JOBS SAME`. **If it stops part-way:**
 
 - It printed `Finish with:` → that command exactly, once, in the same session.
-- `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `indexes,functions,path-admin,rules,hosting`: for the rules `rules,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions and rules.
+- `Failed step:` and no `Finish with:` → STOP and show me. After my word, once, `node scripts/release-firebase.mjs --execute --only ` and the parts from the failed one on, in the order `functions,path-admin,hosting`: for `path-admin` `path-admin,hosting`, for the website `hosting`. The website goes last, so until then people have the old one, and it works with the new functions.
 - The terminal was cut off → make sure with `tmux ls` and `ps` that no release still runs. Open the newest file in `release-reports/`. Run its `resumeCommand` only if `inProgress` is `true`, `headSha` is this commit, and `resumeCommand` is not empty: once, in tmux, after `names.sh`. Otherwise STOP.
 - It stops a second time, or a printed command holds `MATHMASTER_DEPLOY_ALLOW_` → STOP. Show me the last 40 lines and the report's name.
 - `Provenance` refused, because `main` moved or its CI gate is not green → STOP. The integrator decides. Never an override.
