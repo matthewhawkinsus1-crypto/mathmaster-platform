@@ -35,7 +35,9 @@ Tried on a clean copy of the base.
 
 **The question bank is whole at 15.** 16 and 17 change no question and can wait or be left out.
 
-**Why three are fitted.** They were cut on the launch line, and `main` lacks some of the lines beside theirs. Every line they add or take away is the audited one; only the lines around them are different. Compared by a script.
+**Why three are fitted.** Beside 05's lines, 01 has already changed two others in one test file. 16 and 17 were cut on the launch line, and `main` lacks some of the lines beside theirs. Every line the three add or take away is the audited one; only the lines around them are different. Compared by a script.
+
+**05's auditor confirms it** with a program of its own: the same 1,562 lines in the same 48 files. It also applied all 17 files to a clean `main` and got the end tree above. 16 and 17 are with their auditor.
 
 **Why `rebuild.mjs` is not the last step.** It refuses 12, 13 and 14 on purpose, because they change more than hints: six prompts, one line shown after a miss, and one question's number ranges. So it ran after 10, where only hints had moved. After 14, `npm run release:path:build` ran again and the boxes were written by hand, box (d).
 
