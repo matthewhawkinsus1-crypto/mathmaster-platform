@@ -30,6 +30,7 @@ Raised only; none of these holds a patch unless its row says so.
 - **B2, mended:** the notice comes at once where the bar is not drawn, and it comes when the frame's code could not be fetched.
 - **B1:** one platform test follows the new name of a press. No product code changed.
 - **One line of the set's page is no longer so:** with the switch off, B1 and B2 no longer build the same files. `useSchoolClock.js` gains a pair of braces, two bytes in the Home file, and so 610 of 745 files get new names or point to one. Nothing acts differently. To correct on the page, or to fold.
+- **Folded since, at `0d8adafda`: B2 is now `0a696fbc41c3`, end tree `918f97119e0f`. TAKE.** One line of code changed. With the switch off, 0 of 745 built files differ. All trees and the ledger match, 274 of 274 tests that reach it pass, and its browser scene passes. The lane reports its whole suites on this set: 25,901 platform tests, none red, two skipped; tools 2,169 of 2,169.
 - Browser checks: Places 504, Frame 136, Question, all pass. 950 of 950 tests that reach the three. Four faults of mine, each red: the engine a scroller again, the bar over the keys, a lost bar taken for one on its way, nobody told when the bar goes.
 - Not run: the whole suites, the emulator jobs, the bytes.
 
@@ -48,7 +49,7 @@ Raised only; none of these holds a patch unless its row says so.
 
 | | Verdict |
 | --- | --- |
-| A, B1, B2, C1 to C22, as cut at `d35b7afef` | **TAKE** |
+| A, B1, B2, C1 to C22, as cut at `0d8adafda` | **TAKE** |
 | B2 and C21 as first cut | not these: the findings below |
 
 - Every sha256 and tree matches, and the ledger is clean after each patch. A is the calculator as read before. C1 also goes on the base alone. No test name was taken out. B1 and B2 change nothing with the switch off: 745 built files, no difference.
