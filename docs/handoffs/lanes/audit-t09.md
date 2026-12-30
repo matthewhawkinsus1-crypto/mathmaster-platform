@@ -1,61 +1,70 @@
-# Audit, track 9: full screen and a desktop-view choice on a phone
+# Audit, track 9 (full screen and a desktop view on a phone), and track 8 (a phone's layout for the teacher's pages)
 
-**State, 30 December 2026, 17:20 UTC: track 9 piece 1 and track 8 pieces 01 and 02 are read, built and driven. NO VERDICT YET: the whole suites are running.** Findings are below and with both lanes.
+Track 8 is here because the lanes lead asked for it: its own auditor could not start.
 
-- Read: the brief, "TWENTY TRACKS", and the code the track will touch.
-- Launch line read and built: `origin/claude/lane-after-release-set` at `ad2e1ba37`, tree `e0e6a530627c`.
-- Sealed rig (`8590bdb9345e`) on that commit: started once, its last line was "chromium 159.0.8154.112: proved". Stopped again; the checkout is clean.
+## Verdicts, 30 December 2026, 19:20 UTC
 
-## What each engine here allows (before any change by the lane)
+| Track | Files | End tree | Base | Verdict |
+| --- | --- | --- | --- | --- |
+| 9, piece 1 | `01-PHONE-VIEW-CHOICES` `21b4dcd55e84a69ffbb2c24c2592135e40cf232e1999b9011db92f09836ccaac`; `02-VITE-SWITCH-LINE` `3703f7724d4e5eab7d26f2741b7cf479d7a30118746a5c738617c8a12b38be43` | `8b152ab2f36a` | `225bf1b91d64` | **TAKE**, both together, switched off. Nothing owed |
+| 8, pieces 01 to 04 | `01` `c190adb215a4afb8095168b4ba6c07d59c4797e60fd8bd5202347c88b840bde4`; `02` `0139f673ee3ee994bb74715e981ddd4973445a3cb1e1848bf02f3235b55b582a`; `03` `8d007dfcff5e30822fc521e065289617e4981ec340553de3634c2e87e7ae68e3`; `04` `6e8ad69336651a281d473ccf3f07d44519d5c8b4a0eabe09102b49c256e4afcb` | `f789ce429a68` | `ad2e1ba374aa` | **TAKE**, all four together, switched off. `02` never without `04` |
+| 8, piece 05 | `9c9383ebb58b` | `1b5fac0853d7` | after 04 | **NO WORD YET.** Read, not driven. One of its checks could not fail; the lane is cutting it again |
 
-Measured on the sign-in page of the built app, as a touch phone, at 390 by 844, 844 by 390, 360 by 740 and 740 by 360. A probe set these by hand; the app itself offers no desktop view today.
+Turning either switch on waits for the owner, as the lanes say.
+
+**On the launch line's tip `afc3f8d44` (tree `55914f0884f7`), looked at only, nothing run there:** track 9's two files apply unchanged, trees `1443cf1f79cf` and `151c926ffbfc`. Track 8's `01` does not apply (`vite.config.js`, line 5), so 02 to 04 do not either: it needs its new cut.
+
+## What the audit found, and what became of it
+
+| Track | Fault, with the switch on | Now |
+| --- | --- | --- |
+| 9 | "Phone view" lay over the last lines of long pages | cured: the page ends with room for it. Home, Gradebook, Class grid and Students are clear at 390, 740 and 844 wide |
+| 9 | On a laptop, full screen begun by something else ended when the teacher's bar went | cured |
+| 9 | The keyboard's place was lost after "Phone view" | cured: it goes to the account menu's button |
+| 9 | Every device fetched the file only a phone uses | cured: only a phone fetches it |
+| 8 | If the phone list's file did not arrive, the whole Class grid was lost, on a laptop too | cured by `04`: the grid stays, seen at 390 and 1366 |
+| 8 | The keyboard's place was lost at the first and last lesson | cured by `04` |
+
+## Run by the audit on these exact files
+
+| What | Track 9 | Track 8, 01 to 04 | Both together, tree `9f39428bd030` |
+| --- | --- | --- | --- |
+| Trees rebuilt from the files | equal | equal | |
+| Switch off, whole build against the base | 830 files, byte for byte | the same | the same |
+| The lane's browser checks, sealed rig, "proved" | 51 of 51 | Gradebook 37, Class grid 33, Students 23: all | |
+| Switch ledger from the base; lint | 0; 0 | 0; not run alone | 0; 0 |
+| `tests/platform`, whole | | | 25,577 run, 25,575 pass, 0 fail, 2 skipped (they need an emulator) |
+| `tests/tools`, whole | | | 2,165 of 2,165 |
+| CI's plain checks (17), the build, the first-load budget | | | every one exit 0 |
+| CI's browser job `teacher-new-view` | | | 3 of 3 commands |
+
+- **Gradebook's 37** were run on `01` and `02`; `03` and `04` do not touch that sheet.
+- **Breaks by the audit's hand:** 15 in track 9 (12 unit, 3 browser), 13 in track 8 (9 unit, 4 browser). All red. Most of track 9's were made on its first and second cuts. Since then the question "is this a phone" has moved to a file of its own and is asked by the top bar, so the breaks on it speak for the earlier place; on the last cut the lane broke that question itself, five checks red.
+- **Track 8 on, wider than a phone:** Gradebook, Class grid and Students at 601, 768 and 1366 are the base's to the pixel.
+- **Text at 200%, the browser's own:** Gradebook and Class grid at 390 and 360, Students at 390: nothing slides sideways.
+- **Both on:** desktop view turns the phone layout off, and coming back keeps the lesson that was chosen. What is typed in an open Find stays, with the cursor in it.
+- **First load, both on, by `measure.mjs`** (sign-in / student Home / teacher Home): 0 / -1 / -1. Measured, like the browser count below, before `04` was added.
+- **Counted in a browser, both on:** a phone in the new teacher view fetches one file more at opening, about 2.3 KB by the lane's figure; a laptop none. The lanes lead has ruled on this: a figure for the owner.
+- One earlier run of the whole suite went red and is not counted: servers the audit had left running used up this machine's file watchers and memory. The run above is a new one, from the start, on the last cut.
+
+## Not run
+
+- Firefox, WebKit, any real phone. No result above speaks for them. What a real phone does with its own bars, or with the wide page after it is turned, is not known.
+- The other browser jobs the planner names for these files (accessibility, theme, student and emulator journeys, work view). With the switches off the built site is the base's, byte for byte.
+- The emulator suites.
+- The lanes' new browser checks are not in CI yet: their step is to come as a WORKFLOW file.
+
+## When they land
+
+- Both tracks add a row at one place on the page of switches (`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`), and git calls it a conflict. Keep both rows.
+- Track 8 will be cut once more on the launch line's tip (the lanes lead). That cut is to be read before it lands.
+
+## What each engine here allows
+
+Measured before any change, on the built sign-in page, as a touch phone, at 390 by 844, 844 by 390, 360 by 740 and 740 by 360.
 
 | Engine | Full screen of the whole page | A 1280-wide page asked for by the viewport line |
 | --- | --- | --- |
-| Chromium 159 (phone emulation) | granted on a press, at all four sizes | taken at once, and put back at once, at all four sizes; upright the page is drawn at 0.30 (390) and 0.28 (360) of its size, sideways at 0.66 and 0.58 |
-| Firefox | NOT RUN: the engine is not in this container | NOT RUN |
-| WebKit | NOT RUN: the engine is not in this container | NOT RUN |
-
-- The rig can copy an iPhone's documented lack of page full screen in Chromium (`PRETEND=nofullscreen`), and can run the Firefox and WebKit code paths on Chromium (`STANDIN=1`). Neither is that browser, and a result from them will be labelled so.
-- Emulation is not a phone: whether a real phone hides its bars, or keeps the wide page after it is turned, is not shown by it.
-
-## What the audit will look at first
-
-- `studentFullScreen.js` calls itself the one owner of full screen in the new student view. A second owner beside it would break the saved choice.
-- A secure Test has its own full screen and records leaving it (`examIntegrityLogger.js`). Neither choice may add, hide or cause such a record.
-- `index.html` holds the viewport line and is loaded by everyone: with the switch off it must be the base's, byte for byte.
-- At about 0.3 of its size, text and buttons in a desktop view are very small. There must be a way back that can be found and pressed at that size, and zoom must keep working.
-- The phone layout's rules read the width of the page, so a desktop view changes which layout is drawn: what is typed must still be there after the change, both ways.
-
-## Track 9, piece 1: findings (no verdict yet)
-
-`01-PHONE-VIEW-CHOICES` `2e3c911eea30`, `02-VITE-SWITCH-LINE` `c39edd42ca90`, base `225bf1b91d64`; rebuilt trees `e494669b7b37`, `ca2b27cbcc5b`: the lane's.
-
-Changes asked for:
-1. Desktop view: "Phone view" lies over the last lines at the end of long pages, and only pinching uncovers them (Gradebook at 390, 740 and 844 wide, Students at 390 and 740). Leave room at the foot, and hold it in the walk.
-2. With the switch on, a laptop leaves full screen that this code did not ask for, when the teacher's bar goes (page made full screen by other means at 1366, then "Classic view": the base stays full). No screen is known where a teacher meets it today. Leave only on a phone, with a check.
-3. After "Phone view" is pressed the focus is lost. Put it on the account menu button.
-
-## Track 8, pieces 01 and 02: findings (no verdict yet; the lanes lead asked for this audit)
-
-`01-SWITCH-AND-GRADEBOOK` `c190adb215a4`, `02-CLASS-GRID` `0139f673ee3e`, base `ad2e1ba374aa`; rebuilt trees `b10e609fbc70`, `d9f030ad8c1e`: the lane's.
-
-Changes asked for:
-1. If the phone list's file does not arrive, the whole Class grid is replaced by the "MathMaster was just updated" page, on a laptop as well (seen at 390 and 1366). Catch it and draw nothing: the wide grid then stays. A check with the file blocked.
-2. Small: a keyboard step to the newest or oldest lesson loses the focus.
-
-## Run by the audit so far
-
-| What | Track 9 | Track 8 | Both together |
-| --- | --- | --- | --- |
-| Switch off, whole build against the base | 830 files the same, byte for byte | the same | the same |
-| First load with the switch on (sign-in / student Home / teacher Home) | 0 / 0 / 0 | 0 / 0 / -2 | not measured |
-| The lane's browser checks, sealed rig, "proved" | 40 of 40 | 37 and 27, all | the audit's own driver only |
-| Breaks by the audit's hand | 9 unit, 3 browser, all red | 7 unit, 3 browser, all red | |
-| Lint; switch ledger; `switchLedger.test.mjs` | 0; 0; 14 of 14 | 0; 0; 14 of 14 | lint 0 |
-
-- Track 8, switch on, at 601, 768 and 1366: Gradebook and Class grid are the base's to the pixel. At 390 and 360 with the browser's text at 200%: nothing slides sideways.
-- Both on: desktop view turns the phone layout off; coming back brings it back with the lesson that was chosen.
-- They meet in one place in the files: one line each on the page of switches conflicts. Keep both rows.
-- The audit's own driver used the app with made-up in-memory data. What a browser really fetches at opening with a switch on is not counted yet.
-- NOT RUN: Firefox, WebKit, any real phone. The other browser jobs the planner names for these files.
+| Chromium 159 (phone emulation) | granted on a press, at all four sizes | taken at once, and put back at once; upright drawn at 0.30 (390) and 0.28 (360) of its size, sideways at 0.66 and 0.58 |
+| Firefox | NOT RUN: not in this container | NOT RUN |
+| WebKit | NOT RUN: not in this container | NOT RUN |
