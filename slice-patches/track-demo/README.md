@@ -107,7 +107,8 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- Lane 1c's patch 16; then, on the new end: ledger, first load, the whole suite, lane 1c's check and the guide's walk (its last card opens the student guide).
+- **Two more patches, then one run on the new end:** 16, lane 1c's (below); 17, lane 1b's, tests only. Then: ledger, first load, the whole suite at an ordinary hour, `demoSchoolAdministrator.test.mjs` alone with the clock at an hour that was red, lane 1c's check and the guide's walk.
+- **Known red, by the hour:** `demoSchoolAdministrator.test.mjs`, "no two classes do alike", fails at some times of day on this end too (found by lane 1c: red at 23:50 and 00:05 UTC, green at 23:42 and 00:20). The whole suite above ran when it was green. 17 mends it in the test.
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
