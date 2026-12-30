@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers 00, second cut, `8608b64420d6…`, tree `c2ded8301b09`, branch `claude/lane-answer-checker-survey` at `09fb11d363` | **TAKE, once the owner says yes** to 1 byte of first load, and the lane's whole suite and browser jobs are green. Replaces `c398f7ec3609`. 01 and 02 are being cut again: no word on them yet. 03, the content patch, is audit one's |
 | **On the posted end of the launch line** (tree `ae1bfe9d3e2f`)**:** track 16, unworked answers, survey lane, branch `claude/lane-answer-checker-survey` at `c47faf620f`, no switch, in this order**:** 00 `c398f7ec3609…`, tree `786a9a084cb5`; 01 `cb8cdde206c0…`, tree `d704c4b32e8a`; 02 `360eba655012…`, tree `adbadb190a03` | **00 TAKE WITH ONE CHANGE. 01 NOT YET. 02 TAKE WITH TWO CHANGES.** Each also waits for the owner's yes. The first cuts, `ad08226f7e0e` and `f36b17a14d80`, are withdrawn |
 | **On `225bf1b91d64` and on the launch line `564ac79e69c6`:** track 15, Algebra II lane, branch `claude/lane-t15-hints-algebra-2` at `7fec259e1`, both off**:** the hint on a tool question, TOOL-HINT `437aada71b86…`, trees `835c66dc1974` and `7dce8851df6c`; the result of a try comes into view, RESULT-IN-VIEW `8d75f603b989…` alone, trees `2ee01feac33e` and `b2a3ffefa40d`, or after TOOL-HINT `45d1c3a46abd…`, trees `106960734594` and `39fc194c8664` | **TAKE, both, once the owner says yes** to each and the lane's whole suite and browser jobs are green. TOOL-HINT replaces `5216d3ec26e2`; my two changes are in |
 | **On the launch line `564ac79e69c6`** (tree `544efecc0c01`)**:** reduced-choices lane, branch `claude/lane-reduced-choices` at `ef93426e73`, switch `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off, second cuts**:** 1 `a8e07025a43a…`, tree `202ab3e94079`; 2, the join with track 17, `61e48a4400e4…`, on tree `c0c3e2158f27`, after it `d5df85618dce` | **TAKE, both, once the owner says yes.** The whole suites are in, by the lane's counts: 0 fail on both trees. My two changes are in. Replaces `00a7f415b877` and `d169af2479a6` |
@@ -736,6 +737,21 @@ Tests near the files, on the first cut: 268 files, 3,184 pass, 0 fail.
 **Owner, in plain words:** in My Math Path, when a student misses twice on a question answered with a tool, may we show the hint that is written for it, as we do for questions with answer boxes, with the line "A hint is ready: Show me something to think about"?
 
 **Not run by me:** a real sign-in, a real screen reader, the whole suite, CI's browser jobs, emulators. The lane's own runs were still going when it wrote.
+
+## Track 16, unworked answers 00, second cut (30 December)
+
+**Covers:** branch `claude/lane-answer-checker-survey` at `09fb11d363`, `slice-patches/unworked-answers/00-THE-GRADERS-READ-THE-QUESTION-AS-WRITTEN.patch`, `8608b64420d6a8515383f784d9a57dd34e2657f8bfb6da618a8c8f90a04ea229`. Base: commit `6899d1248` with its trial files 34 to 61, tree `ae1bfe9d3e2f`. Applied from scratch: `c2ded8301b09`, the lane's tree. Ledger from main (`--base 23f5bdcca`): 0.
+
+**Verdict: TAKE, once the owner says yes** to the byte, and the lane's whole suite and browser jobs are green.
+
+- **My change is in.** A question with no prompt of its own but a translated one gets one verdict, on the screen and on the server.
+- **A translated scenario is now read on neither side.** I put such a question through the import and through the split that keeps the answers on the server: both halves know the scenario is translated, and both sides decide the same. The cost is that such a question is taken to ask for no form, on the server too. No question in the repository has one; a teacher's own may.
+- **Broken on purpose, by me:** the two new lines, each taken out, each turns the new test red.
+- **Near tests:** 4,358, 0 fail, run on the end of 00 to 03 as they stood at that commit, not on 00 alone.
+- **First load, by content, names held still:** 1 byte more on student Home and on teacher Home, 0 on sign-in. The first cut added 23.
+- **01 and 02:** the cuts at that commit, `f70a903b6aae` and `21f318d13ee6`, are withdrawn by the lane for the lead's rulings. Every change I had asked for was in them. Two more went to the lane for the next cut.
+
+**Not run by me:** the whole unit suite, the tools tests, the emulator suites, the browser jobs.
 
 ## Track 16, unworked answers, 00 to 02 (30 December)
 
