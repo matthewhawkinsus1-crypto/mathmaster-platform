@@ -159,6 +159,29 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:23 UTC: track 2, piece 04 waits ONLY on the integrator's word for `functions/accountsFunctions.js`; track 15 Algebra II, the new sums
+
+**Track 2 (coordinator's role), piece 04, the coordinator's sign-in.** Built and tested in the lane's scratch; not on its branch and not with its auditor until the integrator answers. **For the integrator, the exact lines** (numbers on `ad2e1ba37`), seven added, none changed, all in `functions/accountsFunctions.js`:
+1. After line 28: one require of a new file `functions/lib/coordinatorSignIn.js`.
+2. After line 441, in `resolveSignedInRole`, after the platform administrator and before the teacher check: a comment, a call, a return if it answered, a blank line. With the role switched off it reads nothing and sign-in goes on as today.
+3. After line 2578, in `setTeacherAccess`: "Restore" is refused for a coordinator who does not teach.
+4. After line 2601, in `setTeacherAccess` (NEW, beyond the two spots asked before): turning a teacher off also takes away a coordinator's role they hold. No record holds the role today, so nothing written changes.
+
+Run by the lane: own tests 8 of 8; 20 of 20 breaks red; near tests 3,917 of 3,917; callable emulator suite 173 of 173; ledger 0. Two pinned counts in `districtSignInClaims.test.mjs` move by the two calls added, reason beside them. Not run: whole unit suite, other emulator suites, browser, first load.
+
+Piece 05 (one new callable to give and take the role; today's administrator only; refused while the switch is off) is being written in scratch. It adds lines to `functions/index.js` and to the lists and tests that count every callable: a join point for every track that adds a callable (2, 3, 6, 7); each lane is to name the counts it moves. Still open for piece 03: `districtRequest.js`.
+
+**Track 15, Algebra II hints**, `claude/lane-t15-hints-algebra-2` at `8d65b5eb5`, base `225bf1b91d64`. NOT READY.
+
+| Patch | sha256 | Tree |
+| --- | --- | --- |
+| 1, the twelve (its own row when ready) | `5df636e833ff9fd68991c3c9904ee391ee47412211154c997fa7537aab6166f3` | `73912a073639` to `9b26bf12889d` |
+| 2, the other 59 flagged | `3df68afeae9bbecded366cf843c41710e91aa6976d00fa3939c43ced8f7ac76b` | to `c785d5fd185d` |
+| 3, 72 found by reading | `b22caa837942ed71177d2c5ab2c63ad6f5107d2490c8c28a54b70de03e65997f` | to `6a1798475916` |
+| 4, three lesson questions, unchanged | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `a98df8152217` to `6e2f0f974fa9`; goes on the Algebra I lesson patch `299b1f388243`, which goes on `6a1798475916` |
+
+Withdrawn: `a75bb2fce811`, `522f42b7244f`, `0ac90342712c`. Not withdrawn: `39593a12608e`. Ledger 0 on tree `6e2f0f974fa9`, UNCONFIRMED (made with the helper that awaits its auditor's word). Release name `course-path-v2-653fd71d0f7b7182`. Owed: the auditor's reading of three reworded families, a clean whole suite (running), the confirmed ledger.
+
 ## 30 December 2026, 16:22 UTC: track 6, piece C: the rules-only file is cut, NOT APPLIED; it will be cut once more
 
 `slice-patches/t06-district-calendar/RULES-ONLY-NOT-APPLIED-A-DISTRICT-READS-ITS-CALENDAR.patch` on `claude/lane-t06-district-calendar` at `0ed2798e9efc`, sha256 `7495942455bb`; tree on `ad2e1ba374aa`: `e0e6a530627c` to `63b84a481c49`. It applies unchanged over the trial's 02 to 60 and after A, B and D; none of those needs it.
