@@ -4,7 +4,7 @@ Made on `claude/lane-after-release-set` at 7e54fc738. Apply in order with `git a
 
 **03 was cut again after audit six** (first cut `e49ab5b6f9d4`, tree `ea25b0dd345e`; 01 and 02 are unchanged). See "What the audit found" below.
 
-**On top of `slice-patches/launch-trial-other-side/`, 01 to 25** (tip ef6131163, tree `bb7c4f0fb3ab`): 01 and 02 go on as they are. Use `03-joined-on-the-launch-trial` in place of 03: one ledger file, `SignInAccess.jsx.json`, holds both sides. Tree after: `606cccd48c69`. The ledger check and the six suites these patches touch pass there.
+**For the launch trial use `03-after-33`** in place of 03. 01 and 02 are already in that trial, as 31 and 32. It was cut on tip d84b42b9a with 02 to 32 and then number 33, THE-LAST-PLACES-FOLLOW-THE-DISTRICT (`13cdbc315c31`): tree `79959a0c3973` before, `d7f7d834e4a6` after. 33 already mends a student's closed assignment and the count of missing work, in the same words as mine. Those two are left out here, so no sentence is changed twice. The rest is as audit six is reading it in 03. It replaces `03-joined-on-the-launch-trial` (`c2102fa2ab15`). Checked on it: 1,415 tests in the suites that read its files, the ledger, lint and the writing standard. The full platform suite is running.
 
 | Patch | Mends | A real user sees |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ sha256:
 ```
 3368213ac924bf213ac579040765fe90bae62dab53cb7778e7211f156370cf5e  01-regression-calculator-y-column.patch
 0811aa1ef24cde545a81de26dd38e8cdd539debf74c55e5e883ea6131a7df672  02-support-status-label.patch
-c2102fa2ab156fce4b912cd94fec29ee52c8d9a403d335521b67d6637d47705d  03-joined-on-the-launch-trial.patch
+f3a88a63214a2fda7cbd35184862f86dd2cf663cecf24b233de6d1bb7fe6f964  03-after-33.patch
 3bdfcf905546a1d166f308591fab10963d2d04015f2060639be9afc252b2987e  03-words-the-district-does-not-have.patch
 ```
 
