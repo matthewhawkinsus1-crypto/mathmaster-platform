@@ -14,6 +14,7 @@ import {
 import { inequalitySolutionRepresentationStages } from '../../../functions/shared/toolMath/algebra-relations/inequalityRepresentationPolicy.mjs';
 import { relationSourceFromQuestion, usesRelationWorkspace } from '../../../functions/shared/serverGrading/stepAlgebraRouting.mjs';
 import { radicalAuthoringProblem } from './radicalEquationIntent.js';
+import { fractionPowerProblem, fractionPowerWarning } from './fractionPowerEquations.js';
 import { relationGivenProductProblem } from './relationGivenProducts.js';
 import { specialCaseConclusion, specialCaseOnBalanceWorkspace } from './specialCaseEquations.js';
 
@@ -561,6 +562,10 @@ const validateBuiltQuestionSemantics = (question = {}, { label = 'Question' } = 
   if (specialCase) {
     warnings.push(`${label} (${type}) has an equation whose variable cancels, "${relationSourceFromQuestion(question)}": ${specialCase === 'noSolution' ? 'no number is a solution' : 'every number is a solution'}. On the balance workspace a student's own steps reach a statement with no variable, and the question can never be finished. Add "relationWorkspace": true, so it opens in the relation workspace, where the student concludes "${specialCaseConclusion(specialCase)}" once their steps reach that statement (importing the lesson again does this). Give the one-solution equations beside it "relationWorkspace": true as well, so the workspace does not tell students which equations are the special cases.`);
   }
+  // A power written as a fraction, x^(1/3) = -2, has no tool that undoes it.
+  // As a root it can be finished (fractionPowerEquations.js). Warned about, never refused.
+  const fractionPower = ['stepAlgebra', 'algebra'].includes(String(type)) ? fractionPowerProblem(question) : null;
+  if (fractionPower) warnings.push(`${label} (${type}) ${fractionPowerWarning(fractionPower)}`);
   // Once a question has a workflow, the workflow is the renderer contract.
   // Applying legacy type-required fields on top of it recreates the exact V5
   // bug this layer is meant to prevent (for example, a functionGraph workflow
