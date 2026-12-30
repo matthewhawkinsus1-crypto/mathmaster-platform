@@ -18,12 +18,12 @@ index 000000000..240158efa
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 new file mode 100644
-index 000000000..99540fc67
+index 000000000..baebee231
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b34ccd75923ebf43","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"73ca631ac383eb19","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
 new file mode 100644
@@ -235,7 +235,7 @@ index 000000000..692f6a275
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 new file mode 100644
-index 000000000..f805dd00c
+index 000000000..bdb967e3f
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 @@ -0,0 +1,233 @@
@@ -363,11 +363,11 @@ index 000000000..f805dd00c
 +    {
 +      id: 'inverse-with-a-minus-sign',
 +      covers: ['h:q_classwork-2_2_4'],
-+      problem: 'Find the inverse of $g(x) = -7x + 55$, and the slope of the inverse.',
-+      es: { problem: 'Halla la inversa de $g(x) = -7x + 55$ y la pendiente de la inversa.', answer: '$g^{-1}(x) = -\\frac{1}{7}x + 5$, con pendiente $-\\frac{1}{7}$.' },
++      problem: 'Find the inverse of $g(x) = -7x + 35$, and the slope of the inverse.',
++      es: { problem: 'Halla la inversa de $g(x) = -7x + 35$ y la pendiente de la inversa.', answer: '$g^{-1}(x) = -\\frac{1}{7}x + 5$, con pendiente $-\\frac{1}{7}$.' },
 +      start: 'x = -7y + 35',
 +      steps: [
-+        { line: { from: 'y = -7x + 55', doing: 'x \\leftrightarrow y', gives: 'x = -7y + 35' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then let $x$ and $y$ trade places.', 'The inverse starts from the outputs and goes back to the inputs.', 'Escribe $y$ en lugar de $g(x)$. Luego $x$ y $y$ cambian de lugar.', 'La inversa empieza en las salidas y vuelve a las entradas.') },
++        { line: { from: 'y = -7x + 35', doing: 'x \\leftrightarrow y', gives: 'x = -7y + 35' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then let $x$ and $y$ trade places.', 'The inverse starts from the outputs and goes back to the inputs.', 'Escribe $y$ en lugar de $g(x)$. Luego $x$ y $y$ cambian de lugar.', 'La inversa empieza en las salidas y vuelve a las entradas.') },
 +        { line: { doing: 'x - 35 = -7y + 35 - 35', gives: 'x - 35 = -7y' }, keeps: 'solutions', ...w('Subtract 35 from both sides.', 'The minus sign belongs to the 7, so it stays.', 'Resta 35 de los dos lados.', 'El signo menos es del 7, así que se queda.') },
 +        { line: { doing: '\\frac{x - 35}{-7} = \\frac{-7y}{-7}', gives: 'y = \\frac{x - 35}{-7}' }, keeps: 'solutions', ...w('Divide both sides by $-7$.', 'Divide by the whole number in front, sign included.', 'Divide los dos lados entre $-7$.', 'Divide entre todo el número de delante, con su signo.') },
 +        { line: { doing: 'y = \\frac{x}{-7} + \\frac{-35}{-7}', gives: 'y = -\\frac{1}{7}x + 5' }, keeps: 'solutions', ...w('Divide each part by $-7$.', 'Now the number that multiplies x is the slope.', 'Divide cada parte entre $-7$.', 'Ahora el número que multiplica a x es la pendiente.') },
