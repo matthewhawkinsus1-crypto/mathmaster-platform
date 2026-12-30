@@ -1,6 +1,6 @@
 # The one paste for the owner's terminal
 
-**Not before audit ten has taken the runner.** The owner's yes: Q774, 30 December 2026.
+**Ready for the owner.** Audit ten took this runner on 30 December 2026 (`b043c8382`). The owner's yes: Q774, the same day. Use only the line below: two earlier runners must not be run.
 
 **First, the key:** open `platform.claude.com`, sign in to the company's account, open **API keys**, press **Create key**, name it, and copy it. If the account has no monthly spending limit, set one.
 
