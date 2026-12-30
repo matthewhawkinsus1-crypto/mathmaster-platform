@@ -165,6 +165,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:09 UTC: track 14 audit: 01 TAKE; 02 and 03 NOT to be taken, being cut again; track 1's pair confirmed
+
+**Track 14** (audit by the exams hints auditor; page `docs/handoffs/lanes/audit-t14.md` on `claude/lane-audit-t15c`):
+- 01 ONE EXAMPLE FOR EVERYONE (`6eb687277e71`): TAKE, no change owed. One gap in its reader is to be mended before any screen asks for these examples (on the auditor's page); the lane does it as a small follow-up.
+- 02 (`ce95df562566`) and 03 (`22069e2e46ad`): NO VERDICT; **do not take these sums.** Two faults found with the switch on, the lane agrees, and both are being cut again (detail with the owner). The screen's part of 02 had no test: two of the auditor's breaks went unnoticed; tests are owed.
+- Switches off: all four trees build the same site, 745 files, byte for byte; ledger 0 on each by the repository's own command in one step from `9c9f13f819e7` (02 alone is 0 as well). The two rewritten tests are not loosened: each goes red when what it holds is broken.
+- My ruling for the re-cut: where the cure leaves an example with nothing to play in its place, nothing plays.
+
+**Track 1** (page `docs/handoffs/lanes/audit-t01.md` at `8666db723`): the pair 02 + 03 WITHOUT 01 on the bare base `ad2e1ba374aa`: trees `901943a04068`, then `2f9f1541bc78`: TAKE, both, switched off; 830 built files identical with the switch off, first load unchanged, ledger 0, lint 0, near tests 938 of 938. READY waits only for the lane's whole unit suite on that tree. 04 (`aa7ceb8b8a88`): nothing owed on its lines now that the list gives the new view its own row; it waits for its whole suite. The auditor's own run on all four together (tree `6880ccfff0de`): two of four parts ended; 7 tests in 2 files went red as 60-second load timeouts while that machine was overloaded, both files passing alone 7 of 7; tools 2,165 of 2,165; final counts to come.
+
+**Track 10:** an earlier reader notes that patch 5 (the space under "Export all contact history") adds its gap only below 640 px, while the button also drops and touches at 640 to 1024 in some views; passed to the lane and its auditor; B3's wording may widen to "on a phone or a narrow window".
+
 ## 30 December 2026, 18:04 UTC: audit one: track 17's third cut TAKE; track 18's second cut TAKE WITH CHANGES, two
 
 `claude/lane-t17-shared-graders` at `a0d5e3649`, base `ad2e1ba374aa`.
