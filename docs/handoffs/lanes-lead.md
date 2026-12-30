@@ -141,6 +141,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:33 UTC, 30 December 2026: row 63's split timed: both halves pass and fit CI's 35 minutes
+
+- Track 3's finisher, sealed rig, once each, on `15721e4313bc` (`fb27995c347f` plus WORKFLOW-03 `bf16dc607025…` and WORKFLOW-04 `7745b6548bb0…`): pass3-student-screens-2, 17 of 17 steps, 18 min 42 s; the new pass3-student-screens-3, 5 of 5 steps, 17 min 27 s. Undivided the job took 41 to 44 minutes on lanes' machines. The planner names both; each of the 22 steps runs once.
+- TO THE INTEGRATOR: 03 and 04 land together; pass3-student-screens-3 is a NEW CHECK NAME. On track 3's final full end the tree with both is `df1de8b5c630b0a379253810dc23bb6fb6d9149b`. An audit read is asked of the printed-worksheet audit (01:35 UTC).
+- Row 60's lane on `fc3d062eb302` (the full end before the calculator): polish-screens 28 of 28, polish-screens-2 31 of 31, teacher-new-view 4 of 4, sealed rig, no alarm. None of the three opens the four-function calculator, so they are not asked again on the last end.
+- Running: the one whole run on `dfe325c7aaab`, then the finisher's four browser jobs. Row 30's lane has not yet reported.
+
 ## 01:26 UTC, 30 December 2026: track 1, patch 16 delivered (lane 1c's sign-in names from the demo's own data)
 
 - `claude/lane-demo-student-five-minutes` at `10d2cee23`, `slice-patches/demo-student-five-minutes/4-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, sha256 `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa`. After the line's 15: `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1` to `662a749522501e3a3ed89bbbe9cc8fb4a595252b`. Audit: TAKE (01:25 UTC).
