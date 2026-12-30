@@ -141,6 +141,16 @@ test('a waiting draft with a hint of its own is allowed, and named for a person 
   assert.match(stdout, /READ THIS: drafts\/fidelity-v2\/algebra1\/A\.2A\.json, mm_A_2A_v2_bounded-range .*A hint for the waiting form\./);
 });
 
+const twice = (...files) => files.forEach((file) => {
+  const source = readFileSync(join(tree, file), 'utf8');
+  const at = source.indexOf('"expected":', source.indexOf('"id": "mm_A_5A_v2_two-step"'));
+  writeFileSync(join(tree, file), `${source.slice(0, at)}"expected": "777",\n          ${source.slice(at)}`);
+  JSON.parse(readFileSync(join(tree, file), 'utf8'));
+});
+refuses('a key written twice in the bank', /writes a key twice/, () => { twice(SEED, SERVED); commit(); });
+refuses('a key written twice in a draft', /drafts\/algebra1\.json writes a key twice/, () => { twice('drafts/algebra1.json'); commit(); });
+refuses('a bank laid out another way', /not laid out the usual way/, () => { [SEED, SERVED].forEach((file) => writeFileSync(join(tree, file), readFileSync(join(tree, file), 'utf8').replace('\n  "documents"', '\n\n  "documents"'))); commit(); });
+
 // Three more of the lane's.
 refuses('a test deleted', /D tests\/platform\/pathBankSeed/, () => { git('rm', '-q', 'tests/platform/pathBankSeed.test.mjs'); commit(); });
 refuses('a waiting draft that is no longer one version ahead', /no longer is/, () => {

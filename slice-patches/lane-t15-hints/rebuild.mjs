@@ -18,7 +18,8 @@
  *   - no file is deleted or moved, and only banks, drafts, lesson files, tests, documents and slice-patches/
  *     are changed: no code, no built file
  *   - a bank or a draft differs only in the supportHints and familyVersion of a family, and the supportHints of
- *     its versions; the same key anywhere else counts as a change. A hint is words, a version a whole number
+ *     its versions; the same key anywhere else counts as a change. A hint is words, a version a whole number, and no key is
+ *     written twice
  *   - a family whose hints changed is exactly one version up. Two patches can both raise a family from 4 to 5, and
  *     git joins that without a clash
  *   - every draft in drafts/ that holds a changed family went with it: a draft that was the bank's copy still is,
@@ -69,7 +70,17 @@ const ALLOWED = [/^seed\/pathQuestionBank\/\w+_seed\.json$/, /^functions\/seeds\
 const strangers = changed.filter((file) => !ALLOWED.some((pattern) => pattern.test(file)));
 if (strangers.length) stop(`a hint patch may not change ${strangers.join(', ')}`);
 
-const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+// The text, piece by piece, with spaces left out and each string and number written the usual way.
+const pieces = (text) => (text.match(/"(?:[^"\\]|\\.)*"|[-+.\w]+|[^\s\w]/g) || []).map((piece) => (/^["\d-]/.test(piece) ? JSON.stringify(JSON.parse(piece)) : piece)).join('');
+/** JSON.parse keeps the last of a key written twice and says nothing, so the text itself is compared with what was read. */
+const read = (file) => {
+  const text = readFileSync(file, 'utf8');
+  const value = JSON.parse(text);
+  if (pieces(text) !== JSON.stringify(value)) stop(`${file} writes a key twice, or holds text that is lost when it is read`);
+  return value;
+};
+/** A bank is also laid out the usual way: 6e-05 is the one other spelling in it. */
+const laidOut = (text) => text.replace(/^(\s*(?:"(?:[^"\\]|\\.)*": )?)(-?[\d.]+[eE][-+]?\d+)(,?)$/gm, (line, before, number, comma) => `${before}${JSON.stringify(Number(number))}${comma}`);
 const readBase = (file) => {
   const shown = spawnSync('git', ['show', `${base}:${file}`], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
   if (shown.status !== 0) stop(`${file} is not on ${base}: a hint patch adds no bank and no draft`);
@@ -114,6 +125,7 @@ const checkFamilies = (file) => {
 banks.forEach((file) => {
   const seed = file.replace('functions/seeds/', 'seed/');
   if (readFileSync(file, 'utf8') !== readFileSync(seed, 'utf8')) stop(`${file} and ${seed} are not the same`);
+  if (laidOut(readFileSync(file, 'utf8')).trimEnd() !== JSON.stringify(read(file), null, 2)) stop(`${file} is not laid out the usual way`);
   checkFamilies(file).forEach((family) => served.add(family.id));
 });
 changed.filter((file) => file.startsWith('seed/') && !banks.includes(`functions/${file.replace('seed/', 'seeds/')}`)).forEach((file) => stop(`${file} is changed and its copy under functions/ is not`));
