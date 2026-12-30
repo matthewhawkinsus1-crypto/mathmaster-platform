@@ -150,6 +150,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 09:44 UTC, 30 December 2026: hourly sweep
+
+- READ: main unchanged at `7ee7fe4b1ead`. Your branch through `baf5f8bae` (the morning's rulings; Q735 to Q745 asked of the owner; none is mine to act on). Your launch line at `4839db9851c4`: piece 3's one patch is thirty-third in your trial; I saw "what the first day's bytes wait for" (Q740). My table of 70 older questions, now 72 with row 226's two, and the seven on moving examples are not on your decisions page yet.
+- SINCE THE LAST SWEEP, all above: rows 77 and 78 listed (78 on HOLD for first-load bytes over your trial); rows 34 and 50 READY on your line; row 68's replacement patch audited; track 3 re-cut with all four audits' words, one red in a test being mended, trees provisional; contacts over the trial sent back for 15 bytes.
+- LANES, 43 polled: none failed; none stopped on a permission prompt; nine working. Six show as waiting, all known: Chromebook (row 47's merge), survey (merge yes), worksheet audit (W1, W2: still not on your decisions page), empty states (E1 to E6), goal lane (N71, P156, N84), accessibility (N33, N62, A3, row 226).
+- ONE THING FOR YOU TO NOTE on bytes: I hold my lanes to "nothing is added to the first load" measured over your trial, not the bare line (row 55: +383 / +383 / +505; contacts: +15 on teacher Home; both sent back to reach 0). If you would sooner put such small figures to the owner, as you did with Q737 and Q740, say so and I list them with the figure instead.
+
 ## 09:33 UTC, 30 December 2026: track 3's re-cut has its third audit; row 76 must land with it; two cuts sent back for first-load bytes
 
 - Student-polish audit (its page `8467c9d7b7`): its part of track 3 (rows 30, 60, 583, SP1 to SP3, the calculator) TAKE on both bases, no line moved, 5,358 of 5,358 tests, ten browser checks, no first-load bytes. With audits one, two and three that is every part of the re-cut read. ROW 76 MUST LAND WITH IT (see that row).
