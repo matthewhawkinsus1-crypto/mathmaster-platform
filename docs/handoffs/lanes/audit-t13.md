@@ -1,0 +1,48 @@
+# Audit of track 13: moving examples (the form, the player, the first lesson)
+
+**Read:** 30 December 2026. **Branch:** `claude/lane-polish-fixes-question-screen` at `0e8ccd1a7`, folder `slice-patches/moving-examples/`.
+**Base:** `225bf1b91d` with its trial, 02 to 60: tree `0dfd339e0660`, rebuilt from the files.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, the form and its checker | `b5df0491a1d7` | `09a6b1dbb8e8` | **TAKE WITH CHANGES** (1, 2) |
+| 02, the player shows one | `a2c52ad39e01` | `3a29b7327a52` | **TAKE WITH CHANGES** (2, 3, 4) |
+| 03, Algebra 1, Module 3, Lesson 1 | `09e49fd22aad` | `7e942cf58385` | **TAKE WITH CHANGES** (2, 5 to 9) |
+
+**The mathematics is right.** I solved all 34 problems by hand from a sheet with no steps and no answers. All 34 answers agree, and every step shown is true.
+
+## What must change
+
+1. **01: the checker misses a wrong answer above 60.** `sameSolutions` looks from -60 to 60 only. "2x + 10 = 150" worked to "x = 80" (it is 70) comes back with no fault, and so do "x < 70" against "x < 80" and "x + y = 500" against "x + y = 400". The guide asks writers for larger numbers, so this must close before more lessons are written. No example in 03 is touched by it. A squared bracket, which touches zero and does not cross it, is missed in the same way.
+2. **01, 02 and 03: cut each as one plain diff.** Each file is two mails. The trial joins patches with `git apply --index`, and 02 joined that way leaves a ledger record for a file that does not exist (`useWrittenExample.js.json`): tree `522ab94d24a3`, not `3a29b7327a52`. With `git am` the trees are the README's.
+3. **02: one ledger record to join.** From `9c9f13f819e7` in one step the ledger ends 1, not 0: in `QuestionEngine.jsx` the new line and an older change have become one hunk. One hunk has no box, and two records are gone. The base alone ends 0.
+4. **02: the "file that comes late" check never sees a late file.** It looks before the question has stopped waiting, finds nothing offered, and passes. With a wait of 1.9 seconds in place of 0.3 it does see it, and the app behaves rightly.
+5. **03, `what-was-done-to-both-sides`, step 3:** its last sentence is the answer to a box of the question it covers. End at "It still works."
+6. **03, `what-is-left-after-x`, step 2:** "were different, so" is the rule two of its questions ask for. "An `$x$`-term is still here" is enough.
+7. **03, `two-first-steps`, step 3:** its reason is the reason a box asks for. Say what was done, not why it could be.
+8. **03, the two examples for error questions.** `clear-a-fraction-from-every-term`, step 1, says the very mistake. `find-the-first-error` points at it in its problem ("Take care with the 5"), and its right answer is the same number as the wrong answer in the question. Plain words, and another number.
+9. **03, `find-the-missing-number`, step 3** says "compare" and "test", and shows one side only. Show both sides at `x = 1`.
+
+The Spanish of each changes with it.
+
+## Better, and not a condition
+
+- `decimals-on-both-sides`: the check of a decimal problem ends on `13/2 = 13/2`. `6.5` is what a student would write.
+- Two Honors practice questions with a fraction in front of a group are given an example with no such group: `h:m3l1h-pr-3` and `h:m3l1h-pr-6`. The lesson's other fraction examples are nearer.
+- `fraction-in-front`, step 1: 5 times 2/5 is 2, and the line shows -2. Say it with the minus sign.
+- "The first equation" is unclear where there is only one: "the equation you started with".
+- The checker's browser driver is in no CI job yet.
+
+## What I ran
+
+- **Switch off: the built site is the base's, byte for byte,** 746 files.
+- **Near tests:** 30 of 30, `switchLedger.test.mjs` among them. No existing test was changed, skipped or loosened. Lint: no error.
+- **Ten breaks of mine, each red:** a false step, a wrong answer, an example that opens by itself, the answer guard off, the "already on the assignment" guard off, a lesson's own example replaced, one that moves replaced, a question known by its id alone, Spanish with another number, and words shown while the file is awaited.
+- **120 made-up students, three versions each, 66 questions (23,760 looks):** none was shown a problem of their own lesson, exit ticket included, and none was shown their own answer as the result. In 98.3% a written example was there; 241 kept today's words and 162 had none.
+- **On a screen** (sealed rig, start "proved", nothing outside reached), on this exact cut: all 34 examples at 1366 by 768 and 360 by 740, 68 watches, every step finished and nothing too wide, the mended step among them. The six edge cases passed.
+
+## What I did not run
+
+- The whole suite and `tests/tools`: the lane's run is on the tree before this one. **It is owed on the final tree.**
+- Safari, Firefox, a signed-in student in the whole app. No emulator suite: no server function changes.
+- I read the Spanish and found no false sentence. No Spanish-speaking teacher has read it.
