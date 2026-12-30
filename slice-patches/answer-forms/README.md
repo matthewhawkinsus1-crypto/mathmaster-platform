@@ -5,8 +5,12 @@ The list these answer: `docs/handoffs/lanes/answer-checker-survey-track16.md`. W
 
 | # | sha256 | Tree after | What |
 | --- | --- | --- | --- |
-| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY` | `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d` | `e3b166a97b8af5e8c5c0308ae41e1b5d5ada3395` | W1 to W5 of the list |
-| `01-….on-trial-3c48a26a` | `fe52a8e513387e9edf2645aaf29a5f3f8b4e4a655b9e97020e5814476ce2ce5a` | `dada08604f83395e05944053b2c82cd63307c33b` | the same, over the integrator's trial |
+| `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY` | `ab4d7399d847a44b7ead7b433482cc723441d0e6da903cf81b98fe1b4c01e2d2` | `335cb22daca2b85a9c42a84dc7dbd5ab1841d54f` | W1 to W5 of the list |
+| `01-….on-trial-3c48a26a` | `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9` | `0d411d0630c5f35ef42ff21d39638e1229f7ebf6` | the same, over the integrator's trial |
+
+**WITHDRAWN: `7b4b17288ed2` (tree `e3b166a97b8a`) and `fe52a8e51338` (tree `dada08604f83`).** They lacked the switch's row in
+`docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so `switchLedger.test.mjs` failed. The two above are the same with that
+one line added; no code or test line differs. The verdicts and the site build below were proved on the withdrawn trees.
 
 ## 01
 
@@ -31,7 +35,7 @@ an answer right.
   from the key and the entry with a reader of its own: all 6,981 are right. None goes from right to wrong.
 - **Failing first:** without the calls in the four graders, 28 of the first 62 tests failed.
 - **Broken on purpose:** 24 breaks, 24 seen by the tests.
-- **Ledger** 0 in one step. **Lint** 0.
+- **Ledger** 0 in one step, `switchLedger.test.mjs` green on both trees. **Lint** 0.
 
 `changes.jsonl` is the list of changes for My Math Path and the lessons (1,512). The tests' 5,469 are counted, not listed; the script
 below prints them.

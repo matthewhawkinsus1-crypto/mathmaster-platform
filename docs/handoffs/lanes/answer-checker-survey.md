@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 16:34 UTC. Track 16, patch 1 CUT AGAIN: the switch's row was missing from the plans page, and `switchLedger.test.mjs` was red.** One line added, no code or test line changed. **Withdrawn: `7b4b17288ed2` and `fe52a8e51338`.**
+  - On `225bf1b91d64`: `ab4d7399d847a44b7ead7b433482cc723441d0e6da903cf81b98fe1b4c01e2d2`, tree `335cb22daca2b85a9c42a84dc7dbd5ab1841d54f`.
+  - Over the trial at `3c48a26ae7e4`: `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9`, tree `0d411d0630c5f35ef42ff21d39638e1229f7ebf6`.
+  - On each: `switchLedger.test.mjs` and its own tests, 77, 0 fail; ledger 0. The whole suite now running is on the withdrawn tree, so that one test will be red there.
 - **2026-12-30 16:19 UTC. Track 16, patch 1 cut again over the integrator's trial:** `01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.on-trial-3c48a26a.patch`, `fe52a8e513387e9edf2645aaf29a5f3f8b4e4a655b9e97020e5814476ce2ce5a`. On `3c48a26ae7e4` with 02 to 61 of the trial (tree `c6e8e9b791d1`), tree after `dada08604f83395e05944053b2c82cd63307c33b`. Same added and removed lines; one ledger record and the places in `vite.config.js` moved. Ledger 0, own tests 63 of 63, off and on proved again there.
   - Waiting on the first cut's tree: the whole suite (running), then five browser jobs and two emulator suites, switch off and on.
 - **2026-12-30 16:11 UTC. Track 16: the 42 step-by-step questions left over are run, and all 42 belong in the list.** Step-by-step equations are 124 now, and (a) is 224 questions. Detail with the owner. Still not done: the typed boxes inside the lesson tools. Patch 1's whole suite is still running.
