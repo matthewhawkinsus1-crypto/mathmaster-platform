@@ -4,8 +4,9 @@
 limit; this lets its longest check run on a second machine at the same time, so nothing is dropped, nothing a student or
 teacher sees changes, and the answer comes sooner.
 
-One file, `WORKFLOW-SPLIT-PASS3-STUDENT-SCREENS.patch` (hash in `SHA256SUMS`): the workflow and the two tests that list
-CI's steps, together, because the tests are red without the workflow. **`pass3-student-question` is a new check name**,
+`WORKFLOW-SPLIT-PASS3-STUDENT-SCREENS.patch` (hashes in `SHA256SUMS`): the workflow and the two tests that list
+CI's steps, together, because the tests are red without the workflow. Then
+`WORKFLOW-SPLIT-THEN-ONE-TEST-LINE.patch`, a test only. **`pass3-student-question` is a new check name**,
 for the list of required checks if that list names jobs.
 
 ## What moves
@@ -49,12 +50,12 @@ So undivided it should still pass on CI. The split is for room, not a mend of so
 
 Plain `git am`, alone or after track 3's `WORKFLOW-01` to `04` (row 63 divides the other job, `-2`; the two do not meet).
 
-| On | End tree |
-| --- | --- |
-| track 3's end `48cb80b8d047` | `0287d7674bee3424998e00b2cf9e348a041dee25` |
-| the same after WORKFLOW-01 to 04 (`59a6b1e15db2`) | `50075240b592221a77702fe06a99a81e24fa8217` |
-| this lane's end `f8e9426c8788` | `c050f491495e6ed645b8d146804406e5fd01f4d2` |
-| the same after WORKFLOW-01 to 04 | `59cfdde520a73c2e82d45367e219e2ab28fb6a45` |
+| On | After the split | After the one test line: END |
+| --- | --- | --- |
+| track 3's end `48cb80b8d047` | `196fead7adcc` | `0287d7674bee3424998e00b2cf9e348a041dee25` |
+| the same after WORKFLOW-01 to 04 (`59a6b1e15db2`) | `ea509bcd0b4b` | `50075240b592221a77702fe06a99a81e24fa8217` |
+| this lane's end `f8e9426c8788` | `9a20a4bd5ac4` | `c050f491495e6ed645b8d146804406e5fd01f4d2` |
+| the same after WORKFLOW-01 to 04 | `33a7742af94e` | `59cfdde520a73c2e82d45367e219e2ab28fb6a45` |
 
 It needs the launch list's four new steps under it: it does not apply on today's `main`, which has neither them nor the
 time problem. Ledger from `23f5bdcca` on the last: 0.
@@ -67,7 +68,6 @@ stops when the one before it fails, a changed command, no browser, the tests wit
 the workflow without the new test lines; so the file is one piece.
 
 **Audit (student-polish auditor, 30 December, 23:34 UTC, `docs/handoffs/lanes/audit-r30-ci-split.md` on
-`claude/lane-audit-t15c`): TAKE** of the first form, `4f515c1f1dc4`. It found that `if: false` on the new job, or on its
-step, turned no test red. One line in the new test holds both now, each red when tried; that is the only difference
-between the first form and this one, and the audit is asked to read it. The timing runs were on the first form's tree
-`33a7742af94e`: the same workflow and the same browser checks.
+`claude/lane-audit-t15c`): TAKE** of the split, `4f515c1f1dc4`. It found that `if: false` on the new job, or on its step,
+turned no test red. The second file holds both in one line, each red when tried; the audit is asked to read it. The
+timing runs were on the split's tree `33a7742af94e`; the second file changes no workflow and no browser check.

@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 23:35:50 +0000
+Subject: [PATCH] Tests: the question frame check's own job cannot be switched
+ off unseen
+
+`if: false` on pass3-student-question, or on its one step, turned no test red
+(the audit's finding). One line holds both. It goes after the split.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
+---
+ tests/platform/ciLongJobSplits.test.mjs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/platform/ciLongJobSplits.test.mjs b/tests/platform/ciLongJobSplits.test.mjs
+index 9a21ae3da499eb204dd1c2112f32d8e65b770c8b..bb172cd6dc6b3dd18f27da0851679d97378478b6 100644
+--- a/tests/platform/ciLongJobSplits.test.mjs
++++ b/tests/platform/ciLongJobSplits.test.mjs
+@@ -167,6 +167,7 @@ test('pass3-student-question runs the question frame alone, and neither job is g
+   }
+   const drivers = (job) => stepsOf(jobs[job]).map(runOf).filter((run) => run?.startsWith('node tests/browser/'));
+   assert.deepEqual(drivers('pass3-student-question'), ['node tests/browser/newStudentViewQuestion.mjs']);
++  assert.doesNotMatch(jobs['pass3-student-question'], /^\s*(?:- )?if:/m, 'nothing can leave the job or its one step out');
+   // The drivers that stay are given the server they had, before the first of them.
+   const names = stepsOf(jobs['pass3-student-screens']).map(nameOf);
+   const server = names.indexOf('Start the harness server');
+-- 
+2.43.0
+

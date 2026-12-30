@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 23:34:22 +0000
+Date: Wed, 30 Dec 2026 22:58:04 +0000
 Subject: [PATCH] WORKFLOW: the question frame check has a job of its own,
  every step kept
 
@@ -13,9 +13,9 @@ tests that hold which job runs what go with it, in this one file.
 Claude-Session: https://claude.ai/code/session_01L3q7PNrjX5RPPPVm3uWqWv
 ---
  .../student-runtime-browser-gates.yml         | 22 +++++++++---
- tests/platform/ciLongJobSplits.test.mjs       | 36 +++++++++++++++++++
+ tests/platform/ciLongJobSplits.test.mjs       | 35 +++++++++++++++++++
  .../platform/pass3BrowserDriversInCi.test.mjs |  2 ++
- 3 files changed, 55 insertions(+), 5 deletions(-)
+ 3 files changed, 54 insertions(+), 5 deletions(-)
 
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
 index 198d15e37456146146a5f4117b1401a00873ee59..c17b38c0291ffbc99e9983b1e3ba9fb10ef8f7c2 100644
@@ -65,7 +65,7 @@ index 198d15e37456146146a5f4117b1401a00873ee59..c17b38c0291ffbc99e9983b1e3ba9fb1
    pass3-student-screens-2:
      runs-on: ubuntu-24.04
 diff --git a/tests/platform/ciLongJobSplits.test.mjs b/tests/platform/ciLongJobSplits.test.mjs
-index 1261b2cde64b24faa12c801f11dfaea10dbf5083..bb172cd6dc6b3dd18f27da0851679d97378478b6 100644
+index 1261b2cde64b24faa12c801f11dfaea10dbf5083..9a21ae3da499eb204dd1c2112f32d8e65b770c8b 100644
 --- a/tests/platform/ciLongJobSplits.test.mjs
 +++ b/tests/platform/ciLongJobSplits.test.mjs
 @@ -94,6 +94,27 @@ const SPLITS = [
@@ -96,7 +96,7 @@ index 1261b2cde64b24faa12c801f11dfaea10dbf5083..bb172cd6dc6b3dd18f27da0851679d97
  ];
  
  const nameOf = (step) => step.match(/^ {6}- name: (.+)$/m)?.[1] ?? null;
-@@ -137,3 +158,18 @@ for (const split of SPLITS) {
+@@ -137,3 +158,17 @@ for (const split of SPLITS) {
      assert.deepEqual(elsewhere, []);
    });
  }
@@ -109,7 +109,6 @@ index 1261b2cde64b24faa12c801f11dfaea10dbf5083..bb172cd6dc6b3dd18f27da0851679d97
 +  }
 +  const drivers = (job) => stepsOf(jobs[job]).map(runOf).filter((run) => run?.startsWith('node tests/browser/'));
 +  assert.deepEqual(drivers('pass3-student-question'), ['node tests/browser/newStudentViewQuestion.mjs']);
-+  assert.doesNotMatch(jobs['pass3-student-question'], /^\s*(?:- )?if:/m, 'nothing can leave the job or its one step out');
 +  // The drivers that stay are given the server they had, before the first of them.
 +  const names = stepsOf(jobs['pass3-student-screens']).map(nameOf);
 +  const server = names.indexOf('Start the harness server');
