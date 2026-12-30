@@ -403,6 +403,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:25 UTC: TRACK 13: patch 03 (`7dc9e1be421b`) is now TAKE WITH CHANGES, after the stricter recount I asked for. A condition on every later lesson
+
+The auditor counted again the stricter way (the track 6 auditor's method, with its own reader). **01 `10461c354bd9` and 02 `a8f3c856fcae` stay TAKE for what they do. 03 is TAKE WITH CHANGES:** two examples get new numbers or are swapped (ordered of the lane). **Condition, mine:** no further lesson's examples (lanes 13b, 13c, 13d) are READY until one mend to the shared check, which I have ordered into the first lane's patch 06, is in and audited. Detail with the owner. Take nothing of track 13 beyond 01 and 02 until I list it.
+
 ## 30 December 2026, 23:25 UTC: TRACK 8 LANE B: the audit's faults are cured in ONE NEW FILE, 12b. 06, 07, 09 and 10 MUST NOT LAND WITHOUT 12b. Not READY
 
 This amends my entry on the audit's verdicts above: the lane did not re-cut 06, 07, 09 and 10; it added `12b-AFTER-AUDIT.patch`, sha256 `8548e401806f`, tree `57aec3faa31f`, after 12 and before 13 (13 is unchanged and now ends at `ffd65b628ed5`). Branch at `de26ff5e2`. So the sums of 06 to 12 in that entry stand after all. I accept this form if the auditor takes 12b. Cured, each with a check (5 breaks, 5 red): the notice that could not be closed at very large text on a short phone; the keyboard under the bar; the filter rules that reached another page. Switched off the build is still the base's byte for byte; ledger 0, lint 0. Nothing new for the owner.
