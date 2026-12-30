@@ -1,0 +1,299 @@
+diff --git a/docs/plans/switch-ledger/notes/kept-sign-in-in-every-tab.md b/docs/plans/switch-ledger/notes/kept-sign-in-in-every-tab.md
+new file mode 100644
+index 000000000..b1765e4c8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/kept-sign-in-in-every-tab.md
+@@ -0,0 +1,11 @@
++# A kept sign-in is one sign-in in every tab (lane: teacher view)
++
++Box **a**: the owner's yes, Q838 (30 December).
++
++**The rule:** a sign-in this device keeps ("Keep me signed in", a Google Classroom link) is the same in every tab. A second tab opens signed in and leaves the first as it was; Log Out in one is Log Out in both.
++
++**What was wrong:** such a sign-in is put in `localStorage`, but a page that opened looked in IndexedDB first, moved it there, and the first tab signed out. The second could then not load the account until the first was loaded again. With Google Classroom, Log Out in one tab left the other signed in.
++
++**What does not change:** a sign-in that is not kept is one tab's own. A sign-in an earlier version had moved to IndexedDB is still found.
++
++Held in a browser by cases 4 to 7 of `tests/browser/realRules/lateSignInAnswer.mjs`.
+diff --git a/docs/plans/switch-ledger/src/auth/startAuth.js.json b/docs/plans/switch-ledger/src/auth/startAuth.js.json
+new file mode 100644
+index 000000000..a6b534488
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/auth/startAuth.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"238b7dc463b1f3ae","at":"+1,25 (added)","box":"a","what":"A kept sign-in is one in every tab: a page that opens looks where it was put; the owner's yes, Q838 (notes/kept-sign-in-in-every-tab.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/firebaseApp.js.json b/docs/plans/switch-ledger/src/firebaseApp.js.json
+new file mode 100644
+index 000000000..d14c31f44
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/firebaseApp.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"542b516ade97d057","at":"+23","box":"a","what":"A kept sign-in is one in every tab: a page that opens looks where it was put; the owner's yes, Q838 (notes/kept-sign-in-in-every-tab.md)"},
++{"key":"796a8886d0cbf4e6","at":"+21,0","box":"a","what":"A kept sign-in is one in every tab: a page that opens looks where it was put; the owner's yes, Q838 (notes/kept-sign-in-in-every-tab.md)"},
++{"key":"b96dc6ea29bbf551","at":"+39","box":"a","what":"A kept sign-in is one in every tab: a page that opens looks where it was put; the owner's yes, Q838 (notes/kept-sign-in-in-every-tab.md)"}
++]
+diff --git a/src/auth/startAuth.js b/src/auth/startAuth.js
+new file mode 100644
+index 000000000..ee892f233
+--- /dev/null
++++ b/src/auth/startAuth.js
+@@ -0,0 +1,25 @@
++/*
++ * WHERE A PAGE THAT OPENS LOOKS FOR A SIGN-IN: localStorage FIRST.
++ *
++ * A sign-in kept on this device ("Keep me signed in", a Google Classroom
++ * link) is put in localStorage (authService.js). Firebase's own getAuth looks
++ * in IndexedDB first: it moved such a sign-in there when a second tab opened,
++ * and the first tab, finding it gone, signed out. It also listened there for
++ * other tabs, so a Log Out in one Classroom tab was not heard in the other.
++ *
++ * IndexedDB is still read: a sign-in moved there by an earlier version is
++ * found, and moved back.
++ */
++import {
++  browserLocalPersistence,
++  browserPopupRedirectResolver,
++  browserSessionPersistence,
++  indexedDBLocalPersistence,
++  initializeAuth,
++} from 'firebase/auth';
++
++export const startAuth = (app) => initializeAuth(app, {
++  persistence: [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence],
++  // Outside a browser (a test that draws the app in Node) Firebase gives an error object here, not its class.
++  popupRedirectResolver: typeof browserPopupRedirectResolver === 'function' ? browserPopupRedirectResolver : undefined,
++});
+diff --git a/src/firebaseApp.js b/src/firebaseApp.js
+index 140b7a325..6e85f3e3b 100644
+--- a/src/firebaseApp.js
++++ b/src/firebaseApp.js
+@@ -19,8 +19,8 @@
+  * (tests/browser/emulator/firebaseEmulator.js stands in for both).
+  */
+ import { initializeApp, getApps, getApp } from 'firebase/app';
+-import { getAuth } from 'firebase/auth';
+ import { getFunctions } from 'firebase/functions';
++import { startAuth } from './auth/startAuth.js';
+ 
+ const firebaseConfig = {
+   apiKey: 'AIzaSyDRpBiB5X7OIzt5hy5nI_CHE3_BKJ6iRxc',
+@@ -36,6 +36,6 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+ // Analytics is intentionally not initialized during application startup.
+ // It is optional, and unsupported preview/browser environments should never
+ // be allowed to prevent MathMaster from rendering.
+-export const auth = getAuth(app);
++export const auth = startAuth(app);
+ export const functions = getFunctions(app);
+ export { app };
+diff --git a/tests/browser/emulator/firebaseRealRules.js b/tests/browser/emulator/firebaseRealRules.js
+index 1db872cae..a14a40a1e 100644
+--- a/tests/browser/emulator/firebaseRealRules.js
++++ b/tests/browser/emulator/firebaseRealRules.js
+@@ -16,12 +16,13 @@
+  * on this machine. Anything else and this module refuses to load.
+  */
+ import { initializeApp, getApps, getApp } from 'firebase/app';
+-import { connectAuthEmulator, getAuth, onIdTokenChanged, signInWithCustomToken } from 'firebase/auth';
++import { connectAuthEmulator, onIdTokenChanged, signInWithCustomToken } from 'firebase/auth';
+ import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
+ import {
+   collection, connectFirestoreEmulator, doc, getDoc, getDocs, initializeFirestore, persistentLocalCache,
+   persistentMultipleTabManager, query, where,
+ } from 'firebase/firestore';
++import { startAuth } from '../../../src/auth/startAuth.js';
+ import { carryCallerDistrict } from '../../../src/platform/district/browserCarriesDistrict.js';
+ 
+ const place = globalThis.__REAL_RULES_HARNESS__ || {};
+@@ -34,7 +35,7 @@ if (!LOCAL.test(window.location.host)) throw new Error('The real-rules harness i
+ 
+ const app = getApps().length ? getApp() : initializeApp({ projectId: place.project, apiKey: 'emulator-only' });
+ 
+-export const auth = getAuth(app);
++export const auth = startAuth(app);
+ connectAuthEmulator(auth, `http://${place.auth}`, { disableWarnings: true });
+ 
+ // The app asks for a callable at {host}/{project}/us-central1/{name}. The host
+diff --git a/tests/browser/realRules/lateSignInAnswer.mjs b/tests/browser/realRules/lateSignInAnswer.mjs
+index 000af4bd3..847148b6b 100644
+--- a/tests/browser/realRules/lateSignInAnswer.mjs
++++ b/tests/browser/realRules/lateSignInAnswer.mjs
+@@ -9,12 +9,18 @@
+ //   2  the same, and the question fails instead: they stay in
+ //   3  nobody has signed in: the sign-in screen stays
+ //
++// And a sign-in this device keeps ("Keep me signed in", a Google Classroom link)
++// is one sign-in in every tab: a second tab opens signed in and leaves the first
++// as it was, Log Out in one is Log Out in both, and a sign-in an earlier version
++// had moved to the browser's other store is still found (src/auth/startAuth.js).
++//
+ // Exit code 1 on any finding.
+ import { PIN, newSchoolPage, openRealRulesSchool, probe } from './realRulesSchool.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ 
+ const STUDENT = '910001';
++const LESSON = 'a-today';
+ const PASSWORD = 'made-up-password';
+ 
+ const failures = [];
+@@ -90,9 +96,85 @@ try {
+     } finally { await context.close(); }
+   };
+ 
++  /** Sign in on `page`: a teacher, or the student; `kept` ticks "Keep me signed in". */
++  const signIn = async (page, { asTeacher, kept }) => {
++    await page.locator('.mm-login__roles button', { hasText: asTeacher ? 'Teacher' : 'Student' }).click({ timeout: 180_000 });
++    if (asTeacher) {
++      const passwordWay = page.getByPlaceholder('you@school.org');
++      if (!await passwordWay.isVisible()) await page.locator('.mm-login__link').first().click();
++      await passwordWay.fill(teacher);
++      await page.locator('input[type="password"]').first().fill(PASSWORD);
++    } else {
++      await page.getByPlaceholder('e.g. S1042').first().fill(STUDENT);
++      await page.getByLabel('PIN', { exact: true }).fill(PIN);
++    }
++    if (kept) await page.locator('.mm-login__remember input').check();
++    await page.locator('.mm-login__submit').first().click();
++    await logOutButton(page).waitFor({ timeout: 120_000 });
++  };
++  const logOutButton = (page) => page.getByRole('button', { name: /^Log Out$/i }).first();
++  const signInScreen = (page) => page.locator('.mm-login__roles').first();
++  const isIn = async (page) => await logOutButton(page).isVisible() && !await signInScreen(page).isVisible();
++  const said = async (page) => (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 120);
++  const twoTabs = async (name, { asTeacher = false, kept = true, at = '/' }) => {
++    console.log(`\n== ${name}`);
++    const { context, page: first } = await newSchoolPage(browser);
++    try {
++      await first.goto(`${school.origin}${at}`, { timeout: 180_000 });
++      await signIn(first, { asTeacher, kept });
++      await first.waitForTimeout(2000);
++      const second = await context.newPage();
++      await second.goto(`${school.origin}${at}`, { timeout: 180_000 });
++      await logOutButton(second).waitFor({ timeout: 30_000 }).catch(() => {});
++      await second.waitForTimeout(4000); // other tabs are told, or look, within a second or two
++      check(await isIn(second), 'the second tab is signed in', await said(second));
++      check(await isIn(first), 'and the first still is', await said(first));
++      if (!await isIn(second)) return;
++      await logOutButton(second).click();
++      await signInScreen(first).waitFor({ timeout: 10_000 }).catch(() => {});
++      await first.waitForTimeout(4000); // a teacher's page loads itself once more after a sign-out: what it says then is what counts
++      await signInScreen(first).waitFor({ timeout: 20_000 }).catch(() => {});
++      check(await signInScreen(first).isVisible() && await probe(first, 'signedInAs') === null, 'Log Out in the second signs the first out too', await said(first));
++    } catch (error) {
++      check(false, `${name}: ran to its end`, String(error?.message || error).slice(0, 400));
++    } finally { await context.close(); }
++  };
++  const movedByAnEarlierVersion = async () => {
++    console.log('\n== 7. a sign-in an earlier version moved');
++    const { context, page } = await newSchoolPage(browser);
++    try {
++      await page.goto(`${school.origin}/`, { timeout: 180_000 });
++      await signIn(page, { kept: true });
++      // As Firebase's getAuth left it: in IndexedDB, and not in localStorage.
++      const moved = await page.evaluate(() => new Promise((resolve, reject) => {
++        const key = Object.keys(localStorage).find((name) => name.startsWith('firebase:authUser'));
++        const value = JSON.parse(localStorage.getItem(key));
++        const asked = indexedDB.open('firebaseLocalStorageDb', 1);
++        asked.onupgradeneeded = () => asked.result.createObjectStore('firebaseLocalStorage', { keyPath: 'fbase_key' });
++        asked.onerror = () => reject(asked.error);
++        asked.onsuccess = () => {
++          const change = asked.result.transaction('firebaseLocalStorage', 'readwrite');
++          change.objectStore('firebaseLocalStorage').put({ fbase_key: key, value });
++          change.oncomplete = () => { localStorage.removeItem(key); asked.result.close(); resolve(!localStorage.getItem(key)); };
++          change.onerror = () => reject(change.error);
++        };
++      }));
++      check(moved, 'the sign-in is in the other store only');
++      await page.reload();
++      await logOutButton(page).waitFor({ timeout: 30_000 }).catch(() => {});
++      check(await isIn(page), 'and they are still signed in', await said(page));
++    } catch (error) {
++      check(false, 'a moved sign-in: ran to its end', String(error?.message || error).slice(0, 400));
++    } finally { await context.close(); }
++  };
++
+   await during('1. a student is in when the answer comes', { studentComes: true, fails: false });
+   await during('2. a student is in when the question fails', { studentComes: true, fails: true });
+   await during('3. nobody is in when the answer comes', { studentComes: false, fails: false });
++  await twoTabs('4. a student kept on the device, and a second tab', {});
++  await twoTabs('5. a teacher kept on the device, and a second tab', { asTeacher: true });
++  await twoTabs('6. a student from Google Classroom, and a second link', { kept: false, at: `/?launch=1&assignmentId=${LESSON}&section=classwork` });
++  await movedByAnEarlierVersion();
+ } catch (error) {
+   check(false, 'the journey ran to its end', String(error?.stack || error));
+ } finally {
+@@ -100,5 +182,5 @@ try {
+   await school.close();
+ }
+ 
+-console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nA late answer to an earlier sign-in changed nothing.');
++console.log(failures.length ? `\n${failures.length} finding(s):\n${failures.map((line) => `  - ${line}`).join('\n')}` : '\nA late answer to an earlier sign-in changed nothing, and a kept sign-in is one in every tab.');
+ process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/realRules/logOutSavesDraft.mjs b/tests/browser/realRules/logOutSavesDraft.mjs
+index 5902160d6..31deb48cf 100644
+--- a/tests/browser/realRules/logOutSavesDraft.mjs
++++ b/tests/browser/realRules/logOutSavesDraft.mjs
+@@ -132,8 +132,8 @@ const CASES = {
+     }
+   },
+   closed: async (first) => {
+-    // Kept on the device, as Google Classroom's links and "Keep me signed in" do. A page loaded again keeps
+-    // the sign-in in another of the browser's stores than the one it was put in: both ways are tried.
++    // Kept on the device, as Google Classroom's links and "Keep me signed in" do; on the page signed in on,
++    // and on one that found the sign-in as it was loaded.
+     const context = first.context();
+     await logOut(first);
+     let page = first;
+diff --git a/tests/browser/teacherWorkflow/fakeAuth.js b/tests/browser/teacherWorkflow/fakeAuth.js
+index e8730e7bd..edd80d848 100644
+--- a/tests/browser/teacherWorkflow/fakeAuth.js
++++ b/tests/browser/teacherWorkflow/fakeAuth.js
+@@ -74,7 +74,8 @@ let current = params.get('signedOut') ? null : signedInUser;
+ const observers = new Set();
+ const auth = { get currentUser() { return current; } };
+ 
+-export const getAuth = () => auth;
++export const initializeAuth = () => auth;
++export const browserPopupRedirectResolver = {};
+ export const onAuthStateChanged = (_auth, callback) => {
+   observers.add(callback);
+   setTimeout(() => callback(current), 0);
+@@ -85,6 +86,7 @@ export const onIdTokenChanged = onAuthStateChanged;
+ export class GoogleAuthProvider { setCustomParameters() {} addScope() {} }
+ export const browserLocalPersistence = { type: 'LOCAL' };
+ export const browserSessionPersistence = { type: 'SESSION' };
++export const indexedDBLocalPersistence = { type: 'LOCAL' };
+ export const inMemoryPersistence = { type: 'NONE' };
+ export const setPersistence = async () => {};
+ const signIn = async () => { current = signedInUser; observers.forEach((fn) => fn(current)); return { user: signedInUser }; };
+diff --git a/tests/platform/firstLoadSignInFirestore.test.mjs b/tests/platform/firstLoadSignInFirestore.test.mjs
+index 8118253f3..a4d4321b8 100644
+--- a/tests/platform/firstLoadSignInFirestore.test.mjs
++++ b/tests/platform/firstLoadSignInFirestore.test.mjs
+@@ -80,10 +80,10 @@ test('firebase.js starts Firestore once, on firebaseApp.js\'s app, with the pers
+   assert.equal((firebase.match(/initializeFirestore\(/g) || []).length, 1, 'one Firestore instance');
+   assert.match(firebase, /^export \{ app, auth, functions \};$/m);
+   // The app is made in one place only, from the production config.
+-  assert.doesNotMatch(firebase, /initializeApp|getAuth|getFunctions|apiKey/);
++  assert.doesNotMatch(firebase, /initializeApp|getAuth|initializeAuth|startAuth|getFunctions|apiKey/);
+   const core = executableSource(read('src/firebaseApp.js'));
+   assert.match(core, /^const app = getApps\(\)\.length \? getApp\(\) : initializeApp\(firebaseConfig\);$/m);
+-  assert.match(core, /^export const auth = getAuth\(app\);$/m);
++  assert.match(core, /^export const auth = startAuth\(app\);$/m);
+   assert.match(core, /^export const functions = getFunctions\(app\);$/m);
+   assert.doesNotMatch(core, /firestore/i);
+   // Nothing else makes a Firebase service of its own: a getFirestore() that ran
+@@ -91,8 +91,8 @@ test('firebase.js starts Firestore once, on firebaseApp.js\'s app, with the pers
+   for (const [name, source] of [...signIn.keys(), ...appGraph().keys()]
+     .filter((key) => !key.startsWith('pkg:') && /\.(m?jsx?)$/.test(key))
+     .map((key) => [path.relative(repo, key), readFileSync(key, 'utf8')])) {
+-    if (name === 'src/firebase.js' || name === 'src/firebaseApp.js') continue;
+-    assert.doesNotMatch(executableSource(source), /\b(?:getFirestore|initializeFirestore|getAuth|getFunctions|initializeApp)\(/, `${name} makes a Firebase service itself`);
++    if (['src/firebase.js', 'src/firebaseApp.js', 'src/auth/startAuth.js'].includes(name)) continue;
++    assert.doesNotMatch(executableSource(source), /\b(?:getFirestore|initializeFirestore|getAuth|initializeAuth|startAuth|getFunctions|initializeApp)\(/, `${name} makes a Firebase service itself`);
+   }
+ });
+ 

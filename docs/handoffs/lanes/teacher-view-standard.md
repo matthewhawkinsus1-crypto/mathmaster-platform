@@ -7,16 +7,14 @@ Lane: `claude/lane-teacher-view-standard`. Read against main `c874fbe1d87f`. Thi
 
 Patches, trees and checksums: [slice-patches/on-the-launch-line](../../../slice-patches/on-the-launch-line/README.md). They replace this lane's older cuts of the same work: joining date 2b, the sign-in-off screen, their two rules patches, row 48, row 33 and `HELD-default-flip`.
 
-**Also here, with audit nine:** [Log Out waits for the last answer](../../../slice-patches/on-the-launch-line/log-out-saves/README.md) (Q777, Q791) and [the integrity mark is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md) (Q790). Found on main, no patch: [a second tab signs out a kept sign-in](../../../slice-patches/on-the-launch-line/kept-sign-in-two-tabs/WHAT-WAS-FOUND.md).
+**Also here, for the step after track 3:** [Log Out waits for the last answer](../../../slice-patches/on-the-launch-line/log-out-saves/README.md) (Q777, Q791, Q836) and [the integrity mark is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md) (Q790): audit nine takes both. With audit nine: [the support panel is not projected](../../../slice-patches/on-the-launch-line/integrity-mark-not-projected/README.md#the-support-panel-below-the-tiles) (Q837) and [a kept sign-in is one in every tab](../../../slice-patches/on-the-launch-line/kept-sign-in-in-every-tab/README.md) (Q838).
 
 **Questions for the owner, with what I recommend (the integrator asks them):**
 
 1. May the rules patch go out in a rules release? Patch 1 has its yes (Q719) and should merge once the rules are live. Recommended: yes. The rules lane has read it and says take.
 2. May the new teacher view become the standard, with Classic one press away? Recommended: yes, as its own release after the others. A teacher who tried it and went back would start on it once more.
 
-3. The Log Out wait now adds 537 bytes to Home (278 downloaded), where Q791's yes was for 384 (204). The rest keeps a reload during the wait from bringing the student back. Recommended: yes.
-4. While the large tiles are on, may Home leave out the "Student Support & Intervention" panel under them? It names the student the integrity mark is about. Recommended: yes.
-5. A second tab signs out someone who ticked "Keep me signed in". May this lane mend it? Recommended: yes.
+Answered yes on 30 December, and built: the larger Log Out bytes (Q836), the support panel left out while projecting (Q837), the second-tab mend (Q838).
 
 ## Headline
 

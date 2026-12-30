@@ -1,6 +1,6 @@
 # Log Out waits for the answer a student has just typed
 
-**The owner's yes: Q777 (the wait), Q791 (the words and the first-load bytes, as they were then).** Audit nine read the first cuts (`d4ea2038a651`, `f542f9c7bbf0`): take with changes. These are the new cuts, for audit nine to read; not to be placed before that. For the step after track 3 on the launch line, with the other mends that act with no switch. What was found: [WHAT-WAS-FOUND.md](../real-rules-wait/WHAT-WAS-FOUND.md), part 2.
+**The owner's yes: Q777 (the wait), Q791 (the words), Q836 (the larger first-load bytes below).** **Audit nine: TAKE, both cuts, nothing owed.** Its first reading, of `d4ea2038a651` and `f542f9c7bbf0`, was take with changes; the changes are in. For the step after track 3 on the launch line, with the other mends that act with no switch. What was found: [WHAT-WAS-FOUND.md](../real-rules-wait/WHAT-WAS-FOUND.md), part 2.
 
 Log Out in a lesson sent the last draft but signed out without waiting, so an answer typed in the last 2.5 seconds was not saved to the server. Now Log Out waits for that save, 2 seconds at most, then signs out whether or not it was saved.
 
@@ -41,7 +41,7 @@ Passing with the patch: on the third step, `shared-device-supports`, `shared-dev
 | Student Home, main / third step | 561 / 537 | 223 / 278 | 384 and 204 |
 | Teacher Home, main / third step | 561 / 537 | 222 / 278 | 384 and 204 |
 
-**The mend adds to what the owner said yes to:** on the third step 153 bytes more on Home (74 downloaded) and 69 on sign-in (45). The size check passes on both.
+**The mend added to Q791's yes, and Q836 allows it:** on the third step 153 bytes more on Home (74 downloaded) and 69 on sign-in (45). The size check passes on both.
 
 ## Checks
 
@@ -50,6 +50,7 @@ Passing with the patch: on the third step, `shared-device-supports`, `shared-dev
 - Journeys: `log-out-saves` on both final cuts. The others on the cut before the last trim of bytes (the same behaviour): on the third step `shared-device-sign-out`, `shared-device-supports`, `late-sign-in-answer`, `stored-copy`, `real-rules`, `student-first-sign-in`; on main the four of these it has that were run.
 - On the fourth step's end, with the integrity mark patch on top: `log-out-saves`, `shared-device-sign-out` and `shared-device-supports` pass, ledger 0, lint 0, and Home grows by the same 537 bytes (275 downloaded).
 - Related tests there: 4,885, six fail, the built-in AI tests that need the package `@anthropic-ai/sdk`, missing in this checkout.
+- Audit nine suggested, not owed, waiting for the change of store before signing out. Not done: Firebase puts both in one queue, so the sign-out's clearing always comes after.
 - No test name removed. No full run.
 
 ## Not covered

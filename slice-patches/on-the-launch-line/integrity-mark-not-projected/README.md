@@ -1,6 +1,6 @@
-# The integrity review mark is not drawn on projected tiles
+# The integrity review mark and the support panel are not projected
 
-**The owner's yes: Q790 (30 December).** For the step after track 3 on the launch line, on top of the Log Out wait. For audit nine to read; not to be placed before that.
+**The owner's yes: Q790 (30 December).** For the step after track 3 on the launch line, on top of the Log Out wait. **Audit nine: TAKE, nothing owed.** The support panel is a second patch, below.
 
 "Integrity review" was drawn beside a student's name on the Large room tiles, the view a teacher projects. Now it is not, in either teacher view. The teacher's own tiles keep it, with its buttons. It is guarded as "Worth a conversation" on the same tile already was.
 
@@ -21,6 +21,16 @@ The check, `tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs`
 - **First load:** teacher Home 2 bytes less as written, 3 more as downloaded; sign-in and student Home the same.
 - Ledger 0, lint 0. No test name removed. No full run.
 
-## Found with it, not in this patch
+## The support panel below the tiles
 
-**The same page still names the student, lower down.** While the large tiles are on, Home's "Student Support & Intervention" panel is drawn under them, in both views. Its "Integrity Review" card gives the student's name and the reasons ("6 unusually fast independent correct responses"), one short scroll below the tiles; at laptop size its heading can be on the same screen as the last tiles. The yes was for the mark on the tiles, so this is left as it is. **Recommended:** do not draw that panel while projecting, as Home already does with late answers.
+**The owner's yes: Q837 (30 December).** For audit nine to read; not to be placed before that.
+
+While the large tiles were on, Home's "Student Support & Intervention" panel was drawn under them, in both views. It names students and says why ("6 unusually fast independent correct responses"), one short scroll down. Now Home leaves it out while projecting, as it already does with late answers. It is back with the teacher's own tiles.
+
+| Patch | sha256 | On | Tree after |
+|---|---|---|---|
+| `SUPPORT-PANEL-NOT-PROJECTED.patch` | `5a10e6a830ae` | the mark's end, `c2cdf1dce1ec` | `91dffe16debb` |
+
+- The mark's own browser check now holds the panel too, and that nothing on the page speaks of integrity while projecting. Without the change it fails in both views at both sizes. No new CI step.
+- **First load:** teacher Home 4 bytes more (4 downloaded); the rest the same.
+- Ledger 0. No test name removed. No full run.

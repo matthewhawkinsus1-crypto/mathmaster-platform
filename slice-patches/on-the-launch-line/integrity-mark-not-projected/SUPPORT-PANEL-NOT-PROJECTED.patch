@@ -1,0 +1,93 @@
+diff --git a/docs/plans/switch-ledger/notes/support-panel-not-projected.md b/docs/plans/switch-ledger/notes/support-panel-not-projected.md
+new file mode 100644
+index 000000000..1b2a767dc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/support-panel-not-projected.md
+@@ -0,0 +1,7 @@
++# The support panel is not drawn while projecting (lane: teacher view)
++
++Box **a**: the owner's yes, Q837 (30 December).
++
++**The rule:** "Student Support & Intervention" names students and says why. While Large room tiles are on, the view a teacher projects, Home leaves it out, in both teacher views, as it already leaves out late answers. With the teacher's own tiles it is as it was.
++
++Held in a browser by `tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs`.
+diff --git a/docs/plans/switch-ledger/src/TeacherHome.jsx.json b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+index c2b00af0b..ebc624be3 100644
+--- a/docs/plans/switch-ledger/src/TeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/TeacherHome.jsx.json
+@@ -34,6 +34,7 @@
+ {"key":"aef6c0b28e278197","at":"+312","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"b78f66b63ed0c65a","at":"+258,4","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"bc18c54f18e0fb95","at":"+363","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
++{"key":"c148f29e3484aa27","at":"+399,2","box":"a","what":"Student Support & Intervention is not drawn while projecting, in both teacher views; the owner's yes, Q837 (notes/support-panel-not-projected.md)"},
+ {"key":"dc122304b383077a","at":"+36","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"dca1369ba2f55c78","at":"+44,5","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"e59a406432ace8a3","at":"+374","box":"a","what":"PROPOSED, Q349: where grades were not read, Suggested Small Groups says 'Not checked here' instead of saying no pattern was found"},
+diff --git a/src/TeacherHome.jsx b/src/TeacherHome.jsx
+index fd85cc3d6..0638cfd3f 100644
+--- a/src/TeacherHome.jsx
++++ b/src/TeacherHome.jsx
+@@ -396,7 +396,8 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
+ 
+       {teachingNow && attentionQueue}
+ 
+-      {currentClass && (
++      {/* It names students and why: never under the projected tiles. */}
++      {currentClass && !roomProjected && (
+         <StudentSupportDashboard
+           students={supportRoster}
+           profilesByStudentId={learningProfilesByStudentId}
+diff --git a/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs b/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
+index 797ac1ca3..057dbd773 100644
+--- a/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
++++ b/tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
+@@ -1,4 +1,4 @@
+-// THE INTEGRITY REVIEW MARK IS THE TEACHER'S, NEVER THE ROOM'S.
++// THE INTEGRITY REVIEW MARK, AND THE PANEL THAT EXPLAINS IT, ARE THE TEACHER'S, NEVER THE ROOM'S.
+ //
+ //   node tests/browser/teacherWorkflow/integrityMarkNotProjectedJourneys.mjs
+ //   (the harness on 5188, as the other teacher journeys; SHOTS=<dir> keeps pictures)
+@@ -8,7 +8,9 @@
+ //   1  the teacher's own tile shows "Integrity review"
+ //   2  the same tile as a Large room tile, which a teacher projects, does not,
+ //      and no large tile says it another way; the student's work is still there
+-//   3  back on the teacher's own tiles, the mark is there again
++//   3  the "Student Support & Intervention" panel below, which names that student
++//      and the reasons, is not on the page while the large tiles are
++//   4  back on the teacher's own tiles, the mark and the panel are there again
+ //
+ // Exit code 1 on any finding.
+ import path from 'node:path';
+@@ -63,9 +65,12 @@ try {
+       await tile.scrollIntoViewIfNeeded();
+       await page.screenshot({ path: path.join(SHOTS, `${view}-${size}-${name}.png`) });
+     };
++    const support = page.getByText('Student Support & Intervention', { exact: true });
++    const reasons = page.getByText(/unusually fast independent correct responses/);
+     const markDrawn = () => mark.waitFor({ timeout: 15_000 }).then(() => true, () => false);
+ 
+     check(await markDrawn(), `${label}: the teacher's own tile shows the mark`);
++    check(await support.isVisible() && await reasons.first().isVisible(), `${label}: and the support panel says why`);
+     await shot('own');
+ 
+     await large.click();
+@@ -76,10 +81,13 @@ try {
+     check(!MARK.test(projected), `${label}: the large tile does not show the mark`, projected);
+     const spoken = await page.locator('[data-live-tile]').evaluateAll((tiles) => tiles.map((one) => `${one.innerText} ${[one, ...one.querySelectorAll('[aria-label], [title]')].map((node) => `${node.getAttribute('aria-label') || ''} ${node.getAttribute('title') || ''}`).join(' ')}`).join(' '));
+     check(!MARK.test(spoken), `${label}: and no large tile says it another way, a screen reader's words included`);
++    check(await support.count() === 0 && await reasons.count() === 0, `${label}: the support panel is not under the large tiles`);
++    check(!MARK.test(await page.locator('body').innerText()), `${label}: and nothing on the page speaks of integrity`);
+     await shot('large');
+ 
+     await large.click();
+     check(await markDrawn(), `${label}: back on the teacher's own tiles, it is there again`);
++    check(await support.isVisible() && await reasons.first().isVisible(), `${label}: and so is the support panel`);
+     await context.close();
+   }
+ } finally {
+@@ -90,4 +98,4 @@ if (failures.length) {
+   console.error(`\n${failures.length} finding(s):\n${failures.map((entry) => `  ✗ ${entry}`).join('\n')}`);
+   process.exit(1);
+ }
+-console.log('\nThe integrity review mark is on the teacher\'s own tiles and never on the projected ones.');
++console.log('\nThe integrity review mark and the support panel are on the teacher\'s own page and never on the projected one.');
