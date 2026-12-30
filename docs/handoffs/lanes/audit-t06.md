@@ -10,14 +10,40 @@ Branch `claude/lane-audit-t06`. The lane: `claude/lane-t06-district-calendar`.
 - `npm ci` at the root and in `functions/`: both clean.
 - Shared sealed rig (`8590bdb9345e`) on that commit: started, last line "proved" (chromium), then stopped.
 
-## While the sixth cut is made (30 December 2026)
+## Sixth cut, `66c10da5f863` (30 December 2026). THESE ARE THE CURRENT VERDICTS
+
+**Nothing is owed by the lane. Each TAKE below counts only once my own whole unit suite on the end tree `0ab49328edc7` has ended green (running).** The lane's has: 25,602 tests, 0 red.
+
+| In this order | sha256: base / trial | Tree after: base / trial, rebuilt and equal | Verdict |
+| --- | --- | --- | --- |
+| A | `0951701423d2` / `3fa0bd0ce105` | `53fbe5db596a` / `d0c7a6f2edf7` | TAKE |
+| B | `d18b4fbad0fa` | `503ff3d99afc` / `d72f227ef0fd` | TAKE, in one step with the workflow file |
+| Workflow | `6f1a8a1fdb0d` | `ac21c722e6c6` / `b9062f6ea9f2` | TAKE; the integrator places it |
+| D1 | `5afcb30aa35c` / `aad36acec0a4` | `c8bb7049c0c8` / `74c3f9406d84` | TAKE |
+| C1 | `906de80a4bd1` / `417bef817624` | `45e5906b0520` / `6ddd95c94830` | TAKE |
+| C2 | `4223f4e86e1f` / `c0246194ea7f` | `0f33d6431c4b` / `9fd742860c06` | TAKE; its words need the owner's yes |
+| D2-AFTER-C | `e1e50f3d7fb9` | `0ab49328edc7` / `a8bbb4160161` | TAKE; NOT READY until the integrator says yes to `functions/accountsFunctions.js` |
+
+- **Changes 12 to 16 are really made,** each with a test that goes red without it: my breaks 8 of 8. The planner's copy holds every file it needs on A's tree and at the trial's end.
+- Every changed line read; only A and C2 differ from the cut before.
+- Built site: 0 files different after A, after C2, at the end, and at the trial's end. First load change 0 / 0 / 0 on both. Lint 0 and ledger 0 on all seven steps and at the trial's end.
+- **The current district:** 75,862 answers with the switch off and 61,238 with it on equal the base's.
+- **Districts apart:** the lane's 20 emulator tests and my 11 cases green, 700 random saves among them.
+- Sealed rig on the end tree: "proved". The page's walk on it: 60 of 60, laptop and phone, light and dark; nothing outside was reached.
+
+**Before the switch may go on** (nothing here turns it on): the list in `docs/plans/switch-ledger/notes/own-closed-days.md`. No browser is told its calendar yet, and only `saveClass` loads one.
+
+**Not run:** CI's browser jobs; Firefox and WebKit; the whole suite over the trial or on the trees in between; a district administrator's tab in a browser. **Queued here:** nine emulator suites.
+**Not built, so not audited:** anything per school, and the bell times.
+
+## While the sixth cut was made (30 December 2026)
 
 - **The workflow file `6f1a8a1fdb0d` must land in the same step as B, not after it.** Without it `integrationSuiteCoverage` is red from B onwards, and so CI is; with it, green.
   I checked both. It is under `.github/`, so the integrator places it. My "TAKE, with B" stands; I had not run that test on B alone.
 - C2 as cut (`dd4fd00bc17b`) also turns `preproductionResetLiveSchool` red (change 16). The lane found both with its own whole suite, before mine had got there, and has cured them.
 - I stopped my whole suite on `a1816326d971` unfinished: every piece in it is being cut again. It runs on the new end tree.
 
-## Fifth cut, `3b5eb9e3115b` (30 December 2026). THESE ARE THE CURRENT VERDICTS. NOTHING IS READY
+## Fifth cut, `3b5eb9e3115b` (30 December 2026)
 
 All sums and trees rebuilt and equal, end trees `a1816326d971` (base) and `46174b20603e` (trial).
 
