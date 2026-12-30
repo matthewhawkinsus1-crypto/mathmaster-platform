@@ -445,6 +445,8 @@ Raised only; none of these holds a patch.
 | Grade 6 6.4B and Grade 7 7.11B tables (polish fixes lane, 04) | `95507383bc0c` | tree `ffd465041ff5` on 03 | CHANGE, tests only. The questions are right, and each row is right equally often. But `choiceBoxKeysAreOptions` turns red: it counts 88 choice boxes in Grade 6 and there are now 89. |
 | Grade 6 6.4B and Grade 7 7.11B tables, recut (polish fixes lane, 04) | `ff820fb7800e` | tree `6a017329c389` on 03 | TAKE. Only the two test files moved. 3,308 nearby tests, 0 fail, and the weaker rule is mended. |
 | A failed set-up counted against a class code does not stop a district's export (after-release lane) | `5e8730b0c` | tree `161744ee3268` on `4be36a3b6` | TAKE. On the emulator: without it the export is incomplete and the deletion is refused; with it both finish, and only the district's own counts go. A count whose code is gone is left, which is right. |
+| AUDIT-SERVER-MARKED-ONLY and REPLACEMENT-ASKS-THE-SECTION on the launch line (blank-submit lane, 1 and 2) | `1d6212476` | trees `f21a92438414`, `33c8bcc5c3fc` on `7e54fc738` | TAKE both. Outside the ledger every added and removed line is the audited cut's. |
+| A live content upgrade and Repair from Library refuse a question MathMaster cannot mark in a DOL or a Quiz (blank-submit lane, 3) | `1d6212476` | tree `891e281e6882` on 2 | TAKE. 17 emulator tests pass; seven planted faults are all caught. Its three choices are right. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
