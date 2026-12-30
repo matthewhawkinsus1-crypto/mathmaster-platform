@@ -2,6 +2,8 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+**The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
+
 ## 2026-12-30, 19:28 UTC: the launch list's own browser checks, run again with nothing imitated
 
 Of the twelve red under the imitated habits, on the walk tree `223c3cfe13e9`, Chromium:

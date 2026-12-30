@@ -31,6 +31,6 @@
 
 Patches 2, 4 and 5, the same day, all five on, beside the walk tree without them. 5: 0 px under the export button at 390 before, 12 after, both views; at 900 the same in the classic view; 1366 unchanged. 4: the words cut at 390 before, whole after, both views. 2: the contact history still saves, 5 of 5, the same size; the other seven places were not pressed.
 
-**The audit's word (docs/handoffs/lanes/audit-t10.md, claude/lane-audit-t03):** 1, 2 and 3 TAKE; 4 and 5 TAKE after the owner's yes. 6: one change asked, in its test only, made here; its verdict on the new sum is awaited.
+**The audit's word (docs/handoffs/lanes/audit-t10.md, claude/lane-audit-t03):** 1, 2 and 3 TAKE; 4 and 5 TAKE after the owner's yes. 6, second cut: TAKE after the owner's yes. No yes has been given for 4, 5 or 6.
 
 **Not run yet:** the whole unit suite, CI's browser jobs, the emulator suites; 6 in Firefox, where it does nothing. Nobody has seen 2 or 3 in a real Safari.
