@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-12-30, 16:05 UTC: track 3 is to be cut once more, on the end of the whole trial list; the cut is rehearsed and waits for contacts
+
+**The lead, 15:39 and 15:46 UTC, what binds:** row 83 no longer stands on the whole trial list. Contacts is being cut again there; when its lane sends its trees, cut track 3 on the END of the whole list, name tip and tree, and say for each stopped file whether it is lines around, a real join or a record. What moves is read by the audit that holds that part. Then own tests, first load, the whole suite and the seven browser jobs ONCE on the final end, then the emulator suites for the SERVER files that moved. Cut AFTER 57r to 57v. Rows 34 to 36 do NOT go under the line (trial 58 stands, Q760), only what survives of them. PF1's patch waits for the owner and follows the new end.
+
+**Rehearsed in scratch,** on tip `3c48a26ae7e4`, trial 02 to 61 (`c6e8e9b791d1`), with the old contacts patch: full end `f1648b59eb5c`, ledger 0. The trees will change with contacts.
+
+| File | What it is |
+| --- | --- |
+| 0029, SERVER-01, SERVER-07, SERVER-08, WORKFLOW-04 | lines side by side, both kept |
+| **SERVER-08, `gateRiderTeacherSideOff.test.mjs`** | **a real change, in a test:** an author is now told of any field nothing reads, so with the switch off a `gateRider` block brings that one sentence, which is true. The test expects exactly it. A case beside it holds that with the switch on nobody is told so. Two breaks, both red |
+| 0028, 0057, 0079, 0084, 0085, 0094, 0096, 0097, SERVER-02 | ledger records |
+
+**The missing-numbers rule beside Gate Rider (`toolQuestionData.mjs`) is not a join:** the tool's own grader refuses to mark a question whose gates are missing, and the trial's own check that no tool can arrive with an unlisted example is green with it. The line's test files with every one near that rule: 2,633 of 2,634 before that test was made exact.
+
+**Audit three, 14:59 UTC:** its word carries to the review page's `a07ede58eb2d`: "CONFIRMED; TAKE once the owner says yes to PF1."
+
 ## 2026-12-30, 14:57 UTC: the review page has its audit; two test cases added; the seven browser jobs are running on `9273dc6bcb06`
 
 **Audit three, 14:55 UTC, in full:** "From audit three: REVIEW-SAYS-WHAT-THE-LESSON-HAS a9a93ab5b7ff on 9273dc6bcb06, end 9ee1b95def0a rebuilt: CONFIRMED; TAKE once the owner says yes (PF1). Every line outside the ledger is 87c8c07a5df2's. (1) The record is right: lines 2022 and 2048 are yours, 2079 is SCREENS_FOLLOW_DISTRICT's. Ledger 0 from 9c9f13f819e7; 1 from the patch's own parent, which is expected; do not mend it. (2) Driven before and after with three lessons in two districts: only your changes show, and none is untrue beside the newer patches. Welcome, not required: a test line for a lesson with a Warm-Up and no DOL. Asking the Warm-Up's rule for the DOL box stayed green. The menus' width and \"Review\" in humanRole are also held by nothing. Not covered: whole suite, browser jobs, emulators."
