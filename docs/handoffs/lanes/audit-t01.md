@@ -2,22 +2,63 @@
 
 **Branch:** `claude/lane-audit-t01`. **Audits:** `claude/lane-t01-second-district`, and nothing else. **Reports to:** the lanes lead.
 
-## Now (30 December 2026)
+## Verdicts (30 December 2026), on the lane's commit `d3d103523`
 
-Ready, and waiting for the lane's first piece. No verdict yet.
+| Patch | sha256 | Verdict |
+| --- | --- | --- |
+| 01 OPERATOR-TOLD-WHAT-THE-RECORD-DOES | `00ccb65ca997` | **TAKE WITH CHANGES** (1 and 2 below) |
+| 02 ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT | `d9b1be506ae8` | **TAKE**, switched off |
+| 03 NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE | `ba1c93cb80c6` | **TAKE**, switched off |
+| 04 ON-THE-TRIAL-NEW-DISTRICT-SAYS-WHAT-IS-TRUE | `aa7ceb8b8a88` | **TAKE WITH CHANGES** (3 below), and its whole unit suite is still owed |
 
-| What | State |
-| --- | --- |
-| The lane's branch | Not on the remote when last looked for, so nothing of it has been read |
-| Launch line | `claude/lane-after-release-set` at `ad2e1ba374aa` (tree `e0e6a530627c`) |
-| Installs on that commit | `npm ci` at the root and in `functions/`: both exit 0 |
-| Shared sealed rig, commit `8590bdb9345e`, on that commit | Started once: "proved", exit 0 (Chromium only). Then stopped |
-| Read so far | The two-district rehearsal and its gaps, the draft runbook for adding a district, the walk of 29 December and its patches' page, the set-up screens' design, and part of the server's district modules and the record tool |
+02 and 03 do not need 01's changes: each stands on its own.
+
+### The changes
+
+1. **01, a test is missing.** The readiness report's line 8 chooses its reason by `fromRecords`, which `gatherReadiness` hands over (`scripts/lib/districtReadiness.mjs:325`). I took that hand-over out: `newDistrictOperatorWords`, `districtReadiness`, the readiness suite (14 of 14) and the rehearsal (28 of 28) all stayed green, and the report would give the old, wrong reason again. One test is needed that gathers the facts of a district with no record, with the switch on, and reads line 8.
+2. **01, two comments** still say what the cut was withdrawn for: "as soon as its record is written" (`scripts/lib/districtProfileFile.mjs:39`) and "once its record is written" (`scripts/write-district-record.mjs:25`). It is within a minute.
+3. **04 mends the usual view only.** In the new teacher view the same administrator, in a district with a class, still reads "No classes yet. Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one." (`src/components/teacher/next/NewTeacherHome.jsx:229`, seen on the rig). Mend it there too, with a test. If that file is not given to the lane, `LIST.md` row 9 says "usual view only" and the new view gets a row of its own.
+
+### Named, not asked of this cut
+
+- The draft runbook for adding a district (`docs/plans/2026-12-11-district-go-ahead-runbooks-DRAFT.md`, runbook G, steps 2 and 3) still calls the record inert and the switch off.
+- **03:** when a student's question about their district's tools gets no answer in 5 seconds, every connected tool is already hidden (`studentScreens.js`). With 03 the gradebook average is then not asked for either, until a reload. It can only touch another district that has a gradebook. From the code; not driven.
+
+## The four changed tests
+
+None is loosened. `districtProfileFile`: the words it no longer reads are held whole by `newDistrictOperatorWords`, and "no note for a listed district" can fail again (I broke it). `myTeamsGradesClient` holds one line more than before. The rehearsal asks for the note itself. `districtRecords` changes a comment only.
+
+## What I ran
+
+- **Trees rebuilt from the files,** all equal to the lane's: `13770d3a1276`, `d2c783723b10`, `eb959001d565`; the trial's 02 to 33b `613edd3ebc52`, then 04 `0b0138ce10a4`. All four together: `6880ccfff0de`. 01 to 03 also apply on the launch line's newer tip, `3c48a26ae7e4`.
+- **Switch off, byte for byte the base's:** 830 files for 01 to 03, 744 for 04, none differs. First load the same before and after: 138,273 / 663,035 / 789,202, and 133,820 / 628,908 / 758,421 on the trial. The budget check passes.
+- **My own breaks:** 22. 21 went red; the one that did not is change 1.
+- **Emulator suites on `eb959001d565`:** rehearsal 28 of 28, district records 7 of 7, readiness 14 of 14.
+- **Lint 0. Ledger 0** in one step from each base; `switchLedger` passes on all four together. Six named audits and 11 of the workflow's other plain checks pass on all four together.
+- **The sealed rig, "proved" before each walk** (Chromium; text drawn in Inter, so no layout is judged).
+
+## My own walk, by another path
+
+Two made-up districts, Harrowby Vale (every tool off) and Linden Cross (the Discipline Tracker on), beside the current one. The lane set the rules' flag and people's districts by hand; I used the real tools in order: record, backfill, count, rules' flag, then each new record. I walked it twice, without the patches and with them, with the three switches on both times.
+
+| Stumble | Without | With |
+| --- | --- | --- |
+| The record's tool | says INERT | says within a minute |
+| Action types, every tool off | nine | six |
+| Action types, tracker on; current district | nine | nine |
+| A new district's student at a phone's and a laptop's size | asks for the gradebook average, refused | does not ask, nothing refused |
+| A current district's student, and one signing in after a new district's on the same device | asks | asks |
+| Administrator who teaches nothing, usual Home | "No classes yet." | gone |
+| The same, new view's Home | "No classes yet" | **still there: change 3** |
+| The new student form: district administrator; today's administrator | sentence; sentence | gone; sentence |
+
+Also seen as the list says: the first administrator is refused a teacher, a class and a student (row 1); the current district's calendar in Curriculum Pacing (6); "Marking period" where the district says "trimester" (8); "0 classes today" (14). The minute (15) I read in the code and did not time.
+
+**Names:** the current district's name, short name, id and gradebook, and "Google Classroom", were on none of the 31 teacher and coordinator screens I opened. In the lane's files the only names are made up.
 
 ## Not run
 
-No test, no emulator suite, no walk of a second district, no first-load measure. The auditor's own walk is made for the lane's first piece.
-
-## Verdicts
-
-None yet.
+- **The whole unit suite on the four together:** running now, about half done, nothing red so far. The lane's own whole run was on 01 to 03 before 01's sentence changed.
+- CI's browser jobs. The lane ran `district-id` and `real-rules-browser` on an earlier tree; the rest were left by the lanes lead's word.
+- 01 to 03 were driven with 04 and the trial beneath them, not on the bare base.
+- Firefox, Safari's engine, Google sign-in, the rules suite.
