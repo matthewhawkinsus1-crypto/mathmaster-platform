@@ -1,6 +1,6 @@
 # A hint when the brackets round a negative number are missing: one patch
 
-**Held.** The owner said yes to the hint (Q714). The lead asked to see the exact words before it ships, and has them. It has no switch: students see it as soon as it is live.
+**The owner said yes** to the hint (Q714) and to these exact words (Q750, 30 December), as the lead passed it on. It has no switch: students see it as soon as it is live.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. It needs none of the other sets.
 - **Commit** `ec80054cb08744c6c9b11cf9d69155be76b22a23`, **tree** `8fe34b842d2367d6a276fd726753269647c86034`, **sha256** `e87e82feb6d8ee4668ebe3c35d403899677158de3ba522da581dc3eec4cebc5e`

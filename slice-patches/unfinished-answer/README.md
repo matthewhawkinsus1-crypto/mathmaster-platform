@@ -1,6 +1,6 @@
 # An unfinished answer uses no try: thirteen patches, in order
 
-Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q374, Q380, Q392, and Q713 for the seven messages, as the lead passed them on. One small wording waits for the owner (9, below). [The design, and what was built differently](../../docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
+Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q374, Q380, Q392, and Q713 for the seven messages, as the lead passed them on. Nothing here waits for the owner. [The design, and what was built differently](../../docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 13. Applied in order, they give the last tree below.
 - They merge onto that line's branch at `349b09c15` with no conflict. That is the branch itself, not its list of patches on top, and no tests were run there.
@@ -26,7 +26,7 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 
 - **9, the excluded-values box reads what a student types** (Function Operations Lab; the lead's assignment). With the switch on it reads "x = 2 and x = -5", "x ≠ 2", "±2", "2; -5", fractions and "none". An entry it cannot read is asked for again, with the approved message "Not finished yet: Excluded x-values (write none if there are none)."
   - **With the switch off no mark changes:** a test holds it.
-  - **Waits for the owner, in one line:** the worked solution told students to leave this box blank when nothing is excluded. With the switch on it says "None", and "Nothing is excluded here, so write none: typing 0 would claim that x = 0 is excluded." Recommended: yes.
+  - **The owner's yes (Q759):** the worked solution told students to leave this box blank when nothing is excluded. With the switch on it says "None", and "Nothing is excluded here, so write none: typing 0 would claim that x = 0 is excluded."
   - **Join with ROW-555,** which rewrites the same reader for the switch off: `parseNumericAnswer` is imported by both (keep one), and in `restrictionsMatch` keep both additions. Git reports no conflict in the code, but the file does not load until the second import is gone. The test "switch off, as shipped: no mark changes" then goes red: it compares with the reader from before ROW-555, and must compare with that row's.
 - **10, a Test and a Live Challenge get the work they always got** (audit eight). Three tools add a mark to the work they send. They now do it only where an unfinished answer is handed back, and "none is asked for" only beside an entry.
 - **11:** the ledger count.

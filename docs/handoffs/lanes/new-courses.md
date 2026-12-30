@@ -47,7 +47,6 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **For the owner, from that build:**
 
-- *When nothing is excluded, may the worked solution say "None" and "write none", where it said to leave the box blank?* Recommended: yes, because the box now asks for "none". Built behind the switch, off (patch 9 of the unfinished-answer set).
 - *When the excluded-values box holds something it cannot read, should the message say so?* It now says "Not finished yet: Excluded x-values (write none if there are none)." Recommended: "Not finished yet: Excluded x-values (write numbers, like 2, -5, or none)." Not built; the approved words stand (audit eight).
 - *When the close marks an unfinished answer, what should the teacher read beside it?* Recommended: "Marked unfinished at the close". Not built; the record already holds the fact.
 
@@ -97,7 +96,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - For the next patch that touches the printed grid: a test that every number stands inside the grid. Two of audit eight's faults in `wholeGrid` stay green without it.
 - `diagramLooks.mjs` reads a line's color on the screen but not its opacity; only its printed half would catch lines drawn too faint (audit eight). Fixed in NEW-COURSES-BROWSER-CHECKS.
 - A proof's stored score counts free lines: one given alone scores 50, though the answer is not finished (audit ten).
-- The excluded-values box, both patches, at the next cut: read "vacío", "nope", "null", "there aren't any" and "zero values" as none, and "no lo sé" and "no entiendo" as not an answer (audit ten).
+- The excluded-values box behind the switch, at its next cut: take the wider words for none from the patch with no switch (audit ten).
 - Shapes on the Plane: while a rule is unfinished, the faded Submit still says "uses 1 of 3 tries" beside a notice that no try is used (audit eight).
 - With line-naming off, the sentence that tells a student so is inside the closed "How to do this (3 steps)" (audit eight).
 - **On main today (found by audit eight):** Assignments lets a teacher save a changed question after students have answered it. The guard reads the students' grades, and that screen loads only a summary without them.
