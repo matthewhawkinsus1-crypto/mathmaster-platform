@@ -440,6 +440,7 @@ Raised only; none of these holds a patch.
 | The switch ledger's record for node-forge 1.5.0 (CI repair lane) | `ec9594385d6b` | tree `7df50e3edc6e` on `d0691f3778bc` (pull request 1033) | TAKE. The ledger is red without it (one hunk with no box) and green with it. My two rows on node-forge above did not run the ledger, so they did not say this. |
 | Two ASVAB questions marked right (polish fixes lane, 01) | `d7a90ceef220` | tree `9f3682cb7f4d` on `d0691f3778bc` | TAKE. 4,000 draws of each question, no wrong mark. Tests red without it. |
 | 57 ASVAB tables served (polish fixes lane, 02) | `d7a90ceef220` | tree `fcfe88073b12` on 01 | CHANGE. Only the table's shape and the version move, and the marked answers stay the same. But nine of the tables only list the choices, with the right one always in the first row. Those nine should go without the table. Sent to the lane with the names. |
+| 57 ASVAB tables served, recut (polish fixes lane, 02) | `29a14a1bf4d7` | tree `21d136fd2416` on 01; `016765cae1a3` on `f65ef8a4c561` | TAKE. Three tables are gone. In the twelve questions whose table lists the choices, each row is now right three times. Open, not holding it: within one question the right row stays the same, so a student who meets it again could remember it. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
