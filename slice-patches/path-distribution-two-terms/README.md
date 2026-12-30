@@ -16,4 +16,6 @@ It also printed `1(x + 6) = 2` in 25 of 400 draws of the first version, and said
 
 The tests were red first: for the 0 on both versions, for the 1 on the first version, the only one that could draw it.
 
+Run: the platform test files that read the Algebra I bank or drafts, with the release identity rebuilt: 723 tests, all pass. Not run: the whole suite, the build, any browser.
+
 **Withdrawn:** the first cut, sha256 `543a0ade933d`, which left the 1 in.
