@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 17:52 UTC: the first student-side jobs on the fifth step's end; one RED, by reading from the line underneath
+
+**The question screen lane, 17:52 UTC, on `af1c704c6df7`:** `question-editor` PASS; `step-algebra-operand` PASS; **`pass3-student-screens-2` RED on one of its 22 commands, `blankSubmit.mjs`** (`grabTheGraph.mjs` passed there, 73 seconds); `pass3-student-journeys` running, `-2` to come. The red: trial 57h makes the inverse tool's boxes text boxes, and `blankSubmit.mjs` still looks for number boxes, so it times out in all three views on that tool. **Checked here by reading:** track 3 touches neither that test nor any source file of 57h. **Not yet run on the base without track 3;** this lane does that when its machine is free. Its three patches have audit two's word on this end.
+
+**`browser-accessibility-keyboard-and-names` passed here** at 17:52 UTC, the first of the seven.
+
 ## 2026-12-30, 17:41 UTC: audit one's word on the fifth step: TAKE
 
 **In full, 17:41 UTC:** "AUDIT ONE: track 3's fifth step: 0052, SERVER-01 and SERVER-08, TAKE. The end af1c704c6df7 and every tree before it rebuilt, ledger 0, only those three differ outside the ledger. The contacts sentence is true without the contacts patch; the order in authoringFunctions.js does not matter; the test is stricter than before. 189 of 189 in the 23 files that name these lines. Your running emulator suites and browser jobs go to the lead. I have not read T-ROW-76-20c. Sorry for the wait." Row 76's file has the student-screen polish audit's TAKE; its lines are the same here.
