@@ -4,6 +4,19 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 
 **The audit on batch 1, all six (`cf952325685c`): TAKE; 4, 5 and 6 only after the owner's yes, not given yet. Owed before READY: CI's browser jobs (running), the whole unit suite, the emulator suites.**
 
+## 2026-12-30, 20:00 UTC: the Firefox half's list taken in
+
+Its page: `docs/handoffs/lanes/safari-firefox-walk.md` on `claude/lane-safari-firefox-walk`. New beside fault 7:
+
+| Fault | Role, view, size, how | Known by | Patch |
+|---|---|---|---|
+| Guided demo, step 3: the open hint pushes the answer box under the window's edge, nothing is ringed | student demo (off), 1366x768 | real Firefox, 3 of 3 | to look at when the rig is free |
+| Moving notes, a graph example: the drawing ends 3 px under the buttons, 31 in one step | student, new view (off), laptop; in Chromium on a phone, 10 px | one run each | to look at when the rig is free |
+| Path Simulator, "Simulated date": typed by keyboard, the box empties itself | teacher, laptop | Chromium only | none from here: my patches change nothing in Chromium on a laptop |
+| Contacts, "Date and time": the year takes six figures | teacher, laptop | Chromium only | none from here, the same |
+
+Queue here: three more CI jobs on the six patches, then CI's student-runtime job once on the integrator's end `ae1bfe9d3e2f` (rebuilt, same hash), then 7's browser check, then the whole unit suite.
+
 ## 2026-12-30, 19:51 UTC: fault 7, Grab the Graph's grid moves under the hand
 
 Found by the Firefox half in Firefox 155 in CI's fonts, 3 runs of 3; it takes back its earlier "80 of 80", which was in another font. While a handle is held the equation above takes a second line, the grid goes down (8 px at 1366, 23 at 375), and a drag to (2, −3) lands on (2, −2.5). Chromium: 2 px at 1024. **Worst of the list, but the switch is off:** nobody meets it, and it should not be turned on before the cure. Patch `7-`, tree `87ed8c1fadaa` alone on the trial list, ledger 0, built site the same. Its browser check waits for CI's jobs here to end; the Firefox half has it too.
