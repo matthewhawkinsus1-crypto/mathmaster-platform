@@ -246,5 +246,5 @@ The integrator put 06 and 07 on the launch list as their own step, after the fou
 
 - 07b is one record. With it the switch ledger passes from main `23f5bdcca`, as the list does at 61. Without it, it does not.
 - **07b is for that main only.** If the list's second step reaches main before this step, leave 07b out: then 06 and 07 pass by their own records, and 07b would turn the check red.
-- The list of long texts passes on the last tree. **A whole run on that tree is still to come.**
+- The list of long texts passes on the last tree. **The place has moved since: the list grew, and the after-release lane has proposed that this step goes on after track 3.** Once the place is fixed, 07b is cut again for it and the whole run is done there, once. No whole run was done on the tree above.
 - A website release only: no server and no rules change.
