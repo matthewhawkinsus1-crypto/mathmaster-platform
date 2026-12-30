@@ -92,8 +92,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| The after-release set, second cut, patches 1 to 10 on `6d31bab28`, end tree `b235a85265a3`; with the second count `5ebb3420c8e0` | **TAKE**, all ten and both counts, on a clean full run | 7 is `031016c31e54`, 7b `60808a3f7cef`, 10 is new, `b7e6e30b49d9`. The other sums are the ones already read. |
 | TEST-SERVER-MARKED-ONLY `409363907d54`, WRITE-IT-AS-A-ROOT `790ba1a5eabb`, CORRECTIONS-ON-HOLD `7c5d602c645c`, on `5e8730b0c765` | **TAKE**, all three, on the lane's full run | The second and third still need the owner's yes. The first and second are the site, the third is Functions. |
-| The after-release set, patches 1 to 9 on `4be36a3b6`, end tree `547d670380e0` | **TAKE**, all nine, on the lane's full run | One line to follow for the inverse lab. The owner's yes for every one but row 324. Functions with or before Hosting. |
+| The after-release set, patches 1 to 9 on `4be36a3b6`, end tree `547d670380e0` | Replaced by the second cut above | One line to follow for the inverse lab. The owner's yes for every one but row 324. Functions with or before Hosting. |
 | The two read-only counts, end tree `009c33c0a853` | **TAKE** | Same code as the cuts already read. The app loads neither. |
 | The maintenance hold, second reading, `335b76324f7f` on `main` `87c8d9fbd69a` | **TAKE** | All three points fixed. Nothing owed. The lane reports its long runs clean: platform suite 24,997 passed, 2 skipped as before; `tests/integration` 871; `build:firebase`. I did not run those. CI is still to run. |
 | The maintenance hold, `0e616ccf6` on `main` `87c8d9fbd69a` | **TAKE WITH CHANGES** | Safe to land switched off. Two faults in the closed screen before `SHOW_MAINTENANCE` goes on, one gap for Tests before `holdWhileClosed` goes on. |
@@ -1384,6 +1385,17 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## The after-release set, second cut (30 December): TAKE
+
+Folder `after-release-set` at `37056b9b8`, on `6d31bab28`. The lane's full run on the first cut was not clean, so 7 changed. **My first TAKE missed both of 7's faults:** I ran the related tests, and those two files were not among them.
+
+- **Rebuilt:** every sum and tree is as stated, and both orders end in `5ebb3420c8e0`. The ledger is 0 after each patch. No test name removed. Ten of the files are byte for byte the ones I read.
+- **7, the import's warning:** a Plane Space block is no longer called "has no effect" while its switch is off. Right: the field is known and waits for its switch.
+- **7, the edited test is stricter.** It wants the old sentence still, and the new one with the missing field named.
+- **10, right.** With a half-typed x the lab says that x is not a number yet, and the answers that depend on it are unfinished. 141,120 cases, before and after: no mark or score changes, and only a chosen x that cannot be read makes a view unfinished.
+  - **To know:** at a deadline, unfinished work is not submitted. A view with the right restriction and a half-typed x had a part score there before, and now has none. That is the rule for an empty box today, so I agree.
+- **What I ran on `5ebb3420c8e0`:** 3,264 related tests, 0 fail; lint 0; four faults planted, all red. First load against the base: sign-in the same, a student's Home +0.3 KB, a teacher's +0.3 KB, within the budget. **Not run:** the whole suite (the lane's is going), the emulator suites, a browser.
 
 ## Three patches for the launch line (30 December): TAKE
 
