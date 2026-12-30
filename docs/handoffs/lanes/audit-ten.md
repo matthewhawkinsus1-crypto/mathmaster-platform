@@ -92,7 +92,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
-| Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. On its full suite being clean. The lane reports the owner's yes to Q758. |
+| PLANE-SPACE-16-FIT-FOR-ONE-TRY (`b446dbc5558b`), after 9 to 15, end tree `1733d92c50ad` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
+| Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
 | Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
 | Unfinished answer, 12 and 13 (`a3a7f05f7aea`, `4e5c5e72b299`), end tree `d2caee385929` | **TAKE, switch off** | Done as asked. Nothing owed before the switch but the joins with ROW-555 and ROW-556. |
 | The two joined, fourth cut (`ae532430e5c7`, `a2c5162cffdf`), end tree `bf1405700a61` | **TAKE, switches off** | Nothing owed. |
@@ -1409,6 +1410,23 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
 
+## PLANE-SPACE-16, fit for one try (30 December): TAKE, switch off
+
+At `1ca917f3eb`, on `4be36a3b6949` with 9 to 15. The sha256 and both trees are as stated; the ledger exits 0. The owner's yes (Q766) is the lane's report.
+
+1. **What else reads the flag or the capability:** nothing but Pre-Flight.
+2. **What a student can learn before results are released:** the server's reply to a submit is a receipt: no mark, and nothing on how the planes meet. On the screen it is withheld before and after Submit. The lane's check covers the Exit Ticket; I ran it for a Quiz too, and it passes. The student's own stored record holds the mark, as it does for every tool.
+3. **A Recovery that deals one is marked right.** Through the function Recovery marks with: a right build and a right turn are right; a wrong one, a move that is not legal, and a claimed mark with no work are not. No question family makes a Plane Space item today, so none is dealt yet.
+4. **The tests:** three names go and three come, for the behaviour the owner changed. None is skipped. One is a little looser: the refusals kept for the day the flag is turned back are now held by reading the source, not by running them.
+
+**Numbers:** near tests 551 of 551; the marking on the emulator 15 of 15; lint 0; the build with the switch off is the base's but for its date and commit. Faults planted: a Test let in, five red; the capability apart from the flag, two red; the meeting told in an Exit Ticket, no unit test red, the browser check red.
+
+**Asked for before PLANE_SPACE goes on:** the browser check is the only thing holding what is withheld, and no workflow runs it. Put `planeSpaceScreen.mjs` in one, with the Quiz among its roles.
+
+**Polish:** the comment above the capability in `toolCapabilities.js` still says "no assessment mode".
+
+**Not run:** the whole suite (the lane's, going now), and a screen reader.
+
 ## Excluded values with no switch, third cut, and the brackets hint (30 December): TAKE
 
 At `766b9ccd5`. The lane reports the owner's yes to both (Q758, and Q750 for the hint's words).
@@ -1417,7 +1435,7 @@ At `766b9ccd5`. The lane reports the owner's yes to both (Q758, and Q750 for the
 - **The brackets hint** (`e87e82feb6d8`, tree `8fe34b842d23`) is the very file I read before: TAKE, nothing owed.
 - **Both reach students when they ship.** The server marks the excluded values with the same file, so Functions go with or before Hosting.
 
-**Not run:** the whole suite on either tree (the lane's).
+**Not run:** the whole suite on either tree. The lane's runs: excluded values 25,761 tests, 0 fail; the hint 25,566 tests, 1 fail, which it says is the base's own. The six files of the joined set that lacked a package pass, 30 of 30.
 
 ## Excluded values, both patches, second cut (30 December): TAKE
 
