@@ -9,7 +9,9 @@ Newest first.
 - **Cut on `2d06479e6cf5`, one after the other, ledger 0 after each:** 3, a lesson pressed in the Library opens in Assignments at that lesson; 4, Move to Folder says so when the save is refused; 1, the case review knows Plane Space by name; 5, the Library's chosen folder is told to a screen reader. The SERVER files and WORKFLOW-01 and 02 apply after them as they are, ledger 0.
 - **Against the older cuts:** 3 keeps track 2's lines at the top of `assignmentsTabView.jsx` and adds its own beside them; ledger records are made again. No other line changed.
 - **5 is new:** `aria-current` on the chosen folder; its test is red with any one of the three marks taken out.
-- **Near tests:** 70 of 70. **Running:** first load at each step, lint, `tests/tools`, the whole suite, then `teacher`, `teacher-new-view`, `app-urls`, `polish-screens` and `polish-screens-2`.
+- **Whole suite on the full end `9a1be2058fc0`, 04:42 UTC: green,** 25,639 of 25,641, 0 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0. First load at the website end 0 / +1 / +2 bytes. Delivered: `slice-patches/track-sleek-look-step-2/`.
+- **Audit three, 04:49 UTC, in full:** "Audit three, step 2 at d88a7b1a09, your trees: 01 09f7502387e7 CONFIRMED. 02 fd48af3b816f CONFIRMED, TAKE once the owner says yes. 03 5082ee7fe7cb CONFIRMED. 04 cf2b11dbcb7e TAKE, and "current" is the right word; I would do the same. Driven in both views on dabaf7734011; near tests 259, 0 fail; first load 0 / +1 / +2 by my measure. If one of your five jobs is red, tell me which."
+- **Running:** `teacher`, `teacher-new-view`, `app-urls`, `polish-screens`, `polish-screens-2`; then the pictures of item 4 for the owner.
 
 ## 2026-12-30, 03:38 UTC: track 3 is READY (row 73 on the lead's board); a CLAIM for step 2 is sent; nothing is built
 

@@ -17,6 +17,8 @@
 
 **Ran on the full end, 30 December 2026:** the whole suite, 25,641 tests, 25,639 pass, 0 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0. **Running:** `teacher`, `teacher-new-view`, `app-urls`, `polish-screens`, `polish-screens-2`. **Not run:** the emulator suites.
 
+**Audit three, 30 December, 04:49 UTC:** 01 and 03 CONFIRMED; 02 CONFIRMED, TAKE once the owner says yes; 04 TAKE.
+
 ## Against the older cuts (`../assignments-library/`)
 
 - **01**, from `AFTER-THE-FOURTH-SET-THREE.patch`: it meets track 2 at the top of `assignmentsTabView.jsx`. Track 2's lines stay as they are; ours stand beside them. Its note no longer says HELD. Two of track 2's ledger records are joined with ours, both reasons kept.
