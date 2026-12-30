@@ -2,6 +2,14 @@
 
 **Branch:** `claude/lane-audit-t01`. **Audits:** `claude/lane-t01-second-district`, and nothing else. **Reports to:** the lanes lead.
 
+## The pair 02 and 03 without 01, confirmed (30 December 2026)
+
+The lanes lead asked for the pair to go alone; 01 is held for the integrator's word. The two files are the ones read below. On `ad2e1ba374aa` (tree `e0e6a530627c`): 02 gives `901943a04068`, 03 gives `2f9f1541bc78`. **TAKE, both, switched off,** on those trees.
+
+Run on `2f9f1541bc78`: switch off, 830 built files, none differs; first load 138,273 / 663,035 / 789,202, no change; ledger 0 in one step; lint 0; 68 near test files, 938 of 938. The whole unit suite on that tree is the lane's, running there. READY waits for its count.
+
+**04 since then:** the lane's list now says it mends the usual view only, and gives the new view a row of its own (16). That is the other way out named in change 3, so nothing is owed on its lines. It waits for its whole unit suite, which is in my run on all four together.
+
 ## Verdicts (30 December 2026), on the lane's commit `d3d103523`
 
 | Patch | sha256 | Verdict |
@@ -58,7 +66,7 @@ Also seen as the list says: the first administrator is refused a teacher, a clas
 
 ## Not run
 
-- **The whole unit suite on the four together:** running now, about half done, nothing red so far. The lane's own whole run was on 01 to 03 before 01's sentence changed.
+- **The whole unit suite on the four together:** still running. So far seven tests in two files (`practiceHistorySolution`, `workHistorySpeaksEquations`) are red: each is a 60-second load timeout from when I had overloaded this machine. Run again on the same tree, both files pass, 7 of 7. The lane's own whole run was on 01 to 03 before 01's sentence changed.
 - CI's browser jobs. The lane ran `district-id` and `real-rules-browser` on an earlier tree; the rest were left by the lanes lead's word.
 - 01 to 03 were driven with 04 and the trial beneath them, not on the bare base.
 - Firefox, Safari's engine, Google sign-in, the rules suite.

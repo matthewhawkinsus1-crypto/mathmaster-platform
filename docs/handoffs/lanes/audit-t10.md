@@ -1,17 +1,19 @@
-# Audit of track 10, batch 1
+# Audit of track 10, batch 1: DROPPED, given to another auditor
+
+**This page gives no verdict.** The lanes lead gave the batch to another auditor at 17:49 UTC, 30 December 2026, before I had finished. What follows are my notes as they stood. The near tests and the question driver were stopped before they ended.
 
 By track 1's auditor, on the lanes lead's word of 30 December 2026 (track 10's own auditor could not be started). Branch of this page: `claude/lane-audit-t01`.
 **Read:** `claude/lane-safari-firefox-new-views` at `7449dd1968fd`, `slice-patches/safari-firefox-new-views/`.
 
-## Verdicts (DRAFT: not sent yet; two runs are unfinished)
+## Where I stood (not verdicts)
 
-| Patch | sha256 | Verdict |
+| Patch | sha256 | My reading so far |
 | --- | --- | --- |
-| 1 SUBMIT-FIRST-IN-THE-PAGE | `2138f62aee7e` | No fault found; **no verdict yet**, the question driver is still running |
-| 2 SAFARI-KEEPS-THE-DOWNLOAD | `a4bee9b44722` | **TAKE.** No switch. Nobody has seen it in a real Safari |
-| 3 SAFARI-DRAG-SELECTS-NO-WORDS | `b55e80fc4139` | **TAKE.** No switch. Nobody has seen it in a real Safari. It stands on the trial's file 24, Grab the Graph included |
-| 4 MONITOR-WORDS-IN-SIGHT | `ab5485d9eaa2` | **TAKE,** once the owner says yes |
-| 5 CONTACT-BUTTONS-APART | `8e6ae5708368` | **TAKE WITH CHANGES,** below; then the owner's yes |
+| 1 SUBMIT-FIRST-IN-THE-PAGE | `2138f62aee7e` | No fault found; the question driver was not finished |
+| 2 SAFARI-KEEPS-THE-DOWNLOAD | `a4bee9b44722` | No fault found. No switch. Nobody has seen it in a real Safari |
+| 3 SAFARI-DRAG-SELECTS-NO-WORDS | `b55e80fc4139` | No fault found. No switch. Nobody has seen it in a real Safari. It stands on the trial's file 24, Grab the Graph included |
+| 4 MONITOR-WORDS-IN-SIGHT | `ab5485d9eaa2` | No fault found; it needs the owner's yes |
+| 5 CONTACT-BUTTONS-APART | `8e6ae5708368` | Needs a change, below; then the owner's yes |
 
 **The whole unit suite on the end tree is not run, by the lane or by me. No patch is READY until it is.**
 
@@ -33,8 +35,8 @@ The usual view has two ranges because its side menu appears between them, so one
 - **First load:** 133,820 / 629,042 / 758,580 before, 133,820 / 629,041 / 758,579 after.
 - **My own breaks: 13, all red.** Two on 1 (the parts not keyed; the order never turned back), four on 2, three on 3, two on 4, two on 5. The new check on 1 is red on the base as well.
 - **Ledger 0** in one step from the base; **lint 0.**
-- **Near tests,** every file of `tests/platform` that names a changed source file: running, no count yet.
-- **`newStudentViewQuestion.mjs --part=frame`** on the end tree: running, no count yet. An earlier run failed on page-load timeouts while this machine was overloaded, and is being repeated.
+- **Near tests,** every file of `tests/platform` that names a changed source file: stopped unfinished.
+- **`newStudentViewQuestion.mjs --part=frame`** on the end tree: stopped unfinished. An earlier run failed on page-load timeouts while this machine was overloaded, and was not repeated.
 
 ## Driven on the sealed rig, "proved" first (Chromium, CI's fonts)
 
