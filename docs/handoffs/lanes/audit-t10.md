@@ -10,6 +10,7 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 | 4 MONITOR-WORDS-IN-SIGHT | `ab5485d9eaa2` | **TAKE, after the owner's yes** |
 | 5 CONTACT-BUTTONS-APART, second cut | `023bc712fbe0` | **TAKE, after the owner's yes.** The first cut, `8e6ae5708368`, was not: it left the fault at 640 to 1100 wide |
 | 6 IPHONE-ANSWER-BOXES, second cut | `7b7b5f0b786c` | **TAKE, after the owner's yes.** The first cut, `707ae965c83a`, wanted one change in its test |
+| 7 GRAB-THE-GRAPH-GRID-STAYS-STILL, second cut | `c7138a3eb966` | **TAKE.** Behind `GRAB_THE_GRAPH`, off |
 
 **None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on them; the lane says so too.
 
@@ -33,6 +34,14 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 - **Breaks by my own hand:** 10 on the first cut, 9 red; the green one is the change. 5 on the second, all red.
 - **On the sealed rig, "proved" first:** its browser check is red on the base (15 px) and green with the patch: under an iPhone's name 16 px, tapped or reached by the keyboard, with what was typed kept; under an iPad's name 15 px, as before.
 - **Not known:** whether Safari then leaves the page the size it is. No Safari has seen it. An iPhone set to ask for desktop sites calls itself a Mac, and gets no cure.
+
+## Patch 7: the grid stays still while a handle is held
+
+- **Tree** `02ae64159b2a` alone on the trial list, equal to the lane's. Every line read. Built site, switch off: all 746 files byte for byte the same. Ledger 0 against the trial list, lint 0, the near tests 33 of 33.
+- **Breaks by my own hand:** 9, 8 red. The other (the equation no longer centred in its place) only moves the words, not the grid.
+- **On the sealed rig, "proved" first, Chromium, this cut's own driver:** `--only=stillGrid` on the base 8 of 33 red; with the patch the whole driver is green, 139 checks.
+- **Larger text, by my own script, 7 widths and 4 text sizes (28 cases):** the grid moved in 19 before and in 2 with the patch. The two are 1024 and 320 wide with text at 225% of the usual, where the equation needs a third line. Not a reason to wait.
+- **Not run by me:** Firefox (the Firefox half reports this cut's `mouse` 13 of 13 and `stillGrid` 33 of 33 in Firefox 155), a real Safari, patch 7 together with the other six.
 
 ## Seen by others, not by me
 
