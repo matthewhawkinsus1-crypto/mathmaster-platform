@@ -449,3 +449,7 @@ From the integrator. The owner said "Yes to Q862 to Q869": Q862 is H2 (Algebra I
 ## For the lanes lead, 31 December 2026, 00:20 UTC: B3 to B6, OFF-1, T11-5 and T11-1 yes; T11-2 held
 
 From the integrator. The owner said "Yes Q870-876, hold Q877": Q870 is B3, Q871 B4, Q872 B5, Q873 B6, Q874 OFF-1, Q875 T11-5, Q876 T11-1. **Q877 is T11-2 and it is HELD:** he will not trade about 5 seconds on the first opening of Assignments for the megabyte as cut. Cut it again so the assignment-making code is fetched in the background once the teacher's Home is idle (and at once if the teacher goes to Assignments or the Library first), measure the first opening of Assignments on a slow line with and without the idle fetch done, and what a teacher on a metered phone pays; then I bring it back to him. B1 and B2: I still need their words.
+
+## For the lanes lead, 30 December 2026, 22:50 UTC: eight more answers
+
+From the integrator. The owner said "Yes to Q878 to Q888"; yours among them: Q878 is CAL9 (yes), Q879 CAL10 (yes), Q880 C11 (yes), Q881 SC7 (yes), Q882 R12 (yes), Q883 R19 (yes, after the count is looked at: post the count), Q884 ME1 (**the 34 written examples WAIT** for their audit, his own yes and a Spanish-speaking teacher's read), Q885 WORKFLOW-05 (yes, about one minute on one job). The times in my notes of this evening headed 23:00 to 00:20 ran ahead of the clock; all were written before 22:45 UTC on 30 December.
