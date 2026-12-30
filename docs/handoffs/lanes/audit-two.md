@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the after-release line `7e54fc738c6c`,** top twenty, branch `claude/lane-polish-top-twenty` at `b7f0d7f7e`**:** contacts and follow-ups `4b257c42c3ba…`, tree `b3b212f8e73d`; rows 34 to 36, projector and medal `02546d80aa50…`, tree `223b130f040a`; row 330, the progress brief `422f993be340…`, tree `7d5c936f27d8` | **CONFIRMED: TAKE, all three,** once their browser jobs are green; row 330 also once the owner says yes. Replace `b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8` |
 | **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2 `b6983763f060…`, tree `4a748397529b`, branch `claude/lane-polish-fixes-question-screen` at `d80d6bdb38` | **CONFIRMED: TAKE once the owner says yes** and the lane's suite is green; after track 3's line. Replaces `266c0c451d96` |
 | **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE,** once the lane's whole suite and browser jobs are green on the new end. Take 07B and 07C with it: 01 to 07 alone turn a check red |
 | **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `6a5a6604a05f` | **TAKE once the owner says yes**, and on the same runs |
@@ -365,6 +366,28 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 07:48 UTC: top twenty, contacts, rows 34 to 36 and row 330 on the after-release line: CONFIRMED, all three
+
+**Covers.** Branch `claude/lane-polish-top-twenty` at `b7f0d7f7e9`, `slice-patches/polish-top-twenty/on-after-release/`. Rebuilt here on both tips; the lane's trees; ledger from the tip in one step 0 on each.
+
+| Patch | sha256 | On `7e54fc738c6c` | On `6d31bab280fc` |
+| --- | --- | --- | --- |
+| 1, contacts and follow-ups | `4b257c42c3ba80fbec179b28a8608713cabd26621da653660085e10673b5ec7b` | `b3b212f8e73d` | `15dc5626b9a9` |
+| 2, rows 34 to 36, projector and medal | `02546d80aa50e05606d1e6fd3846e2d2b45b4f843d52180a493a4a052f718af1` | `223b130f040a` | `51e58eabcb92` |
+| 3, row 330, the progress brief | `422f993be340631338183661a2a4ed1f941d624858f02d7653b847f9e43ee492` | `7d5c936f27d8` | `61a0667f7196` |
+
+**Against the cuts taken before** (`b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8`): the same files in each, and no added or removed line of source, test or note differs. In two ledger records the places moved.
+
+**The surroundings.** Of the source files these patches change, the new line moved four since main `e621c17f0d0d`: `TeacherWorkspace.jsx`, `gradebookTabView.jsx`, `StudentSupportDashboard.jsx` and `LiveChallengeArenaProjector.jsx`. I read each change: words for a district without Google Classroom or a gradebook sync, the way into Administration, a teacher's list of classes, and arena lights that stop pulsing. None meets a line of these patches. `ParentContactCenter.jsx` did not move.
+
+**Rows 34 to 36 were new to me,** so I read them whole and drew them at 1366x768, before and after. Before, a champion's g, y and p are sliced off and "Round results · championship points" lies on top of itself. After, both are whole, a long name still ends in dots, and every place and point is the same. The tied medal I hold by its test only.
+
+**Tests, on `6d31bab280fc` with all three:** 1,570 in 133 near files, 0 fail. Seven breaks of mine over the three, all red. First load, my build: 0 on sign-in and student Home, 12 bytes less on teacher Home.
+
+**With tracks 2 and 3.** On track 3's full end (`fb27995c347f`, which holds track 2's 01 to 07) patch 2 applies as it is. Patch 1 does not: four ledger records, and one place in the code, the imports at the top of `StudentSupportDashboard.jsx`; patch 3 stands on patch 1. Whichever lands second is cut again there.
+
+**Not run here:** the whole suite (the lane's: 25,629 pass, 0 fail, on `7e54fc738c6c`), and any browser job. **The jobs that open Parent Contacts, the gradebook, the support cards and the Live Challenge projector are owed before these land.** The owner's yes for row 330 is still needed.
 
 ## 30 December, 02:51 UTC: N1, the question headings, my assertion in: CONFIRMED, TAKE once the owner says yes
 
