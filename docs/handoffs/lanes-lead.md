@@ -141,6 +141,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:26 UTC, 30 December 2026: track 1, patch 16 delivered (lane 1c's sign-in names from the demo's own data)
+
+- `claude/lane-demo-student-five-minutes` at `10d2cee23`, `slice-patches/demo-student-five-minutes/4-SIGN-IN-NAMES-FROM-THE-DEMO.patch`, sha256 `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa`. After the line's 15: `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1` to `662a749522501e3a3ed89bbbe9cc8fb4a595252b`. Audit: TAKE (01:25 UTC).
+- The card's student, class and teacher are read from Demo Experience's own data; two checks go red if they differ; "Period 2" leaves the made-up student's account menu. No guide word changes. `STUDENT-FIVE-MINUTES.md` and its pictures are updated.
+- Whole platform suite 25,433 passed, 1 failed, 2 skipped; the one red is lane 1b's clock-dependent test, red without this patch too. tests/tools 2,165 of 2,165; lint and plain checks exit 0. Browser check 117 of 117, laptop and phone, sealed rig.
+- First load against the joined end: switch off 0 / 0 / 0, the build byte-identical; switch ON +113 / +2,017 / +2,017, for the owner's yes when the switch is asked.
+- It applies unchanged on the other three ends too. (On an end without DM3 the card would name that end's own made-up student; the owner said yes to DM3, so that end is not used.)
+- Next: lane 1b's mend as 17, then lane 1a's one run on the end.
+
 ## 01:25 UTC, 30 December 2026: track 1, the audit's TAKE on lane 1c's card patch; the made-up school's numbers being mended
 
 - Student-polish audit (its page: `1dc71f624b`): lane 1c's sign-in-card patch `a4b43298af73` (`claude/lane-demo-student-five-minutes` at `b921dc224`; placed on the joined line it ends at `662a74952250`): TAKE. Switch off, the build is byte for byte the one before; 3,443 of 3,443 wide tests; its browser check 117 of 117. The lane's whole suite on it: one red, not its own (the one below).
