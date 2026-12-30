@@ -49,6 +49,8 @@ For the lanes and auditors of track 15. The limits are the owner's ([WRITING_STA
 - **Report** the tree without the rebuilt files, and the release id after them. The rebuilt tree differs on every run, because it holds the build time.
 - **If your patch clashes** with a bank another patch changed, do not merge by hand. Keep your hints as data, as in `algebra1-hints.mjs`, and let the script write them.
 
+**Two things around a bank hint** (found by the exams lane). Write letters plainly, "x" and not "$x$": Pre-Flight warns a teacher about `$` in a hint once the question is in an assignment. And some built lesson files copy exam hints and versions, so those lessons are built again after the patch goes in. No lesson copies an Algebra I hint that changed here.
+
 **When a student sees it.** Never on merging. A bank hint arrives only when the question bank is published. A lesson hint arrives only when a teacher imports the file again. Both wait for the owner's yes.
 
 **Leave alone.** An older lesson hint that is too long: lessons are shortened only when the owner says so, lesson by lesson.
