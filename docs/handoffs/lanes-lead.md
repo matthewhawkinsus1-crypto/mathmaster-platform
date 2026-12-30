@@ -160,6 +160,24 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:04 UTC: track 1 (a second district from nothing, on emulators): four patches cut and with its auditor
+
+`claude/lane-t01-second-district`, `slice-patches/second-district-from-nothing/`, status `docs/handoffs/lanes/second-district.md`. NOT READY until the audit's word.
+
+| Patch | sha256 (first 12) | On |
+| --- | --- | --- |
+| 01, cut again | `00ccb65ca997` (WITHDRAWN: `c1fd017dc014`) | `ad2e1ba374aa` (tree `e0e6a530627c`) |
+| 02 | `d9b1be506ae8` | the same file as before |
+| 03 | `ba1c93cb80c6` | the same file as before; end tree of 01 to 03 `eb959001d565` |
+| 04 NEW-DISTRICT-SAYS-WHAT-IS-TRUE (two wrong sentences a new administrator reads; behind DISTRICT_SETUP_SCREENS, off) | `aa7ceb8b8a88` | the trial to 33b (`613edd3ebc52`), end tree `0b0138ce10a4` |
+
+- Why 01 changed: it said a new district is live "once written"; it can be up to a minute later, and people are refused until then (met on the lane's second walk).
+- Run, 01 to 03: whole unit suite on the tree before 01's last sentence changed: no assertion failed; 25,551 of 25,556 passed, 2 skipped, 3 files killed when the machine ran out of memory, each of the 3 passing alone (I have asked for the suite once more on the final end tree, run so they finish inside it). Tool tests 2,165 of 2,165. district-id and real-rules-browser pass. Switch off: 830 files, 0 differ, first load 0 / 0 / 0. On the new tree: near tests, two-district rehearsal 28 of 28, district-records 7 of 7, lint 0, ledger 0. No switch is added; the switch test is 14 of 14.
+- Run, 04: near tests, 6 breaks red, switch off 744 files the same, first load 0 / 0 / 0, right on the sealed rig, ledger 0. Not run for 04: the whole unit suite, any browser job.
+- A join to expect: patch 02 with track 9's held phone rows (`c74ca7383ddc`) under it: the code applies and all 34 Action Center tests pass; one ledger record needs joining by whoever lands second.
+- **Where a second district's first administrator stops today, measured on the real callables:** they sign in and the lists open, empty; adding a teacher, a class or a student, and opening the log of changes, are each refused, with words that send them to "the administrator's account". This is the heart of the list of 14 and of X1 to X3.
+- Next at the lane: a teacher making a lesson on screen, a student answering it, the grade and its export; then phone and Chromebook sizes; then pasting a list of students.
+
 ## 30 December 2026, 17:02 UTC: track 9: cut once more; these replace every earlier sum
 
 `slice-patches/track-9/` on `claude/lane-polish-row-167-action-center-phone`, base `225bf1b91d64`. NOT READY. The whole suite found two faults of the lane's own: the switch's missing row (cured at 16:3x) and one text size in pixels, which would not grow with a person's larger text (cured now, and held by the browser walk).
