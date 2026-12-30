@@ -161,3 +161,8 @@ Only the rows that stand alone on bare `main` are re-stated on each new `main`: 
 - "Nothing is added to the first load" is measured over the integrator's trial on its launch line, not on the bare line: a saving that only comes from files happening to merge on the bare line is not a saving there.
 - `slice-patches/first-load-bytes/measure.mjs` cannot see a file the app fetches by itself just after opening. If a patch loads something late to save bytes, also open the built app on the sealed rig and count the bytes really fetched at opening for sign-in, student Home and teacher Home, before and after. Report both figures. A late file that every visitor fetches at every opening is an addition, whatever the measure says.
 - If zero cannot be reached without changing what a person sees, stop and bring the smallest figure and the reason to the lanes lead. Never raise the baseline.
+
+
+## BEFORE ANY WHOLE SUITE: INSTALL `functions/` AFRESH (13:48 UTC, 30 December 2026)
+
+- On a checkout that has lived through a change of base, run `npm ci` in `functions/` (and at the root) before the whole suite. Two lanes reported server test failures that were only an old install missing a package the line now asks for. A red that comes from your own machine still has to be shown green on the same tree before you report: run the red files again after the install and say so, with counts.
