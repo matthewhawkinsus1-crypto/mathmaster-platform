@@ -92,6 +92,7 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Teacher settings, the one paste: `run-the-proof.sh` (`d805b17e9938`), copy `18dbd12ebc15` | **TAKE WITH CHANGES, before the owner runs it** | A key pasted at the wrong moment shows on the screen, and it pins a proof that still has two unfair marks. |
 | Teacher settings, `04` the proof and O'Neil (`a8b6eb68af0e`), and `05` a joined record (`26747fc00e75`), end trees `dfcaf1ec6af9` and `077f1bc5c4d0` | **TAKE the app's part, switch off. The proof: TAKE WITH CHANGES, before a key is used** | Two marks of the proof are not fair, and no branch yet has the 40 sentences its steps ask for. |
 | Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
 | The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed, since done** | `57k` made the every-call isolation check red. The next row mends it. |
@@ -1439,6 +1440,24 @@ At `a15921a76a1d`. Both sha256 and every tree are as stated. The ledger exits 0 
 **Numbers:** near tests 57 of 57 on the first tree, 43 of 43 on the second; the callables on the emulator 3 of 3; lint 0; six faults planted, six red.
 
 **Not run:** `--send` with a key (the owner's alone), and the whole suites.
+
+## Teacher settings: the one paste for the owner's terminal (30 December): TAKE WITH CHANGES
+
+`run-the-proof.sh` at `895452a541c7`, `d805b17e9938`. Run in a pretend terminal with a made-up key and a stand-in for the AI, the network cut in the program that sends. **The copy I ran removes nothing:** its two removals were changed to a printed line, so the removals themselves are read, not run.
+
+**Held:**
+
+- It builds the tree it names, `18dbd12ebc15`, and has the 40 sentences. That answers point 3 of the section on 04 and 05 for this paste; the steps page still names no branch.
+- Before the key it only fetches from GitHub and installs the locked packages.
+- A key pasted once, when asked: not on the screen, on a command line, in the report, in a file it leaves or in what is sent. The same when the answer repeats the key.
+- Enter alone, or Ctrl and C at the prompt, sends nothing. Ctrl and C while sending stops it. The terminal shows typing again after both. What stays is the runner and, once sending began, a part of a report only the owner can read.
+
+**Owed before the owner runs it:**
+
+1. **A key pasted at the wrong moment shows.** Pasted while the copy is being made: on the screen. Pasted twice, or with an empty line before it: the rest goes to the shell after the script ends, which shows it, tries to run it, and keeps it in its history. Turn the terminal's echo off at the start and back on at every end; throw away what was typed before the question; after the answer, and before every end, throw away what is left.
+2. **Pin the corrected proof.** It pins `a15921a76a1d`, where points 1 and 2 of the section on 04 and 05 still stand: tried again on this tree, a guess is still marked right and a sound refusal wrong. The pins, the tree and the sha256 change with it.
+
+**Polish:** stop if what was pasted does not start as an Anthropic key does. Today anything on the clipboard is sent to Anthropic as the key.
 
 ## Recovery reads the setting after refusing (30 December): TAKE
 
