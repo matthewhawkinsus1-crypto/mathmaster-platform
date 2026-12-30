@@ -13,8 +13,8 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 | 7 GRAB-THE-GRAPH-GRID-STAYS-STILL, second cut | `c7138a3eb966` | **TAKE.** Behind `GRAB_THE_GRAPH`, off |
 | 7 after 3, the same patch for a tree that has 3 | `4cdaa39f7396` | **TAKE.** Only the ledger's record differs |
 | 8 THE-PIN-CHECK-ASKS-NOBODY-OUTSIDE, a test only | `0dd73239d7f5` | **TAKE** |
-| 9 GUIDED-DEMO-ANSWER-IN-SIGHT, on the walk tree | `7c265ef5a5e9` | **TAKE.** Behind the guided demo's switch, off. One small test asked for, not to wait for |
-| 10 WAY-OUT-KEY-WHOLE | `f4caf632551b` | **TAKE, after the owner's yes** |
+| 9 GUIDED-DEMO-ANSWER-IN-SIGHT, on the walk tree, second cut | `1f8e71f78382` | **TAKE.** Behind the guided demo's switch, off. The test asked for is in |
+| 10 WAY-OUT-KEY-WHOLE, second cut | `5da67d3a7b27` | **TAKE, after the owner's yes** |
 | 11 CTRL-K-ONE-LINE | `70f781714ae1` | **TAKE, after the owner's yes** |
 
 **None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on them; the lane says so too.
@@ -64,6 +64,8 @@ Every line read. Trees, all equal to the lane's: 9 `ae77b91f03c2` on the walk tr
 - **10, the keypad's "move out" key.** It has no switch: students see it as soon as it lands. I measured the key at 6 widths and 6 settings. **Before, its words were cut wherever text was larger** (120% in 5 of 6 widths, 150% and 200% in all 6) or letters wider (3 of 6). After, never. At the usual text size nothing changes and the key is as tall as before; with larger text it takes two lines and grows with them (three lines in two cases at 200%). The new check in the driver is red on the base and green with the patch. Breaks: 3, 2 red; the other changes nothing to see. First load 0 / -1 / -1.
 - **11, Ctrl K in Find, new teacher view.** On Setup at 1280 wide the words broke in two **in Chromium as well**, in our own letters; at 1366 with slightly wider letters. After, never, at 7 widths and 4 letter widths, and nothing leaves its place or scrolls sideways. Breaks: 3, 2 red; the other is a second rule elsewhere in the sheet, which the test does not look for. First load 0 / 0 / 0.
 - **9, the guided demo.** The whole driver is green, 178 checks. With the scroll taken out, 2 red. Built site, switch off: 750 files, byte for byte the same. Its unit tests 13 of 13. **What no test holds:** I took out, one by one, "only on a laptop", "not after it was seen", "not after the visitor scrolled", "once", and the room for the ring, and then two of them together: the driver stayed green each time. On a phone, and on a laptop scrolled as far as it goes, I saw nothing wrong with those lines out, so this is a missing test and not a fault.
+
+- **The second cuts.** 9, tree `fc579a5ba87c` (first cut `7c265ef5a5e9`): the choice to scroll is a function of its own with a test for each guard. My 8 breaks: 7 red in the unit test; the eighth, no scroll at all, is the one the browser driver holds. The driver on this cut: 178 checks, all green. Built site the same, 750 files; ledger 0; lint 0. 10, tree `d9bc7ee7a868` (first cut `f4caf632551b`): only its note's words changed.
 
 **Not run by me:** Firefox (the lane's Firefox half has seen all three there), a real Safari, the long suites.
 
