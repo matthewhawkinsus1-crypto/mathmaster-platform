@@ -17,3 +17,7 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`), the tip of `claude/lane-after-releas
 - **05's tree off:** the tip's, byte for byte. Ledger 0, lint exit 0.
 - **Browser checks on this cut, sealed rig (`946e22f43098`):** Gradebook 37 of 37, Class grid 33 of 33, Students 23 of 23, Mastery and Tests 36 of 36.
 - **Running:** `tests/platform` and `tests/tools` whole, alone, on 05's tree.
+
+**Landing beside track 9 (full screen and desktop view):** both add a row at the end of the table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so that page stops there. Keep both rows.
+
+**The audited files, on `ad2e1ba374aa`,** one folder up: 01 `c190adb215a4`, 02 `0139f673ee3e`, 03 `8d007dfcff5e`, 04 `6e8ad6933665`, end tree `f789ce429a68`. (05 there, `9c9383ebb58b`, is withdrawn.)
