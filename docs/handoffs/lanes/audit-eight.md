@@ -307,7 +307,7 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - Hashes and trees match. Ledger 0 for each patch on `c24eba13a3`, and 0 over the whole join from `9c9f13f81`. Lint 0.
 - **1a and 1b** are the cuts I accepted before, but for one note line in 1a, and main's own late-points text and helper in 1b. A failed read stays unknown, and each of its three readers handles that.
 - **1c** differs from the accepted cut only in how a touch is claimed, the key in two stacked lines, and a new touch scene. Switched off, its build is identical to the build before it.
-- **Built files:** 1a changes the gradebook page and the teacher kit (first load up 2, 20 and 15 bytes in the three teacher and student loads); 1b changes the response inspector only.
+- **Built files:** 1a changes the gradebook page and the teacher kit (first load grows by at most 20 bytes); 1b changes the response inspector only.
 - **Tests on the trial tip:** 415 files, 4,558 tests, 1 red. That one needs a package this container lacks, and is red on main here too.
 - **Browser:** `grabTheGraph` 101 of 101 on this Chromium, and 101 of 101 on Chrome 140 in GitHub's font. Three teacher journeys exit 0. My own touch run in Work View, tablet and phone size: 8 of 8.
 - **Faults:** touch listener made passive, every touch claimed, key put back in one line: each turns the driver red.
@@ -333,7 +333,7 @@ Both will be cut again, so this is a reading of the content, not a verdict on a 
 | Weight | Question | What is wrong with the hint |
 | --- | --- | --- |
 | Fix | `8_8_8A_table-model` | It says to find y when x is 0 and see how y changes in each step. The table has no x or y: its columns are Rule, Start and Rate. |
-| Fix | `6_6_3C_elevator-subtraction` | "Past the ground floor" is false in 111 of the 224 starts and drops: the elevator stops above it, stops on 0, or never starts above it. "Start at the first floor" can also be read as Floor 1. |
+| Fix | `6_6_3C_elevator-subtraction` | "Past the ground floor" is false in 122 of the 224 possible questions: the elevator stops above it (55), stops on floor 0 (11), or starts on floor 0 or below (56). "Start at the first floor" can also be read as Floor 1. |
 | Fix | `8_8_10C_rotation-table` | "Take that number from the point" leads to y. The answer is the opposite of y. |
 | Should fix | `7_7_7_table-equation`, `8_8_5B_table-equation`, `8_8_5I_from-table` | "See how much y changes when x goes up by 1." The last two rows are always 2 apart, and the first two are 1 apart only when x is 1. A student who reads the change between rows gets a wrong slope. |
 | Should fix | `6_6_4A_table-multiplicative`, `6_6_4A_table-additive`, `6_6_6B_choose-equation` | "One row can fit both": in these tables the first row never does. Any row does only when the number is 2. |
