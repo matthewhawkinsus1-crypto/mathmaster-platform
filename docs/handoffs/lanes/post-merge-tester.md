@@ -2,6 +2,12 @@
 
 Walks the made-up demo school on `main` as the pull requests merge together. Newest round first. Every person in it is invented; nothing here reaches a real Firebase project.
 
+## Round 54: main `4c57c407a` (#1038: CI set after R7)
+
+Contains #1038: tests only (the Work View matrix waits for the step; the real-rules journeys wait for the second save). No product file changed. Previous round: `23f5bdcca`.
+
+Walk: screens 60 of 60 PASS. Teachers on emulators: 30 steps, the same ten as every earlier round; rigor check 3 of 3. **No regression found.** Main's CI was still running when read.
+
 ## Round 53: main `23f5bdcca` (#1036: R7)
 
 Contains #1036 (R7): `knownDistrictsFromRecords` on. Previous round: `69f365799`.
