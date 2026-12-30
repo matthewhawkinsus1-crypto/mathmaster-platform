@@ -1,0 +1,302 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 2d0ea026d..800342a76 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -213,6 +213,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ | `MAINTENANCE_SWITCHES.holdWhileClosed` | `functions/lib/maintenance.js` (closing MathMaster for maintenance, `docs/plans/2026-12-28-maintenance-mode.md`; the owner's Q661 to Q669, 28 December 2026) | off | read the record `platformFlags/maintenance`, and while it says closed: refuse requests with `unavailable`, except the ones that stay open and the people let in, let scheduled jobs wait, and give Google's return a page; in the last 15 minutes before it, start no new Test or Live Challenge, let no paused Test go on, and add no time that runs a Test into the closing | `maintenanceHold.test.mjs` ("AS SHIPPED the hold is off: nothing is read and nobody is refused, whatever the flag says"). The callable `maintenanceStatus` is deployed either way; off, it reads nothing and answers that MathMaster is open |
+ | `SHOW_MAINTENANCE` | `src/platform/maintenance/maintenanceSwitch.js` (the build defines `globalThis.__SHOW_MAINTENANCE__` from it, `vite.config.js`; the same page). Turned on after `holdWhileClosed` | off | a signed-in person sees a notice before a closing, and a closed screen over their work during it; about +41 bytes on student home and teacher home, and at most +4 on sign-in | `maintenanceWatch.test.mjs` ("it is off as shipped, and the build leaves it out"); off, the built files are the ones without it but for the time of the build. On: `tests/browser/maintenanceNotice.mjs` |
++| `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE` | `src/platform/supports/reducedChoicesSwitch.js` (the build defines `globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__` from it, `vite.config.js`) | off | a student whose plan has reduced complexity gets the right answer choice and one other, in the author's order, in place of the first two whichever is right; all of them when the right one cannot be told, and the attempt is then not marked modified for it. No mark changes | `reducedChoicesKeepTheRightOne.test.mjs` ("off, the cut is the first two and the record of it says so, exactly as before"); off, the built files are byte for byte the ones without it |
+ 
+ ## Outside functions/ and src/
+ 
+diff --git a/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md b/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md
+new file mode 100644
+index 000000000..c157c34a9
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/reduced-choices-keep-the-right-one.md
+@@ -0,0 +1,5 @@
++# Fewer answer choices keep the right one
++
++- **`src/platform/supports/reducedChoicesSwitch.js`, `src/studentSupport.js`.** Box (b): behind `REDUCED_CHOICES_KEEP_THE_RIGHT_ONE`, off as shipped. Off, two exact builds (`diff -r`) are byte for byte the same.
++- **`src/studentSupport.js`, two places.** Each asks the constant and keeps today's line as its other branch: the cut itself, and the record that says a question was modified.
++- **When a student sees it.** Only when the owner turns the switch on.
+diff --git a/docs/plans/switch-ledger/src/platform/supports/reducedChoicesSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/reducedChoicesSwitch.js.json
+new file mode 100644
+index 000000000..0814e1f9a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/reducedChoicesSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a2aa192f9124063e","at":"+1,18 (added)","box":"b","what":"the switch REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, off as shipped; loaded by vite.config.js alone"}
++]
+diff --git a/docs/plans/switch-ledger/src/studentSupport.js.json b/docs/plans/switch-ledger/src/studentSupport.js.json
+new file mode 100644
+index 000000000..d12a34616
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/studentSupport.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"b82652972af259d4","at":"+168,38","box":"b","what":"fewer answer choices keep the right one: behind REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, off; off, today's line is the other branch and the build is the base's byte for byte (reducedChoicesKeepTheRightOne.test.mjs)"},
++{"key":"c8f3858beb63e2da","at":"+217,3","box":"b","what":"fewer answer choices keep the right one: behind REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, off; off, today's line is the other branch and the build is the base's byte for byte (reducedChoicesKeepTheRightOne.test.mjs)"},
++{"key":"ee5e25aade1b2436","at":"+290,2","box":"b","what":"fewer answer choices keep the right one: behind REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, off; off, today's line is the other branch and the build is the base's byte for byte (reducedChoicesKeepTheRightOne.test.mjs)"}
++]
+diff --git a/src/platform/supports/reducedChoicesSwitch.js b/src/platform/supports/reducedChoicesSwitch.js
+new file mode 100644
+index 000000000..f5e0996db
+--- /dev/null
++++ b/src/platform/supports/reducedChoicesSwitch.js
+@@ -0,0 +1,18 @@
++/*
++ * FEWER ANSWER CHOICES KEEP THE RIGHT ONE: ITS ONE SWITCH.
++ *
++ * OFF as shipped. The build turns it into the constant
++ * globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ (vite.config.js), which
++ * src/studentSupport.js asks in two places. Set to false, the built files are
++ * byte for byte what they were. In node, where nothing defines it, it reads
++ * undefined: off as well.
++ *
++ *   false  a student whose plan has reduced complexity gets the first two
++ *          choices of a question with more, whichever is right (as shipped)
++ *   true   they get the right choice and one other, in the author's order; if
++ *          the right one cannot be told, they get them all
++ *
++ * A student sees something different, so turning it on is the owner's
++ * decision. tests/platform/reducedChoicesKeepTheRightOne.test.mjs holds it false.
++ */
++export const REDUCED_CHOICES_KEEP_THE_RIGHT_ONE = false;
+diff --git a/src/studentSupport.js b/src/studentSupport.js
+index 2acd2bb9b..53699769d 100644
+--- a/src/studentSupport.js
++++ b/src/studentSupport.js
+@@ -165,6 +165,44 @@ export const studentSupportTools = (profile, { nowValue = Date.now() } = {}) =>
+  * modification that changed nothing leaves the item — and the student's work
+  * on it — at grade level, and must not mark the work Modified.
+  */
++/*
++ * THE RIGHT CHOICE AND ONE OTHER, in the author's order; null when nothing is
++ * to be cut (platform/supports/reducedChoicesSwitch.js, off as shipped).
++ *
++ * The right one is told as the platform tells it elsewhere: by a choice's id
++ * or its text, never by a place in the list. No key, a key that names no
++ * choice (a place is one) or more than one: null, so the right one is there.
++ * A question's numbers may not be drawn yet: '{{ans}}' then names '{{ans}}'.
++ * A number line is marked by its `target` alone (NumberLine.jsx). A version
++ * not picked yet may bring a key of its own, so a pool is left whole.
++ *
++ * Which other one is kept follows from the choices alone, so a reload shows
++ * the same two, and "the first one left" would put the right one second.
++ */
++const plainChoice = (value) => String(value ?? '').replace(/[$\s]/g, '').replace(/−/g, '-');
++const sameChoice = (one, other) => one !== '' && other !== '' && (one === other || Number(one) === Number(other));
++const rightChoiceAndOneOther = (question) => {
++  const choices = Array.isArray(question?.choices) ? question.choices : [];
++  if (choices.length < 3 || question.variants?.length) return null;
++  const textOf = (choice) => plainChoice(choice && typeof choice === 'object' ? choice.label ?? choice.text ?? choice.value : choice);
++  const boxes = [question.answerFields, question.responseFields].flatMap((list) => (Array.isArray(list) ? list : []))
++    .filter((box) => box && !box.options?.length && !box.choices?.length);
++  const keys = (question.type === 'numberLine' && question.target != null
++    ? [question.target]
++    : [question, ...boxes].flatMap((holder) => [
++      holder.answer, holder.correctAnswer, holder.expectedAnswer, holder.expected, holder.correctChoice, holder.correctChoiceId,
++      holder.acceptedAnswers, holder.accepted,
++    ]).flat()).map(plainChoice);
++  const places = choices.map((unused, place) => place);
++  const right = places.filter((place) => keys.some((key) => (
++    sameChoice(key, textOf(choices[place])) || (choices[place]?.id != null && plainChoice(choices[place].id) === key))));
++  if (right.length !== 1) return null;
++  const others = places.filter((place) => place !== right[0]);
++  const mark = [...JSON.stringify(choices)].reduce((sum, letter) => (sum * 31 + letter.codePointAt(0)) % 99991, 7);
++  const kept = [right[0], others[mark % others.length]];
++  return choices.filter((unused, place) => kept.includes(place));
++};
++
+ const COMPLEXITY_REDUCED_GENERATORS = new Set(['fraction', 'stepLinearEquation', 'literalLinear']);
+ export const modificationsAppliedToQuestion = (question = {}, configured = []) => {
+   const set = new Set(Array.isArray(configured) ? configured : []);
+@@ -176,7 +214,9 @@ export const modificationsAppliedToQuestion = (question = {}, configured = []) =
+     const generatorChanged = question?.generator?.kind === 'fraction'
+       ? fractionQuestionDrawsNumbers(question)
+       : COMPLEXITY_REDUCED_GENERATORS.has(question?.generator?.kind);
+-    const choicesTrimmed = Array.isArray(question?.choices) && question.choices.length > 2;
++    const choicesTrimmed = globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__
++      ? Boolean(rightChoiceAndOneOther(question))
++      : Array.isArray(question?.choices) && question.choices.length > 2;
+     if (generatorChanged || choicesTrimmed) applied.push('reduce-complexity');
+   }
+   if (set.has('prefill-first-step') && question?.type === 'stepAlgebra') applied.push('prefill-first-step');
+@@ -247,7 +287,8 @@ export const applyStudentSupportToQuestion = (question, profile) => {
+       next.generator.constantRange = [-8, 8];
+       next.generator.modifiedLiteral = true;
+     }
+-    if (Array.isArray(next.choices) && next.choices.length > 2) next.choices = next.choices.slice(0, 2);
++    if (globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__) next.choices = rightChoiceAndOneOther(question) ?? next.choices;
++    else if (Array.isArray(next.choices) && next.choices.length > 2) next.choices = next.choices.slice(0, 2);
+   }
+ 
+   if (normalized.modifications.includes('prefill-first-step')) {
+diff --git a/tests/platform/reducedChoicesKeepTheRightOne.test.mjs b/tests/platform/reducedChoicesKeepTheRightOne.test.mjs
+new file mode 100644
+index 000000000..fc1a52fc6
+--- /dev/null
++++ b/tests/platform/reducedChoicesKeepTheRightOne.test.mjs
+@@ -0,0 +1,138 @@
++/*
++ * A STUDENT WITH REDUCED COMPLEXITY IS NEVER LEFT WITHOUT THE RIGHT CHOICE.
++ *
++ * The plan cuts a question's choices to two. It kept the FIRST two, whichever
++ * was right: "2+2?" with 3, 5, 4, 6 left 3 and 5. Behind
++ * REDUCED_CHOICES_KEEP_THE_RIGHT_ONE (off as shipped) it keeps the right one
++ * and one other, and cuts nothing when the right one cannot be told.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { applyStudentSupportToQuestion, modificationsAppliedToQuestion } from '../../src/studentSupport.js';
++import { REDUCED_CHOICES_KEEP_THE_RIGHT_ONE } from '../../src/platform/supports/reducedChoicesSwitch.js';
++
++const PLAN = { inclusionStatus: true, accommodations: [], modifications: ['reduce-complexity'] };
++const KEY = 'a|s|0|variant:0';
++const withSwitch = (state, run) => {
++  const before = globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__;
++  globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ = state;
++  try { return run(); } finally { globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__ = before; }
++};
++const on = (run) => withSwitch(true, run);
++const asked = (over) => ({ type: 'multipleChoice', activityRole: 'practice', prompt: '2+2?', choices: ['3', '5', '4', '6'], answer: '4', ...over });
++const seen = (question, key = KEY, plan = PLAN) => generateQuestion(question, key, plan).choices;
++const line = {
++  questionId: 'line', type: 'numberLine', activityRole: 'practice', prompt: 'Plot {{n}}.', target: '{{n}}', choices: ['{{a}}', '{{b}}', '{{n}}', '{{c}}'],
++  generator: { parameters: { n: { type: 'int', min: 1, max: 9 } }, derived: { a: 'n-10', b: 'n-5', c: 'n+5' } },
++};
++
++test('the switch is off as shipped, and the build is told it', () => {
++  assert.equal(REDUCED_CHOICES_KEEP_THE_RIGHT_ONE, false, 'turning it on is the owner\'s decision');
++  const config = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
++  assert.match(config, /^import \{ REDUCED_CHOICES_KEEP_THE_RIGHT_ONE \} from '\.\/src\/platform\/supports\/reducedChoicesSwitch\.js'$/m);
++  assert.match(config, /^\s*'globalThis\.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__': JSON\.stringify\(REDUCED_CHOICES_KEEP_THE_RIGHT_ONE\),$/m);
++});
++
++test('off, the cut is the first two and the record of it says so, exactly as before', () => {
++  for (const state of [undefined, false]) {
++    withSwitch(state, () => {
++      assert.deepEqual(seen(asked()), ['3', '5']);
++      assert.deepEqual(seen(asked({ answer: undefined })), ['3', '5']);
++      assert.deepEqual(seen(asked({ choices: ['3', '4'] })), ['3', '4']);
++      assert.deepEqual(modificationsAppliedToQuestion(asked({ answer: undefined }), PLAN.modifications), ['reduce-complexity']);
++    });
++  }
++});
++
++test('on, the right choice is kept with one other, in the author\'s order, wherever it stands', () => on(() => {
++  const all = ['3', '5', '4', '6'];
++  for (const answer of all) {
++    const kept = seen(asked({ answer }));
++    assert.equal(kept.length, 2, answer);
++    assert.ok(kept.includes(answer), `${answer} is kept in ${kept}`);
++    assert.deepEqual(kept, all.filter((choice) => kept.includes(choice)), 'in order');
++  }
++}));
++
++test('on, two wrong choices that read the same count as one kept, not two', () => on(() => {
++  for (const answer of ['4', '6']) {
++    const kept = seen(asked({ choices: ['5', '5', '5', '4', '6'], answer }));
++    assert.equal(kept.length, 2, `${answer}: ${kept}`);
++    assert.ok(kept.includes(answer));
++  }
++}));
++
++test('on, the place of the right choice gives nothing away: over many questions it is first about half the time', () => on(() => {
++  let first = 0;
++  for (let n = 0; n < 1000; n += 1) {
++    const all = [n + 1, n + 2, n + 3, n + 4].map(String);
++    const answer = all[n % 4];
++    if (seen(asked({ choices: all, answer }))[0] === answer) first += 1;
++  }
++  assert.ok(first > 420 && first < 580, `first ${first} times in 1,000`);
++}));
++
++test('on, the right choice is told by its id, its text, a number, or a box\'s own key', () => on(() => {
++  const objects = [{ id: 'a', label: '$3$' }, { id: 'b', label: '$5$' }, { id: 'c', label: '$4$' }, { id: 'd', label: '$6$' }];
++  const rightOf = (over) => seen(asked({ choices: objects, answer: undefined, ...over })).map(({ id }) => id);
++  for (const over of [
++    { answer: 'c' }, { answer: '4' }, { answer: '$4$' }, { answer: 4 }, { answer: '4.0' }, { correctAnswer: 'c' }, { correctChoice: 'c' },
++    { answerFields: [{ id: 'x', answer: '4' }] }, { responseFields: [{ id: 'x', expected: 'c' }] }, { answerFields: [{ id: 'x', acceptedAnswers: ['4', 'four'] }] },
++  ]) {
++    const kept = rightOf(over);
++    assert.equal(kept.length, 2, JSON.stringify(over));
++    assert.ok(kept.includes('c'), JSON.stringify(over));
++  }
++  const minus = seen(asked({ choices: ['1', '2', '−3', '4'], answer: '-3' }));
++  assert.ok(minus.length === 2 && minus.includes('−3'));
++}));
++
++test('on, nothing is cut when the right choice cannot be told', () => on(() => {
++  const whole = (over, why) => {
++    const question = asked(over);
++    assert.deepEqual(seen(question), question.choices, why);
++    assert.deepEqual(modificationsAppliedToQuestion(question, PLAN.modifications), [], `${why}: and the record does not say it was`);
++  };
++  whole({ answer: undefined }, 'no key');
++  whole({ answer: '7' }, 'a key that is no choice');
++  whole({ choices: ['red', 'blue', 'green', 'gold'], answer: 2 }, 'a place in the list: counted from 0 or from 1, the right one is still there');
++  whole({ answer: ['3', '4'] }, 'more than one right choice');
++  whole({ choices: ['4', '5', '4', '6'] }, 'the right text twice');
++  whole({ choices: [{ id: '1', label: '2' }, { id: '2', label: '1' }, { id: '3', label: '9' }], answer: '2' }, 'one choice\'s id is another\'s text');
++  whole({ choices: ['{{a}}', '{{b}}', '{{ans}}'], answer: '{{ans|term}}', generator: undefined }, 'a key written another way');
++  whole({ answerFields: [{ id: 'x', answer: '4', options: ['4', '9'] }], answer: undefined }, 'a box with choices of its own');
++  whole({ variants: [{ prompt: 'one' }, { prompt: 'two', answer: '6' }] }, 'a version that is not picked yet may have its own key');
++}));
++
++test('on, a number line drawn for the student keeps its target, on every draw', () => {
++  const lost = (state) => withSwitch(state, () => Array.from({ length: 300 }, (_, student) => generateQuestion(line, `a|s${student}|0|variant:0`, PLAN))
++    .filter(({ target, choices }) => !choices.map(Number).includes(Number(target)) || choices.length !== 2).length);
++  assert.equal(lost(false), 300, 'the fault, as shipped');
++  assert.equal(lost(true), 0);
++});
++
++test('a number line is marked by its target, so the target is its key and not a stray answer', () => on(() => {
++  const { question } = applyStudentSupportToQuestion({ type: 'numberLine', target: 3, answer: 1, choices: [1, 2, 3, 4] }, PLAN);
++  assert.ok(question.choices.includes(3));
++  assert.equal(question.choices.length, 2);
++}));
++
++test('turning it on part-way: the version a student is on keeps its numbers, and a student with no such plan sees no change', () => {
++  for (let student = 0; student < 200; student += 1) {
++    const key = `a|s${student}|0|variant:0`;
++    const [before, after] = [false, true].map((state) => withSwitch(state, () => generateQuestion(line, key, PLAN)));
++    assert.deepEqual([after.prompt, after.target], [before.prompt, before.target]);
++    for (const profile of [null, { inclusionStatus: true, accommodations: ['large-text'], modifications: [] }]) {
++      const [shown, stillShown] = [false, true].map((state) => withSwitch(state, () => generateQuestion(line, key, profile)));
++      assert.deepEqual(stillShown, shown);
++    }
++  }
++});
++
++test('the question itself is not changed, and asking twice gives the same two', () => on(() => {
++  const question = Object.freeze(asked({ choices: Object.freeze(['3', '5', '4', '6']) }));
++  assert.deepEqual(seen(question), seen(question));
++  assert.deepEqual(modificationsAppliedToQuestion(question, PLAN.modifications), ['reduce-complexity']);
++}));
+diff --git a/vite.config.js b/vite.config.js
+index c1473b81b..58dde0366 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -30,6 +30,7 @@ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
+ import { GRAB_THE_GRAPH } from './src/tools/transformations/grabTheGraphSwitch.js'
++import { REDUCED_CHOICES_KEEP_THE_RIGHT_ONE } from './src/platform/supports/reducedChoicesSwitch.js'
+ import { DISTRICT_ADMIN_SCREENS } from './src/platform/roles/districtAdminScreens.js'
+ import { districtSetupConstant } from './src/platform/roles/districtSetupScreens.js'
+ 
+@@ -136,6 +137,8 @@ export default defineConfig(() => {
+       'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
+       // Grab the Graph (src/tools/transformations/grabTheGraphSwitch.js), OFF as shipped.
+       'globalThis.__GRAB_THE_GRAPH__': JSON.stringify(GRAB_THE_GRAPH),
++      // Fewer answer choices keep the right one (src/platform/supports/reducedChoicesSwitch.js), OFF as shipped.
++      'globalThis.__REDUCED_CHOICES_KEEP_THE_RIGHT_ONE__': JSON.stringify(REDUCED_CHOICES_KEEP_THE_RIGHT_ONE),
+       // The district administrators' screens (src/platform/roles/districtAdminScreens.js): off, every screen builds
+       // to exactly today's code.
+       'globalThis.__DISTRICT_ADMIN_SCREENS__': JSON.stringify(DISTRICT_ADMIN_SCREENS),
