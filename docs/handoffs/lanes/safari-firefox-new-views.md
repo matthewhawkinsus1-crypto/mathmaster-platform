@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 18:11 UTC: patch 5 cut again; its space follows the button, not a width
+
+`5-OWNER-GATED-CONTACT-BUTTONS-APART.patch`, sha256 `023bc712fbe090c133456754d9e8d6d46a6515af46d366e01f6a6b96876ae32e`, tree on file 2 `c12198f5c595`; the five end at `8b70ba2daaa6`, ledger 0. The reader was right: the button drops in windows up to 1024 px too. The README has the measures. Near platform tests on the five, with 5's first cut: 6,151 of 6,151; the 126 that read Contacts pass with this one. First load 0 / -1 / -1. The laptop picture is the same pixel for pixel.
+
 ## 2026-12-30, 17:19 UTC: TRACK 10, the list so far, and batch 1
 
 **THE LIST, worst first.** The walk tree is `223c3cfe13e9`; a fault's patch stands on the trial list alone.
@@ -12,7 +16,7 @@ Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed 
 | 2 | A saved file can be lost while Safari asks about it | teacher, both views, eight screens | read only | `2-` |
 | 3 | A drag on a graph selects words, in Grab the Graph too | student, both views, touch or mouse | read only | `3-` |
 | 4 | "No secure exam sessions yet." is cut off | teacher, both views, 390 wide | seen in Chromium. `pictures/track-10/4-monitor-words-before-after.png` | `4-`, OWNER-GATED |
-| 5 | The export button touches the buttons under it | teacher, both views, 390 wide | seen in Chromium. `pictures/track-10/5-contact-buttons-before-after.png` | `5-`, OWNER-GATED |
+| 5 | The export button touches the buttons under it | teacher, both views, 390 wide and in narrow windows | seen in Chromium. `pictures/track-10/5-contact-buttons-before-after.png` | `5-`, OWNER-GATED |
 
 Patches: `slice-patches/safari-firefox-new-views/`, README there. Fonts: CI's.
 
