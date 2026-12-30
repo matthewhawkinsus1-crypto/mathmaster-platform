@@ -167,6 +167,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:52 UTC: track 10: a sixth fault (an iPhone zooms in on the student tools' answer boxes); owner question B4; a second reading of track 18's third cut
+
+**Track 10**, `claude/lane-safari-firefox-new-views`: `slice-patches/safari-firefox-new-views/6-OWNER-GATED-IPHONE-ANSWER-BOXES.patch`, sha256 `707ae965c83a…` (full sum in the folder's SHA256SUMS), tree `95122c04bde2` alone on the trial list, `7b38372e3076` after the five. OWNER-GATED, NOT APPLIED, not audited yet.
+- The fault, live today in both student views: an iPhone zooms the page in when a box whose text is under 16px is tapped, and leaves it zoomed. Eight student tools (Matrix Lab, Systems, Step Algebra, Linear Table, Representation Bridge, Function Investigation, Constraint Function, algebraic systems) set 15px on the box itself, which beats the tools' own 16px rule. The lane ranks it second of its six.
+- The patch acts on an iPhone only; every other device is unchanged; pinch zoom stays; first load 0 / 0 / 0; ledger 0; 8 breaks, 8 red. Known by the sizes seen in Chromium under an iPhone's name; the zoom itself is by reading only: no Safari has shown it (B1).
+- Also: 96 questions opened at 390 x 844 in the old student view: no page error, nothing sideways. Patches 1 and 3 seen in real Firefox by the other half: 1 works, 3 harms nothing. CI's four browser jobs on the batch wait for a control run.
+
+**B4 (owner).** On an iPhone, may the students' answer boxes in the tools be 16px when tapped, so the page does not zoom in? (He said yes to the same for teachers, O86.) Recommendation: yes.
+
+**Track 18, third cut, a second reading** (the company sign-in auditor, `audit-t18-third-cut.md` on `claude/lane-audit-t03` at `734792cab`): TAKE WITH CHANGES, one, the same as the first reader's second point: an error's code is shown when it has the shape of a code; the cure is a fixed list of codes, anything else "none", and a test. All else holds the ruling: 141 counts and dry runs with failures in ten ways, 160 commands of real runs and undos failing at each step, ids of twelve shapes: no other id, address or name on any screen; nothing written without the typed flags; 22 breaks, 21 red (the other is this change). The first reader's other point (an error nobody waited for) also stands. The next cut must meet both.
+
 ## 30 December 2026, 18:50 UTC: track 14, second cut: audit TAKE on all three; reduced choices: TAKE WITH CHANGES on both files
 
 **Track 14** (audit by the exams hints auditor; page `docs/handoffs/lanes/audit-t14.md` on `claude/lane-audit-t15c`), lane at `6692d965f`: **TAKE on all three.** 01 `6eb687277e71` (tree `6e849c67fbe9`); 02 `bbe121256747` (tree `2b3c363ee373`); 03 `d3620071b322` (tree `25173727142a`). The first cuts of 02 and 03 (`ce95df562566`, `22069e2e46ad`) are withdrawn.
