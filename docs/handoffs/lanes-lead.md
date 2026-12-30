@@ -165,6 +165,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:19 UTC: TRACK 11: T11-1 (`81fbe35eb469`) IS HELD; a fault found by driving it; corrections to my last entry
+
+- **T11-1 is HELD and is being cut again.** The lane drove, in the built app on the sealed rig, what the audit had only read: a new version released while a teacher's Home is open. With T11-1, a student's question arriving replaces the teacher's whole screen with "MathMaster was just updated", with nothing pressed; the base shows the question as usual. The cure: the question shows without its prompt. After Ask to Present the same message shows with T11-1 and not on the base; that will be said in the owner's question T11-1. New sum to follow; `81fbe35eb469` is not to be taken.
+- T11-2: opening Assignments from the menu after such a release shows that message on the base too, so T11-2 is no worse (as corrected at 18:1x).
+- **CORRECTION to my 18:1x entry on who audits:** the audit of track 11 is with AUDIT THREE from here. Track 6's auditor has handed it over and gone back to track 6; its suite had only just begun, so NO whole suite has ended on any tree of track 11 at an auditor. Its verdicts on the re-cut stand for T11-5, T11-2, the offline patch and the workflow patch (no change owed), subject to that suite. Track 13's audit comes after track 11 at audit three.
+- NOT READY: T11-1's new cut, the whole suite on the final set (lane and auditor), CI's browser jobs.
+
 ## 30 December 2026, 18:18 UTC: track 11, audit of the re-cut: no change owed; TAKE on all once the auditor's whole suite ends; one thing dropped from the owner's T11-2
 
 Audit by track 6's auditor (page `docs/handoffs/lanes/audit-t11.md` on `claude/lane-audit-t06`), on `claude/track-lightweight` at `17db5b775`; all trees equal.
