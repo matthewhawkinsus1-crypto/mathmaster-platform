@@ -1027,6 +1027,19 @@ index 591dfdfc1..ff7fd0599 100644
    // A practice test, and only a practice test, gets the estimate.
    assert.match(reviewScreen, /const estimate = practiceTestScoreReport\(review\);/);
    assert.match(reviewScreen, /\{estimate && <PracticeEstimate report=\{estimate\} \/>\}/);
+diff --git a/tests/platform/studentAssignmentsCenterToday.test.mjs b/tests/platform/studentAssignmentsCenterToday.test.mjs
+index 1cd0c7dc7..dbc97c6b4 100644
+--- a/tests/platform/studentAssignmentsCenterToday.test.mjs
++++ b/tests/platform/studentAssignmentsCenterToday.test.mjs
+@@ -136,7 +136,7 @@ test('the closed tab keeps its id and says "Closed — try again"', () => {
+     'Past the final deadline. You can try these again; they no longer change your grade.',
+   );
+   for (const text of [...Object.values(ASSIGNMENT_CATEGORY_LABEL), ...Object.values(ASSIGNMENT_CATEGORY_HINT)]) {
+-    assert.doesNotMatch(text, /\bpractis|\bPractice\b/, `"${text}" must not use Practice for closed work`);
++    assert.doesNotMatch(text, /\bpracti[sc]/i, `"${text}" must not use Practice for closed work`);
+   }
+   const tab = result.categories.find((group) => group.id === ASSIGNMENT_CATEGORY.PRACTICE);
+   assert.equal(tab.label, 'Closed — try again');
 diff --git a/tests/platform/studentRecoveryDiscovery.test.mjs b/tests/platform/studentRecoveryDiscovery.test.mjs
 index e50074283..432ffbc27 100644
 --- a/tests/platform/studentRecoveryDiscovery.test.mjs

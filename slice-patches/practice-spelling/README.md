@@ -1,10 +1,10 @@
 # "Practice", not "practise", on the student's screens
 
-One patch on `d2f9ed119`. The owner asked for it on 29 December 2026. It is a visible change, so it ships only with his yes by number. **Not audited yet.**
+One patch on `d2f9ed119`. The owner asked for it on 29 December 2026. It is a visible change, so it ships only with his yes by number. **Audit eight: take, with one test made stricter. That is done here; only the test changed.**
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
-| `PRACTICE-SPELLING.patch` | `9494531b37e95a6980453937aafead5f2fb58482e29b1b7f141af8340f71268a` | `fe95452c1fa98ce075b6bc3cdbf53dad66abb046` |
+| `PRACTICE-SPELLING.patch` | `4809cc16d95e02cc30d3043910f9e6c27da7f7321d0824cbca274ed589e71b4c` | `8ae2e035fb85d622194990fd3c91a758ba4a59e6` |
 
 42 words in 24 files; no other change to the product. "Practised" became "practiced" too, though he named only the other two: it stands on the same screens.
 Four sentences that only a teacher or an author reads are left, listed for him in `docs/plans/switch-ledger/notes/practice-spelling.md` inside the patch.
