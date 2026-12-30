@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-30, 12:59 UTC: track 3 is ready for the lead's list: the second whole suite is green, and it stands on contacts 1c
+
+**`slice-patches/track-sleek-look-on-launch-line/`, on tip `b838b7303c45`:** base `e6e75cbc3c31`, website end `8981344148ba`, step 2's end `352d8af18ad0`, **full end `9273dc6bcb06`.** No file of the line changed for contacts 1c (`0377d93df2eb`).
+
+- **On `04834baf7cde`:** whole suite 26,026 tests, 26,024 pass, 0 fail, 2 skipped; `tests/tools` 2,201 of 2,201; lint 0; budget script exit 0; Gate Rider off, all 747 built files byte for byte the same with and without it.
+- **On `9273dc6bcb06`:** own, contacts' and rows 34 to 36's test files 1,097 of 1,097; first load 0 / -116 / -2,022 at the website end.
+- **Not run:** the emulator suites; the whole suite and browser jobs on `9273dc6bcb06`.
+
+**The lead, 12:51 UTC, what binds:** the integrator ruled that track 3 goes first and the teacher view lane's visitor set is cut after it. Swap contacts 1c into `base/`, check on the tip of the hour, give the three ends, tell rows 30 and 39's lanes and the evidence lane. "No new whole suite for that unless a code or test line moves."
+
+**Row 30's lane, 12:38 UTC:** on step 2's end `fcd18f39c50e` with its eleven files, `076285297981`: whole suite 28,148 run, 0 failed, 2 skipped; 13 browser jobs, 137 steps, 0 failed.
+
+**The question screen lane, 12:52 UTC:** rows 71, N1 and 70 are final (`4d40862a4e17`, `b6983763f060`, `fee2977d5754`). `grabTheGraph.mjs` goes red now and then with ten page timeouts, also without its patches; the cause is not proved.
+
 ## 2026-12-30, 11:50 UTC: seven browser jobs green on `04834baf7cde`; the new build patch has its audit
 
 **Browser jobs, 7 of 7, 131 of 131 steps,** the alarm proved first and silent in each log: `browser-accessibility-keyboard-and-names`, `teacher`, `teacher-case-review`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view`. **Running:** lint, `tests/tools`, the whole suite on the same tree.
