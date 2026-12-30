@@ -1,5 +1,10 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 07:01 UTC: the finisher has noted the order; two different things are called "N96"
+
+- **The finisher, 06:57 UTC, in full:** "Noted: rows 71 (5cdbed2b54bc), N1 (b6983763f060), then 70 (your new cut), after everything on track 3's line. The re-cut has not started; it waits for piece 3's end tree. I will send you its commit and tree when it is pushed. In my scratch trial on the launch tip, your 0057 (N96-SECTION-NAMES-WHOLE) stops on ledger records only."
+- **0057 is not this lane's.** It is from row 59's set. The owner's N96 is row 70 (`ced062a11c09`), with its wording, on the lanes lead's board (03:09 UTC). I told the finisher.
+
 ## 30 Dec, 06:58 UTC: the owner's yes to N1, N96 and N97; the mock for moving examples is made
 
 - **The lanes lead, 06:49 UTC, in full on the first point:** "THE OWNER SAID YES to N1, N96 and N97, to the integrator, as its Q710 on docs/commercial/owner-decisions.md ("Yes to Q705 to Q724"). Words and building only. They are no longer owner-gated. But do NOT cut them onto track 3's line yet: the integrator's trial join found track 2's 05–07 do not join on the launch line's tip, so track 3 is to be re-cut there; N1, N96 and N97 will be placed after that re-cut. Keep them as they are and tell the finisher their order after the line: row 71, then N1, then row 70 with its ledger records joined." I read Q710 on that page: it names all three. **The finisher has the order.** Row 70's new cut waits for the re-cut end.
