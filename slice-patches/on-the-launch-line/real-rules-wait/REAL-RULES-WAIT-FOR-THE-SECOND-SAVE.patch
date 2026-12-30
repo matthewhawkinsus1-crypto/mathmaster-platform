@@ -1,0 +1,121 @@
+diff --git a/tests/browser/realRules/districtSwitchesJourney.mjs b/tests/browser/realRules/districtSwitchesJourney.mjs
+index 8e050ab2d..9d09b8129 100644
+--- a/tests/browser/realRules/districtSwitchesJourney.mjs
++++ b/tests/browser/realRules/districtSwitchesJourney.mjs
+@@ -259,6 +259,7 @@ try {
+         say(false, `${who}: ran to its end`, String(error?.message || error).slice(0, 400));
+       }
+       if (SHOTS) await page.screenshot({ path: `${SHOTS}/${rules.key}-${who}.png` }).catch(() => {});
++      await page.realRules.settled();
+       const { refusals, pageErrors, blocked } = page.realRules;
+       say(refusals.length === 0, `${who}: nothing refused`, [...new Set(refusals)].slice(0, 5).join(' | '));
+       say(pageErrors.length === 0 && blocked.length === 0, `${who}: no error on a page, and nothing asked for off this machine`, [...pageErrors, ...blocked].slice(0, 5).join(' | '));
+diff --git a/tests/browser/realRules/realRulesSchool.mjs b/tests/browser/realRules/realRulesSchool.mjs
+index 2112d24f4..204f7f275 100644
+--- a/tests/browser/realRules/realRulesSchool.mjs
++++ b/tests/browser/realRules/realRulesSchool.mjs
+@@ -164,7 +164,7 @@ export async function newSchoolPage(browser, options = {}) {
+     const answer = (await response.text().catch(() => '(not readable)')).replace(/\s+/g, ' ').slice(0, 400);
+     console.log(`     a save was answered 409: ${commitWrites(body)?.join(', ') || body.slice(0, 200)}; ${Math.round(responseStart - requestStart)} ms, on ${connectStart < 0 ? 'a connection already open' : 'a new connection'}; ${answer}`);
+   });
+-  page.realRules = seen;
++  page.realRules = Object.assign(seen, { settled: judged.settled });
+   return { context, page };
+ }
+ 
+diff --git a/tests/browser/realRules/studentLessonJourney.mjs b/tests/browser/realRules/studentLessonJourney.mjs
+index 554e64af3..55079802b 100644
+--- a/tests/browser/realRules/studentLessonJourney.mjs
++++ b/tests/browser/realRules/studentLessonJourney.mjs
+@@ -107,6 +107,7 @@ try {
+ 
+       check(page.realRules.pageErrors.length === 0, `${state.name}: no error on the page`, page.realRules.pageErrors.slice(0, 3).join(' | '));
+       check(page.realRules.blocked.length === 0, `${state.name}: the page asked for nothing off this machine`, page.realRules.blocked.slice(0, 3).join(' | '));
++      await page.realRules.settled();
+       refusalsSeen[state.name] = [...new Set(page.realRules.refusals)].sort();
+       console.log(`     refusals the app logged: ${refusalsSeen[state.name].length ? '' : 'none'}`);
+       refusalsSeen[state.name].forEach((line) => console.log(`       ${line}`));
+diff --git a/tests/platform/realRulesPageRefusals.test.mjs b/tests/platform/realRulesPageRefusals.test.mjs
+index f7d75949a..93a61f222 100644
+--- a/tests/platform/realRulesPageRefusals.test.mjs
++++ b/tests/platform/realRulesPageRefusals.test.mjs
+@@ -27,6 +27,40 @@ test('a repeat that was never saved afterwards is still a refusal', () => {
+   assert.equal(refusalsAfter(said('already-exists', commit(DRAFT)), repeat, saved, { ...repeat, before: false }), 1, 'refused again at the end');
+ });
+ 
++test('a journey waits for the second save of a repeated draft, and judges after it', async () => {
++  const page = createPageRefusals();
++  page.answered(commit(DRAFT), 409);
++  page.logged(said('already-exists', commit(DRAFT)));
++  assert.equal(page.refusals.length, 1, 'judged at once it would count');
++  setTimeout(() => page.answered(commit(DRAFT), 200), 60);
++  await page.settled(5000, 10);
++  assert.equal(page.refusals.length, 0);
++});
++
++test('a draft that is never saved stays a refusal, when the wait has reached its limit', async () => {
++  for (const later of [null, 409, 403]) {
++    const page = createPageRefusals();
++    page.answered(commit(DRAFT), 409);
++    page.logged(said('already-exists', commit(DRAFT)));
++    if (later) setTimeout(() => page.answered(commit(DRAFT), later), 20);
++    const began = Date.now();
++    await page.settled(120, 10);
++    assert.ok(Date.now() - began >= 110, 'it waited to the limit');
++    assert.equal(page.refusals.length, 1, `answered ${later ?? 'nothing'} afterwards`);
++  }
++});
++
++test('the wait is for a repeated draft only: nothing else holds a journey up', async () => {
++  for (const [what, page] of [['a clean page', createPageRefusals()], ['a rule\'s refusal', createPageRefusals()], ['another record repeated', createPageRefusals()]]) {
++    if (what === 'a rule\'s refusal') { page.answered(commit(DRAFT), 403); page.logged(said('permission-denied', commit(DRAFT))); }
++    if (what === 'another record repeated') { page.answered(commit('grades/910002'), 409); page.logged(said('already-exists', commit('grades/910002'))); }
++    const began = Date.now();
++    await page.settled(3000, 10);
++    assert.ok(Date.now() - began < 1500, what);
++    assert.equal(page.refusals.length, what === 'a clean page' ? 0 : 1, what);
++  }
++});
++
+ test('everything else is a refusal, saved afterwards or not', () => {
+   const other = 'grades/910002';
+   const answers = [repeat, saved, { body: commit(other), status: 200 }];
+diff --git a/tests/support/realRulesPageRefusals.mjs b/tests/support/realRulesPageRefusals.mjs
+index 514924df8..8b9c181a8 100644
+--- a/tests/support/realRulesPageRefusals.mjs
++++ b/tests/support/realRulesPageRefusals.mjs
+@@ -11,6 +11,10 @@
+  * runs on 28 December 2026, for three students, about when a lesson is first saved; the reason the draft was already there is
+  * not known, so each one is printed with the record's name and the server's own answer.
+  *
++ * WHY A JOURNEY WAITS (`settled`). The library sends the draft again after a pause of its own, up to about a second and a
++ * half after the 409. A journey that judged inside that pause called a draft refused that was about to be saved. So a
++ * journey first waits, up to a limit, while a repeat has no answer yet. Nothing else is waited for.
++ *
+  * WHAT STILL FAILS. A repeat never saved afterwards; any other code, permission-denied first; any other collection; a
+  * commit that writes another record too; and a line whose request cannot be read whole. The journey itself checks that
+  * what the student typed is in the stored draft.
+@@ -39,7 +43,14 @@ export const repeatedDraft = (text) => {
+ export const createPageRefusals = () => {
+   const lines = [];
+   const lastAnswer = new Map();
++  const unsaved = (path) => lastAnswer.get(path) !== 200;
++  // The answer and the logged line arrive apart: either one says that a second save is on its way.
++  const repeatWaits = () => lines.some(({ draft }) => draft && unsaved(draft)) || [...lastAnswer].some(([path, status]) => status === 409 && DRAFT.test(path));
+   return {
++    /** Wait while a repeated draft has not been saved, `limitMs` at most: judge after this. */
++    async settled(limitMs = 10_000, pauseMs = 100) {
++      for (const end = Date.now() + limitMs; repeatWaits() && Date.now() < end;) await new Promise((resolve) => { setTimeout(resolve, pauseMs); });
++    },
+     /** A line the page logged. */
+     logged(text) {
+       if (REFUSED.test(text)) lines.push({ text: text.replace(/\s+/g, ' ').slice(0, 300), draft: repeatedDraft(text) });
+@@ -50,7 +61,7 @@ export const createPageRefusals = () => {
+     },
+     /** What was refused, as of now. */
+     get refusals() {
+-      return lines.filter(({ draft }) => !draft || lastAnswer.get(draft) !== 200).map(({ text }) => text);
++      return lines.filter(({ draft }) => !draft || unsaved(draft)).map(({ text }) => text);
+     },
+   };
+ };
