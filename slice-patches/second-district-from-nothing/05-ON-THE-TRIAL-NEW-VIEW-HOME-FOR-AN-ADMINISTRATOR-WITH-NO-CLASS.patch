@@ -1,0 +1,86 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-home-administrator-with-no-class.md b/docs/plans/switch-ledger/notes/new-view-home-administrator-with-no-class.md
+new file mode 100644
+index 000000000..b8f83443a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-home-administrator-with-no-class.md
+@@ -0,0 +1,7 @@
++# The new view's Home, for an administrator who teaches nothing
++
++Box **b**: the browser, behind `DISTRICT_SETUP_SCREENS`, off as shipped. With it off the built site is the same, file for file.
++
++In a district that has classes, its administrator who teaches none read "No classes yet… Only an administrator can create one." on the new view's Home (`src/components/teacher/next/NewTeacherHome.jsx`). They now read what the usual view says: they teach no class, and their district's classes are in Administration.
++
++Held by `tests/platform/newViewHomeForAnAdministratorWithNoClass.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+index f41af2f4f..ac1a0f5ad 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/NewTeacherHome.jsx.json
+@@ -17,6 +17,7 @@
+ {"key":"3bd69cacb70c11f9","at":"+332","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"3ecb1af790260448","at":"+227","box":"b","what":"A new teacher's first day, behind TEACHER_FIRST_DAY, off as shipped: folded out of the build, held by teacherFirstDay.test.mjs (notes/new-teacher-first-day.md)"},
+ {"key":"40fdeda4cfe96797","at":"+63","box":"a","what":"PROPOSED, Q349, seen in the new view: 'See who' on Home says what was not checked of this week's learning path"},
++{"key":"419165729cd42cde","at":"+229,2","box":"b","what":"An administrator who teaches nothing is told where their district's classes are, on the new view's Home, behind DISTRICT_SETUP_SCREENS, which is off: the built files are byte for byte the same (notes/new-view-home-administrator-with-no-class.md)"},
+ {"key":"427885c43ce686d1","at":"+214","box":"a","what":"The new view only: Home before a class, or its bell times, exist"},
+ {"key":"551607a41f8eb59d","at":"+355,2","box":"a","what":"The new teacher view's Home has one row, and the Grading card a count, when late answers wait; needs the owner's yes"},
+ {"key":"5ac1d921e5f4505b","at":"+95,2","box":"a","what":"NEEDS THE OWNER'S YES to merge (built on Q456, 24 December): while a class sits a Test in its class time, teacher Home calls nobody late and one line says why, in both views (notes/test-in-class-tiles.md)"},
+diff --git a/src/components/teacher/next/NewTeacherHome.jsx b/src/components/teacher/next/NewTeacherHome.jsx
+index 0eb44de49..39572acea 100644
+--- a/src/components/teacher/next/NewTeacherHome.jsx
++++ b/src/components/teacher/next/NewTeacherHome.jsx
+@@ -226,8 +226,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
+ 
+       {!hasClass && !(globalThis.__TEACHER_FIRST_DAY__ && homeProps.firstStep) && (
+         <section aria-labelledby="tn-no-class" className="tn-first">
+-          <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
+-          <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
++          <h3 id="tn-no-class" className="tn-needs__title">{globalThis.__DISTRICT_SETUP_SCREENS__ && homeProps.noClassOfTheirs && homeProps.administersDistrict ? 'You teach no class' : 'No classes yet'}</h3>
++          <p>{globalThis.__DISTRICT_SETUP_SCREENS__ && homeProps.noClassOfTheirs && homeProps.administersDistrict ? 'Your district\u2019s classes are in Administration.' : 'Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.'}</p>
+           {(globalThis.__DISTRICT_SETUP_SCREENS__ ? isRootAdmin || homeProps.administersDistrict === true : isRootAdmin) && onOpenAdministration
+             ? <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>
+             : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
+diff --git a/tests/platform/newViewHomeForAnAdministratorWithNoClass.test.mjs b/tests/platform/newViewHomeForAnAdministratorWithNoClass.test.mjs
+new file mode 100644
+index 000000000..cad55597b
+--- /dev/null
++++ b/tests/platform/newViewHomeForAnAdministratorWithNoClass.test.mjs
+@@ -0,0 +1,40 @@
++// THE NEW VIEW'S HOME, FOR AN ADMINISTRATOR WHO TEACHES NOTHING (DISTRICT_SETUP_SCREENS, off as shipped).
++//
++// In a district that has classes, its administrator read "No classes yet… Only an administrator can create one."
++import test, { after, afterEach, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
++
++let loader;
++let mount;
++let Home;
++before(async () => {
++  loader = await startAppModuleLoader({ components: true });
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Home = (await loader.ssrLoadModule('/src/components/teacher/next/NewTeacherHome.jsx')).default;
++});
++after(async () => { await loader?.close(); });
++afterEach(() => { delete globalThis.__DISTRICT_SETUP_SCREENS__; });
++
++const text = (node) => (node === null || node === undefined || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join(' ') : typeof node === 'object' ? text(node.props?.children) : String(node));
++const card = (node) => (Array.isArray(node) ? node.map(card).find(Boolean) : node && typeof node === 'object' ? (node.props?.['aria-labelledby'] === 'tn-no-class' ? node : card(node.props?.children)) : null) || null;
++
++/** The card's words, for the Home of someone with no class of their own. */
++const says = (props, { on = true } = {}) => {
++  globalThis.__DISTRICT_SETUP_SCREENS__ = on;
++  const { output } = mount(Home, { homeProps: { classes: [], needsAttention: [], nowValue: Date.UTC(2026, 11, 9, 18), onOpenAdministration: () => {}, ...props }, onOpenTab: () => {} });
++  return text(card(output)).replace(/\s+/g, ' ').trim();
++};
++const AS_BEFORE = /^No classes yet Rosters, pacing, grades and weekly goals all belong to a class\. Only an administrator can create one\. /;
++
++test('in a district with classes: told where they are, with the way there', () => {
++  assert.equal(says({ administersDistrict: true, noClassOfTheirs: true }), 'You teach no class Your district’s classes are in Administration. Open Administration');
++});
++
++test('a district with no class, a teacher, today\'s administrator, and the switch off: the card as before', () => {
++  assert.match(says({ administersDistrict: true, noClassOfTheirs: false }), AS_BEFORE);
++  assert.match(says({ noClassOfTheirs: true }), AS_BEFORE, 'a teacher');
++  assert.match(says({ noClassOfTheirs: true, isRootAdmin: true }), AS_BEFORE, 'today\'s administrator');
++  assert.match(says({ administersDistrict: true, noClassOfTheirs: true }, { on: false }), AS_BEFORE, 'off');
++});

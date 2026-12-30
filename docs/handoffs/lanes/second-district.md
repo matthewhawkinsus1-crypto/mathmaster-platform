@@ -7,9 +7,10 @@
 | Piece | State |
 | --- | --- |
 | The walk and its list | Done, the whole first day included. `slice-patches/second-district-from-nothing/LIST.md`, 19 places |
-| **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off. The whole unit suite is running on the pair's end tree. Ledger 0, lint 0 |
+| **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off, and the pair's trees confirmed. The whole unit suite is running on the pair's end tree. Ledger 0, lint 0 |
 | 01 | **HELD: needs the integrator's go-ahead by file (lane-rules line 100).** It changes three district tools under `scripts/`; this lane cut it without asking, and has said so. Audit: TAKE WITH CHANGES (one test, two comments), not made while it is held |
-| 04, the usual view only, on the trial up to 33b | Audit: TAKE WITH CHANGES. The change is the new view's card (item 16), which waits for the integrator's word. The whole unit suite is owed |
+| 04, the usual view only, on the trial up to 33b | Audit: nothing owed on its lines; its whole unit suite is owed (inside the auditor's run). The new view is in 05 |
+| 05, the new view's card (item 16), on the trial up to 33b | **Needs the integrator's word on `NewTeacherHome.jsx`; not to be applied before it.** Cut: sha256 `e5c37e2039e8`, tree `c9ea0f0767e2`. Red first, 5 breaks red, ledger 0. Not audited; the switch-off build, the rig and the whole unit suite are owed |
 | GRADEBOOK-COUNTS-BELOW-BY-THE-DISTRICTS-PASS-MARK (item 18), on the bare base | Cut: sha256 `06d8686b6a75`, tree `10307e3b5d22`. Red first, 6 breaks red, 8 near files pass, ledger 0. NOT READY: no audit; the switch-off build, the rig and the whole unit suite are owed |
 
 ## The patches
