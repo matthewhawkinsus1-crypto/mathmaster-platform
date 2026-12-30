@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the launch line `d84b42b9a5` with its whole trial folder** (tree `57992107ffcf`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `5a36d34c37`**:** contacts and follow-ups `0e28786c3796…`, tree `5ddfb51f50fc`; then the same bytes as before, rows 34 to 36 `02546d80aa50…`, tree `87bda281b7d3`, and row 330 `422f993be340…`, tree `1735569a69d0` | **CONFIRMED: records only.** The two others stand as before; row 330 still waits for the owner's yes |
 | **On step 2's end of the launch line** (tree `3626f2f704b2`)**:** question screen lane, `slice-patches/on-track-3-launch-line/`, in this order**:** row 71 ONE-TRY-SAID-ONCE `4d40862a4e17…`, tree `3b556e73dd97`; N1 `b6983763f060…`, tree `2a54613b0e61`; row 70 DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES `fee2977d5754…`, tree `0830d8f191a9`; branch `claude/lane-polish-fixes-question-screen` at `2433706bcc` | **Row 71 CONFIRMED,** records only. **N1 TAKE:** the owner's yes is in (Q710, as the lead reports it). **Row 70 TAKE,** once the lane's jobs are green; replaces `ced062a11c09` and the withdrawn `99804c823e0b` |
 | **On the launch line,** both bases, `ef6131163379` and `b094128cc`**:** track 3's re-cut, row 39's part, files 0060 to 0081 of `slice-patches/track-sleek-look-on-launch-line/`, trees `80f37357a33b` and `62c1d3e4ce2e`, branch `claude/lane-polish-fixes-assignments-library` at `e0056f813d` | **CONFIRMED.** No source, test or note line differs from the cut I took |
 | **On the after-release line `7e54fc738c6c`,** goal lane, branch `claude/lane-goal-setting-build` at `52353f70c`, in this order**:** row 437 `55af4147c7e5…`, tree `21c73fdc8c4a`; row 417 `4c59a409d79b…`, tree `186f24b5a81b`; O44, no count, `c48ee4cde506…`, tree `c314d3cf64dc` | **TAKE, all three.** 437 is a new fix since the one I took (`60d4868a6cd9`) and was read whole; 417 changed in one test; O44 in records only. The owner's yes: Q347, Q388, O44, by the lane's page |
@@ -401,6 +402,17 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - Tests near its files on `62c1d3e4ce2e`: 331 files, 3,197 pass, 0 fail.
 
 **Not run by me on this base:** a browser, first load, the whole suite, emulators, tests/tools. Those are the lane's. The new lines in other files of the line (0026, 0052, 0053, 0056, the workflow file) are audit one's to read.
+
+### Top twenty on the whole trial folder: CONFIRMED
+
+**COVERS** branch `claude/lane-polish-top-twenty` at `5a36d34c37`, `slice-patches/polish-top-twenty/on-trial-folder/1-contacts-and-follow-ups.patch`, sha256 `0e28786c37964847ad89b7267418e337df51d7804497deb861c0f544d39a3ee1`. Base: `d84b42b9a5` with `slice-patches/launch-trial-other-side/` 02 to 25 and 28 to 32, tree `57992107ffcf`. Applied from scratch: `5ddfb51f50fc`, then `02546d80aa50` to `87bda281b7d3` and `422f993be340` to `1735569a69d0`. All are the lane's trees.
+
+- Against `4b257c42c3ba`, which I confirmed: the same 40 files. No source, test or note line differs. In two ledger records, `TeacherWorkspace.jsx.json` and `gradebookTabView.jsx.json`, line numbers moved and one neighbouring line changed; every record of the patch keeps its key, box and words.
+- Ledger 0 after each of the three, and 0 for the whole from `9c9f13f819e7`.
+- The trial folder and these patches both touch two source files, the two above. I read the Gradebook's two changes together: this one adds the bar that brings a chosen lesson back, the folder's 22 changes the rigor line and the empty group's words. They do not meet.
+- Tests near the changed files, on the tree after all three: 284 files, 3,644 pass, 0 fail, none skipped.
+
+**Not run by me on this tree:** a browser, first load, the whole suite, emulators, tests/tools. The lane has not run the whole suite or the first load here either, and its real-rules browser job was still running when it wrote. All three are owed before the merge.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
