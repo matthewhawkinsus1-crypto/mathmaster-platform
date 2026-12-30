@@ -31,7 +31,7 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
 | `18-TEAMS-CARD-PART-NEVER-DONE` | `429c19798d7a330cc03f49deb95c92a5a0f2699ff2746d7ca4120da268766541` | `95ae9f0b29ae` | records lane, unchanged; Q711; audit six TAKE | nothing |
-| `18b-TEAMS-MAKE-UP-AFTER-A-RECOVERY-ONLY` | `72a6f7e6fbb3990948cc469284caeadffd6370cbcb128f83b3d4403823089a62` | `1680fe9b03ae` | records lane, unchanged; Q725; audit six TAKE; goes with 18 | nothing |
+| `18b-TEAMS-MAKE-UP-AFTER-A-RECOVERY-ONLY` | `72a6f7e6fbb3990948cc469284caeadffd6370cbcb128f83b3d4403823089a62` | `1680fe9b03ae` | records lane, unchanged; Q725; audit six TAKE; goes with 18. Open with the integrator: a lower number a teacher typed by hand into such a blank is raised to the make-up score; if the owner wants it left alone, 18b is replaced | nothing |
 | `19-TEST-SERVER-MARKED-ONLY` | `409363907d54385d8977119f0442252e8317ab161aa00611aeff32684ed62b9c` | `762de7cd366a` | built-in AI lane, unchanged; Q262; audit ten TAKE | nothing |
 | `20-WRITE-IT-AS-A-ROOT` | `790ba1a5eabbda57fda39d726688958bd32481642c4dceb673aad54badc11944` | `17441ba76ecb` | built-in AI lane, unchanged; Q712; audit ten TAKE | nothing |
 | `21-CORRECTIONS-ON-HOLD` | `7c5d602c645060c1a7febe84ce04404729e7420e290c9d66c104b48dc21cedce` | `8d2a1d681c12` | built-in AI lane, unchanged; Q712; audit ten TAKE (its page writes `7c5d602c645c`, a slip: this file gives the end tree it read, `695881437c57`) | nothing |
