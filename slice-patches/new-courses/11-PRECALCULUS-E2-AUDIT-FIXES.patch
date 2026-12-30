@@ -1,0 +1,1157 @@
+From 3362fbff3f4ad8aa1eb15ffeb37ad6745ef1701f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:07:57 +0000
+Subject: [PATCH] Exact answers: what their audits asked for
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/exactAlgebra.mjs.json    |  5 +-
+ .../shared/exactMath/exactAnswer.mjs.json     |  5 ++
+ .../shared/exactMath/exactValue.mjs.json      |  9 +-
+ .../shared/exactMath/readExact.mjs.json       |  3 +
+ .../planeFigures/planeFigureMath.mjs.json     |  4 +
+ .../notes/precalculus-e2-audit-fixes.md       |  9 ++
+ .../src/MultiAnswerGrader.jsx.json            |  2 +
+ .../LiveChallengeFieldQuestion.jsx.json       |  4 +-
+ .../student/PathSessionPlayer.jsx.json        |  2 +
+ .../teacher/LessonPreflightModal.jsx.json     |  1 +
+ .../teacher/ProofLinesSetting.jsx.json        |  6 +-
+ .../assessment/secureAnswerEntry.js.json      |  4 +
+ .../contract/newCourseIntents.js.json         |  3 +-
+ .../interaction/exactAnswerKeys.js.json       |  4 +-
+ .../resources/newCourseWorksheet.js.json      |  8 +-
+ functions/shared/exactMath/exactAlgebra.mjs   |  7 +-
+ functions/shared/exactMath/exactAnswer.mjs    | 22 ++++-
+ functions/shared/exactMath/exactValue.mjs     | 62 ++++++++++----
+ functions/shared/exactMath/readExact.mjs      |  8 +-
+ .../toolMath/planeFigures/planeFigureMath.mjs | 20 +++--
+ src/MultiAnswerGrader.jsx                     |  5 +-
+ .../LiveChallengeFieldQuestion.jsx            |  4 +-
+ src/components/student/PathSessionPlayer.jsx  |  4 +-
+ .../teacher/LessonPreflightModal.jsx          |  2 +-
+ src/components/teacher/ProofLinesSetting.jsx  | 10 ++-
+ src/platform/assessment/secureAnswerEntry.js  |  9 +-
+ src/platform/contract/newCourseIntents.js     |  2 +-
+ src/platform/interaction/exactAnswerKeys.js   | 23 ++++-
+ src/platform/resources/newCourseWorksheet.js  | 14 ++--
+ tests/browser/exactAnswers.mjs                | 10 +++
+ tests/browser/planeFiguresMain.jsx            | 13 ++-
+ tests/platform/exactAnswer.test.mjs           | 40 ++++++++-
+ tests/platform/exactAnswerJudge.test.mjs      | 30 +++++++
+ tests/platform/exactAnswerPads.test.mjs       | 83 +++++++++++++++++++
+ tests/platform/exactAnswerSurfaces.test.mjs   | 10 +++
+ tests/platform/newCourseWorksheet.test.mjs    | 32 +++++++
+ tests/platform/planeFiguresGrader.test.mjs    |  8 ++
+ tests/platform/proofBuilderLines.test.mjs     | 22 +++++
+ 38 files changed, 449 insertions(+), 60 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/precalculus-e2-audit-fixes.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureAnswerEntry.js.json
+ create mode 100644 tests/platform/exactAnswerPads.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+index eb1485f24f87f2e8264ab3dbcab8e7aef0824077..4e6de85ab0b585933591c5249dbdb4e9cbe1ca6a 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"8f64fc09a9c84a90","at":"+1,204 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
++{"key":"51f4f7def429640c","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"535bc536e4ed32e4","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"8f64fc09a9c84a90","at":"+1,204 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
++{"key":"9a4498f39635999f","at":"+23,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 7874bc3b945a520e0d8fb83f09a60e77368ba84d..e02690f125d9bc1838ac19c2354ab816fbdc3b97 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,3 +1,8 @@
+ [
++{"key":"5d72426dfaa8779f","at":"+127","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"7884b1972817f673","at":"+54,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"8d461cd7b1ea0a70","at":"+61,9","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"9057c84dc1f84d80","at":"+85,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"ca7b84087a4793ac","at":"+17,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"dc2cd31a64457fa0","at":"+1,180 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index 4ee2beca25853b8d0e231cc9441e508cfe387eb4..e05c26aca021249015537bf64acee724b9805d42 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"dbf1df3b70d39829","at":"+1,382 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
++{"key":"2e863e0210942b87","at":"+126","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"5a1b5d45e2550d07","at":"+262,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"8bc851a7fed61a1a","at":"+372,6","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"9d0a962d4205e37a","at":"+389,28","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"ad7189f44269ab22","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"b106feca82bbf630","at":"+271,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"dbf1df3b70d39829","at":"+1,382 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
++{"key":"e92bd8236d575087","at":"+294,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json
+index 0a98a67ff7db7bfdaffe87077e507ec7287bf986..f79d5c1917987db03fabda4cfbbbdde23152ed1d 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"10f2ddc98cc707d0","at":"+240","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"56a4f910be3f96a2","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"781afb09def9f6b1","at":"+90,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"9fa87272b4c183e0","at":"+1,262 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+index c3106c3bc60faebef3e83170c7bd62040e233126..fc408677f0fa993dab7708abf5814282ca8fef21 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+@@ -1,8 +1,12 @@
+ [
++{"key":"215ddeed1d66926b","at":"+120","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"43533e3e7602c04c","at":"+1,219 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"50506f0ba49620bb","at":"+177","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+ {"key":"5cd17b02b78b2d88","at":"+174","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
++{"key":"6feee35d941fa2fe","at":"+112,7","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"b1203b27673a58d1","at":"+122,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"cbd7a12bb9fe7770","at":"+221,32","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
++{"key":"d23c61d79d0730e2","at":"+133,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"d82ef4e58b5835d2","at":"+169,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+ {"key":"e9784b81c8e765eb","at":"+19","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"ecde18aee9ba300e","at":"+151,9","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."}
+diff --git a/docs/plans/switch-ledger/notes/precalculus-e2-audit-fixes.md b/docs/plans/switch-ledger/notes/precalculus-e2-audit-fixes.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..26b6268a05acd92d935ed536918391e50a000668
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/precalculus-e2-audit-fixes.md
+@@ -0,0 +1,9 @@
++# PRECALCULUS-E2-AUDIT-FIXES: the boxes
++
++Every hunk is box **(b)**: an exact-answer box on My Math Path, in a Live Challenge round and in Corrections, which only `NEW_COURSES` draws, off as shipped. Off, the build is the same file for file.
++
++After audit ten: the checker itself (`functions/shared/exactMath/`), which only an exact-answer box loads. √(x²) is |x| unless the question says its letters are positive, and words after a list of solutions are read or refused, never dropped. Off, no file changes.
++
++The Proof Builder tick in Pre-Flight is greyed out once a student has work: `NEW_COURSES` only.
++
++A printed key for a proof to put in order numbers every line, and a third is written 1/3: `NEW_COURSES` and `SHAPES_TOOL` only.
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+index 89414351f8d121040ddac143aa9e14b18f5a968e..5f273c8c702333726d6a61e70b5011b6b032e9c3 100644
+--- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"022da6803e102b0f","at":"+404,2","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
++{"key":"17ea1776053b4ffe","at":"+378","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"267f46f0b9fd7dbd","at":"+375,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
+ {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+ {"key":"54f87a1dd3cb83b8","at":"+374,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+index 8b2a6c5f43edcb791285674d7a43b81240252da6..6dd32b46fe17ef146ff915ca8783a238b76b1eb7 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -1,8 +1,10 @@
+ [
+ {"key":"092b55e681eeede5","at":"+11,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
++{"key":"37c73c334dab6cf2","at":"+12","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"600bcaed9e53031a","at":"+172","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"81d3f2b8d2b9ce2e","at":"+259","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"d571c7bf8aee4055","at":"+154,3","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"e2e76238f11b194d","at":"+4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+-{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"}
++{"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"fdc93ca85cfed129","at":"+318","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 808138e7a2dbdd44c31a4991df59037115897aca..08b920e63131fabe95daa6a6f28f48cf79d3f85e 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -13,10 +13,12 @@
+ {"key":"6181cf90536d7951","at":"+635","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const values = responsesByQuestion[instanceId] || {};"},
+ {"key":"65d396dd66cfb157","at":"+524,5","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button by measuring, since an older Chrome leaves out the room for it"},
+ {"key":"6a84a06819185bdf","at":"+1,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"75ee6224db50f644","at":"+13,2","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"},
+ {"key":"75f06a8324bba73b","at":"+568","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"939604f25220e38b","at":"+328","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"988adedf91e97250","at":"+750","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"9dfa48f706e86ce4","at":"+644","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): setResponsesByQuestion((current) => ({"},
++{"key":"aa4fa2d5f028cf8e","at":"+773","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"},
+ {"key":"ababd8299398401d","at":"+140","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"b248fac96f5563be","at":"+767,3","box":"a","what":"NEEDS THE OWNER'S YES. F3: room below the result when it is scrolled to, the height of the button bar over it"},
+ {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 9069d3d1a904d467f5052eadc6c60af5ffdeeded..e08572ea660bdd45f57538d16989a8b708fe1c38 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -57,6 +57,7 @@
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"a84bfa38a528ef4d","at":"+1981","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"ace4d606b636baa4","at":"+1430","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+index 5ce9598e2dae0ae2db0cd56cba86c8dd304ed93b..89f9812ccceb695a72134812b2854c10800176bd 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+@@ -1,3 +1,7 @@
+ [
+-{"key":"87fa2bf89b95c7c7","at":"+1,25 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."}
++{"key":"54a050117fa8c4fa","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"87fa2bf89b95c7c7","at":"+1,25 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
++{"key":"9649bda64e0dd8a8","at":"+21","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"996ecc46db58b63c","at":"+4,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"a671903775dc5383","at":"+10","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/assessment/secureAnswerEntry.js.json b/docs/plans/switch-ledger/src/platform/assessment/secureAnswerEntry.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..f31b5b523b58a351fbe5d4eb386c289a19246928
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/assessment/secureAnswerEntry.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"1a7239a76451d766","at":"+342,6","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"},
++{"key":"2bfaf8c32d2ff1e1","at":"+55,2","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 05b7b40975271dfa4a8da17ddc63259a652a83d1..e8f9d206ed9833ee9e35f001e2d19ad320ef45fa 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -7,5 +7,6 @@
+ {"key":"3d6713bec984ea14","at":"+6,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"3ed16248da269f22","at":"+35","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"53d906e7a75133ef","at":"+1,30 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"d5784733a5c3bff7","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."}
++{"key":"d5784733a5c3bff7","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"e0b292f704284e54","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index 2d9507d8ef3b196ec985c1241088c15a67b07cde..3434ab97fc822cc32d0a4c0ae1b0f7c8e7d4d427 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"6275d087bea668fa","at":"+1,94 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
++{"key":"6275d087bea668fa","at":"+1,94 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
++{"key":"95a02f6a00d99b48","at":"+104,10","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"ccd62e25f0dda459","at":"+63,11","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 0a4bb58a05ec9db7572da75e3985fa0ee1b2ade0..dfcafe8b36427a4b7c460ef0d51134b877a17600 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,3 +1,9 @@
+ [
+-{"key":"399d2421d546ad98","at":"+1,127 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."}
++{"key":"2541d450338826cd","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"399d2421d546ad98","at":"+1,127 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
++{"key":"4baf6643c20719b9","at":"+30,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"4ea949979c8e9137","at":"+103,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"7e7be34e594375e4","at":"+20,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"aad11508fb3cdb57","at":"+26","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"e12fc841d0af4584","at":"+35","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/functions/shared/exactMath/exactAlgebra.mjs b/functions/shared/exactMath/exactAlgebra.mjs
+index 31baadc306dcfd9a9c67f6a3aa0f9bcdb8fc9dba..75715ef69dd01007702298094dbf12e782f2fbf1 100644
+--- a/functions/shared/exactMath/exactAlgebra.mjs
++++ b/functions/shared/exactMath/exactAlgebra.mjs
+@@ -10,7 +10,7 @@
+  *            kept from 0 up to 1, so distinct products of roots are independent
+  *            over the rationals (Besicovitch) and equal sums have equal maps.
+  *   pi, e    letters. pi is no root of any whole-number equation, nor is e.
+- *   v:x      a variable, to any fraction power (x is positive where it matters)
++ *   v:x      a variable, to any fraction power (x is positive; exactValue.mjs puts −x for a negative letter)
+  *   s:…, c:… sine and cosine of one base angle; c² is always replaced by 1 − s²
+  *   l:…      the natural log of a prime, a variable or an unfactorable sum
+  *   x:2:x    2 to the power x; x:e:x is e to the power x
+@@ -20,6 +20,9 @@
+  */
+ export class NotRead extends Error {}
+ export const notRead = (why) => { throw new NotRead(why); };
++/** Not a real number, such as √(−x) for a positive x: there is nothing to compare there. */
++export class NoValue extends NotRead {}
++export const noValue = (why) => { throw new NoValue(why); };
+ 
+ const MAX_TERMS = 600;
+ const MAX_POWER = 24;
+@@ -189,7 +192,7 @@ export const hasAtom = (a, test) => [...a.num.values(), ...a.den.values()].some(
+ export const rootOf = (value, power) => {
+   if (value.n < 0n) {
+     // An odd root of a negative number is real; an even one is not read.
+-    if (power.d % 2n === 0n) notRead('has an even root of a negative number');
++    if (power.d % 2n === 0n) noValue('has an even root of a negative number');
+     const size = rootOf(rNeg(value), power);
+     return power.n % 2n === 0n ? size : negative(size);
+   }
+diff --git a/functions/shared/exactMath/exactAnswer.mjs b/functions/shared/exactMath/exactAnswer.mjs
+index 9a4c28151969a8f203ade49e8d87c95589f41606..18aa477567bb328bc4c836102fc55210dd668844 100644
+--- a/functions/shared/exactMath/exactAnswer.mjs
++++ b/functions/shared/exactMath/exactAnswer.mjs
+@@ -14,6 +14,8 @@
+  *   functions  optional: the only function names it may use, such as ['sin']
+  *   inside     optional: the only thing a function may act on, such as 'x', so
+  *              that sin(2x) typed back is not 2 sin(x) cos(x)
++ *   positive   optional, true: the question says its letters are positive, so
++ *              √(x²) is x. Without it √(x²) is |x|
+  *
+  * The verdict is one of:
+  *
+@@ -49,11 +51,22 @@ const inForm = (tree, key, { ask, functions, inside, angles }) => {
+ /* ---------------------------- lists of solutions --------------------------- */
+ 
+ const MAX_POINTS = 720;
++const WORDS = 'has words this box does not read. Write only the solutions, such as π/6 + 2πn, where n is any integer';
++/* Words after a list that say what is taken anyway: n is any integer. Any others change the list, so they are never dropped. */
++const ANY = '(?:any|an|all|every|each)?\\s*';
++const WHOLE = '(?:integers?|\\\\Z|\\\\mathbb\\s*\\{?\\s*Z\\s*\\}?|ℤ|Z)';
++const ANY_INTEGER = new RegExp(`[,;]?\\s*(?:(?:where|for|with)(?![A-Za-z])\\s*${ANY})?(?:(?<![A-Za-z])[A-Za-z]\\s+(?:is|are|=)\\s+(?:any|an|all|every|each)\\s+integers?|[A-Za-z]\\s*(?:∈|\\\\in(?![A-Za-z]))\\s*(?:the\\s+)?${WHOLE}|(?:any|all|every|each)\\s+integers?(?:\\s+values?\\s+of)?\\s+[A-Za-z]|integers?\\s+[A-Za-z]|(?<![A-Za-z])[A-Za-z]\\s+(?:an\\s+)?integer)\\s*$`);
+ /** "x = π/6 + 2πn or x = 5π/6 + 2πn, where n is an integer" as { start, step } in turns of π, or in degrees. */
+ const readSolutions = (text, { angles }) => {
+-  const plain = String(text ?? '').replace(/\\(?:left|right)(?![A-Za-z])/g, '').replace(/\\(?:text|mathrm)\s*\{([^{}]*)\}/g, ' $1 ').replace(/\\pm(?![A-Za-z])/g, '±')
+-    .replace(/[,;]?\s*(?:where|for|with)\b.*$/i, '').replace(/[,;]?\s*[a-z]\s*(?:∈|\\in(?![A-Za-z])).*$/, '');
+-  const pieces = plain.split(/[,;]|\\lor(?![A-Za-z])|\bor\b|\band\b/).map((piece) => piece.replace(/^\s*(?:[A-Za-z]|θ|\\theta)\s*=/, '').trim());
++  const whole = String(text ?? '').replace(/\\(?:left|right)(?![A-Za-z])/g, '').replace(/\\(?:text|mathrm)\s*\{([^{}]*)\}/g, ' $1 ').replace(/\\pm(?![A-Za-z])/g, '±');
++  const said = ANY_INTEGER.exec(whole)?.[0] || '';
++  const plain = whole.slice(0, whole.length - said.length);
++  // "2π n∈Z" says it of a letter the list does not have: the n belongs to the 2π.
++  const letterSaid = /(?<![A-Za-z\\])[A-Za-z](?![A-Za-z])/.exec(said)?.[0];
++  if (letterSaid && !new RegExp(`(?<![A-Za-z\\\\])${letterSaid}(?![A-Za-z])`).test(plain.replace(/\\pi(?![A-Za-z])/g, 'π'))) notRead(WORDS);
++  if (/(?<![A-Za-z\\])(?:where|for|with|when|if)(?![A-Za-z])|∈|\\in(?![A-Za-z])/i.test(plain)) notRead(WORDS);
++  const named = new Set();
++  const pieces = plain.split(/[,;]|\\lor(?![A-Za-z])|\bor\b|\band\b/).map((piece) => piece.replace(/^\s*([A-Za-z]|θ|\\theta)\s*=/, (_, name) => { named.add(`v:${name.replace(/^\\|^θ$/, (mark) => (mark === 'θ' ? 'theta' : ''))}`); return ''; }).trim());
+   if (pieces.some((piece) => !piece)) notRead('is not finished');
+   if (pieces.length > 24) notRead('is too long');
+   return pieces.flatMap((piece) => {
+@@ -69,6 +82,8 @@ const readSolutions = (text, { angles }) => {
+       const { pi, ...others } = mono;
+       const names = Object.keys(others);
+       if ((angles === 'radians') !== Boolean(pi) || (pi && !rEq(pi, rat(1)))) notRead(angles === 'radians' ? 'has an angle with no π. This question is in radians' : 'has an angle in radians. This question is in degrees');
++      // "n = 1" beside 2πn picks one solution: it is not one.
++      if (names.some((name) => named.has(name))) notRead(WORDS);
+       if (!names.length) found.start = coef;
+       else if (names.length === 1 && names[0].startsWith('v:') && rEq(others[names[0]], rat(1)) && (!letter || letter === names[0])) { [letter] = names; found.step = coef; } else notRead('has a solution this box does not read');
+     }
+@@ -109,6 +124,7 @@ export const exactAnswerProblems = (spec, keys = []) => {
+   if (spec.inside !== undefined) {
+     try { readExpression(spec.inside); } catch (error) { if (!(error instanceof NotRead)) throw error; problems.push(`has "inside" written in a way it does not read: it ${error.message}`); }
+   }
++  if (spec.positive !== undefined && typeof spec.positive !== 'boolean') problems.push('has "positive" that is not true or false');
+   if (problems.length) return problems;
+   if (!keys.length) return ['has no answer to check against'];
+   keys.forEach((key) => {
+diff --git a/functions/shared/exactMath/exactValue.mjs b/functions/shared/exactMath/exactValue.mjs
+index c5588cfe0652521aea71a308db6db69e5d58a789..9affec8fef8b825156e55c1c9f547831bd2b0bff 100644
+--- a/functions/shared/exactMath/exactValue.mjs
++++ b/functions/shared/exactMath/exactValue.mjs
+@@ -10,7 +10,7 @@
+  * sin(x/2) need the base angle x/2 and ln(x²−1) and ln(x+1) need x−1 and x+1.
+  */
+ import {
+-  ONE, ZERO, add, asLinear, asRational, asSum, atomValue, constant, divide, equal, hasAtom, isZero, multiply, negative, notRead, primesOf, rAdd, rDiv, rEq, rMod, rMul, rNeg, rSub, rText, rat, rootOf, subtract, wholeOf, wholePower,
++  ONE, ZERO, add, asLinear, asRational, asSum, atomValue, constant, divide, equal, hasAtom, isZero, multiply, negative, noValue, notRead, NoValue, primesOf, rAdd, rDiv, rEq, rMod, rMul, rNeg, rSub, rText, rat, rootOf, subtract, wholeOf, wholePower,
+ } from './exactAlgebra.mjs';
+ import { nodesOf } from './readExact.mjs';
+ 
+@@ -123,7 +123,7 @@ const withoutSharedFactors = (all) => {
+ const nameOf = (letter, list) => `${letter}:${list.map(rText).join(',')}`;
+ 
+ const logOfRational = (value) => {
+-  if (value.n <= 0n) notRead('takes the log of zero or of a negative number');
++  if (value.n <= 0n) noValue('takes the log of zero or of a negative number');
+   let out = number(0);
+   for (const [prime, times] of primesOf(value.n)) out = add(out, multiply(number(times), atomValue(`l:${prime}`)));
+   for (const [prime, times] of primesOf(value.d)) out = subtract(out, multiply(number(times), atomValue(`l:${prime}`)));
+@@ -259,12 +259,20 @@ export function valueOf(node, setting) {
+     case 'number': return constant(node.value);
+     case 'pi': return atomValue('pi');
+     case 'e': return atomValue('e');
+-    case 'letter': return Object.hasOwn(setting.letters, node.name) ? constant(setting.letters[node.name]) : atomValue(`v:${node.name}`);
++    case 'letter': {
++      if (Object.hasOwn(setting.letters, node.name)) return constant(setting.letters[node.name]);
++      const letter = atomValue(`v:${node.name}`);
++      return setting.below?.includes(node.name) ? negative(letter) : letter;
++    }
+     case 'negative': return negative(valueOf(node.of, setting));
+     case 'plus': return add(valueOf(node.a, setting), valueOf(node.b, setting));
+     case 'times': return multiply(valueOf(node.a, setting), valueOf(node.b, setting));
+     case 'over': return divide(valueOf(node.top, setting), valueOf(node.bottom, setting));
+-    case 'root': return fractionPower(valueOf(node.of, setting), rDiv(ONE, node.index));
++    case 'root': {
++      const inside = valueOf(node.of, setting);
++      if (node.bars && (asSum(inside)?.length ?? 2) > 1) notRead('uses | | around a sum, which this box does not read');
++      return fractionPower(inside, rDiv(ONE, node.index));
++    }
+     case 'power': return powerValue(node, setting);
+     case 'degrees':
+       if (setting.angles !== 'degrees') notRead('is in degrees. This question is in radians');
+@@ -283,8 +291,8 @@ export function valueOf(node, setting) {
+ }
+ 
+ /** The setting both trees are read in. `letters` gives some letters a value. */
+-export const settingFor = (trees, { angles = 'radians', letters = {} } = {}) => {
+-  const setting = { angles, letters, angleParts: new Map(), factors: null, sums: [], loose: false };
++export const settingFor = (trees, { angles = 'radians', letters = {}, below = [] } = {}) => {
++  const setting = { angles, letters, below, angleParts: new Map(), factors: null, sums: [], loose: false };
+   // The base angle of each letter: x/2 when x/2 and x both appear.
+   for (const node of trees.flatMap(nodesOf)) {
+     if (node.t !== 'function' || node.name === 'ln' || node.name === 'log') continue;
+@@ -361,14 +369,12 @@ const sameForEvery = (trees, letter) => {
+   return true;
+ };
+ 
+-/** Are these two trees equal: true, false, or null when a "no" is not proven. A tree that cannot be read throws NotRead. */
+-export const sameTree = (left, right, options = {}) => {
+-  const trees = [left, right];
+-  const tops = trees.flatMap((tree) => nodesOf(tree).filter((node) => node.t === 'sum').flatMap((node) => nodesOf(node.to).filter((inside) => inside.t === 'letter').map((inside) => inside.name)));
+-  if (tops.length) {
+-    if (new Set(tops).size > 1) return false;
+-    return sameForEvery(trees, tops[0]);
+-  }
++/** The letters under a root (√x², or x² to the power 1/2). Only there does it matter whether a letter is below zero. */
++const lettersUnderRoots = (trees) => [...new Set(trees.flatMap(nodesOf).filter((node) => node.t === 'root' || (node.t === 'power' && nodesOf(node.by).some((part) => part.t === 'over' || (part.t === 'number' && part.value.d !== 1n))))
++  .flatMap((node) => nodesOf(node.of)).filter((node) => node.t === 'letter').map((node) => node.name))];
++
++/** One comparison, each letter in options.below taken as negative and every other as positive. */
++const sameWhere = (trees, options) => {
+   const setting = settingFor(trees, options);
+   const [a, b] = trees.map((tree) => valueOf(tree, setting));
+   if (equal(a, b)) return true;
+@@ -380,3 +386,31 @@ export const sameTree = (left, right, options = {}) => {
+   }
+   return setting.loose ? null : false;
+ };
++
++const MAX_SIGNED = 4;
++/**
++ * Are these two trees equal: true, false, or null when a "no" is not proven. A
++ * tree that cannot be read throws NotRead. √(x²) is not x: with a letter under a
++ * root they are compared for it negative too, wherever both sides exist (√x has
++ * no value there, so x√x is still √(x³)), unless `positive` says the question
++ * takes its letters as positive.
++ */
++export const sameTree = (left, right, options = {}) => {
++  const trees = [left, right];
++  const tops = trees.flatMap((tree) => nodesOf(tree).filter((node) => node.t === 'sum').flatMap((node) => nodesOf(node.to).filter((inside) => inside.t === 'letter').map((inside) => inside.name)));
++  if (tops.length) {
++    if (new Set(tops).size > 1) return false;
++    return sameForEvery(trees, tops[0]);
++  }
++  let same = sameWhere(trees, options);
++  const signed = options.positive === true || same === false ? [] : lettersUnderRoots(trees);
++  if (signed.length > MAX_SIGNED) notRead('has too many letters under a root');
++  for (let mask = 1; mask < 2 ** signed.length; mask += 1) {
++    try {
++      const here = sameWhere(trees, { ...options, below: signed.filter((_, at) => Math.floor(mask / 2 ** at) % 2) });
++      if (here === false) return false;
++      if (here === null) same = null;
++    } catch (error) { if (!(error instanceof NoValue)) throw error; }
++  }
++  return same;
++};
+diff --git a/functions/shared/exactMath/readExact.mjs b/functions/shared/exactMath/readExact.mjs
+index 6be1b9e5b2866d0ce773ccda746be8dc8ba10289..0f2fcd3f34c1f5192065885a3993c582220bb37a 100644
+--- a/functions/shared/exactMath/readExact.mjs
++++ b/functions/shared/exactMath/readExact.mjs
+@@ -87,7 +87,8 @@ export const readExpression = (source) => {
+   const peek = (ahead = 0) => tokens[at + ahead]?.kind;
+   const take = (kind) => { if (peek() !== kind) notRead(peek() === undefined ? 'is not finished' : 'has something out of place'); at += 1; return tokens[at - 1]; };
+   const CLOSE = { '(': ')', '{': '}', '[': ']', '|': '|' };
+-  const group = (open) => { take(open); const inside = sum(); take(CLOSE[open]); return inside; };
++  let bars = 0;
++  const group = (open) => { take(open); const outer = bars; bars = open === '|' ? 1 : 0; const inside = sum(); bars = outer; take(CLOSE[open]); return inside; };
+ 
+   /** What `^`, `_`, \frac or \sqrt takes when it has no braces: one character to the answer box, a whole number to a typist. */
+   const oneThing = (single) => {
+@@ -126,7 +127,8 @@ export const readExpression = (source) => {
+     }
+     if (kind === 'function') return functionOf();
+     if (kind === 'sum') return sigma();
+-    if (kind === '|') return notRead('uses | | outside a log');
++    // |x| is √(x²).
++    if (kind === '|') return { t: 'root', of: { t: 'power', of: group('|'), by: number(rat(2)) }, index: rat(2), bars: true };
+     return notRead(kind === undefined ? 'is not finished' : 'has something out of place');
+   }
+ 
+@@ -235,7 +237,7 @@ export const readExpression = (source) => {
+     for (;;) {
+       const kind = peek();
+       if (kind === '*') { at += 1; left = { t: 'times', a: left, b: signed() }; } else if (kind === '/') { at += 1; left = { t: 'over', top: left, bottom: signed() }; } else if (kind === 'number') notRead('has two numbers side by side');
+-      else if (['(', '{', 'letter', 'pi', 'sqrt', 'frac', 'function', 'sum'].includes(kind)) left = { t: 'times', a: left, b: powered() };
++      else if (['(', '{', 'letter', 'pi', 'sqrt', 'frac', 'function', 'sum'].includes(kind) || (kind === '|' && !bars)) left = { t: 'times', a: left, b: powered() };
+       else return left;
+     }
+   }
+diff --git a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+index 1d9370c80f8cc6e60c84b2b813e73ff331f8b89d..f24288cc79ec9d163722f66638eafb352d344b83 100644
+--- a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
++++ b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+@@ -109,12 +109,18 @@ export const applyMoves = (moves, point) => moves.reduce((at, move) => applyMove
+ export const undoMoves = (moves, point) => applyMoves([...moves].reverse().map(undoMove), point);
+ export const samePoint = (a, b) => Math.abs(a[0] - b[0]) <= POINT_TOLERANCE && Math.abs(a[1] - b[1]) <= POINT_TOLERANCE;
+ 
+-const minus = (value) => String(tidy(value)).replace('-', '−');
++/** A number in words on the screen or on paper: a third is 1/3, not 0.333333333. */
++export const numberText = (value) => {
++  const whole = tidy(value);
++  const text = String(whole);
++  const under = text.length > 8 ? [3, 6, 7, 9, 11, 12].find((d) => Math.abs(whole * d - Math.round(whole * d)) < 1e-7) : null;
++  return (under ? `${Math.round(whole * under)}/${under}` : text).replace('-', '−');
++};
+ /** A point as a student reads it: (−2, 3). */
+-export const pointText = ([x, y]) => `(${minus(x)}, ${minus(y)})`;
++export const pointText = ([x, y]) => `(${numberText(x)}, ${numberText(y)})`;
+ export const mirrorLineText = (line, at = null) => {
+-  if (line === 'vertical') return at === null ? 'a vertical line' : `the line x = ${minus(at)}`;
+-  if (line === 'horizontal') return at === null ? 'a horizontal line' : `the line y = ${minus(at)}`;
++  if (line === 'vertical') return at === null ? 'a vertical line' : `the line x = ${numberText(at)}`;
++  if (line === 'horizontal') return at === null ? 'a horizontal line' : `the line y = ${numberText(at)}`;
+   if (line === 'y=x') return 'the line y = x';
+   return line === 'y=-x' ? 'the line y = −x' : `the ${line}`;
+ };
+@@ -124,9 +130,9 @@ export const TURN_TEXT = /* @__PURE__ */ Object.freeze({ '90ccw': '90° counterc
+ export const moveText = (move) => {
+   if (move.type === 'reflect') return `Reflect over ${mirrorLineText(move.line, move.at ?? null)}`;
+   if (move.type === 'rotate') return `Rotate ${TURN_TEXT[move.turn]} about ${pointText([move.cx, move.cy])}`;
+-  if (move.type === 'dilate') return `Dilate by a factor of ${minus(move.k)} from ${pointText([move.cx, move.cy])}`;
+-  const across = move.dx ? `${minus(Math.abs(move.dx))} ${move.dx > 0 ? 'right' : 'left'}` : '';
+-  const up = move.dy ? `${minus(Math.abs(move.dy))} ${move.dy > 0 ? 'up' : 'down'}` : '';
++  if (move.type === 'dilate') return `Dilate by a factor of ${numberText(move.k)} from ${pointText([move.cx, move.cy])}`;
++  const across = move.dx ? `${numberText(Math.abs(move.dx))} ${move.dx > 0 ? 'right' : 'left'}` : '';
++  const up = move.dy ? `${numberText(Math.abs(move.dy))} ${move.dy > 0 ? 'up' : 'down'}` : '';
+   return `Translate ${[across, up].filter(Boolean).join(' and ') || '0 units'}`;
+ };
+ 
+diff --git a/src/MultiAnswerGrader.jsx b/src/MultiAnswerGrader.jsx
+index 91d6142cd9fb81f09cc1afedf42f566973a09a82..8b690e862ebfa373178ad6d776f8a328361072bf 100644
+--- a/src/MultiAnswerGrader.jsx
++++ b/src/MultiAnswerGrader.jsx
+@@ -372,9 +372,10 @@ function MultiAnswerGrader({ question, onStateChange, onUndoStateChange, feedbac
+     const toolProfile = field.toolProfile || (shouldUseSetInput(field) ? 'set' : shouldUseInequalityInput(field) ? 'inequality' : (verdictsWithheld ? declaredKeypadProfile(field) : keypadProfileForResponseField(field)) || 'basic');
+     const withheldKeys = verdictsWithheld ? withheldVerdictKeys(field, { prompt, toolProfile }) : null;
+     // A box the exact checker marks: its pad and its words come from what it asks
+-    // for, never from its key (exactAnswerKeys.js).
++    // for, never from its key (exactAnswerKeys.js). With withheldKeys the box is
++    // given no symbol its key needs, so none is named here.
+     if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && field.answerForm === 'exactAnswer') {
+-      return [field.id, { choiceOptions: null, inferredRequiredSymbols: NO_SYMBOLS, requiredSymbols: NO_SYMBOLS, answerShape: { ...answerShape, hint: exactAnswerHint(field) }, box: { placeholder: '', example: '' }, toolProfile: 'expression', withheldKeys: exactAnswerKeys(field, `${prompt} ${field.label || ''}`) }];
++      return [field.id, { choiceOptions: null, answerShape: { ...answerShape, hint: exactAnswerHint(field) }, box: { placeholder: '', example: '' }, toolProfile: 'expression', withheldKeys: exactAnswerKeys(field, `${prompt} ${field.label || ''}`) }];
+     }
+     return [field.id, { choiceOptions, inferredRequiredSymbols, requiredSymbols, answerShape, box, toolProfile, withheldKeys }];
+   })), [safeFields, question, prompt, verdictsWithheld]);
+diff --git a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+index f9c4e242414447d8b1c220013afd87e130adf678..5a600347860f227d6d1728fde5381c5aabc8cb3a 100644
+--- a/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
++++ b/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx
+@@ -9,7 +9,7 @@ import { liveChallengeEntryProblem, liveChallengeResponseComplete } from '../../
+ import { withFollowThroughLabels } from '../../../functions/shared/followThroughNames.mjs';
+ import { useFollowThroughRules } from '../../platform/interaction/useFollowThroughRules.js';
+ import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
+-import { exactAnswerHint, exactAnswerInputProps } from '../../platform/interaction/exactAnswerKeys.js';
++import { exactAnswerHint, exactAnswerInputProps, withQuestionWords } from '../../platform/interaction/exactAnswerKeys.js';
+ import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
+ 
+ const CHOICE_PROFILES = new Set([
+@@ -315,7 +315,7 @@ function LiveChallengeFieldQuestionView({ question, disabled, onSubmit }) {
+             return (
+               <MathField
+                 key={field.id}
+-                field={field}
++                field={(globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? withQuestionWords([field], question?.prompt)[0] : field}
+                 value={responses[field.id]}
+                 disabled={locked}
+                 onChange={setValue}
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index eaebad763165efa985f57476228b74ea68dbb298..cbf4f191548a6686207b585d70f5c5538e81a53a 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -10,6 +10,8 @@ import QuestionPrompt from '../../QuestionPrompt.jsx';
+ import MathText from '../common/MathText.jsx';
+ import PathResponseFields, { pathFieldsHaveSteps, pathResponseComplete } from './PathResponseFields.jsx';
+ import { useAnswerFormRules } from '../../platform/interaction/useAnswerFormRules.js';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { withQuestionWords } from '../../platform/interaction/exactAnswerKeys.js';
+ import { getStudentSupportPresentation } from '../../studentSupport.js';
+ import PathQuestionStimulus from './PathQuestionStimulus.jsx';
+ import PathSolutionReview from './PathSolutionReview.jsx';
+@@ -768,7 +770,7 @@ export const PathSessionPlayer = ({
+ 
+         <PathResponseFields
+           key={instanceId}
+-          fields={fields}
++          fields={(globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? withQuestionWords(fields, questionInstance.prompt, questionInstance.formulaLatex) : fields}
+           questionChoices={questionInstance.choices || []}
+           values={values}
+           onChangeField={setFieldValue}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 9565f7dea1171540e17fe3ff582d7f7cf7f2b5b4..367e7c0225698d1af371056a4c8e45dced33c49f 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1978,7 +1978,7 @@ export const LessonPreflightModal = ({
+         />
+       )}
+ 
+-      {...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [<ProofLinesSetting key="proof-lines" assignment={workingAssignmentV5} onChange={setWorkingAssignmentV5} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} />] : [])}
++      {...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? [<ProofLinesSetting key="proof-lines" assignment={workingAssignmentV5} onChange={setWorkingAssignmentV5} started={!allowQuestionRepair} fieldsetStyle={fieldsetStyle} legendStyle={legendStyle} checkboxStyle={checkboxStyle} />] : [])}
+       <fieldset style={fieldsetStyle} data-preflight-calculator>
+         <legend style={legendStyle}>Calculator</legend>
+         <label style={labelStyle}>
+diff --git a/src/components/teacher/ProofLinesSetting.jsx b/src/components/teacher/ProofLinesSetting.jsx
+index 1ce4d5c5491d68aeab19de0d8b75f19eb7ca0e02..8246fd943b8b24da276b2dcd7f45dd4c30be4e53 100644
+--- a/src/components/teacher/ProofLinesSetting.jsx
++++ b/src/components/teacher/ProofLinesSetting.jsx
+@@ -1,22 +1,24 @@
+ /*
+  * PRE-FLIGHT: MUST STUDENTS NAME THE LINES A STEP USES? (the owner's Q200;
+  * behind NEW_COURSES). One tick for the assignment, on unless the teacher takes
+- * it off, shown only when a question asks for a written proof.
++ * it off, shown only when a question asks for a written proof. Once a student has
++ * work (`started`, where Pre-Flight knows) it is greyed out, as a question's own
++ * repair is.
+  */
+ import { proofLinesNamed, withProofLinesNamed } from '../../platform/contract/proofBuilderIntent.js';
+ 
+-export default function ProofLinesSetting({ assignment, onChange, fieldsetStyle, legendStyle, checkboxStyle }) {
++export default function ProofLinesSetting({ assignment, onChange, started = false, fieldsetStyle, legendStyle, checkboxStyle }) {
+   const named = proofLinesNamed(assignment);
+   if (named === null) return null;
+   return (
+     <fieldset style={fieldsetStyle} data-preflight-proof-lines>
+       <legend style={legendStyle}>Written proofs</legend>
+       <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minHeight: 58, padding: 10, border: '1px solid var(--mm-border)', borderRadius: 8, background: 'var(--mm-surface)' }}>
+-        <input type="checkbox" style={{ ...checkboxStyle, marginTop: 2 }} checked={named} onChange={(event) => onChange((current) => withProofLinesNamed(current, event.target.checked))} />
++        <input type="checkbox" style={{ ...checkboxStyle, marginTop: 2 }} checked={named} disabled={started} onChange={(event) => onChange((current) => withProofLinesNamed(current, event.target.checked))} />
+         <span>
+           <strong style={{ display: 'block', color: 'var(--mm-text-strong)' }}>Students name the earlier lines each step uses</strong>
+           <span style={{ display: 'block', marginTop: 2, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>
+-            Turn this off for a first lesson on proofs. Each step is then marked on its statement and its reason, and the lines it needs must still come above it. Students are told they do not have to name them. This cannot change once a student has started.
++            Turn this off for a first lesson on proofs. Each step is then marked on its statement and its reason, and the lines it needs must still come above it. Students are told they do not have to name them.
+           </span>
+         </span>
+       </label>
+diff --git a/src/platform/assessment/secureAnswerEntry.js b/src/platform/assessment/secureAnswerEntry.js
+index 82e7300a7defa88e699997eb23d5b361683550de..3ab9e399e0a876b941f375db367693c251d491df 100644
+--- a/src/platform/assessment/secureAnswerEntry.js
++++ b/src/platform/assessment/secureAnswerEntry.js
+@@ -52,6 +52,8 @@
+  *
+  * Nothing here decides correctness or rewrites an answer. It picks a keyboard.
+  */
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { exactAnswerSecureEntry } from '../interaction/exactAnswerKeys.js';
+ import { normalizeInteractionInputProfile, toolProfileForInputProfile } from '../interaction/interactionContract.js';
+ import { requiredAnswerToolForSymbol } from '../interaction/answerEntryTools.js';
+ import { isMathSegment, splitMathSegments } from '../../components/common/mathSegments.js';
+@@ -337,7 +339,12 @@ export const secureAnswerEntryFor = (field = {}, { prompt = '', examType = null
+   const serverHint = clean(safe.responseHint);
+   if (SECURE_MATH_EDITOR_PROFILES.includes(profile)) {
+     const named = namedEntrySymbols(safe).filter((symbol) => !KEYLESS_SYMBOLS.has(symbol));
+-    return {
++    // A box the exact checker marks (a Test's Corrections): its lesson's pad and line.
++    return (globalThis.__NEW_COURSES__ ?? NEW_COURSES) && safe.answerForm === 'exactAnswer' ? {
++      editor: SECURE_ANSWER_EDITORS.MATH,
++      profile,
++      ...exactAnswerSecureEntry(safe, prompt),
++    } : {
+       editor: SECURE_ANSWER_EDITORS.MATH,
+       profile,
+       toolProfile: toolProfileForInputProfile(profile),
+diff --git a/src/platform/contract/newCourseIntents.js b/src/platform/contract/newCourseIntents.js
+index 2299fbdc381900f0d28e28cbbfc26f35b1046c94..24bde399944e8ce5d3f7f89f3597eb9d33c667e0 100644
+--- a/src/platform/contract/newCourseIntents.js
++++ b/src/platform/contract/newCourseIntents.js
+@@ -27,7 +27,7 @@ const exactAnswerContractLines = () => [
+   '## Exact answers (Precalculus and Calculus — trig, logarithms, exact values, all solutions, sums)',
+   '- A typed box whose answer has sin, ln, log, π or ∑ in it, or a root that must stay exact, is an ordinary answerFields box (inputProfile "expression") with `"answerForm": "exactAnswer"` and `"exactAnswer": { "angles": "radians", "ask": "value" }`. Every equal answer is accepted, however it is written; a decimal is not an exact value.',
+   '- `angles` is always written: "radians" or "degrees", and the prompt says which.',
+-  '- `ask` is one of "anyForm" (any equal expression), "value" (a number with no function left: √3/2), "simplified" (no more functions than your key: sin(x)), "oneLog", "expandedLogs", "sum" (written with ∑), "solutions" (a list). Optional `"functions": ["sin"]` names the only functions the answer may use, and `"inside": "x"` the only thing they may act on. "anyForm" also takes the question\'s own expression typed back, so say one of these whenever the task is to rewrite something.',
++  '- `ask` is one of "anyForm" (any equal expression), "value" (a number with no function left: √3/2), "simplified" (no more functions than your key: sin(x)), "oneLog", "expandedLogs", "sum" (written with ∑), "solutions" (a list). Optional `"functions": ["sin"]` names the only functions the answer may use, and `"inside": "x"` the only thing they may act on. √(x²) is |x|, never x: where the prompt says its letters are positive, add `"positive": true`. "anyForm" also takes the question\'s own expression typed back, so say one of these whenever the task is to rewrite something.',
+   '- Write the key as a student would: "sqrt(3)/2", "sin(2x)", "log_2(5)", "2ln(x) + ln(y)", "∑_{k=1}^{n} k^2". All solutions: "π/6 + 2πn, 5π/6 + 2πn". Always put brackets around what a function acts on. The key must be in the form it asks for.',
+   '- Not for inverse trig answers, i, infinity or a system. Not on a secure Test yet.',
+   '',
+diff --git a/src/platform/interaction/exactAnswerKeys.js b/src/platform/interaction/exactAnswerKeys.js
+index e849789adc3f6cb687b87cc232e7395cd5b2d993..5fec1323a462001e9d384bde4c79e2e1ca525770 100644
+--- a/src/platform/interaction/exactAnswerKeys.js
++++ b/src/platform/interaction/exactAnswerKeys.js
+@@ -60,8 +60,17 @@ export const exactAnswerKeys = (field, words = '') => {
+   return made.get(name);
+ };
+ const NONE = /* @__PURE__ */ Object.freeze([]);
+-/** The same as MathInput's props, for a box drawn outside the lesson grader. */
+-export const exactAnswerInputProps = (field) => ({ toolProfile: 'expression', answerFormat: 'expression', requiredSymbols: NONE, extraKeys: exactAnswerKeys(field, field?.label) });
++/**
++ * The boxes with the question's words on them, for a screen that draws a box
++ * apart from its question (My Math Path, a Live Challenge round): a question in θ
++ * whose box is called "Answer" needs a θ key, and a phone has no other keyboard.
++ */
++export const withQuestionWords = (fields, ...words) => {
++  const questionWords = words.filter(Boolean).join(' ');
++  return fields.map((field) => (field?.answerForm === 'exactAnswer' ? { ...field, questionWords } : field));
++};
++/** The same as MathInput's props, for a box drawn outside the lesson grader (its field from withQuestionWords). */
++export const exactAnswerInputProps = (field) => ({ toolProfile: 'expression', answerFormat: 'expression', requiredSymbols: NONE, extraKeys: exactAnswerKeys(field, `${field?.questionWords || ''} ${field?.label || ''}`) });
+ 
+ /**
+  * The line under an entry that was marked not right but equals the answer in
+@@ -92,3 +101,13 @@ export const exactAnswerHint = (field) => {
+   const acts = inside ? `Every function acts on ${inside} alone.` : '';
+   return [say, only, acts].filter(Boolean).join(' ');
+ };
++
++/**
++ * The box as a Test's Corrections draw it (secureAnswerEntry.js): the
++ * same pad and the same line about how to write the answer as in a lesson, not
++ * the pad every secure expression gets, which has no sin, cos or θ.
++ */
++export const exactAnswerSecureEntry = (field, prompt) => {
++  const { extraKeys: keys, toolProfile, answerFormat, requiredSymbols: unservedSymbols } = exactAnswerInputProps({ ...field, questionWords: prompt });
++  return { keys, toolProfile, answerFormat, unservedSymbols, letterLayer: false, hint: String(field.responseHint ?? '').trim() || exactAnswerHint(field) };
++};
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index 3b45cd27faea4ac75fc67801343f72f6f8f9a12a..cfab04a8e12e12a9643b00650a504f2bd13cdc33 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -12,23 +12,27 @@
+  * student's copy never holds a move, a rule or a step the student must find.
+  */
+ import { MAX_PROOF_LINES, readProof } from '../../../functions/shared/toolMath/proofBuilder/proofMath.mjs';
+-import { pointText, readPlaneFigure, ruleOf } from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
++import { numberText, pointText, readPlaneFigure, ruleOf } from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
+ 
+ const NOTHING = { givens: [], visuals: [], answerLines: [] };
+ const inWords = (numbers) => (numbers.length > 1 ? `${numbers.slice(0, -1).join(', ')} and ${numbers[numbers.length - 1]}` : String(numbers[0]));
+ 
+-/* One right proof, as the saved steps make it: only the lines the last one needs. */
++/* One right proof, as the saved steps make it: only the lines the last one needs. Put in order, it is
++   every line, because a student places them all, and what was to be proved is last. */
+ const oneProof = (read) => {
+   const steps = [];
+   const placed = new Set();
+   const shown = read.mode !== 'writeProof';
++  const ordering = read.mode === 'orderProof';
+   for (let grew = true; grew && !placed.has(read.prove);) {
+     grew = false;
+     for (const { key, text, because, reason } of read.statements) {
+-      const way = placed.has(key) ? null : because.find((entry) => (!shown || entry.reason === reason) && entry.from.every((from) => placed.has(from)));
++      const early = ordering && key === read.prove && placed.size < read.statements.length - 1;
++      const way = placed.has(key) || early ? null : because.find((entry) => (!shown || entry.reason === reason) && entry.from.every((from) => placed.has(from)));
+       if (way) { placed.add(key); steps.push({ key, text, ...way }); grew = true; }
+     }
+   }
++  if (ordering) return steps;
+   const needed = new Set([read.prove]);
+   [...steps].reverse().forEach(({ key, from }) => { if (needed.has(key)) from.forEach((entry) => needed.add(entry)); });
+   return steps.filter(({ key }) => needed.has(key));
+@@ -96,8 +100,8 @@ const outline = (entries, marks, dashed) => {
+ };
+ 
+ const xy = ([a, b, c]) => {
+-  const term = (value, letter) => (value === 0 ? '' : `${value < 0 ? '−' : '+'}${Math.abs(value) === 1 ? '' : Math.abs(value)}${letter}`);
+-  const text = `${term(a, 'x')}${term(b, 'y')}${c ? `${c < 0 ? '−' : '+'}${Math.abs(c)}` : ''}`.replace(/^\+/, '');
++  const term = (value, letter) => (value === 0 ? '' : `${value < 0 ? '−' : '+'}${Math.abs(value) === 1 ? '' : numberText(Math.abs(value)).replace(/^.*\/.*$/, '($&)')}${letter}`);
++  const text = `${term(a, 'x')}${term(b, 'y')}${c ? `${c < 0 ? '−' : '+'}${numberText(Math.abs(c))}` : ''}`.replace(/^\+/, '');
+   return (text || '0').replace(/(?!^)([+−])/g, ' $1 ');
+ };
+ 
+diff --git a/tests/browser/exactAnswers.mjs b/tests/browser/exactAnswers.mjs
+index 6f0f3e7595c9b4cee41a084d9ffb3a2224dfc053..db300ab8dfe43807391d8385297af6fbeba162ca 100644
+--- a/tests/browser/exactAnswers.mjs
++++ b/tests/browser/exactAnswers.mjs
+@@ -112,6 +112,16 @@ try {
+     assert.equal(await submit(view.page, at), true, at);
+     await view.close();
+   }
++  // On a phone, a question in θ whose box is called "Answer" can be answered with the pad alone, on My Math Path and in a Test's Corrections.
++  for (const screen of ['1', 'corrections']) {
++    const view = await open('ex-theta', { ...phone, query: `&path=${screen}` });
++    const pad = view.page.locator('[role="toolbar"]').first();
++    for (const label of ['sin', 'θ']) await pad.locator('button', { hasText: new RegExp(`^${label}$`) }).first().click({ timeout: 5000 });
++    assert.match(await view.value(), /^\\sin.*\\theta/, `sin θ from a phone (path=${screen})`);
++    assert.deepEqual(Object.values(await view.page.evaluate(() => window.__mmPath)), [await view.value()]);
++    await view.shot(`theta-${screen}-phone`);
++    await view.close();
++  }
+   for (const [item, text, words] of HELD) for (const query of ['', '&path=1']) {
+     const view = await open(item, { ...laptop, query });
+     await type(view.page, text);
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+index 95d20a3e3cd7827bd18286d0b398c974e36f3625..df41d0777e71d52adca642f66068244a2c9cde09 100644
+--- a/tests/browser/planeFiguresMain.jsx
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -3,8 +3,8 @@
+ // NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs and proofBuilder.mjs.
+ //
+ //   ?setting=1  Pre-Flight's setting for written proofs, on its own
+-//   ?item=image|preimage|moves|rule|write|free|order|link    which question; ex-01 to ex-10 are Exact_Answers.json
+-//   &path=1      an exact-answer box (ex-01 to ex-10) as My Math Path draws it
++//   ?item=image|preimage|moves|rule|write|free|order|link    which question; ex-01 to ex-10 are Exact_Answers.json, ex-theta is ex-05 in θ
++//   &path=1      an exact-answer box (ex-01 to ex-10) as My Math Path draws it (corrections: as a Test's Corrections draw it)
+ //   &issued=1    as My Math Path sends it: only the named public fields reach
+ //                the engine, and the contract's grader marks the raw work
+ //
+@@ -19,17 +19,22 @@ import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
+ import { PROOF_ITEMS, freeOf } from './proofBuilderItems.mjs';
+ import EXACT_SET from '../../docs/plans/new-courses/teacher-import/Exact_Answers.json';
+ import PathResponseFields from '../../src/components/student/PathResponseFields.jsx';
++import { withQuestionWords } from '../../src/platform/interaction/exactAnswerKeys.js';
++import SecureMathAnswerField from '../../src/components/assessment/SecureMathAnswerField.jsx';
+ import ProofLinesSetting from '../../src/components/teacher/ProofLinesSetting.jsx';
+ import '../../src/index.css';
+ import '../../src/App.css';
+ 
+ const EXACT_ITEMS = Object.fromEntries(EXACT_SET.sections.flatMap((section) => section.questions).map((question) => [question.questionId, { type: 'multiAnswer', ...question }]));
++// The same question in θ, its box still called "Answer": the pad has to read the question.
++EXACT_ITEMS['ex-theta'] = { ...EXACT_ITEMS['ex-05'], questionId: 'ex-theta', prompt: 'Simplify $\\tan\\theta\\,\\cos\\theta$.' };
+ /** One exact box as My Math Path draws it: the field without its key. */
+ function PathBox({ question }) {
+   const [values, setValues] = React.useState({});
+   window.__mmPath = values;
+   const fields = question.answerFields.map(({ answer: _key, ...field }) => field);
+-  return <PathResponseFields fields={fields} values={values} onChangeField={(id, value) => setValues((now) => ({ ...now, [id]: value }))} onSubmit={() => {}} />;
++  if (params.get('path') === 'corrections') return <SecureMathAnswerField field={fields[0]} prompt={question.prompt} value={values.answer || ''} onChange={(value) => setValues({ answer: value })} />;
++  return <PathResponseFields fields={withQuestionWords(fields, question.prompt)} values={values} onChangeField={(id, value) => setValues((now) => ({ ...now, [id]: value }))} onSubmit={() => {}} />;
+ }
+ /** Pre-Flight's setting on an assignment with one proof to write. */
+ function Setting() {
+@@ -58,7 +63,7 @@ createRoot(document.getElementById('root')).render(
+   <CourseRuleContext.Provider value="geometry">
+     <div className="app-container mathmaster-assignment-screen" style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+       <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
+-        {params.get('setting') === '1' ? <Setting /> : params.get('path') === '1' ? <PathBox question={authored} /> : <QuestionEngine
++        {params.get('setting') === '1' ? <Setting /> : params.get('path') ? <PathBox question={authored} /> : <QuestionEngine
+           question={issued ? { ...questionFromToolPayload(issued), questionId: authored.questionId } : authored}
+           serverGrading={serverGrading}
+           questionRecord={{ status: 'unattempted', attemptCount: 0 }}
+diff --git a/tests/platform/exactAnswer.test.mjs b/tests/platform/exactAnswer.test.mjs
+index 4105578ef7d541281c701c1a8ffa63069ca6026d..4d981fe587d3554ce9c9b2747b38c1cc6954550b 100644
+--- a/tests/platform/exactAnswer.test.mjs
++++ b/tests/platform/exactAnswer.test.mjs
+@@ -105,6 +105,29 @@ const PAIRS = [
+   ['\\csc x','\\frac{1}{\\sin x}',true],
+   ['e^x+1','e^x',false],
+   ['π','3.14',false],
++  // √(x²) is |x|: a letter may be below zero. Where a root has no value there, only the rest is compared.
++  ['√(x^2)','x',false],
++  ['√(9x^2)','3x',false],
++  ['√(x^2 y)','x√(y)',false],
++  ['\\sqrt[4]{x^4}','x',false],
++  ['(x^2)^{1/2}','x',false],
++  ['1/√(x^2)','1/x',false],
++  ['√(x^6)','x^3',false],
++  ['2^{√(x^2)}','2^x',false],
++  ['sin(√(x^2))','sin(x)',false],
++  ['√(x^2)','x',true,{ positive: true }],
++  ['√(x^2 y)','|x|√(y)',true],
++  ['3|x|','√(9x^2)',true],
++  ['|x||y|','\\left|xy\\right|',true],
++  ['|-3|','3',true],
++  ['|x+1|','1','NR'],
++  ['||x||','|x|',true],
++  ['√(x^4)','x^2',true],
++  ['\\sqrt[3]{x^3}','x',true],
++  ['(√(x))^2','x',true],
++  ['√x√y','√(xy)',true],
++  ['ln(√(x^2))','ln(x)',true],
++  ['√(abcdf)','√(abcdf)','NR'],
+   ['1-2\\sin^{2}\\theta','\\cos2\\theta',true],
+ ];
+ test('two answers are equal, not equal, left open or not read', () => {
+@@ -139,6 +162,18 @@ const ANSWERS = [
+   ['30°','π/6','solutions','unread'],
+   ['πn/2','0+πn, π/2+πn','solutions','right'],
+   ['π/6+2πn, where n is an integer','π/6+2πn','solutions','right'],
++  // Words that keep n any integer are dropped. Any others change the list.
++  ...['n∈Z', 'n\\in\\mathbb{Z}', 'for any integer n', 'for all integers n', 'where n is any integer', ', n an integer', ' n∈ℤ', '\\text{ where }n\\text{ is an integer}'].map((words) => [`π/6+2πn ${words}`, 'π/6+2πn', 'solutions', 'right']),
++  ...['for n = 1', 'with n=0', 'where n is even', 'n∈{0,1}', ', n=0', ', n = 0, 1', 'where n > 0', 'if n is odd', ', n an even integer', 'for n in the integers from 0 to 3'].map((words) => [`π/6+2πn ${words}`, 'π/6+2πn', 'solutions', 'unread']),
++  ['π/6+2π n∈Z','π/6+2πn','solutions','unread'],
++  ['θ=π/6+2πn','π/6+2πn','solutions','right'],
++  ['x=π/6+2πx','π/6+2πn','solutions','unread'],
++  ['π/6+2πn, 5','π/6+2πn','solutions','unread'],
++  ['30','30°+360°n','solutions','wrong',{angles:'degrees'}],
++  ['30^{\\circ}+360^{\\circ}n','30°+360°n','solutions','right',{angles:'degrees'}],
++  ['\\ln\\left(x+1\\right)+\\ln2','ln(x+1)+ln(2)','expandedLogs','right'],
++  ['\\ln\\left(2x+2\\right)','ln(x+1)+ln(2)','expandedLogs','right'],
++  ['\\sum_{k=1}^{10}k','55','value','form'],
+   ['ln(1-x)','ln(x-1)','anyForm','wrong'],
+   ['ln(1-x)+ln(1+x)','ln(1-x^2)','anyForm','right'],
+   ['ln((1-x)^2)','2ln(x-1)','anyForm','right'],
+@@ -184,6 +219,8 @@ test('the student is told why an answer is not read', () => {
+   assert.match(say(''), /is empty/);
+   assert.match(say('π/6 + 2πn,', 'solutions'), /is not finished/);
+   assert.match(say('arcsin(x)'), /inverse trig/);
++  assert.match(say('π/6 + 2πn for n = 1', 'solutions'), /has words this box does not read\. Write only the solutions, such as π\/6 \+ 2πn, where n is any integer\.$/);
++  assert.match(say('|x+1|', 'anyForm'), /\| \| around a sum/);
+   assert.match(say('\\sin^{-1}(x)'), /inverse trig/);
+   assert.match(say('y = sin(x)'), /has an equals sign/);
+   ['√3/2', '\\frac{\\sqrt3}{2}', '\\sin\\left(\\frac{\\pi}{3}\\right)'].forEach((typed) => assert.equal(say(typed), ''));
+@@ -195,13 +232,14 @@ test('a question that is not set up right is refused in the author\'s terms', ()
+   assert.match(exactAnswerProblems({ angles: 'radians', ask: 'value' }, ['sin(π/3)'])[0], /not in the form it asks for/);
+   assert.match(exactAnswerProblems({ angles: 'radians', ask: 'value' }, ['sin 30°'])[0], /in degrees/);
+   assert.match(exactAnswerProblems({ angles: 'radians', ask: 'anyForm', functions: ['sine'] }, ['sin(x)'])[0], /"functions"/);
++  assert.match(exactAnswerProblems({ angles: 'radians', ask: 'anyForm', positive: 'yes' }, ['x'])[0], /"positive"/);
+   assert.match(exactAnswerProblems({ angles: 'radians', ask: 'solutions' }, ['30°'])[0], /This question is in radians/);
+   assert.match(exactAnswerProblems({ angles: 'radians', ask: 'value' }, [])[0], /no answer/);
+   assert.deepEqual(exactAnswerProblems({ angles: 'radians', ask: 'expandedLogs' }, ['2ln(x) + ln(y)']), []);
+ });
+ 
+ test('no answer, however long or steep, holds up the server', () => {
+-  const heavy = ['(x+y+z+w+a+b)^24', 'sin(24x)cos(24y)sin(24x)cos(24y)', '((((x+1)^24+y)^24+z)^24)', 'ln(12345678901234567891)', '99999999999^24', '\\sum_{k=1}^{199}(k^2+1)^{9}/(k+7)^{5}', `${'('.repeat(140)}1${')'.repeat(140)}`, 'x'.repeat(400), '2^(2^(2^9))', '1/(1-1)'];
++  const heavy = ['(x+y+z+w+a+b)^24', 'sin(24x)cos(24y)sin(24x)cos(24y)', '((((x+1)^24+y)^24+z)^24)', 'ln(12345678901234567891)', '99999999999^24', '\\sum_{k=1}^{199}(k^2+1)^{9}/(k+7)^{5}', `${'('.repeat(140)}1${')'.repeat(140)}`, 'x'.repeat(400), '2^(2^(2^9))', '1/(1-1)', '(√x+√y+√z+√w)^24', '√(x^2)√(y^2)√(z^2)√(w^2)+√(x^4+1)'];
+   heavy.forEach((typed) => {
+     const start = performance.now();
+     judgeExactAnswer(typed, '1', { angles: 'radians', ask: 'anyForm' });
+diff --git a/tests/platform/exactAnswerJudge.test.mjs b/tests/platform/exactAnswerJudge.test.mjs
+index 50bf061e13138d7cd26beeca240f6690810165a4..f503d882d37bc3ca12a59dbbc12666d6ba05026d 100644
+--- a/tests/platform/exactAnswerJudge.test.mjs
++++ b/tests/platform/exactAnswerJudge.test.mjs
+@@ -86,3 +86,33 @@ for (const [world, build] of Object.entries(WORLDS)) {
+     assert.equal(count.open, 0, JSON.stringify(count));
+   });
+ }
++
++test('roots of letters, above and below zero: the exact verdict is the decimal one, wherever both sides exist', () => {
++  const roll = dice(40487);
++  const pick = (list) => list[Math.floor(roll() * list.length)];
++  const rootOf = (a, index = 2) => ({ box: index === 2 ? `\\sqrt{${a.box}}` : `\\sqrt[${index}]{${a.box}}`, key: `\\sqrt[${index}]{${a.key}}`, at: (p) => { const inside = a.at(p); return index % 2 ? Math.cbrt(inside) : inside < 0 ? NaN : inside ** (1 / index); } });
++  const size = (a) => ({ box: `\\left|${a.box}\\right|`, key: `|${a.key}|`, at: (p) => Math.abs(a.at(p)) });
++  const power = (a, k) => ({ box: `\\left(${a.box}\\right)^{${k}}`, key: `(${a.key})^${k}`, at: (p) => a.at(p) ** k });
++  const part = () => { const one = letter(pick(['x', 'y'])); return pick([one, power(one, 2), power(one, 3), power(one, 4), num(pick([2, 4, 9]))]); };
++  const inside = () => pick([part, () => mul(part(), part())])();
++  const leaf = () => pick([part, () => rootOf(inside()), () => rootOf(inside()), () => rootOf(inside(), 3), () => rootOf(inside(), 4), () => size(letter(pick(['x', 'y'])))])();
++  const side = () => pick([leaf, () => mul(leaf(), leaf()), () => add(leaf(), leaf(), pick(['+', '-']))])();
++  const points = [[1.7123, 2.3391], [-1.7123, 2.3391], [1.7123, -2.3391], [-1.7123, -2.3391]].map(([x, y]) => ({ x, y }));
++  const count = { equal: 0, different: 0, onlyAbove: 0 };
++  for (let i = 0; i < 6000; i += 1) {
++    const other = part();
++    const a = i % 2 ? rootOf(power(mul(letter('x'), other), 2)) : side();
++    // Half the pairs are √((x·a)²) against |x|·|a|, x·a or x·√(a²): equal always, or only above zero.
++    const b = i % 2 ? pick([() => mul(size(letter('x')), size(other)), () => mul(letter('x'), other), () => mul(letter('x'), rootOf(power(other, 2))), side])() : side();
++    const gaps = points.map((p) => [a.at(p), b.at(p)]).map(([l, r]) => (Number.isFinite(l) && Number.isFinite(r) ? Math.abs(l - r) / Math.max(1, Math.abs(l)) : null));
++    if (gaps.some((gap) => gap !== null && gap > 1e-11 && gap < 1e-6)) continue;
++    const texts = `${a.box}   |   ${b.box}`;
++    const [left, right] = [readExpression(a.box), readExpression(b.box)];
++    const want = gaps.every((gap) => gap === null || gap <= 1e-11);
++    assert.equal(sameTree(left, right), want, `${texts}: ${gaps}`);
++    count[want ? 'equal' : 'different'] += 1;
++    if (!want && gaps[0] <= 1e-11) count.onlyAbove += 1;
++    assert.equal(sameTree(left, right, { positive: true }), gaps[0] <= 1e-11, `${texts}, letters positive`);
++  }
++  assert.ok(count.equal > 150 && count.different > 2000 && count.onlyAbove > 50, JSON.stringify(count));
++});
+diff --git a/tests/platform/exactAnswerPads.test.mjs b/tests/platform/exactAnswerPads.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a75f1cc4d14a78cff4f85bffba285906a6754a30
+--- /dev/null
++++ b/tests/platform/exactAnswerPads.test.mjs
+@@ -0,0 +1,83 @@
++/*
++ * THE PAD OF AN EXACT-ANSWER BOX ON EVERY SCREEN THAT DRAWS ONE, with the switch
++ * on: the lesson, My Math Path, a Live Challenge round and a Test's Corrections. A phone opens no other
++ * keyboard, so a letter of the question that has no key cannot be typed; and no
++ * key may come from the answer. The components are run, each drawing its box.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
++import { componentSource, executableSource } from './helpers/sourceContract.mjs';
++
++globalThis.__NEW_COURSES__ = true;
++let loader; let mount; let Lesson; let PathFields; let Round; let Corrections; let keys;
++before(async () => {
++  loader = await startRerenderingLoader();
++  ({ mount } = await loader.ssrLoadModule(RERENDERING_SHIM));
++  Lesson = (await loader.ssrLoadModule('/src/MultiAnswerGrader.jsx')).default;
++  PathFields = (await loader.ssrLoadModule('/src/components/student/PathResponseFields.jsx')).default;
++  Round = (await loader.ssrLoadModule('/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx')).default;
++  Corrections = (await loader.ssrLoadModule('/src/components/assessment/SecureMathAnswerField.jsx')).default;
++  keys = await loader.ssrLoadModule('/src/platform/interaction/exactAnswerKeys.js');
++  // The boxes load the form rule for themselves; loaded first, nothing is still loading when the loader closes.
++  await (await loader.ssrLoadModule('/src/platform/interaction/useAnswerFormRules.js')).loadAnswerForms();
++});
++after(async () => { await loader?.close(); });
++
++const field = { id: 'answer', label: 'Answer', type: 'math', inputProfile: 'expression', answerForm: 'exactAnswer', exactAnswer: { angles: 'radians', ask: 'simplified' } };
++const PROMPT = 'Simplify $\\tan\\theta\\,\\cos\\theta + t$.';
++const lesson = (answer, prompt = PROMPT) => {
++  const question = { questionId: 'q', type: 'multiAnswer', prompt, answerFields: [{ ...field, answer }] };
++  return findElement(mount(Lesson, { question, onStateChange: () => {} }).output, (node) => 'extraKeys' in node.props).props;
++};
++/** What a child component draws, down to the MathInput (the shim draws one component at a time). */
++const boxIn = (Component, props) => {
++  const { output } = mount(Component, props);
++  const own = findElement(output, (node) => 'toolProfile' in node.props);
++  if (own) return { box: own.props, output };
++  const child = findElement(output, (node) => typeof node.type === 'function' && ((node.props.field || node.props.question || node.props.entry)));
++  assert.ok(child, 'a box is drawn');
++  return boxIn(child.type, child.props);
++};
++const onPath = (prompt = PROMPT) => boxIn(PathFields, { fields: keys.withQuestionWords([field], prompt), values: {}, onChangeField: () => {} });
++const inRound = (prompt = PROMPT) => boxIn(Round, { question: { questionInstanceId: 'i', prompt, questionType: 'response', responseFields: [field] }, disabled: false, onSubmit: () => {} });
++const inCorrections = (prompt = PROMPT) => boxIn(Corrections, { field, prompt, value: '', onChange: () => {} });
++const labels = (props) => props.extraKeys.map(({ label }) => label);
++
++test('a question in θ and t whose box is called "Answer" has both keys on every screen, and the same pad', () => {
++  const want = labels(lesson('sin(theta) + t'));
++  assert.ok(want.includes('θ') && want.includes('t'), want.join(' '));
++  assert.deepEqual(labels(onPath().box), want, 'My Math Path');
++  assert.deepEqual(labels(inRound().box), want, 'a Live Challenge round');
++  assert.deepEqual(labels(inCorrections().box), want, 'a Test\'s Corrections');
++  // A question that has no θ offers none.
++  for (const box of [lesson('sin(x)', 'Simplify.'), onPath('Simplify.').box, inRound('Simplify.').box, inCorrections('Simplify.').box]) assert.equal(labels(box).includes('θ'), false);
++});
++
++test('My Math Path hands its boxes the question the student reads, its formula too', () => {
++  // The player needs a session to run, so its one line is read.
++  const player = executableSource(componentSource('src/components/student/PathSessionPlayer.jsx'));
++  assert.match(player, /<PathResponseFields\s+key=\{instanceId\}\s+fields=\{\(globalThis\.__NEW_COURSES__ \?\? NEW_COURSES\) \? withQuestionWords\(fields, questionInstance\.prompt, questionInstance\.formulaLatex\) : fields\}/);
++  const [marked, plain] = keys.withQuestionWords([field, { id: 'b' }], 'Solve.', '\\sin\\theta');
++  assert.ok(labels(keys.exactAnswerInputProps(marked)).includes('θ'), 'a θ in the formula alone');
++  assert.deepEqual(plain, { id: 'b' }, 'no other box is touched');
++});
++
++test('no key on any pad comes from the answer', () => {
++  const [plain, other] = [lesson('sin(x)', 'Simplify.'), lesson('w*sec(theta)*sqrt(5)', 'Simplify.')];
++  for (const name of ['extraKeys', 'requiredSymbols', 'hideNeededSymbols', 'showToolsInitially', 'toolProfile', 'placeholder']) assert.deepEqual(other[name], plain[name], name);
++  assert.deepEqual([plain.requiredSymbols, plain.hideNeededSymbols, plain.showToolsInitially], [[], true, false], 'the lesson names no needed symbol');
++  for (const { box } of [onPath(), inRound(), inCorrections()]) assert.deepEqual(box.requiredSymbols, []);
++});
++
++test('every screen says how to write the kind of answer it asks for', () => {
++  const says = (output) => findElement(output, (node) => [node.props.children].flat().includes(keys.exactAnswerHint(field)));
++  assert.match(keys.exactAnswerHint(field), /^Simplify/);
++  const question = { questionId: 'q', type: 'multiAnswer', prompt: PROMPT, answerFields: [{ ...field, answer: 'sin(x)' }] };
++  assert.ok(says(mount(Lesson, { question, onStateChange: () => {} }).output), 'the lesson');
++  assert.ok(says(onPath().output), 'My Math Path');
++  assert.ok(says(inRound().output), 'a Live Challenge round');
++  const corrections = mount(Corrections, { field, prompt: PROMPT, value: '', onChange: () => {} }).output;
++  assert.ok(says(corrections), 'a Test\'s Corrections');
++});
+diff --git a/tests/platform/exactAnswerSurfaces.test.mjs b/tests/platform/exactAnswerSurfaces.test.mjs
+index b369e0927f025bed8a767e52dc4092a970e08218..c54fe69a15f204660a239ae744ecf3ec8df01027 100644
+--- a/tests/platform/exactAnswerSurfaces.test.mjs
++++ b/tests/platform/exactAnswerSurfaces.test.mjs
+@@ -95,6 +95,16 @@ test('on: the lesson grader, the lesson screen and My Math Path give the same ve
+   }
+ });
+ 
++test('on: My Math Path takes a second accepted answer, as the lesson does', async () => {
++  const [field] = questions[4].answerFields;
++  const question = { ...questions[4], answerFields: [{ ...field, answer: 'cos(x)', acceptedAnswers: ['sin(x)'] }] };
++  const plan = await mathPath.buildIssuePlan(pathItem(question));
++  for (const [typed, want] of [['\\cos x', true], ['\\sin x', true], ['\\tan x', false]]) {
++    assert.equal(lesson(question, typed).isCorrect, want, typed);
++    assert.equal((await mathPath.gradePathToolResponse(plan.privateGrading, { responses: { answer: typed } })).isCorrect, want, `${typed} on the Path`);
++  }
++});
++
+ test('on: an answer that cannot be read is held at the box, uses no try, and in a lesson goes to the teacher', async () => {
+   const question = questions[4];
+   const [field] = question.answerFields;
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 83a3119feb2f869f6e22ace1d5088a36c91f77ed..3be661ab974382ea52cfc85684731dd0cf2cd3a2 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -73,6 +73,38 @@ test('a proof to put in order: the screen\'s mixed order with no numbers; the ke
+   assert.deepEqual(grade, [true, false]);
+ });
+ 
++test('a proof to put in order whose line follows two ways: the key numbers every line, what was to be proved last', () => {
++  const both = run(ON, `
++    const { readProof } = await import('${new URL('functions/shared/toolMath/proofBuilder/proofMath.mjs', root)}');
++    const { gradeServerResponse } = await import('${new URL('functions/shared/serverGrading/serverResponseGrading.mjs', root)}');
++    const { buildToolResponse } = await import('${new URL('functions/shared/serverGrading/toolResponseContract.mjs', root)}');
++    const given = [{ reason: 'Given' }];
++    const ways = [['a', 'c'], ['a', 'b']].map((from) => ({ reason: 'Transitive property', from }));
++    return [ways, [...ways].reverse()].map((because) => {
++    const question = { ...P.order, prove: 'd', figure: undefined, statements: [
++      { id: 'a', text: 'AB = CD', because: given }, { id: 'b', text: 'CD = EF', because: given },
++      { id: 'c', text: 'EF = CD', because: [{ reason: 'Symmetric property', from: ['b'] }] },
++      { id: 'd', text: 'AB = EF', because },
++    ] };
++    const found = tableOf(key(question)).rows;
++    const order = [...found].sort((a, b) => a[0] - b[0]).map((row) => readProof(question).statements.find(({ text }) => text === row[1]).key);
++    return [found, gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'proofBuilder', work: { order } }) }).isCorrect];
++    });`);
++  assert.equal(both.length, 2);
++  both.forEach(([rows, right]) => {
++    assert.deepEqual(rows.map((row) => row[0]).sort(), [1, 2, 3, 4]);
++    assert.equal(rows.find((row) => row[1] === 'AB = EF')[0], 4);
++    assert.equal(right, true);
++  });
++});
++
++test('a third is printed as 1/3, in the move and in the rule', () => {
++  const found = run(ON, `
++    const third = (k) => ({ ...F.rule, moves: [{ type: 'dilate', k, cx: 0, cy: 0 }, { type: 'translate', dx: -1, dy: 0.5 }] });
++    return [key({ ...third('1/3'), mode: 'nameMoves' }).answerLines[0], ...['1/3', '4/3', '0.25', '0.3'].map((k) => key(third(k)).answerLines[0])];`);
++  assert.deepEqual(found, ['1. Dilate by a factor of 1/3 from (0, 0)', '(x, y) → ((1/3)x − 1, (1/3)y + 0.5)', '(x, y) → ((4/3)x − 1, (4/3)y + 0.5)', '(x, y) → (0.25x − 1, 0.25y + 0.5)', '(x, y) → (0.3x − 1, 0.3y + 0.5)']);
++});
++
+ test('a proof to link: the marked lines are left empty on paper and filled in on the key', () => {
+   const [paper, answer] = run(ON, 'return [tableOf(student(P.link)).rows, tableOf(key(P.link)).rows].map((rows) => rows.map((row) => row[3]));');
+   assert.deepEqual(paper, ['–', '–', '', '–', '']);
+diff --git a/tests/platform/planeFiguresGrader.test.mjs b/tests/platform/planeFiguresGrader.test.mjs
+index 071bd55abe997f6a8d21d667ec45a03a3a1197ad..366ba5d37855afc643081f41d2905da1e1955786 100644
+--- a/tests/platform/planeFiguresGrader.test.mjs
++++ b/tests/platform/planeFiguresGrader.test.mjs
+@@ -129,6 +129,14 @@ test('write the rule: equal expressions, one part each', () => {
+   assert.deepEqual(says('x', 'y', whole), [true, true]);
+ });
+ 
++test('an empty rule box is not filled in, and the question is not finished', () => {
++  const filled = (work) => { const result = mark(ITEMS.rule, work); return [result.isComplete, ...result.parts.map((part) => part.isComplete)]; };
++  assert.deepEqual(filled({}), [false, false, false]);
++  assert.deepEqual(filled({ xRule: '', yRule: '   ' }), [false, false, false]);
++  assert.deepEqual(filled({ xRule: 'x-5', yRule: '' }), [false, true, false]);
++  assert.deepEqual(filled({ xRule: 'x-5', yRule: 'y' }), [true, true, true], 'filled in, though wrong');
++});
++
+ test('a typed rule is guarded as every typed box is: one full stop dropped, unfinished or too long refused at once', () => {
+   const rule = (xRule, yRule = 'y+1') => mark(ITEMS.rule, { xRule, yRule });
+   assert.equal(rule('x-5.', 'y+1.').isCorrect, true, 'a full stop ends a sentence');
+diff --git a/tests/platform/proofBuilderLines.test.mjs b/tests/platform/proofBuilderLines.test.mjs
+index 97d8f6c16379401845e9f64bd4932e9cf69bd579..91b3fcdfc27627b76788bc1ffc0778789b81c758 100644
+--- a/tests/platform/proofBuilderLines.test.mjs
++++ b/tests/platform/proofBuilderLines.test.mjs
+@@ -7,6 +7,7 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
++import { RERENDERING_SHIM, findElement, startRerenderingLoader } from './helpers/rerenderingComponent.mjs';
+ 
+ globalThis.__NEW_COURSES__ = true;
+ const { PROOF_ITEMS: ITEMS, freeOf } = await import('../browser/proofBuilderItems.mjs');
+@@ -75,6 +76,15 @@ test('a setting that cannot be read, or on another kind of question, is refused'
+   assert.deepEqual(validateToolQuestion({ ...ITEMS.link, nameLines: true }).errors, []);
+ });
+ 
++test('an imported question that already says it keeps it', () => {
++  const set = JSON.parse(readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Proof_Builder.json', import.meta.url), 'utf8'));
++  const written = (assignment) => assignment.sections.flatMap((section) => section.questions).filter((question) => (question.studentActions || []).includes('writeTwoColumnProof') || question.mode === 'writeProof');
++  written(set)[0].nameLines = false;
++  const { model } = compileTeacherImport(JSON.stringify(set));
++  assert.deepEqual(model.errors, []);
++  assert.deepEqual(written(model.assignmentV5).map((question) => question.nameLines), written(set).map((_, index) => (index ? undefined : false)));
++});
++
+ test('Pre-Flight sets it on every proof to write, and on nothing else', () => {
+   const { model } = compileTeacherImport(readFileSync(new URL('../../docs/plans/new-courses/teacher-import/Proof_Builder.json', import.meta.url), 'utf8'));
+   const before = model.assignmentV5;
+@@ -98,3 +108,15 @@ test('Pre-Flight sets it on every proof to write, and on nothing else', () => {
+   assert.equal(proofLinesNamed({ sections: [{ questions: [FREE, ITEMS.write] }] }), true);
+   for (const none of [null, {}, { sections: [{ questions: [ITEMS.order, { type: 'multiAnswer' }] }] }]) assert.equal(proofLinesNamed(none), null);
+ });
++
++test('the tick is greyed out where Pre-Flight knows a student has work', async () => {
++  const loader = await startRerenderingLoader();
++  try {
++    const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++    const Setting = (await loader.ssrLoadModule('/src/components/teacher/ProofLinesSetting.jsx')).default;
++    const box = (props) => findElement(mount(Setting, { assignment: { sections: [{ questions: [FREE] }] }, onChange: () => {}, ...props }).output, (node) => node.type === 'input').props;
++    assert.deepEqual([box({}).disabled, box({ started: true }).disabled, box({ started: true }).checked], [false, true, false]);
++  } finally { await loader.close(); }
++  // Pre-Flight says a student has work the way it does for every other change to a question.
++  assert.match(readFileSync(new URL('../../src/components/teacher/LessonPreflightModal.jsx', import.meta.url), 'utf8'), /<ProofLinesSetting [^>]*started=\{!allowQuestionRepair\}/);
++});
+-- 
+2.43.0
+

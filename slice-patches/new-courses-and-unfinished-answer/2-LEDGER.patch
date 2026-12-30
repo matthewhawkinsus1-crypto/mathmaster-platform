@@ -1,0 +1,24 @@
+From e6022fdcc735caab9c2292ced6eab716170c7598 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:15:41 +0000
+Subject: [PATCH] The two sets together: the switch ledger counted over both
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../functions/shared/serverGrading/unfinishedRules.mjs.json   | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index 2898149ade698d7dcdeb1575f34c103eaa4a4773..4ba9de2cd54990673d74904d82680bfb7d8ab777 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"2d9fc824ebbea6b5","at":"+27","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES or SHAPES_TOOL, all off as shipped: the new tools say what is still missing; notes/unfinished-new-courses.md"},
+-{"key":"889964dee48cdd06","at":"+439,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES or SHAPES_TOOL, all off as shipped: the new tools say what is still missing; notes/unfinished-new-courses.md"},
+-{"key":"f94d40ced54c8167","at":"+1,451 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the rule that lists what is missing from an answer in fourteen tools."}
++{"key":"64b31c696546f992","at":"+1,453 (added)","box":"b","what":"Behind NEW_COURSES (or SHAPES_TOOL) and UNFINISHED_ANSWER_USES_NO_TRY, all off as shipped: lines of the two sets that touch; notes/unfinished-new-courses.md"}
+ ]
+-- 
+2.43.0
+

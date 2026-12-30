@@ -41,7 +41,9 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 
 **CLAIM, 25 December: row 609's words, alone.** `slice-patches/ROW-609-ON-MAIN`, on main `ec2d0ec5700a`. It replaces MASTERY-PAGE-ON-MAIN, which also carried row 665; the public pages lane keeps that row, and the two patches apply in either order. All of `polish-screens` passes. Audit eleven: TAKE. Ready; the lead has the hashes.
 
-**CLAIM, 30 December: an unfinished answer uses no try.** Built on the launch line's `c24eba13a39c`, behind `UNFINISHED_ANSWER_USES_NO_TRY`, off. Six patches in order in [`slice-patches/unfinished-answer/`](../../../slice-patches/unfinished-answer/README.md), with hashes and checks. They also merge onto that line's tip of 30 December with nothing by hand. Next on this lane: the 26 Geometry and Precalculus patches, cut again as one ordered set on the same base.
+**CLAIM, 30 December: an unfinished answer uses no try.** Built on the launch line's `c24eba13a39c`, behind `UNFINISHED_ANSWER_USES_NO_TRY`, off. Six patches in order in [`slice-patches/unfinished-answer/`](../../../slice-patches/unfinished-answer/README.md), with hashes and checks. They also merge onto that line's tip of 30 December with nothing by hand. Patches 3 to 6 were cut again the same day: the first cut failed one existing test.
+
+**CLAIM, 30 December: the Geometry and Precalculus patches, cut again as one ordered set.** On the same base, behind `NEW_COURSES`, off: 26 patches in [`slice-patches/new-courses/`](../../../slice-patches/new-courses/README.md), with hashes, checks and what is not as the audits read it. They replace the single files of the same names. Two more patches in [`slice-patches/new-courses-and-unfinished-answer/`](../../../slice-patches/new-courses-and-unfinished-answer/README.md) join the two sets, so that the new tools say what is missing too.
 
 **For the owner, from that build:**
 

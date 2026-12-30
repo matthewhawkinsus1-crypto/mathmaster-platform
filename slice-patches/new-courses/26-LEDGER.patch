@@ -1,0 +1,1201 @@
+From 7ba20a0c1ff14ab62f48678e3e97309ad3a8237d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:11:40 +0000
+Subject: [PATCH] Geometry and Precalculus: the switch ledger counted over the
+ whole set
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/exactMath/exactAlgebra.mjs.json    |  5 +--
+ .../shared/exactMath/exactAnswer.mjs.json     |  9 +-----
+ .../shared/exactMath/exactValue.mjs.json      |  9 +-----
+ .../shared/exactMath/readExact.mjs.json       |  5 +--
+ .../shared/newCoursesSwitch.mjs.json          | 15 +--------
+ .../shared/pathPlaneFiguresGrading.mjs.json   |  3 +-
+ .../shared/pathProofBuilderGrading.mjs.json   |  5 +--
+ .../shared/pathQuestionQuality.mjs.json       |  5 +--
+ .../shared/pathToolContracts.mjs.json         | 23 +++----------
+ .../functions/shared/pathToolIds.mjs.json     | 12 ++-----
+ .../shared/secureToolCertification.mjs.json   | 13 ++------
+ .../shared/serverGrading/blankRules.mjs.json  |  7 +---
+ .../declarations/planeFigures.mjs.json        |  3 +-
+ .../serverGrading/gradingManifest.mjs.json    | 16 ++--------
+ .../shared/serverGrading/toolGraders.mjs.json | 14 ++------
+ .../serverGrading/tools/planeFigures.mjs.json | 10 +-----
+ .../shared/submissionIngestion.mjs.json       |  6 ++--
+ .../toolMath/pieceGraph/pieceMath.mjs.json    |  5 +--
+ .../planeFigures/planeFigureMarks.mjs.json    |  6 +---
+ .../planeFigures/planeFigureMath.mjs.json     | 12 +------
+ .../toolMath/proofBuilder/proofMarks.mjs.json | 10 +-----
+ .../toolMath/proofBuilder/proofMath.mjs.json  |  7 +---
+ .../unitCircle/unitCircleItems.mjs.json       |  3 +-
+ .../unitCircle/unitCircleMath.mjs.json        |  4 +--
+ .../switch-ledger/notes/new-courses-recut.md  |  7 ++++
+ .../src/MultiAnswerGrader.jsx.json            |  4 +--
+ .../LiveChallengeFieldQuestion.jsx.json       |  3 +-
+ .../teacher/LessonPreflightModal.jsx.json     |  3 +-
+ .../teacher/ProofLinesSetting.jsx.json        |  6 +---
+ .../contract/authoringContract.js.json        |  8 ++---
+ .../contract/authoringIntentV5Core.js.json    | 19 +++--------
+ .../contract/newCourseIntents.js.json         | 32 +------------------
+ .../contract/planeFiguresIntent.js.json       |  7 +---
+ .../contract/proofBuilderIntent.js.json       |  5 +--
+ .../contract/unitCircleIntent.js.json         |  3 +-
+ .../interaction/exactAnswerKeys.js.json       |  4 +--
+ .../assignmentV5PreflightModel.js.json        | 10 ++----
+ .../resources/assignmentWorksheetPdf.js.json  |  4 +--
+ .../assignmentWorksheetPdfModel.js.json       | 12 ++-----
+ .../assignmentWorksheetVisuals.js.json        | 15 ++-------
+ .../resources/newCourseWorksheet.js.json      | 19 +----------
+ .../supports/toolSupportMatrix.js.json        | 16 ++--------
+ .../src/tools/pieceGraph/PieceGraph.jsx.json  | 13 +-------
+ .../src/tools/pieceGraph/pieceDrawing.js.json |  5 +--
+ .../tools/planeFigures/PlaneFigures.jsx.json  | 18 +----------
+ .../planeFigures/planeFiguresLoader.js.json   |  5 +--
+ .../tools/proofBuilder/ProofBuilder.jsx.json  | 25 +--------------
+ .../src/tools/toolCapabilities.js.json        | 12 ++-----
+ .../src/tools/toolCatalog.js.json             | 12 ++-----
+ .../src/tools/toolRegistry.js.json            | 14 ++------
+ .../src/tools/toolSchemas.js.json             | 21 ++----------
+ .../src/tools/toolStatePersistence.js.json    | 11 ++-----
+ .../src/tools/unitCircle/UnitCircle.jsx.json  | 24 +-------------
+ .../src/tools/waveGraph/WaveGraph.jsx.json    | 12 +------
+ 54 files changed, 91 insertions(+), 465 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/new-courses-recut.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+index 4e6de85ab0b585933591c5249dbdb4e9cbe1ca6a..9738965f87e393ecf1d44ccd96acf7c714d73a2f 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAlgebra.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"51f4f7def429640c","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"535bc536e4ed32e4","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"8f64fc09a9c84a90","at":"+1,204 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"9a4498f39635999f","at":"+23,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
++{"key":"6e195e021d804c2d","at":"+1,207 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+index 4bc448fe5efc4df7cbb1053dbfee14d9dd908eef..d6bdb625d9f6337043baa333a1d4c60c5cfbd8ed 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactAnswer.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"4ce7b89e347cbf64","at":"+65","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: \"where n is an integer.\" is read as a sentence."},
+-{"key":"5d72426dfaa8779f","at":"+127","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"665c350d4b69ed1e","at":"+58,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: \"where n is an integer.\" is read as a sentence."},
+-{"key":"7884b1972817f673","at":"+54,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"8d461cd7b1ea0a70","at":"+61,9","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"9057c84dc1f84d80","at":"+85,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"ca7b84087a4793ac","at":"+17,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"dc2cd31a64457fa0","at":"+1,180 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
++{"key":"b9be6c9ddcb72683","at":"+1,200 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+index e05c26aca021249015537bf64acee724b9805d42..eae57ac3b2966daedc97683deaf1b749c5e3c6a0 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/exactValue.mjs.json
+@@ -1,10 +1,3 @@
+ [
+-{"key":"2e863e0210942b87","at":"+126","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"5a1b5d45e2550d07","at":"+262,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"8bc851a7fed61a1a","at":"+372,6","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"9d0a962d4205e37a","at":"+389,28","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"ad7189f44269ab22","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"b106feca82bbf630","at":"+271,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"dbf1df3b70d39829","at":"+1,382 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"e92bd8236d575087","at":"+294,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
++{"key":"78d317fa618f6f55","at":"+1,416 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json b/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json
+index f79d5c1917987db03fabda4cfbbbdde23152ed1d..1b652de29fa320061e4d457ac2c005ba0e977753 100644
+--- a/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/exactMath/readExact.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"10f2ddc98cc707d0","at":"+240","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"56a4f910be3f96a2","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"781afb09def9f6b1","at":"+90,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"9fa87272b4c183e0","at":"+1,262 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."}
++{"key":"84c21591dbd3ffc4","at":"+1,264 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+index 2c56a7e54b2318dfe71fa3d265149faee1c204c4..a1bfb22408bed0c0e99eda2bbde7548b78bb5e8f 100644
+--- a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+@@ -1,16 +1,3 @@
+ [
+-{"key":"0a1fa7bf84b8a840","at":"+48,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"24c04dda2b3ebe2e","at":"+52","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"27a50fc163b4a6a8","at":"+30,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"44fc7b100332e4e3","at":"+52","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"6bb31cca696757d0","at":"+39","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"7493870b6afea04a","at":"+36","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"76d332af3cfd2f58","at":"+52","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"89d96bb0a3d05d36","at":"+39","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"91d8486ea0da67a8","at":"+1,32 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"c2ec347add48153c","at":"+39","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"e7c41d8e06fb5d77","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"f26e4599813c00de","at":"+28","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"f6700bca6d0da64d","at":"+35,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"fb0d31c9b6f628ca","at":"+21,7","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."}
++{"key":"4d13e2822801e5ed","at":"+1,52 (added)","box":"b","what":"the switch itself, false as shipped, and which tools it covers, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathPlaneFiguresGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathPlaneFiguresGrading.mjs.json
+index 138117e75d72261ee6a1468d7fcf096e1681ee91..ef5b1ce26d23dfd0dadb7d6beeccde32c2693719 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathPlaneFiguresGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathPlaneFiguresGrading.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"6f0854ea968e0fa6","at":"+3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"fa204bb3c1713f40","at":"+1,36 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."}
++{"key":"058c15339cda9ad7","at":"+1,36 (added)","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
+index c97cc78274618eb348c43c066b6ac81140124243..a4c1ba26b2923fa6e6b18fd58e28b7a6c9acdd4a 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathProofBuilderGrading.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"22aca9a9ea944ca0","at":"+1,39 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"3da4d8c60c365066","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"b03702347e212fa6","at":"+14,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"b40c4b5147344546","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."}
++{"key":"1c317c8d2e7d6abc","at":"+1,42 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+index 8402b084464f3dc56eda08679688c536b9f1c6a1..d291e2d1b6191fa8fca2854fd78d70f8533aa417 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathQuestionQuality.mjs.json
+@@ -1,11 +1,8 @@
+ [
+-{"key":"1eb76beaa3775f0a","at":"+100,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"56b4a474eb4c87df","at":"+98,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+ {"key":"6d858fa568bc67d6","at":"+26","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+ {"key":"77fd181830f2ffb8","at":"+95,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8ed5562e84ee9fde","at":"+27,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"97f625413c3d2370","at":"+95,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"906df73a499c9222","at":"+95,8","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"cdd8e8da096d9bec","at":"+136","box":"b","what":"Shapes on the Plane behind its own switch, SHAPES_TOOL, or NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs and planeFiguresGrader.test.mjs (on)"},
+-{"key":"dd68ac342ccfc1f6","at":"+99,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"fee6ea8bb08e4bad","at":"+153","box":"b","what":"Behind PATH_DATA_DISPLAYS (functions/shared/dataDisplaySwitch.mjs), false: a question may carry a drawn data display. Off, the server refuses such a question and the browser build has no new file and no new byte. No question in either bank carries one. Proof: tests/platform/pathDataDisplays.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+index ac7fd71fe599b181858b1c410648186648a6f33b..a3547e032687fbfeeaeeb8640d521fcb11d2ba4c 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
+@@ -1,26 +1,11 @@
+ [
+-{"key":"0607f29e84360751","at":"+1227,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"0d28144301bcd309","at":"+1231","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"30ba39c76b4cf85d","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"42fe604e085b662f","at":"+92","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"3f5b745265893795","at":"+1229,5","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"447084e9b83bc17c","at":"+894,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"4c964a584fc79b28","at":"+1470,5","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"51c2be3e534d0da3","at":"+1441","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"6a1d1939359844f6","at":"+1232","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"7ce993b540bc453c","at":"+1233","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"819eeee22195b670","at":"+1225,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"89c7e1728bc734ea","at":"+1471","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"8e27400c2a69c7ec","at":"+1465","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"95013b1d3538ed99","at":"+1469","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"9d863e9cc592a8d8","at":"+1467","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"6e92d25de1ea7b1c","at":"+92,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"a543cb9f7a6db087","at":"+898,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"a58123a362cdd673","at":"+95","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+ {"key":"acf73376ccaf5bd9","at":"+90,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"add03db5b1803f55","at":"+916,4","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"c46359ed03fa615e","at":"+1227,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"cde9ea8edad93ebb","at":"+1464","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"e057eef230c5ecd1","at":"+92,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"e40f794a36f54618","at":"+909,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"e8f43c4379376012","at":"+1473","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"ef0f391b2a4fa328","at":"+97","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"fc3b09e62f9394ff","at":"+94","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."}
++{"key":"e40f794a36f54618","at":"+909,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
+index 9b9a5dae5f3332b0ac7ce8cae1d13aa90036e3c7..c1214e4806d4ae503a0384805c3b5ffa420501d5 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathToolIds.mjs.json
+@@ -1,11 +1,5 @@
+ [
+-{"key":"0cc3ea98021ce2c4","at":"+38,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"44d140aa90e19763","at":"+22","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"5b82f94ab558a711","at":"+40","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"7833c495115ba7ea","at":"+40","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"84f4dc86c2712d2c","at":"+40","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"9cf8a8ec24bd2a58","at":"+20","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"},
+-{"key":"e877cb2bd716a1d2","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"f2838888765682a9","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"fddf2e104d0433de","at":"+22","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."}
++{"key":"676ee9bd5978ba67","at":"+38,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"83bef6eacb025195","at":"+22","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"9cf8a8ec24bd2a58","at":"+20","box":"b","what":"Shapes on the Plane issued by the server (My Math Path, secure tests) without its answer, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, the tool has no contract, no certificate and no support row; planeFiguresIssued.test.mjs (off and on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+index 25c93affd20059cb8befcf083c19378b4756c40e..a1afe53531149f4db005d65fd1f91af9f8e3d1e6 100644
+--- a/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/secureToolCertification.mjs.json
+@@ -1,15 +1,6 @@
+ [
+-{"key":"428ffbd4de71896c","at":"+335,12","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"5434baff11baff80","at":"+51","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"7c3c39f723f188cb","at":"+322,12","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"8577512f82b697a8","at":"+324","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"90200459764e7896","at":"+51","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"b018f84e97539b7c","at":"+347,12","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"b304fd5d79c9f178","at":"+311,12","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"b88d1a1b9c27661e","at":"+311,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"cdacda0c66a3312c","at":"+322","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"d36fa4eef5283595","at":"+401,5","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"da7450b0b058592d","at":"+397","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+-{"key":"e339a0e53587f76a","at":"+51","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"e6fa1d2458975c06","at":"+359,12","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
++{"key":"db2c64f88b8335d6","at":"+51","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"fdabab3603b65554","at":"+311,60","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index 05e765b9c7968f302e4e8c84b7039ce8ca760633..d5653d6e95f8620db34e13b0e82409e444b81d93 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,9 +1,4 @@
+ [
+-{"key":"5d6081b2a9d657ce","at":"+131","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+-{"key":"722768aabb089bef","at":"+131","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"7bd89ec850323b7e","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"c792d66f48eedc5f","at":"+131","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"cc7d77e1ecb761e8","at":"+131","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"d107716193ce1155","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++{"key":"668046632f255baa","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+index 77670847a9632b931609c71865a9a596da597028..5cf18ff18bd2d92fa0cb5f4d5a15817bae0fcb19 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"758e89d2035a983b","at":"+8","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"f970a1b03c34bfcf","at":"+1,27 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++{"key":"dfd4c97d7eea09a9","at":"+1,27 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+index e1f19291f0294bd777ac6fb8c989fa192fb769a6..68be181831edbf0062d56c0b1c67df752f9dacb2 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+@@ -1,16 +1,6 @@
+ [
+-{"key":"286be83e99939ab4","at":"+115","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"33103bee448550f6","at":"+70","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"40196aaf1c25a5a9","at":"+70","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"61e6f98f3e89d7e0","at":"+110,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"7d01102db427b3ec","at":"+68,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"7f5de23557c7e2fc","at":"+105,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"918d50a7069babb4","at":"+111","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"a9a2ca020b56f3e6","at":"+109,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"b29911a92ebb31ca","at":"+68,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"b7dac4a7bc6e448d","at":"+69","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"c77ec6dd93c6fd66","at":"+71","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"d2111e2820c66ed8","at":"+72","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"d30086b610c589fc","at":"+116","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"f4150de3d7fa3ac2","at":"+114","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
++{"key":"9f9fa6e079a2f03a","at":"+113,4","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+index 39c804242db7c2c76d82d2b2de19c3e71d5b2dff..be723aa175ad024c4709120a34d4789f389b3df4 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+@@ -1,16 +1,6 @@
+ [
+-{"key":"0ed20130ef9e4c5c","at":"+102","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"1507a3f3a16e3db2","at":"+52","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+ {"key":"17bbbe93b67c27eb","at":"+49,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"397793af8e289fb7","at":"+96,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"5ce993e5eb742f5f","at":"+54","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"6389bede5c8bbad3","at":"+105","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"6c1f5369b6503bf2","at":"+53","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"75968529ce6fc2d7","at":"+51,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"7bcfb5fe6a3ae508","at":"+106","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"a5480b083fd5d972","at":"+55","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"ad365313dfaf4e02","at":"+100,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"add63fa8472a2d04","at":"+102,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"c73caafbce3431df","at":"+53","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"fb0219c88051a579","at":"+107","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
++{"key":"5c389fb4e9b2a9a8","at":"+51,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"b8470e5b0b02ff88","at":"+104,4","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json
+index e04b9c8b3794719fbb0e5311b68c51f9c33acd03..71684e74f6df1304757cff5d87ade372e2650e36 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"110d52b1b6ed6490","at":"+19","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"1255b6f400675bb6","at":"+8","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"6c2a32b7bffe73f7","at":"+20","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"7303b6e3db51b7c7","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"7c686a17901bf454","at":"+32","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"c6ee873b5ba6d0a0","at":"+14,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"f267482541f1f950","at":"+22","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"f86052e17e7ba472","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"fb314643fab56274","at":"+1,93 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++{"key":"f2991050417d39d5","at":"+1,35 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 3f810e384b7c3c406a3d127e2359994f5c7fed9b..f991a666c3bdcc169a6573237ab855f73acc6c0e 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"05aa102c0da37216","at":"+448","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"06dc0cb90d3888da","at":"+249,4","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
++{"key":"0b46433ac22d127b","at":"+724,4","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"14cacefc302bba1d","at":"+59","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"217b5a43fc765d9f","at":"+552,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+@@ -10,13 +11,11 @@
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"48fe70874e2a22cd","at":"+724,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"5bd86d0308199f4a","at":"+724,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"566b112a00d9dee5","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+-{"key":"8cf231bace80d252","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+@@ -24,7 +23,6 @@
+ {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+-{"key":"cde56cc3595f377c","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"cf61c6851efa6343","at":"+541","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"e82b4b7dc648dc89","at":"+53","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+index e92fd1e40b10ef9fdaee6eac765c4f6e6b4ea03f..85415e45d89c836358516248a48956e31365980d 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/pieceGraph/pieceMath.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"04ca3a8fc9a5e5bd","at":"+99,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+-{"key":"0e916115e2cf4882","at":"+1,194 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"bbb8589d6eb8d487","at":"+93,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+-{"key":"bbf4fbbd584dc1a6","at":"+105,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."}
++{"key":"9d382ef8583d168b","at":"+1,203 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMarks.mjs.json
+index 976d454ba55c2ce42bbe491ff51cd85d514fc59a..4d268928cd8b576b156304df0f5172cee576931e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMarks.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"27bda4fbb12e88ab","at":"+64,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"4033e4a49075e513","at":"+60","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"4b05c00b69fe7521","at":"+7,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"5ecfac8eb201e45f","at":"+48,9","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"63ce7c888a547172","at":"+1,64 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."}
++{"key":"86507b855f876494","at":"+1,74 (added)","box":"b","what":"Shapes on the Plane's marks, beside its maths and shared by the lesson, My Math Path and the item generator, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresGrader.test.mjs, planeFiguresIssued.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+index fc408677f0fa993dab7708abf5814282ca8fef21..8cd39f55b63dfe82ac734e142aab96546d5ab95c 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+@@ -1,13 +1,3 @@
+ [
+-{"key":"215ddeed1d66926b","at":"+120","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"43533e3e7602c04c","at":"+1,219 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"50506f0ba49620bb","at":"+177","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"5cd17b02b78b2d88","at":"+174","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"6feee35d941fa2fe","at":"+112,7","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"b1203b27673a58d1","at":"+122,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"cbd7a12bb9fe7770","at":"+221,32","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"d23c61d79d0730e2","at":"+133,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"d82ef4e58b5835d2","at":"+169,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"e9784b81c8e765eb","at":"+19","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"ecde18aee9ba300e","at":"+151,9","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."}
++{"key":"c876b06c73aa0bb2","at":"+1,269 (added)","box":"b","what":"the tool's maths: the moves, the rule, and the checks on a question; used by the tool, its checks and its grader only, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
+index fb17cf5defcf1d043ec0fd97107e103034197d68..0233e29a9bc79f4ddf22d35a25225bc08821225e 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMarks.mjs.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"047e72fbd059519b","at":"+36","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"0c2d7613cfa99b36","at":"+27,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"30cf9014bd30fb8e","at":"+8,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"34249f80cb4c9935","at":"+30,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"7d8e823556afc472","at":"+35,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"b9739e38f8cf6bbc","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"c344888832fb8858","at":"+1,76 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"cbec0cd729133058","at":"+39","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"fcf05d35805a9bfe","at":"+25,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."}
++{"key":"8600daf39ef51f8f","at":"+1,81 (added)","box":"b","what":"the Proof Builder's marks, beside its maths and shared by the lesson and My Math Path, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; proofBuilderGrader.test.mjs, proofBuilderIssued.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json
+index 6025e15f309a12f89967242bd2afc3459d75eb9e..36c739332a86ac4d3e5be1d5fa3a4e4e7f1caa37 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/proofBuilder/proofMath.mjs.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"07cb20a568f9e6d6","at":"+1,185 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"17ebe7fc5f78e09a","at":"+130,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"7993a6bb9fca5271","at":"+165","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"a193a2bde2dd4625","at":"+189","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"b13ca3a48578cadf","at":"+57,7","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"c211a983dbacdd9f","at":"+14,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."}
++{"key":"37b56564e40f7046","at":"+1,198 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json
+index 8115929fff8e84d23741a196477ccd5dab678e21..3c93c28e471ff092aa2b446d66def6e2eaaab6c8 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"7dbd9d890d8ca951","at":"+26","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"ebc77464b1b9bde0","at":"+1,80 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
++{"key":"ac47b49844427acd","at":"+1,80 (added)","box":"b","what":"the Unit Circle (precalculus-f-unit-circle)"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json
+index 9484c480a7189a6855670c11d55810cd147eb05f..219a390498c7ac7050f5dacf71dc81007748c6ad 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"0bc7d6cb77be0008","at":"+112","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"4296ef4f84964c4a","at":"+1,167 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"d419faa3e5608c14","at":"+129,4","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."}
++{"key":"efbf622c059beba0","at":"+1,171 (added)","box":"b","what":"the Unit Circle (precalculus-f-unit-circle)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/new-courses-recut.md b/docs/plans/switch-ledger/notes/new-courses-recut.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1bb75f5f63b44e5ee03a0aeac2de75ac97812ebd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-courses-recut.md
+@@ -0,0 +1,7 @@
++# The Geometry and Precalculus set, cut again on 30 December 2026: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES`, or for Shapes on the Plane behind `NEW_COURSES` or `SHAPES_TOOL`. Both are off as shipped, and with both off the build is the base's, file by file, after every patch of the set.
++
++On the server, two things are not behind the switch's name but act only on what the switch alone can make: `mathPath.js` stores an exact-answer box's setting whether the switch is on or off, so a box left behind when it goes off is refused rather than compared as plain text; and `secureItems.js` refuses, with nothing spent, an exact answer that could not be read.
++
++The last patch holds these records only. A patch's own records are counted against the patch below it; these are counted over the set in one step.
+diff --git a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+index 5f273c8c702333726d6a61e70b5011b6b032e9c3..1ac51602732e8c6a9deebf279622851e4a1842f3 100644
+--- a/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
++++ b/docs/plans/switch-ledger/src/MultiAnswerGrader.jsx.json
+@@ -1,10 +1,8 @@
+ [
+ {"key":"022da6803e102b0f","at":"+404,2","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+-{"key":"17ea1776053b4ffe","at":"+378","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"267f46f0b9fd7dbd","at":"+375,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"2939d1e1d20b1bf9","at":"+125,2","box":"a","what":"Only the chosen option is outlined after a mark, for the owner's yes (notes/graded-choice-outline.md)"},
+ {"key":"430592cca56d8346","at":"+348,2","box":"d","what":"EMPTY-BOX-IS-EMPTY (polish walk row 13): an answer box no longer repeats the example that the line above it gives, because it looked like an answer already typed. No mark and no words change. Tests: tests/platform/answerPlaceholderFits.test.mjs."},
+-{"key":"54f87a1dd3cb83b8","at":"+374,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
++{"key":"538eb06d0506e717","at":"+374,6","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"},
+ {"key":"62118755382ed070","at":"+214","box":"a","what":"visible wording, the owner's yes to O79, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. In a Recovery turned in as a whole, the review of a question's parts says to save the answer, as its button does. No marking line changes (tests/platform/recoveryReviewHeading.test.mjs)"},
+ {"key":"75367accd9e5d6cf","at":"+24,3","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"902ec4c202ad88de","at":"+559,6","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+index 6dd32b46fe17ef146ff915ca8783a238b76b1eb7..d7e06e1847683aaf4e4d82bfefc072dd660e2932 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeFieldQuestion.jsx.json
+@@ -1,8 +1,7 @@
+ [
+-{"key":"092b55e681eeede5","at":"+11,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"37c73c334dab6cf2","at":"+12","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"600bcaed9e53031a","at":"+172","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"81d3f2b8d2b9ce2e","at":"+259","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
++{"key":"9599bcb543c79b40","at":"+11,2","box":"b","what":"an exact-answer box's keypad reads the question (My Math Path, a Live Challenge round, Corrections), only while NEW_COURSES is on; exactAnswerPads.test.mjs"},
+ {"key":"d571c7bf8aee4055","at":"+154,3","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"},
+ {"key":"e2e76238f11b194d","at":"+4","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+ {"key":"fa1cdd733b55551d","at":"+290,3","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index e08572ea660bdd45f57538d16989a8b708fe1c38..d0a6a12aba6f3a13e2bc81dbce7180790fbd8669 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -23,7 +23,6 @@
+ {"key":"3fba6a4d365c4c23","at":"+534,3","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"406abfcfe95e92df","at":"+940","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"4140f2ff675e3513","at":"+1395,7","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"43b6dc464c569869","at":"+1981","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+ {"key":"464c1c63defacf7a","at":"+1442","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"4aec79ea1f105a18","at":"+2778","box":"a","what":"A notice sits above a dialog's buttons, and above the reason a save was refused, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"4da4ade1fa26bfee","at":"+2475","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+@@ -57,7 +56,6 @@
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+-{"key":"a84bfa38a528ef4d","at":"+1981","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"ace4d606b636baa4","at":"+1430","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"ada17df3151b5b6b","at":"+2744,6","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"adcf4143a958e37e","at":"+1589","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+@@ -80,6 +78,7 @@
+ {"key":"e5320605cb38df47","at":"+2646","box":"a","what":"NEEDS THE OWNER'S YES. F15b: the ids on the last step's list"},
+ {"key":"e58a11e8cdf2b122","at":"+71","box":"a","what":"A notice never covers a dialog's buttons, for the owner's yes (notes/notices-above-the-buttons.md)"},
+ {"key":"e65faa35f99db176","at":"+1577,3","box":"a","what":"A teacher with no class is told who can give one (lesson review, student page); a refused save of a lesson says so; a class unticked and ticked again keeps its place"},
++{"key":"e90b5de5ee525c2c","at":"+1981","box":"b","what":"Pre-Flight's tick for written proofs, only while NEW_COURSES is on; proofBuilderLines.test.mjs"},
+ {"key":"ea87034330d0104f","at":"+100","box":"b","what":"classwork notes, CLASSWORK_NOTES off: +import ClassworkNotesSetup from './ClassworkNotesSetup.jsx';"},
+ {"key":"ef59d03ad1ed1b77","at":"+85","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"f0f7f2eb837a4950","at":"+82","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+index 89f9812ccceb695a72134812b2854c10800176bd..f73c2700ba28405be8b5cb5d54f7265324ba6fb0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ProofLinesSetting.jsx.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"54a050117fa8c4fa","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"87fa2bf89b95c7c7","at":"+1,25 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"9649bda64e0dd8a8","at":"+21","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"996ecc46db58b63c","at":"+4,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"a671903775dc5383","at":"+10","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
++{"key":"fd427081c7e4f02a","at":"+1,27 (added)","box":"b","what":"whether students name the earlier lines a proof step uses, one teacher setting in Pre-Flight, asked for unless turned off, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, no setting is drawn and no proof is read; proofBuilderLines.test.mjs (on, both settings)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+index 8b6471e967443588d9b53cf5c48817aefe21e136..e8c2c7b08a06130986adf7c69cd949c35ee27f9d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+@@ -3,14 +3,10 @@
+ {"key":"0d89f06a35de0d89","at":"+708","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"10e4d51793079f30","at":"+680","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
+ {"key":"37a891123adf32cf","at":"+674,2","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
+-{"key":"640bc758ecd1e57b","at":"+707","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"701a919068fefab5","at":"+19,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"778dc62a078be069","at":"+707","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"8880cc39dcb74bca","at":"+19","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"888c1195d9713d4c","at":"+707","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"a3b19ba11c089c85","at":"+707","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"c63e67b9a699f3c4","at":"+545,22","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"d1c27cc5948b3303","at":"+571","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"ddecf6280fcd2315","at":"+18","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+-{"key":"f8dbd7b9bb0a91e2","at":"+20","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
++{"key":"fac0cea891d8943c","at":"+19,2","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"ffda33c7f5e13ac6","at":"+724","box":"a","what":"The question editor’s repair buttons say what they do (polish walk row 342); waits for the owner's yes; notes/question-editor-repair-words.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index 3a6a383464feae56f3e07f9173318c9a6b6f70ee..b99ad784daffc0bf4ecef5d47636ebaecfd2878d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -1,38 +1,29 @@
+ [
+ {"key":"03286327aa77d9a1","at":"+28","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"07233463e7c0bedf","at":"+2824","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
++{"key":"05f642939a9b1535","at":"+2688,4","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"0b4b24999e6e4171","at":"+2218","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"18736dc9698b7776","at":"+2672,8","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"235073629916d600","at":"+33","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"2902e84133c1f9c5","at":"+34","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"26d4d3c2b434da81","at":"+1379","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"3876c41e92e2e53d","at":"+419,6","box":"d","what":"the import refuses a curve or mode it would lose"},
+-{"key":"3983b868836c2066","at":"+1379","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"3a8695118515359b","at":"+2688,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"3e59d9a8d0febcfd","at":"+1573,27","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"48313a00a6c757f8","at":"+2449","box":"d","what":"the import keeps four marking fields"},
+ {"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"4fa3b3a3926943de","at":"+1601,12","box":"d","what":"the import refuses a curve or mode it would lose"},
+-{"key":"544a4289161472e9","at":"+2824","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"668d9e7415928e89","at":"+25","box":"d","what":"the import keeps four marking fields"},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"73d3669d548e8691","at":"+1202,35","box":"d","what":"the import keeps four marking fields"},
+-{"key":"772c044e9a64f23b","at":"+1379","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"8b12ff7126f0bdc2","at":"+506","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"8d4565d57e150992","at":"+2661,5","box":"d","what":"a fix: a graph line is written with only the parts the author wrote"},
++{"key":"954096191f697ce5","at":"+33,3","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"9c982296a0e3e583","at":"+20,3","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+-{"key":"a52274ccd1111519","at":"+35","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+ {"key":"a532e10ad17f8961","at":"+2374","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"a7575bcd11e5d53c","at":"+2332","box":"d","what":"the import keeps four marking fields"},
+-{"key":"b50e5142da6ff6cb","at":"+2824","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"b54f28234ffb5b29","at":"+298,41","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+-{"key":"c473fed8f6edae17","at":"+2688,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
++{"key":"b700bdb074ef247f","at":"+2824","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"cdff8d129395e978","at":"+2479","box":"d","what":"the import keeps four marking fields"},
+-{"key":"cefccb411ef363f8","at":"+2688","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"e09824be3787bb4c","at":"+33,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"ed9514f521e6fd60","at":"+407,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+ {"key":"f0f7b7243b0b4e5d","at":"+411","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+-{"key":"f5dcfc26ca27cefc","at":"+367,51","box":"d","what":"the import refuses a curve or mode it would lose"},
+-{"key":"f7c033f3a56712e7","at":"+1379","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++{"key":"f5dcfc26ca27cefc","at":"+367,51","box":"d","what":"the import refuses a curve or mode it would lose"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index 427b5287b4f6974f602a14a6d1126ff2e3ed7ea2..57efc62196923bbc4a2dc7ca2ef17207e37b3a97 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,33 +1,3 @@
+ [
+-{"key":"02b43d1966496ef5","at":"+46","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"0f74336b8229333f","at":"+40","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"11de71b362099300","at":"+18","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"126a4abb85d0f967","at":"+14,10","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"146931eca8161595","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"1b151f8618e60117","at":"+23,11","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"2ad86df874f77d58","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"2b203387acc16c47","at":"+42","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"2f7b86e64c8359d5","at":"+10","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"34073dac559c8dd6","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"34433a322c5a65e3","at":"+40","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"375e85cceeebd4ac","at":"+47","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"3d6713bec984ea14","at":"+6,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"3ed16248da269f22","at":"+35","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"44ed01b982c65cd5","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"4cdaf639ad5c1aa9","at":"+2,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"50acad0851dd5e20","at":"+45","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"53d906e7a75133ef","at":"+1,30 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"5ae6299bdc8b83e7","at":"+41","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"65a25a1df2c0be04","at":"+3","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"67ca693587dc3a85","at":"+37","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"70f3e744a6bc5072","at":"+3","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"9f5074d9d790091c","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"b0ff99f4b08a7daf","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"baf30f8fdb9d59fb","at":"+14","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"c1487da9a4be2561","at":"+39","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"d5784733a5c3bff7","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"e0b292f704284e54","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"ebd63e19a6398db0","at":"+41","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"f12735d152d813ae","at":"+43","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"f7ff027e27197fb3","at":"+36","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
++{"key":"bfc457a030c0784e","at":"+1,54 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+index 8bff24231246673a2870905b7ecbe0b5a0a97820..ef5a993bd2ae7e9679299b2bb90d9c26760de3fb 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"4ea653363982ce18","at":"+25,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"5b8d7ae0d74db8e5","at":"+6,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"97fa862504b07887","at":"+5,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"baf8e527c0b63f4a","at":"+18","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"c136d4a0ee5b08f6","at":"+1,40 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"f42df9b623d9cc9a","at":"+4","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."}
++{"key":"af317dfd693b98da","at":"+1,27 (added)","box":"b","what":"assigning Shapes on the Plane: its studentActions, the lines the teacher's AI is told and its Pre-Flight stops, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; planeFiguresAssign.test.mjs (off and on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
+index c9b6b575b23ed491b892e393a5255859a50a80a0..498e5c8c2e1cdfacdf77e46ec8eeb86cb118ed53 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/proofBuilderIntent.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"02b52bc98d016ce4","at":"+1,25 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"36d081a73927e360","at":"+23","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"78ded50d64ca8632","at":"+44","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"c379dc0d7ca8327b","at":"+12,25","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."}
++{"key":"2e177b1cedc586c9","at":"+1,49 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json
+index 2ae045abfdb9d7d188527d8589516f449f761632..c30723872f43503aeea3403ad09c470a5990e61d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"ab6059ad46f4d438","at":"+21","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"e2b9acc98a449324","at":"+1,24 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
++{"key":"128bdaedcf48eff9","at":"+1,24 (added)","box":"b","what":"the Unit Circle (precalculus-f-unit-circle)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+index 3434ab97fc822cc32d0a4c0ae1b0f7c8e7d4d427..182e4c4fbe123284d5d518eaebc888063a351989 100644
+--- a/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
++++ b/docs/plans/switch-ledger/src/platform/interaction/exactAnswerKeys.js.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"6275d087bea668fa","at":"+1,94 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: a typed box marked by exact maths."},
+-{"key":"95a02f6a00d99b48","at":"+104,10","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"ccd62e25f0dda459","at":"+63,11","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
++{"key":"36977730b9f2ba89","at":"+1,113 (added)","box":"b","what":"An exact answer's box (answerForm 'exactAnswer'): read only for a box with that setting, which no question has and Pre-Flight refuses while NEW_COURSES is off"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+index 378dbab2f04ffebcc0ba96b1c1c53fa744db4451..c43fa9fd8145742b27813b7aa2c2d3d1d779c254 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -1,17 +1,13 @@
+ [
+ {"key":"0e74ecb0fae30bc0","at":"+105,3","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"16a80a7ee92aa923","at":"+18","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+-{"key":"18822567a2917334","at":"+38","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"1f29cf23e3cbd244","at":"+345","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+ {"key":"2bad2461f81fcc99","at":"+267,16","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
+-{"key":"4e794caaa92c3246","at":"+39","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+ {"key":"589bf795f8e8422c","at":"+6","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
++{"key":"5fe275ab69b908aa","at":"+345","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"625ee94be107674d","at":"+35,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7395c82ae168eadc","at":"+321,3","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'b Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"90af603ac15ac060","at":"+345","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"ad32d9f0a6600fc1","at":"+345","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"be1cee1144e6e738","at":"+38,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"c97cd3a651ce62fa","at":"+306","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
+ {"key":"d853a5e877380e30","at":"+305,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+-{"key":"e92bc3abba177042","at":"+201","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
++{"key":"e92bc3abba177042","at":"+201","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
++{"key":"f07167c57031e271","at":"+38,2","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index 1903f62ed9628ad367ef102fc76b6e0f804c13a5..616f25ff3556ce40822ed39fd73ade7960d568b6 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -13,10 +13,8 @@
+ {"key":"3d34a430c7cb6e7a","at":"+182","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"46b7f14eed1e08a9","at":"+306,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"478d917ba9cca4bf","at":"+8,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"5ece95bb7349b81e","at":"+537","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+ {"key":"6293ae561d316c18","at":"+624,5","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"62dfbcf0c3cb1e96","at":"+1","box":"b","what":"the printed Unit Circle (precalculus-f3-circle-on-paper)"},
+-{"key":"6d6d6477f2ddf99d","at":"+537","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+ {"key":"751a7dcc49cd8f5f","at":"+172","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"780bd0e658022bd3","at":"+313,13","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"78e41b16d99b0e2b","at":"+383","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+@@ -30,6 +28,7 @@
+ {"key":"ac2eb01ffef3e9b8","at":"+612,11","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"bccf6369f18618bb","at":"+2","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"beea8dfb3a160a32","at":"+298,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"c07d9187cfc3f667","at":"+537","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"db933de2037d6942","at":"+556","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"e8dc5bcc6055a6b1","at":"+508,8","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"eb5273a511eef53f","at":"+105,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+@@ -38,7 +37,6 @@
+ {"key":"f44605b486a3a1cb","at":"+192","box":"a","what":"A page printed from the dark theme is dark ink on white, for the owner's yes (notes/print-from-dark-theme.md)"},
+ {"key":"f4f7d04b5a2c9a2f","at":"+4,3","box":"d","what":"Worksheet lane, patch 4: a question answered in parts prints each part's label, and its choices in the screen's order (965 built-in questions; 780 lost some of it). No answer, hint or rationale is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsWhole.test.mjs and worksheetPrintsNoAnswer.test.mjs."},
+ {"key":"f7a5328073e10236","at":"+82","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"f9336476970cd3a6","at":"+537","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"fa06ff3ca26591dc","at":"+549","box":"d","what":"Worksheet lane, patch 11: the printed page's foot stands clear of the printer's edge, and a question ends above it. Paper only. Tests: worksheetPageFlow.test.mjs, worksheetPagesAsRead.test.mjs."},
+ {"key":"fde9363303f80f05","at":"+129,152","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+index 4f324af5f8575c52e20d1517873a4789fb20fbd8..5fb7a37f297b48010d699abd7467f965ac1e1d42 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdfModel.js.json
+@@ -8,19 +8,13 @@
+ {"key":"39ee1c431cc10a3d","at":"+286,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"4a11e9db6a90d6b7","at":"+282,3","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+ {"key":"4d6c4dc81a6d6329","at":"+452,9","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"4d71e4bf768e2fb3","at":"+470","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+ {"key":"516db52c7b252edf","at":"+470","box":"d","what":"Worksheet lane, patch 2: the teacher's answer key prints an answer for every built-in question (674 of 1,729 printed none in words), from the platform's own closed-question reviews. Teacher copies only; the student's export passes no such builder and prints as before. A fix: no switch; waits for the owner's yes. Test: tests/platform/answerKeyAnswersEveryQuestion.test.mjs."},
+ {"key":"57b0368bdb2a896d","at":"+397","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"58a31d53ec53a52e","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+ {"key":"6f6cfbcfe2deead1","at":"+415,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+-{"key":"784bd32e071968d7","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+ {"key":"794da92302f51bc4","at":"+259,2","box":"d","what":"Worksheet lane: a number line question's inequality is its key in words; the student's screen never shows it and the sheet no longer prints it. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsNoAnswer.test.mjs (red on main)."},
+-{"key":"9a8db996f19437d4","at":"+5,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
++{"key":"99c65fb1ce1905e5","at":"+5,2","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"a38ca3f6fa87482c","at":"+524,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a5e39f413949bceb","at":"+507,4","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"a6cb51d74c403437","at":"+468","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"aadf31ae70f6181a","at":"+463,17","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+-{"key":"b3b2de795e3628ec","at":"+469","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"b533f81c07656196","at":"+468,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"bed803f534d830c9","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."}
++{"key":"b04bd2a620b540a1","at":"+463,20","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"b533f81c07656196","at":"+468,3","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index 39182c14b3585c99186faf4c517ac4fb895fc6c1..518be42aaf9f9c358cb563e5b87bca3ff45be026 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,8 +1,8 @@
+ [
+ {"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
++{"key":"0f20c2537aa8cf54","at":"+771,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"136263eaec502ebb","at":"+727","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1da135eca3f81f28","at":"+485","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"1e544f7a9be48251","at":"+5,2","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+@@ -12,37 +12,28 @@
+ {"key":"2b364d7c08384093","at":"+371,18","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"2e07bb63befbad83","at":"+360,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"33b62559ed0e956d","at":"+179","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"35e322778fb1903f","at":"+758","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"3842d57031393cac","at":"+440,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"3ab637d134708bab","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4dae078381031106","at":"+19","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"},
+-{"key":"4f270d14585ecee0","at":"+717,29","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"63028c5b463793eb","at":"+462","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"66e728a28205388b","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"6de1bad7e547159a","at":"+481,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"6e06ebe033a8bb70","at":"+518,2","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"6ebbd583ac483388","at":"+665","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"702e130f3e40af2c","at":"+731","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+ {"key":"7247cee4f699392a","at":"+678","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"74852d2ae0b71b70","at":"+400","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"75549551d63d5206","at":"+390,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"7e05452ddd6f3f69","at":"+411,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7e35d58ba724a871","at":"+385","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"7fbd19c217822e8c","at":"+489,5","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"82b73f7cba6edbc0","at":"+728","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+ {"key":"8569b882e95214ab","at":"+510","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"89f4fd11f0503a95","at":"+664,2","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"8c5f0fc2ff864baf","at":"+216,9","box":"d","what":"Worksheet lane, patch 5B: a printed graph says what the screen's does: the ends of its curves, an arrowhead where one goes on past the window, the line it never meets, its lines' names and its axes' names. The screen's code for a curve's ends moves word for word to a file both read, and the screen draws the same. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"8c81fddf168e209e","at":"+407","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+-{"key":"8d8fe65bf983a51b","at":"+740,20","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"989fcddc33a43528","at":"+773","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"98d4b8ba955e62b4","at":"+718,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"9c76c6d8e78a9148","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+ {"key":"9edacae532545830","at":"+364,3","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"9f5b55168833c89c","at":"+287,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"9fe66ed91e909846","at":"+505,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -51,6 +42,7 @@
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"ac0f8e29ed8d4b42","at":"+688,72","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"bc62910012e7c43a","at":"+534","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+@@ -59,15 +51,14 @@
+ {"key":"c4816e47ca6d77ee","at":"+426,12","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"d4b79c9a4fefb77b","at":"+16,3","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+-{"key":"ee98a01601c65e42","at":"+686,30","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+ {"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+-{"key":"f50e3045b4ca3a2b","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+ {"key":"f6cc3137142337d6","at":"+250,51","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 2703fde843dfc1e0ca5efdb5c5e68b924d7ab3c0..9f62c4d8b77f4a44fe9201183d8268798bd6fa26 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,20 +1,3 @@
+ [
+-{"key":"18b064bda83c99c0","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"1b36c050cc55ccbd","at":"+2","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"2541d450338826cd","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"2577048cd9bdbb85","at":"+17","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"399d2421d546ad98","at":"+1,127 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+-{"key":"4baf6643c20719b9","at":"+30,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"4d525d8a73b18adc","at":"+122","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+-{"key":"4ea949979c8e9137","at":"+103,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"7e7be34e594375e4","at":"+20,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"88cebd925e58c808","at":"+2","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"8cf7eb88072ac31a","at":"+2,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"9070ba1ba4402997","at":"+164,12","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"952fd5611badbd42","at":"+119,0","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+-{"key":"aad11508fb3cdb57","at":"+26","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"b15a9112b2ddba42","at":"+131,20","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"b1be0bb209ddc58c","at":"+152,11","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"e12fc841d0af4584","at":"+35","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+-{"key":"e52cb481967aeca4","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
++{"key":"8aa0d4fe60ce3409","at":"+1,175 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json b/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
+index cc8e443d16a03e052f22e4c53b7c98359e3661c5..cbfe1f33a0cb959201d7e16a3c412e0169536bae 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/toolSupportMatrix.js.json
+@@ -1,15 +1,5 @@
+ [
+-{"key":"153b0ac6832f3fc8","at":"+79","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"27a5f44bcec585e0","at":"+88","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"61f92babd321e638","at":"+79","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"711a7a6628f38795","at":"+88","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"7ea581d9eb9ef824","at":"+86","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"8c615af5eb0385f3","at":"+77,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"8c63a97e4f5f811c","at":"+75,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"a0aad1ee050e80f8","at":"+21","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"ad735c0ab4c2d095","at":"+88","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"afe3317d8470b898","at":"+84","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"b824847780c90d18","at":"+79","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"bf5c640789794f41","at":"+75,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"e95b2f962e57da1b","at":"+21","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."}
++{"key":"0c311cd914139b5c","at":"+87,2","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"44360f8bcca903c6","at":"+75,5","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"f5d192c3ec4fa330","at":"+21","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+index f87cc3a7be2886109f25f0da86fb4526dad4f79a..c94073ea9f642ecdcc8e60e49806cf6cb50db61b 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+@@ -1,14 +1,3 @@
+ [
+-{"key":"1b0118155cce182b","at":"+51","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+-{"key":"2e871dcc68089070","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+-{"key":"33eaa791a42b4e55","at":"+90,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+-{"key":"34d20c55d4a0f79f","at":"+1,192 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"4b7237d7116c9c4d","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"6b1ac0ce5095c549","at":"+116","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"803ae3eb1b872193","at":"+130","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+-{"key":"92665ed368208557","at":"+113,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"a4b8133157a1c77e","at":"+75,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"c25770a27413a1a7","at":"+137","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"c964dc37aa131105","at":"+69,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"c9c78fbf0ddbbfb3","at":"+149,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."}
++{"key":"bb60a86c2514180f","at":"+1,198 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+index b5e79831640d9dd5fd0432245788eaecca70c6ad..2f002ff98de2166ccb82fdb715171a48d847250c 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"15e2dc25508692be","at":"+1,72 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"783835db7251aa43","at":"+34,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"a43d52447f222280","at":"+34","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"fa76036ced3b7c98","at":"+22,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
++{"key":"60ac96a28537b1c9","at":"+1,73 (added)","box":"b","what":"Step and piecewise graphs, behind NEW_COURSES, off as shipped"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+index 71a1d847727ef20f36ce1793678ad6609f7d613a..aaea82da4b30a67fc188e5af75788270223ef199 100644
+--- a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+@@ -1,19 +1,3 @@
+ [
+-{"key":"01a17d2ef74587b4","at":"+303","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"0ccc064ad6cecda6","at":"+290","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"1fb06023c360ee0b","at":"+57","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"325797654dd252df","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"4d0e6eeb9ad81ef6","at":"+69,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"708baf0c15735354","at":"+78","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"75c95c84ca778648","at":"+14","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"75fee4a2b7018186","at":"+161","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"99caacc92d7d2ee8","at":"+68","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"9b8785d6f001be7c","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"9d73beedccf6eb98","at":"+276,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"b8eb9c70eeab41a7","at":"+1,300 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"be53ba75d1c2bd70","at":"+10","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"cb526df2863a957c","at":"+52","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"d444d067dbee9bdb","at":"+12,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"d81fa7b3b465fa57","at":"+50","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry and Precalculus standards, and Shapes on the Plane issued by the server."},
+-{"key":"eae297432ab5ec6a","at":"+83","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."}
++{"key":"002e14f3c8a9bf0e","at":"+1,311 (added)","box":"b","what":"the tool's screen, mounted only through the switched loader; tests/browser/planeFigures.mjs (on), behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json b/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json
+index 00aac00899b035bf746492406eb248ef447bd334..2a2304d3df5953fb31dcc55536c12b50b796abf8 100644
+--- a/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json
++++ b/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"4c4426f207412fcc","at":"+1,9 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"95dbdd4624b3ea5e","at":"+7","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"be88268aaf645b2a","at":"+3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"f7ea2312bdac7fea","at":"+5","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."}
++{"key":"5677fbdc421c18a0","at":"+1,7 (added)","box":"b","what":"the tool's lazy loader, called only when the switch is on, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): in no build while off; newCoursesSwitch.test.mjs (off), planeFiguresGrader.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+index a02edaf509238fb54d0516eb5a071e9dec3493ec..e33396c7019b03a2f2add986dfa87534816c50fc 100644
+--- a/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/proofBuilder/ProofBuilder.jsx.json
+@@ -1,26 +1,3 @@
+ [
+-{"key":"09fd8bc0b0ea8b36","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"2a7e29735fb5e0c7","at":"+127","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"2e817642d21c89d5","at":"+37,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"50b55b453da09f4b","at":"+82","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"5153cf83295b5282","at":"+175","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"53097f04f1283b0b","at":"+165","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder: a teacher may let students leave out the lines a step uses."},
+-{"key":"5e7e6b6787c87856","at":"+158","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"5e7e6b6787c87856#2","at":"+214","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"6529f1a9b21f949e","at":"+191,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"6c23cc957b4b24f9","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"7620bbda6347f623","at":"+155","box":"b","what":"Behind NEW_COURSES, off as shipped: Nothing entered, in the new courses' tools."},
+-{"key":"80135adb87ba7e3b","at":"+195,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"80c04a5e2a2d4222","at":"+69,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"8499547105a25707","at":"+61,8","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"861ec5b3182674c0","at":"+59,6","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"8ba09959418f35d9","at":"+28","box":"b","what":"Behind NEW_COURSES, off as shipped: Geometry diagrams."},
+-{"key":"8ed4e558e936592b","at":"+11","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"adb1103c8f23c1cd","at":"+154,10","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"b15cb598e5e5ac20","at":"+150,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"bb5664bfacc2060f","at":"+141","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"d4cd21479046107a","at":"+185","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"efaad8405efef1f2","at":"+1,310 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"f2c60a5b693c50a3","at":"+40,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."},
+-{"key":"f9acdb4f7aca280a","at":"+111,0","box":"b","what":"Behind NEW_COURSES, off as shipped: Proof Builder: what its audits asked for."}
++{"key":"398f62b21ac1c961","at":"+1,323 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+index 21ac4c1c53a9cf4498ceba31ebae317f6facf6a1..44e59f5d1b783751e0d7a92b80f0e679da18a066 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+@@ -1,12 +1,6 @@
+ [
+-{"key":"0a7409baed44d644","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"0ae60bb5f3727532","at":"+58,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"0fa257074518ef47","at":"+60","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"5f6b7e4b93ef7f21","at":"+60,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"8c854aecd1943623","at":"+63","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
++{"key":"43a9a25d1e4df0ba","at":"+16","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"a1d74a2dd72bb643","at":"+64","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"a7836959cb82af3b","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"dbdabd2c079dd3ad","at":"+62","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ed9ed8d53a00faf4","at":"+58,7","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+index 1cdcf37ff373c2b8ad198e83274a21bf486c48f5..bcc85fa01951ead55f96cc2b7f1922b152241cfc 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -1,12 +1,6 @@
+ [
+-{"key":"04084b0755b59999","at":"+47","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"4e358bdf8866a88d","at":"+47","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"50cfd12d8a4eeec1","at":"+47","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"6c67a0f00f949661","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"703b39090b628195","at":"+45","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"81890a171a191210","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"940059b513dc7efb","at":"+45,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"149638a483e603e9","at":"+6","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"eff19067c17c3beb","at":"+44,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++{"key":"e3123a94cc596bdc","at":"+44,4","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+index 174df22e7f787587d21fc580316841f1c3b05803..21637ee0613567f07d787a3fb6f28d4e6497e725 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -1,18 +1,8 @@
+ [
+ {"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"125cd12ebda6cc81","at":"+11","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"148850df6bb915b6","at":"+14","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"1b8787f170239592","at":"+57","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"1bcdca6d5cacbe21","at":"+52,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"2bb5145ef993a023","at":"+59","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"3ad414be8d027601","at":"+52","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"4a8a570aa0aac6e4","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"5fc908edd29e0b31","at":"+55","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+ {"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"69b5c7a21fd445a6","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"72d396f10abc02e2","at":"+11,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"7f752a8c041d35e3","at":"+12,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+ {"key":"ac9939030e733fae","at":"+49,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"e8d3602d3491e1ff","at":"+50,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"df73ab2bcabd4934","at":"+54,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
++{"key":"e72c8d693031d74d","at":"+11,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+index 1c96e632c414e139bb94909442070a241bb7243b..799f9cd14e488634cc196e910ed6cd72948a0dda 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -1,26 +1,11 @@
+ [
+-{"key":"0379ce9bfd810d89","at":"+26,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"082af4f7362f11fa","at":"+41,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"0953f2a131df6850","at":"+205","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+ {"key":"10b8bb4c888b9d6d","at":"+35,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"1132dcc6529f12ca","at":"+39,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"1f2d30abbc9077c4","at":"+209","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"2b0c001651b6499c","at":"+48","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"448ffc0475d4fcea","at":"+28","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"4be7bb9c6a54ea5b","at":"+215","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"5c3c14d81c9a9b92","at":"+44","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
++{"key":"68442ddabb96ede6","at":"+26,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+-{"key":"84aa4404a18b813c","at":"+46","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"aaf9ad6c15c4287a","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"b43116d22cb74635","at":"+29","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"c0984940089ef253","at":"+205","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
++{"key":"bb4442fba5944829","at":"+210,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+ {"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"dafa87653829074b","at":"+26","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"eac98c8d45bb77ab","at":"+202,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"f399e49895f8d3f6","at":"+41","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"fc9b4a0f0e987204","at":"+212","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"fe270b99a5abd3bf","at":"+31","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
++{"key":"df877aa524cd8f81","at":"+43,6","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 7a933ff42f0e0ea65cc97eb2b4c84ac5f25702b1..36a4029b32de03db8f698fb57b54384487030c4e 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,15 +1,8 @@
+ [
+-{"key":"10c0c96224b303ed","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+-{"key":"1af0d8a6c54db1f6","at":"+226,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"38deb5b66e45a5fa","at":"+220","box":"b","what":"Behind NEW_COURSES, off as shipped: The Proof Builder."},
+-{"key":"4555bdee973b3c8e","at":"+216,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+-{"key":"67c5d32c528482d6","at":"+222,4","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"8163511dcc2b5907","at":"+220,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"a57b27323bac1b7f","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."},
+-{"key":"bf827673612d9a05","at":"+231,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"f3a2b11c65242d95","at":"+217","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane has a switch of its own, off."}
++{"key":"b0aaae589d6b483c","at":"+216,19","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json b/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
+index 315fb53e36eb2b6b81dbdeafe4437c2666ab3ebc..8ec28d06e3a707182ff434d420884ddec46a5219 100644
+--- a/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
+@@ -1,25 +1,3 @@
+ [
+-{"key":"00387b39ac814462","at":"+60,6","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"008218a51d4b3cd0","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"02827a9f2b3f0a98","at":"+154,14","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"02a0b07f79b57165","at":"+257,6","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"04c5a1626a308e3c","at":"+251","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"1aacda38cd13e49c","at":"+177","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"1d026e9698f48df3","at":"+182","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"2b396997a83d400e","at":"+172,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"2c295c1be30b29b5","at":"+169,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"432b9600c6d863be","at":"+129","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"582ae7a35995c34d","at":"+214,5","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"6075a1b032630a0a","at":"+69","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"8e26a95c7595c1e0","at":"+11","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"9c0991c47440236d","at":"+135,16","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"a059eb1ae14f3d09","at":"+203,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"a5778d39adf57ad9","at":"+1,273 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
+-{"key":"ac127c6218f4ddfc","at":"+103,0","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"b55bc89f939872dc","at":"+33,0","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"d0b57d597a4e30df","at":"+131","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"db7c9a77a54343cb","at":"+29,0","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"e23b01b90b124ddd","at":"+67,2","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed Unit Circle question has its circle."},
+-{"key":"e9095d51787b411d","at":"+295","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+-{"key":"edf0b13516f1f1e2","at":"+133","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."}
++{"key":"cf92a259fb1969fb","at":"+1,293 (added)","box":"b","what":"the Unit Circle (precalculus-f-unit-circle)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index 4535741ca0401684ba9992d084e9c26a37535876..98fcbaea7e97ad75815c4ebbe94410a85021b8a5 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,13 +1,3 @@
+ [
+-{"key":"1156186d47f69cf8","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"12ee1f6b1b9044c5","at":"+115","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"24b9b3837edab777","at":"+132,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"4658e72f6697afda","at":"+63,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"475e2d8bf788a030","at":"+119","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"8d160eef70d00c8b","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"9608caf6c9dac743","at":"+51","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"ca7dea02db8ddc48","at":"+1,164 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"cef72ac47de54027","at":"+99,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"d9e5208226e25491","at":"+102","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+-{"key":"e57c52ab4426eabd","at":"+69,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."}
++{"key":"d1996a59cf6fcd50","at":"+1,169 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"}
+ ]
+-- 
+2.43.0
+

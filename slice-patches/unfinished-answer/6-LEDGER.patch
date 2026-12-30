@@ -1,6 +1,6 @@
-From c08eb8eccaeb37f29f1a811e84a76aa537b83b62 Mon Sep 17 00:00:00 2001
+From d639381c488867a98d17428352899aed3cd83719 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 07:43:56 +0000
+Date: Wed, 30 Dec 2026 09:43:08 +0000
 Subject: [PATCH] Unfinished answer: the switch ledger counted over the whole
  set
 
@@ -11,11 +11,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../serverGrading/unfinishedWork.mjs.json     |  5 +----
  .../shared/unfinishedAnswerSwitch.mjs.json    |  4 +---
  .../tools/shared/unfinishedSubmit.jsx.json    | 19 +------------------
- .../tools/shared/unfinishedToolWork.jsx.json  |  6 +-----
- 6 files changed, 6 insertions(+), 35 deletions(-)
+ .../tools/shared/unfinishedToolWork.jsx.json  |  5 +----
+ 6 files changed, 6 insertions(+), 34 deletions(-)
 
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
-index aa57fe4b0..91948e466 100644
+index aa57fe4b0d29738d51fe3e1971e284caa48f329c..91948e4665afc15291d8822cfb636e7811cbd97a 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
 @@ -1,5 +1,3 @@
@@ -26,7 +26,7 @@ index aa57fe4b0..91948e466 100644
 +{"key":"af7e2f8a17f6236e","at":"+1,47 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the server hands an unfinished answer back and uses no try, unless the second button sent it."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
-index 533c0fb12..00966cca8 100644
+index 533c0fb12586ad98e062ed08a05e6ee8ac73d65f..00966cca8899805e44955005a5346bda4f7e7174 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 @@ -1,4 +1,3 @@
@@ -36,7 +36,7 @@ index 533c0fb12..00966cca8 100644
 +{"key":"f94d40ced54c8167","at":"+1,451 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the rule that lists what is missing from an answer in fourteen tools."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
-index a44c9c7ac..2667b1e48 100644
+index a44c9c7ac738cb10ef142a524ce7b16adbbe508a..2667b1e48740ce59516e32a620057baae3bc1112 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
 @@ -1,6 +1,3 @@
@@ -48,7 +48,7 @@ index a44c9c7ac..2667b1e48 100644
 +{"key":"9acd6ad0a916472c","at":"+1,66 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what the rule is written with (an empty box, a half-typed one), and the name of the second button's mark."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
-index c709a5584..ba0b99571 100644
+index c709a558497af8f8e49ce03d34296a8fa8a06d74..ba0b995713f6c0ebd8121ab80b98aa41794a1fdd 100644
 --- a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
 @@ -1,5 +1,3 @@
@@ -59,7 +59,7 @@ index c709a5584..ba0b99571 100644
 +{"key":"0c6b53a98773f405","at":"+1,30 (added)","box":"b","what":"The switch, off as shipped, and its date, empty: whether an assignment's close marks unfinished answers."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
-index af268c7c2..59be5365a 100644
+index af268c7c2279350b5720f3e42c4bf8cfceeb4908..59be5365ae9a2c2a74298d80121dc4768b71a252 100644
 --- a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
 @@ -1,20 +1,3 @@
@@ -85,17 +85,16 @@ index af268c7c2..59be5365a 100644
 +{"key":"66a1f716ec7a09d8","at":"+1,194 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: what Submit does on an unfinished answer, and the second button."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
-index af0dd2a0e..963aab463 100644
+index 863882949ad80777a533a8d29268a78ee9b18ae6..103441dfc99a0490d80fd03cfa4f72532fce51c6 100644
 --- a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
-@@ -1,7 +1,3 @@
+@@ -1,6 +1,3 @@
  [
 -{"key":"154524bdd26ae562","at":"+37,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
--{"key":"26f1d3b4e9f438af","at":"+1,84 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's live work is read for what is missing."},
 -{"key":"3e746ade04825e23","at":"+57","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
 -{"key":"732a469957a59e55","at":"+66,21","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
 -{"key":"b257b16c09509ff3","at":"+64","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."}
-+{"key":"dc46a61e99133822","at":"+1,104 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's live work is read for what is missing, and the second button sends it with its mark."}
++{"key":"d1f2c9d26de843b1","at":"+1,105 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a tool in a question that waits for a finished answer is drawn by the wrapper that asks what is missing; with the switch off the tool is drawn as before."}
  ]
 -- 
 2.43.0

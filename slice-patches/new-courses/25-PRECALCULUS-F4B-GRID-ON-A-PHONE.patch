@@ -1,0 +1,638 @@
+From 45e8c2c6b1692a2fbb197421b8b23ea42ea25515 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:11:24 +0000
+Subject: [PATCH] The numbers on a phone's grid are 12 px or more
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../src/tools/pieceGraph/PieceGraph.jsx.json  |  9 +++-
+ .../src/tools/pieceGraph/pieceDrawing.js.json |  1 +
+ .../src/tools/pieceGraph/useGridText.js.json  |  3 ++
+ .../src/tools/waveGraph/WaveGraph.jsx.json    | 12 ++++-
+ src/tools/pieceGraph/PieceGraph.jsx           | 17 +++---
+ src/tools/pieceGraph/pieceDrawing.js          |  1 +
+ src/tools/pieceGraph/useGridText.js           | 48 +++++++++++++++++
+ src/tools/waveGraph/WaveGraph.jsx             | 21 +++++---
+ tests/browser/newCourseWorksheet.mjs          |  3 ++
+ tests/browser/pieceGraph.mjs                  | 18 +++++--
+ tests/browser/pieceGraphItems.mjs             |  2 +
+ tests/browser/waveGraph.mjs                   | 22 ++++++--
+ tests/browser/waveGraphItems.mjs              |  2 +
+ .../platform/fixtures/capturedPieceGraph.json | 19 +++++++
+ .../platform/fixtures/capturedWaveGraph.json  | 13 +++++
+ tests/platform/gridTextOnPhone.test.mjs       | 53 +++++++++++++++++++
+ tests/platform/pieceGraph.test.mjs            |  2 +
+ tests/platform/pxFontSizeRatchet.test.mjs     |  2 -
+ tests/platform/shapesToolSwitch.test.mjs      |  2 +-
+ tests/platform/toolResponseContracts.test.mjs |  2 +
+ tests/platform/waveGraph.test.mjs             |  1 +
+ 21 files changed, 226 insertions(+), 27 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/pieceGraph/useGridText.js.json
+ create mode 100644 src/tools/pieceGraph/useGridText.js
+ create mode 100644 tests/platform/gridTextOnPhone.test.mjs
+
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+index 3cdb7f00a086386fd1e0cdf3e1e604c0fd394c05..f87cc3a7be2886109f25f0da86fb4526dad4f79a 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/PieceGraph.jsx.json
+@@ -3,5 +3,12 @@
+ {"key":"2e871dcc68089070","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+ {"key":"33eaa791a42b4e55","at":"+90,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
+ {"key":"34d20c55d4a0f79f","at":"+1,192 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+-{"key":"803ae3eb1b872193","at":"+130","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."}
++{"key":"4b7237d7116c9c4d","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"6b1ac0ce5095c549","at":"+116","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"803ae3eb1b872193","at":"+130","box":"b","what":"Behind NEW_COURSES, off as shipped: Piecewise graphs: what their audit asked for."},
++{"key":"92665ed368208557","at":"+113,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"a4b8133157a1c77e","at":"+75,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"c25770a27413a1a7","at":"+137","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"c964dc37aa131105","at":"+69,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"c9c78fbf0ddbbfb3","at":"+149,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+index b2ad0b84765b071a7b15a2c126a87ad9f520c3fe..b5e79831640d9dd5fd0432245788eaecca70c6ad 100644
+--- a/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/pieceDrawing.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"15e2dc25508692be","at":"+1,72 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Step and piecewise graphs."},
+ {"key":"783835db7251aa43","at":"+34,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
++{"key":"a43d52447f222280","at":"+34","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
+ {"key":"fa76036ced3b7c98","at":"+22,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/pieceGraph/useGridText.js.json b/docs/plans/switch-ledger/src/tools/pieceGraph/useGridText.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..22976768ad2eb14a1cdc500b3011cd3876edb08b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/pieceGraph/useGridText.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c0f37ff514315101","at":"+1,48 (added)","box":"b","what":"The size of the numbers on a piecewise or a wave grid, used by those two tools only, behind NEW_COURSES"}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index 48ee1db94ace4d3b14a253baadbe1d733a4d040a..4535741ca0401684ba9992d084e9c26a37535876 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,3 +1,13 @@
+ [
+-{"key":"ca7dea02db8ddc48","at":"+1,164 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."}
++{"key":"1156186d47f69cf8","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"12ee1f6b1b9044c5","at":"+115","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"24b9b3837edab777","at":"+132,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"4658e72f6697afda","at":"+63,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"475e2d8bf788a030","at":"+119","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"8d160eef70d00c8b","at":"+13","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"9608caf6c9dac743","at":"+51","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"ca7dea02db8ddc48","at":"+1,164 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
++{"key":"cef72ac47de54027","at":"+99,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"d9e5208226e25491","at":"+102","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."},
++{"key":"e57c52ab4426eabd","at":"+69,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The numbers on a phone's grid are 12 px or more."}
+ ]
+diff --git a/src/tools/pieceGraph/PieceGraph.jsx b/src/tools/pieceGraph/PieceGraph.jsx
+index 7e374baf9d2f707d7fa8cef4c6e8a4cb64e71747..4f9bd7c5747e94a79cac493124004c957944d627 100644
+--- a/src/tools/pieceGraph/PieceGraph.jsx
++++ b/src/tools/pieceGraph/PieceGraph.jsx
+@@ -10,6 +10,7 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { pieceGraphGrader } from '../../../functions/shared/serverGrading/tools/pieceGraph.mjs';
+ import { COLUMNS, MOST_PIECES, ROWS, graphOf, readPieces, spanOf, twoHeightsAt, xText, yText } from '../../../functions/shared/toolMath/pieceGraph/pieceMath.mjs';
+ import { BOTTOM, CELL, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, gridParts, pieceShape, placeAt } from './pieceDrawing.js';
++import useGridText from './useGridText.js';
+ 
+ /*
+  * STEP AND PIECEWISE GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
+@@ -65,11 +66,14 @@ function DrawPieces({ questionData, read, onAction }) {
+   // Until an end is placed, its first move starts from the piece's other end, or from the origin.
+   const start = held || pieces[index].a || pieces[index].b || { x: between(0, grid.left, grid.left + COLUMNS), y: between(0, grid.bottom, grid.bottom + ROWS) };
+   const move = (x, y) => put(start.x + x, start.y + y);
++  const parts = gridParts(read);
++  const numbers = useGridText(gridRef, parts);
++  const [drawnWidth, drawnHeight] = [WIDTH + numbers.room, HEIGHT + numbers.foot];
+   const press = (event) => {
+     const box = event.currentTarget.getBoundingClientRect();
+     if (!box.width || !(event.clientX || event.clientY)) return;
+-    const x = Math.round((((event.clientX - box.left) / box.width) * WIDTH - LEFT) / CELL);
+-    const y = Math.round((BOTTOM - ((event.clientY - box.top) / box.height) * HEIGHT) / CELL);
++    const x = Math.round((((event.clientX - box.left) / box.width) * drawnWidth - numbers.room - LEFT) / CELL);
++    const y = Math.round((BOTTOM - ((event.clientY - box.top) / box.height) * drawnHeight) / CELL);
+     put(grid.left + x, grid.bottom + y);
+     // The first press places a piece's first end; the next is for its second.
+     if (end === 'a' && !pieces[index].b) hold(index, 'b');
+@@ -107,10 +111,9 @@ function DrawPieces({ questionData, read, onAction }) {
+     return off.length === parts.length ? 'That is a different graph. Take the rule one piece at a time.' : `Check ${off.join(' and ')}. The rest is right.`;
+   };
+ 
+-  const parts = gridParts(read);
+   const line = { style: { stroke: 'var(--mm-graph-grid)' }, strokeWidth: 1, 'data-mm-plane-part': 'grid' };
+   const axis = { style: { stroke: 'var(--mm-graph-axis)' }, strokeWidth: 2, 'data-mm-plane-part': 'axis' };
+-  const number = { style: { fill: 'var(--mm-text-strong)', fontSize: 14, fontWeight: 600 } };
++  const number = { style: { fill: 'var(--mm-text-strong)', fontSize: numbers.size, fontWeight: 600 } };
+   const ink = { stroke: 'var(--mm-primary)' };
+   const dot = ([cx, cy], hollow, name) => <circle key={name} cx={cx} cy={cy} r="7" strokeWidth="3" style={{ fill: hollow ? 'var(--mm-graph-bg)' : 'var(--mm-primary)', ...ink }} data-piece-dot={name} data-mm-plane-part={hollow ? 'open' : 'closed'} />;
+   const drawn = pieces.map((piece) => (spanOf(piece) ? pieceShape(grid, piece) : null));
+@@ -131,7 +134,7 @@ function DrawPieces({ questionData, read, onAction }) {
+             role="application"
+             tabIndex={0}
+             aria-label={`Grid. The arrow keys move the ${END_NAMES[end]} of piece ${index + 1}. It is ${says(held)}.`}
+-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
++            viewBox={`${-numbers.room} 0 ${drawnWidth} ${drawnHeight}`}
+             onClick={press}
+             onKeyDown={onKeyDown}
+             style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer' }}
+@@ -143,8 +146,8 @@ function DrawPieces({ questionData, read, onAction }) {
+               {parts.rows.map((y) => <line key={y} x1={LEFT} x2={RIGHT} y1={y} y2={y} {...line} />)}
+               {parts.axisX === null ? null : <line x1={parts.axisX} x2={parts.axisX} y1={TOP} y2={BOTTOM} {...axis} />}
+               {parts.axisY === null ? null : <line x1={LEFT} x2={RIGHT} y1={parts.axisY} y2={parts.axisY} {...axis} />}
+-              {parts.xNumbers.map(([x, text]) => <text key={x} x={x} y={BOTTOM + 25} textAnchor="middle" data-piece-number="" {...number}>{text}</text>)}
+-              {parts.yNumbers.map(([y, text]) => <text key={y} x={LEFT - NUMBER_GAP} y={y} textAnchor="end" dominantBaseline="central" data-piece-number="" {...number}>{text}</text>)}
++              {numbers.xNumbers.map(([x, text]) => <text key={x} x={x} y={BOTTOM + numbers.under} textAnchor="middle" data-piece-number="" {...number}>{text}</text>)}
++              {numbers.yNumbers.map(([y, text]) => <text key={y} x={LEFT - NUMBER_GAP} y={y} textAnchor="end" dominantBaseline="central" data-piece-number="" {...number}>{text}</text>)}
+               {held ? <circle cx={placeAt(grid, held)[0]} cy={placeAt(grid, held)[1]} r="13" fill="none" strokeWidth="2" strokeDasharray="4 3" style={{ stroke: 'var(--mm-text-strong)' }} data-piece-held="" data-mm-plane-part="ring" /> : null}
+               {drawn.map((shape, at) => (shape ? <line key={at} x1={shape.line[0][0]} y1={shape.line[0][1]} x2={shape.line[1][0]} y2={shape.line[1][1]} strokeWidth="4" style={ink} data-piece-line={at + 1} data-mm-plane-part="line" /> : null))}
+               {drawn.map((shape, at) => shape?.heads.map((head, which) => <polygon key={`${at}-${which}`} points={head.map((corner) => corner.join(',')).join(' ')} strokeWidth="1" style={{ fill: 'var(--mm-primary)', ...ink }} data-piece-head={at + 1} data-mm-plane-part="closed" />))}
+diff --git a/src/tools/pieceGraph/pieceDrawing.js b/src/tools/pieceGraph/pieceDrawing.js
+index 6144a5e55762566baf37fdd176f6b2e32d8be934..99896fd138e6a787ea427d4784569d67115d382f 100644
+--- a/src/tools/pieceGraph/pieceDrawing.js
++++ b/src/tools/pieceGraph/pieceDrawing.js
+@@ -31,6 +31,7 @@ export const gridParts = (read, { xSays = xText, ySays = yText } = {}) => {
+     rows: up.map(spotY),
+     axisX: across.includes(0) ? spotX(0) : null,
+     axisY: up.includes(0) ? spotY(0) : null,
++    xLines: across.filter((x) => x % 2 === 0),
+     xNumbers: across.filter((x) => x % 2 === 0).map((x) => [spotX(x), xSays(read, x)]),
+     yNumbers: up.filter((y) => y % 2 === 0).map((y) => [spotY(y), ySays(read, y)]),
+   };
+diff --git a/src/tools/pieceGraph/useGridText.js b/src/tools/pieceGraph/useGridText.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..65bbed011885b6b5906c4d908a5ef3a467a6a424
+--- /dev/null
++++ b/src/tools/pieceGraph/useGridText.js
+@@ -0,0 +1,48 @@
++import { useLayoutEffect, useState } from 'react';
++import { planeFontSize } from '../shared/planeTextScale.js';
++import { BOTTOM, CELL, HEIGHT, LEFT, NUMBER_GAP, WIDTH } from './pieceDrawing.js';
++
++// Here and not in pieceDrawing.js, which the printed worksheet reads too: paper has one size.
++const NUMBER_SIZE = 14;
++const DIGIT = 0.62; // the most a digit's width is of its size, in bold
++const longest = (numbers) => Math.max(0, ...numbers.map(([, text]) => text.length));
++/**
++ * The numbers for a drawing `renderedWidth` CSS px wide: { size, room, under, foot, xNumbers, yNumbers }.
++ * They keep the shared plane's floor (planeTextScale.js), 12 px on a phone. Larger numbers
++ * need `room`, added at the drawing's left, and `foot`, added below it, as the ones under
++ * the x-axis sit lower (`under`), clear of the y-axis's last. Fewer stand there: every fourth
++ * or eighth line, counted from zero, and none that would leave the drawing.
++ */
++export const gridText = ({ xNumbers, yNumbers, xLines }, renderedWidth) => {
++  let [size, room] = [NUMBER_SIZE, 0];
++  // More room makes the drawing smaller, so its numbers larger: three rounds settle it.
++  for (let round = 0; round < 3; round += 1) {
++    size = planeFontSize(NUMBER_SIZE, WIDTH + room, renderedWidth);
++    room = size === NUMBER_SIZE ? 0 : Math.max(0, Math.ceil(longest(yNumbers) * DIGIT * size + NUMBER_GAP + 2 - LEFT));
++  }
++  const under = Math.max(25, Math.ceil(1.6 * size));
++  const foot = Math.max(0, Math.ceil(under + 0.35 * size) - (HEIGHT - BOTTOM));
++  if (size === NUMBER_SIZE) return { size, room, under, foot, xNumbers, yNumbers };
++  const wide = longest(xNumbers) * DIGIT * size;
++  const every = [2, 4].find((step) => wide + 6 <= step * CELL) || 8;
++  return { size, room, under, foot, xNumbers: xNumbers.filter(([x, text], index) => xLines[index] % every === 0 && x + (text.length * DIGIT * size) / 2 <= WIDTH), yNumbers };
++};
++
++/** The grid's numbers at a size a phone can show (gridText), measured from the drawing `ref` holds. */
++export default function useGridText(ref, parts) {
++  const [renderedWidth, setRenderedWidth] = useState(null);
++  useLayoutEffect(() => {
++    const element = ref.current;
++    if (!element) return undefined;
++    const measure = () => {
++      const next = element.getBoundingClientRect().width;
++      if (next > 0) setRenderedWidth((current) => (current !== null && Math.abs(current - next) < 1 ? current : next));
++    };
++    measure();
++    if (typeof ResizeObserver === 'undefined') return undefined;
++    const observer = new ResizeObserver(measure);
++    observer.observe(element);
++    return () => observer.disconnect();
++  }, [ref]);
++  return gridText(parts, renderedWidth);
++}
+diff --git a/src/tools/waveGraph/WaveGraph.jsx b/src/tools/waveGraph/WaveGraph.jsx
+index a8f184189ec9b11d7e76cbc1a456b75054ea674d..f61c444c0290dd0fd274e90e324dc8821e03407b 100644
+--- a/src/tools/waveGraph/WaveGraph.jsx
++++ b/src/tools/waveGraph/WaveGraph.jsx
+@@ -1,4 +1,4 @@
+-import React, { useId, useState } from 'react';
++import React, { useId, useRef, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+@@ -10,6 +10,7 @@ import { SubmitText } from '../shared/ToolRuntimeContext';
+ import { waveGraphGrader } from '../../../functions/shared/serverGrading/tools/waveGraph.mjs';
+ import { COLUMNS, ROWS, readWave, waveThrough, xText, yText } from '../../../functions/shared/toolMath/waveGraph/waveMath.mjs';
+ import { BOTTOM, CELL, HEIGHT, LEFT, NUMBER_GAP, RIGHT, TOP, WIDTH, placeAt, waveGridParts, wavePoints } from './waveDrawing.js';
++import useGridText from '../pieceGraph/useGridText.js';
+ 
+ /*
+  * SINE AND COSINE GRAPHS (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
+@@ -47,6 +48,7 @@ function DrawWave({ questionData, read, onAction }) {
+   const work = { middle, turn };
+   useReportToolWork(work);
+   useFieldUndoHistory({ questionData, fields: { middle: [middle, setMiddle], turn: [turn, setTurn] }, onRestore: clearFeedback });
++  const gridRef = useRef(null);
+   const clipId = `mm-wave-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+ 
+   const places = { middle, turn };
+@@ -58,11 +60,14 @@ function DrawWave({ questionData, read, onAction }) {
+   // Until a point is placed, the first move of it starts from the other point, or from the origin.
+   const start = places[holding] || middle || turn || { x: between(0, grid.left, grid.left + COLUMNS), y: between(0, grid.bottom, grid.bottom + ROWS) };
+   const move = (x, y) => put(holding, start.x + x, start.y + y);
++  const parts = waveGridParts(read);
++  const numbers = useGridText(gridRef, parts);
++  const [drawnWidth, drawnHeight] = [WIDTH + numbers.room, HEIGHT + numbers.foot];
+   const press = (event) => {
+     const box = event.currentTarget.getBoundingClientRect();
+     if (!box.width || !(event.clientX || event.clientY)) return;
+-    const x = Math.round((((event.clientX - box.left) / box.width) * WIDTH - LEFT) / CELL);
+-    const y = Math.round((BOTTOM - ((event.clientY - box.top) / box.height) * HEIGHT) / CELL);
++    const x = Math.round((((event.clientX - box.left) / box.width) * drawnWidth - numbers.room - LEFT) / CELL);
++    const y = Math.round((BOTTOM - ((event.clientY - box.top) / box.height) * drawnHeight) / CELL);
+     put(holding, grid.left + x, grid.bottom + y);
+     // The first press places the midline point; the next is for the point beside it.
+     if (holding === 'middle' && !turn) setHolding('turn');
+@@ -92,10 +97,9 @@ function DrawWave({ questionData, read, onAction }) {
+     return off.length === parts.length ? 'That is a different wave. Start with the midline.' : `Check ${off.length > 1 ? `${off.slice(0, -1).join(', ')} and ${off.at(-1)}` : off[0]}. The rest is right.`;
+   };
+ 
+-  const parts = waveGridParts(read);
+   const line = { style: { stroke: 'var(--mm-graph-grid)' }, strokeWidth: 1, 'data-mm-plane-part': 'grid' };
+   const axis = { style: { stroke: 'var(--mm-graph-axis)' }, strokeWidth: 2, 'data-mm-plane-part': 'axis' };
+-  const number = { style: { fill: 'var(--mm-text-strong)', fontSize: 14, fontWeight: 600 } };
++  const number = { style: { fill: 'var(--mm-text-strong)', fontSize: numbers.size, fontWeight: 600 } };
+   const nudge = (label, name, x, y) => <button type="button" aria-label={`Move ${name}`} data-wave-move={name} onClick={() => move(x, y)} style={plainButton}>{label}</button>;
+   return (
+     <ToolShell title="Sine and Cosine Graphs" subtitle="Two points draw the whole wave.">
+@@ -108,10 +112,11 @@ function DrawWave({ questionData, read, onAction }) {
+         <div data-wave-frame="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 70vh))', margin: '0 auto' }}>
+           {grid.yLabel ? <p style={{ margin: '0 0 4px', textAlign: 'left', fontWeight: 700 }}>{grid.yLabel}</p> : null}
+           <svg
++            ref={gridRef}
+             role="application"
+             tabIndex={0}
+             aria-label={`Grid. The arrow keys move the ${NAMES[holding].toLowerCase()}. ${NAMES[holding]}: ${says(holding)}.`}
+-            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
++            viewBox={`${-numbers.room} 0 ${drawnWidth} ${drawnHeight}`}
+             onClick={press}
+             onKeyDown={onKeyDown}
+             style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer' }}
+@@ -124,8 +129,8 @@ function DrawWave({ questionData, read, onAction }) {
+               {parts.rows.map((y) => <line key={y} x1={LEFT} x2={RIGHT} y1={y} y2={y} {...line} />)}
+               {parts.axisX === null ? null : <line x1={parts.axisX} x2={parts.axisX} y1={TOP} y2={BOTTOM} {...axis} />}
+               {parts.axisY === null ? null : <line x1={LEFT} x2={RIGHT} y1={parts.axisY} y2={parts.axisY} {...axis} />}
+-              {parts.xNumbers.map(([x, text]) => <text key={x} x={x} y={BOTTOM + 25} textAnchor="middle" data-wave-number="" {...number}>{text}</text>)}
+-              {parts.yNumbers.map(([y, text]) => <text key={y} x={LEFT - NUMBER_GAP} y={y} textAnchor="end" dominantBaseline="central" data-wave-number="" {...number}>{text}</text>)}
++              {numbers.xNumbers.map(([x, text]) => <text key={x} x={x} y={BOTTOM + numbers.under} textAnchor="middle" data-wave-number="" {...number}>{text}</text>)}
++              {numbers.yNumbers.map(([y, text]) => <text key={y} x={LEFT - NUMBER_GAP} y={y} textAnchor="end" dominantBaseline="central" data-wave-number="" {...number}>{text}</text>)}
+               {middle ? <line x1={LEFT} x2={RIGHT} y1={placeAt(grid, middle)[1]} y2={placeAt(grid, middle)[1]} strokeDasharray="7 5" strokeWidth="2" style={{ stroke: 'var(--mm-text-strong)' }} data-wave-midline="" data-mm-plane-part="line" /> : null}
+               {wave ? <polyline points={wavePoints(grid, wave)} clipPath={`url(#${clipId})`} fill="none" strokeWidth="3.5" strokeLinejoin="round" style={{ stroke: 'var(--mm-primary)' }} data-wave-curve="" data-mm-plane-part="line" /> : null}
+               {['middle', 'turn'].filter((which) => places[which]).map((which) => {
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index 7548a478624fc8c6383e54b4b98958df134a16f2..0ab0acfdae883225c37fef49046d4915880c59e3 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -42,12 +42,15 @@ const GRAPHS = {
+   'y = −2x − 5 when −5 ≤ x < −2': { drawn: [[[-5, 5], [-2, -1]], [[-2, 1], [4, 4]], [[4, 4], [8, 0]]], dots: [[-5, 5, 'filled'], [-2, -1, 'open'], [-2, 1, 'filled'], [4, 4, 'filled'], [4, 4, 'filled'], [8, 0, 'open']], heads: [] },
+   'Parking costs $4': { drawn: [[[0, 4], [1, 4]], [[1, 6], [2, 6]], [[2, 8], [3, 8]]], dots: [[0, 4, 'open'], [1, 4, 'filled'], [1, 6, 'open'], [2, 6, 'filled'], [2, 8, 'open'], [3, 8, 'filled']], heads: [] },
+   'y = −x − 2 when x ≤ 1, and y = x − 4 when x > 1.': { drawn: [[[-8, 6], [1, -3]], [[1, -3], [8, 4]]], dots: [[1, -3, 'filled'], [1, -3, 'filled']], heads: [[-8, 6, -1], [8, 4, 1]] },
++  'y = −5000 when −7 ≤ x ≤ −2.': { drawn: [[[-7, -5000], [-2, -5000]]], dots: [[-7, -5000, 'filled'], [-2, -5000, 'filled']], heads: [] },
+ };
+ const WAVES = {
+   'Graph y = 2 sin x + 1.': (x) => 2 * Math.sin(x) + 1,
+   'Graph y = −3 cos(2(x − π/4)) − 1.': (x) => -3 * Math.cos(2 * (x - Math.PI / 4)) - 1,
+   'A sine wave starts at the origin and goes up.': (x) => 4 * Math.sin(1.5 * x),
+   'A Ferris wheel is 50 feet across': (x) => 30 - 25 * Math.cos((Math.PI * x) / 6),
++  // Its fraction is set as one on paper, so only the words before it are looked for.
++  'Graph y = −2000 sin(π': (x) => -2000 * Math.sin((Math.PI * (x - 1)) / 4) - 3000,
+ };
+ /** A number as it is written along the axis: −3π/4. */
+ const numberOf = (says) => { const [, minus, top, pi, under] = /^(−?)(\d*)(π?)(?:\/(\d+))?$/.exec(says); return ((minus ? -1 : 1) * Number(top || 1) * (pi ? Math.PI : 1)) / Number(under || 1); };
+diff --git a/tests/browser/pieceGraph.mjs b/tests/browser/pieceGraph.mjs
+index 123777d4dd32b058f9d377109c63e875fde1afaf..57287346bd1f51d046f75dd10fde2c10af19e276 100644
+--- a/tests/browser/pieceGraph.mjs
++++ b/tests/browser/pieceGraph.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * STEP AND PIECEWISE GRAPHS, IN A REAL BROWSER, WITH THE SWITCH ON
+  * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F). Real Chromium at
+- * 1366x768 and 390x844, each question mounted through QuestionEngine on a dev server whose
++ * 1366x768, 390x844 and 320x640, each question mounted through QuestionEngine on a dev server whose
+  * build constant turns NEW_COURSES on:
+  *
+  *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+@@ -81,7 +81,7 @@ const shown = async (page) => {
+ };
+ 
+ const captured = {};
+-for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
++for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true], [320, 640, 'phone', false]]) {
+   const where = `${width}x${height}${issued ? ', issued by the server' : ''}`;
+   const open = async (item) => {
+     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: device === 'phone' });
+@@ -96,8 +96,10 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     // No number covers another, and none leaves the drawing.
+     const { boxes, frame } = await page.locator(GRID).evaluate((svg) => {
+       const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom, text: node.textContent }; };
+-      return { boxes: [...svg.querySelectorAll('text')].map(box), frame: box(svg) };
++      const scale = svg.getScreenCTM().a;
++      return { boxes: [...svg.querySelectorAll('text')].map((node) => ({ ...box(node), size: parseFloat(getComputedStyle(node).fontSize) * scale })), frame: box(svg) };
+     });
++    assert.ok(boxes.length > 6 && Math.min(...boxes.map(({ size }) => size)) > 11.9, `${where} ${item}: no number is smaller than 12 px (${boxes.map(({ size }) => size.toFixed(1))})`);
+     boxes.forEach((a, i) => {
+       assert.ok(a.left >= frame.left && a.right <= frame.right && a.top >= frame.top && a.bottom <= frame.bottom, `${where} ${item}: ${a.text} is inside the drawing`);
+       boxes.slice(i + 1).forEach((b) => assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${where} ${item}: ${a.text} and ${b.text} do not touch`));
+@@ -291,6 +293,16 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('corner-right');
+     await close(view, 'corner');
+   }
++  // A press beside thousands lands on its own point: the drawing is wider and taller there, and the press is read in it.
++  {
++    const view = await open('thousands'); const { page } = view;
++    await place(page, -7, -5000);
++    await place(page, -2, -4700); // a finger a little above the point
++    assert.deepEqual((await shown(page)).lines, [[[-7, -5000], [-2, -5000]]], where);
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('thousands-right');
++    await close(view, 'thousands');
++  }
+   console.log(`${where}: pieces by keyboard, press, finger and buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/browser/pieceGraphItems.mjs b/tests/browser/pieceGraphItems.mjs
+index 2f7d31b8e3edc85d9273c5679d1ec5d290d238ea..c9f00ae9082c0fc06ffcf8d61ced231d757b53b1 100644
+--- a/tests/browser/pieceGraphItems.mjs
++++ b/tests/browser/pieceGraphItems.mjs
+@@ -15,4 +15,6 @@ export const PIECE_ITEMS = {
+   },
+   // y = |x − 1| − 3: two rays that meet in one point.
+   corner: { ...base, questionId: 'pg-corner', pieces: [{ slope: -1, intercept: -2, to: 1 }, { slope: 1, intercept: -4, from: 1, open: 'from' }], prompt: 'Graph the function: y = −x − 2 when x ≤ 1, and y = x − 4 when x > 1.' },
++  // Thousands up the side: on a phone the drawing needs the most room beside its grid.
++  thousands: { ...base, questionId: 'pg-thousands', pieces: [{ intercept: -5000, from: -7, to: -2 }], grid: { yStep: 1000 }, prompt: 'Graph the function: y = −5000 when −7 ≤ x ≤ −2.' },
+ };
+diff --git a/tests/browser/waveGraph.mjs b/tests/browser/waveGraph.mjs
+index d06ca76c7c8de62001f14f88f343d58bcb90afe8..ee70487f7d8879201805cc2f4555ede9882e85c9 100644
+--- a/tests/browser/waveGraph.mjs
++++ b/tests/browser/waveGraph.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * SINE AND COSINE GRAPHS, IN A REAL BROWSER, WITH THE SWITCH ON
+  * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece F). Real Chromium at
+- * 1366x768 and 390x844, each question mounted through QuestionEngine on a dev server whose
++ * 1366x768, 390x844 and 320x640, each question mounted through QuestionEngine on a dev server whose
+  * build constant turns NEW_COURSES on:
+  *
+  *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
+@@ -55,8 +55,10 @@ const ruler = async (page) => {
+     const across = numbers.filter((node) => node.getAttribute('text-anchor') === 'middle');
+     const up = numbers.filter((node) => node.getAttribute('text-anchor') === 'end');
+     const zeroX = across.find((node) => node.textContent === '0');
++    const lines = [...svg.querySelectorAll('[data-mm-plane-part="grid"]')].map((node) => mid(node)[0]);
++    const wide = Math.max(...lines) - Math.min(...lines);
+     const zeroY = up.find((node) => node.textContent === '0');
+-    return { x0: mid(zeroX)[0], y0: mid(zeroY)[1], dx: (mid(across.at(-1))[0] - mid(across[0])[0]) / (2 * (across.length - 1)), dy: (mid(up[0])[1] - mid(up.at(-1))[1]) / (2 * (up.length - 1)) };
++    return { x0: mid(zeroX)[0], y0: mid(zeroY)[1], dx: wide / 16, dy: (mid(up[0])[1] - mid(up.at(-1))[1]) / (2 * (up.length - 1)) };
+   });
+ };
+ const spot = async (page, x, y) => { const { x0, y0, dx, dy } = await ruler(page); return [x0 + x * dx, y0 - y * dy]; };
+@@ -70,7 +72,7 @@ const offBy = async (page, f) => {
+ };
+ 
+ const captured = {};
+-for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
++for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true], [320, 640, 'phone', false]]) {
+   const where = `${width}x${height}${issued ? ', issued by the server' : ''}`;
+   const open = async (item) => {
+     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: device === 'phone' });
+@@ -83,8 +85,10 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     // No number covers another, and none leaves the drawing.
+     const { boxes, frame } = await page.locator(GRID).evaluate((svg) => {
+       const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom, text: node.textContent }; };
+-      return { boxes: [...svg.querySelectorAll('text')].map(box), frame: box(svg) };
++      const scale = svg.getScreenCTM().a;
++      return { boxes: [...svg.querySelectorAll('text')].map((node) => ({ ...box(node), size: parseFloat(getComputedStyle(node).fontSize) * scale })), frame: box(svg) };
+     });
++    assert.ok(boxes.length > 6 && Math.min(...boxes.map(({ size }) => size)) > 11.9, `${where} ${item}: no number is smaller than 12 px (${boxes.map(({ size }) => size.toFixed(1))})`);
+     boxes.forEach((a, i) => {
+       assert.ok(a.left >= frame.left && a.right <= frame.right && a.top >= frame.top && a.bottom <= frame.bottom, `${where} ${item}: ${a.text} is inside the drawing`);
+       boxes.slice(i + 1).forEach((b) => assert.ok(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${where} ${item}: ${a.text} and ${b.text} do not touch`));
+@@ -218,6 +222,16 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await view.shot('ferris-right');
+     await close(view, 'ferris');
+   }
++  // A press beside thousands lands on its own point: the drawing is wider and taller there, and the press is read in it.
++  {
++    const view = await open('thousands'); const { page } = view;
++    await press(page, 1, -3);
++    await press(page, 3, -4.7); // a little above the point
++    assert.deepEqual(await words(page), ['Midline point: (1, −3000).', 'High or low point: (3, −5000).'], where);
++    assert.equal((await check(page, 1)).isCorrect, true, where);
++    await view.shot('thousands-right');
++    await close(view, 'thousands');
++  }
+   console.log(`${where}: waves by keyboard, press, finger and buttons: pass`);
+ }
+ await browser.close();
+diff --git a/tests/browser/waveGraphItems.mjs b/tests/browser/waveGraphItems.mjs
+index 72a16c76d54bae27f524613a0b7c214812d8853e..2972d6c72ce7a8a7c46438094efdff858fa96667 100644
+--- a/tests/browser/waveGraphItems.mjs
++++ b/tests/browser/waveGraphItems.mjs
+@@ -10,4 +10,6 @@ export const WAVE_ITEMS = {
+     ...base, questionId: 'wv-ferris', wave: { fn: 'cos', amplitude: -25, period: 12, midline: 30 }, grid: { yStep: 5, yFrom: 0, xLabel: 'Minutes', yLabel: 'Height (feet)' },
+     prompt: 'A Ferris wheel is 50 feet across and turns once every 12 minutes. You get on at the lowest point, 5 feet above the ground. Graph your height over time.',
+   },
++  // Thousands up the side: on a phone the drawing needs the most room beside its grid.
++  thousands: { ...base, questionId: 'wv-thousands', wave: { fn: 'sin', amplitude: -2000, period: 8, shift: 1, midline: -3000 }, grid: { yStep: 1000 }, prompt: 'Graph y = −2000 sin(π(x − 1)/4) − 3000.' },
+ };
+diff --git a/tests/platform/fixtures/capturedPieceGraph.json b/tests/platform/fixtures/capturedPieceGraph.json
+index e3980908590b303233928e7db3aba557c36ad780..4528137895d329811d9c4d5d352031112fe474e7 100644
+--- a/tests/platform/fixtures/capturedPieceGraph.json
++++ b/tests/platform/fixtures/capturedPieceGraph.json
+@@ -146,5 +146,24 @@
+         }
+       ]
+     }
++  },
++  "thousands": {
++    "pathToolId": "pieceGraph",
++    "rawWork": {
++      "pieces": [
++        {
++          "a": {
++            "x": -7,
++            "y": -5,
++            "end": "closed"
++          },
++          "b": {
++            "x": -2,
++            "y": -5,
++            "end": "closed"
++          }
++        }
++      ]
++    }
+   }
+ }
+diff --git a/tests/platform/fixtures/capturedWaveGraph.json b/tests/platform/fixtures/capturedWaveGraph.json
+index d9f1aad7fd57e025c4cd5567224482b9e0b6ed31..005e0912e0cd93b745956b2f8caa9a652cab188b 100644
+--- a/tests/platform/fixtures/capturedWaveGraph.json
++++ b/tests/platform/fixtures/capturedWaveGraph.json
+@@ -50,5 +50,18 @@
+         "y": 11
+       }
+     }
++  },
++  "thousands": {
++    "pathToolId": "waveGraph",
++    "rawWork": {
++      "middle": {
++        "x": 1,
++        "y": -3
++      },
++      "turn": {
++        "x": 3,
++        "y": -5
++      }
++    }
+   }
+ }
+diff --git a/tests/platform/gridTextOnPhone.test.mjs b/tests/platform/gridTextOnPhone.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1eebea1d9c07d7fe19e2686acec185084fd5d752
+--- /dev/null
++++ b/tests/platform/gridTextOnPhone.test.mjs
+@@ -0,0 +1,53 @@
++// The numbers on a piecewise or a wave graph's grid, on a phone: 12 px or more, none touching
++// another, none outside the drawing (useGridText.js gridText). tests/browser/waveGraph.mjs and
++// pieceGraph.mjs measure the same on a real page.
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { BOTTOM, HEIGHT, LEFT, NUMBER_GAP, WIDTH, gridParts } from '../../src/tools/pieceGraph/pieceDrawing.js';
++import { gridText } from '../../src/tools/pieceGraph/useGridText.js';
++import { waveGridParts } from '../../src/tools/waveGraph/waveDrawing.js';
++
++const piece = (left, bottom, xStep, yStep) => gridParts({ grid: { left, bottom, xStep, yStep } });
++const pi = (top, under) => ({ top, under, pi: true });
++const GRIDS = {
++  plain: piece(-8, -6, 1, 1),
++  halves: piece(-7, -5, 0.5, 0.5),
++  wide: piece(-8, -6, 1000, 1000),
++  quarters: waveGridParts({ grid: { left: -4, bottom: -6, xStep: pi(1, 4), yStep: 1 } }),
++  twelfths: waveGridParts({ grid: { left: -11, bottom: -6, xStep: pi(1, 12), yStep: 1000 } }),
++};
++/** Boxes a little larger than the browser draws, as [left, right, top, bottom, text]. */
++const boxes = ({ size, under, xNumbers, yNumbers }) => {
++  const wide = (text) => text.length * 0.6 * size;
++  return [
++    ...xNumbers.map(([x, text]) => [x - wide(text) / 2, x + wide(text) / 2, BOTTOM + under - 0.95 * size, BOTTOM + under + 0.3 * size, text]),
++    ...yNumbers.map(([y, text]) => [LEFT - NUMBER_GAP - wide(text), LEFT - NUMBER_GAP, y - 0.6 * size, y + 0.6 * size, text]),
++  ];
++};
++
++test('a wide drawing keeps the numbers it had', () => {
++  for (const parts of Object.values(GRIDS)) for (const width of [null, 0, 460, 560]) {
++    if (width && parts === GRIDS.wide) continue;
++    assert.deepEqual(gridText(parts, width), { size: 14, room: 0, under: 25, foot: 0, xNumbers: parts.xNumbers, yNumbers: parts.yNumbers });
++  }
++});
++
++test('on a phone every number is 12 px or more, inside the drawing and clear of the others', () => {
++  for (const [name, parts] of Object.entries(GRIDS)) for (const width of [260, 276, 300, 346, 390]) { // a 320 px screen gives the grid 276
++    const read = gridText(parts, width);
++    const where = `${name} at ${width}`;
++    assert.ok(read.size * (width / (WIDTH + read.room)) > 11.9, `${where}: ${read.size}`);
++    assert.equal(read.yNumbers.length, parts.yNumbers.length, where);
++    assert.ok(read.xNumbers.length >= 2 && read.xNumbers.some(([, text]) => text === '0'), `${where}: zero is kept`);
++    const all = boxes(read);
++    all.forEach(([left, right, top, bottom, text], index) => {
++      assert.ok(left >= -read.room && right <= WIDTH && top >= 0 && bottom <= HEIGHT + read.foot, `${where}: ${text} is inside`);
++      all.slice(index + 1).forEach((other) => assert.ok(right <= other[0] || other[1] <= left || bottom <= other[2] || other[3] <= top, `${where}: ${text} and ${other[4]} do not touch`));
++    });
++  }
++});
++
++test('fewer numbers stand along the x-axis only when they would crowd', () => {
++  assert.equal(gridText(GRIDS.plain, 276).xNumbers.length, GRIDS.plain.xNumbers.length);
++  assert.deepEqual(gridText(GRIDS.quarters, 276).xNumbers.map(([, text]) => text), ['−π', '0', 'π', '2π', '3π']);
++});
+diff --git a/tests/platform/pieceGraph.test.mjs b/tests/platform/pieceGraph.test.mjs
+index 5ffb88e8dd26f6c1c08d61cec9312c31ebdbf2b2..d6c41d79a6faa4ac7149ebcce4e1f794a1637abf 100644
+--- a/tests/platform/pieceGraph.test.mjs
++++ b/tests/platform/pieceGraph.test.mjs
+@@ -88,6 +88,7 @@ const RIGHT = {
+   three: draw([[-5, 5, '●'], [-2, -1, '○']], [[-2, 1, '●'], [4, 4, '●']], [[4, 4, '○'], [8, 0, '○']]),
+   parking: draw([[0, 4, '○'], [1, 4, '●']], [[1, 6, '○'], [2, 6, '●']], [[2, 8, '○'], [3, 8, '●']]),
+   corner: draw([[1, -3, '●'], [0, -2, '→']], [[1, -3, '○'], [2, -2, '→']]),
++  thousands: draw([[-7, -5, '●'], [-2, -5, '●']]),
+ };
+ 
+ test('the verdict is right exactly when the two graphs have the same heights everywhere, whatever is drawn', () => {
+@@ -289,6 +290,7 @@ test('Pre-Flight stops a question that cannot be marked or belongs to a DOL; eve
+   const told = buildAuthoringContract();
+   const own = told.slice(told.indexOf('## Step and Piecewise Graphs')).split('\n\n')[0];
+   assert.match(own, /`drawPieces`/);
++  assert.match(own, /Not on a DOL, a quiz or a test yet\./);
+   const examples = [...own.matchAll(/`("pieces": \[[^`]*)`/g)].map(([, said]) => JSON.parse(`{${said}}`));
+   assert.equal(examples.length, 2);
+   examples.forEach((question) => assert.equal(readPieces(question).ok, true, readPieces(question).reason));
+diff --git a/tests/platform/pxFontSizeRatchet.test.mjs b/tests/platform/pxFontSizeRatchet.test.mjs
+index efa7b7717219bd20d2e8c8db40fc8c67c95fcd8b..3b23a20de189b46e0bda32899321873f3ce24bac 100644
+--- a/tests/platform/pxFontSizeRatchet.test.mjs
++++ b/tests/platform/pxFontSizeRatchet.test.mjs
+@@ -28,8 +28,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+ const ALLOWED = Object.freeze({
+   'src/components/student/MyMathPathWheel.jsx': { skipped: 4, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing, not the text setting' },
+   'src/components/student/CCMRReadinessWheel.jsx': { skipped: 2, why: 'SVG <text> labels inside the wheel: SVG text scales with its drawing' },
+-  'src/tools/pieceGraph/PieceGraph.jsx': { skipped: 1, why: 'SVG <text> numbers along the axes: SVG text scales with its drawing, not the text setting' },
+-  'src/tools/waveGraph/WaveGraph.jsx': { skipped: 1, why: 'SVG <text> numbers along the axes: SVG text scales with its drawing, not the text setting' },
+   'src/tools/unitCircle/UnitCircle.jsx': { skipped: 1, why: 'SVG <text> labels around the circle: SVG text scales with its drawing, not the text setting' },
+   'src/components/assessment/GraphingCalculatorPanel.jsx': { pragma: 1, why: 'JSXGraph tick labels: JSXGraph appends its own px unit to fontSize, so calc() would be invalid; the labels are part of the graph' },
+   'src/components/teacher/caseReview/caseReview.css': { pragma: 1, why: 'the case-review print sheet (@media print): paper, like the PDF generators, not the screen' },
+diff --git a/tests/platform/shapesToolSwitch.test.mjs b/tests/platform/shapesToolSwitch.test.mjs
+index d39ca9cdf79355af42a54b7f53debfa8c0f6cf50..d441aa8af7d1e85a52729f4422a67ce0b96ff184 100644
+--- a/tests/platform/shapesToolSwitch.test.mjs
++++ b/tests/platform/shapesToolSwitch.test.mjs
+@@ -118,7 +118,7 @@ test('a submission is held only when what it needs is off', () => {
+   const box = { answerFields: [{ id: 'a', answerForm: 'exactAnswer' }] };
+   const { image } = PLANE_FIGURE_ITEMS;
+   assert.deepEqual([image, { ...image, toolId: undefined }, { ...image, type: 'numeric' }].map(newCourseItemIsOff), [false, false, false]);
+-  [PROOF_ITEMS.write, { ...image, toolId: 'proofBuilder' }, { type: 'multiAnswer', ...box }, { ...image, ...box }].forEach((question) => assert.equal(newCourseItemIsOff(question), true, JSON.stringify(question).slice(0, 80)));
++  [PROOF_ITEMS.write, ...['proofBuilder', 'unitCircle', 'pieceGraph', 'waveGraph'].flatMap((toolId) => [{ ...image, toolId }, { ...image, type: toolId }]), { type: 'multiAnswer', ...box }, { ...image, ...box }].forEach((question) => assert.equal(newCourseItemIsOff(question), true, JSON.stringify(question).slice(0, 80)));
+   for (const ordinary of [null, 'planeFigures', { type: 'numeric' }]) assert.equal(newCourseItemIsOff(ordinary), false);
+   const child = (flags) => {
+     const { NODE_TEST_CONTEXT: _parent, ...env } = process.env;
+diff --git a/tests/platform/toolResponseContracts.test.mjs b/tests/platform/toolResponseContracts.test.mjs
+index 9db895b77278b90f9f3963717fc85a9b3d49d41d..f6ba2d52f36cb8501608c15e2a8d1ebd690613d4 100644
+--- a/tests/platform/toolResponseContracts.test.mjs
++++ b/tests/platform/toolResponseContracts.test.mjs
+@@ -397,7 +397,9 @@ const SPOILED = {
+     'pieceGraph-three': ({ pieces }) => ({ pieces: pieces.slice(1) }),
+     'pieceGraph-parking': ({ pieces }) => ({ pieces: pieces.map(({ a, b }) => ({ a: { ...a, end: b.end }, b: { ...b, end: a.end } })) }),
+     'pieceGraph-corner': ({ pieces }) => ({ pieces: pieces.map(({ a, b }) => ({ a: { ...a, y: a.y + 1 }, b: { ...b, y: b.y + 1 } })) }),
++    'pieceGraph-thousands': ({ pieces: [first, ...rest] }) => ({ pieces: [{ ...first, b: { ...first.b, y: first.b.y + 1 } }, ...rest] }),
+     'waveGraph-sine': ({ middle, turn }) => ({ middle: { ...middle, y: middle.y - 1 }, turn }),
++    'waveGraph-thousands': ({ middle, turn }) => ({ middle: { ...middle, y: middle.y - 1 }, turn }),
+     'waveGraph-moved': ({ middle, turn }) => ({ middle, turn: { ...turn, x: 2 * middle.x - turn.x } }),
+     'waveGraph-told': ({ middle, turn }) => ({ middle, turn: { ...turn, y: turn.y + 1 } }),
+     'waveGraph-ferris': ({ middle, turn }) => ({ middle, turn: { ...turn, x: turn.x + Math.sign(turn.x - middle.x) } }),
+diff --git a/tests/platform/waveGraph.test.mjs b/tests/platform/waveGraph.test.mjs
+index 3eacf46488b2c7c58d7a3b1287bba5ca8d2454f3..c1d67fa00f54527ac36941045ba5bd723842714c 100644
+--- a/tests/platform/waveGraph.test.mjs
++++ b/tests/platform/waveGraph.test.mjs
+@@ -213,6 +213,7 @@ test('Pre-Flight stops a question that cannot be marked or whose answer would be
+   const told = buildAuthoringContract();
+   const own = told.slice(told.indexOf('## Sine and Cosine Graphs')).split('\n\n')[0];
+   assert.match(own, /`drawWave`/);
++  assert.match(own, /Not on a DOL, a quiz or a test yet\./);
+   const examples = [...own.matchAll(/`("wave": \{[^`]*\})`/g)].map(([, said]) => JSON.parse(`{${said}}`));
+   assert.equal(examples.length, 2);
+   examples.forEach((question) => assert.equal(readWave(question).ok, true, readWave(question).reason));
+-- 
+2.43.0
+

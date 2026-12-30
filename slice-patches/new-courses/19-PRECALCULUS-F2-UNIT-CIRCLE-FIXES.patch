@@ -1,0 +1,534 @@
+From 60db3023c300b8284fae08db4e26a43b5f14549c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:09:54 +0000
+Subject: [PATCH] The Unit Circle on a phone and by ear
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../unitCircle/unitCircleItems.mjs.json       |  1 +
+ .../unitCircle/unitCircleMath.mjs.json        |  4 +-
+ .../notes/precalculus-f2-unit-circle.md       |  3 +
+ .../contract/unitCircleIntent.js.json         |  1 +
+ .../src/tools/unitCircle/UnitCircle.jsx.json  | 19 +++-
+ .../toolMath/unitCircle/unitCircleItems.mjs   |  2 +-
+ .../toolMath/unitCircle/unitCircleMath.mjs    |  6 +-
+ scripts/lib/ciAreas.mjs                       |  1 +
+ src/platform/contract/unitCircleIntent.js     |  2 +-
+ src/tools/unitCircle/UnitCircle.jsx           | 81 ++++++++++++----
+ tests/browser/unitCircle.mjs                  | 92 ++++++++++++++++++-
+ tests/platform/unitCircleGrader.test.mjs      | 11 +++
+ tests/platform/unitCircleItems.test.mjs       |  8 +-
+ 13 files changed, 198 insertions(+), 33 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/precalculus-f2-unit-circle.md
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json
+index 7e7764b73a76dbccfaf9ca5206f930f273e21e4f..8115929fff8e84d23741a196477ccd5dab678e21 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleItems.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"7dbd9d890d8ca951","at":"+26","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+ {"key":"ebc77464b1b9bde0","at":"+1,80 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json
+index de680f08eb76da9de523f6b06f267a35500d4cd2..9484c480a7189a6855670c11d55810cd147eb05f 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/unitCircle/unitCircleMath.mjs.json
+@@ -1,3 +1,5 @@
+ [
+-{"key":"4296ef4f84964c4a","at":"+1,167 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
++{"key":"0bc7d6cb77be0008","at":"+112","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"4296ef4f84964c4a","at":"+1,167 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
++{"key":"d419faa3e5608c14","at":"+129,4","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/precalculus-f2-unit-circle.md b/docs/plans/switch-ledger/notes/precalculus-f2-unit-circle.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..3951cddcc33c334b444c4e73cc9c373d185a1c4e
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/precalculus-f2-unit-circle.md
+@@ -0,0 +1,3 @@
++# PRECALCULUS-F2-UNIT-CIRCLE-FIXES: the boxes
++
++Every hunk is box **(b)**: the Unit Circle, behind `NEW_COURSES`, off as shipped.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json
+index c5764aac3af06042c06db4e682148d706a785fd7..2ae045abfdb9d7d188527d8589516f449f761632 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/unitCircleIntent.js.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"ab6059ad46f4d438","at":"+21","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
+ {"key":"e2b9acc98a449324","at":"+1,24 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json b/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
+index b8541ed700fde5a2c3a6faa06b45e8f7ccd700aa..33035784914bb194caa6c6d3453a16e1b3535ed6 100644
+--- a/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/unitCircle/UnitCircle.jsx.json
+@@ -1,3 +1,20 @@
+ [
+-{"key":"a5778d39adf57ad9","at":"+1,273 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."}
++{"key":"00387b39ac814462","at":"+60,6","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"008218a51d4b3cd0","at":"+1","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"02827a9f2b3f0a98","at":"+154,14","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"02a0b07f79b57165","at":"+257,6","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"04c5a1626a308e3c","at":"+251","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"1aacda38cd13e49c","at":"+177","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"1d026e9698f48df3","at":"+182","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"2b396997a83d400e","at":"+172,0","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"2c295c1be30b29b5","at":"+169,3","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"432b9600c6d863be","at":"+129","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"582ae7a35995c34d","at":"+214,5","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"6075a1b032630a0a","at":"+69","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"9c0991c47440236d","at":"+135,16","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"a059eb1ae14f3d09","at":"+203,2","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"a5778d39adf57ad9","at":"+1,273 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle."},
++{"key":"d0b57d597a4e30df","at":"+131","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"e9095d51787b411d","at":"+295","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."},
++{"key":"edf0b13516f1f1e2","at":"+133","box":"b","what":"Behind NEW_COURSES, off as shipped: The Unit Circle on a phone and by ear."}
+ ]
+diff --git a/functions/shared/toolMath/unitCircle/unitCircleItems.mjs b/functions/shared/toolMath/unitCircle/unitCircleItems.mjs
+index 408ff8b7b717f4437dff6f79aaac9029c12e6bf9..032a50f2071136a082b7f5e0f450e508b9da0f65 100644
+--- a/functions/shared/toolMath/unitCircle/unitCircleItems.mjs
++++ b/functions/shared/toolMath/unitCircle/unitCircleItems.mjs
+@@ -23,7 +23,7 @@ import { marksOf } from '../partMarks.mjs';
+ import { angleText, issuedUnitCircle, readUnitCircle } from './unitCircleMath.mjs';
+ import { unitCircleParts } from './unitCircleMarks.mjs';
+ 
+-export const UNIT_CIRCLE_ITEMS_VERSION = 1;
++export const UNIT_CIRCLE_ITEMS_VERSION = 2;
+ export const UNIT_CIRCLE_TIERS = /* @__PURE__ */ Object.freeze(['easy', 'standard', 'challenge']);
+ 
+ /** The angles every course names: multiples of 30° and 45°, less than one turn. */
+diff --git a/functions/shared/toolMath/unitCircle/unitCircleMath.mjs b/functions/shared/toolMath/unitCircle/unitCircleMath.mjs
+index d8c94e089566e7c44504ba7e611f05dd4a4205ce..ffbc2270a34f22fcdbf07d2123cb249c8f58fe45 100644
+--- a/functions/shared/toolMath/unitCircle/unitCircleMath.mjs
++++ b/functions/shared/toolMath/unitCircle/unitCircleMath.mjs
+@@ -109,7 +109,7 @@ const marksWhere = (where) => {
+ export const readUnitCircle = (question = {}, { issued = false } = {}) => {
+   const fail = (reason) => ({ ok: false, reason });
+   const mode = UNIT_CIRCLE_MODES.includes(question.mode) ? question.mode : 'turnTo';
+-  const labels = question.labels === undefined ? 'quarters' : question.labels;
++  let labels = question.labels === undefined ? 'quarters' : question.labels;
+   if (!LABELS.includes(labels)) return fail(`has labels that are not one of ${LABELS.join(', ')}`);
+   const wholeTurns = question.wholeTurns !== false;
+   if (issued && question.angle === undefined && question.where === undefined) {
+@@ -126,6 +126,10 @@ export const readUnitCircle = (question = {}, { issued = false } = {}) => {
+   if (!angle) return fail('needs an angle on one of the 24 marks (every 15°, or π/12), such as "5π/6" or "-405°"');
+   if (Math.abs(angle.steps) > MAX_STEPS) return fail('has an angle of more than three whole turns');
+   if (angle.steps === 0) return fail('asks for a turn of 0, which is where the circle starts');
++  // One of the four quarter turns, written in its own unit: nothing is, unless the author asks, and then it is refused.
++  const written = labels === 'quarters' && [6, 12, 18].includes(angle.steps);
++  if (written && question.labels === undefined) labels = 'none';
++  else if (written) return fail(`has ${angleText(angle.steps, angle.unit)} written on the circle, which gives the answer. Use the labels "none"`);
+   if (labels === angle.unit) return fail(`has every angle written around the circle in ${angle.unit}, which gives the answer`);
+   return { ok: true, mode, unit: angle.unit, labels, wholeTurns, steps: angle.steps };
+ };
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index dd94a8129790d6d60b82c24d3cfc8de42299bb0c..5a9ebebdf33b0eedc0ab6f42c15fd5bc21787ac0 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -220,6 +220,7 @@ export const CI_AREAS = {
+     'tests/browser/planeFigures*',
+     'tests/browser/proofBuilder*',
+     'tests/browser/unitCircle*',
++    'tests/browser/support/touchEmulation*',
+     'tests/browser/exactAnswers*',
+     'tests/browser/newCourseWorksheet*',
+     'tests/browser/diagramLooks*',
+diff --git a/src/platform/contract/unitCircleIntent.js b/src/platform/contract/unitCircleIntent.js
+index e3164494d320efe29d96d5c1af3275ea7b3a96e2..9bee8ee278e679ec55b6d012cefca1773193e28c 100644
+--- a/src/platform/contract/unitCircleIntent.js
++++ b/src/platform/contract/unitCircleIntent.js
+@@ -18,7 +18,7 @@ export const circleContractLines = () => [
+   '- `turnToAngle`: the student turns the terminal side. `"angle": "5π/6"` or `"angle": "-405°"`, up to three whole turns either way. The direction and every whole turn count: −3π/4 is not 5π/4. Where any coterminal angle is right, add `"wholeTurns": false`.',
+   '- A turn in the real world is a good prompt: "A wheel turns clockwise through one and a quarter turns. Show the angle." with `"angle": "-450°"`.',
+   '- `markAnglesOnCircle`: the student marks every angle from 0 up to 2π where something is true. `"where": { "fn": "sin", "value": "-1/2" }` (fn sin, cos, tan, csc, sec or cot; value exact, such as "√3/2", "-1", "2√3/3" or "undefined"), or `"where": { "reference": "π/6" }` for every angle with that reference angle. Say 0 ≤ θ < 2π, or 0° ≤ θ < 360°, in the prompt.',
+-  '- `labels` is what is written around the circle: "quarters" (the default, the four quarter turns), "degrees", "radians" or "none". To ask for radians from degrees, give the angle in radians and `"labels": "degrees"`. Labels in the angle\'s own unit are refused, because they give the answer.',
++  '- `labels` is what is written around the circle: "quarters" (the default, the four quarter turns), "degrees", "radians" or "none". To ask for radians from degrees, give the angle in radians and `"labels": "degrees"`. Labels in the angle\'s own unit are refused, because they give the answer. For 90°, 180°, 270° or the same in radians, nothing is written unless `labels` says so, for the same reason.',
+   '- Do not author an answer: the platform works it out. Not on a DOL, a quiz or a test yet.',
+   '',
+ ];
+diff --git a/src/tools/unitCircle/UnitCircle.jsx b/src/tools/unitCircle/UnitCircle.jsx
+index f4688a1622972771889c9d5952dfae6cdc28490d..2bfa7ac70d3f1b056dd35e9ffcca4974eeb42410 100644
+--- a/src/tools/unitCircle/UnitCircle.jsx
++++ b/src/tools/unitCircle/UnitCircle.jsx
+@@ -1,4 +1,4 @@
+-import React, { useRef, useState } from 'react';
++import React, { useEffect, useRef, useState } from 'react';
+ import usePersistentToolState from '../shared/usePersistentToolState.js';
+ import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
+ import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
+@@ -57,10 +57,16 @@ export default function UnitCircle({ questionData = {}, onAction }) {
+   return <View questionData={questionData} read={read} onAction={onAction} />;
+ }
+ 
++/** The label written at a mark, for a screen reader: the drawing's own words are hidden from it. */
++const labelled = (read, steps) => {
++  const label = circleLabels(read).find(([mark]) => mark === markOf(steps));
++  return label ? `, labeled ${label[1]}` : '';
++};
++
+ /* The axes, the circle, its marks and what is written around it. `children` draws the student's work over it. */
+ function Circle({ read, children, svgProps }) {
+   return (
+-    <svg data-unit-circle="" viewBox={`0 0 ${SIZE} ${SIZE}`} {...svgProps} style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer', touchAction: 'pan-y', ...svgProps.style }} data-mm-drawing="">
++    <svg data-unit-circle="" viewBox={`0 0 ${SIZE} ${SIZE}`} {...svgProps} style={{ display: 'block', width: '100%', height: 'auto', background: 'var(--mm-graph-bg)', borderRadius: 10, border: '1px solid var(--mm-tint-border)', cursor: 'pointer', touchAction: 'pan-y' }} data-mm-drawing="">
+       <g aria-hidden="true">
+         <line x1="14" x2={SIZE - 14} y1={MIDDLE} y2={MIDDLE} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
+         <line y1="14" y2={SIZE - 14} x1={MIDDLE} x2={MIDDLE} style={{ stroke: 'var(--mm-graph-axis)' }} strokeWidth="1.5" data-mm-plane-part="axis" />
+@@ -120,36 +126,60 @@ function TurnTo({ questionData, read, onAction }) {
+   const [steps, setSteps] = usePersistentToolState('steps', null, { normalize: normalizeSteps });
+   const { feedback, clearFeedback, check } = useCheck(questionData, 'turnTo', { steps }, onAction);
+   useFieldUndoHistory({ questionData, fields: { steps: [steps, setSteps] }, onRestore: clearFeedback });
+-  // The turn while a finger or the mouse holds the side: a drag goes on past a whole turn.
++  // The pointer that holds the side, and the turn it has reached: a drag goes on past a whole turn.
+   const held = useRef(null);
++  const dragged = useRef(false);
+   const now = steps ?? 0;
+-  const turnBy = (from, by) => { const next = from + by; if (Math.abs(next) > MAX_STEPS) return from; clearFeedback(); setSteps(next); return next; };
++  const turnBy = (by) => { if (Math.abs(now + by) > MAX_STEPS) return; clearFeedback(); setSteps(now + by); };
+ 
+-  const press = (event) => {
+-    const mark = markAt(event);
+-    if (mark === null || event.button > 0) return;
+-    // A press goes to that mark inside the whole turn the student is in, forward or back.
+-    const next = Math.floor(now / MARKS) * MARKS + mark;
+-    held.current = turnBy(now, next - now);
++  // While a finger holds the side the page does not scroll under it. Chrome takes no touch-action from a shape inside
++  // an svg, and React's own touch listeners cannot refuse a scroll, so this one is the page's.
++  const circleRef = useRef(null);
++  useEffect(() => {
++    const circle = circleRef.current;
++    const stay = (event) => { if (held.current && event.cancelable) event.preventDefault(); };
++    circle.addEventListener('touchmove', stay, { passive: false });
++    return () => circle.removeEventListener('touchmove', stay);
++  }, []);
++  // Only the side is dragged, so a swipe that starts anywhere else on the circle scrolls the page; and only by the
++  // finger that took hold of it.
++  const hold = (event) => {
++    if (held.current) return;
++    dragged.current = false;
++    if (event.button > 0 || !event.target.closest('[data-unit-circle-side]')) return;
++    held.current = { pointer: event.pointerId, steps: now };
+     event.currentTarget.setPointerCapture?.(event.pointerId);
+   };
+   const drag = (event) => {
+-    const mark = held.current === null ? null : markAt(event);
++    if (held.current?.pointer !== event.pointerId) return;
++    const mark = markAt(event);
++    const by = mark === null ? 0 : markOf(mark - held.current.steps);
++    if (!by) return;
++    dragged.current = true;
++    // How far the finger has gone round, even past the most the side can turn: there the side waits for it to come back.
++    held.current.steps += by > MARKS / 2 ? by - MARKS : by;
++    const next = Math.max(-MAX_STEPS, Math.min(MAX_STEPS, held.current.steps));
++    if (next !== now) turnBy(next - now);
++  };
++  const letGo = (event) => { if (held.current?.pointer === event.pointerId) held.current = null; };
++  // A press goes to that mark, the way the student is turning and in the whole turn they are in.
++  const press = (event) => {
++    const mark = held.current || dragged.current ? null : markAt(event);
+     if (mark === null) return;
+-    const by = markOf(mark - held.current);
+-    if (by) held.current = turnBy(held.current, by > MARKS / 2 ? by - MARKS : by);
++    const way = now < 0 ? -1 : 1;
++    const next = way * (Math.floor(Math.abs(now) / MARKS) * MARKS + markOf(way * mark));
++    turnBy((Math.abs(next) > MAX_STEPS ? next - way * MARKS : next) - now);
+   };
+-  const letGo = () => { held.current = null; };
+   const KEYS = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: MARKS / 4, PageDown: -MARKS / 4 };
+   const onKeyDown = (event) => {
+     if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(KEYS, event.key)) return;
+     event.preventDefault();
+-    turnBy(now, KEYS[event.key]);
++    turnBy(KEYS[event.key]);
+   };
+ 
+   const [x, y] = at(now);
+   const words = steps === null ? 'Not turned yet' : turnText(now);
+-  const turnButton = (by, label) => <button type="button" data-unit-circle-turn={by} disabled={Math.abs(now + by) > MAX_STEPS} onClick={() => turnBy(now, by)} style={faded(Math.abs(now + by) > MAX_STEPS)}>{label}</button>;
++  const turnButton = (by, label) => <button type="button" data-unit-circle-turn={by} disabled={Math.abs(now + by) > MAX_STEPS} onClick={() => turnBy(by)} style={faded(Math.abs(now + by) > MAX_STEPS)}>{label}</button>;
+   return (
+     <Frame
+       questionData={questionData}
+@@ -170,8 +200,8 @@ function TurnTo({ questionData, read, onAction }) {
+         <Circle
+           read={read}
+           svgProps={{
+-            role: 'slider', tabIndex: 0, 'aria-label': 'Terminal side', 'aria-valuemin': -MAX_STEPS, 'aria-valuemax': MAX_STEPS, 'aria-valuenow': now,
+-            'aria-valuetext': words, onKeyDown, onPointerDown: press, onPointerMove: drag, onPointerUp: letGo, onPointerCancel: letGo, style: { touchAction: 'none' },
++            ref: circleRef, role: 'slider', tabIndex: 0, 'aria-label': 'Terminal side', 'aria-valuemin': -MAX_STEPS, 'aria-valuemax': MAX_STEPS, 'aria-valuenow': now,
++            'aria-valuetext': steps === null ? words : `${words}${labelled(read, now)}`, onKeyDown, onPointerDown: hold, onPointerMove: drag, onPointerUp: letGo, onPointerCancel: letGo, onClick: press,
+           }}
+         >
+           <g aria-hidden="true" style={{ stroke: 'var(--mm-primary)' }} fill="none">
+@@ -181,6 +211,11 @@ function TurnTo({ questionData, read, onAction }) {
+             {steps === null ? null : <line x1={MIDDLE} y1={MIDDLE} x2={x} y2={y} strokeWidth="4" data-mm-plane-part="cursor" />}
+             <circle cx={x} cy={y} r="10" style={{ fill: 'var(--mm-primary)', stroke: 'var(--mm-graph-bg)' }} strokeWidth="2.5" data-mm-plane-part="held" />
+           </g>
++          {/* What a finger takes hold of: wider than the side is drawn. */}
++          <g data-unit-circle-side="" aria-hidden="true" style={{ cursor: 'grab' }} fill="transparent" stroke="transparent">
++            <line x1={at(now, RADIUS * 0.3)[0]} y1={at(now, RADIUS * 0.3)[1]} x2={x} y2={y} strokeWidth="48" pointerEvents="all" />
++            <circle cx={x} cy={y} r="26" pointerEvents="all" />
++          </g>
+         </Circle>
+       )}
+     >
+@@ -213,12 +248,18 @@ function FindAngles({ questionData, read, onAction }) {
+   const onKeyDown = (event) => {
+     if (event.altKey || event.ctrlKey || event.metaKey) return;
+     if (Object.hasOwn(KEYS, event.key)) goTo(cursor + KEYS[event.key]);
++    else if (event.key === 'Home' || event.key === 'End') goTo(event.key === 'Home' ? 0 : MARKS - 1);
+     else if (event.key === ' ' || event.key === 'Enter') toggle(cursor);
+     else return;
+     event.preventDefault();
+     event.stopPropagation();
+   };
+-  const press = (event) => { const mark = markAt(event); if (mark !== null) toggle(mark); };
++  const press = (event) => {
++    // A screen reader's press names the mark, and may say nothing of where it is.
++    const named = event.target.getAttribute('data-unit-circle-mark');
++    const mark = named === null ? markAt(event) : Number(named);
++    if (mark !== null) toggle(mark);
++  };
+   const count = angles.length;
+   return (
+     <Frame
+@@ -251,7 +292,7 @@ function FindAngles({ questionData, read, onAction }) {
+                 data-unit-circle-mark={mark}
+                 role="checkbox"
+                 aria-checked={marked}
+-                aria-label={mark === 0 ? 'Mark 0, on the positive x-axis' : `Mark ${mark} of ${MARKS}`}
++                aria-label={`${mark === 0 ? 'Mark 0, on the positive x-axis' : `Mark ${mark} of ${MARKS}`}${labelled(read, mark)}`}
+                 tabIndex={mark === cursor ? 0 : -1}
+                 onFocus={() => setCursor(mark)}
+                 cx={cx}
+diff --git a/tests/browser/unitCircle.mjs b/tests/browser/unitCircle.mjs
+index 131ca299e1ef3f439e5384b6daa7f3b35a058405..0a5fb01afd6c68983e2c2aaa3ddc5cf89425183e 100644
+--- a/tests/browser/unitCircle.mjs
++++ b/tests/browser/unitCircle.mjs
+@@ -19,6 +19,7 @@
+ import assert from 'node:assert/strict';
+ import { mkdirSync, writeFileSync } from 'node:fs';
+ import path from 'node:path';
++import { screenshotKeepingTouch } from './support/touchEmulation.mjs';
+ 
+ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
+ const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
+@@ -51,6 +52,13 @@ const check = async (page, count) => {
+   await page.waitForFunction((wanted) => window.__mmGraded.length === wanted, count, { timeout: 10000 });
+   return page.evaluate(() => window.__mmGraded.at(-1));
+ };
++/** Where a part of the drawing is drawn, in marks from where it should be. */
++const offBy = async (page, selector, mark) => {
++  const [x, y] = await place(page, mark);
++  const box = await page.locator(selector).boundingBox();
++  return Math.hypot(box.x + box.width / 2 - x, box.y + box.height / 2 - y) / ((await page.locator(CIRCLE).boundingBox()).width * RADIUS * (Math.PI / 12));
++};
++const DOT = `${CIRCLE} circle[data-mm-plane-part="held"]`;
+ const words = (page) => page.locator('[data-unit-circle-words]').textContent();
+ /** Where a mark is on the screen, worked out here from its angle. */
+ const place = async (page, mark, out = 1) => {
+@@ -65,14 +73,14 @@ const captured = {};
+ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [390, 844, 'phone', false], [1366, 768, 'laptop', true], [390, 844, 'phone', true]]) {
+   const where = `${width}x${height}${issued ? ', issued by the server' : ''}`;
+   const open = async (item) => {
+-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1 });
++    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: device === 'phone' });
+     const errors = [];
+     // A worktree whose node_modules is a link serves the math fonts from outside its root (403); the app does not.
+     page.on('pageerror', (error) => errors.push(String(error?.message || error)));
+     page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$|\/@fs\/.*\.woff2$/.test(message.location().url || '')) errors.push(`${message.text()} ${message.location().url || ''}`); });
+     await page.goto(`${origin}/tests/browser/unitCircle.html?item=${item}${issued ? '&issued=1' : ''}`, { waitUntil: 'networkidle' });
+     await page.locator(CIRCLE).waitFor();
+-    return { page, errors, shot: async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `unit-circle-${name}-${device}${issued ? '-issued' : ''}.png`), fullPage: device === 'phone' }); } };
++    return { page, errors, shot: async (name) => { if (shots) await screenshotKeepingTouch(page, { path: path.join(shots, `unit-circle-${name}-${device}${issued ? '-issued' : ''}.png`), fullPage: device === 'phone' }); } };
+   };
+   const close = async ({ page, errors }, name) => {
+     if (issued) {
+@@ -102,7 +110,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await pressMany(page, 'PageDown', 2);
+     await pressMany(page, 'ArrowLeft', 2);
+     assert.equal(await words(page), '14 marks clockwise', where);
+-    assert.deepEqual(await page.locator(CIRCLE).evaluate((node) => [node.getAttribute('role'), node.getAttribute('aria-valuenow'), node.getAttribute('aria-valuetext')]), ['slider', '-14', '14 marks clockwise']);
++    assert.deepEqual(await page.locator(CIRCLE).evaluate((node) => [node.getAttribute('role'), node.getAttribute('aria-valuenow'), node.getAttribute('aria-valuetext')]), ['slider', '-14', '14 marks clockwise, labeled 150°']);
+     let graded = await check(page, 1);
+     assert.equal(graded.isCorrect, false, `${where}: −7π/6 is not 5π/6`);
+     if (issued) assert.equal(await page.getByText('the turn is a different angle').count(), 0);
+@@ -115,6 +123,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await pressMany(page, 'ArrowUp', 5);
+     await page.keyboard.press('ArrowDown');
+     assert.equal(await words(page), '10 marks counterclockwise', where);
++    assert.ok(await offBy(page, DOT, 10) < 0.1, `${where}: the side is drawn at 5π/6, up and to the left`);
+     graded = await check(page, 2);
+     assert.equal(graded.isCorrect, true, `${where}: 5π/6`);
+     await view.shot('turn-right');
+@@ -139,6 +148,24 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await close(view, 'back');
+   }
+ 
++  {
++    const { page } = await open('back');
++    // Three whole turns are the most by the keyboard too.
++    await page.locator(CIRCLE).focus();
++    await pressMany(page, 'PageDown', 14);
++    assert.equal(await words(page), '3 whole turns clockwise', where);
++    await pressMany(page, 'ArrowDown', 2);
++    assert.equal(await words(page), '3 whole turns clockwise', `${where}: the arrow keys stop there`);
++    // A press keeps the way the student is turning, and the start mark is the start.
++    await page.locator('[data-unit-circle-clear]').click();
++    await page.locator('[data-unit-circle-turn="-1"]').click();
++    await press(page, 21, 1.15);
++    assert.equal(await words(page), '3 marks clockwise', where);
++    await press(page, 0);
++    assert.equal(await words(page), 'No turn', where);
++    await page.close();
++  }
++
+   // −450° by dragging, clockwise past one whole turn; then back the other way and round again.
+   {
+     const view = await open('wheel'); const { page } = view;
+@@ -147,7 +174,12 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     assert.equal(await words(page), '1 whole turn and 3 marks counterclockwise', `${where}: a drag counts past one turn`);
+     await drag([3, 0, -3, -6, -9, -12, -15, -18, -21, -24, -27, -30, -33, -36, -39, -42, -45, -48, -51, -54]);
+     assert.equal(await words(page), '1 whole turn and 6 marks clockwise', `${where}: and back past the start`);
+-    // Three whole turns are the most.
++    // Three whole turns are the most, by dragging and by the button.
++    await drag(Array.from({ length: 21 }, (_, index) => -30 - index * 3));
++    assert.equal(await words(page), '3 whole turns clockwise', `${where}: a drag far past the most stops there`);
++    await drag([-72, -69, -66, -63, -60, -57, -54]);
++    assert.equal(await words(page), '2 whole turns and 6 marks clockwise', where);
++    await page.locator('[data-unit-circle-turn="24"]').click();
+     await page.locator('[data-unit-circle-turn="-24"]').click();
+     assert.equal(await page.locator('[data-unit-circle-turn="-24"]').isDisabled(), true);
+     await page.locator('[data-unit-circle-turn="24"]').click();
+@@ -156,6 +188,48 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await close(view, 'wheel');
+   }
+ 
++  // Fingers on the phone. A swipe that starts beside the side scrolls the page and turns nothing; a tap turns; a finger
++  // on the side drags it, and a second finger does nothing.
++  if (device === 'phone') {
++    const view = await open('side'); const { page } = view;
++    const touch = await page.context().newCDPSession(page);
++    const send = (type, points) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
++    const top = () => page.locator(CIRCLE).evaluate((node) => node.getBoundingClientRect().top);
++    await press(page, 12);
++    const words12 = await words(page);
++    const before = await top();
++    const [x, y] = await place(page, 2);
++    await send('touchStart', [[x, y]]);
++    for (let by = 20; by <= 200; by += 20) await send('touchMove', [[x, y - by]]);
++    await send('touchEnd', []);
++    await page.waitForFunction(([circle, was]) => document.querySelector(circle).getBoundingClientRect().top < was - 50, [CIRCLE, before], { timeout: 5000 }).catch(() => assert.fail(`${where}: a swipe over the circle did not scroll the page`));
++    assert.equal(await words(page), words12, `${where}: a swipe over the circle turns nothing`);
++    await page.touchscreen.tap(...await place(page, 2));
++    assert.equal(await words(page), '2 marks counterclockwise', `${where}: a tap turns`);
++    const [one, resting] = [await place(page, 2), await place(page, 14)];
++    const still = await top();
++    await send('touchStart', [one]);
++    await send('touchStart', [one, resting]);
++    for (let by = 1; by <= 6; by += 1) await send('touchMove', [one, [resting[0] + by, resting[1]]]);
++    assert.equal(await words(page), '2 marks counterclockwise', `${where}: a second finger turns nothing`);
++    for (let part = 1; part <= 6; part += 1) await send('touchMove', [await place(page, 2 + part), resting]);
++    await send('touchEnd', []);
++    assert.equal(await words(page), '8 marks counterclockwise', `${where}: the finger on the side drags it`);
++    assert.equal(await top(), still, `${where}: and the page stays`);
++    assert.ok(await offBy(page, DOT, 8) < 0.1, where);
++    // One finger, down the page, which has room to scroll back.
++    await page.touchscreen.tap(...await place(page, 10));
++    const path = [];
++    for (let mark = 10; mark <= 14; mark += 0.5) path.push(await place(page, mark));
++    const held = await top();
++    await send('touchStart', [path[0]]);
++    for (const point of path) await send('touchMove', [point]);
++    await send('touchEnd', []);
++    assert.equal(await words(page), '14 marks counterclockwise', `${where}: one finger drags the side down`);
++    assert.equal(await top(), held, `${where}: and the page still stays`);
++    await page.close();
++  }
++
+   // Any angle that ends where 7π/4 does: −π/4.
+   {
+     const view = await open('side'); const { page } = view;
+@@ -200,6 +274,16 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     const view = await open('reference'); const { page } = view;
+     assert.equal(await page.locator(`${CIRCLE} text`).count(), 16, `${where}: sixteen labels`);
+     await view.shot('reference-start');
++    for (const mark of [0, 4, 9, 20]) assert.ok(await offBy(page, `[data-unit-circle-mark="${mark}"]`, mark) < 0.1, `${where}: mark ${mark} is drawn at ${mark * 15}°`);
++    const [label] = await page.locator(`${CIRCLE} text`).filter({ hasText: /^π\/3$/ }).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().bottom));
++    assert.ok(label < (await place(page, 0))[1], `${where}: π/3 is written above the x-axis`);
++    // The labels are read aloud with their marks; a mark with none is only counted.
++    assert.deepEqual(await page.locator('[data-unit-circle-mark]').evaluateAll((nodes) => [0, 2, 5].map((mark) => nodes[mark].getAttribute('aria-label'))), ['Mark 0, on the positive x-axis, labeled 0', 'Mark 2 of 24, labeled π/6', 'Mark 5 of 24']);
++    await page.locator('[data-unit-circle-mark="0"]').focus();
++    await page.keyboard.press('End');
++    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-unit-circle-mark')), '23');
++    await page.keyboard.press('Home');
++    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-unit-circle-mark')), '0');
+     for (const mark of [4, 8, 16, 20]) await press(page, mark);
+     assert.equal(await page.locator('[data-unit-circle-mark][aria-checked="true"]').count(), 4);
+     assert.equal((await check(page, 1)).isCorrect, true, where);
+diff --git a/tests/platform/unitCircleGrader.test.mjs b/tests/platform/unitCircleGrader.test.mjs
+index f408b2975db92644bb8861265d694b264e89db82..1839234277533d71459fdab517f00342b2e2baa1 100644
+--- a/tests/platform/unitCircleGrader.test.mjs
++++ b/tests/platform/unitCircleGrader.test.mjs
+@@ -101,6 +101,11 @@ test('no part names an angle the student did not mark', () => {
+   const { parts } = mark(ITEMS.reference, { angles: [4, 5] });
+   assert.deepEqual(parts.map(({ id, isCorrect, response }) => [id, isCorrect, response]), [['marked-1', true, 'π/3'], ['marked-2', false, '5π/12'], ['missing-1', false, ''], ['missing-2', false, ''], ['missing-3', false, '']]);
+   assert.doesNotMatch(JSON.stringify(parts), /2π\/3|4π\/3|5π\/3/);
++  // A part for a missed angle is the same words whichever was missed: nothing in it, its label either, tells them apart.
++  const missing = (question, angles) => mark(question, { angles }).parts.filter((part) => part.id.startsWith('missing-'));
++  const same = (index) => ({ id: `missing-${index + 1}`, label: 'An angle not marked', isComplete: true, isCorrect: false, response: '', credit: 0, weight: 1 });
++  [4, 8, 16, 20].forEach((found) => assert.deepEqual(missing(ITEMS.reference, [found]), [0, 1, 2].map(same), `only ${found} found`));
++  [14, 22].forEach((found) => assert.deepEqual(missing(ITEMS.sine, [found]), [same(0)], `only ${found} found`));
+ });
+ 
+ test('a question that cannot be asked is refused, with the reason, and never marked', () => {
+@@ -112,6 +117,7 @@ test('a question that cannot be asked is refused, with the reason, and never mar
+     [{ ...turn, angle: '0°' }, /turn of 0/],
+     [{ ...turn, angle: '1095°' }, /more than three whole turns/],
+     [{ ...turn, labels: 'radians' }, /which gives the answer/],
++    [{ ...turn, angle: '270°', labels: 'quarters' }, /270° written on the circle/],
+     [{ ...turn, labels: 'all' }, /labels that are not one of/],
+     [{ ...turn, mode: 'draw' }, /mode must be/],
+     [{ ...turn, wholeTurns: 'no' }, /wholeTurns must be true or false/],
+@@ -130,6 +136,11 @@ test('a question that cannot be asked is refused, with the reason, and never mar
+ });
+ 
+ test('what is written around the circle', () => {
++  // Never the angle asked for: a quarter turn, unless the author asks for the other unit, has nothing written.
++  const labelsFor = (angle, labels) => readUnitCircle({ mode: 'turnTo', angle, labels }).labels;
++  assert.deepEqual(['90°', 'π', '3π/2'].map((angle) => labelsFor(angle)), ['none', 'none', 'none']);
++  assert.deepEqual(['60°', '-90°', '450°', '2π'].map((angle) => labelsFor(angle)), ['quarters', 'quarters', 'quarters', 'quarters']);
++  assert.equal(labelsFor('3π/2', 'degrees'), 'degrees');
+   assert.deepEqual(circleLabels({ labels: 'quarters', unit: 'radians' }), [[0, '0'], [6, 'π/2'], [12, 'π'], [18, '3π/2']]);
+   assert.deepEqual(circleLabels({ labels: 'none', unit: 'radians' }), []);
+   // Labels keep their own unit, whatever the question's is.
+diff --git a/tests/platform/unitCircleItems.test.mjs b/tests/platform/unitCircleItems.test.mjs
+index 2da81d156634e6d5ba4306b2636c16303f0a57b4..5ea47d9b186d0719d2a889e9cef590c31af8fd4e 100644
+--- a/tests/platform/unitCircleItems.test.mjs
++++ b/tests/platform/unitCircleItems.test.mjs
+@@ -12,9 +12,9 @@ const { UNIT_CIRCLE_ITEMS_VERSION, UNIT_CIRCLE_TIERS, gradeUnitCircleItem, publi
+ const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
+ 
+ const PINNED = [
+-  ['easy', 'Turn the terminal side to 120°.', 8],
+-  ['standard', 'Turn the terminal side to −540°.', 12],
+-  ['challenge', 'Mark every angle θ, 0 ≤ θ < 2π, where csc θ = −√2.', 22],
++  ['easy', 'Turn the terminal side to 11π/6.', 8],
++  ['standard', 'Mark every angle θ, 0 ≤ θ < 2π, where sin θ = −√2/2.', 14],
++  ['challenge', 'Mark every angle θ, 0 ≤ θ < 2π, where cot θ = −√3.', 22],
+ ];
+ const SEEDS = Array.from({ length: 1000 }, (_, seed) => seed);
+ const itemsOf = (tier) => SEEDS.map((seed) => unitCircleItem({ seed, tier }));
+@@ -45,7 +45,7 @@ const answerTo = (prompt) => {
+ };
+ 
+ test('a seed always makes the same item, and these are pinned: a change to them must bump the version', () => {
+-  assert.equal(UNIT_CIRCLE_ITEMS_VERSION, 1);
++  assert.equal(UNIT_CIRCLE_ITEMS_VERSION, 2);
+   const pinned = UNIT_CIRCLE_TIERS.map((tier) => { const { question, expectedSeconds } = unitCircleItem({ seed: 'pin', tier }); return [tier, question.prompt, expectedSeconds]; });
+   assert.deepEqual(pinned, PINNED);
+   assert.deepEqual(unitCircleItem({ seed: 'pin', tier: 'easy' }), unitCircleItem({ seed: 'pin', tier: 'easy' }));
+-- 
+2.43.0
+

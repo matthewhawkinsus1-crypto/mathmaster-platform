@@ -1,6 +1,6 @@
-From 92720ae25b751ab2ae178d3a7db8488dce17d012 Mon Sep 17 00:00:00 2001
+From 074c17d5b1efe8d3004b77ca9bd81e7181a65ec7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 07:39:36 +0000
+Date: Wed, 30 Dec 2026 09:42:55 +0000
 Subject: [PATCH] Unfinished answer: a second button submits it as it is and
  uses a try
 
@@ -14,7 +14,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../serverGrading/unfinishedWork.mjs.json     |  1 +
  .../notes/unfinished-uses-no-try.md           |  7 ++
  .../tools/shared/unfinishedSubmit.jsx.json    | 19 ++++-
- .../tools/shared/unfinishedToolWork.jsx.json  |  6 +-
+ .../tools/shared/unfinishedToolWork.jsx.json  |  6 ++
  functions/shared/pathToolContracts.mjs        |  5 ++
  functions/shared/serverGrading/blankRules.mjs |  9 ++-
  .../serverGrading/unfinishedResponse.mjs      |  5 +-
@@ -25,10 +25,11 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  tests/browser/unfinishedAnswer.mjs            | 17 ++++-
  .../platform/unfinishedAnswerScreen.test.mjs  |  2 +-
  .../platform/unfinishedAnswerServer.test.mjs  | 57 +++++++++++++-
- 19 files changed, 222 insertions(+), 34 deletions(-)
+ 19 files changed, 223 insertions(+), 33 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index c18d57a15..7e58450e1 100644
+index c18d57a1545aa8bde6375aa40b9b9e4fb5d1fadb..7e58450e1fcf084b154f082b26bb7f8cb2696d20 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -181,7 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -41,7 +42,7 @@ index c18d57a15..7e58450e1 100644
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
 diff --git a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
-index 327f2c9d7..f1062bd4b 100644
+index 327f2c9d7d0e99e528bc0bd2da7b574d57681232..f1062bd4b071e02fc182d4834333bd41d124ff8c 100644
 --- a/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/pathToolContracts.mjs.json
 @@ -4,5 +4,7 @@
@@ -54,7 +55,7 @@ index 327f2c9d7..f1062bd4b 100644
 +{"key":"e75b3e136fd36cf2","at":"+41","box":"c","what":"The name of the second button's mark, or an import for it."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
-index 1febf1519..7607a7d1e 100644
+index 1febf15194e81ddd67aa8e9adabd8748cbee8350..7607a7d1e3a32a36b2015fabe430183c496b9780 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
 @@ -1,3 +1,5 @@
@@ -65,7 +66,7 @@ index 1febf1519..7607a7d1e 100644
 +{"key":"f8dc24d426c80b3f","at":"+132,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
-index 20969ef6f..aa57fe4b0 100644
+index 20969ef6ffb988f94e380674c31f06b531cdc06e..aa57fe4b0d29738d51fe3e1971e284caa48f329c 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedResponse.mjs.json
 @@ -1,3 +1,5 @@
@@ -75,7 +76,7 @@ index 20969ef6f..aa57fe4b0 100644
  {"key":"de4c2e8e77f294a3","at":"+1,46 (added)","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
-index 2d62f4f71..533c0fb12 100644
+index 2d62f4f717c7ffea39990b1b6e74b881af59cc98..533c0fb12586ad98e062ed08a05e6ee8ac73d65f 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
 @@ -1,3 +1,4 @@
@@ -84,7 +85,7 @@ index 2d62f4f71..533c0fb12 100644
  {"key":"f6b00986c40a6d32","at":"+1,449 (added)","box":"b","what":"The rule that lists what is missing from an answer in fourteen tools. Nothing asks it: no screen and no server file imports it, so on or off nothing changes yet."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
-index 9a4d09be2..a44c9c7ac 100644
+index 9a4d09be259d293b63f6290127b2fa6772697b4b..a44c9c7ac738cb10ef142a524ce7b16adbbe508a 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
 @@ -1,4 +1,5 @@
@@ -94,7 +95,7 @@ index 9a4d09be2..a44c9c7ac 100644
  {"key":"7096674e9c7cd268","at":"+1,58 (added)","box":"b","what":"What the rule is written with: an empty box, a half-typed one, an answer. Nothing asks it yet."},
  {"key":"dd1541f49f3ca272","at":"+50","box":"c","what":"Each part also says whether it is a box the student types in. Nothing marks or shows anything from it with the switch off."}
 diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
-index 22c204aad..767bb6c86 100644
+index 22c204aadf6d5c878f50a2b180efb9e41430745a..767bb6c862d0d427082f49ff7aaa681ffbfeb89a 100644
 --- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
 +++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
 @@ -29,4 +29,11 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
@@ -110,7 +111,7 @@ index 22c204aad..767bb6c86 100644
 +
  Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
-index 831680194..af268c7c2 100644
+index 8316801946a4b52d48a6457677035c106d759533..af268c7c2279350b5720f3e42c4bf8cfceeb4908 100644
 --- a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
 @@ -1,3 +1,20 @@
@@ -136,20 +137,19 @@ index 831680194..af268c7c2 100644
 +{"key":"ff2527a5d9c34f44","at":"+89,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button, Submit it unfinished — uses a try."}
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
-index 03a9677a8..af0dd2a0e 100644
---- a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..863882949ad80777a533a8d29268a78ee9b18ae6
+--- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
-@@ -1,3 +1,7 @@
- [
--{"key":"26f1d3b4e9f438af","at":"+1,84 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's live work is read for what is missing."}
+@@ -0,0 +1,6 @@
++[
 +{"key":"154524bdd26ae562","at":"+37,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
-+{"key":"26f1d3b4e9f438af","at":"+1,84 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's live work is read for what is missing."},
 +{"key":"3e746ade04825e23","at":"+57","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
 +{"key":"732a469957a59e55","at":"+66,21","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."},
 +{"key":"b257b16c09509ff3","at":"+64","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the second button sends the work with its mark."}
- ]
++]
 diff --git a/functions/shared/pathToolContracts.mjs b/functions/shared/pathToolContracts.mjs
-index 5b078020d..a4784956c 100644
+index 5b078020d6580f8f2c9372ec0f349fa1c6170506..a4784956c9556dc8652a99b58d2ce6431b7868a8 100644
 --- a/functions/shared/pathToolContracts.mjs
 +++ b/functions/shared/pathToolContracts.mjs
 @@ -38,6 +38,7 @@
@@ -172,7 +172,7 @@ index 5b078020d..a4784956c 100644
    } catch (error) {
      return { ...graded(false), rejected: true, reason: 'malformed_response', detail: String(error?.message || '').slice(0, 200) };
 diff --git a/functions/shared/serverGrading/blankRules.mjs b/functions/shared/serverGrading/blankRules.mjs
-index 16a21650a..a45a41f07 100644
+index 16a21650a6ea73a6a29044d8105fd1804b877244..a45a41f07e1eabdf60cdd4d20ecdab37d5900262 100644
 --- a/functions/shared/serverGrading/blankRules.mjs
 +++ b/functions/shared/serverGrading/blankRules.mjs
 @@ -129,6 +129,13 @@ export const BLANK_RULES = Object.freeze({
@@ -197,7 +197,7 @@ index 16a21650a..a45a41f07 100644
 +  work: globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ !== false ? withoutMark(work) : work,
  });
 diff --git a/functions/shared/serverGrading/unfinishedResponse.mjs b/functions/shared/serverGrading/unfinishedResponse.mjs
-index 647279ef2..051b5478e 100644
+index 647279ef20b491240a37391b747f498d0715ef9e..051b5478e31cf69e76f5bcacf08847ba3a02b721 100644
 --- a/functions/shared/serverGrading/unfinishedResponse.mjs
 +++ b/functions/shared/serverGrading/unfinishedResponse.mjs
 @@ -15,14 +15,15 @@ import { unfinishedAnswerUsesNoTryOn } from '../unfinishedAnswerSwitch.mjs';
@@ -219,7 +219,7 @@ index 647279ef2..051b5478e 100644
  
  /** An assignment's or a Recovery question's response, as the device sent it. */
 diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
-index de63dd377..771229ad6 100644
+index de63dd377d7a1b12b73a3937c05e990af7ecb85f..771229ad6a12fa3925f15a8b74c5a4ab46d93dfa 100644
 --- a/functions/shared/serverGrading/unfinishedRules.mjs
 +++ b/functions/shared/serverGrading/unfinishedRules.mjs
 @@ -414,6 +414,8 @@ const representationBridge = (question, mode, work) => {
@@ -232,7 +232,7 @@ index de63dd377..771229ad6 100644
    complexPlaneLab,
    exponentialLogBridge,
 diff --git a/functions/shared/serverGrading/unfinishedWork.mjs b/functions/shared/serverGrading/unfinishedWork.mjs
-index 34d882ff3..9c78df4d4 100644
+index 34d882ff3200dd4017a0fe70963a60d62a5135a7..9c78df4d4a7b6bc6578b3733fd97b038fda14ce9 100644
 --- a/functions/shared/serverGrading/unfinishedWork.mjs
 +++ b/functions/shared/serverGrading/unfinishedWork.mjs
 @@ -55,5 +55,12 @@ export const choice = (id, name, value, options = null) => ({
@@ -249,7 +249,7 @@ index 34d882ff3..9c78df4d4 100644
  export const list = (value) => (Array.isArray(value) ? value : []);
  export const record = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
 diff --git a/src/tools/shared/unfinishedSubmit.jsx b/src/tools/shared/unfinishedSubmit.jsx
-index 286a4bebd..3eea79c8b 100644
+index 286a4bebdf52de8f6b78dae5678e4914cf1de5ea..3eea79c8b82f68bd3bdd89b9cbd9b34d53d51e5b 100644
 --- a/src/tools/shared/unfinishedSubmit.jsx
 +++ b/src/tools/shared/unfinishedSubmit.jsx
 @@ -16,8 +16,10 @@
@@ -384,10 +384,10 @@ index 286a4bebd..3eea79c8b 100644
        button.removeEventListener('click', press);
      };
 diff --git a/src/tools/shared/unfinishedToolWork.jsx b/src/tools/shared/unfinishedToolWork.jsx
-index 7e4afd65e..2a59624d0 100644
+index dcc7c964d082a015763eb356f53afdfa6d6ec5e0..8169849ec8adb0b557ea1a11f5666e8e83fb8319 100644
 --- a/src/tools/shared/unfinishedToolWork.jsx
 +++ b/src/tools/shared/unfinishedToolWork.jsx
-@@ -34,6 +34,8 @@ const wrap = (toolId, Tool, declaration, questionRef) => function ToolThatWaitsF
+@@ -37,6 +37,8 @@ const wrap = (toolId, Tool, declaration) => function ToolThatWaitsForAFinishedAn
    // work again, so a change on every report would never end.
    const [found, setFound] = useState({ question: null, parts: [], says: '[]' });
    const latest = useRef(null);
@@ -396,7 +396,7 @@ index 7e4afd65e..2a59624d0 100644
    useEffect(() => {
      let mounted = true;
      void loadRules().then((loaded) => { if (mounted && loaded) setRuleReady(true); });
-@@ -52,18 +54,36 @@ const wrap = (toolId, Tool, declaration, questionRef) => function ToolThatWaitsF
+@@ -55,18 +57,36 @@ const wrap = (toolId, Tool, declaration) => function ToolThatWaitsForAFinishedAn
    useEffect(() => { if (ruleReady && latest.current?.question === questionRef.current) look(latest.current.work); }, [ruleReady, look]);
    // A host that names the action (a secure Test's "Save answer") takes unfinished work; a closed question takes none.
    const waits = Boolean(ruleReady && reportWork && !submitLabel && !questionTerminal);
@@ -439,7 +439,7 @@ index 7e4afd65e..2a59624d0 100644
      <UnfinishedPartsContext.Provider value={missing}>
        <ToolRuntimeContext.Provider value={value}>
 diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
-index 90e161c0a..d3ccda218 100644
+index 90e161c0aebae18caf08d981d32e68434dd69884..d3ccda218c75e54df19fae2e835eecf22290a3fd 100644
 --- a/tests/browser/unfinishedAnswer.mjs
 +++ b/tests/browser/unfinishedAnswer.mjs
 @@ -6,7 +6,8 @@
@@ -492,7 +492,7 @@ index 90e161c0a..d3ccda218 100644
    await context.close();
  };
 diff --git a/tests/platform/unfinishedAnswerScreen.test.mjs b/tests/platform/unfinishedAnswerScreen.test.mjs
-index 6211ff47f..90978df7b 100644
+index 6211ff47fb283d69ae12a9494e8feec7bb005420..90978df7b977bc6b2080d476593e1c059eff590f 100644
 --- a/tests/platform/unfinishedAnswerScreen.test.mjs
 +++ b/tests/platform/unfinishedAnswerScreen.test.mjs
 @@ -39,7 +39,7 @@ const buttonWords = async (name, props, parts) => {
@@ -505,7 +505,7 @@ index 6211ff47f..90978df7b 100644
    return { own: read(draw(React.createElement(Probe))), stage: read(draw(React.createElement(NoTryCostScope, null, React.createElement(Probe)))) };
  };
 diff --git a/tests/platform/unfinishedAnswerServer.test.mjs b/tests/platform/unfinishedAnswerServer.test.mjs
-index 39fda5aa6..56cd176e2 100644
+index 39fda5aa642c833c50abc75cd5be9e4ce8be1760..56cd176e2d35239d850a11dc4825554fd084b622 100644
 --- a/tests/platform/unfinishedAnswerServer.test.mjs
 +++ b/tests/platform/unfinishedAnswerServer.test.mjs
 @@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';

@@ -1,0 +1,361 @@
+From a967694ddf3f0636e423890d4962afa290174270 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:08:54 +0000
+Subject: [PATCH] A printed grid has whole numbers with room for each
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../notes/geometry-a8-audit-fixes.md          |  1 +
+ .../assignmentWorksheetVisuals.js.json        |  6 +++
+ .../resources/newCourseWorksheet.js.json      |  2 +
+ .../resources/assignmentWorksheetVisuals.js   | 23 +++++++--
+ src/platform/resources/newCourseWorksheet.js  |  4 +-
+ tests/browser/newCourseWorksheet.mjs          |  6 ++-
+ tests/browser/newCourseWorksheetMain.jsx      | 15 +++++-
+ tests/browser/proofBuilder.mjs                | 18 ++++---
+ tests/platform/exactAnswerPads.test.mjs       |  7 +++
+ tests/platform/newCourseWorksheet.test.mjs    | 49 ++++++++++++++++++-
+ 10 files changed, 112 insertions(+), 19 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md
+
+diff --git a/docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md b/docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4eaf0613a15d86219a1ed7f3266eacb208f1de7a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-a8-audit-fixes.md
+@@ -0,0 +1 @@
++- `src/platform/resources/assignmentWorksheetVisuals.js`, `newCourseWorksheet.js`: the printed grid a figure is moved on has whole numbers only, with room for each. Asked for by `newCourseWorksheet.js` alone, behind `NEW_COURSES` or `SHAPES_TOOL`.
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+index ba3eb76f8d8d8151cf33fb9af7deac31291515d1..d74290e990f917719a0f51d30e1955bec58eaae9 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetVisuals.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"06d4a081c6113b66","at":"+202","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"0b57522d99528a54","at":"+124,2","box":"d","what":"Worksheet lane, patch 16: the same questions on fewer printed pages. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"11ecb9d1e988f0d1","at":"+396","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"18393174d769747e","at":"+451,9","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -11,7 +12,9 @@
+ {"key":"2e07bb63befbad83","at":"+360,2","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"33b62559ed0e956d","at":"+179","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"3842d57031393cac","at":"+440,2","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"3ab637d134708bab","at":"+195","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"3aff06c89000ea46","at":"+65","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"429cce2632c5db39","at":"+178,2","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"494562df1fb79de3","at":"+331,7","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+ {"key":"4fe8b8c37e64924c","at":"+447,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"58f36a17312f99d4","at":"+429","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+@@ -36,6 +39,7 @@
+ {"key":"a2e8912aac60965d","at":"+186","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"a3d4348cf9bb0125","at":"+553,3","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+ {"key":"a4c109e6c9e42a91","at":"+415,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
++{"key":"a516919d5ad0a89c","at":"+80,13","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"a7699c372edd6dd2","at":"+98,17","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"b3c0c83c136b5cc3","at":"+585","box":"d","what":"Worksheet lane, patch 7: sort cards, figures to match, choices about a graph and response formats are printed, in the screen's order and empty for a pencil (91 more built-in questions whole); raised numbers in a plain-words fraction are set as powers. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsCards.test.mjs and worksheetDrawsEveryPart.test.mjs."},
+ {"key":"b6880ed980572caa","at":"+466,7","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+@@ -46,10 +50,12 @@
+ {"key":"ced951bcf4a0e444","at":"+410,2","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"cf2a5b4026336636","at":"+423,2","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
+ {"key":"dc991c32097ce1ab","at":"+116","box":"d","what":"Worksheet lane, patch 5: where a question's screen gives a plane, a number line or a graph, the sheet prints one (203 more built-in questions whole). Windows fitted to the answer print without numbers, and a graph the student is to make is not drawn. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetGivesRoomToDraw.test.mjs."},
++{"key":"dea6ce0cf41ca9e6","at":"+181","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"deba281a8110878f","at":"+476,4","box":"d","what":"Worksheet lane, patch 10: a teacher's own lesson stays on the paper: words, formulas and tables longer or wider than a page part where they may, a picture is said not to be on the sheet, and the captions and side names of graphs and matrices print (7 built-in questions lacked them). No built-in table changes. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetLongContent.test.mjs."},
+ {"key":"e06a8ad6c925326d","at":"+538","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e5ec3b525fc3f243","at":"+504,4","box":"d","what":"Worksheet lane, patch 8: a question answered step by step prints every step, in the screen's words and order: features of a graph, models, tables, a line in every form, relations, data, expressions, matrices (63 more built-in questions whole). A plane is printed only where a step asks for a graph. No answer is printed. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPrintsSteps.test.mjs."},
+ {"key":"e884a47e1d88bbb8","at":"+321,19","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
++{"key":"f4716ef2ee9e5815","at":"+185","box":"b","what":"the printed grid of Shapes on the Plane, asked for only with NEW_COURSES or SHAPES_TOOL on; notes/geometry-a8-audit-fixes.md"},
+ {"key":"f6cc3137142337d6","at":"+250,51","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"f6f8f8a172ea0e0c","at":"+560","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index dfcafe8b36427a4b7c460ef0d51134b877a17600..8b23a35e73a033311dff328a450c3a1c81584910 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -2,8 +2,10 @@
+ {"key":"2541d450338826cd","at":"+15","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"399d2421d546ad98","at":"+1,127 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: A proof and a figure to move print what they ask, and their answers."},
+ {"key":"4baf6643c20719b9","at":"+30,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"4d525d8a73b18adc","at":"+122","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"4ea949979c8e9137","at":"+103,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"7e7be34e594375e4","at":"+20,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
++{"key":"952fd5611badbd42","at":"+119,0","box":"b","what":"Behind NEW_COURSES, off as shipped: A printed grid has whole numbers with room for each."},
+ {"key":"aad11508fb3cdb57","at":"+26","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."},
+ {"key":"e12fc841d0af4584","at":"+35","box":"b","what":"Behind NEW_COURSES, off as shipped: Exact answers: what their audits asked for."}
+ ]
+diff --git a/src/platform/resources/assignmentWorksheetVisuals.js b/src/platform/resources/assignmentWorksheetVisuals.js
+index edd730e18a16142aa7154e158e9049025b4ba74c..a724507799a5e4f78184a2adf080089afaceff86 100644
+--- a/src/platform/resources/assignmentWorksheetVisuals.js
++++ b/src/platform/resources/assignmentWorksheetVisuals.js
+@@ -77,6 +77,19 @@ const ticks = (min, max, requested) => {
+   return values;
+ };
+ 
++/*
++ * The grid a figure is moved on (newCourseWorksheet.js): whole numbers only, the
++ * same on both axes. A line at every unit while they can be told apart, and a
++ * number as often as there is room for one. `unit` is how long 1 is on paper.
++ */
++const wholeGrid = ({ xMin, xMax, yMin, yMax }, unit) => {
++  const steps = [1, 10, 100, 1000, 10000, 100000].flatMap((ten) => [ten, 2 * ten, 5 * ten]);
++  const line = steps.find((step) => step * unit >= 7) || steps.at(-1);
++  const label = steps.find((step) => step % line === 0 && step * unit >= 11 + 4 * String(Math.ceil(Math.max(...[xMin, xMax, yMin, yMax].map(Math.abs)))).length) || line;
++  const every = (step, min, max) => Array.from({ length: Math.max(0, Math.floor(max / step) - Math.ceil(min / step) + 1) }, (_, index) => (Math.ceil(min / step) + index) * step);
++  return [every(line, xMin, xMax), every(line, yMin, yMax), every(label, xMin, xMax), every(label, yMin, yMax)];
++};
++
+ const normalizeGraph = (source = {}, plotAspect = undefined) => {
+   const graph = {
+     ...source,
+@@ -162,12 +175,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   addSvg(svg, 'rect', { x: pad, y: pad, width: plotW, height: plotH, fill: '#fff', stroke: '#b9c0c8' });
+   const xTicks = ticks(xMin, xMax, graph.xStep);
+   const yTicks = ticks(yMin, yMax, graph.yStep);
++  const whole = ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) || (globalThis.__SHAPES_TOOL__ ?? SHAPES_TOOL)) && graph.wholeGrid
++    ? wholeGrid({ xMin, xMax, yMin, yMax }, Math.min(plotW / (xMax - xMin), plotH / (yMax - yMin))) : null;
+ 
+-  xTicks.forEach((tick) => {
++  (whole ? whole[0] : xTicks).forEach((tick) => {
+     const x = xTo(tick);
+     addSvg(svg, 'line', { x1: x, y1: pad, x2: x, y2: pad + plotH, stroke: '#e8eaed', 'stroke-width': 1 });
+   });
+-  yTicks.forEach((tick) => {
++  (whole ? whole[1] : yTicks).forEach((tick) => {
+     const y = yTo(tick);
+     addSvg(svg, 'line', { x1: pad, y1: y, x2: pad + plotW, y2: y, stroke: '#e8eaed', 'stroke-width': 1 });
+   });
+@@ -177,14 +192,14 @@ const graphVisual = (visual = {}, { blank = false, compact = false } = {}) => {
+   addSvg(svg, 'line', { x1: pad, y1: axisX, x2: pad + plotW, y2: axisX, stroke: '#5f6368', 'stroke-width': 2 });
+   addSvg(svg, 'line', { x1: axisY, y1: pad, x2: axisY, y2: pad + plotH, stroke: '#5f6368', 'stroke-width': 2 });
+ 
+-  (visual.unnumbered || !shows('showXTickLabels') ? [] : xTicks).forEach((tick) => {
++  (visual.unnumbered || !shows('showXTickLabels') ? [] : whole ? whole[2] : xTicks).forEach((tick) => {
+     if (Math.abs(tick) < 1e-9) return;
+     addSvg(svg, 'text', {
+       x: xTo(tick), y: Math.min(height - 5, axisX + 16),
+       'text-anchor': 'middle', 'font-size': compact ? 8 : 9, fill: '#5f6368',
+     }, tick);
+   });
+-  (visual.unnumbered || !shows('showYTickLabels') ? [] : yTicks).forEach((tick) => {
++  (visual.unnumbered || !shows('showYTickLabels') ? [] : whole ? whole[3] : yTicks).forEach((tick) => {
+     if (Math.abs(tick) < 1e-9) return;
+     addSvg(svg, 'text', {
+       x: Math.max(8, axisY - 6), y: yTo(tick) + 3,
+diff --git a/src/platform/resources/newCourseWorksheet.js b/src/platform/resources/newCourseWorksheet.js
+index cfab04a8e12e12a9643b00650a504f2bd13cdc33..5cb7aa7b544dd9e96bade08354797a3c0f33d14a 100644
+--- a/src/platform/resources/newCourseWorksheet.js
++++ b/src/platform/resources/newCourseWorksheet.js
+@@ -117,11 +117,9 @@ export const shapesWorksheet = (question, { includeAnswers = false } = {}) => {
+     ...(both || given === 'image' ? [outline(image, primes, true)] : []),
+   ];
+   const [asked, marks] = given === 'image' ? [figure, ''] : [image, primes];
+-  // A line at every unit while they can be told apart, so a corner sits where two lines cross.
+-  const step = window.xMax - window.xMin <= 20 && window.yMax - window.yMin <= 20 ? { xStep: 1, yStep: 1 } : {};
+   return {
+     givens: placing ? moveWords.map((words, index) => (moveWords.length > 1 ? `${index + 1}. ${words}` : words)) : [],
+-    visuals: [{ kind: 'graph', label: 'Grid', graph: { ...window, ...step, segments: drawn.flatMap(({ segments }) => segments), points: drawn.flatMap(({ points }) => points) } }],
++    visuals: [{ kind: 'graph', label: 'Grid', graph: { ...window, wholeGrid: true, segments: drawn.flatMap(({ segments }) => segments), points: drawn.flatMap(({ points }) => points) } }],
+     answerLines: {
+       placeImage: () => [asked.map(({ name, point }) => `${name}${marks}${pointText(point)}`).join(', ')],
+       nameMoves: () => [...moveWords.map((words, index) => `${index + 1}. ${words}`), 'Other moves can be right too.'],
+diff --git a/tests/browser/newCourseWorksheet.mjs b/tests/browser/newCourseWorksheet.mjs
+index b2e4beb46eb4e3d68f2b003f7e2279e1e591097f..d22fcbe878127aacc9d746596944ff1e776c264e 100644
+--- a/tests/browser/newCourseWorksheet.mjs
++++ b/tests/browser/newCourseWorksheet.mjs
+@@ -7,7 +7,8 @@
+  * Every kind of Proof Builder and Shapes on the Plane question, the example
+  * proofs, and a proof with the most statements and long words, in each of the
+  * three printed copies: the PDF is made (a question taller than a page stops
+- * it), no word of a table is cut off, and every corner is named inside its grid.
++ * it), no word of a table is cut off, every corner is named inside its grid,
++ * and a grid's numbers are whole and apart.
+  * What the lines say is tests/platform/newCourseWorksheet.test.mjs.
+  */
+ import assert from 'node:assert/strict';
+@@ -28,8 +29,9 @@ for (const mode of ['student', 'answerKey', 'teacher']) {
+   await page.goto(`${origin}/tests/browser/newCourseWorksheet.html?mode=${mode}`);
+   await page.waitForFunction(() => window.__mmPrinted || window.__mmPrintError, null, { timeout: 240000 });
+   assert.equal(await page.evaluate(() => window.__mmPrintError || ''), '', mode);
+-  const { questions, pageCount, wrong, corners } = await page.evaluate(() => window.__mmPrinted);
++  const { questions, pageCount, gridNumbers, wrong, corners } = await page.evaluate(() => window.__mmPrinted);
+   assert.deepEqual(wrong, [], mode);
++  assert.ok(gridNumbers > 50, `${mode}: ${gridNumbers} numbers on the grids`);
+   assert.ok(['A', 'B', 'C', 'A′', 'B′', 'C′', 'A′′'].every((name) => name === 'A′′' ? corners.includes(name) === (mode !== 'student') : corners.includes(name)), `${mode}: the corners named are ${corners.join(' ')}`);
+   const pages = page.locator('img[data-printed-page]');
+   assert.equal(await pages.count(), pageCount);
+diff --git a/tests/browser/newCourseWorksheetMain.jsx b/tests/browser/newCourseWorksheetMain.jsx
+index b9ffb4b39409146788d930abfeb164c378c7a93a..6f2a02c10b5a2e349e308f4260ba9af9baac8ab1 100644
+--- a/tests/browser/newCourseWorksheetMain.jsx
++++ b/tests/browser/newCourseWorksheetMain.jsx
+@@ -14,7 +14,9 @@ const long = { ...PROOF_ITEMS.write, questionId: 'proof-long', statements: [...P
+ // The most lines a proof can have, to put in order, with its drawing.
+ const chain = Array.from({ length: 12 }, (_, index) => ({ id: `s${index}`, text: `The measure of angle ${index + 1} is ${index + 20}°`, because: [index ? { reason: 'Corresponding parts of congruent triangles are congruent', from: [`s${index - 1}`] } : { reason: 'Given' }] }));
+ const twelve = { ...PROOF_ITEMS.order, questionId: 'proof-twelve', prove: 's11', statements: chain };
+-const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
++// Figures that reach far from the origin: the paper's grid is wider than the screen's.
++const reaching = (far) => ({ ...PLANE_FIGURE_ITEMS.rule, questionId: `far-${far}`, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
++const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'linkSteps', asked: ['s4', 's9'] }, { ...twelve, mode: 'writeProof' }, { ...PROOF_ITEMS.write, nameLines: false }, long, ...Object.values(PLANE_FIGURE_ITEMS), ...[8, 10, 14, 45].map(reaching), ...examples.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: 'proofBuilder' })))];
+ 
+ (async () => {
+   const model = await buildAssignmentWorksheetModel({
+@@ -24,10 +26,19 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+   // What is wrong with the laid-out pages, read while the PDF is made (they are taken away after).
+   const wrong = new Set();
+   const corners = new Set();
++  let gridNumbers = 0;
+   const watch = setInterval(() => {
+     document.querySelectorAll('article td, article th').forEach((cell) => { if (cell.scrollWidth > cell.clientWidth + 1) wrong.add(`cut off: ${cell.textContent}`); });
+     document.querySelectorAll('article svg').forEach((svg) => {
+       const board = svg.getBoundingClientRect();
++      const numbers = [...svg.querySelectorAll('text:not([data-corner])')].filter((node) => svg.getAttribute('aria-label') === 'Grid' && !['x', 'y'].includes(node.textContent)).map((node) => ({ says: node.textContent, box: node.getBoundingClientRect() }));
++      gridNumbers += numbers.length;
++      numbers.forEach(({ says, box }, index) => {
++        if (!Number.isInteger(Number(says))) wrong.add(`not a whole number: ${says}`);
++        // The type's box is taller than its digits: two rows may share a pixel or two of it.
++        const over = numbers.slice(index + 1).find(({ box: other }) => box.left < other.right && other.left < box.right && box.top + 2 < other.bottom - 2 && other.top + 2 < box.bottom - 2);
++        if (over) wrong.add(`printed over each other: ${says} and ${over.says}`);
++      });
+       svg.querySelectorAll('[data-corner]').forEach((name) => {
+         const box = name.getBoundingClientRect();
+         corners.add(name.textContent);
+@@ -48,5 +59,5 @@ const questions = [...Object.values(PROOF_ITEMS), twelve, { ...twelve, mode: 'li
+     document.body.append(page);
+     await page.decode();
+   }
+-  window.__mmPrinted = { questions: questions.length, pageCount, wrong: [...wrong], corners: [...corners].sort() };
++  window.__mmPrinted = { questions: questions.length, pageCount, gridNumbers, wrong: [...wrong], corners: [...corners].sort() };
+ })().catch((error) => { window.__mmPrintError = String(error); });
+diff --git a/tests/browser/proofBuilder.mjs b/tests/browser/proofBuilder.mjs
+index 4d75b41b677d79c79322f2b1a9394f9419b93f50..1f140adfa4193ced2c66b0e9ab7baa95c68fd1fa 100644
+--- a/tests/browser/proofBuilder.mjs
++++ b/tests/browser/proofBuilder.mjs
+@@ -159,23 +159,26 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+   if (!issued) {
+     const view = await open('write'); const { page } = view;
+     const on = () => page.evaluate(() => { const { activeElement: here } = document; return here.dataset.proofUp ? `up ${here.dataset.proofUp}` : `${here.closest('[data-proof-line]')?.dataset.proofLine} ${here.dataset.proofField}`; });
++    // The page may be a moment behind the key on a busy machine: it is given five seconds, then read.
++    const lands = async (wanted, words) => { for (let wait = 0; wait < 100 && await on() !== wanted; wait += 1) await page.waitForTimeout(50); assert.equal(await on(), wanted, words); };
+     const statements = () => page.locator('[data-proof-field="statement"]').evaluateAll((menus) => menus.map((menu) => menu.selectedOptions[0].textContent));
+     const words = ['AB = CB', 'BD bisects ∠ABC', '∠ABD ≅ ∠CBD', 'BD = BD'];
+     for (const [index, statement] of words.entries()) {
+-      if (index) { await press(page, '[data-proof-add]', 'Enter'); assert.equal(await on(), `${index + 1} statement`, `${at}: a new line takes the keyboard`); }
++      if (index) { await press(page, '[data-proof-add]', 'Enter'); await lands(`${index + 1} statement`, `${at}: a new line takes the keyboard`); }
+       await choose(page, `[data-proof-line="${index + 1}"] [data-proof-field="statement"]`, statement);
+     }
+     await press(page, '[data-proof-line="4"] [data-proof-uses="3"]');
+     await press(page, '[data-proof-up="4"]', 'Enter');
+-    assert.equal(await on(), 'up 3', `${at}: the keyboard went up with the line`);
++    await lands('up 3', `${at}: the keyboard went up with the line`);
+     assert.equal(await page.locator('[data-proof-uses][aria-pressed="true"]').count(), 0, `${at}: a line now below is not used`);
+-    for (const place of [2, 1, 1]) { await page.keyboard.press('Enter'); assert.equal(await on(), `up ${place}`); }
++    for (const place of [2, 1, 1]) { await page.keyboard.press('Enter'); await lands(`up ${place}`); }
+     assert.deepEqual(await statements(), ['BD = BD', 'AB = CB', 'BD bisects ∠ABC', '∠ABD ≅ ∠CBD'], `${at}: one line went to the top`);
+     await press(page, '[aria-label="Remove line 4"]');
+-    assert.equal(await on(), '3 statement', `${at}: the last line removed`);
++    await lands('3 statement', `${at}: the last line removed`);
+     await press(page, '[aria-label="Remove line 1"]');
+-    assert.deepEqual([await on(), await statements()], ['1 statement', ['AB = CB', 'BD bisects ∠ABC']], `${at}: the first line removed`);
+-    for (let number = 3; await page.locator('[data-proof-add]').count(); number += 1) { await press(page, '[data-proof-add]', 'Enter'); assert.equal(await on(), `${number} statement`, `${at}: also when "Add a line" has gone`); }
++    await lands('1 statement', `${at}: the first line removed`);
++    assert.deepEqual(await statements(), ['AB = CB', 'BD bisects ∠ABC'], `${at}: the first line removed`);
++    for (let number = 3; await page.locator('[data-proof-add]').count(); number += 1) { await press(page, '[data-proof-add]', 'Enter'); await lands(`${number} statement`, `${at}: also when "Add a line" has gone`); }
+     await page.close();
+   }
+ 
+@@ -194,7 +197,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+       if (shots) await page.screenshot({ path: path.join(shots, `proof-window-${wide}x${tall}.png`) });
+       const said = `${wide}x${tall}: ${JSON.stringify(reads)}`;
+       if (pinned) assert.ok(reads.slice(3).every((read) => read.clear), `the picture, Given and Prove stay in view at ${said}`);
+-      else assert.ok(reads.some((read) => read.clear) && reads.at(-1).top < reads[1].top, `they scroll with the page and can be read at ${said}`);
++      else assert.ok(reads.slice(0, 5).some((read) => read.clear) && reads.at(-1).top < reads[1].top, `they scroll with the page and can be read near its top, not only at its end, at ${said}`);
+       await page.close();
+     }
+   }
+@@ -230,6 +233,7 @@ for (const [width, height, device, issued] of [[1366, 768, 'laptop', false], [39
+     await backToStart(page);
+     const late = await page.locator('[data-proof-order] li', { hasText: 'AB = CB' }).locator('button').getAttribute('data-proof-up');
+     await press(page, `[data-proof-up="${late}"]`, 'Enter');
++    await page.waitForFunction((wanted) => document.activeElement?.dataset.proofUp === wanted, late, { timeout: 5000 }).catch(() => {});
+     assert.equal(await page.evaluate(() => document.activeElement?.dataset.proofUp), late, `${at}: the keyboard stays with the line`);
+     assert.match(await page.locator('[data-proof-order] li').nth(3).textContent(), /AB = CB/);
+     assert.equal((await check(page, 2)).isCorrect, true, `${at}: another right order`);
+diff --git a/tests/platform/exactAnswerPads.test.mjs b/tests/platform/exactAnswerPads.test.mjs
+index a75f1cc4d14a78cff4f85bffba285906a6754a30..92919b1026a8a9a85ebe99fc1942ba0a12a45377 100644
+--- a/tests/platform/exactAnswerPads.test.mjs
++++ b/tests/platform/exactAnswerPads.test.mjs
+@@ -81,3 +81,10 @@ test('every screen says how to write the kind of answer it asks for', () => {
+   const corrections = mount(Corrections, { field, prompt: PROMPT, value: '', onChange: () => {} }).output;
+   assert.ok(says(corrections), 'a Test\'s Corrections');
+ });
++
++test('a hint the question brings is shown in Corrections, not the general line', () => {
++  const hintOf = (extra) => keys.exactAnswerSecureEntry({ ...field, ...extra }, PROMPT).hint;
++  assert.ok(hintOf({}));
++  assert.equal(hintOf({ responseHint: ' Leave the root in your answer. ' }), 'Leave the root in your answer.');
++  assert.equal(hintOf({ responseHint: ' ' }), hintOf({}));
++});
+diff --git a/tests/platform/newCourseWorksheet.test.mjs b/tests/platform/newCourseWorksheet.test.mjs
+index 3be661ab974382ea52cfc85684731dd0cf2cd3a2..d5a7564bad05da398a9cbe20f8d90817b08c184a 100644
+--- a/tests/platform/newCourseWorksheet.test.mjs
++++ b/tests/platform/newCourseWorksheet.test.mjs
+@@ -125,11 +125,58 @@ test('a figure to move: the moves and the given figure; the key draws and says t
+   assert.deepEqual(names(graph(image)), ['A(1, 2)', 'B(4, 2)', 'C(1, 6)'], 'a student sees the given figure alone');
+   assert.deepEqual(names(graph(imageKey)), ['A(1, 2)', 'A′′(-1, -1)', 'B(4, 2)', 'B′′(-4, -1)', 'C(1, 6)', 'C′′(-1, 3)']);
+   assert.deepEqual(imageKey.answerLines, ['A′′(−1, −1), B′′(−4, −1), C′′(−1, 3)']);
+-  assert.deepEqual([graph(image).xStep, graph(image).yStep], [1, 1]);
+   assert.deepEqual(names(graph(back)), ['A′(-4, 2)', 'B′(-4, 6)', 'C′(2, 2)']);
+   assert.deepEqual(backKey.answerLines, ['A(−2, 1), B(−2, 3), C(1, 1)']);
+ });
+ 
++test('every number on a printed grid is whole, with room for it, and every corner on a whole number has a line each way', () => {
++  const made = run(ON, `
++    const { installMinimalDom } = await import('${new URL('tests/platform/helpers/minimalDom.mjs', root)}');
++    const { planeFigureItem, PLANE_FIGURE_TIERS } = await import('${new URL('functions/shared/toolMath/planeFigures/planeFigureItems.mjs', root)}');
++    const { renderWorksheetVisual } = await import('${new URL('src/platform/resources/assignmentWorksheetVisuals.js', root)}');
++    installMinimalDom({ localStorage: {}, sessionStorage: {} });
++    const reaching = (far) => ({ ...F.rule, shape: { vertices: [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: far, y: 2 }, { name: 'C', x: 1, y: far }] }, moves: [{ type: 'translate', dx: -1, dy: 0 }] });
++    const compiled = compileTeacherImport(readFileSync('docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json', 'utf8'));
++    const lesson = []; const find = (node) => { if (Array.isArray(node)) node.forEach(find); else if (node && typeof node === 'object') { if (node.shape && Array.isArray(node.moves)) lesson.push(node); else Object.values(node).forEach(find); } }; find(compiled);
++    if (lesson.length < 10) throw new Error('the lesson: ' + lesson.length);
++    const items = PLANE_FIGURE_TIERS.flatMap((tier) => Array.from({ length: 25 }, (_, seed) => planeFigureItem({ seed, tier }).question));
++    const all = [...Object.values(F), ...lesson, ...items, ...[4, 7, 8, 9, 10, 12, 14, 20, 45, 160, 1200].map(reaching)];
++    const walk = (node) => [node, ...(node.childNodes || []).flatMap(walk)];
++    const number = (node, name) => Number(node.getAttribute(name));
++    return [student, key].flatMap((print) => all.map((q) => {
++      const graph = graphOf(print(q));
++      const nodes = walk(renderWorksheetVisual({ kind: 'graph', graph })).filter((node) => node.localName);
++      const texts = nodes.filter((node) => node.localName === 'text' && node.getAttribute('data-corner') === null && !['x', 'y'].includes(node.textContent)).map((node) => ({ says: node.textContent, x: number(node, 'x'), y: number(node, 'y'), across: node.getAttribute('text-anchor') === 'middle' }));
++      const grid = nodes.filter((node) => node.localName === 'line' && node.getAttribute('stroke') === '#e8eaed').map((node) => ['x1', 'x2', 'y1', 'y2'].map((name) => number(node, name)));
++      const dots = nodes.filter((node) => node.localName === 'circle').map((node) => [number(node, 'cx'), number(node, 'cy')]);
++      return { far: Math.max(...graph.points.flatMap(({ x, y }) => [x, y].map(Math.abs))), texts, across: grid.filter(([a, b]) => a === b).map(([x]) => x), up: grid.filter(([, , a, b]) => a === b).map(([, , y]) => y), dots: graph.points.map(({ x, y }, index) => ({ x, y, at: dots[index] })) };
++    }));`);
++  assert.ok(made.length > 150);
++  made.forEach(({ far, texts, across, up, dots }) => {
++    assert.ok(texts.length >= 4, `a figure reaching ${far} has numbers`);
++    texts.forEach(({ says }) => assert.match(says, /^-?[1-9]\d*$/, `"${says}", a figure reaching ${far}`));
++    const row = texts.filter((text) => text.across).sort((a, b) => a.x - b.x);
++    // A digit of the printed 9 px type is 5 px wide, a minus sign less.
++    row.slice(1).forEach((text, index) => assert.ok(text.x - row[index].x >= 5 * Math.max(text.says.length, row[index].says.length) + 1, `${row[index].says} and ${text.says}, reaching ${far}`));
++    const column = texts.filter((text) => !text.across).map(({ y }) => y).sort((a, b) => a - b);
++    column.slice(1).forEach((y, index) => assert.ok(y - column[index] >= 9, `reaching ${far}`));
++    if (far <= 14) dots.forEach(({ x, y, at }) => [[x, at[0], across], [y, at[1], up]].forEach(([value, place, lines]) => assert.ok(!Number.isInteger(value) || lines.some((line) => Math.abs(line - place) < 0.01), `${value} has a line, reaching ${far}`)));
++  });
++});
++
++test('the empty lines of a proof to write do not say how long it is', () => {
++  const [short, long] = run(ON, `
++    const { figure, ...plain } = P.write;
++    const line = (id, from) => ({ id, text: 'Line ' + id, because: from ? [{ reason: 'Given step', from }] : [{ reason: 'Given' }] });
++    const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
++    // The same six statements to choose from. One proof needs two of them, the other all six.
++    const two = { ...plain, prove: 'f', statements: ids.map((id) => line(id, id === 'f' ? ['a'] : null)) };
++    const six = { ...plain, prove: 'f', statements: ids.map((id, index) => line(id, index ? [ids[index - 1]] : null)) };
++    return [two, six].map((q) => [tableOf(student(q)).rows.length, tableOf(key(q)).rows.length]);`);
++  assert.deepEqual([short[1], long[1]], [2, 6], 'the two proofs are not the same length');
++  assert.deepEqual([short[0], long[0]], [6, 6]);
++});
++
+ test('naming the moves and writing the rule: both figures, and only the key has the answer', () => {
+   const found = run(ON, 'return ["moves", "rule", "turn"].map((name) => [student(F[name]), key(F[name])]);');
+   const answers = [['1. Rotate 90° counterclockwise about (0, 0)', 'Other moves can be right too.'], ['(x, y) → (x − 5, y + 1)'], ['(x, y) → (y, −x)']];
+-- 
+2.43.0
+

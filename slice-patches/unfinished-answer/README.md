@@ -3,7 +3,8 @@
 Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q374, Q380, Q392, as the lead passed them on. [The design, and what was built differently](../../docs/plans/2026-12-24-unfinished-answer-uses-no-try.md).
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 6.
-- Applied in order from the base, the six give the last tree below. They also merge onto the launch line's tip of 30 December (`6d31bab28`) with nothing by hand.
+- Applied in order from the base, the six give the last tree below. They also merge onto the launch line's tip of 30 December (`d84b42b9a`) with nothing by hand.
+- **Patches 3 to 6 were cut again on 30 December.** The first cut failed one existing test, of how the question screen mounts a tool (`workViewStage3A.test.mjs`). The waiting tool is now chosen with the tool's definition (`QuestionEngine.jsx`), so the lines that draw it are main's own, and `unfinishedToolWork.jsx` takes the question from the tool. Patches 1 and 2 are unchanged.
 - Patches 1 to 5 each pass the switch ledger against the one below. Counted over the set it passes only with 6.
 
 | # | What it does |
@@ -19,10 +20,10 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 |---|---|---|---|
 | 1 | `1dbdba03a4f86c494f17bc0c4d44dbae829e5f4a` | `121e4beba74376447af272e190ce8f0d791b35cc` | `e90d4ee033a51175f71be2f328c4780f5fddd3cd09fa5ac81e3388b0a956e8a3` |
 | 2 | `831b5806e8a23edd521782017f3e0c214f3cdd0d` | `3ae5f709c181d16e1e7e8f5af104be140e867f9d` | `1f19bc3cf7304a082c8f65f6efc86e01a627a3ceedb7283ef8668e3df6c4d833` |
-| 3 | `95846975f73dd61f16bb32d131f41a471f237718` | `a1e24ddf31d2a1aed9682631dc5cebfbca548ef6` | `278a0f4a3222b43a54d6d24452ef6196921d9a25657f2afdf52c6265a6160854` |
-| 4 | `986bd5e6ad5d5f2e2037415d0d12a1843be8c940` | `30060cf1f562170e29036178cc5d3baa50ee65fa` | `d23406ac5b9663f14ad03192639d3c24093815e4d60fc2018c1bf4aa5fb49133` |
-| 5 | `92720ae25b751ab2ae178d3a7db8488dce17d012` | `fdae565ce97cae178deb31e7efddfd8f7c5de46d` | `7628dff38cca221f00aa9dae62bee7d8005e80541fff8c6c816709ac97b396ac` |
-| 6 | `c08eb8eccaeb37f29f1a811e84a76aa537b83b62` | `82f7d707b07c13e9b7c9d2db9ab4db3583ec6ef6` | `eef412ce0f3bfba1d81d98fad027457fc21923c71059189a150f1ce08f2612c2` |
+| 3 | `e75ac46a5bcf17e26a2e90ab308079b4010c84a3` | `5ccaccb2a19563ac1ad5d10f0174df9dd4098dff` | `3851fa925c93adb2897e5b2afefe607fec5c0ff2deb47618346734b88d7b66d6` |
+| 4 | `b4078782efe9f97c59524022c5518e510b6fd58c` | `c5a6d0a9aeec40b7dd9ac1aa0e792127cb48aee8` | `3cfb687cb4b72b0969aeaf7d1dc21f2d74a6e20133c97b30534c51e2707fffea` |
+| 5 | `074c17d5b1efe8d3004b77ca9bd81e7181a65ec7` | `f47889de2869aa5606174f50bbdfeedc3e23db1f` | `879e2faec59c231ae301ca0d400b17525266dceaea69cf05ed065048b74fa716` |
+| 6 | `d639381c488867a98d17428352899aed3cd83719` | `c9e707ff7bfa756b1ccc7b87430f21efbe9ed3dc` | `a66b9594545288497ccd8f67b65b363df8f5648253465da9d7615a4e934c4e78` |
 
 ## Checks
 
@@ -33,9 +34,9 @@ Behind `UNFINISHED_ANSWER_USES_NO_TRY`, off as shipped. The owner's yes: Q364, Q
 | Tests that read the ledger | 167 of 167 |
 | Planted faults | patch 1: about 21, all red; 2: 15 of 16 red, the other harmless; 3: 13 of 13; 4: 14 of 14; 5: 6 of 6 on the server side |
 | Lint | no new warning |
-| Browser, `tests/browser/unfinishedAnswer.mjs`, on patch 5 | all 14 tools on a computer, a phone and a small phone, and the Work View: all pass. On the computer, Systems Workspace failed once, was fixed, and was run again alone |
-| Full platform suite, patch 1 | running |
-| Full platform suite, patch 6 | running |
+| Browser, `tests/browser/unfinishedAnswer.mjs`, on patch 6 | run again on the new cut: all 413 checks pass, 14 tools on a computer and a phone, three on a small phone, and the Work View |
+| Full platform suite, patch 1 | 25,570 pass, 1 fails, the base's own (below) |
+| Full platform suite, patch 6 | running on the new cut. On the first cut: 25,597 pass, 2 fail, the base's own and the one above |
 | CI job `polish-screens`, patch 6 | to run |
 | Database emulator tests | not run: this container has no emulator |
 

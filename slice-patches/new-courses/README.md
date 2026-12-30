@@ -1,0 +1,67 @@
+# Geometry and Precalculus: 26 patches, in order
+
+Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
+
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 26. Applied in order, they give the last tree below.
+- They merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
+- With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
+
+| # | What it does | Commit | Tree | sha256 of the file |
+|---|---|---|---|---|
+| 1 | Shapes on the Plane, the first Geometry tool, behind NEW_COURSES | `8ee64dd93c51376d9ea4af5d60e6328a18bf8d41` | `33e978eb3fadf9de61c70144a777457172ebe4d0` | `f82fc8bc13df4b5e78876e6b85cb3058d64a0e02996348b7f5acb53f9ea64124` |
+| 2 | Shapes on the Plane: the grader tests the audit asked for | `a38b793e03f37c68825306524d98f377ebb91f2e` | `77d246ea10e894b37cc03e7d3ac52303011b7246` | `9d6ece5591d13485e63f4e2ddf2cbefb2504aeb8772bfa1b6a6686291682ece3` |
+| 3 | Geometry and Precalculus standards, and Shapes on the Plane issued by the server | `29f8cf9d9cc6e425c07c3a7ad796516a2cbbb48f` | `27ef546d074149d3c2997ff2c8fb61f2086ed619` | `6a1e53c7ea27bbc149ee87192b80d8299f654c92da87f8370f6d961e6e551022` |
+| 4 | The Proof Builder, behind NEW_COURSES | `be6b6f5195df108df60bccd63c67d9b3e011a01d` | `5a2fb231c87a5d13e71df8bd822e3637cbabba14` | `d9897fce0bf9380dbb46b87e7704529760e717c6bf95b98aadd9e498ca82e5dc` |
+| 5 | Geometry diagrams, behind NEW_COURSES | `6d97512a29c78cfeb31c1352fe98ccfe616547f5` | `99723d209b6b506ade0a0f8fbe5d8cb93047644e` | `51108a416809e59070280fe554367f337b9fecc6f8231db99c147d3c6bf51a36` |
+| 6 | Exact answers: a typed box marked by exact maths, behind NEW_COURSES | `130de67efb34a48beadac62eb9a3eefea94d693f` | `8a52e701e1761b07185d066484cb873e753efe5a` | `9e7170e107701b276c29c89605aad214ff2a1e2555215841cb0ed96cbb7aab93` |
+| 7 | The Proof Builder: a teacher may let students leave out the lines a step uses | `3eaec376a0ae0323b7da23fcf7a2f6bb5673efb2` | `a162f1394e577587ac25d6d1d60ba263ad18882f` | `2b482e26230159a6c7ecbe7da762a8ff83fb8d1bab96d57d05e8012610df2891` |
+| 8 | Shapes on the Plane has a switch of its own, off | `bb5ea935141622326272f021d04b9a29f39a2551` | `ffad61c75278be7156d4f470ae6101b5af7cab3f` | `667f64686602efeee3c459d869fc6962d7cc33fd9ce843df1678bedce231a5bb` |
+| 9 | A proof and a figure to move print what they ask, and their answers | `8e80c0e3009908a06b4015dad8c77e352c92be13` | `e93e9657ca7a7e45fcce5be81fdcdb4a7a267cfd` | `cb1bd04272cb271ed7edea3c293ea78f988a2082c8625abf88c3066f1456fbec` |
+| 10 | Proof Builder: what its audits asked for | `defc7c29ad641e2ac2b2acb75a590d2da8831034` | `c45d99850b0ae607ab67c3229068e6aea78fcd66` | `19916ae233f975b33397057d03a9239b7a003a58df5c79aad6e04d679187c925` |
+| 11 | Exact answers: what their audits asked for | `3362fbff3f4ad8aa1eb15ffeb37ad6745ef1701f` | `32c9905c9b05552f0e992d0713eedadf1ed41d0c` | `eeaebd0ffb30b8dd85401e0d1e87a948e19857612a70a0502a47cd6593a44460` |
+| 12 | Nothing entered, in the new courses' tools | `55a4ca5e5a4de6f6caec828c69754bf53a02c6ef` | `95c1e77dad96d606fec7ddddd8f2530a5e095368` | `d5f15bced13b349fb38eb202b554ca5edd19fb98f745868014965177c09660c1` |
+| 13 | A geometry diagram is checked in every theme and on paper | `f81225227fbf17882e9f40e230277ec22cbbeea0` | `72c6d9d7b366cddaf4a1e26cbb534add3f82fc74` | `550b3ec9fd515f0a7cee0954f3af693ae3764e1bc5a034b439d4cad8a3585332` |
+| 14 | The Geometry and Precalculus browser checks run in CI | `57bbcf9d25ef3a1caee611e392a71e86dc3b9b25` | `6cbc38c0cf88c227d4871441351c0a08121b2123` | `9ad9b3c0ccdc3a3834551022d8b2d61241fd67e11badf583eeb6d63cb09eace2` |
+| 15 | A printed grid has whole numbers with room for each | `a967694ddf3f0636e423890d4962afa290174270` | `8abeefedd0c25700cc3766ed0893980dc0a8462b` | `91d7510498a7123e2ed5137d2750bf4b9df7ba7d3aaeaeb2277f90ef3b4fd204` |
+| 16 | Exact answers: "where n is an integer." is read as a sentence | `36f1c22fa90491b8d14c8c5b5e892e0ef6ba43d3` | `656ca27b0e1e990fad39a50e0274f632d1c03862` | `aa38677887eab5c87d68294a9d255baf4c3d5fd5bc71d7b10e803b2bafbe9e87` |
+| 17 | With the courses on, the first load keeps its limit and every new skill has its name | `bb736449a4d14ee7b854288376a050d9421d88f5` | `f9320d80944c054289442e39e9d10c975907a893` | `89a41187fc7a8547c34db06382f591b28c852c778fb6fc54045b041a8eb041c2` |
+| 18 | The Unit Circle, behind NEW_COURSES | `5495db51cb12e98192594db72e852fa405b5e2eb` | `125c96aa128506be0f67c280a75b70875fd2617d` | `4e1c8cfa00eb71d0e32e49b67bd4dfc7f1a54bf1e9567d9ef8bf609307298df2` |
+| 19 | The Unit Circle on a phone and by ear | `60db3023c300b8284fae08db4e26a43b5f14549c` | `6b9a992fffc95c6b924d08c062db340bf3665ad3` | `fa99508cafeb21b21a9a94566c41c82543c3a9db89b1ba524e25550a0c3f5f19` |
+| 20 | A printed Unit Circle question has its circle | `15da455f74ed59fcef9126a2d6ebc42cd854b4b4` | `38e9bb163cf22489dd117aedf40d72eef42f18b2` | `b553b83d80ffae2068102f159141ff9e20143f898643c23c6c8595ce12d6a238` |
+| 21 | The printed circle's key is compared with its own question | `4a69297d4e4ce57caa81f78fb65c05336b285d15` | `964e3ea102580ccba334f648e7e6d3f85be67764` | `1c12d070e0bb07e80c8fcf206e2f0aa09f300684d1eccc269cb8024ea122165c` |
+| 22 | Step and piecewise graphs, behind NEW_COURSES | `04ef7c28c9aa4eda989dae15408dad264fa75300` | `abb39fb6c22cd18c21edcc66e8ec6887744f9386` | `774c42e4ac1f7029139707bd97b8a0d02b39f8a71df2e74d5d75950375e8ba46` |
+| 23 | Piecewise graphs: what their audit asked for | `744a74de044ae86d8fb8435788cf80096f949927` | `ac533d590d2d93cca58578e07c9f7a12e05e36a9` | `4c9e8780d5b5aff2af814d997b070700d0b42ee8617675d109e3cce9dad2be54` |
+| 24 | Sine and cosine graphs, behind NEW_COURSES | `b1db3162a05efaa7a6a8a2ea4d97484a9bd4131a` | `d86811af49fbaba3b09d16e3370788247e1285ed` | `fc37622b5ca64da93e8f16551850c39586e314d0bc6b0790331456ffb9fc0e7f` |
+| 25 | The numbers on a phone's grid are 12 px or more | `45e8c2c6b1692a2fbb197421b8b23ea42ea25515` | `03e83b0b3d9ce8c1da380ef7aa09b92a357ccd9a` | `214a11223791850f2e26f5370031d7fe047b17a79fdd7207ad506f723447069e` |
+| 26 | Geometry and Precalculus: the switch ledger counted over the whole set | `7ba20a0c1ff14ab62f48678e3e97309ad3a8237d` | `d4becc87306968ee6ca5a289746d4f2c70014f96` | `4b054a37556009cc86675bbe12ec22deed32686fadf867b9ceee0e21bb154ba4` |
+
+## What is not as the audits read it
+
+Everything not named here is the audited code, moved.
+
+1. **The standards** follow main's split into facts and sentences: `texasHighSchoolStandards.mjs` has the 106 rows, `texasHighSchoolDescriptions.mjs` their sentences. All 106 were compared with the audited ones and are the same.
+2. **NEW-COURSES-LIVE-TITLES is gone, and COURSES-FIRST-LOAD is small.** Main now loads every course's sentences after the first screen, which is what those two did for these. What is left of the second is the 106 student names and the size check in CI.
+3. **"Nothing entered" rules** sit in main's own table (`blankRules.mjs`), one line for the five tools.
+4. **One general build rule** (`vite.config.js`, `new-courses-left-out`) stands where there were several. It also covers Pre-Flight's worker, which had been carrying 16 KB of these tools while they were off. New test: `newCoursesLeftOut.test.mjs`.
+5. **Printing** goes through main's new table code: the proof table's column widths and row height, and the corners' names.
+6. **GEOMETRY-A-TESTS** (2) is in the set. The stack it was cut from had left it out.
+7. **Two graph questions with thousands on the axis** had no wrong-answer case and were not known to the worksheet check. Both added (25).
+
+## Checks
+
+| Check | Result |
+|---|---|
+| Switches off, built, after each of the 25 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
+| Switches on, built | student Home 651.4 KB (limit 693.0), teacher Home 774.9 KB (limit 809.3) |
+| Switch ledger | exit 0 for each patch against the one below, and over the whole set with 26 |
+| The set's own tests, on each patch's own tree | all pass |
+| Planted faults, where the recut changed code | 4 of 4 red |
+| Lint | exit 0 |
+| Browser, courses on | Shapes, Proof Builder, exact answers, Unit Circle, piecewise graphs, waves, diagram looks: all pass. Printed worksheet: 40 questions, student 38 pages, answer key 37, teacher copy 37, nothing cut off |
+| Full platform suite, patch 26 | to run |
+| CI job `polish-screens`, patch 26 | to run |
+| Database emulator tests | not run: this container has no emulator |
+
+## Waits for the owner
+
+The words of the proof check before assigning, the printed words for proofs and figures, and the owner's own reading of the proof reasons and the six example proofs, all before the switch goes on.

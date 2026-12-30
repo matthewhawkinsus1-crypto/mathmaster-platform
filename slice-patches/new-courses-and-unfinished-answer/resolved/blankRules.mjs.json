@@ -1,0 +1,6 @@
+[
+{"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+{"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."},
+{"key":"f8dc24d426c80b3f","at":"+132,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."},
+{"key":"668046632f255baa","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."}
+]

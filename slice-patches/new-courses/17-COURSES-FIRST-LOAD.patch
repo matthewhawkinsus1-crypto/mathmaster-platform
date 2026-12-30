@@ -1,0 +1,311 @@
+From bb736449a4d14ee7b854288376a050d9421d88f5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:09:23 +0000
+Subject: [PATCH] With the courses on, the first load keeps its limit and every
+ new skill has its name
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .github/workflows/new-courses-browser.yml     |   7 ++
+ docs/ci.md                                    |  14 +--
+ .../functions/shared/pathSkillLabels.mjs.json |   2 +
+ .../shared/pathSkillLabelsNewCourses.mjs.json |   3 +
+ .../switch-ledger/notes/courses-first-load.md |   5 +
+ functions/shared/pathSkillLabels.mjs          |   4 +
+ .../shared/pathSkillLabelsNewCourses.mjs      | 113 ++++++++++++++++++
+ scripts/lib/ciAreas.mjs                       |   4 +
+ tests/platform/newCourseStandards.test.mjs    |  18 +++
+ tests/platform/newCoursesBrowserCi.test.mjs   |  11 ++
+ 10 files changed, 174 insertions(+), 7 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/pathSkillLabelsNewCourses.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/courses-first-load.md
+ create mode 100644 functions/shared/pathSkillLabelsNewCourses.mjs
+
+diff --git a/.github/workflows/new-courses-browser.yml b/.github/workflows/new-courses-browser.yml
+index 55d00a2c1fa382c3bd787a55ff4c3699c58169ef..1176eb55cd8bbe35813446f97b9f10e60219ee81 100644
+--- a/.github/workflows/new-courses-browser.yml
++++ b/.github/workflows/new-courses-browser.yml
+@@ -14,6 +14,8 @@ name: New Courses Browser Checks
+ #                       the phone's pad, in a lesson, My Math Path, Corrections
+ #   newCourseWorksheet  the printed PDF, all three copies: no word cut off
+ #   diagramLooks        every geometry diagram in every theme and on paper
++#   the budget          a build with the courses on still fits the first load's
++#                       limit (scripts/first-load-baseline.json, the same one)
+ #
+ # ci.yml calls this when a pull request changes a file in its area
+ # (scripts/lib/ciAreas.mjs), and on every push to main.
+@@ -70,3 +72,8 @@ jobs:
+       - name: Geometry diagrams in every theme and on paper
+         if: ${{ !cancelled() }}
+         run: node tests/browser/diagramLooks.mjs
++      - name: The first load, with the courses on
++        if: ${{ !cancelled() }}
++        run: |
++          npx vite build --config tests/browser/newCoursesOn.vite.config.mjs
++          node scripts/check-first-load-budget.mjs
+diff --git a/docs/ci.md b/docs/ci.md
+index d6038961a5f2926b1d73038cb71bc670fd4a9135..ca2e2d51ddd3203a58e12bc7ffa1b02d61565ebb 100644
+--- a/docs/ci.md
++++ b/docs/ci.md
+@@ -322,13 +322,13 @@ second page proves the same rule on any browser.
+ `new-courses-browser.yml` opens the Geometry and Precalculus tools in a real
+ browser with their switches on: they ship off, so no other browser job sees
+ them. Two jobs, about 7 minutes each, 14 runner minutes. It runs on a ready
+-pull request that changes those tools or what their pages are drawn with; of
+-main's last 300 changes, 18 would have run it. Left out of its area on purpose
+-while the switches are off, and run by the push to main: `QuestionEngine.jsx`
+-and `vite.config.js` (44 of 300 with them), and the screens the exact-answer
+-check types on, `MultiAnswerGrader.jsx`, `PathSessionPlayer.jsx`,
+-`PathResponseFields.jsx` and `secureAnswerEntry.js` (28 of 300 with those four).
+-Add those four before the switches are turned on.
++pull request that changes those tools, what their pages are drawn with, or the
++screens an exact answer is typed on (`MultiAnswerGrader.jsx`,
++`PathSessionPlayer.jsx`, `PathResponseFields.jsx` and `secureAnswerEntry.js`);
++of main's last 300 changes on 2026-12-23, 24 would have run it. It also builds
++the app with the courses on and holds that build to the first load's own limit.
++Left out of its area on purpose while the switches are off, and run by the push
++to main: `QuestionEngine.jsx` and `vite.config.js`.
+ 
+ ## The longest jobs are split, never trimmed
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json b/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json
+index a217d47bacef08cc13d6714148e97764cfbc7055..fbdafc2c7d49b75685a5bd779869526e7acc9bed 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathSkillLabels.mjs.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"23cfdb3c54130c81","at":"+332","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"2acbeeea98cfaa5d","at":"+19,3","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"793618dd08f5b44f","at":"+323,2","box":"b","what":"Behind NEW_COURSES, off as shipped: With the courses on, the first load keeps its limit and every new skill has its name."},
++{"key":"bccacc5fa96e9e53","at":"+24,2","box":"b","what":"Behind NEW_COURSES, off as shipped: With the courses on, the first load keeps its limit and every new skill has its name."},
+ {"key":"c94705aa214dc881","at":"+23,3","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"e5581a1f47313013","at":"+230,92","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
+ {"key":"f130355a28d9ffcc","at":"+228","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
+diff --git a/docs/plans/switch-ledger/functions/shared/pathSkillLabelsNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/pathSkillLabelsNewCourses.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..afcd842af04e14dd0bcdac17a6529bc15115d52d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/pathSkillLabelsNewCourses.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"812bfbb0fa2b4617","at":"+1,113 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: With the courses on, the first load keeps its limit and every new skill has its name."}
++]
+diff --git a/docs/plans/switch-ledger/notes/courses-first-load.md b/docs/plans/switch-ledger/notes/courses-first-load.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fb3d843ce3cca29c60eecf1fffd63c8c84725fc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/courses-first-load.md
+@@ -0,0 +1,5 @@
++# COURSES-FIRST-LOAD: the boxes
++
++Behind `NEW_COURSES`, off as shipped, box **(b)**: the student names of the 106 Geometry and Precalculus skills (`pathSkillLabelsNewCourses.mjs`), read by `pathSkillLabels.mjs` only while the switch is on.
++
++The sentences of those standards need nothing of their own here. They come after the first screen the way every other course's do (`texasStandards.mjs`), so the earlier cut's separate loader, and the patch NEW-COURSES-LIVE-TITLES that repaired it, are not in this set.
+diff --git a/functions/shared/pathSkillLabels.mjs b/functions/shared/pathSkillLabels.mjs
+index 84be4bbd3faab27313838c0feaba4260315897c1..202cbaa7522d9b0e58840174d968cf9539ffd0e6 100644
+--- a/functions/shared/pathSkillLabels.mjs
++++ b/functions/shared/pathSkillLabels.mjs
+@@ -21,6 +21,8 @@
+ //      "8.3C" on a student's screen.
+ 
+ import { normalizeTeksCode } from './texasStandardFacts.mjs';
++import { NEW_COURSE_LABELS } from './pathSkillLabelsNewCourses.mjs';
++import { NEW_COURSES } from './newCoursesSwitch.mjs';
+ 
+ export { deriveStudentLabel } from './pathSkillLabelDerivation.mjs';
+ 
+@@ -318,6 +320,8 @@ const DERIVED = Object.freeze({
+   'A2.1E': 'Representations to organize, record, and communicate mathematical ideas',
+   'A2.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
+   'A2.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
++  // Geometry and Precalculus: only while their switch is on (newCoursesSwitch.mjs).
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? NEW_COURSE_LABELS : null),
+ });
+ 
+ /**
+diff --git a/functions/shared/pathSkillLabelsNewCourses.mjs b/functions/shared/pathSkillLabelsNewCourses.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bc27584cb8e36375ef8f1e0ebedba4058bbf954
+--- /dev/null
++++ b/functions/shared/pathSkillLabelsNewCourses.mjs
+@@ -0,0 +1,113 @@
++// The Geometry and Precalculus skills' names for a student, made from each standard's
++// official wording as DERIVED in pathSkillLabels.mjs was (pathSkillLabelDerivation.mjs).
++// Read only behind NEW_COURSES (newCoursesSwitch.mjs).
++// tests/platform/newCourseStandards.test.mjs holds each to its wording.
++
++export const NEW_COURSE_LABELS = /* @__PURE__ */ Object.freeze({
++  'G.1A': 'Mathematics to problems arising in everyday life, society, and…',
++  'G.1B': 'Problem-solving model that incorporates analyzing given information, formulating a…',
++  'G.1C': 'Tools',
++  'G.1D': 'Communicate mathematical ideas, reasoning, and their implications using multiple…',
++  'G.1E': 'Representations to organize, record, and communicate mathematical ideas',
++  'G.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
++  'G.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
++  'G.2A': 'Coordinates of a point that is a given fractional…',
++  'G.2B': 'Derive and use the distance, slope, and midpoint formulas…',
++  'G.2C': 'An equation of a line parallel or perpendicular to…',
++  'G.3A': 'And perform transformations of figures in a plane using…',
++  'G.3B': 'Image or pre-image of a given two-dimensional figure under…',
++  'G.3C': 'The sequence of transformations that will carry a given…',
++  'G.3D': 'And distinguish between reflectional and rotational symmetry in a…',
++  'G.4A': 'Undefined terms, definitions, postulates, conjectures, and theorems',
++  'G.4B': 'And determine the validity of the converse, inverse, and…',
++  'G.4C': 'Verify that a conjecture is false using a counterexample',
++  'G.4D': 'Geometric relationships between Euclidean and spherical geometries',
++  'G.5A': 'Investigate patterns to make conjectures about geometric relationships',
++  'G.5B': 'Congruent segments, congruent angles, a segment bisector, an angle…',
++  'G.5C': 'The constructions of congruent segments, congruent angles, angle bisectors,…',
++  'G.5D': 'Verify the Triangle Inequality theorem using constructions and apply…',
++  'G.6A': 'Verify theorems about angles formed by the intersection of…',
++  'G.6B': 'Prove two triangles are congruent by applying the Side-Angle-Side,…',
++  'G.6C': 'The definition of congruence, in terms of rigid transformations,…',
++  'G.6D': 'Verify theorems about the relationships in triangles',
++  'G.6E': 'Prove a quadrilateral is a parallelogram, rectangle, square, or…',
++  'G.7A': 'The definition of similarity in terms of a dilation…',
++  'G.7B': 'The Angle-Angle criterion to verify similar triangles and apply…',
++  'G.8A': 'Prove theorems about similar triangles',
++  'G.8B': 'And apply the relationships that exist when an altitude…',
++  'G.9A': 'Lengths of sides and measures of angles in a…',
++  'G.9B': 'The relationships in special right triangles 30°-60°-90° and 45°-45°-90°…',
++  'G.10A': 'The shapes of two-dimensional cross-sections of prisms, pyramids, cylinders,…',
++  'G.10B': 'And describe how changes in the linear dimensions of…',
++  'G.11A': 'The formula for the area of regular polygons to…',
++  'G.11B': 'Area of composite two-dimensional figures comprised of a combination…',
++  'G.11C': 'The formulas for the total and lateral surface area…',
++  'G.11D': 'The formulas for the volume of three-dimensional figures',
++  'G.12A': 'Theorems about circles',
++  'G.12B': 'The proportional relationship between the measure of an arc…',
++  'G.12C': 'The proportional relationship between the measure of the area…',
++  'G.12D': 'Radian measure of an angle as the ratio of…',
++  'G.12E': 'Show that the equation of a circle with center…',
++  'G.13A': 'Develop strategies to use permutations and combinations to solve…',
++  'G.13B': 'Probabilities based on area to solve contextual problems',
++  'G.13C': 'Whether two events are independent and compute the probability…',
++  'G.13D': 'Conditional probability in contextual problems',
++  'G.13E': 'Independence in contextual problems',
++  'P.1A': 'Mathematics to problems arising in everyday life, society, and…',
++  'P.1B': 'Problem-solving model that incorporates analyzing given information, formulating a…',
++  'P.1C': 'Tools',
++  'P.1D': 'Communicate mathematical ideas, reasoning, and their implications using multiple…',
++  'P.1E': 'Representations to organize, record, and communicate mathematical ideas',
++  'P.1F': 'Mathematical relationships to connect and communicate mathematical ideas',
++  'P.1G': 'Display, explain, and justify mathematical ideas and arguments using…',
++  'P.2A': 'The composition of two functions to model and solve…',
++  'P.2B': 'Demonstrate that function composition is not always commutative',
++  'P.2C': 'A given function as a composite function of two…',
++  'P.2D': 'Symmetry of graphs of even and odd functions',
++  'P.2E': 'An inverse function, when it exists, for a given…',
++  'P.2F': 'Exponential, logarithmic, rational, polynomial, power, trigonometric, inverse trigonometric, and…',
++  'P.2G': 'Functions',
++  'P.2H': 'Arcsin x and arccos x and describe the limitations…',
++  'P.2I': 'And analyze the key features of exponential, logarithmic, rational,…',
++  'P.2J': 'And describe end behavior of functions',
++  'P.2K': 'Characteristics of rational functions and the behavior of the…',
++  'P.2L': 'Various types of discontinuities in the interval',
++  'P.2M': 'The left-sided behavior and the right-sided behavior of the…',
++  'P.2N': 'Situations modeled by functions',
++  'P.2O': 'Develop and use a sinusoidal function that models a…',
++  'P.2P': 'Values of the trigonometric functions at the special angles…',
++  'P.3A': 'A set of parametric equations',
++  'P.3B': 'Parametric equations into rectangular relations and convert rectangular relations…',
++  'P.3C': 'Parametric equations to model and solve mathematical and real-world…',
++  'P.3D': 'Points in the polar coordinate system and convert between…',
++  'P.3E': 'Polar equations by plotting points and',
++  'P.3F': 'Conic section formed when a plane intersects a double-napped…',
++  'P.3G': 'Make connections between the locus definition of conic sections…',
++  'P.3H': 'The characteristics of an ellipse to write the equation…',
++  'P.3I': 'The characteristics of a hyperbola to write the equation…',
++  'P.4A': 'Relationship between the unit circle and the definition of…',
++  'P.4B': 'The relationship between degree and radian measure on the…',
++  'P.4C': 'Angles in radians or degrees based on the concept…',
++  'P.4D': 'Angles in radians or degrees based on the concept…',
++  'P.4E': 'Value of trigonometric ratios of angles and solve problems…',
++  'P.4F': 'Trigonometry',
++  'P.4G': 'The Law of Sines',
++  'P.4H': 'The Law of Cosines',
++  'P.4I': 'Vectors to model situations involving magnitude and direction',
++  'P.4J': 'The addition of vectors and the multiplication of a…',
++  'P.4K': 'Vector addition and multiplication of a vector by a…',
++  'P.5A': 'Finite sums and geometric series, when possible, written in…',
++  'P.5B': 'Arithmetic sequences and geometric sequences using recursive formulas',
++  'P.5C': 'The nth term and the nth partial sum of…',
++  'P.5D': 'Arithmetic series and geometric series using sigma notation',
++  'P.5E': 'The nth term of a geometric series, the nth…',
++  'P.5F': 'The Binomial Theorem for the expansion of',
++  'P.5G': 'The properties of logarithms to evaluate or transform logarithmic…',
++  'P.5H': 'And solve logarithmic equations',
++  'P.5I': 'And solve exponential equations',
++  'P.5J': 'Polynomial equations with real coefficients by applying a variety…',
++  'P.5K': 'Polynomial inequalities with real coefficients by applying a variety…',
++  'P.5L': 'Rational inequalities with real coefficients by applying a variety…',
++  'P.5M': 'Trigonometric identities such as reciprocal, quotient, Pythagorean, cofunctions, even/odd,…',
++  'P.5N': 'And solve trigonometric equations',
++});
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index f1ad356a11dcbd6a7251ff113851a5dc7fd90b24..bf0aa8dc39221722ca6a9877acd8b199971b9de0 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -206,7 +206,11 @@ export const CI_AREAS = {
+     'src/platform/interaction/exactAnswerKeys.js',
+     'src/platform/resources/assignmentWorksheet*',
+     'src/platform/resources/newCourseWorksheet.js',
++    'src/platform/assessment/secureAnswerEntry.js',
++    'src/components/student/PathResponseFields.jsx',
++    'src/components/student/PathSessionPlayer.jsx',
+     'src/MathInput.jsx',
++    'src/MultiAnswerGrader.jsx',
+     'tests/browser/newCoursesOn.vite.config.mjs',
+     'tests/browser/planeFigures*',
+     'tests/browser/proofBuilder*',
+diff --git a/tests/platform/newCourseStandards.test.mjs b/tests/platform/newCourseStandards.test.mjs
+index 5b132a3f453616d2dd6efbf4c3a79583dbe4f5d4..d1037fda5d5ba9d6fc97953f50be1291490ad794 100644
+--- a/tests/platform/newCourseStandards.test.mjs
++++ b/tests/platform/newCourseStandards.test.mjs
+@@ -90,3 +90,21 @@ test('on: the teacher\'s AI is told the course\'s standards when it is asked for
+   getTexasStandardsForCourse('geometry').forEach((standard) => assert.ok(told.includes(`- ${standard.code} — ${standard.description}`), standard.code));
+   assert.doesNotMatch(told, /- P\.2A —/);
+ });
++
++test('on: every one has a name for a student, made from its wording as the other courses\' are, and no code in it', async () => {
++  const { deriveStudentLabel, studentLabelForTeks } = await import('../../functions/shared/pathSkillLabels.mjs');
++  [...getTexasStandardsForCourse('geometry'), ...getTexasStandardsForCourse('precalculus')].forEach(({ code, description }) => {
++    assert.equal(studentLabelForTeks(code), deriveStudentLabel(description), code);
++    assert.ok(studentLabelForTeks(code) !== 'This skill' && !studentLabelForTeks(code).includes(code), code);
++  });
++});
++
++test('the wording is on no first load; the codes and the names are', async () => {
++  const { chainTo, firstLoadGraph, repo, teacherFirstLoadGraph } = await import('./helpers/firstLoadGraph.mjs');
++  const file = (name) => `${repo}/functions/shared/${name}`;
++  [firstLoadGraph(), teacherFirstLoadGraph()].forEach((graph) => {
++    ['texasHighSchoolStandards.mjs', 'pathSkillLabelsNewCourses.mjs'].forEach((name) => assert.ok(graph.has(file(name)), `the walk no longer reaches ${name}, so the next line proves nothing`));
++    const wording = file('texasHighSchoolDescriptions.mjs');
++    assert.equal(graph.has(wording), false, graph.has(wording) ? String(chainTo(graph, wording)) : '');
++  });
++});
+diff --git a/tests/platform/newCoursesBrowserCi.test.mjs b/tests/platform/newCoursesBrowserCi.test.mjs
+index 2df6ce5d375abb744f72af8362a920ff27a74af3..45225920644cde69f58c63bcf9cbaaac840e9709 100644
+--- a/tests/platform/newCoursesBrowserCi.test.mjs
++++ b/tests/platform/newCoursesBrowserCi.test.mjs
+@@ -37,6 +37,17 @@ test('a change to one of the tools runs it; a change elsewhere in the app waits
+     'src/tools/proofBuilder/ProofBuilder.jsx',
+     'src/platform/figures/figureSvg.js',
+     'src/platform/resources/newCourseWorksheet.js',
++    'src/MultiAnswerGrader.jsx',
++    'src/components/student/PathSessionPlayer.jsx',
++    'src/components/student/PathResponseFields.jsx',
++    'src/platform/assessment/secureAnswerEntry.js',
+   ]) assert.ok(runsOnPullRequest(WORKFLOW, file), file);
+   for (const file of ['src/QuestionEngine.jsx', 'src/app/teacher/index.js', 'docs/ci.md']) assert.ok(!runsOnPullRequest(WORKFLOW, file), file);
+ });
++
++test('a build with the courses on is held to the first load\'s own limit', () => {
++  const workflow = readWorkflow(WORKFLOW);
++  const built = workflow.indexOf(`npx vite build --config tests/browser/${CONFIG}\n`);
++  const checked = workflow.indexOf('node scripts/check-first-load-budget.mjs\n');
++  assert.ok(built > 0 && checked > built);
++});
+-- 
+2.43.0
+

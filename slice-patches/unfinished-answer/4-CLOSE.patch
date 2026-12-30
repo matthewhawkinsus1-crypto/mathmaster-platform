@@ -1,6 +1,6 @@
-From 986bd5e6ad5d5f2e2037415d0d12a1843be8c940 Mon Sep 17 00:00:00 2001
+From b4078782efe9f97c59524022c5518e510b6fd58c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 07:39:33 +0000
+Date: Wed, 30 Dec 2026 09:42:42 +0000
 Subject: [PATCH] Unfinished answer: one never submitted is marked as it stands
  at the close
 
@@ -12,18 +12,20 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../shared/unfinishedAnswerSwitch.mjs.json    |   4 +-
  .../notes/unfinished-uses-no-try.md           |   9 +-
  .../switch-ledger/src/masteryEngine.js.json   |   5 +-
+ .../tools/shared/unfinishedToolWork.jsx.json  |   3 -
  functions/shared/assignmentProjections.mjs    |  10 ++
  .../shared/responseCheckpointFinalizer.mjs    |  24 +++-
  functions/shared/unfinishedAnswerSwitch.mjs   |  15 +++
  src/masteryEngine.js                          |   5 +
  .../platform/unfinishedAnswerAtClose.test.mjs | 123 ++++++++++++++++++
  .../platform/unfinishedAnswerServer.test.mjs  |   4 +-
- 12 files changed, 203 insertions(+), 9 deletions(-)
+ 13 files changed, 203 insertions(+), 12 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
+ delete mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
  create mode 100644 tests/platform/unfinishedAnswerAtClose.test.mjs
 
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index b13be6d0d..c18d57a15 100644
+index b13be6d0d194b942237bbfb8e5dd38a2de9aa4b4..c18d57a1545aa8bde6375aa40b9b9e4fb5d1fadb 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -181,7 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -37,7 +39,7 @@ index b13be6d0d..c18d57a15 100644
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
 diff --git a/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json b/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
 new file mode 100644
-index 000000000..036f546e4
+index 0000000000000000000000000000000000000000..036f546e4d9f7d68de026b9d1fd8a45071afdf36
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/assignmentProjections.mjs.json
 @@ -0,0 +1,4 @@
@@ -46,7 +48,7 @@ index 000000000..036f546e4
 +{"key":"b6600a0820a33d94","at":"+19,8","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: an answer marked unfinished at the close is not a question done."}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
-index ff2ee2c14..6e59f3a45 100644
+index ff2ee2c14ad0462289e3521cc6613aaf5e30166b..6e59f3a458c8d305894d41ab62a74370e91b9bc5 100644
 --- a/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/responseCheckpointFinalizer.mjs.json
 @@ -1,4 +1,11 @@
@@ -62,7 +64,7 @@ index ff2ee2c14..6e59f3a45 100644
  {"key":"e5568eea84fd0a0f","at":"+428,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
-index e17fabbbc..c709a5584 100644
+index e17fabbbcd625bd089a0b436fc25627b131b39fc..c709a558497af8f8e49ce03d34296a8fa8a06d74 100644
 --- a/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/unfinishedAnswerSwitch.mjs.json
 @@ -1,3 +1,5 @@
@@ -73,7 +75,7 @@ index e17fabbbc..c709a5584 100644
 +{"key":"e8f4d4a40bfba97b","at":"+24,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off, and its date, empty: whether an assignment's close marks unfinished answers."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
-index 7233ec9ae..22c204aad 100644
+index 7233ec9ae8178c686a94813af0956e572085a9e4..22c204aadf6d5c878f50a2b180efb9e41430745a 100644
 --- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
 +++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
 @@ -22,4 +22,11 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
@@ -90,7 +92,7 @@ index 7233ec9ae..22c204aad 100644
 +
 +Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs`, `tests/platform/unfinishedAnswerAtClose.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
 diff --git a/docs/plans/switch-ledger/src/masteryEngine.js.json b/docs/plans/switch-ledger/src/masteryEngine.js.json
-index 3e7b0b581..2aa353aae 100644
+index 3e7b0b5813cce0decba8b144dfc22d0f9be27c7e..2aa353aae8ca7a66ea1ac3bf38836a178b32bbf9 100644
 --- a/docs/plans/switch-ledger/src/masteryEngine.js.json
 +++ b/docs/plans/switch-ledger/src/masteryEngine.js.json
 @@ -1,9 +1,12 @@
@@ -107,8 +109,17 @@ index 3e7b0b581..2aa353aae 100644
 +{"key":"e6b227d8650cce6e","at":"+419","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 +{"key":"f93fd0cadab15738","at":"+2","box":"c","what":"An import for what the switch turns on."}
  ]
+diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
+deleted file mode 100644
+index 1e7c7525cb2fdb4e27d4e25696fe0ef641962d3f..0000000000000000000000000000000000000000
+--- a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
++++ /dev/null
+@@ -1,3 +0,0 @@
+-[
+-{"key":"d032be970ba91992","at":"+1,85 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a tool in a question that waits for a finished answer is drawn by the wrapper that asks what is missing; with the switch off the tool is drawn as before."}
+-]
 diff --git a/functions/shared/assignmentProjections.mjs b/functions/shared/assignmentProjections.mjs
-index bbe43b09a..e1bad6447 100644
+index bbe43b09aacb6b87dea6a78a8d5b0e11bf1c4bbc..e1bad644713a17ff1308a0ee9ccf2e28f5e5c1cc 100644
 --- a/functions/shared/assignmentProjections.mjs
 +++ b/functions/shared/assignmentProjections.mjs
 @@ -16,6 +16,14 @@
@@ -136,7 +147,7 @@ index bbe43b09a..e1bad6447 100644
      return total + (status && status !== 'unattempted' ? 1 : 0);
    }, 0);
 diff --git a/functions/shared/responseCheckpointFinalizer.mjs b/functions/shared/responseCheckpointFinalizer.mjs
-index a869c6f60..c27978b72 100644
+index a869c6f60d5beb80facb545b92b5af586ba61b9c..c27978b72cd6499ac07d0cdbc047219a8a764fc7 100644
 --- a/functions/shared/responseCheckpointFinalizer.mjs
 +++ b/functions/shared/responseCheckpointFinalizer.mjs
 @@ -27,7 +27,11 @@ import { resolveAuthoritativeClose, SCHOOL_TIME_ZONE } from './sectionDeadline.m
@@ -207,7 +218,7 @@ index a869c6f60..c27978b72 100644
      assignment,
      question: gradedQuestion,
 diff --git a/functions/shared/unfinishedAnswerSwitch.mjs b/functions/shared/unfinishedAnswerSwitch.mjs
-index c4b553b8c..27a4858c7 100644
+index c4b553b8c02c328338169ec7417398305fff80d5..27a4858c78822833266584b746a76d9fae2aa0dd 100644
 --- a/functions/shared/unfinishedAnswerSwitch.mjs
 +++ b/functions/shared/unfinishedAnswerSwitch.mjs
 @@ -11,5 +11,20 @@
@@ -232,7 +243,7 @@ index c4b553b8c..27a4858c7 100644
 +  return Number.isFinite(since) && Number(closedAtMs) >= since;
 +};
 diff --git a/src/masteryEngine.js b/src/masteryEngine.js
-index e50828205..f53d9f284 100644
+index e50828205888bf34c36f672162b16a7ab064902e..f53d9f284a7e4651f06e04cbafc5a7623b12241e 100644
 --- a/src/masteryEngine.js
 +++ b/src/masteryEngine.js
 @@ -1,4 +1,5 @@
@@ -261,7 +272,7 @@ index e50828205..f53d9f284 100644
        const eventualCorrect = records.filter(({ record }) => record.status === 'correct').length;
 diff --git a/tests/platform/unfinishedAnswerAtClose.test.mjs b/tests/platform/unfinishedAnswerAtClose.test.mjs
 new file mode 100644
-index 000000000..6abcac5ff
+index 0000000000000000000000000000000000000000..6abcac5ff240f1b035ae2f8bbc98cf86c2611997
 --- /dev/null
 +++ b/tests/platform/unfinishedAnswerAtClose.test.mjs
 @@ -0,0 +1,123 @@
@@ -389,7 +400,7 @@ index 000000000..6abcac5ff
 +  assert.deepEqual([evidence(answered), counted(answered), done(answered)], [1, 1, true]);
 +});
 diff --git a/tests/platform/unfinishedAnswerServer.test.mjs b/tests/platform/unfinishedAnswerServer.test.mjs
-index 4d013d780..39fda5aa6 100644
+index 4d013d780e05d29fb0d6f6468c8f961edb008671..39fda5aa642c833c50abc75cd5be9e4ce8be1760 100644
 --- a/tests/platform/unfinishedAnswerServer.test.mjs
 +++ b/tests/platform/unfinishedAnswerServer.test.mjs
 @@ -352,7 +352,7 @@ test('GENERATED: a My Math Path answer the screen could finish is never handed b

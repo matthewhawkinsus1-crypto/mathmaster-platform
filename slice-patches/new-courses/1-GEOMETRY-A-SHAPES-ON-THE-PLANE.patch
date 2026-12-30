@@ -1,0 +1,2582 @@
+From 8ee64dd93c51376d9ea4af5d60e6328a18bf8d41 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:05:20 +0000
+Subject: [PATCH] Shapes on the Plane, the first Geometry tool, behind
+ NEW_COURSES
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ ...2-11-what-changes-with-every-switch-off.md |   1 +
+ .../new-courses/teacher-import/README.md      |   7 +
+ .../teacher-import/Shapes_on_the_Plane.json   | 434 ++++++++++++++++++
+ .../shared/newCoursesSwitch.mjs.json          |   3 +
+ .../shared/serverGrading/blankRules.mjs.json  |   3 +-
+ .../declarations/planeFigures.mjs.json        |   3 +
+ .../serverGrading/gradingManifest.mjs.json    |   2 +
+ .../shared/serverGrading/toolGraders.mjs.json |   4 +-
+ .../serverGrading/tools/planeFigures.mjs.json |   3 +
+ .../shared/submissionIngestion.mjs.json       |   2 +
+ .../planeFigures/planeFigureMath.mjs.json     |   3 +
+ .../notes/geometry-a-shapes-on-the-plane.md   |   6 +
+ .../notes/geometry-a2-assign-shapes.md        |   3 +
+ .../contract/authoringContract.js.json        |   2 +
+ .../contract/authoringIntentV5Core.js.json    |   6 +-
+ .../contract/planeFiguresIntent.js.json       |   3 +
+ .../assignmentV5PreflightModel.js.json        |   2 +
+ .../tools/planeFigures/PlaneFigures.jsx.json  |   3 +
+ .../planeFigures/planeFiguresLoader.js.json   |   3 +
+ .../src/tools/toolCapabilities.js.json        |   2 +
+ .../src/tools/toolCatalog.js.json             |   4 +-
+ .../src/tools/toolRegistry.js.json            |   2 +
+ .../src/tools/toolSchemas.js.json             |   5 +-
+ .../src/tools/toolStatePersistence.js.json    |   2 +
+ functions/shared/newCoursesSwitch.mjs         |  32 ++
+ functions/shared/serverGrading/blankRules.mjs |   2 +
+ .../declarations/planeFigures.mjs             |  27 ++
+ .../shared/serverGrading/gradingManifest.mjs  |   4 +
+ .../shared/serverGrading/toolGraders.mjs      |   4 +
+ .../serverGrading/tools/planeFigures.mjs      |  93 ++++
+ functions/shared/submissionIngestion.mjs      |   5 +
+ .../toolMath/planeFigures/planeFigureMath.mjs | 219 +++++++++
+ src/platform/contract/authoringContract.js    |   3 +
+ .../contract/authoringIntentV5Core.js         |   9 +
+ src/platform/contract/planeFiguresIntent.js   |  40 ++
+ .../preflight/assignmentV5PreflightModel.js   |   3 +
+ src/tools/planeFigures/PlaneFigures.jsx       | 300 ++++++++++++
+ src/tools/planeFigures/planeFiguresLoader.js  |   9 +
+ src/tools/toolCapabilities.js                 |   4 +
+ src/tools/toolCatalog.js                      |   3 +
+ src/tools/toolRegistry.js                     |   4 +
+ src/tools/toolSchemas.js                      |   6 +
+ src/tools/toolStatePersistence.js             |   6 +
+ tests/browser/newCoursesOn.vite.config.mjs    |  25 +
+ tests/browser/planeFigures.html               |   8 +
+ tests/browser/planeFigures.mjs                | 169 +++++++
+ tests/browser/planeFiguresItems.mjs           |  11 +
+ tests/browser/planeFiguresMain.jsx            |  40 ++
+ tests/platform/fixtures/toolDraftScenes.mjs   |   3 +
+ tests/platform/helpers/toolDraftRender.mjs    |   1 +
+ tests/platform/newCoursesSwitch.test.mjs      |  73 +++
+ tests/platform/planeFiguresAssign.test.mjs    | 100 ++++
+ tests/platform/planeFiguresGrader.test.mjs    | 171 +++++++
+ vite.config.js                                |  19 +-
+ 54 files changed, 1895 insertions(+), 6 deletions(-)
+ create mode 100644 docs/plans/new-courses/teacher-import/README.md
+ create mode 100644 docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json
+ create mode 100644 docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-a-shapes-on-the-plane.md
+ create mode 100644 docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json
+ create mode 100644 functions/shared/newCoursesSwitch.mjs
+ create mode 100644 functions/shared/serverGrading/declarations/planeFigures.mjs
+ create mode 100644 functions/shared/serverGrading/tools/planeFigures.mjs
+ create mode 100644 functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+ create mode 100644 src/platform/contract/planeFiguresIntent.js
+ create mode 100644 src/tools/planeFigures/PlaneFigures.jsx
+ create mode 100644 src/tools/planeFigures/planeFiguresLoader.js
+ create mode 100644 tests/browser/newCoursesOn.vite.config.mjs
+ create mode 100644 tests/browser/planeFigures.html
+ create mode 100644 tests/browser/planeFigures.mjs
+ create mode 100644 tests/browser/planeFiguresItems.mjs
+ create mode 100644 tests/browser/planeFiguresMain.jsx
+ create mode 100644 tests/platform/newCoursesSwitch.test.mjs
+ create mode 100644 tests/platform/planeFiguresAssign.test.mjs
+ create mode 100644 tests/platform/planeFiguresGrader.test.mjs
+
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 658148f298ee241d23cd88e46187bae8be3e1772..28100f4d6f875c22daa90678308982670a50486f 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -187,6 +187,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
+ | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
++| `NEW_COURSES` | `functions/shared/newCoursesSwitch.mjs` (Geometry, Precalculus and Calculus, plan `docs/plans/2026-12-22-geometry-precalculus-calculus.md`; the build defines `globalThis.__NEW_COURSES__` from it, `vite.config.js`) | off | register the `planeFigures` tool (Shapes on the Plane: move a figure on the grid, find the figure before the moves, list the moves, write the rule), for Geometry and grade 8's 8.10C | `newCoursesSwitch.test.mjs` (the build's value is the constant; registered nowhere; a question in the tool cannot be validated, and ingestion holds one for the teacher); the build's every file is `main`'s (`slice-patches/GEOMETRY-A-SHAPES-ON-THE-PLANE.md` on `claude/lane-new-courses-geometry-precalc-calculus`) |
+ | `SEAL_TEACHER_TOKENS` | `functions/lib/classroom.js` | off | seal teachers' Google tokens at rest | `teacherTokenSealing.test.mjs`: off, writes byte for byte as before and no key is asked for |
+ | `FOLD_LOOK_ALIKE_CHARACTERS` | `functions/shared/answerEquivalence.mjs` | off | fold look-alike characters before grading (math-alphanumeric letters U+1D400–1D7FF and ℎ, full-width U+FF01–FF5E, ÷ and `\div` to /, primes and curly quotes, `\mathit`/`\mathsf`/`\mathcal` unwrapped), so a pasted 𝑥 or ｘ is marked as x; the browser instant check and the server flip together in one release (classroom faults CF4) | `lookAlikeFold.test.mjs` ("shipped off"): off, every verdict is today's; the sweep: no checked-in answer key changes verdict with it on |
+ | `YEAR_AVERAGE_ROUNDED` | `functions/shared/teamsLongGame.mjs` | off | (on `main` too, unchanged) | the same value as `main` |
+diff --git a/docs/plans/new-courses/teacher-import/README.md b/docs/plans/new-courses/teacher-import/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..33ae068d7ed327a71cdc022cf5b62373b833db74
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/README.md
+@@ -0,0 +1,7 @@
++# Shapes on the Plane: an example set
++
++`Shapes_on_the_Plane.json` is ten Geometry questions, four for Classwork and six for Practice: place an image, name the moves, write the rule. They are examples and need a teacher's review before a class sees them.
++
++It imports only with the new courses switch on. Pre-Flight then says once per question that its standard (G.3A, G.3B or G.3C) is not in the platform's list yet. That is a warning and does not stop it.
++
++`tests/platform/planeFiguresAssign.test.mjs` imports the set and marks every question, right and wrong.
+diff --git a/docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json b/docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b5c8cc13609dac763758a2236e5609480ce6868
+--- /dev/null
++++ b/docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json
+@@ -0,0 +1,434 @@
++{
++  "schemaVersion": 5,
++  "assignment": {
++    "title": "Geometry — Shapes on the plane",
++    "courseId": "geometry",
++    "folder": "Geometry/Transformations",
++    "instructionalPurpose": "lesson",
++    "gradingPurpose": "classwork"
++  },
++  "toolPolicy": {
++    "calculator": "none"
++  },
++  "variantPolicy": {
++    "mode": "shared"
++  },
++  "sections": [
++    {
++      "id": "classwork-1",
++      "role": "classwork",
++      "title": "Classwork",
++      "questions": [
++        {
++          "questionId": "sop-01",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3A",
++          "prompt": "Reflect triangle ABC over the y-axis. Place A′, B′ and C′.",
++          "dok": 1,
++          "difficultyBand": 1,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "y-axis"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-02",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3A",
++          "prompt": "Rotate triangle ABC 90° counterclockwise about the origin. Place A′, B′ and C′.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "90ccw",
++              "cx": 0,
++              "cy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-03",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3B",
++          "prompt": "Reflect parallelogram PQRS over the x-axis, then translate it 6 units right. Place P″, Q″, R″ and S″.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "shape": {
++            "vertices": [
++              {
++                "name": "P",
++                "x": -5,
++                "y": 1
++              },
++              {
++                "name": "Q",
++                "x": -2,
++                "y": 1
++              },
++              {
++                "name": "R",
++                "x": -1,
++                "y": 4
++              },
++              {
++                "name": "S",
++                "x": -4,
++                "y": 4
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "x-axis"
++            },
++            {
++              "type": "translate",
++              "dx": 6,
++              "dy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-04",
++          "studentActions": [
++            "writeTransformationRule"
++          ],
++          "standard": "G.3A",
++          "prompt": "Triangle ABC is translated 4 units left and 6 units down. Write the rule for the image of any point (x, y).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "translate",
++              "dx": -4,
++              "dy": -6
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    },
++    {
++      "id": "practice-1",
++      "role": "practice",
++      "title": "Practice",
++      "questions": [
++        {
++          "questionId": "sop-05",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3A",
++          "prompt": "Dilate triangle DEF by a scale factor of 1/2 with center (0, 0). Place D′, E′ and F′.",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "D",
++                "x": -6,
++                "y": -2
++              },
++              {
++                "name": "E",
++                "x": 4,
++                "y": -4
++              },
++              {
++                "name": "F",
++                "x": 2,
++                "y": 6
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "dilate",
++              "k": 0.5,
++              "cx": 0,
++              "cy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-06",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3B",
++          "prompt": "This is the image of triangle ABC after a rotation of 180° about the origin. Place A, B and C where they were before the rotation.",
++          "dok": 3,
++          "difficultyBand": 3,
++          "find": "preimage",
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": -3,
++                "y": -1
++              },
++              {
++                "name": "B",
++                "x": -6,
++                "y": -1
++              },
++              {
++                "name": "C",
++                "x": -3,
++                "y": -5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "180",
++              "cx": 0,
++              "cy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-07",
++          "studentActions": [
++            "nameTransformations"
++          ],
++          "standard": "G.3C",
++          "prompt": "Name one move, or two in a row, that take triangle ABC onto its image.",
++          "dok": 2,
++          "difficultyBand": 3,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "x-axis"
++            },
++            {
++              "type": "translate",
++              "dx": -7,
++              "dy": 0
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-08",
++          "studentActions": [
++            "writeTransformationRule"
++          ],
++          "standard": "G.3A",
++          "prompt": "Triangle ABC is reflected over the line y = x. Write the rule for the image of any point (x, y).",
++          "dok": 2,
++          "difficultyBand": 2,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "reflect",
++              "line": "y=x"
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-09",
++          "studentActions": [
++            "placeTransformedFigure"
++          ],
++          "standard": "G.3B",
++          "prompt": "Rotate triangle ABC 90° clockwise about the point (1, 1), then reflect it over the line x = −1. Place A″, B″ and C″.",
++          "dok": 3,
++          "difficultyBand": 4,
++          "shape": {
++            "vertices": [
++              {
++                "name": "A",
++                "x": 2,
++                "y": 1
++              },
++              {
++                "name": "B",
++                "x": 5,
++                "y": 1
++              },
++              {
++                "name": "C",
++                "x": 2,
++                "y": 5
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "90cw",
++              "cx": 1,
++              "cy": 1
++            },
++            {
++              "type": "reflect",
++              "line": "vertical",
++              "at": -1
++            }
++          ],
++          "questionWeight": 1
++        },
++        {
++          "questionId": "sop-10",
++          "studentActions": [
++            "nameTransformations"
++          ],
++          "standard": "G.3C",
++          "prompt": "Name the moves that take figure PQRS onto its image.",
++          "dok": 3,
++          "difficultyBand": 4,
++          "shape": {
++            "vertices": [
++              {
++                "name": "P",
++                "x": -5,
++                "y": 1
++              },
++              {
++                "name": "Q",
++                "x": -2,
++                "y": 1
++              },
++              {
++                "name": "R",
++                "x": -1,
++                "y": 4
++              },
++              {
++                "name": "S",
++                "x": -4,
++                "y": 4
++              }
++            ]
++          },
++          "moves": [
++            {
++              "type": "rotate",
++              "turn": "180",
++              "cx": 0,
++              "cy": 0
++            },
++            {
++              "type": "translate",
++              "dx": 1,
++              "dy": -1
++            }
++          ],
++          "questionWeight": 1
++        }
++      ]
++    }
++  ]
++}
+diff --git a/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3fbac984f9202ecc1d816759e766a5a2d0293d8
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/newCoursesSwitch.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"91d8486ea0da67a8","at":"+1,32 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index 1febf15194e81ddd67aa8e9adabd8748cbee8350..5f8bda42b02394179df69266133b15ad4b2ed53e 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"}
++{"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"d107716193ce1155","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c8ab1fbf9469858f9006d0530c4502f423566306
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/planeFigures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"f970a1b03c34bfcf","at":"+1,27 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+index 6000dda94ee7d12815e3a28c441bdf86d36f1ef4..0bdc5536e921253454bb0699e4dd2d34658da36c 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/gradingManifest.mjs.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"7f5de23557c7e2fc","at":"+105,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"a9a2ca020b56f3e6","at":"+109,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"b29911a92ebb31ca","at":"+68,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"cbc51dabbad8de37","at":"+66,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+index 90a3258a5fd64904c502f11b95bdc1c752b8cf43..b69ab28fbd520dcf4dcabc2626d2d51eda385f33 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/toolGraders.mjs.json
+@@ -1,4 +1,6 @@
+ [
+ {"key":"17bbbe93b67c27eb","at":"+49,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"397793af8e289fb7","at":"+96,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"397793af8e289fb7","at":"+96,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"75968529ce6fc2d7","at":"+51,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"ad365313dfaf4e02","at":"+100,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c7f7551a254ea45be15b3ac35bed62d65a26ab4
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/planeFigures.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"fb314643fab56274","at":"+1,93 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index 11e54110bd9e09e885d9590ac359a26d294f65e0..efe77648269c4d82bf17364a1a1c135a7fda850a 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -10,10 +10,12 @@
+ {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
++{"key":"48fe70874e2a22cd","at":"+724,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
++{"key":"8cf231bace80d252","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
+ {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4ba188f45d2a17835c491bdcb44dc04615419dcd
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeFigures/planeFigureMath.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"43533e3e7602c04c","at":"+1,219 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/notes/geometry-a-shapes-on-the-plane.md b/docs/plans/switch-ledger/notes/geometry-a-shapes-on-the-plane.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6dc75a80c6aac6c4e9137d36bc93b4526f2e6886
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-a-shapes-on-the-plane.md
+@@ -0,0 +1,6 @@
++# Shapes on the Plane (Geometry, piece A): the boxes
++
++Every hunk this patch adds under `functions/` and `src/` is box **(b), behind a switch that is off**: `NEW_COURSES` (`functions/shared/newCoursesSwitch.mjs`), which the build defines as `globalThis.__NEW_COURSES__`.
++
++- **The build.** With the switch off, all 782 files of `dist/` (all but Vite's own manifest, which names a local path) are byte for byte those of `main` at `d542afea7b2f`, built with the same build identity. For that, nothing in the grader or the maths is called at import, and their lists are marked `__PURE__`.
++- **The functions.** They are deployed as source, so the new files are there, but no table names the tool while the switch is off. The one line that runs is in `submissionIngestion.mjs`: a submission whose question names the tool is held for the teacher (`new-courses-off`), not credited on the browser's word. The id is new, so no question in use names it.
+diff --git a/docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md b/docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..551c68ebf5c8cddb2bae522553f09bfa86b2a296
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/geometry-a2-assign-shapes.md
+@@ -0,0 +1,3 @@
++# GEOMETRY-A2-ASSIGN-SHAPES: the boxes
++
++Every hunk is box **(b)**: behind `NEW_COURSES`, off as shipped. Off, no `studentAction` names the tool, the authoring contract does not mention it, Pre-Flight has no check for it, and the new file is in no build.
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+index 1a59bbc3f19df2531360a70e0dc472ba18512695..4f2285fd46cde68c05fad5e699b1bc13dc65880d 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringContract.js.json
+@@ -3,6 +3,8 @@
+ {"key":"0d89f06a35de0d89","at":"+708","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"10e4d51793079f30","at":"+680","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
+ {"key":"37a891123adf32cf","at":"+674,2","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the lesson-writing contract teachers copy says test-style look and lists the new test's math item types"},
++{"key":"701a919068fefab5","at":"+19,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"888c1195d9713d4c","at":"+707","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"c63e67b9a699f3c4","at":"+545,22","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"d1c27cc5948b3303","at":"+571","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+ {"key":"ddecf6280fcd2315","at":"+18","box":"b","what":"the cards that explain each action to the AI, behind AUTHORING_CARDS, off (notes/authoring-cards.md)"},
+diff --git a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+index 1ad136d3bc870f2377d5ad36444fdf76829889d9..764aa6cb68e9059e8d2563f4f801f64cb86b66f2 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/authoringIntentV5Core.js.json
+@@ -3,10 +3,12 @@
+ {"key":"0b4b24999e6e4171","at":"+2218","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"18736dc9698b7776","at":"+2672,8","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +      if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && type === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"3876c41e92e2e53d","at":"+419,6","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"3a8695118515359b","at":"+2688,4","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"3e59d9a8d0febcfd","at":"+1573,27","box":"d","what":"the import refuses a curve or mode it would lose"},
+ {"key":"48313a00a6c757f8","at":"+2449","box":"d","what":"the import keeps four marking fields"},
+ {"key":"4b86e88fb6161359","at":"+1205,5","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The `planeSpace` block on a lesson question is read only inside `(globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && ...`, in the destination rule and in the compile step; off, neither runs and the question compiles as before. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"4fa3b3a3926943de","at":"+1601,12","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"544a4289161472e9","at":"+2824","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"668d9e7415928e89","at":"+25","box":"d","what":"the import keeps four marking fields"},
+ {"key":"6eae516b962529ce","at":"+311,27","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"71dc7db0fd506beb","at":"+2394","box":"d","what":"the import refuses a curve or mode it would lose"},
+@@ -18,8 +20,10 @@
+ {"key":"a7575bcd11e5d53c","at":"+2332","box":"d","what":"the import keeps four marking fields"},
+ {"key":"b54f28234ffb5b29","at":"+298,41","box":"d","what":"DATA-MODEL-KEEPS-ITS-FAMILY: an imported data question keeps the model its author named, the measure of fit and the tolerances; one that cannot be used is refused. Always on, at import only: no stored question changes, and every committed lesson compiles as before. Tests: tests/platform/dataModelKeepsItsFamily.test.mjs."},
+ {"key":"cdff8d129395e978","at":"+2479","box":"d","what":"the import keeps four marking fields"},
++{"key":"e09824be3787bb4c","at":"+33,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"ecdc8ee4fd9de59a","at":"+1812","box":"d","what":"SOLVELITERAL-KEEPS-ITS-KEY: an imported \"solve for a letter\" question keeps its key (acceptedAnswers), its formula and the balance workspace; every answer to one was marked wrong. Always on, at import only: no stored question changes, and no committed lesson has the shape. Tests: tests/platform/literalImportKeepsItsKey.test.mjs."},
+ {"key":"ed9514f521e6fd60","at":"+407,3","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+ {"key":"f0f7b7243b0b4e5d","at":"+411","box":"d","what":"IMPORT-KEEPS-EVERY-NUMBER: a line written a(x - h) + k is imported as that line (h was dropped); numbers that do not settle one line are refused. Always on, at import only: no stored lesson changes, and every committed lesson compiles as before. Tests: tests/platform/importKeepsEveryNumber.test.mjs."},
+-{"key":"f5dcfc26ca27cefc","at":"+367,51","box":"d","what":"the import refuses a curve or mode it would lose"}
++{"key":"f5dcfc26ca27cefc","at":"+367,51","box":"d","what":"the import refuses a curve or mode it would lose"},
++{"key":"f7c033f3a56712e7","at":"+1379","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c12856ea455d853dcd58aba22c61e38fd980c73
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/planeFiguresIntent.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"c136d4a0ee5b08f6","at":"+1,40 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+index e5e8fbdf889fd813fc9bad8aca348c53fb69035e..754a306c6436a4d2081f9e8596eeb2c6fabfc17b 100644
+--- a/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/preflight/assignmentV5PreflightModel.js.json
+@@ -5,6 +5,8 @@
+ {"key":"589bf795f8e8422c","at":"+6","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
+ {"key":"625ee94be107674d","at":"+35,2","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7395c82ae168eadc","at":"+321,3","box":"b","what":"PLANE-SPACE-5-TEACHER: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The Plane Space check is pushed onto Pre-Flight's groups only inside `if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE))`; off, there is no such group. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'b Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"ad32d9f0a6600fc1","at":"+345","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"be1cee1144e6e738","at":"+38,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"c97cd3a651ce62fa","at":"+306","box":"d","what":"a fix: review names a question that cannot be stored in plain words"},
+ {"key":"d853a5e877380e30","at":"+305,2","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+ {"key":"e92bc3abba177042","at":"+201","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."}
+diff --git a/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4bf379500cc27b32395f58db48e8b87d5455563c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeFigures/PlaneFigures.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b8eb9c70eeab41a7","at":"+1,300 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json b/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..1f83e1811987d860e2f6df955012c8cc841bb800
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/planeFigures/planeFiguresLoader.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c4426f207412fcc","at":"+1,9 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
++]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+index 10ce415124a2d8c2d1a95e2ff14edbb7049ad9f8..dc7d2cb82ddc79b368e75a7b344d7167235e27fe 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"0ae60bb5f3727532","at":"+58,3","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"a7836959cb82af3b","at":"+16","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+index a8cf0f81b8f0f118b7ab7bf4df97125746645cf9..64e8772f08726774452d7d3981c719dcae4b741e 100644
+--- a/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolCatalog.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"81890a171a191210","at":"+6","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"94812fa6722dffbd","at":"+5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"eb1f82bad6cedb8a","at":"+41,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra  Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"eff19067c17c3beb","at":"+44,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+index 1563f995ce153090387e2f832777260e5b13d5b6..253ff62f04341f0b8975337dd783a901ad89d42e 100644
+--- a/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolRegistry.js.json
+@@ -1,6 +1,8 @@
+ [
+ {"key":"063b089e56d2a33b","at":"+10","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"63b9dc0eedcafa0a","at":"+8","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"72d396f10abc02e2","at":"+11,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"ac9939030e733fae","at":"+49,2","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
++{"key":"e8d3602d3491e1ff","at":"+50,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"f7cae9f3a2fa4796","at":"+46,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+index d62d2fc941b62ae1b5fec7c1976015f6ececeac9..7bdf3bb1344f1e2e27013b83f5e7ee27fd23aa99 100644
+--- a/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolSchemas.js.json
+@@ -1,8 +1,11 @@
+ [
++{"key":"0379ce9bfd810d89","at":"+26,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"10b8bb4c888b9d6d","at":"+35,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace'); Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"1132dcc6529f12ca","at":"+39,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"19271e6025e14156","at":"+25","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"721d42d0a42275a9","at":"+427","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"7700ee50ae60be0a","at":"+436,2","box":"a","what":"The example in the message a teacher reads when an imported Polynomial Workshop question cannot be used is replaced with our own. What is refused is unchanged."},
+ {"key":"99ff558331030c4a","at":"+23","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
++{"key":"eac98c8d45bb77ab","at":"+202,2","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 91a134ef3b01abba463fb0012c43f0a8dfe83204..877995498493fa384b90d0b1e0507f6bc4112de3 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,4 +1,6 @@
+ [
++{"key":"10c0c96224b303ed","at":"+30","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
++{"key":"4555bdee973b3c8e","at":"+216,5","box":"b","what":"Behind NEW_COURSES, off as shipped: Shapes on the Plane, the first Geometry tool."},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+diff --git a/functions/shared/newCoursesSwitch.mjs b/functions/shared/newCoursesSwitch.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ff5ef0bb72041f0cfdd3f1716f047f4f60f8b70
+--- /dev/null
++++ b/functions/shared/newCoursesSwitch.mjs
+@@ -0,0 +1,32 @@
++/*
++ * THE NEW COURSES' SWITCH: Geometry, Precalculus and Calculus
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md).
++ *
++ * NEW_COURSES is OFF as shipped. Turning it on is this one line. It follows
++ * the calculator techniques' switch (learningDesignSwitches.mjs):
++ *
++ *   The build reads this constant: vite.config.js defines
++ *   globalThis.__NEW_COURSES__ from it. Off, every new-course branch folds
++ *   out of the build, so a student's and a teacher's files are the same.
++ *
++ *   The server reads this constant too. Off, a new course's tool has no
++ *   grading declaration and no grader, the tool schema refuses an item that
++ *   names one, and a submission of one is held for the teacher
++ *   (submissionIngestion.mjs, 'new-courses-off') rather than credited on the
++ *   browser's word.
++ *
++ * Every registration asks `(globalThis.__NEW_COURSES__ ?? NEW_COURSES)`: in a
++ * build that is the build's constant, on the server and in tests this one.
++ * tests/platform/newCoursesSwitch.test.mjs holds the two equal, and both states.
++ */
++export const NEW_COURSES = false;
++
++/** For server code and tests (never folded by a build): are the new courses on? */
++export const newCoursesOn = () => (globalThis.__NEW_COURSES__ ?? NEW_COURSES) === true;
++
++/** The registry tools that exist only for a new course. */
++export const NEW_COURSE_TOOLS = /* @__PURE__ */ Object.freeze(['planeFigures']);
++
++/** Is this question answered in a new course's tool, by its toolId or its type? */
++export const isNewCourseToolItem = (question) => Boolean(question) && typeof question === 'object'
++  && (NEW_COURSE_TOOLS.includes(question.toolId) || NEW_COURSE_TOOLS.includes(question.type));
+diff --git a/functions/shared/serverGrading/blankRules.mjs b/functions/shared/serverGrading/blankRules.mjs
+index 16a21650a6ea73a6a29044d8105fd1804b877244..b923f8d19de982dc700ed5124ac5a70f9fd1f896 100644
+--- a/functions/shared/serverGrading/blankRules.mjs
++++ b/functions/shared/serverGrading/blankRules.mjs
+@@ -127,6 +127,8 @@ export const BLANK_RULES = Object.freeze({
+   // The planes as the question opened them, or no moves. A browser build with
+   // the Plane Space switch off drops this line; the server always holds it.
+   ...(globalThis.__PLANE_SPACE__ !== false ? { planeSpace: planeSpaceBlankRule() } : null),
++  // The new courses' tools open with nothing filled in. A browser build with their switch off drops this; the server always holds it.
++  ...(globalThis.__NEW_COURSES__ !== false ? { planeFigures: ANY_ENTRY } : null),
+ });
+ 
+ /**
+diff --git a/functions/shared/serverGrading/declarations/planeFigures.mjs b/functions/shared/serverGrading/declarations/planeFigures.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b29ce69de233b90905d4003013dc7477bd21faf8
+--- /dev/null
++++ b/functions/shared/serverGrading/declarations/planeFigures.mjs
+@@ -0,0 +1,27 @@
++/*
++ * Grading declaration for the `planeFigures` registry tool, Shapes on the
++ * Plane (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece A).
++ *
++ * Every mode is marked by the shared grader (../tools/planeFigures.mjs) from
++ * the question's own figure and moves.
++ *
++ * Built on first use, not at import: a build with NEW_COURSES off never calls
++ * this, so the minifier drops it whole (as calculatorTechnique.mjs).
++ */
++import { SHARED, declareTool } from '../toolGraderDefinition.mjs';
++
++let built = null;
++export const planeFiguresDeclaration = () => {
++  if (!built) {
++    built = declareTool({
++      // Work shape v1, per mode:
++      //   placeImage  { points: { A: [x, y], ... } }
++      //   nameMoves   { moves: [move, ...] }   (toolMath/planeFigures/planeFigureMath.mjs)
++      //   writeRule   { xRule, yRule }         as typed
++      contractVersion: 1,
++      defaultMode: 'placeImage',
++      modes: { placeImage: SHARED, nameMoves: SHARED, writeRule: SHARED },
++    });
++  }
++  return built;
++};
+diff --git a/functions/shared/serverGrading/gradingManifest.mjs b/functions/shared/serverGrading/gradingManifest.mjs
+index a76070a5df2259500d32a2f20e5870fc9dc97482..237b4cee693e3e0be946d00abab9be92c138851b 100644
+--- a/functions/shared/serverGrading/gradingManifest.mjs
++++ b/functions/shared/serverGrading/gradingManifest.mjs
+@@ -65,6 +65,8 @@ import relationshipModel from './declarations/relationshipModel.mjs';
+ import { calculatorTechniqueDeclaration } from './declarations/calculatorTechnique.mjs';
+ import { planeSpaceDeclaration } from './declarations/planeSpace.mjs';
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../learningDesignSwitches.mjs';
++import { planeFiguresDeclaration } from './declarations/planeFigures.mjs';
++import { NEW_COURSES } from '../newCoursesSwitch.mjs';
+ 
+ const text = (value) => String(value ?? '');
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+@@ -104,6 +106,8 @@ export const TOOL_GRADING_DECLARATIONS = Object.freeze({
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueDeclaration() } : null),
+   // Plane Space: only while its switch is on, and held in ingestion while off, the same way.
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceDeclaration() } : null),
++  // The new courses' tools: only while NEW_COURSES is on. Off, ingestion holds a submission of one.
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { planeFigures: planeFiguresDeclaration() } : null),
+ });
+ 
+ export const REGISTRY_TOOL_IDS = Object.freeze(Object.keys(TOOL_GRADING_DECLARATIONS));
+diff --git a/functions/shared/serverGrading/toolGraders.mjs b/functions/shared/serverGrading/toolGraders.mjs
+index 3c52b830ae1ecae48f065e7d4524751799947ad9..a1f46fdcc850d7239395e34a929d796e838ce4eb 100644
+--- a/functions/shared/serverGrading/toolGraders.mjs
++++ b/functions/shared/serverGrading/toolGraders.mjs
+@@ -48,6 +48,8 @@ import relationshipModel from './tools/relationshipModel.mjs';
+ import { calculatorTechniqueGrader } from './tools/calculatorTechnique.mjs';
+ import { planeSpaceGrader } from './tools/planeSpace.mjs';
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../learningDesignSwitches.mjs';
++import { planeFiguresGrader } from './tools/planeFigures.mjs';
++import { NEW_COURSES } from '../newCoursesSwitch.mjs';
+ 
+ /** Structured question types — keyed by the surface id they grade. */
+ export const STRUCTURED_TYPE_GRADERS = Object.freeze({
+@@ -95,6 +97,8 @@ export const REGISTRY_TOOL_GRADERS = Object.freeze({
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: calculatorTechniqueGrader() } : null),
+   // Plane Space: only while its switch is on (see gradingManifest.mjs).
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: planeSpaceGrader() } : null),
++  // The new courses' tools: only while the switch is on (see gradingManifest.mjs).
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { planeFigures: planeFiguresGrader() } : null),
+ });
+ 
+ /** Every structured-response grader, keyed by grading surface id. */
+diff --git a/functions/shared/serverGrading/tools/planeFigures.mjs b/functions/shared/serverGrading/tools/planeFigures.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c47e6817dd9f82a99a8704dca6ef3ac07869c2e
+--- /dev/null
++++ b/functions/shared/serverGrading/tools/planeFigures.mjs
+@@ -0,0 +1,93 @@
++/*
++ * Shared grader for the `planeFigures` registry tool: run by the tool for its
++ * feedback, by QuestionEngine for the recorded verdict, and by the server as
++ * the authority. See ../toolGraderDefinition.mjs.
++ *
++ *   placeImage  each vertex must be at its exact grid point; one part each.
++ *   nameMoves   the student's own moves are done to the figure, and every
++ *               vertex must land on its image. Any list that does it is right.
++ *   writeRule   each typed coordinate must be the same expression in x and y.
++ *
++ * While NEW_COURSES is off nothing is graded ('new-courses-off').
++ */
++import { planeFiguresDeclaration } from '../declarations/planeFigures.mjs';
++import { bindToolGrader } from '../toolGraderBinding.mjs';
++import { gradedResult, ungradedResult } from '../gradingResult.mjs';
++import { newCoursesOn } from '../../newCoursesSwitch.mjs';
++import {
++  MAX_MOVES, applyMoves, moveText, pointText, readMove, readPlaneFigure, samePoint, sameRulePart, ruleOf,
++} from '../../toolMath/planeFigures/planeFigureMath.mjs';
++
++export const NEW_COURSES_OFF = 'new-courses-off';
++
++const marking = (grade) => (question, work) => {
++  if (!newCoursesOn()) return ungradedResult(NEW_COURSES_OFF);
++  const read = readPlaneFigure(question);
++  return read.ok ? grade(read, work) : ungradedResult('invalid-question', { detail: read.reason });
++};
++
++const placed = (point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
++
++const placeImage = ({ figure, image, given, primes }, work) => {
++  const wanted = given === 'image' ? figure : image;
++  const points = work.points && typeof work.points === 'object' ? work.points : {};
++  return gradedResult({
++    parts: wanted.map(({ name, point }) => {
++      const at = Object.hasOwn(points, name) ? points[name] : null;
++      return {
++        id: `vertex-${name}`,
++        label: given === 'image' ? name : `${name}${primes}`,
++        isComplete: placed(at),
++        isCorrect: placed(at) && samePoint(at, point),
++        response: placed(at) ? pointText(at) : '',
++      };
++    }),
++  });
++};
++
++const nameMoves = ({ figure, image }, work) => {
++  const listed = Array.isArray(work.moves) ? work.moves : [];
++  const moves = listed.map(readMove);
++  const isComplete = moves.length > 0 && moves.length <= MAX_MOVES && moves.every(Boolean);
++  return gradedResult({
++    parts: [{
++      id: 'moves',
++      label: 'The moves',
++      isComplete,
++      isCorrect: isComplete && figure.every(({ point }, index) => samePoint(applyMoves(moves, point), image[index].point)),
++      response: moves.filter(Boolean).slice(0, MAX_MOVES).map(moveText).join('; '),
++    }],
++  });
++};
++
++const writeRule = ({ moves }, work) => {
++  const rule = ruleOf(moves);
++  return gradedResult({
++    parts: ['x', 'y'].map((axis, index) => {
++      const typed = typeof work[`${axis}Rule`] === 'string' ? work[`${axis}Rule`] : '';
++      return {
++        id: `${axis}-rule`,
++        label: `New ${axis}-coordinate`,
++        isComplete: typed.trim() !== '',
++        isCorrect: sameRulePart(typed, rule[index]),
++        response: typed,
++      };
++    }),
++  });
++};
++
++/*
++ * Bound on first use, as its declaration is, and nothing here is called at
++ * import: a build with the switch off drops this file whole.
++ */
++let bound = null;
++export const planeFiguresGrader = () => {
++  if (!bound) {
++    bound = bindToolGrader(planeFiguresDeclaration(), 'planeFigures', {
++      placeImage: marking(placeImage),
++      nameMoves: marking(nameMoves),
++      writeRule: marking(writeRule),
++    });
++  }
++  return bound;
++};
+diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
+index d1eef3a09150f5e552df8d0328ca04d013481e16..792fa77df8806a63e525f3dfac526926eed87010 100644
+--- a/functions/shared/submissionIngestion.mjs
++++ b/functions/shared/submissionIngestion.mjs
+@@ -93,6 +93,7 @@ import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
+ 
+ import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
+ import { calculatorTechniquesOn, isCalculatorTechniqueItem, isPlaneSpaceItem, planeSpaceOn } from './learningDesignSwitches.mjs';
++import { isNewCourseToolItem, newCoursesOn } from './newCoursesSwitch.mjs';
+ 
+ export {
+   FORBIDDEN_ENVELOPE_FIELDS,
+@@ -720,6 +721,10 @@ export const buildIngestedAttempt = ({
+   if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) {
+     return { blocked: true, reason: 'plane-space-off' };
+   }
++  // The same for a new course's tool while NEW_COURSES is off (newCoursesSwitch.mjs).
++  if (globalThis.__NEW_COURSES__ !== false && !newCoursesOn() && isNewCourseToolItem(gradingQuestion)) {
++    return { blocked: true, reason: 'new-courses-off' };
++  }
+   /*
+    * A grader can learn only while grading that the student was shown a
+    * surface the server does not mark — a balance literal whose workspace
+diff --git a/functions/shared/toolMath/planeFigures/planeFigureMath.mjs b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6ddb181b8160c8f1146d02ed854cfeecb09d0a3b
+--- /dev/null
++++ b/functions/shared/toolMath/planeFigures/planeFigureMath.mjs
+@@ -0,0 +1,219 @@
++/*
++ * SHAPES ON THE PLANE: THE MATHEMATICS (registry tool `planeFigures`: G.3, and grade 8's 8.10C).
++ *
++ * A figure is a polygon with named vertices. A MOVE is one transformation:
++ *
++ *   { type: 'translate', dx, dy }
++ *   { type: 'reflect', line: 'x-axis' | 'y-axis' | 'y=x' | 'y=-x' }
++ *   { type: 'reflect', line: 'vertical' | 'horizontal', at }      x = at, y = at
++ *   { type: 'rotate', turn: one of TURNS, cx, cy }
++ *   { type: 'dilate', k, cx, cy }                                 k > 0
++ *
++ * An author's move and a student's have the same shape, and both are read by
++ * readMove: a number may be a number or what a student typed ("-3", "1/2").
++ *
++ * The question keeps its polygon in `shape` and its window in `grid`: `figure` and
++ * `graph` are every question's own fields, for a drawing and a graph beside the prompt.
++ *
++ * Pure: run by the browser tool, the question checks and the server's grader.
++ * The lists are marked __PURE__ so a build with NEW_COURSES off drops this file whole.
++ */
++import { sameEquivalentExpression } from '../../equivalentExpression.mjs';
++
++export const PLANE_FIGURE_MODES = /* @__PURE__ */ Object.freeze(['placeImage', 'nameMoves', 'writeRule']);
++export const MOVE_TYPES = /* @__PURE__ */ Object.freeze(['translate', 'reflect', 'rotate', 'dilate']);
++export const MIRROR_LINES = /* @__PURE__ */ Object.freeze(['x-axis', 'y-axis', 'y=x', 'y=-x', 'vertical', 'horizontal']);
++export const TURNS = /* @__PURE__ */ Object.freeze(['90ccw', '180', '270ccw', '360', '90cw', '270cw']);
++/** The same turns, as quarter turns counterclockwise: 270° one way is 90° the other. */
++const QUARTERS = /* @__PURE__ */ Object.freeze({ '90ccw': 1, 180: 2, '270ccw': 3, 360: 0, '90cw': 3, '270cw': 1 });
++export const MAX_MOVES = 4;
++export const MAX_VERTICES = 8;
++/** Arithmetic only: 1/3 of 6 is 2. Points are on a grid, so this forgives no misplacement. */
++export const POINT_TOLERANCE = 1e-6;
++
++const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
++const NUMBER = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:\/(\d+(?:\.\d*)?|\.\d+))?$/;
++
++const MIXED = /^(-?)(\d+)\s+(\d+)\/(\d+)$/;
++
++/** A number, or one typed: "−3", "2.5", "1/2", "1 1/2". Null for anything else: "3 4" is not 34. */
++export const readNumber = (value) => {
++  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
++  if (typeof value !== 'string') return null;
++  const text = value.replace(/[−–—]/g, '-').trim().replace(/^\+\s*/, '').replace(/^-\s+/, '-').replace(/\s*\/\s*/g, '/');
++  const mixed = MIXED.exec(text);
++  if (mixed) {
++    const size = Number(mixed[2]) + Number(mixed[3]) / Number(mixed[4]);
++    return Number.isFinite(size) ? (mixed[1] ? -size : size) : null;
++  }
++  if (!NUMBER.test(text)) return null;
++  const [top, bottom] = text.split('/');
++  const number = bottom === undefined ? Number(top) : Number(top) / Number(bottom);
++  return Number.isFinite(number) ? number : null;
++};
++
++/** The move with its numbers read, or null while any part is missing or cannot be read. */
++export const readMove = (move) => {
++  if (!isObject(move)) return null;
++  if (move.type === 'translate') {
++    const dx = readNumber(move.dx); const dy = readNumber(move.dy);
++    return dx === null || dy === null ? null : { type: 'translate', dx, dy };
++  }
++  if (move.type === 'reflect') {
++    if (!MIRROR_LINES.includes(move.line)) return null;
++    if (move.line !== 'vertical' && move.line !== 'horizontal') return { type: 'reflect', line: move.line };
++    const at = readNumber(move.at);
++    return at === null ? null : { type: 'reflect', line: move.line, at };
++  }
++  if (move.type !== 'rotate' && move.type !== 'dilate') return null;
++  const cx = readNumber(move.cx); const cy = readNumber(move.cy);
++  if (cx === null || cy === null) return null;
++  if (move.type === 'rotate') return TURNS.includes(move.turn) ? { type: 'rotate', turn: move.turn, cx, cy } : null;
++  const k = readNumber(move.k);
++  return k === null || k <= 0 ? null : { type: 'dilate', k, cx, cy };
++};
++
++/** A read move, done to one point. */
++export const applyMove = (move, [x, y]) => {
++  switch (move.type) {
++    case 'translate': return [x + move.dx, y + move.dy];
++    case 'reflect':
++      if (move.line === 'x-axis') return [x, -y];
++      if (move.line === 'y-axis') return [-x, y];
++      if (move.line === 'y=x') return [y, x];
++      if (move.line === 'y=-x') return [-y, -x];
++      if (move.line === 'vertical') return [2 * move.at - x, y];
++      return [x, 2 * move.at - y];
++    case 'rotate': {
++      const [dx, dy] = [x - move.cx, y - move.cy];
++      const quarters = QUARTERS[move.turn];
++      if (quarters === 0) return [x, y];
++      if (quarters === 1) return [move.cx - dy, move.cy + dx];
++      if (quarters === 3) return [move.cx + dy, move.cy - dx];
++      return [move.cx - dx, move.cy - dy];
++    }
++    default: return [move.cx + move.k * (x - move.cx), move.cy + move.k * (y - move.cy)];
++  }
++};
++
++/** The move that undoes this one. */
++export const undoMove = (move) => {
++  if (move.type === 'translate') return { ...move, dx: -move.dx, dy: -move.dy };
++  if (move.type === 'dilate') return { ...move, k: 1 / move.k };
++  if (move.type === 'rotate') return { ...move, turn: ['360', '90cw', '180', '90ccw'][QUARTERS[move.turn]] };
++  return move;
++};
++
++const tidy = (value) => { const rounded = Number(value.toFixed(9)); return Object.is(rounded, -0) ? 0 : rounded; };
++export const applyMoves = (moves, point) => moves.reduce((at, move) => applyMove(move, at), point).map(tidy);
++export const undoMoves = (moves, point) => applyMoves([...moves].reverse().map(undoMove), point);
++export const samePoint = (a, b) => Math.abs(a[0] - b[0]) <= POINT_TOLERANCE && Math.abs(a[1] - b[1]) <= POINT_TOLERANCE;
++
++const minus = (value) => String(tidy(value)).replace('-', '−');
++/** A point as a student reads it: (−2, 3). */
++export const pointText = ([x, y]) => `(${minus(x)}, ${minus(y)})`;
++export const mirrorLineText = (line, at = null) => {
++  if (line === 'vertical') return at === null ? 'a vertical line' : `the line x = ${minus(at)}`;
++  if (line === 'horizontal') return at === null ? 'a horizontal line' : `the line y = ${minus(at)}`;
++  if (line === 'y=x') return 'the line y = x';
++  return line === 'y=-x' ? 'the line y = −x' : `the ${line}`;
++};
++export const TURN_TEXT = /* @__PURE__ */ Object.freeze({ '90ccw': '90° counterclockwise', 180: '180°', '270ccw': '270° counterclockwise', 360: '360°', '90cw': '90° clockwise', '270cw': '270° clockwise' });
++
++/** A read move in words: "Rotate 90° clockwise about (0, 0)". */
++export const moveText = (move) => {
++  if (move.type === 'reflect') return `Reflect over ${mirrorLineText(move.line, move.at ?? null)}`;
++  if (move.type === 'rotate') return `Rotate ${TURN_TEXT[move.turn]} about ${pointText([move.cx, move.cy])}`;
++  if (move.type === 'dilate') return `Dilate by a factor of ${minus(move.k)} from ${pointText([move.cx, move.cy])}`;
++  const across = move.dx ? `${minus(Math.abs(move.dx))} ${move.dx > 0 ? 'right' : 'left'}` : '';
++  const up = move.dy ? `${minus(Math.abs(move.dy))} ${move.dy > 0 ? 'up' : 'down'}` : '';
++  return `Translate ${[across, up].filter(Boolean).join(' and ') || '0 units'}`;
++};
++
++/** x and y after the moves, as [coefficient of x, of y, constant] for each. */
++export const ruleOf = (moves) => {
++  const start = applyMoves(moves, [0, 0]);
++  const alongX = applyMoves(moves, [1, 0]);
++  const alongY = applyMoves(moves, [0, 1]);
++  return [0, 1].map((axis) => [tidy(alongX[axis] - start[axis]), tidy(alongY[axis] - start[axis]), start[axis]]);
++};
++
++/**
++ * Whether what a student typed for one coordinate is this one: 3 + x is x + 3.
++ * The expression reader closes up spaces, so a mixed number is written out for
++ * it here ("1 1/2" is not 11/2), and two numbers side by side are no rule.
++ */
++export const sameRulePart = (typed, [a, b, c]) => {
++  const text = typed.replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)(?![\d.])/g, '($1+$2/$3)');
++  return !/\d\s+[\d.]/.test(text) && sameEquivalentExpression(text, `(${a})*x+(${b})*y+(${c})`);
++};
++
++const WINDOW_KEYS = /* @__PURE__ */ Object.freeze(['xMin', 'xMax', 'yMin', 'yMax']);
++
++/**
++ * The question as the tool, the checks and the grader read it, or the first
++ * thing wrong with it.
++ *
++ *   figure  the pre-image's vertices [{ name, point }]
++ *   image   the same vertices after the moves
++ *   given   which of the two is drawn when the student places the other
++ */
++export const readPlaneFigure = (question = {}) => {
++  const fail = (reason) => ({ ok: false, reason });
++  const mode = PLANE_FIGURE_MODES.includes(question.mode) ? question.mode : 'placeImage';
++  const vertices = question.shape?.vertices;
++  if (!Array.isArray(vertices) || vertices.length < 3 || vertices.length > MAX_VERTICES) return fail(`needs a figure with 3 to ${MAX_VERTICES} vertices`);
++  const drawn = [];
++  for (const vertex of vertices) {
++    const name = typeof vertex?.name === 'string' ? vertex.name.trim() : '';
++    if (!/^[A-Z]$/.test(name)) return fail('names each vertex with one capital letter');
++    if (!Number.isFinite(vertex.x) || !Number.isFinite(vertex.y)) return fail(`needs a number for x and y at vertex ${name}`);
++    drawn.push({ name, point: [vertex.x, vertex.y] });
++  }
++  if (new Set(drawn.map((entry) => entry.name)).size !== drawn.length) return fail('uses a vertex letter twice');
++  if (drawn.some((a, i) => drawn.some((b, j) => j > i && samePoint(a.point, b.point)))) return fail('has two vertices at the same point');
++  const [[ox, oy], ...rest] = drawn.map((entry) => entry.point);
++  const flat = rest.every(([x, y]) => Math.abs((rest[0][0] - ox) * (y - oy) - (rest[0][1] - oy) * (x - ox)) < POINT_TOLERANCE);
++  if (flat) return fail('has every vertex on one line, so it is not a figure');
++
++  if (!Array.isArray(question.moves) || !question.moves.length || question.moves.length > MAX_MOVES) return fail(`needs 1 to ${MAX_MOVES} moves`);
++  const moves = question.moves.map(readMove);
++  const unread = moves.findIndex((move) => !move);
++  if (unread >= 0) return fail(`has a move it cannot read (move ${unread + 1})`);
++
++  const after = drawn.map(({ name, point }) => ({ name, point: applyMoves(moves, point) }));
++  const given = mode === 'placeImage' && question.find === 'preimage' ? 'image' : 'figure';
++  // The author's coordinates are the figure that is DRAWN; the other is worked out.
++  const figure = given === 'image' ? drawn.map(({ name, point }) => ({ name, point: undoMoves(moves, point) })) : drawn;
++  const image = given === 'image' ? drawn : after;
++  // A 360° turn can be drawn and ruled (8.10C), but "which moves?" would have no answer to look for.
++  if (mode === 'nameMoves' && figure.every((entry, index) => samePoint(entry.point, image[index].point))) return fail('has moves that leave the figure where it was');
++
++  const all = [...figure, ...image].flatMap((entry) => entry.point);
++  const reach = Math.max(6, Math.ceil(Math.max(...all.map(Math.abs))) + 1);
++  const authored = isObject(question.grid) && WINDOW_KEYS.every((key) => Number.isFinite(question.grid[key]));
++  if (question.grid !== undefined && !authored) return fail('needs xMin, xMax, yMin and yMax in its grid');
++  const window = authored
++    ? Object.fromEntries(WINDOW_KEYS.map((key) => [key, question.grid[key]]))
++    : { xMin: -reach, xMax: reach, yMin: -reach, yMax: reach };
++  if (window.xMin >= window.xMax || window.yMin >= window.yMax) return fail('has a graph with no width or no height');
++  const outside = [...figure, ...image].find(({ point: [x, y] }) => x < window.xMin || x > window.xMax || y < window.yMin || y > window.yMax);
++  if (outside) return fail(`puts vertex ${outside.name} outside the graph`);
++  if (mode === 'placeImage') {
++    const off = (given === 'image' ? figure : image).find(({ point }) => !point.every(Number.isInteger));
++    if (off) return fail(`asks for vertex ${off.name} at ${pointText(off.point)}, which is not on a grid point`);
++  }
++  // Primes say how many moves made the image: A′ after one, A″ after two.
++  const primes = '′'.repeat(Math.min(3, moves.length));
++  return { ok: true, mode, moves, figure, image, given, window, primes };
++};
++
++/** Problems with an authored question, in words its author can act on. */
++export const planeFigureQuestionProblems = (question = {}) => {
++  const problems = [];
++  if (question.mode != null && !PLANE_FIGURE_MODES.includes(question.mode)) problems.push(`planeFigures mode must be ${PLANE_FIGURE_MODES.join(', ')}.`);
++  if (question.find != null && !['image', 'preimage'].includes(question.find)) problems.push('planeFigures find must be image or preimage.');
++  const read = readPlaneFigure(question);
++  if (!read.ok) problems.push(`planeFigures ${read.reason}.`);
++  return problems;
++};
+diff --git a/src/platform/contract/authoringContract.js b/src/platform/contract/authoringContract.js
+index b630e74d18d9ad306b1e2a08e0352e42f0cb5b9b..516dcf411104ba522f2fb9aeb0db4a74f8593f09 100644
+--- a/src/platform/contract/authoringContract.js
++++ b/src/platform/contract/authoringContract.js
+@@ -16,6 +16,8 @@ import { QUESTION_TYPE_CATALOG, REPRESENTATIONS } from './questionTypeCatalog.js
+ import { TYPES_THAT_RENDER_A_TABLE } from './semanticValidation.js';
+ import { AUTHORING_INTENT_V5_ACTIONS } from './authoringIntentV5.js';
+ import { ACTION_CARDS, AUTHORING_CARDS } from './authoringCards.js';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigureContractLines } from './planeFiguresIntent.js';
+ import { allRegisteredQuestionFamilies } from '../../../functions/shared/questionFamilyRegistry.mjs';
+ import { LIVE_CHALLENGE_SECTION, liveChallengeSectionLines } from './liveChallengeContract.js';
+ import { ANALYSIS_NOTATIONS, NOTATION_ANALYSIS_KINDS, POINT_FEATURES } from '../../analysisRequestCatalog.js';
+@@ -702,6 +704,7 @@ export const buildAuthoringContract = ({ generatedAt = new Date(), courseId = nu
+   '- `matchTableGrid`: `"rowHeader": "Ordered Pair"`, `"columns": ["In the solution set", "Not in the solution set"]` (2–4), `"rows": [{ "id": "p1", "label": "$(2, 3)$", "correctColumn": "In the solution set" }, …]` (2–12). One choice per row.',
+   '- `"presentation": "staar"` gives one item the test-style look; a test-style screen switches every item at once.',
+   '',
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? planeFigureContractLines() : []),
+   '## Common studentActions',
+   (cards ? actionsWithCards(courseId) : AUTHORING_INTENT_V5_ACTIONS).join(', '),
+   '',
+diff --git a/src/platform/contract/authoringIntentV5Core.js b/src/platform/contract/authoringIntentV5Core.js
+index 5950b1a9f5b02151f194ad4a77cc84da9185065d..b688d0ecf9dbd779aed77d81b2424a3b7bf21fb2 100644
+--- a/src/platform/contract/authoringIntentV5Core.js
++++ b/src/platform/contract/authoringIntentV5Core.js
+@@ -30,6 +30,9 @@ import { checkpointSourceErrors } from '../supports/showTheStep/checkpointSource
+ // Calculator technique items: compiled only with the switch on (functions/shared/learningDesignSwitches.mjs).
+ import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignSwitches.mjs';
+ import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
++// Shapes on the Plane: compiled only with the new courses on (functions/shared/newCoursesSwitch.mjs).
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigureActions, planeFigureFields, planeFigureModeFor } from './planeFiguresIntent.js';
+ 
+ const asArray = (value) => Array.isArray(value) ? value : value == null ? [] : [value];
+ const isObject = (value) => value && typeof value === 'object' && !Array.isArray(value);
+@@ -1373,6 +1376,7 @@ const resolveIntentType = (q, actions) => {
+   // functions/shared/toolMath/planeSpace/planeSpaceMath.mjs). Only with the switch on: with it off the
+   // block is not read, and the question is whatever the rest of it says, as it was before.
+   if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && isObject(q.planeSpace)) return 'planeSpace';
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && planeFigureModeFor(actions)) return 'planeFigures';
+   // Matrix work is its own lab. It is decided before the systems rules below,
+   // which would otherwise send a system written as A·X = B to the Systems
+   // Workspace or to a symbolic answer box.
+@@ -2681,6 +2685,10 @@ const compileIntent = (q, index, repairs) => {
+         out = copyCommon({ ...q, ...ownWords, prompt: planes.prompt || q.prompt }, { type, toolId: type, mode: planes.activity, goal: planes.goal, startPlanes: planes.startPlanes, throughPoint: planes.throughPoint, system: planes.system });
+         break;
+       }
++      if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && type === 'planeFigures') {
++        out = copyCommon(q, planeFigureFields(q, actions));
++        break;
++      }
+       throw new Error(`V5 question ${index + 1} selected unsupported destination ${type}.`);
+   }
+   Object.keys(out).forEach((key) => out[key] === undefined && delete out[key]);
+@@ -2813,4 +2821,5 @@ export const AUTHORING_INTENT_V5_ACTIONS = Object.freeze([
+   'locateMatrixElements','operateOnMatrices','writeMatrixEquation','solveMatrixEquation','completeSingularSystem',
+   'simplifyRadical','radicalToExponent','exponentToRadical',
+   'selectMultiple','chooseFromDropdown','placeTiles','matchTableGrid',
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? planeFigureActions() : []),
+ ]);
+diff --git a/src/platform/contract/planeFiguresIntent.js b/src/platform/contract/planeFiguresIntent.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..03e84110ce96aa9387064feec5b1970ba961b087
+--- /dev/null
++++ b/src/platform/contract/planeFiguresIntent.js
+@@ -0,0 +1,40 @@
++/*
++ * ASSIGNING SHAPES ON THE PLANE (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece A). Three studentActions, one for each mode of the `planeFigures` tool,
++ * the lines the teacher's AI is told, and what Pre-Flight stops.
++ *
++ * Used only with NEW_COURSES on (functions/shared/newCoursesSwitch.mjs). Nothing
++ * here runs at import, so a build with the switch off drops this file whole.
++ */
++import { normalizeActivityRole } from '../../../functions/shared/activityPolicies.mjs';
++
++const MODE_OF_ACTION = /* @__PURE__ */ Object.freeze({ placeTransformedFigure: 'placeImage', nameTransformations: 'nameMoves', writeTransformationRule: 'writeRule' });
++export const planeFigureActions = () => Object.keys(MODE_OF_ACTION);
++export const planeFigureModeFor = (actions) => MODE_OF_ACTION[actions.find((action) => Object.hasOwn(MODE_OF_ACTION, action))] || null;
++
++/** The question's own fields, as the tool reads them (planeFigureMath.mjs readPlaneFigure). */
++export const planeFigureFields = (q, actions) => ({
++  type: 'planeFigures', toolId: 'planeFigures', mode: q.mode || planeFigureModeFor(actions) || 'placeImage', shape: q.shape, moves: q.moves, find: q.find, grid: q.grid,
++});
++
++export const planeFigureContractLines = () => [
++  '## Shapes on the Plane (Geometry G.3 and grade 8 8.10C — transformations on the coordinate plane)',
++  '- Every question gives `"shape": { "vertices": [{ "name": "A", "x": 2, "y": 1 }, …] }` (3 to 8 vertices in order around the shape, one capital letter each) and `"moves": [ … ]` (1 to 4, done in order).',
++  '- A move is one of: `{ "type": "translate", "dx": 3, "dy": -2 }`; `{ "type": "reflect", "line": "x-axis" }` (also "y-axis", "y=x", "y=-x", or "vertical" / "horizontal" with `"at": -1` for x = −1 / y = −1); `{ "type": "rotate", "turn": "90ccw", "cx": 0, "cy": 0 }` (turn "90ccw", "90cw", "180", "270ccw", "270cw" or "360"); `{ "type": "dilate", "k": 0.5, "cx": 0, "cy": 0 }` (k greater than 0).',
++  '- `placeTransformedFigure`: the student places every vertex of the image. Each one must land on a whole-number point. `"find": "preimage"` draws the figure as the image, and the student places it as it was before the moves.',
++  '- `nameTransformations`: the figure and its image are drawn, and the student builds a list of moves. Any list that makes the image is right. The prompt must not name the moves.',
++  '- `writeTransformationRule`: the student writes (x, y) → ( , ). Any equal form is right.',
++  '- Do not author the image, an answer or a rule: the platform works them out. The grid sizes itself; author `grid` (`xMin`, `xMax`, `yMin`, `yMax`) only to fix it. Not on a DOL, a quiz or a test yet.',
++  '- Say in the prompt how many moves there are and name the vertices to place (A′ after one move, A″ after two).',
++  '',
++];
++
++// Where the answer must not be readable from the page: until the server keeps the moves, nowhere here.
++const HELD_ROLES = /* @__PURE__ */ Object.freeze({ dol: 'a DOL', quiz: 'a quiz', test: 'a test' });
++
++/** What stops these questions from being given, in words a teacher can act on. */
++export const planeFigurePreflightErrors = (questions = []) => questions.flatMap((question, index) => {
++  if (question?.type !== 'planeFigures') return [];
++  const held = HELD_ROLES[normalizeActivityRole(question.activityRole ?? question.role)] || (question.assessmentContext ? 'a test' : null);
++  return held ? [`Question ${index + 1} is a Shapes on the Plane question on ${held}. Its answer can be worked out from what the browser is sent, so use it in a Warm-Up, Classwork, Practice or Review.`] : [];
++});
+diff --git a/src/platform/preflight/assignmentV5PreflightModel.js b/src/platform/preflight/assignmentV5PreflightModel.js
+index 96e26cfb77a8960de6571354c284f5835cf05f86..b50c5e45231a8531d110cd39a59dcf0cb8178605 100644
+--- a/src/platform/preflight/assignmentV5PreflightModel.js
++++ b/src/platform/preflight/assignmentV5PreflightModel.js
+@@ -35,6 +35,8 @@ import { CALCULATOR_TECHNIQUES } from '../../../functions/shared/learningDesignS
+ import { auditAssignmentCalculatorTechniques } from './calculatorTechniquePreflight.js';
+ import { PLANE_SPACE } from '../../../functions/shared/learningDesignSwitches.mjs';
+ import { auditAssignmentPlaneSpace } from './planeSpacePreflight.js';
++import { NEW_COURSES } from '../../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigurePreflightErrors } from '../contract/planeFiguresIntent.js';
+ import { buildPreflightDiagnostics } from './preflightDiagnostics.js';
+ import { deriveAssignmentAuthoringState } from './assignmentAuthoringState.js';
+ import { analyzeClassworkPlannedTime } from '../teacher/classworkPacing.js';
+@@ -340,6 +342,7 @@ export const buildAssignmentV5PreflightModel = (input = {}, { titleOverride = nu
+   // A Plane Space item that cannot be given as it stands (planeSpacePreflight.js): blocking.
+   // With the switch off this is not in the build, and the tool schema refuses the item.
+   if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) diagnosticGroups.push({ source: 'planeSpace', severity: 'blocking', messages: auditAssignmentPlaneSpace(runtimeSource, questions, deliveredOnly).errors });
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) diagnosticGroups.push({ source: 'planeFigures', severity: 'blocking', messages: planeFigurePreflightErrors(questions) });
+ 
+   const errors = diagnosticGroups
+     .filter((group) => group.severity === 'blocking')
+diff --git a/src/tools/planeFigures/PlaneFigures.jsx b/src/tools/planeFigures/PlaneFigures.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f58b694654e2509007bda669737a1bbc22be54a
+--- /dev/null
++++ b/src/tools/planeFigures/PlaneFigures.jsx
+@@ -0,0 +1,300 @@
++import React, { useState } from 'react';
++import usePersistentToolState from '../shared/usePersistentToolState.js';
++import { draftNormalizer, draftShape as s } from '../shared/toolDraftShape.js';
++import ToolShell, { HintPanel, Panel, ResultPill, TaskCard, ToolSplit } from '../shared/ToolShell';
++import CoordinatePlane from '../shared/CoordinatePlane';
++import useToolSubmission from '../shared/useToolSubmission';
++import useReportToolWork from '../shared/useReportToolWork.js';
++import useFieldUndoHistory from '../shared/useFieldUndoHistory.js';
++import { gradeToolCheck } from '../shared/sharedToolGrading.js';
++import { SubmitText } from '../shared/ToolRuntimeContext';
++import { ChoiceMark, useChoiceGroup } from '../../platform/interaction/choiceGroup.js';
++import { planeFiguresGrader } from '../../../functions/shared/serverGrading/tools/planeFigures.mjs';
++import {
++  MAX_MOVES, MIRROR_LINES, MOVE_TYPES, TURNS, TURN_TEXT, mirrorLineText, moveText, pointText, readPlaneFigure,
++} from '../../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
++
++/*
++ * SHAPES ON THE PLANE (docs/plans/2026-12-22-geometry-precalculus-calculus.md,
++ * piece A). A polygon on a grid, moved by translations, reflections, rotations
++ * and dilations:
++ *
++ *   placeImage  the student places each vertex of the image, or of the
++ *               pre-image (question.find)
++ *   nameMoves   both figures are drawn; the student lists moves that take the
++ *               first onto the second. Any list that does it is right.
++ *   writeRule   both figures are drawn; the student writes (x, y) → ( , )
++ *
++ * Every verdict is the shared grader's, the one the server runs. The grid is
++ * the platform's CoordinatePlane, so the arrow keys and Enter place a vertex.
++ */
++const normalizePoints = draftNormalizer(s.map(s.point()));
++const field = () => s.text({ or: '' });
++const normalizeMoves = draftNormalizer(s.list(s.record({
++  type: s.required(s.oneOf(['', ...MOVE_TYPES], { or: '' })),
++  dx: field(), dy: field(), line: field(), at: field(), turn: field(), cx: field(), cy: field(), k: field(),
++}), { max: MAX_MOVES }));
++
++const FIGURE_COLOR = '#8a3ffc';
++const IMAGE_COLOR = '#1a73e8';
++const fieldStyle = { width: '100%', minHeight: 44, padding: 9, border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box', background: 'var(--mm-input-bg)', color: 'var(--mm-input-text)', fontSize: 'calc(16 * var(--mm-px))' };
++const plainButton = { minHeight: 44, minWidth: 44, padding: '8px 14px', borderRadius: 8, border: '1px solid var(--mm-primary-border)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontWeight: 800, cursor: 'pointer' };
++const checkButton = { ...plainButton, marginTop: 14, padding: '10px 16px', border: 0, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
++
++const outline = (vertices, stroke, dash) => ({ points: [...vertices, vertices[0]].map((entry) => entry.point), stroke, dash });
++const drawnPoints = (vertices, primes, given) => vertices.map(({ name, point }) => ({
++  x: point[0], y: point[1], label: `${name}${primes}`, fill: given ? FIGURE_COLOR : IMAGE_COLOR, shape: given ? 'square' : undefined, movable: false,
++}));
++const lettersOf = (vertices, primes = '') => vertices.map(({ name }) => `${name}${primes}`).join('');
++
++const MoveList = ({ moves }) => (
++  <ol data-plane-figure-moves="" style={{ margin: '6px 0 0', paddingLeft: 22, lineHeight: 1.6 }}>
++    {moves.map((move, index) => <li key={index}>{moveText(move)}.</li>)}
++  </ol>
++);
++
++export default function PlaneFigures({ questionData = {}, onAction }) {
++  const read = readPlaneFigure(questionData);
++  if (!read.ok) {
++    return <ToolShell title="Shapes on the Plane"><p role="alert">This question cannot be shown: it {read.reason}. Tell your teacher.</p></ToolShell>;
++  }
++  const View = { nameMoves: NameMoves, writeRule: WriteRule }[read.mode] || PlaceImage;
++  return <View questionData={questionData} read={read} onAction={onAction} />;
++}
++
++/* What the three views share: the plane beside its controls, Check, the verdict and the hints. */
++function Frame({ questionData, task, steps, hints, onAction, plane, title, children, feedback, right, wrong, check }) {
++  return (
++    <ToolShell title="Shapes on the Plane" subtitle="Move a figure and see where each vertex goes.">
++      <TaskCard question={questionData} task={task} steps={steps} />
++      <ToolSplit>
++        {/* A unit is the same length on both axes, so the figure keeps its shape; the width keeps the
++            whole grid between the task bar and the work bar on a 768 px high screen. */}
++        <div data-plane-figure-grid="" style={{ width: '100%', maxWidth: 'min(560px, max(300px, 62vh))', margin: '0 auto' }}>{plane}</div>
++        <Panel title={title}>
++          <div style={{ textAlign: 'left' }}>{children}</div>
++          <button data-mm-enter-action="submit" type="button" onClick={check} style={checkButton}><SubmitText>Check</SubmitText></button>
++          {feedback ? <div style={{ marginTop: 12 }}><ResultPill ok={feedback.isCorrect}>{feedback.isCorrect ? right : wrong(feedback)}</ResultPill></div> : null}
++          <HintPanel hints={hints} onHintUsed={() => onAction?.('HINT_USED')} />
++        </Panel>
++      </ToolSplit>
++    </ToolShell>
++  );
++}
++
++const useCheck = (questionData, mode, work, onAction) => {
++  const { feedback, submit, clearFeedback } = useToolSubmission(onAction);
++  useReportToolWork(work);
++  const check = () => {
++    const result = gradeToolCheck(planeFiguresGrader(), questionData, work);
++    submit({ isCorrect: result.isCorrect, score: result.score }, work, { mode, parts: result.parts, isComplete: result.isComplete });
++  };
++  return { feedback, clearFeedback, check };
++};
++
++function PlaceImage({ questionData, read, onAction }) {
++  const { figure, image, given, moves, primes, window: bounds } = read;
++  const back = given === 'image';
++  const shown = back ? image : figure;
++  const [givenPrimes, askedPrimes] = back ? [primes, ''] : ['', primes];
++  const names = shown.map((entry) => entry.name);
++  const [points, setPoints] = usePersistentToolState('points', {}, { normalize: normalizePoints });
++  const [activeName, setActiveName] = useState(null);
++  const placedNames = names.filter((name) => points[name]);
++  // Every vertex placed and none chosen: a press on the grid moves nothing, and says so.
++  const active = activeName || names.find((name) => !points[name]) || null;
++  const [reminder, setReminder] = useState(false);
++  const { feedback, clearFeedback, check } = useCheck(questionData, 'placeImage', { points }, onAction);
++  useFieldUndoHistory({ questionData, fields: { points: [points, setPoints] }, onRestore: clearFeedback });
++
++  const place = (name, point) => {
++    setReminder(!name);
++    if (!name) return;
++    clearFeedback();
++    setPoints((current) => ({ ...current, [name]: [point[0], point[1]] }));
++    // The next press places the next vertex not yet on the grid.
++    setActiveName(null);
++  };
++  const choose = (name) => { setReminder(false); setActiveName(name); };
++  const option = useChoiceGroup({ ids: names, value: active, onSelect: choose });
++  const mine = placedNames.map((name) => ({ name, point: points[name] }));
++  const whole = mine.length === names.length;
++  const givenPoints = drawnPoints(shown, givenPrimes, true);
++
++  return (
++    <Frame
++      questionData={questionData}
++      task={back
++        ? `The moves took ${lettersOf(shown)} onto ${lettersOf(shown, primes)}. Place each vertex of ${lettersOf(shown)}, where the figure started.`
++        : `Move ${lettersOf(shown)} as listed, in order. Place each vertex of the image.`}
++      steps={['Choose a vertex, then press the grid where it belongs.', 'From the keyboard: focus the grid, use the arrow keys, and press Enter.', 'To change a vertex, choose it again and press its new place.']}
++      hints={back
++        ? ['Work backward: undo the last move first.', 'To undo a translation, go the opposite way. A reflection undoes itself.', 'Check by doing the moves to your points: each must land on its image.']
++        : ['Take one vertex through every move before you start the next.', 'A reflection keeps each vertex the same distance from the line, on the other side.', 'The image has the same shape as the figure. If yours does not, check each vertex again.']}
++      onAction={onAction}
++      title={back ? 'Undo the moves' : 'Do the moves'}
++      feedback={feedback}
++      check={check}
++      right="Every vertex is in the right place."
++      wrong={({ metadata }) => {
++        const placed = (metadata?.parts || []).filter((part) => part.isCorrect).length;
++        return metadata?.isComplete ? `${placed} of ${names.length} vertices ${placed === 1 ? 'is' : 'are'} in the right place.` : 'Place every vertex first.';
++      }}
++      plane={(
++        <CoordinatePlane
++          {...bounds}
++          equalUnits
++          readableGrid
++          enlargeable={false}
++          ariaLabel="Coordinate plane for placing the figure"
++          viewResetKey={questionData?.questionId ?? questionData?.id ?? questionData?.prompt ?? null}
++          cursorLabel={active ? `${active}${askedPrimes}` : undefined}
++          plotProgress={`${mine.length} of ${names.length} vertices placed.`}
++          onPlot={(point) => place(active, point)}
++          onMovePoint={(index, point) => { const entry = mine[index - givenPoints.length]; if (entry) place(entry.name, point); }}
++          points={[...givenPoints, ...drawnPoints(mine, askedPrimes, false).map((point) => ({ ...point, movable: true }))]}
++          polylines={[outline(shown, FIGURE_COLOR), ...(whole ? [outline(mine, IMAGE_COLOR, '9 5')] : [])]}
++          regions={[{ points: shown.map((entry) => entry.point), fill: FIGURE_COLOR, opacity: 0.12 }]}
++        />
++      )}
++    >
++      <MoveList moves={moves} />
++      <div role="radiogroup" aria-label="Vertex to place" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
++        {names.map((name, index) => {
++          const selected = name === active;
++          return (
++            <button key={name} type="button" data-plane-figure-vertex={name} {...option(index)} onClick={() => choose(name)} style={{ ...plainButton, border: `2px solid ${selected ? 'var(--mm-primary)' : 'var(--mm-tint-border)'}`, background: selected ? 'var(--mm-primary-soft)' : 'var(--mm-surface)', color: 'var(--mm-text-strong)' }}>
++              <ChoiceMark selected={selected} />{name}{askedPrimes} {points[name] ? pointText(points[name]) : 'not placed'}
++            </button>
++          );
++        })}
++      </div>
++      <p role="status" data-plane-figure-reminder="" style={{ margin: '8px 0 0' }}>{reminder ? 'Every vertex is placed. To move one, choose it first.' : ''}</p>
++    </Frame>
++  );
++}
++
++/* Both figures, for the two views that ask what happened. */
++const BothFigures = ({ read }) => (
++  <CoordinatePlane
++    {...read.window}
++    equalUnits
++    readableGrid
++    enlargeable={false}
++    ariaLabel="Coordinate plane with the figure and its image"
++    points={[...drawnPoints(read.figure, '', true), ...drawnPoints(read.image, read.primes, false)]}
++    polylines={[outline(read.figure, FIGURE_COLOR), outline(read.image, IMAGE_COLOR, '9 5')]}
++    regions={[{ points: read.figure.map((entry) => entry.point), fill: FIGURE_COLOR, opacity: 0.12 }]}
++  />
++);
++
++const MOVE_LABELS = Object.freeze({ translate: 'Translate (slide)', reflect: 'Reflect (flip)', rotate: 'Rotate (turn)', dilate: 'Dilate (resize)' });
++
++function MoveRow({ move, index, onChange, onRemove }) {
++  const number = index + 1;
++  const set = (key) => (event) => onChange({ ...move, [key]: event.target.value });
++  const box = (key, label) => (
++    <label key={key} style={{ flex: '1 1 110px' }}>{label}
++      <input data-plane-move-field={key} aria-label={`Move ${number}: ${label}`} value={move[key] || ''} onChange={set(key)} inputMode="text" autoComplete="off" style={fieldStyle} />
++    </label>
++  );
++  const menu = (key, label, options) => (
++    <label key={key} style={{ flex: '1 1 170px' }}>{label}
++      <select data-plane-move-field={key} aria-label={`Move ${number}: ${label}`} value={move[key] || ''} onChange={set(key)} style={fieldStyle}>
++        <option value="">Choose…</option>
++        {options.map(([value, words]) => <option key={value} value={value}>{words}</option>)}
++      </select>
++    </label>
++  );
++  const center = [box('cx', 'Center x'), box('cy', 'Center y')];
++  return (
++    <fieldset data-plane-move={number} style={{ border: '1px solid var(--mm-tint-border)', borderRadius: 10, padding: '8px 12px 12px', margin: '0 0 10px', minWidth: 0 }}>
++      <legend style={{ fontWeight: 800 }}>Move {number}</legend>
++      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'end' }}>
++        {/* A new kind of move starts with empty boxes: a slide's 3 is not a center's 3. */}
++        <label style={{ flex: '1 1 170px' }}>Kind
++          <select data-plane-move-field="type" aria-label={`Move ${number}: kind`} value={move.type} onChange={(event) => onChange({ type: event.target.value })} style={fieldStyle}>
++            <option value="">Choose…</option>
++            {MOVE_TYPES.map((type) => <option key={type} value={type}>{MOVE_LABELS[type]}</option>)}
++          </select>
++        </label>
++        {move.type === 'translate' ? [box('dx', 'Change in x'), box('dy', 'Change in y')] : null}
++        {move.type === 'reflect' ? menu('line', 'Over', MIRROR_LINES.map((line) => [line, mirrorLineText(line)])) : null}
++        {move.type === 'reflect' && move.line === 'vertical' ? box('at', 'x =') : null}
++        {move.type === 'reflect' && move.line === 'horizontal' ? box('at', 'y =') : null}
++        {move.type === 'rotate' ? [menu('turn', 'Turn', TURNS.map((turn) => [turn, TURN_TEXT[turn]])), ...center] : null}
++        {move.type === 'dilate' ? [box('k', 'Scale factor'), ...center] : null}
++        {onRemove ? <button type="button" onClick={onRemove} aria-label={`Remove move ${number}`} style={plainButton}>Remove</button> : null}
++      </div>
++    </fieldset>
++  );
++}
++
++function NameMoves({ questionData, read, onAction }) {
++  const from = lettersOf(read.figure);
++  const onto = read.image.map(({ name }) => `${name}${read.primes}`).join('');
++  const [moves, setMoves] = usePersistentToolState('moves', [{ type: '' }], { normalize: normalizeMoves });
++  const listed = moves.length ? moves : [{ type: '' }];
++  const { feedback, clearFeedback, check } = useCheck(questionData, 'nameMoves', { moves: listed }, onAction);
++  useFieldUndoHistory({ questionData, fields: { moves: [moves, setMoves] }, onRestore: clearFeedback });
++  const change = (next) => { clearFeedback(); setMoves(next); };
++  return (
++    <Frame
++      questionData={questionData}
++      task={`List moves that take ${from} (solid) onto ${onto} (dashed). There is more than one right answer.`}
++      steps={['Choose a kind of move and fill in its boxes.', 'Add another move if one is not enough. They are done in order.']}
++      hints={['Is the image the same size? If not, one move is a dilation.', 'Read the letters around each figure. If they go the other way around, one move is a reflection.', 'Test your list on one vertex: do each move to it and see where it lands.']}
++      onAction={onAction}
++      title="Your moves"
++      feedback={feedback}
++      check={check}
++      right={`Your moves take ${from} onto ${onto}.`}
++      wrong={({ metadata }) => (metadata?.isComplete ? `Your moves do not take every vertex onto its image.` : 'Finish every move first.')}
++      plane={<BothFigures read={read} />}
++    >
++      {listed.map((move, index) => (
++        <MoveRow
++          key={index}
++          move={move}
++          index={index}
++          onChange={(next) => change(listed.map((entry, at) => (at === index ? next : entry)))}
++          onRemove={listed.length > 1 ? () => change(listed.filter((_, at) => at !== index)) : null}
++        />
++      ))}
++      {listed.length < MAX_MOVES ? <button type="button" data-plane-add-move="" onClick={() => change([...listed, { type: '' }])} style={plainButton}>Add a move</button> : null}
++    </Frame>
++  );
++}
++
++function WriteRule({ questionData, read, onAction }) {
++  const [xRule, setXRule] = usePersistentToolState('xRule', '');
++  const [yRule, setYRule] = usePersistentToolState('yRule', '');
++  const { feedback, clearFeedback, check } = useCheck(questionData, 'writeRule', { xRule, yRule }, onAction);
++  useFieldUndoHistory({ questionData, fields: { xRule: [xRule, setXRule], yRule: [yRule, setYRule] }, onRestore: clearFeedback });
++  const box = (axis, value, set) => (
++    <input data-plane-rule={axis} aria-label={`New ${axis}-coordinate, using x and y`} value={value} onChange={(event) => { clearFeedback(); set(event.target.value); }} autoComplete="off" autoCapitalize="none" spellCheck={false} style={{ ...fieldStyle, flex: '1 1 0', width: 0, minWidth: 0, maxWidth: 130, textAlign: 'center' }} />
++  );
++  return (
++    <Frame
++      questionData={questionData}
++      task={`Write the rule that takes ${lettersOf(read.figure)} (solid) onto ${lettersOf(read.image, read.primes)} (dashed).`}
++      steps={['Compare the coordinates of one vertex and its image.', 'Check your rule on another vertex.']}
++      hints={['Write the coordinates of each vertex beside its image.', 'Look for a change that is the same for every vertex: a number added, a sign changed, or x and y traded.', 'Try your rule on every vertex. It must work for all of them.']}
++      onAction={onAction}
++      title="The rule"
++      feedback={feedback}
++      check={check}
++      right="Your rule works for every point."
++      wrong={({ metadata }) => {
++        if (!metadata?.isComplete) return 'Fill in both boxes first.';
++        const ok = (metadata.parts || []).find((part) => part.isCorrect);
++        return ok ? `The ${ok.id[0]} part is right. Look at the ${ok.id[0] === 'x' ? 'y' : 'x'} part again.` : 'Neither part works yet. Try your rule on one vertex.';
++      }}
++      plane={<BothFigures read={read} />}
++    >
++      <p style={{ display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', margin: '6px 0 0', fontSize: 'calc(18 * var(--mm-px))' }}>
++        <span>(x, y) → (</span>{box('x', xRule, setXRule)}<span>,</span>{box('y', yRule, setYRule)}<span>)</span>
++      </p>
++    </Frame>
++  );
++}
+diff --git a/src/tools/planeFigures/planeFiguresLoader.js b/src/tools/planeFigures/planeFiguresLoader.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d3699f91b9012b18795c1ad9cb27aeeb7f83216
+--- /dev/null
++++ b/src/tools/planeFigures/planeFiguresLoader.js
+@@ -0,0 +1,9 @@
++/*
++ * The loader for Shapes on the Plane, kept out of toolRegistry.js, which calls
++ * it only while NEW_COURSES is on (functions/shared/newCoursesSwitch.mjs): the
++ * registry's own text names exactly the tools it mounts
++ * (tests/platform/planeFiguresGrader.test.mjs holds this one to the same gates).
++ */
++export const newCourseToolLoaders = () => ({
++  planeFigures: () => import('./PlaneFigures.jsx'),
++});
+diff --git a/src/tools/toolCapabilities.js b/src/tools/toolCapabilities.js
+index dc7be2b6f4db3ff06ad28f4b0130d029a585302f..852dc8e4df1a2fb413e81571d6d2dc34e7f9ffab 100644
+--- a/src/tools/toolCapabilities.js
++++ b/src/tools/toolCapabilities.js
+@@ -13,6 +13,7 @@
+ // ask what code will enforce it — and prefer deriving the answer, the way
+ // `src/platform/supports/toolSupportMatrix.js` does, over asserting it.
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
++import { NEW_COURSES } from '../../functions/shared/newCoursesSwitch.mjs';
+ 
+ export const TOOL_CAPABILITIES = {
+   dataModelingLab: { supportsAttempts: true, supportsSolutionReview: true, supportsCalculator: true, supportsScaffolds: true, supportsModifiedContent: true, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: true },
+@@ -54,5 +55,8 @@ if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_CAPABI
+ // Plane Space: only in a build with its switch on. No solution review (many builds are right, so there is no one worked
+ // answer to show) and no assessment mode (it is not certified for a secure Test, and its meeting point is never drawn in one).
+ if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
++// The new courses' tools: only in a build with the switch on (functions/shared/newCoursesSwitch.mjs).
++// No assessment mode: the question carries its moves to the browser, and in two modes they are the answer.
++if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_CAPABILITIES.planeFigures = { supportsAttempts: true, supportsSolutionReview: false, supportsCalculator: false, supportsScaffolds: false, supportsModifiedContent: false, supportsTeacherPreview: true, supportsDemoMode: true, supportsAssessmentMode: false };
+ 
+ export const getToolCapabilities = (toolId) => TOOL_CAPABILITIES[toolId] || {};
+diff --git a/src/tools/toolCatalog.js b/src/tools/toolCatalog.js
+index dcc3c02c7c3698ac5e9f596cf139154b585e51e4..5cb4690febce92b3fb38f8390fc94ca1acbbbe93 100644
+--- a/src/tools/toolCatalog.js
++++ b/src/tools/toolCatalog.js
+@@ -3,6 +3,7 @@
+ // validator and the test suites — can read the catalogue without pulling in
+ // the component tree. `toolRegistry.js` attaches the components to these.
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
++import { NEW_COURSES } from '../../functions/shared/newCoursesSwitch.mjs';
+ export const TOOL_CATALOG = Object.freeze({
+   dataModelingLab: { label: 'Data Modeling Lab', courses: ['Algebra I', 'Algebra II'] },
+   regressionCalculator: { label: 'Regression Calculator', courses: ['Algebra I', 'Algebra II'] },
+@@ -40,6 +41,8 @@ export const TOOL_CATALOG = Object.freeze({
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: { label: 'Calculator Technique', courses: ['Algebra I'] } } : null),
+   // Plane Space (the same module): only while its switch is on.
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? { planeSpace: { label: 'Plane Space', courses: ['Algebra II'] } } : null),
++  // Shapes on the Plane, for Geometry and grade 8's 8.10C (functions/shared/newCoursesSwitch.mjs): only while the switch is on.
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { planeFigures: { label: 'Shapes on the Plane', courses: ['Grade 8', 'Geometry'] } } : null),
+ });
+ 
+ export const TOOL_CATALOG_IDS = Object.freeze(Object.keys(TOOL_CATALOG));
+diff --git a/src/tools/toolRegistry.js b/src/tools/toolRegistry.js
+index a6ae266e3e42ba4563baae6ff4714b1d777e45de..ec3aa409dc50881c4741bd2d7e21b881b3638e04 100644
+--- a/src/tools/toolRegistry.js
++++ b/src/tools/toolRegistry.js
+@@ -8,6 +8,8 @@ import { STAGE_3D_WORK_VIEW_IDS } from './workViewInventory.js';
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { calculatorTechniqueLoaders } from './calculatorTechnique/techniqueToolLoader.js';
+ import { planeSpaceLoaders } from './planeSpace/planeSpaceToolLoader.js';
++import { NEW_COURSES } from '../../functions/shared/newCoursesSwitch.mjs';
++import { newCourseToolLoaders } from './planeFigures/planeFiguresLoader.js';
+ 
+ const REGISTRY_WORK_VIEW_IDS = new Set([...STAGE_3D_WORK_VIEW_IDS, 'dataModelingLab', 'regressionCalculator']);
+ 
+@@ -45,6 +47,8 @@ const TOOL_LOADERS = {
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? calculatorTechniqueLoaders() : null),
+   // Plane Space: only with its switch on (the same module).
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpaceLoaders() : null),
++  // The new courses' tools: only with the switch on (functions/shared/newCoursesSwitch.mjs).
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? newCourseToolLoaders() : null),
+ };
+ // "Place a point" too, with its switch on (functions/shared/placePointSwitch.mjs).
+ if (globalThis.__PLACE_A_POINT__) TOOL_LOADERS.intervalNumberLine = () => import('./intervalNumberLine/NumberLineByMode.jsx');
+diff --git a/src/tools/toolSchemas.js b/src/tools/toolSchemas.js
+index 7dd68119bf0ea4126e771d3af08399c98ca7e2e3..36cb6584c33751c44b9e3effad7366ad75e38a1c 100644
+--- a/src/tools/toolSchemas.js
++++ b/src/tools/toolSchemas.js
+@@ -23,6 +23,8 @@ import { SEQUENCE_NOTATIONS, sequenceWritesRules } from './sequenceExplorer/sequ
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { calculatorTechniqueItemProblems } from '../../functions/shared/calculatorTechniques/catalog.mjs';
+ import { planeSpaceQuestionProblems } from '../../functions/shared/toolMath/planeSpace/planeSpaceMath.mjs';
++import { NEW_COURSES } from '../../functions/shared/newCoursesSwitch.mjs';
++import { planeFigureQuestionProblems } from '../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs';
+ const TOOL_IDS = new Set([
+   'dataModelingLab','regressionCalculator','inverseCompositionLab','functionOperationsLab','systemsWorkspace','parabolaGeometryLab','polynomialWorkshop',
+   'signSolutionAnalyzer','sequenceExplorer','complexPlaneLab','exponentialLogBridge','transformationsLab',
+@@ -34,6 +36,8 @@ const TOOL_IDS = new Set([
+ if ((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES)) TOOL_IDS.add('calculatorTechnique');
+ // Plane Space: only in a build with its switch on (the same module).
+ if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_IDS.add('planeSpace');
++// The new courses' tools: only in a build with the switch on (functions/shared/newCoursesSwitch.mjs).
++if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES)) TOOL_IDS.add('planeFigures');
+ 
+ const isPositiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) >= 1;
+ const isValidLogBase = (value) => Number.isFinite(Number(value)) && Number(value) > 0 && Math.abs(Number(value) - 1) > 1e-6;
+@@ -195,6 +199,8 @@ export const validateToolQuestion = (question = {}) => {
+   if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') {
+     errors.push(...planeSpaceQuestionProblems(question));
+   }
++  // Shapes on the Plane: the figure, the moves and the grid. Off, the id is unknown (refused above).
++  if ((globalThis.__NEW_COURSES__ ?? NEW_COURSES) && toolId === 'planeFigures') errors.push(...planeFigureQuestionProblems(question));
+ 
+   if (toolId === 'dataModelingLab') {
+     if (question.points && (!Array.isArray(question.points) || question.points.length < 3)) errors.push('dataModelingLab requires at least 3 data points.');
+diff --git a/src/tools/toolStatePersistence.js b/src/tools/toolStatePersistence.js
+index 7913cc598d404ad46a402ed85e944329304f38b7..0d6476bf118c27d15e8750f9d73476642b993aa2 100644
+--- a/src/tools/toolStatePersistence.js
++++ b/src/tools/toolStatePersistence.js
+@@ -27,6 +27,7 @@
+  */
+ import { CALCULATOR_TECHNIQUES, PLANE_SPACE } from '../../functions/shared/learningDesignSwitches.mjs';
+ import { planeSpacePersistence } from './planeSpace/planeSpacePersistence.js';
++import { NEW_COURSES } from '../../functions/shared/newCoursesSwitch.mjs';
+ 
+ export const STUDENT_STATE_PERSISTENCE_MODES = Object.freeze(['draft-backed', 'read-only']);
+ 
+@@ -212,6 +213,11 @@ export const TOOL_STATE_PERSISTENCE = Object.freeze({
+   ...((globalThis.__CALCULATOR_TECHNIQUES__ ?? CALCULATOR_TECHNIQUES) ? { calculatorTechnique: entry(['calculatorTechnique/CalculatorTechnique.jsx']) } : null),
+   // Plane Space (only in a build with its switch on): its entry is kept beside the tool, in planeSpacePersistence.js.
+   ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null),
++  // Shapes on the Plane (only in a build with the switch on).
++  ...((globalThis.__NEW_COURSES__ ?? NEW_COURSES) ? { planeFigures: entry(['planeFigures/PlaneFigures.jsx'], {
++    activeName: 'Which vertex the next press on the grid places. Selection, not an answer; the placed points are draft-backed.',
++    reminder: 'Whether "choose a vertex first" shows, after a press on the grid with every vertex placed. A prompt, not work.',
++  }) } : null),
+   matrixLab: entry(['matrixLab/MatrixLab.jsx', 'matrixLab/MatrixCalculator.jsx', 'matrixLab/matrixLabUi.jsx'], {
+     activeId: 'Which element (a_ij) a tap will place next. Selection, not an answer; the tapped cells themselves are draft-backed.',
+     confirmed: 'Whether Check is asking "check the matrix as it was given?" after one press. A prompt, not work; it asks again after a reload.',
+diff --git a/tests/browser/newCoursesOn.vite.config.mjs b/tests/browser/newCoursesOn.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..b0d3972d5b730aec8b4255a3546fd39b6d1ab2b6
+--- /dev/null
++++ b/tests/browser/newCoursesOn.vite.config.mjs
+@@ -0,0 +1,25 @@
++/*
++ * The app's own Vite config with ONE change: the new courses' switch ON
++ * (globalThis.__NEW_COURSES__ = true), as a build would be after the owner
++ * flips functions/shared/newCoursesSwitch.mjs. Used only by the browser
++ * journey tests/browser/planeFigures.mjs; the shipped constant is not touched.
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return {
++    ...base,
++    root,
++    // Its own dependency cache: the switch changes what the app's modules contain.
++    cacheDir: path.join(root, 'node_modules/.vite-new-courses-on'),
++    define: { ...base.define, 'globalThis.__NEW_COURSES__': 'true' },
++  };
++});
+diff --git a/tests/browser/planeFigures.html b/tests/browser/planeFigures.html
+new file mode 100644
+index 0000000000000000000000000000000000000000..3ee8b7150595930cb1243598517a4eb19bd214f8
+--- /dev/null
++++ b/tests/browser/planeFigures.html
+@@ -0,0 +1,8 @@
++<!doctype html>
++<html>
++  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Shapes on the Plane item</title></head>
++  <body>
++    <div id="root"></div>
++    <script type="module" src="/tests/browser/planeFiguresMain.jsx"></script>
++  </body>
++</html>
+diff --git a/tests/browser/planeFigures.mjs b/tests/browser/planeFigures.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..83d9a8fe60d62a720f2ba895f4718fc906b3a0ef
+--- /dev/null
++++ b/tests/browser/planeFigures.mjs
+@@ -0,0 +1,169 @@
++/*
++ * SHAPES ON THE PLANE, IN A REAL BROWSER, WITH THE SWITCH ON
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece A). Real
++ * Chromium at 1366x768 and 390x844, each question mounted through
++ * QuestionEngine on a dev server whose build constant turns NEW_COURSES on:
++ *
++ *   npx vite --config tests/browser/newCoursesOn.vite.config.mjs --host 127.0.0.1 --port 5198 --strictPort &
++ *   node tests/browser/planeFigures.mjs            (SHOTS=<folder> to write the pictures)
++ *
++ * No mouse and no touch anywhere: Tab, arrow keys, Enter and typing. Places an
++ * image and a pre-image, moves a misplaced vertex, names moves the author did
++ * not write (accepted), names wrong moves (refused), and writes a rule in
++ * another order (accepted). At 1366x768 the whole grid
++ * fits between the platform's task bar and its work bar.
++ */
++import assert from 'node:assert/strict';
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5198';
++const shots = process.env.SHOTS || null;
++const launchOptions = {};
++if (process.env.CHROMIUM_PATH) launchOptions.executablePath = process.env.CHROMIUM_PATH;
++else if (!process.env.PLAYWRIGHT_MODULE) launchOptions.executablePath = '/opt/pw-browsers/chromium';
++const browser = await chromium.launch(launchOptions);
++if (shots) mkdirSync(shots, { recursive: true });
++
++const GRID = '[data-plane-figure-grid] [role="application"], [data-plane-figure-grid] svg[tabindex="0"]';
++
++/** Tab forward until the wanted element has focus: proves the keyboard reaches it. */
++const tabTo = async (page, selector) => {
++  for (let count = 0; count < 80; count += 1) {
++    if (await page.evaluate((wanted) => Boolean(document.activeElement?.matches(wanted)), selector)) return;
++    await page.keyboard.press('Tab');
++  }
++  throw new Error(`Tab never reached ${selector}`);
++};
++const pressMany = async (page, key, times) => { for (let i = 0; i < times; i += 1) await page.keyboard.press(key); };
++/** Move the grid's crosshair from one point to another, then Enter. */
++const plot = async (page, from, to) => {
++  await pressMany(page, to[0] > from[0] ? 'ArrowRight' : 'ArrowLeft', Math.abs(to[0] - from[0]));
++  await pressMany(page, to[1] > from[1] ? 'ArrowUp' : 'ArrowDown', Math.abs(to[1] - from[1]));
++  await page.keyboard.press('Enter');
++};
++const vertexText = (page, name) => page.locator(`[data-plane-figure-vertex="${name}"]`).textContent();
++const type = async (page, selector, text) => { await tabTo(page, selector); await page.keyboard.type(text); };
++const choose = async (page, selector, words) => {
++  await tabTo(page, selector);
++  await page.keyboard.type(words);
++};
++const check = async (page, count) => {
++  await tabTo(page, '[data-mm-enter-action="submit"]');
++  await page.keyboard.press('Enter');
++  await page.waitForFunction((wanted) => window.__mmGraded.length === wanted, count, { timeout: 10000 });
++  return page.evaluate(() => window.__mmGraded.at(-1));
++};
++const backToStart = (page) => page.evaluate(() => { document.activeElement?.blur(); });
++
++for (const [width, height, device] of [[1366, 768, 'laptop'], [390, 844, 'phone']]) {
++  const at = `${width}x${height}`;
++  const open = async (item) => {
++    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1 });
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(String(error?.message || error)));
++    page.on('console', (message) => { if (message.type() === 'error' && !/favicon\.ico$/.test(message.location().url || '')) errors.push(`${message.text()} ${message.location().url || ''}`); });
++    await page.goto(`${origin}/tests/browser/planeFigures.html?item=${item}`, { waitUntil: 'networkidle' });
++    await page.locator('[data-plane-figure-grid]').waitFor();
++    return { page, errors, shot: async (name) => { if (shots) await page.screenshot({ path: path.join(shots, `plane-figures-${name}-${device}.png`) }); } };
++  };
++  const close = async ({ page, errors }, name) => {
++    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
++    assert.ok(wide <= 0, `${at} ${name}: the page scrolls sideways by ${wide}px`);
++    assert.deepEqual(errors, [], `${at} ${name}: errors`);
++    await page.close();
++  };
++
++  // Place the image: A (1, 2) -> (-1, -1), B (4, 2) -> (-4, -1), C (1, 6) -> (-1, 3).
++  {
++    const view = await open('image'); const { page } = view;
++    await view.shot('image-start');
++    if (device === 'laptop') {
++      const box = await page.locator(GRID).first().boundingBox();
++      const task = await page.locator('.mathmaster-desktop-question-anchor').boundingBox();
++      const bar = await page.locator('.mathmaster-desktop-action-bar').boundingBox();
++      const room = bar.y - (task.y + task.height);
++      assert.ok(box.height <= room, `${at}: the grid (${Math.round(box.height)}px) fits between the task and the work bar (${Math.round(room)}px)`);
++    }
++    await tabTo(page, GRID);
++    await plot(page, [0, 0], [-1, -1]);
++    await plot(page, [-1, -1], [-4, -1]);
++    await plot(page, [-4, -1], [-1, 2]);                 // C one unit low
++    assert.match(await vertexText(page, 'C'), /\(−1, 2\)/, `${at}: C placed`);
++    let graded = await check(page, 1);
++    assert.equal(graded.isCorrect, false, `${at}: C is wrong`);
++    await page.getByText('2 of 3 vertices are in the right place.').first().waitFor();
++    // Every vertex is placed and none is chosen: a press on an empty point moves nothing, and says what to do.
++    await backToStart(page);
++    await tabTo(page, GRID);
++    const before = await Promise.all(['A', 'B', 'C'].map((name) => vertexText(page, name)));
++    await plot(page, [-1, 2], [1, -3]);
++    assert.deepEqual(await Promise.all(['A', 'B', 'C'].map((name) => vertexText(page, name))), before, `${at}: a stray press moves no vertex`);
++    assert.equal(await page.locator('[data-plane-figure-reminder]').textContent(), 'Every vertex is placed. To move one, choose it first.');
++    assert.equal(await page.locator('[data-plane-figure-vertex][aria-checked="true"]').count(), 0, `${at}: no vertex is chosen`);
++    await view.shot('image-stray-press');
++    await plot(page, [1, -3], [-1, 2]);
++    await page.keyboard.press('Escape');
++    // Move C: Enter picks it up, the arrow moves it, Enter puts it down.
++    await backToStart(page);
++    await tabTo(page, GRID);
++    await plot(page, [-1, 2], [-1, 2]);
++    await plot(page, [-1, 2], [-1, 3]);
++    assert.match(await vertexText(page, 'C'), /\(−1, 3\)/, `${at}: C moved`);
++    graded = await check(page, 2);
++    assert.equal(graded.isCorrect, true, `${at}: every vertex`);
++    await view.shot('image-right');
++    await close(view, 'image');
++  }
++
++  // Place the pre-image: A (-2, 1), B (-2, 3), C (1, 1). C first, chosen by arrow key.
++  {
++    const view = await open('preimage'); const { page } = view;
++    await tabTo(page, '[data-plane-figure-vertex]');
++    await pressMany(page, 'ArrowRight', 2);
++    assert.equal(await page.locator('[data-plane-figure-vertex="C"]').getAttribute('aria-checked'), 'true');
++    await backToStart(page);
++    await tabTo(page, GRID);
++    await plot(page, [0, 0], [1, 1]);
++    await plot(page, [1, 1], [-2, 1]);
++    await plot(page, [-2, 1], [-2, 3]);
++    assert.equal((await check(page, 1)).isCorrect, true, `${at}: the pre-image`);
++    await close(view, 'preimage');
++  }
++
++  // Name the moves: the author wrote a 90° turn; two reflections do the same.
++  {
++    const view = await open('moves'); const { page } = view;
++    await choose(page, '[data-plane-move="1"] [data-plane-move-field="type"]', 'Reflect');
++    await choose(page, '[data-plane-move="1"] [data-plane-move-field="line"]', 'the line y = x');
++    assert.equal((await check(page, 1)).isCorrect, false, `${at}: one reflection is not a turn`);
++    await backToStart(page);
++    await tabTo(page, '[data-plane-add-move]');
++    await page.keyboard.press('Enter');
++    await backToStart(page);
++    await choose(page, '[data-plane-move="2"] [data-plane-move-field="type"]', 'Reflect');
++    await choose(page, '[data-plane-move="2"] [data-plane-move-field="line"]', 'the y-axis');
++    assert.equal((await check(page, 2)).isCorrect, true, `${at}: two reflections make the turn`);
++    await view.shot('moves-right');
++    await close(view, 'moves');
++  }
++
++  // Write the rule, not in the author's order.
++  {
++    const view = await open('rule'); const { page } = view;
++    await type(page, '[data-plane-rule="x"]', '-5 + x');
++    await type(page, '[data-plane-rule="y"]', 'y-1');
++    assert.equal((await check(page, 1)).isCorrect, false, `${at}: y - 1 is wrong`);
++    await page.getByText('The x part is right. Look at the y part again.').first().waitFor();
++    await backToStart(page);
++    await tabTo(page, '[data-plane-rule="y"]');
++    await page.keyboard.press('ControlOrMeta+a');
++    await page.keyboard.type('1+y');
++    assert.equal((await check(page, 2)).isCorrect, true, `${at}: x - 5, y + 1`);
++    await view.shot('rule-right');
++    await close(view, 'rule');
++  }
++  console.log(`${at}: image, pre-image, moves and rule, by keyboard: pass`);
++}
++await browser.close();
+diff --git a/tests/browser/planeFiguresItems.mjs b/tests/browser/planeFiguresItems.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f1e1ee12a1a2a84bcb9b55b8d42ce6ce6282d06
+--- /dev/null
++++ b/tests/browser/planeFiguresItems.mjs
+@@ -0,0 +1,11 @@
++/* The questions Shapes on the Plane is opened with: the browser journey, the draft sweep and the tests. Synthetic. */
++const TRIANGLE = [{ name: 'A', x: 1, y: 2 }, { name: 'B', x: 4, y: 2 }, { name: 'C', x: 1, y: 6 }];
++const base = { type: 'planeFigures', toolId: 'planeFigures', shape: { vertices: TRIANGLE } };
++export const PLANE_FIGURE_ITEMS = Object.freeze({
++  image: { ...base, questionId: 'plane-image', mode: 'placeImage', moves: [{ type: 'reflect', line: 'y-axis' }, { type: 'translate', dx: 0, dy: -3 }], prompt: 'Reflect triangle ABC over the y-axis. Then translate it 3 units down. Place A″, B″ and C″.' },
++  preimage: { ...base, questionId: 'plane-preimage', mode: 'placeImage', find: 'preimage', shape: { vertices: [{ name: 'A', x: -4, y: 2 }, { name: 'B', x: -4, y: 6 }, { name: 'C', x: 2, y: 2 }] }, moves: [{ type: 'dilate', k: 2, cx: 0, cy: 0 }], prompt: 'Triangle A′B′C′ is the image of triangle ABC after a dilation with scale factor 2 from the origin. Place A, B and C.' },
++  moves: { ...base, questionId: 'plane-moves', mode: 'nameMoves', moves: [{ type: 'rotate', turn: '90ccw', cx: 0, cy: 0 }], prompt: 'List moves that take triangle ABC onto triangle A′B′C′.' },
++  rule: { ...base, questionId: 'plane-rule', mode: 'writeRule', moves: [{ type: 'translate', dx: -5, dy: 1 }], prompt: 'Write the rule, in coordinate notation, that takes triangle ABC onto triangle A′B′C′.' },
++  // Grade 8, 8.10C: 270° about the origin, in algebra.
++  turn: { ...base, questionId: 'plane-turn', mode: 'writeRule', moves: [{ type: 'rotate', turn: '270ccw', cx: 0, cy: 0 }], prompt: 'Triangle ABC is rotated 270° counterclockwise about the origin. Write the rule in coordinate notation.' },
++});
+diff --git a/tests/browser/planeFiguresMain.jsx b/tests/browser/planeFiguresMain.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8eb441388df831e6aa9834c09e842b927b344d1
+--- /dev/null
++++ b/tests/browser/planeFiguresMain.jsx
+@@ -0,0 +1,40 @@
++// SHAPES ON THE PLANE, mounted through the real QuestionEngine the way App.jsx
++// mounts a student's question, in a dev server whose build constant has
++// NEW_COURSES ON (newCoursesOn.vite.config.mjs). Driven by planeFigures.mjs.
++//
++//   ?item=image|preimage|moves|rule    which question
++//
++// Every graded submission lands in window.__mmGraded.
++import React from 'react';
++import { createRoot } from 'react-dom/client';
++import QuestionEngine from '../../src/QuestionEngine.jsx';
++import { CourseRuleContext } from '../../src/platform/policies/courseRuleContext.js';
++import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
++import '../../src/index.css';
++import '../../src/App.css';
++
++const item = new URLSearchParams(window.location.search).get('item') || 'image';
++window.__mmGraded = [];
++
++createRoot(document.getElementById('root')).render(
++  <CourseRuleContext.Provider value="geometry">
++    <div className="app-container mathmaster-assignment-screen" style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
++      <main className="mathmaster-question-stage" style={{ flex: '1 1 0' }}>
++        <QuestionEngine
++          question={PLANE_FIGURE_ITEMS[item]}
++          questionRecord={{ status: 'unattempted', attemptCount: 0 }}
++          generationKey={`plane-figures|${item}`}
++          activityRole="practice"
++          maximumAttempts={3}
++          assignmentId="assignment-plane-figures"
++          executionScope="student"
++          studentProfile={{}}
++          onGrade={async (isCorrect, details, parts) => {
++            window.__mmGraded.push({ isCorrect, details: JSON.parse(JSON.stringify(details ?? null)), parts: JSON.parse(JSON.stringify(parts ?? null)) });
++            return { isCorrect, status: isCorrect ? 'correct' : 'attempted', attemptCount: 1, remainingAttempts: 2 };
++          }}
++        />
++      </main>
++    </div>
++  </CourseRuleContext.Provider>,
++);
+diff --git a/tests/platform/fixtures/toolDraftScenes.mjs b/tests/platform/fixtures/toolDraftScenes.mjs
+index 0e5b16d9022b4bf5e86e87d22e5efd819d82a705..2af71a9b5b79701f73a5b841f738d7de9070e7aa 100644
+--- a/tests/platform/fixtures/toolDraftScenes.mjs
++++ b/tests/platform/fixtures/toolDraftScenes.mjs
+@@ -13,6 +13,7 @@
+  * Workshop and Complex Plane mode). All data is synthetic.
+  */
+ import { DRAFT_SCENES } from '../../browser/draftPersistenceScenes.mjs';
++import { PLANE_FIGURE_ITEMS } from '../../browser/planeFiguresItems.mjs';
+ 
+ export const TOOL_DRAFT_EXTRA_SCENES = Object.freeze([
+   { id: 'systemsWorkspace-algebraic', type: 'systemsWorkspace', mode: 'algebraic' },
+@@ -92,6 +93,8 @@ export const TOOL_DRAFT_SWITCHED_SCENES = Object.freeze([
+   { id: 'planeSpace-turn', switchOn: 'PLANE_SPACE', type: 'planeSpace', mode: 'turn', system: { A: [2, 3, -1, 9], B: [3, -2, 2, -3], C: [1, 4, 3, 6] } },
+   // Number Line and Intervals' place-a-point mode (PLACE_A_POINT, functions/shared/placePointSwitch.mjs): the points put on the line.
+   { id: 'intervalNumberLine-placePoint', switchOn: 'PLACE_A_POINT', type: 'intervalNumberLine', mode: 'placePoint', prompt: 'Place point A at $-3\\frac{3}{4}$ and point B at $1.75$.', min: -4, max: 4, labelStep: 1, snapStep: 0.25, pointTolerance: 0, points: [{ label: 'A' }, { label: 'B' }] },
++  // Shapes on the Plane (NEW_COURSES, functions/shared/newCoursesSwitch.mjs): its points, its moves and its rule.
++  ...Object.entries(PLANE_FIGURE_ITEMS).map(([id, question]) => ({ id: `planeFigures-${id}`, switchOn: 'NEW_COURSES', ...question })),
+ ].map((question) => Object.freeze(question)));
+ 
+ /*
+diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
+index 17025735a4497fba4d636da474d3129c124e652b..494a885a466ca9122edd904a355f3e2638021c61 100644
+--- a/tests/platform/helpers/toolDraftRender.mjs
++++ b/tests/platform/helpers/toolDraftRender.mjs
+@@ -41,6 +41,7 @@ const SWITCH_DEFINES = Object.freeze({
+   CALCULATOR_TECHNIQUES: 'globalThis.__CALCULATOR_TECHNIQUES__',
+   PLANE_SPACE: 'globalThis.__PLANE_SPACE__',
+   PLACE_A_POINT: 'globalThis.__PLACE_A_POINT__',
++  NEW_COURSES: 'globalThis.__NEW_COURSES__',
+ });
+ const HOOK_FILE = '/src/tools/shared/usePersistentToolState.js';
+ const WORK_FILE = '/src/tools/shared/useReportToolWork.js';
+diff --git a/tests/platform/newCoursesSwitch.test.mjs b/tests/platform/newCoursesSwitch.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..212b1ea34903d0fa01252810d873e9b0cbba6eb7
+--- /dev/null
++++ b/tests/platform/newCoursesSwitch.test.mjs
+@@ -0,0 +1,73 @@
++/*
++ * THE NEW COURSES' SWITCH, AS SHIPPED: OFF
++ * (functions/shared/newCoursesSwitch.mjs). Runs with the constant as
++ * committed: the build's value is the constant; the tool is registered
++ * nowhere; a question that names it cannot be assigned; and the server holds a
++ * submission of one for the teacher instead of crediting the browser's claim.
++ * The ON state is planeFiguresGrader.test.mjs.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { NEW_COURSES, NEW_COURSE_TOOLS, isNewCourseToolItem, newCoursesOn } from '../../functions/shared/newCoursesSwitch.mjs';
++import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
++
++const ITEM = PLANE_FIGURE_ITEMS.image;
++const RIGHT = Object.freeze({ points: { A: [-1, -1], B: [-4, -1], C: [-1, 3] } });
++
++test('the switch is OFF as shipped, and the build reads the same constant', async () => {
++  assert.equal(NEW_COURSES, false);
++  assert.equal(globalThis.__NEW_COURSES__, undefined);
++  assert.equal(newCoursesOn(), false);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__NEW_COURSES__'], JSON.stringify(NEW_COURSES));
++});
++
++test('off: a new course\'s tool is registered nowhere', async () => {
++  const { TOOL_CATALOG } = await import('../../src/tools/toolCatalog.js');
++  const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++  const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++  const { GRADING_MANIFEST, REGISTRY_TOOL_IDS } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++  assert.deepEqual([...NEW_COURSE_TOOLS], ['planeFigures']);
++  NEW_COURSE_TOOLS.forEach((toolId) => {
++    [TOOL_CATALOG, TOOL_CAPABILITIES, TOOL_STATE_PERSISTENCE, GRADING_MANIFEST, TOOL_GRADERS].forEach((table) => assert.equal(toolId in table, false));
++    assert.equal(REGISTRY_TOOL_IDS.includes(toolId), false);
++  });
++});
++
++test('off: a question that names the tool cannot be validated for assignment', async () => {
++  const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++  assert.ok(validateToolQuestion(ITEM).errors.some((error) => /Unknown missing-tool id: planeFigures/.test(error)));
++});
++
++test('off: the grader itself marks nothing', async () => {
++  const { planeFiguresGrader } = await import('../../functions/shared/serverGrading/tools/planeFigures.mjs');
++  const result = planeFiguresGrader().grade(ITEM, RIGHT);
++  assert.deepEqual([result.graded, result.reason], [false, 'new-courses-off']);
++});
++
++const ingest = async (question, response) => {
++  const { buildIngestedAttempt } = await import('../../functions/shared/submissionIngestion.mjs');
++  const { buildSubmissionEnvelope, normalizeSubmissionEnvelope } = await import('../../functions/shared/submissionEnvelope.mjs');
++  const capturedAt = Date.parse('2026-12-14T15:00:00Z');
++  return buildIngestedAttempt({
++    envelope: normalizeSubmissionEnvelope(buildSubmissionEnvelope({
++      actionId: `act-${question.questionId}`, kind: 'ordinarySubmission', studentId: 'S1', assignmentId: 'A1', questionIndex: 0, questionId: question.questionId, activityRole: 'practice', capturedAt, previousTotalAttempts: 0,
++      record: { status: 'correct', attemptCount: 1, totalAttempts: 1, partialCredit: 100, bestPartialCredit: 100 }, response,
++    })),
++    assignment: { id: 'A1', schemaVersion: 5, releaseAt: '2026-12-01T00:00:00Z' }, question, canonicalRecord: null, ingestedAt: capturedAt + 1000,
++  });
++};
++
++test('off: a submission in the tool is held for the teacher, by tool id or by type; an ordinary one is not', async () => {
++  const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++  const held = { blocked: true, reason: 'new-courses-off' };
++  assert.deepEqual(await ingest(ITEM, buildToolResponse({ question: ITEM, toolId: 'planeFigures', work: RIGHT })), held);
++  assert.deepEqual(await ingest({ ...ITEM, toolId: undefined }, null), held);
++  assert.deepEqual(await ingest({ ...ITEM, type: 'numeric' }, null), held);
++  const ordinary = await ingest({ questionId: 'q1', type: 'numeric', prompt: 'x', correctAnswer: '3' }, null);
++  assert.notEqual(ordinary.reason, 'new-courses-off');
++  [null, 'planeFigures', { type: 'graphing2' }].forEach((value) => assert.equal(isNewCourseToolItem(value), false));
++});
+diff --git a/tests/platform/planeFiguresAssign.test.mjs b/tests/platform/planeFiguresAssign.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6caa4603d7f86b4e9b9a8d13561a4ce24e804288
+--- /dev/null
++++ b/tests/platform/planeFiguresAssign.test.mjs
+@@ -0,0 +1,100 @@
++/*
++ * ASSIGNING SHAPES ON THE PLANE (src/platform/contract/planeFiguresIntent.js):
++ * docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json, ten questions
++ * of the three kinds, read as a teacher's import is. Off, nothing knows it. On,
++ * it imports, passes Pre-Flight and every question is graded by the server.
++ *
++ * Kept out of teacher-import-jsons/ and docs/assignments/, which are checked
++ * with the switch off.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { spawnSync } from 'node:child_process';
++
++const SET = 'docs/plans/new-courses/teacher-import/Shapes_on_the_Plane.json';
++const text = readFileSync(new URL(`../../${SET}`, import.meta.url), 'utf8');
++const ACTIONS = ['placeTransformedFigure', 'nameTransformations', 'writeTransformationRule'];
++const root = new URL('../../', import.meta.url);
++
++test('off (as shipped): the set cannot be imported, and the teacher\'s AI is told nothing of it', () => {
++  // Child processes: this file's "on" below does not reach them.
++  const run = spawnSync(process.execPath, ['scripts/check-teacher-import.mjs', SET], { cwd: root, encoding: 'utf8' });
++  assert.equal(run.status, 1, run.stdout + run.stderr);
++  assert.match(run.stdout, /THREW Error: V5 question 1 does not contain enough mathematical intent to choose a student tool/);
++  const told = spawnSync(process.execPath, ['--input-type=module', '-e', "import { buildAuthoringContract } from './src/platform/contract/authoringContract.js'; import { AUTHORING_INTENT_V5_ACTIONS } from './src/platform/contract/authoringIntentV5.js'; console.log(buildAuthoringContract() + AUTHORING_INTENT_V5_ACTIONS.join())"], { cwd: root, encoding: 'utf8', maxBuffer: 1e8 });
++  assert.equal(told.status, 0, told.stderr);
++  assert.match(told.stdout, /matchTableGrid/);
++  assert.doesNotMatch(told.stdout, new RegExp(`Shapes on the Plane|planeFigures|${ACTIONS.join('|')}`));
++});
++
++globalThis.__NEW_COURSES__ = true;
++const { compileTeacherImport } = await import('../../scripts/check-teacher-import.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { applyMoves, readPlaneFigure } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++
++const edited = (edit) => { const set = JSON.parse(text); edit(set.sections[0].questions[0], set); return compileTeacherImport(JSON.stringify(set)).model.errors.join('\n'); };
++
++test('on: ten questions import with no error, each with only the fields it was given', () => {
++  const { model, questions, semantic } = compileTeacherImport(text);
++  assert.deepEqual([model.errors, semantic.errors, model.isValid, questions.length], [[], [], true, 10]);
++  // The one thing said: Geometry's standards are not in the platform yet.
++  model.warnings.forEach((warning) => assert.match(warning, /uses TEKS code G\.3[ABC], which is not in the active catalogue/));
++  const authored = JSON.parse(text).sections.flatMap((section) => section.questions);
++  questions.forEach((question, index) => {
++    const mode = { placeTransformedFigure: 'placeImage', nameTransformations: 'nameMoves', writeTransformationRule: 'writeRule' }[authored[index].studentActions[0]];
++    assert.deepEqual([question.type, question.toolId, question.mode], ['planeFigures', 'planeFigures', mode]);
++    for (const field of ['shape', 'moves', 'find', 'prompt', 'studentActions']) assert.deepEqual(question[field], authored[index][field], `${question.questionId} ${field}`);
++    assert.equal(question.figure, undefined);
++    assert.equal(question.graph, undefined);
++  });
++  assert.equal(new Set(questions.map((question) => question.mode)).size, 3);
++});
++
++test('on: the server marks every question, right and wrong', () => {
++  const RULES = { 'sop-04': ['x-4', 'y-6'], 'sop-08': ['y', 'x'] };
++  const { questions } = compileTeacherImport(text);
++  const mark = (question, work) => { const graded = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'planeFigures', work }) }); assert.equal(graded.graded, true, question.questionId); return graded.isCorrect; };
++  for (const question of questions) {
++    const read = readPlaneFigure(question);
++    assert.equal(read.ok, true, `${question.questionId} ${read.reason}`);
++    if (question.mode === 'placeImage') {
++      const wanted = question.find === 'preimage' ? read.figure : question.shape.vertices.map(({ name, x, y }) => ({ name, point: applyMoves(read.moves, [x, y]) }));
++      const points = Object.fromEntries(wanted.map(({ name, point }) => [name, point]));
++      assert.equal(mark(question, { points }), true, question.questionId);
++      const [first, second] = Object.keys(points);
++      assert.equal(mark(question, { points: { ...points, [first]: points[second], [second]: points[first] } }), false, `${question.questionId}: two letters exchanged`);
++    } else if (question.mode === 'nameMoves') {
++      assert.equal(mark(question, { moves: question.moves }), true, question.questionId);
++      assert.equal(mark(question, { moves: question.moves.slice(0, 1) }), false, question.questionId);
++    } else {
++      const [xRule, yRule] = RULES[question.questionId];
++      assert.equal(mark(question, { xRule, yRule }), true, question.questionId);
++      assert.equal(mark(question, { xRule: yRule, yRule: `${xRule}+1` }), false, question.questionId);
++    }
++  }
++});
++
++test('on: Pre-Flight stops a question that cannot be marked or whose answer would be on the page', () => {
++  assert.equal(edited(() => {}), '');
++  assert.match(edited((q) => { q.moves = [{ type: 'dilate', k: 0.5, cx: 0, cy: 0 }]; }), /not on a grid point/);
++  assert.match(edited((q) => { q.moves = [{ type: 'spin' }]; }), /move it cannot read \(move 1\)/);
++  assert.match(edited((q) => { delete q.shape; }), /needs a figure with 3 to 8 vertices/);
++  assert.match(edited((q) => { q.grid = { xMin: 0, xMax: 9, yMin: 0, yMax: 9 }; }), /outside the graph/);
++  for (const role of ['dol', 'quiz', 'test']) assert.match(edited((q, set) => { set.sections[0].role = role; }), /Question 1 is a Shapes on the Plane question on a/i, role);
++  for (const role of ['warmup', 'review']) assert.doesNotMatch(edited((q, set) => { set.sections[0].role = role; }), /Shapes on the Plane question on/, role);
++});
++
++test('on: the teacher\'s AI is told the three actions, and an example of every move it may write is one the tool reads', async () => {
++  const { buildAuthoringContract } = await import('../../src/platform/contract/authoringContract.js');
++  const contract = buildAuthoringContract();
++  const section = contract.slice(contract.indexOf('## Shapes on the Plane'), contract.indexOf('## Common studentActions'));
++  const common = contract.slice(contract.indexOf('## Common studentActions')).split('\n')[1];
++  ACTIONS.forEach((action) => { assert.ok(section.includes(action), action); assert.ok(common.includes(action), `${action} in the list`); });
++  const { MOVE_TYPES, MIRROR_LINES, TURNS, readMove } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++  const moves = [...section.matchAll(/`(\{ "type": "(?:translate|reflect|rotate|dilate)".*?\})`/g)].map((match) => JSON.parse(match[1]));
++  assert.deepEqual([...new Set(moves.map((move) => move.type))].sort(), [...MOVE_TYPES].sort());
++  moves.forEach((move) => assert.ok(readMove(move), JSON.stringify(move)));
++  [...MIRROR_LINES, ...TURNS].forEach((name) => assert.ok(section.includes(`"${name}"`), name));
++});
+diff --git a/tests/platform/planeFiguresGrader.test.mjs b/tests/platform/planeFiguresGrader.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ab160b269d4345c688b6e6c01b1e6f71579b703
+--- /dev/null
++++ b/tests/platform/planeFiguresGrader.test.mjs
+@@ -0,0 +1,171 @@
++/*
++ * SHAPES ON THE PLANE, MARKED: WITH NEW_COURSES ON
++ * (docs/plans/2026-12-22-geometry-precalculus-calculus.md, piece A). The build
++ * constant is set before anything is imported (this file is its own process).
++ * Expected coordinates here are worked by hand, not by the tool's own code.
++ */
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++globalThis.__NEW_COURSES__ = true;
++
++const { PLANE_FIGURE_ITEMS: ITEMS } = await import('../browser/planeFiguresItems.mjs');
++const { planeFiguresGrader } = await import('../../functions/shared/serverGrading/tools/planeFigures.mjs');
++const { applyMoves, moveText, readMove, readNumber, undoMoves } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++const { gradeServerResponse } = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++const { buildToolResponse } = await import('../../functions/shared/serverGrading/toolResponseContract.mjs');
++const { validateToolQuestion } = await import('../../src/tools/toolSchemas.js');
++
++/** The tool's own verdict, after checking the server gives the same one for the same work. */
++const mark = (question, work) => {
++  const browser = planeFiguresGrader().grade(question, work);
++  const server = gradeServerResponse({ question, response: buildToolResponse({ question, toolId: 'planeFigures', work: structuredClone(work) }) });
++  assert.deepEqual([server.graded, server.isComplete, server.isCorrect, server.score], [browser.graded, browser.isComplete, browser.isCorrect, browser.score], 'browser and server agree');
++  return browser;
++};
++const move = (value) => readMove(value);
++
++test('each move takes (3, 1) where it should', () => {
++  const cases = [
++    [{ type: 'translate', dx: -5, dy: 2 }, [-2, 3], 'Translate 5 left and 2 up'],
++    [{ type: 'reflect', line: 'x-axis' }, [3, -1], 'Reflect over the x-axis'],
++    [{ type: 'reflect', line: 'y-axis' }, [-3, 1], 'Reflect over the y-axis'],
++    [{ type: 'reflect', line: 'y=x' }, [1, 3], 'Reflect over the line y = x'],
++    [{ type: 'reflect', line: 'y=-x' }, [-1, -3], 'Reflect over the line y = −x'],
++    [{ type: 'reflect', line: 'vertical', at: -1 }, [-5, 1], 'Reflect over the line x = −1'],
++    [{ type: 'reflect', line: 'horizontal', at: 4 }, [3, 7], 'Reflect over the line y = 4'],
++    [{ type: 'rotate', turn: '90ccw', cx: 0, cy: 0 }, [-1, 3], 'Rotate 90° counterclockwise about (0, 0)'],
++    [{ type: 'rotate', turn: '90cw', cx: 0, cy: 0 }, [1, -3], 'Rotate 90° clockwise about (0, 0)'],
++    [{ type: 'rotate', turn: '180', cx: 1, cy: 2 }, [-1, 3], 'Rotate 180° about (1, 2)'],
++    [{ type: 'rotate', turn: '90ccw', cx: 1, cy: 2 }, [2, 4], 'Rotate 90° counterclockwise about (1, 2)'],
++    [{ type: 'rotate', turn: '270ccw', cx: 0, cy: 0 }, [1, -3], 'Rotate 270° counterclockwise about (0, 0)'],
++    [{ type: 'rotate', turn: '270cw', cx: 0, cy: 0 }, [-1, 3], 'Rotate 270° clockwise about (0, 0)'],
++    [{ type: 'rotate', turn: '360', cx: 1, cy: 2 }, [3, 1], 'Rotate 360° about (1, 2)'],
++    [{ type: 'dilate', k: 2, cx: 1, cy: 2 }, [5, 0], 'Dilate by a factor of 2 from (1, 2)'],
++  ];
++  cases.forEach(([raw, expected, words]) => {
++    assert.deepEqual(applyMoves([move(raw)], [3, 1]), expected, words);
++    assert.deepEqual(undoMoves([move(raw)], expected), [3, 1], `undo: ${words}`);
++    assert.equal(moveText(move(raw)), words);
++  });
++  // Order matters: turn then slide is not slide then turn.
++  const turn = move({ type: 'rotate', turn: '90ccw', cx: 0, cy: 0 }); const slide = move({ type: 'translate', dx: 2, dy: 0 });
++  assert.deepEqual(applyMoves([turn, slide], [3, 1]), [1, 3]);
++  assert.deepEqual(applyMoves([slide, turn], [3, 1]), [-1, 5]);
++  assert.deepEqual(undoMoves([turn, slide], [1, 3]), [3, 1]);
++});
++
++test('a number is read as a student types it, and nothing else is', () => {
++  [['−3', -3], ['+2', 2], ['1/2', 0.5], ['-.5', -0.5], [' 4 ', 4], ['1 1/2', 1.5], ['-1 1/2', -1.5], ['− 2  3/4', -2.75], ['3 / 2', 1.5], ['1.5', 1.5], ['- 3', -3], ['+ 3', 3], ['3/2', 1.5]].forEach(([typed, value]) => assert.equal(readNumber(typed), value));
++  ['', ' ', '1/0', '2x', '1e3', '--1', 'Infinity', '3 4', '1 2 3', '1 1/0', '1.5 1/2', '1 1/2/3', '1 -1/2', '1 1/2 1/2', '1/2 3', '1. 5', '1,5', null, NaN].forEach((typed) => assert.equal(readNumber(typed), null, String(typed)));
++});
++
++test('place the image: one part per vertex, exact, by name', () => {
++  const right = { A: [-1, -1], B: [-4, -1], C: [-1, 3] };
++  assert.deepEqual([mark(ITEMS.image, { points: right }).isCorrect, mark(ITEMS.image, { points: right }).score], [true, 1]);
++  const oneOff = mark(ITEMS.image, { points: { ...right, C: [-1, 2] } });
++  assert.deepEqual(oneOff.parts.map((part) => part.isCorrect), [true, true, false]);
++  assert.equal(oneOff.isCorrect, false);
++  // The tolerance is arithmetic's alone: a millionth of a unit.
++  [[1e-7, true], [1e-6 * 0.99, true], [2e-6, false], [0.001, false]].forEach(([by, ok]) => assert.equal(mark(ITEMS.image, { points: { ...right, C: [-1, 3 + by] } }).isCorrect, ok, String(by)));
++  // Near is not on the point, and the right places under the wrong names are not right.
++  assert.equal(mark(ITEMS.image, { points: { ...right, C: [-1.01, 3] } }).isCorrect, false);
++  assert.equal(mark(ITEMS.image, { points: { A: right.B, B: right.A, C: right.C } }).isCorrect, false);
++  const unfinished = mark(ITEMS.image, { points: { A: right.A, B: right.B } });
++  assert.deepEqual([unfinished.isComplete, unfinished.isCorrect], [false, false]);
++});
++
++test('place the pre-image: the moves are undone', () => {
++  assert.equal(mark(ITEMS.preimage, { points: { A: [-2, 1], B: [-2, 3], C: [1, 1] } }).isCorrect, true);
++  assert.equal(mark(ITEMS.preimage, { points: { A: [-8, 4], B: [-8, 12], C: [4, 4] } }).isCorrect, false, 'the moves done again, not undone');
++});
++
++test('name the moves: any list that does it is right, and nothing else', () => {
++  const says = (moves) => mark(ITEMS.moves, { moves });
++  assert.equal(says([{ type: 'rotate', turn: '90ccw', cx: '0', cy: '0' }]).isCorrect, true, 'the author\'s');
++  assert.equal(says([{ type: 'reflect', line: 'y=x' }, { type: 'reflect', line: 'y-axis' }]).isCorrect, true, 'two reflections');
++  assert.equal(says([{ type: 'reflect', line: 'y-axis' }, { type: 'reflect', line: 'y=x' }]).isCorrect, false, 'the same two, in the other order');
++  assert.equal(says([{ type: 'rotate', turn: '270cw', cx: '0', cy: '0' }]).isCorrect, true, '270° clockwise is 90° counterclockwise');
++  assert.equal(says([{ type: 'rotate', turn: '90cw', cx: '0', cy: '0' }]).isCorrect, false, 'the other way round');
++  assert.equal(says([{ type: 'rotate', turn: '90ccw', cx: '1', cy: '0' }]).isCorrect, false, 'the wrong center');
++  assert.equal(says([{ type: 'translate', dx: '-3', dy: '-1' }]).isCorrect, false, 'A lands on its image, B and C do not');
++  // A scale factor of 3/2, in every form a student writes it, from a center left of 0.
++  const larger = { ...ITEMS.moves, shape: { vertices: [{ name: 'A', x: -1, y: 0 }, { name: 'B', x: 3, y: 0 }, { name: 'C', x: -1, y: 4 }] }, moves: [{ type: 'dilate', k: 1.5, cx: -1, cy: 0 }] };
++  const by = (k) => mark(larger, { moves: [{ type: 'dilate', k, cx: '-1', cy: '0' }] });
++  ['3/2', '1.5', '1 1/2', '+1.5', ' 1  1/2 '].forEach((k) => assert.equal(by(k).isCorrect, true, k));
++  ['11/2', '1 1/3', '5.5', '2'].forEach((k) => assert.deepEqual([by(k).isComplete, by(k).isCorrect], [true, false], k));
++  // Two numbers side by side, and a factor of 0 or less, are no answer yet: the student is told to finish, not that it is wrong.
++  ['1 1', '0', '-1.5', '-1 1/2', '1 1/0', 'x'].forEach((k) => assert.deepEqual([by(k).isComplete, by(k).isCorrect], [false, false], k));
++  // An unfinished or impossible move is not a finished answer, even beside right ones.
++  [[], [{ type: '' }], [{ type: 'rotate', turn: '90ccw', cx: '0', cy: '0' }, { type: 'translate', dx: '1' }], [{ type: 'dilate', k: '0', cx: '0', cy: '0' }]]
++    .forEach((moves) => assert.deepEqual([says(moves).graded, says(moves).isComplete, says(moves).isCorrect], [true, false, false]));
++  const tooMany = Array.from({ length: 5 }, () => ({ type: 'reflect', line: 'x-axis' }));
++  assert.equal(says(tooMany).isComplete, false);
++});
++
++test('write the rule: equal expressions, one part each', () => {
++  const says = (xRule, yRule, question = ITEMS.rule) => mark(question, { xRule, yRule }).parts.map((part) => part.isCorrect);
++  [['x-5', 'y+1'], ['-5 + x', '1+y'], ['x − 5', 'y+3-2']].forEach(([x, y]) => assert.deepEqual(says(x, y), [true, true], `${x}, ${y}`));
++  [['x+5', 'y+1', [false, true]], ['x-5', 'y', [true, false]], ['y-5', 'x+1', [false, false]], ['-4', '3', [false, false]], ['', 'y+1', [false, true]], ['(((', 'y+1', [false, true]]]
++    .forEach(([x, y, expected]) => assert.deepEqual(says(x, y), expected, `${x}, ${y}`));
++  const turned = { ...ITEMS.rule, moves: [{ type: 'rotate', turn: '90ccw', cx: 0, cy: 0 }, { type: 'dilate', k: 0.5, cx: 0, cy: 0 }] };
++  assert.deepEqual(says('-y/2', '0.5x', turned), [true, true]);
++  assert.deepEqual(says('y/2', '0.5x', turned), [false, true]);
++  // Mixed numbers and fractions, as a number added and as a coefficient; two numbers side by side are not one.
++  const half = { ...ITEMS.rule, moves: [{ type: 'dilate', k: 1.5, cx: 0, cy: 0 }, { type: 'translate', dx: 2.5, dy: -1.5 }] };
++  [['1 1/2x + 2 1/2', '1 1/2 y - 1 1/2'], ['3/2x+5/2', '(3y-3)/2'], ['1.5x+2.5', '-1 1/2+1.5y'], ['3x/2 + 2 1/2', 'y*1 1/2 − 3/2']].forEach(([x, y]) => assert.deepEqual(says(x, y, half), [true, true], `${x}, ${y}`));
++  assert.deepEqual(says('11/2x+5/2', '11/2y-3/2', half), [false, false]);
++  const far = { ...ITEMS.rule, moves: [{ type: 'translate', dx: 34, dy: 0 }] };
++  assert.deepEqual(says('x+34', 'y', far), [true, true]);
++  assert.deepEqual(says('x+3 4', 'y', far), [false, true]);
++  assert.deepEqual(says('x+1.5 1/2', 'y', { ...far, moves: [{ type: 'translate', dx: 5.5, dy: 0 }] }), [false, true]);
++  // Grade 8, 8.10C: 270° counterclockwise about the origin is (y, -x); 360° is (x, y).
++  assert.deepEqual(says('y', '-x', ITEMS.turn), [true, true]);
++  assert.deepEqual(says('-y', 'x', ITEMS.turn), [false, false], '90° the same way');
++  const whole = { ...ITEMS.rule, moves: [{ type: 'rotate', turn: '360', cx: 0, cy: 0 }] };
++  assert.deepEqual(validateToolQuestion(whole).errors, []);
++  assert.deepEqual(says('x', 'y', whole), [true, true]);
++});
++
++test('a question that cannot be asked is refused, with the reason, and never marked', () => {
++  Object.values(ITEMS).forEach((item) => assert.deepEqual(validateToolQuestion(item).errors, []));
++  const { image, moves } = ITEMS;
++  const at = (...vertices) => ({ shape: { vertices: vertices.map(([x, y], index) => ({ name: 'ABCDEFGHI'[index], x, y })) } });
++  const cases = [
++    [{ ...image, ...at([0, 0], [1, 1]) }, /3 to 8 vertices/],
++    [{ ...image, ...at([0, 0], [1, 1], [2, 2]) }, /every vertex on one line/],
++    [{ ...image, ...at([0, 0], [0, 0], [2, 1]) }, /same point/],
++    [{ ...image, shape: { vertices: [{ name: 'A', x: 0, y: 0 }, { name: 'A', x: 1, y: 0 }, { name: 'B', x: 0, y: 1 }] } }, /letter twice/],
++    [{ ...image, moves: [] }, /1 to 4 moves/],
++    [{ ...image, moves: [{ type: 'rotate', turn: '45', cx: 0, cy: 0 }] }, /cannot read \(move 1\)/],
++    [{ ...image, moves: [{ type: 'dilate', k: 0.5, cx: 0, cy: 0 }] }, /not on a grid point/],
++    [{ ...image, grid: { xMin: 0, xMax: 8, yMin: 0, yMax: 8 } }, /outside the graph/],
++    [{ ...moves, moves: [{ type: 'rotate', turn: '180', cx: 0, cy: 0 }, { type: 'rotate', turn: '180', cx: 0, cy: 0 }] }, /where it was/],
++    [{ ...image, mode: 'draw' }, /mode must be/],
++    [{ ...image, find: 'both' }, /find must be/],
++  ];
++  cases.forEach(([question, reason]) => assert.match(validateToolQuestion(question).errors.join(' '), reason));
++  assert.equal(planeFiguresGrader().grade(cases[0][0], { points: {} }).reason, 'invalid-question');
++  [null, 7, 'x', [], { points: 'A' }, { points: { A: { x: 1 } } }].forEach((work) => assert.notEqual(planeFiguresGrader().grade(image, work).isCorrect, true));
++});
++
++test('on: the tool is in every registry, for Geometry and grade 8, held to the gates every tool is held to', async () => {
++  const { TOOL_CATALOG } = await import('../../src/tools/toolCatalog.js');
++  const { TOOL_CAPABILITIES } = await import('../../src/tools/toolCapabilities.js');
++  const { TOOL_STATE_PERSISTENCE } = await import('../../src/tools/toolStatePersistence.js');
++  const { GRADING_MANIFEST } = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  const { TOOL_GRADERS } = await import('../../functions/shared/serverGrading/toolGraders.mjs');
++  assert.deepEqual(TOOL_CATALOG.planeFigures, { label: 'Shapes on the Plane', courses: ['Grade 8', 'Geometry'] });
++  assert.equal(TOOL_CAPABILITIES.planeFigures.supportsCalculator, false);
++  assert.equal(TOOL_CAPABILITIES.planeFigures.supportsAssessmentMode, false);
++  assert.deepEqual([...TOOL_GRADERS.planeFigures.problems], []);
++  assert.equal(TOOL_GRADERS.planeFigures.declaration, GRADING_MANIFEST.planeFigures);
++  assert.ok(Object.values(GRADING_MANIFEST.planeFigures.modes).every((mode) => mode.authority === 'shared-server-authoritative'));
++  // Draft persistence: every useState is declared, and is not an answer.
++  const source = readFileSync(new URL('../../src/tools/planeFigures/PlaneFigures.jsx', import.meta.url), 'utf8');
++  const transient = [...source.matchAll(/const \[(\w+), \w+\] = useState\(/g)].map((match) => match[1]);
++  assert.deepEqual(transient, Object.keys(TOOL_STATE_PERSISTENCE.planeFigures.transientState));
++  assert.match(source, /gradeToolCheck\(planeFiguresGrader\(\), questionData, work\)/);
++  assert.match(source, /useReportToolWork\(work\)/);
++});
+diff --git a/vite.config.js b/vite.config.js
+index 8d7f165cf937d5ee6efc183d3a08f1db544eada9..59640968a3f087af8caa2052b5b4d9364bb998fd 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -27,6 +27,7 @@ import { CLASS_RULES, LATE_PASS_CHOICES, LATE_POINTS, LESSON_RULES, OWN_CLASS_CH
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ import { currentDistrictFeatures } from './functions/shared/districtFeatures.mjs'
++import { NEW_COURSES } from './functions/shared/newCoursesSwitch.mjs'
+ 
+ /*
+  * A BUILD MUST BE ABLE TO NAME ITSELF.
+@@ -51,6 +52,17 @@ const fillBuildIdentity = () => {
+   }
+ }
+ 
++// While the new courses are off nothing of them is used, but a file that is imported and then
++// empties still renames the shared files around it. Told that importing one does nothing, the
++// build leaves every one of them out whole, so a build with the switches off is the build without them.
++const newCoursesLeftOut = {
++  name: 'new-courses-left-out',
++  transform: {
++    filter: { id: /\/(?:functions\/shared|src)\/.*(?:newCourse|NewCourse|texasHighSchool|exactMath|exactAnswerKeys|partMarks|[pP]laneFigure|[pP]roofBuilder|ProofLines|diagramFigure|[uU]nitCircle|[pP]ieceGraph|[wW]aveGraph)/ },
++    handler: (code) => ({ code, map: null, moduleSideEffects: false }),
++  },
++}
++
+ // https://vite.dev/config/
+ export default defineConfig(() => {
+   fillBuildIdentity()
+@@ -59,7 +71,9 @@ export default defineConfig(() => {
+   // student's first load that told the browser nothing.
+   const preload = preloadOnlyWhatIsMissing()
+   return {
+-    plugins: [printedOnItsOwn(), react(), preload.plugin],
++    plugins: [printedOnItsOwn(), react(), preload.plugin, ...(NEW_COURSES ? [] : [newCoursesLeftOut])],
++    // Pre-Flight's worker is a build of its own: the same there.
++    worker: { plugins: () => (NEW_COURSES ? [] : [newCoursesLeftOut]) },
+     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
+     // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
+     // since R3; off, every one of the 22 writes builds to exactly the code
+@@ -124,6 +138,9 @@ export default defineConfig(() => {
+       // off, the student's My goal panel is in no built file
+       // (tests/platform/studentGoalPanelFold.test.mjs).
+       'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
++      // Geometry, Precalculus and Calculus (functions/shared/newCoursesSwitch.mjs), OFF as
++      // shipped: their tools fold out of the build.
++      'globalThis.__NEW_COURSES__': JSON.stringify(NEW_COURSES),
+     },
+     build: {
+       // dist/.vite/manifest.json: what each chunk loads, for the student
+-- 
+2.43.0
+

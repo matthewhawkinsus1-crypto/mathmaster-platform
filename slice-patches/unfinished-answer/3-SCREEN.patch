@@ -1,6 +1,6 @@
-From 95846975f73dd61f16bb32d131f41a471f237718 Mon Sep 17 00:00:00 2001
+From e75ac46a5bcf17e26a2e90ab308079b4010c84a3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 07:39:29 +0000
+Date: Wed, 30 Dec 2026 09:42:30 +0000
 Subject: [PATCH] Unfinished answer: Submit says to finish first, and a press
  names what is missing
 
@@ -22,7 +22,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  .../StudentBuildInequalityMode.jsx.json       |   3 +-
  .../shared/serverGrading/unfinishedWork.mjs   |   3 +-
  scripts/lib/ciAreas.mjs                       |   3 +
- src/QuestionEngine.jsx                        |   8 +-
+ src/QuestionEngine.jsx                        |  15 +-
  src/components/common/EnlargeableFigure.jsx   |   5 +-
  .../question/RichQuestionRuntime.jsx          |   1 +
  src/components/student/PathSessionPlayer.jsx  |   1 +
@@ -30,14 +30,14 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  src/tools/shared/ToolRuntimeContext.jsx       |   8 +-
  src/tools/shared/unfinishedFocus.js           |  30 +++
  src/tools/shared/unfinishedSubmit.jsx         | 152 +++++++++++
- src/tools/shared/unfinishedToolWork.jsx       |  84 ++++++
+ src/tools/shared/unfinishedToolWork.jsx       |  85 ++++++
  .../StudentBuildInequalityMode.jsx            |   2 +
  .../unfinishedAnswer.vite.config.mjs          |  13 +
  tests/browser/unfinishedAnswer.mjs            | 241 ++++++++++++++++++
  tests/platform/helpers/toolDraftRender.mjs    |   5 +-
  tests/platform/unfinishedAnswerRules.test.mjs |   8 +-
  .../platform/unfinishedAnswerScreen.test.mjs  |  98 +++++++
- 31 files changed, 704 insertions(+), 15 deletions(-)
+ 31 files changed, 711 insertions(+), 16 deletions(-)
  create mode 100644 docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json
  create mode 100644 docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
@@ -50,7 +50,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
  create mode 100644 tests/platform/unfinishedAnswerScreen.test.mjs
 
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 1926348fb..260b2da1e 100644
+index 1926348fb9940a590d807777a08e4b93badec965..260b2da1ec5eb6723a10b1c2d83327f2f15dc2db 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
 @@ -703,7 +703,7 @@ jobs:
@@ -75,7 +75,7 @@ index 1926348fb..260b2da1e 100644
          if: ${{ !cancelled() }}
          env:
 diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
-index ebe1ad721..b13be6d0d 100644
+index ebe1ad7211e9c6ee4fcdd4f70a276b1ed4c26eeb..b13be6d0d194b942237bbfb8e5dd38a2de9aa4b4 100644
 --- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 +++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
 @@ -181,7 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
@@ -88,7 +88,7 @@ index ebe1ad721..b13be6d0d 100644
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
  | `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
-index 1aec548f3..9a4d09be2 100644
+index 1aec548f351df83a688ac45e72099afce1717872..9a4d09be259d293b63f6290127b2fa6772697b4b 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedWork.mjs.json
 @@ -1,3 +1,5 @@
@@ -99,7 +99,7 @@ index 1aec548f3..9a4d09be2 100644
 +{"key":"dd1541f49f3ca272","at":"+50","box":"c","what":"Each part also says whether it is a box the student types in. Nothing marks or shows anything from it with the switch off."}
  ]
 diff --git a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
-index 430fbd5a7..7233ec9ae 100644
+index 430fbd5a759d4d672034513acdbbdce74ffca4ee..7233ec9ae8178c686a94813af0956e572085a9e4 100644
 --- a/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
 +++ b/docs/plans/switch-ledger/notes/unfinished-uses-no-try.md
 @@ -14,4 +14,12 @@ Box **b**: behind `UNFINISHED_ANSWER_USES_NO_TRY`, which is off. The owner's yes
@@ -117,27 +117,27 @@ index 430fbd5a7..7233ec9ae 100644
 +
 +Held by `tests/platform/unfinishedAnswerRules.test.mjs`, `tests/platform/unfinishedAnswerServer.test.mjs`, `tests/platform/unfinishedAnswerScreen.test.mjs` and `tests/browser/unfinishedAnswer.mjs`.
 diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
-index 8a27005a4..5d38f979f 100644
+index 8a27005a4bb54fee1eb529b9caf35ec12cf4b9ed..e760d83f65f902a789910eed9c9313686b3dc447 100644
 --- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 +++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
 @@ -13,6 +13,7 @@
  {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
  {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
  {"key":"3a579cbb8f77c759","at":"+3762,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
-+{"key":"3ab34f64162df7ff","at":"+96","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."},
++{"key":"3ab34f64162df7ff","at":"+96","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a tool in a question that waits for a finished answer is drawn by the wrapper that asks what is missing; with the switch off the tool is drawn as before."},
  {"key":"3bbbbc5fa66d376c","at":"+3838,2","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"3c0ec796a29a2c08","at":"+3329,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
  {"key":"40a13275460e37b4","at":"+1683,13","box":"d","what":"Why a submit waits, and its state (submit-grades-what-is-shown)"},
-@@ -54,6 +55,7 @@
- {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
- {"key":"ef7ed94f7d6a04d7","at":"+559","box":"d","what":"A question that has not changed keeps what the student typed (notes/unchanged-question-keeps-work.md)"},
- {"key":"ef973cd8060e255b","at":"+344,2","box":"b","what":"CLASSWORK_NOTES (off as shipped): +  classworkNotes = null,"},
-+{"key":"f99db9bf24e36f94","at":"+2830,6","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool in assignments, My Math Path, Recovery Practice and Corrections waits for a finished answer."},
- {"key":"fe8922941bbb225f","at":"+421,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
- {"key":"ff118695e73cb989","at":"+2107","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"}
- ]
+@@ -42,6 +43,7 @@
+ {"key":"c420ef06e86a4d23","at":"+3687","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"cf88ad371013558e","at":"+652,12","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a tool in a question that waits for a finished answer is drawn by the wrapper that asks what is missing; with the switch off the tool is drawn as before."},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"d780d06c7d9183f7","at":"+2018,8","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
+ {"key":"dad7366c6c20e4e8","at":"+385,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
-index 62e238e2d..910b469e4 100644
+index 62e238e2d7b9b28ac0380ec7abeb996b774ec2f3..910b469e4dfe964832458f41375a054f303441a9 100644
 --- a/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/common/EnlargeableFigure.jsx.json
 @@ -1,4 +1,7 @@
@@ -150,7 +150,7 @@ index 62e238e2d..910b469e4 100644
 +{"key":"f9d61c20b57ea0b8","at":"+1","box":"c","what":"An import, used only behind UNFINISHED_ANSWER_USES_NO_TRY, which is off."}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
-index f2da8c1ba..0913c9fbc 100644
+index f2da8c1badd02cfd6bfcc855a72e8a8e9b15ae7e..0913c9fbc7ffcdaa43931f38d3883b6015f9fdd6 100644
 --- a/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/question/RichQuestionRuntime.jsx.json
 @@ -1,5 +1,6 @@
@@ -161,7 +161,7 @@ index f2da8c1ba..0913c9fbc 100644
  {"key":"530f018c1218dc69","at":"+496","box":"d","what":"A fix: the answer box no longer takes the cursor from a student still typing in its step (secure Test; My Math Path after a digit is typed and taken back). It still takes it as a part opens and after Check my step. No new words. Tests: secureExamNavigation.mjs, showTheStep.mjs, answerEntryUx.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
-index 808138e7a..bae695814 100644
+index 808138e7a2dbdd44c31a4991df59037115897aca..bae695814cbf05814c728d6fce3d43943d93e867 100644
 --- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
 @@ -22,6 +22,7 @@
@@ -174,7 +174,7 @@ index 808138e7a..bae695814 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
 new file mode 100644
-index 000000000..2f89892dd
+index 0000000000000000000000000000000000000000..2f89892dd26bb25fc6a019a01f082cec0f58588c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/interaction/answerEntryUx.js.json
 @@ -0,0 +1,3 @@
@@ -182,7 +182,7 @@ index 000000000..2f89892dd
 +{"key":"0a3e581fef400cd9","at":"+339","box":"c","what":"The function that puts the cursor in a box is exported, for the unfinished answer."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json b/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json
-index ca669098a..be2605412 100644
+index ca669098a31140e83f37608af7cebde11ad1abb4..be26054126394534eed652fd007cc75136a46ac6 100644
 --- a/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/shared/ToolRuntimeContext.jsx.json
 @@ -1,14 +1,20 @@
@@ -209,7 +209,7 @@ index ca669098a..be2605412 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json
 new file mode 100644
-index 000000000..9c3f8e205
+index 0000000000000000000000000000000000000000..9c3f8e20592e94aff114839589850c92d9be4ece
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedFocus.js.json
 @@ -0,0 +1,3 @@
@@ -218,7 +218,7 @@ index 000000000..9c3f8e205
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
 new file mode 100644
-index 000000000..831680194
+index 0000000000000000000000000000000000000000..8316801946a4b52d48a6457677035c106d759533
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedSubmit.jsx.json
 @@ -0,0 +1,3 @@
@@ -227,15 +227,15 @@ index 000000000..831680194
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
 new file mode 100644
-index 000000000..03a9677a8
+index 0000000000000000000000000000000000000000..1e7c7525cb2fdb4e27d4e25696fe0ef641962d3f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/tools/shared/unfinishedToolWork.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"26f1d3b4e9f438af","at":"+1,84 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: a tool's live work is read for what is missing."}
++{"key":"d032be970ba91992","at":"+1,85 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a tool in a question that waits for a finished answer is drawn by the wrapper that asks what is missing; with the switch off the tool is drawn as before."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
-index e3f5cb8fc..a549939aa 100644
+index e3f5cb8fcbae0a234d04b0f53ee9308ed08ca030..a549939aab9a804ee5838aa68604934fb93719d4 100644
 --- a/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
 +++ b/docs/plans/switch-ledger/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx.json
 @@ -8,5 +8,6 @@
@@ -247,7 +247,7 @@ index e3f5cb8fc..a549939aa 100644
 +{"key":"dd5f180746b55599","at":"+755,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: \"There are no corners\", pressed, is that step's answer."}
  ]
 diff --git a/functions/shared/serverGrading/unfinishedWork.mjs b/functions/shared/serverGrading/unfinishedWork.mjs
-index dcfa9319b..34d882ff3 100644
+index dcfa9319ba10c668fecf3771e71c50adbcd2089c..34d882ff3200dd4017a0fe70963a60d62a5135a7 100644
 --- a/functions/shared/serverGrading/unfinishedWork.mjs
 +++ b/functions/shared/serverGrading/unfinishedWork.mjs
 @@ -7,6 +7,7 @@
@@ -268,7 +268,7 @@ index dcfa9319b..34d882ff3 100644
  export const choice = (id, name, value, options = null) => ({
    id, name, state: typeof value === 'string' && value.trim() !== '' && (!options || options.includes(value)) ? PART_STATES.DONE : PART_STATES.EMPTY,
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 02e83ed72..802aef35e 100644
+index 02e83ed720cb5f32766d934671d7b29193c03262..802aef35e8b63c8128660633a04811e23c84c17d 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -322,6 +322,9 @@ export const CI_AREAS = {
@@ -282,7 +282,7 @@ index 02e83ed72..802aef35e 100644
      'tests/browser/newStudentViewQuestion.mjs',
      'tests/browser/teacherWorkflow/questionFormatsLesson.js',
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
-index 32f7700bf..1175df5d5 100644
+index 32f7700bf8f75b4bbd77292eeed501cb04018b76..6b8c1f04595d5bd93a355d7f2afa55a6996f4c3b 100644
 --- a/src/QuestionEngine.jsx
 +++ b/src/QuestionEngine.jsx
 @@ -93,6 +93,7 @@ import { createToolHintChannel } from './tools/shared/toolHintChannel.js';
@@ -293,22 +293,29 @@ index 32f7700bf..1175df5d5 100644
  import { gradeRegistryToolWork, sharedVerdictWithholdsAttempt } from './platform/grading/registryToolGrading.js';
  import { attemptInputsFromGrading } from '../functions/shared/serverGrading/gradingResult.mjs';
  import { AUTO_SUBMIT_DELAY_MS, shouldAutoSubmitWhenSolved, submitIsBlocked } from './platform/interaction/autoSubmitWhenSolved.js';
-@@ -2826,7 +2827,12 @@ function QuestionEngineBody({
-     }
- 
-     if (missingToolDefinition) {
--      const Tool = missingToolDefinition.component;
-+      // An answer not finished yet uses no try (unfinishedToolWork.jsx). A host
-+      // that grades on the server says whether it hands one back: My Math Path
-+      // and Corrections do, and a Live Challenge round does not.
-+      const Tool = globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && (!serverGrading || serverGrading.handsBackUnfinished === true)
-+        ? unfinishedToolFor(missingToolDefinition, TOOL_GRADING_DECLARATIONS[missingToolDefinition.toolId], toolWorkQuestionRef)
-+        : missingToolDefinition.component;
-       return (
-         // Under server grading the tool must not render a verdict: it has no
-         // answer key in its payload, so its own check would report "not yet"
+@@ -648,8 +649,18 @@ function QuestionEngineBody({
+     // A composed question never routes to the registry, and must not be treated
+     // as a self-submitting tool either — it is submitted here like every other
+     // question, so the rule names no tool for one.
+-    () => (drawnKind?.route === DRAWN_QUESTION_ROUTE.REGISTRY_TOOL ? getToolDefinition(drawnKind.toolId) : null),
+-    [drawnKind],
++    //
++    // An answer not finished yet uses no try (unfinishedToolWork.jsx): the tool
++    // is made to wait for one. A host that grades on the server says whether it
++    // hands one back: My Math Path and Corrections do, and a Live Challenge
++    // round does not.
++    () => {
++      const definition = drawnKind?.route === DRAWN_QUESTION_ROUTE.REGISTRY_TOOL ? getToolDefinition(drawnKind.toolId) : null;
++      return globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true && (!serverGrading || serverGrading.handsBackUnfinished === true)
++        ? unfinishedToolFor(definition, TOOL_GRADING_DECLARATIONS[definition?.toolId])
++        : definition;
++    },
++    globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__ === true ? [drawnKind, !serverGrading || serverGrading.handsBackUnfinished === true] : [drawnKind],
+   );
+   const workViewSpan = useMemo(
+     () => (missingToolDefinition ? startPerformanceSpan('workview_ready_ms', { toolId: missingToolDefinition.toolId }) : null),
 diff --git a/src/components/common/EnlargeableFigure.jsx b/src/components/common/EnlargeableFigure.jsx
-index a3e2c11bb..1bc55f81c 100644
+index a3e2c11bb4dd21213d932fe7f42d3261a4261962..1bc55f81c085008381dedb6d8e867e5079b2cb50 100644
 --- a/src/components/common/EnlargeableFigure.jsx
 +++ b/src/components/common/EnlargeableFigure.jsx
 @@ -1,4 +1,4 @@
@@ -335,7 +342,7 @@ index a3e2c11bb..1bc55f81c 100644
    const nestedPublisherId = useId();
    // A QuestionEngine shell owns the whole interaction. Legacy fixture shells
 diff --git a/src/components/question/RichQuestionRuntime.jsx b/src/components/question/RichQuestionRuntime.jsx
-index 0f56df111..4ca640e9d 100644
+index 0f56df111224f4a11e220a33ff9f219045176763..4ca640e9daf91319f8c8414dd41b059cbd760ae8 100644
 --- a/src/components/question/RichQuestionRuntime.jsx
 +++ b/src/components/question/RichQuestionRuntime.jsx
 @@ -619,6 +619,7 @@ const ToolItem = ({ question, policy, calculatorPolicy, supportProfile, rawStude
@@ -347,7 +354,7 @@ index 0f56df111..4ca640e9d 100644
        supportUsageRef.current = engineSupportUsage || {};
        const raw = rawWork && typeof rawWork === 'object' ? rawWork : latestRawRef.current;
 diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
-index eaebad763..c7f73f8eb 100644
+index eaebad763165efa985f57476228b74ea68dbb298..c7f73f8ebb95c303009139308495864aeb38a9ff 100644
 --- a/src/components/student/PathSessionPlayer.jsx
 +++ b/src/components/student/PathSessionPlayer.jsx
 @@ -613,6 +613,7 @@ export const PathSessionPlayer = ({
@@ -359,7 +366,7 @@ index eaebad763..c7f73f8eb 100644
              submit: async (rawWork, supportUsage, meta) => onSubmitAnswer?.(
                { raw: rawWork, responseKey: meta?.responseKey || '' },
 diff --git a/src/platform/interaction/answerEntryUx.js b/src/platform/interaction/answerEntryUx.js
-index b195b63a3..8b23d2d69 100644
+index b195b63a38336d585b93bf8540ceef949084503c..8b23d2d69ba09a584375d8d6bec7824c03f1d84e 100644
 --- a/src/platform/interaction/answerEntryUx.js
 +++ b/src/platform/interaction/answerEntryUx.js
 @@ -336,7 +336,7 @@ export const answerControlAcceptsFocus = (target, documentObject = typeof docume
@@ -372,7 +379,7 @@ index b195b63a3..8b23d2d69 100644
    if (!target) return false;
    if (!answerControlAcceptsFocus(target)) return false;
 diff --git a/src/tools/shared/ToolRuntimeContext.jsx b/src/tools/shared/ToolRuntimeContext.jsx
-index 019dc3fd5..7c0d311f1 100644
+index 019dc3fd529d0be7384ea8cb976d68e40db2bf7f..7c0d311f168e035449a97b0091ebaabd587b4e3b 100644
 --- a/src/tools/shared/ToolRuntimeContext.jsx
 +++ b/src/tools/shared/ToolRuntimeContext.jsx
 @@ -1,5 +1,6 @@
@@ -418,7 +425,7 @@ index 019dc3fd5..7c0d311f1 100644
  
 diff --git a/src/tools/shared/unfinishedFocus.js b/src/tools/shared/unfinishedFocus.js
 new file mode 100644
-index 000000000..9703a4b3d
+index 0000000000000000000000000000000000000000..9703a4b3de8ddd41ba138022c0e30369f9ce9d21
 --- /dev/null
 +++ b/src/tools/shared/unfinishedFocus.js
 @@ -0,0 +1,30 @@
@@ -454,7 +461,7 @@ index 000000000..9703a4b3d
 +};
 diff --git a/src/tools/shared/unfinishedSubmit.jsx b/src/tools/shared/unfinishedSubmit.jsx
 new file mode 100644
-index 000000000..286a4bebd
+index 0000000000000000000000000000000000000000..286a4bebdf52de8f6b78dae5678e4914cf1de5ea
 --- /dev/null
 +++ b/src/tools/shared/unfinishedSubmit.jsx
 @@ -0,0 +1,152 @@
@@ -612,14 +619,14 @@ index 000000000..286a4bebd
 +};
 diff --git a/src/tools/shared/unfinishedToolWork.jsx b/src/tools/shared/unfinishedToolWork.jsx
 new file mode 100644
-index 000000000..7e4afd65e
+index 0000000000000000000000000000000000000000..dcc7c964d082a015763eb356f53afdfa6d6ec5e0
 --- /dev/null
 +++ b/src/tools/shared/unfinishedToolWork.jsx
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,85 @@
 +/*
 + * A TOOL WHOSE SUBMIT WAITS FOR A FINISHED ANSWER, behind
 + * UNFINISHED_ANSWER_USES_NO_TRY (unfinishedSubmit.jsx says what the button
-+ * does). QuestionEngine mounts the tool through `unfinishedToolFor`; this
++ * does). QuestionEngine takes the tool from `unfinishedToolFor`; this
 + * listens to the live work the tool already reports, asks the shared rule what
 + * is missing, and tells the tool's button.
 + *
@@ -643,7 +650,10 @@ index 000000000..7e4afd65e
 +  return rulesLoading;
 +};
 +
-+const wrap = (toolId, Tool, declaration, questionRef) => function ToolThatWaitsForAFinishedAnswer({ onAction, ...props }) {
++const wrap = (toolId, Tool, declaration) => function ToolThatWaitsForAFinishedAnswer({ onAction, ...props }) {
++  // The question as the tool is given it.
++  const questionRef = useRef(null);
++  questionRef.current = props.questionData;
 +  const runtime = useContext(ToolRuntimeContext);
 +  const { reportWork, workIsBlank, blankSubmit, submitLabel, questionTerminal } = runtime;
 +  const [ruleReady, setRuleReady] = useState(rules !== null);
@@ -691,17 +701,15 @@ index 000000000..7e4afd65e
 +  );
 +};
 +
-+const wrapped = /* #__PURE__ */ new WeakMap();
-+/** The tool of a registry definition, made to wait. The same component for the same engine and tool, so it is never remounted. */
-+export const unfinishedToolFor = (definition, declaration, questionRef) => {
-+  const known = wrapped.get(questionRef);
-+  if (known?.Tool === definition.component && known.toolId === definition.toolId) return known.Waiting;
-+  const Waiting = wrap(definition.toolId, definition.component, declaration, questionRef);
-+  wrapped.set(questionRef, { toolId: definition.toolId, Tool: definition.component, Waiting });
-+  return Waiting;
++const waiting = /* #__PURE__ */ new Map();
++/** A registry definition with its tool made to wait: the same component for the same tool, so it is never remounted. */
++export const unfinishedToolFor = (definition, declaration) => {
++  if (!definition) return definition;
++  if (!waiting.has(definition.toolId)) waiting.set(definition.toolId, wrap(definition.toolId, definition.component, declaration));
++  return { ...definition, component: waiting.get(definition.toolId) };
 +};
 diff --git a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
-index 5f80e6cb6..2c0c496b3 100644
+index 5f80e6cb6f63df6b390cb61eb585fb07fa9377c9..2c0c496b30f12124c335ff651aa4a07b853aa883 100644
 --- a/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
 +++ b/src/tools/systemsWorkspace/StudentBuildInequalityMode.jsx
 @@ -752,6 +752,8 @@ export default function StudentBuildInequalityMode({ questionData, onAction, dra
@@ -715,7 +723,7 @@ index 5f80e6cb6..2c0c496b3 100644
    const finalCheck = () => {
 diff --git a/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs b/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
 new file mode 100644
-index 000000000..cf03ac97b
+index 0000000000000000000000000000000000000000..cf03ac97bcd5d6180091d1fa9e362a8f71937dc1
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
 @@ -0,0 +1,13 @@
@@ -734,7 +742,7 @@ index 000000000..cf03ac97b
 +};
 diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
 new file mode 100644
-index 000000000..90e161c0a
+index 0000000000000000000000000000000000000000..90e161c0aebae18caf08d981d32e68434dd69884
 --- /dev/null
 +++ b/tests/browser/unfinishedAnswer.mjs
 @@ -0,0 +1,241 @@
@@ -980,7 +988,7 @@ index 000000000..90e161c0a
 +console.log(failures.length ? `${failures.length} failed` : 'all checks passed');
 +process.exit(failures.length ? 1 : 0);
 diff --git a/tests/platform/helpers/toolDraftRender.mjs b/tests/platform/helpers/toolDraftRender.mjs
-index 17025735a..809ce9ccd 100644
+index 17025735a4497fba4d636da474d3129c124e652b..809ce9ccd42f693a22df78fecc9cf6290d0610de 100644
 --- a/tests/platform/helpers/toolDraftRender.mjs
 +++ b/tests/platform/helpers/toolDraftRender.mjs
 @@ -41,6 +41,7 @@ const SWITCH_DEFINES = Object.freeze({
@@ -1003,7 +1011,7 @@ index 17025735a..809ce9ccd 100644
  
  export const errorText = (result) => result.errors.map((error) => String(error?.message || error));
 diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
-index c758f3070..b3b240ecf 100644
+index c758f307031890f3b6c79d59b6ea6fc1660a9226..b3b240ecf6509cd2ae2b688410980fe87a944969 100644
 --- a/tests/platform/unfinishedAnswerRules.test.mjs
 +++ b/tests/platform/unfinishedAnswerRules.test.mjs
 @@ -292,7 +292,7 @@ test('a student whose work is not sent for a check sees only the model named, an
@@ -1029,7 +1037,7 @@ index c758f3070..b3b240ecf 100644
  });
 diff --git a/tests/platform/unfinishedAnswerScreen.test.mjs b/tests/platform/unfinishedAnswerScreen.test.mjs
 new file mode 100644
-index 000000000..6211ff47f
+index 0000000000000000000000000000000000000000..6211ff47fb283d69ae12a9494e8feec7bb005420
 --- /dev/null
 +++ b/tests/platform/unfinishedAnswerScreen.test.mjs
 @@ -0,0 +1,98 @@

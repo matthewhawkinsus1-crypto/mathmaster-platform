@@ -1,0 +1,446 @@
+From c1e4a29531d09eec7b18b1bc320717412e37e274 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 10:15:16 +0000
+Subject: [PATCH] The Geometry and Precalculus tools say what is still missing,
+ behind both switches
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../student-runtime-browser-gates.yml         |   5 +
+ .../shared/serverGrading/blankRules.mjs.json  |   4 +-
+ .../unfinishedNewCourses.mjs.json             |   3 +
+ .../serverGrading/unfinishedRules.mjs.json    |   2 +
+ .../shared/submissionIngestion.mjs.json       |   2 +-
+ .../notes/unfinished-new-courses.md           |   5 +
+ .../serverGrading/unfinishedNewCourses.mjs    |  70 ++++++++++
+ .../shared/serverGrading/unfinishedRules.mjs  |   4 +-
+ .../unfinishedAnswer.vite.config.mjs          |   7 +-
+ tests/browser/unfinishedAnswer.mjs            |  26 +++-
+ tests/platform/unfinishedAnswerRules.test.mjs |   2 +-
+ tests/platform/unfinishedNewCourses.test.mjs  | 132 ++++++++++++++++++
+ 12 files changed, 249 insertions(+), 13 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+ create mode 100644 docs/plans/switch-ledger/notes/unfinished-new-courses.md
+ create mode 100644 functions/shared/serverGrading/unfinishedNewCourses.mjs
+ create mode 100644 tests/platform/unfinishedNewCourses.test.mjs
+
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 260b2da1ec5eb6723a10b1c2d83327f2f15dc2db..5c6b7c3498e599ed6fd0cbf43c48d986af47c1be 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -720,6 +720,11 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/unfinishedAnswer.mjs
++      - name: The same in the Geometry and Precalculus tools (both build switches forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/unfinishedAnswer.mjs --new-courses
+       - name: Moving through a secure test
+         if: ${{ !cancelled() }}
+         env:
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+index 24522086e12e44bd0fa38a9f696d012f29d8c615..b78a322929d7cbcf7cac5312b23e605f0c558d9c 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/blankRules.mjs.json
+@@ -1,6 +1,6 @@
+ [
+ {"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"668046632f255baa","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."},
+ {"key":"d4ee2b689c9fde23","at":"+147","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."},
+-{"key":"f8dc24d426c80b3f","at":"+132,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."},
+-{"key":"668046632f255baa","at":"+130,2","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."}
++{"key":"f8dc24d426c80b3f","at":"+132,7","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the mark of the second button is no entry, so a blank answer stays blank."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..df4f00cb64673b96deb086fbd6b46c839fd6ab72
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cabe060666a5e30d","at":"+1,70 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES or SHAPES_TOOL, all off as shipped: the new tools say what is still missing; notes/unfinished-new-courses.md"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+index 00966cca8899805e44955005a5346bda4f7e7174..2898149ade698d7dcdeb1575f34c103eaa4a4773 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedRules.mjs.json
+@@ -1,3 +1,5 @@
+ [
++{"key":"2d9fc824ebbea6b5","at":"+27","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES or SHAPES_TOOL, all off as shipped: the new tools say what is still missing; notes/unfinished-new-courses.md"},
++{"key":"889964dee48cdd06","at":"+439,2","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY and NEW_COURSES or SHAPES_TOOL, all off as shipped: the new tools say what is still missing; notes/unfinished-new-courses.md"},
+ {"key":"f94d40ced54c8167","at":"+1,451 (added)","box":"b","what":"Behind UNFINISHED_ANSWER_USES_NO_TRY, off: the rule that lists what is missing from an answer in fourteen tools."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+index f9ea1c69b2a7b8442c03ca52a9e139879d9365d4..fb13546a318b13841e1764ed3349d000ad68aba8 100644
+--- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
+@@ -13,8 +13,8 @@
+ {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
+ {"key":"4652130ef35edf12","at":"+606,3","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"4eefdcec1b823462","at":"+91","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: -import { calculatorTechniquesOn, isCalculatorTechniqueItem } from './learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"57d843cd2c37a9f2","at":"+755,13","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"566b112a00d9dee5","at":"+96","box":"b","what":"Behind NEW_COURSES, off as shipped: the new courses' tools, standards, exact answers and printed pages (docs/plans/2026-12-22-geometry-precalculus-calculus.md)."},
++{"key":"57d843cd2c37a9f2","at":"+755,13","box":"b","what":"The server hands an unfinished answer back and no try is used, behind UNFINISHED_ANSWER_USES_NO_TRY; notes/unfinished-uses-no-try.md"},
+ {"key":"63b1f893a691c8d1","at":"+708,4","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). While the switch is off the server holds a submitted Plane Space item for the teacher ('plane-space-off') instead of taking the browser's verdict; no item of today's is a Plane Space item (isPlaneSpaceItem asks toolId or type 'planeSpace', which the tool schema refuses while off), and the line is folded out of a browser build. This hunk: +  if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
+ {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+diff --git a/docs/plans/switch-ledger/notes/unfinished-new-courses.md b/docs/plans/switch-ledger/notes/unfinished-new-courses.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..91f23f00553eb4304fef78fc5e11665c81690ba5
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/unfinished-new-courses.md
+@@ -0,0 +1,5 @@
++# UNFINISHED-NEW-COURSES: the boxes
++
++Box **(b)**, behind two switches, both off as shipped: `UNFINISHED_ANSWER_USES_NO_TRY`, without which nobody asks the rules (`unfinishedRules.mjs`), and `NEW_COURSES` or `SHAPES_TOOL`, without which there is no question of these tools to ask about.
++
++The rules of the fourteen tools are not changed. Four of the five new tools get one (`unfinishedNewCourses.mjs`): Shapes on the Plane, the Proof Builder, step and piecewise graphs, sine and cosine graphs. The Unit Circle has none: a turned side is there or it is not, and how many marks a question wants is part of its answer.
+diff --git a/functions/shared/serverGrading/unfinishedNewCourses.mjs b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3b59fffc969a5e5914fbf967c7bf4d4535a3fa7
+--- /dev/null
++++ b/functions/shared/serverGrading/unfinishedNewCourses.mjs
+@@ -0,0 +1,70 @@
++/*
++ * WHAT IS STILL MISSING FROM AN ANSWER, for the Geometry and Precalculus tools
++ * (unfinishedRules.mjs says how a rule is written; newCoursesSwitch.mjs has
++ * their switches). Each name is the one on the screen.
++ *
++ * The Unit Circle has no rule: a turned side is there or it is not, and how
++ * many marks a question wants is part of its answer.
++ */
++import { box, choice, list, made, record } from './unfinishedWork.mjs';
++import { MIRROR_LINES, MOVE_TYPES, TURNS, readPlaneFigure } from '../toolMath/planeFigures/planeFigureMath.mjs';
++import { readProof } from '../toolMath/proofBuilder/proofMath.mjs';
++
++/* ---------- Shapes on the Plane ---------- */
++const moveParts = (move, index) => {
++  const { type, line } = record(move);
++  const at = `move-${index + 1}`;
++  const says = (label) => `Move ${index + 1}: ${label}`;
++  const typed = (key, label) => box(`${at}-${key}`, says(label), record(move)[key]);
++  const center = () => [typed('cx', 'Center x'), typed('cy', 'Center y')];
++  return [
++    choice(`${at}-type`, says('kind'), type, MOVE_TYPES),
++    ...({
++      translate: () => [typed('dx', 'Change in x'), typed('dy', 'Change in y')],
++      reflect: () => [
++        choice(`${at}-line`, says('Over'), line, MIRROR_LINES),
++        ...(line === 'vertical' ? [typed('at', 'x =')] : line === 'horizontal' ? [typed('at', 'y =')] : []),
++      ],
++      rotate: () => [choice(`${at}-turn`, says('Turn'), record(move).turn, TURNS), ...center()],
++      dilate: () => [typed('k', 'Scale factor'), ...center()],
++    }[type]?.() || []),
++  ];
++};
++const planeFigures = (question, mode, work) => ({
++  placeImage: () => {
++    const { figure, image, given, primes } = readPlaneFigure(question, { issued: true });
++    const back = given === 'image';
++    return (back ? image : figure).map(({ name }) => made(name, `${name}${back ? '' : primes}`, Array.isArray(record(work.points)[name])));
++  },
++  nameMoves: () => list(work.moves).flatMap(moveParts),
++  writeRule: () => [box('x', 'New x-coordinate', work.xRule), box('y', 'New y-coordinate', work.yRule)],
++}[mode]());
++
++/* ---------- Proof Builder ---------- */
++const proofBuilder = (question, mode, work) => {
++  const { statements, asked, prove } = readProof(question, { issued: true });
++  return {
++    // A line nobody started is not one the proof needs. The lines a step uses
++    // are never said to be missing: a given uses none.
++    writeProof: () => [
++      ...list(work.lines).map(record).flatMap(({ statement, reason, from }, index) => (statement || reason || list(from).length ? [
++        choice(`line-${index + 1}-statement`, `Line ${index + 1}: statement`, statement),
++        choice(`line-${index + 1}-reason`, `Line ${index + 1}: reason`, reason),
++      ] : [])),
++      made('goal', `Prove: ${statements.find(({ key }) => key === prove).text}`, list(work.lines).some((line) => record(line).statement === prove)),
++    ],
++    orderProof: () => [made('order', 'Lines to put in order', statements.every(({ key }) => list(work.order).includes(key)))],
++    linkSteps: () => asked.map((key) => made(key, `Line ${statements.findIndex((entry) => entry.key === key) + 1} uses`, list(record(work.uses)[key]).length > 0)),
++  }[mode]();
++};
++
++/* ---------- Step and Piecewise Graphs ---------- */
++const pieceGraph = (question, mode, work) => list(work.pieces).map(record).flatMap(({ a, b }, index, all) => (a || b || all.length === 1 ? [
++  made(`piece-${index + 1}-a`, `Piece ${index + 1}, first end`, Boolean(a)),
++  made(`piece-${index + 1}-b`, `Piece ${index + 1}, second end`, Boolean(b)),
++] : []));
++
++/* ---------- Sine and Cosine Graphs ---------- */
++const waveGraph = (question, mode, work) => [made('middle', 'Midline point', Boolean(work.middle)), made('turn', 'High or low point', Boolean(work.turn))];
++
++export const NEW_COURSE_UNFINISHED_RULES = /* @__PURE__ */ Object.freeze({ planeFigures, proofBuilder, pieceGraph, waveGraph });
+diff --git a/functions/shared/serverGrading/unfinishedRules.mjs b/functions/shared/serverGrading/unfinishedRules.mjs
+index 771229ad6a12fa3925f15a8b74c5a4ab46d93dfa..1d9e44da124fe1ed4bb78b13af32491246f62aa3 100644
+--- a/functions/shared/serverGrading/unfinishedRules.mjs
++++ b/functions/shared/serverGrading/unfinishedRules.mjs
+@@ -24,6 +24,7 @@
+ import { resolveToolMode } from './toolGraderDefinition.mjs';
+ import { PART_STATES, box, choice, list, made, record, typedText } from './unfinishedWork.mjs';
+ import { systemsWorkspaceParts } from './unfinishedSystems.mjs';
++import { NEW_COURSE_UNFINISHED_RULES } from './unfinishedNewCourses.mjs';
+ import { decimalTolerance, round, roundForScreen, screenNumberText } from '../toolMath/shared/toolMath.mjs';
+ import { equivalentExpLogValues, normalizeExponentialSpec, transformedExponentialValue } from '../toolMath/exponentialLog/exponentialLogMath.mjs';
+ import { investigationFeatures, normalizeInvestigationSpec } from '../toolMath/functionInvestigation2/functionInvestigationMath.mjs';
+@@ -435,7 +436,8 @@ export const UNFINISHED_RULES = Object.freeze({
+ 
+ /** Every part this tool's screen asks for, with its state. */
+ export const askedParts = (toolId, declaration, question = {}, work = null) => {
+-  const rule = UNFINISHED_RULES[toolId];
++  // The Geometry and Precalculus tools: no question of theirs is given while their switches are off.
++  const rule = UNFINISHED_RULES[toolId] || (globalThis.__NEW_COURSES__ !== false || globalThis.__SHAPES_TOOL__ !== false ? NEW_COURSE_UNFINISHED_RULES[toolId] : null);
+   if (!rule || !work || typeof work !== 'object' || Array.isArray(work)) return [];
+   try {
+     return rule(question, resolveToolMode(declaration, question), work);
+diff --git a/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs b/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
+index cf03ac97bcd5d6180091d1fa9e362a8f71937dc1..0350baa50a9df954ad7fa880a04c8e29c8683231 100644
+--- a/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs
+@@ -6,8 +6,11 @@
+  */
+ import base from './vite.config.mjs';
+ 
++// With the Geometry and Precalculus tools too (--new-courses).
++const NEW = process.env.NEW_COURSES === '1';
++
+ export default {
+   ...base,
+-  define: { ...base.define, 'globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__': 'true' },
+-  cacheDir: `${base.cacheDir}-unfinished-answer`,
++  define: { ...base.define, 'globalThis.__UNFINISHED_ANSWER_USES_NO_TRY__': 'true', ...(NEW ? { 'globalThis.__NEW_COURSES__': 'true' } : null) },
++  cacheDir: `${base.cacheDir}-unfinished-answer${NEW ? '-new-courses' : ''}`,
+ };
+diff --git a/tests/browser/unfinishedAnswer.mjs b/tests/browser/unfinishedAnswer.mjs
+index d3ccda218c75e54df19fae2e835eecf22290a3fd..200c141b4fde7cb240e1153109231f0014a8cd63 100644
+--- a/tests/browser/unfinishedAnswer.mjs
++++ b/tests/browser/unfinishedAnswer.mjs
+@@ -9,7 +9,9 @@
+  * The second button, "Submit it unfinished — uses a try", comes only after the
+  * message, and uses one try. Where the driver finishes the answer, the next press is the FIRST try.
+  *
+- *   node tests/browser/unfinishedAnswer.mjs [--shots=<dir>] [--only=<size/tool>]
++ *   node tests/browser/unfinishedAnswer.mjs [--shots=<dir>] [--only=<size/tool>] [--new-courses]
++ *
++ * With --new-courses, NEW_COURSES is on too and the Geometry and Precalculus tools are the ones opened.
+  *
+  * It starts its own harness on port 5291 and stops it at the end.
+  */
+@@ -21,6 +23,10 @@ import { newSchoolContext } from './teacherWorkflow/schoolClock.mjs';
+ import { BLANK_OPENING_SCENES } from '../platform/fixtures/blankOpeningScenes.mjs';
+ import { FINISHED_TOOL_WORK } from '../platform/fixtures/finishedToolWork.mjs';
+ import { openToolDraftRenderer } from '../platform/helpers/toolDraftRender.mjs';
++import { PLANE_FIGURE_ITEMS } from './planeFiguresItems.mjs';
++import { PROOF_ITEMS } from './proofBuilderItems.mjs';
++import { PIECE_ITEMS } from './pieceGraphItems.mjs';
++import { WAVE_ITEMS } from './waveGraphItems.mjs';
+ import { UNFINISHED_RULES } from '../../functions/shared/serverGrading/unfinishedRules.mjs';
+ 
+ const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -33,9 +39,10 @@ const STUDENT = '910004';
+ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+ const argument = (name) => process.argv.find((entry) => entry.startsWith(`--${name}=`))?.slice(name.length + 3) || null;
+ const SHOTS = argument('shots');
++const NEW = process.argv.includes('--new-courses');
+ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+ 
+-const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true });
++const server = spawn('npx', ['vite', '--config', 'tests/browser/teacherWorkflow/unfinishedAnswer.vite.config.mjs', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], { cwd: repo, stdio: 'ignore', detached: true, env: { ...process.env, NEW_COURSES: NEW ? '1' : '' } });
+ process.on('exit', () => { try { process.kill(-server.pid, 'SIGKILL'); } catch { /* gone */ } });
+ for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => process.exit(1));
+ let up = false;
+@@ -56,8 +63,8 @@ const SIZES = { computer: { viewport: { width: 1366, height: 768 } }, phone: { v
+ const renderer = await openToolDraftRenderer({ cacheName: 'unfinished-browser' });
+ const scenes = new Map([...renderer.scenes, ...BLANK_OPENING_SCENES].map((scene) => [scene.id, scene]));
+ await renderer.close();
+-const TOOLS = {};
+-for (const entry of FINISHED_TOOL_WORK) {
++const TOOLS = NEW ? { proofBuilder: [PROOF_ITEMS.write], planeFigures: [PLANE_FIGURE_ITEMS.moves], pieceGraph: [PIECE_ITEMS.rays], waveGraph: [WAVE_ITEMS.sine] } : {};
++if (!NEW) for (const entry of FINISHED_TOOL_WORK) {
+   const question = entry.question || scenes.get(entry.scene);
+   if (question && entry.mode !== 'placePoint') (TOOLS[question.type] ||= []).push({ prompt: 'Work the question.', ...question });
+ }
+@@ -97,6 +104,13 @@ const recorded = (page) => page.evaluate((id) => ({
+ 
+ /** One entry, anywhere the tool takes one: a box, a choice, a list, or a place on its picture. */
+ const enterOne = async (page, stage, waits) => {
++  const grid = stage.locator('[data-piece-grid], [data-wave-grid]');
++  if (await grid.count()) {
++    await grid.focus();
++    await page.keyboard.press('ArrowRight');
++    await wait(300);
++    if (await waits()) return 'a point on the grid';
++  }
+   const boxes = stage.locator(BOXES);
+   for (let index = 0; index < Math.min(await boxes.count(), 3); index += 1) {
+     const field = boxes.nth(index);
+@@ -242,11 +256,11 @@ const inWorkView = async (tool) => {
+ };
+ 
+ const only = argument('only');
+-const jobs = Object.keys(SIZES).flatMap((size) => [
++const jobs = (NEW ? Object.keys(SIZES).flatMap((size) => Object.keys(TOOLS).map((tool) => [`${size}/${tool}`, () => run(size, tool)])) : Object.keys(SIZES).flatMap((size) => [
+   // On the small phone, the tools whose number pad opens under the button.
+   ...Object.keys(UNFINISHED_RULES).filter((tool) => size !== 'smallPhone' || ['functionOperationsLab', 'systemsWorkspace', 'transformationsLab'].includes(tool)).map((tool) => [`${size}/${tool}`, () => run(size, tool)]),
+   [`${size}/finished`, () => roadToTheFirstTry(size)],
+-]).concat(['functionInvestigation2', 'transformationsLab', 'relationMapping'].map((tool) => [`workView/${tool}`, () => inWorkView(tool)])).filter(([name]) => !only || name.includes(only));
++]).concat(['functionInvestigation2', 'transformationsLab', 'relationMapping'].map((tool) => [`workView/${tool}`, () => inWorkView(tool)]))).filter(([name]) => !only || name.includes(only));
+ const worker = async () => {
+   for (let job = jobs.shift(); job; job = jobs.shift()) await job[1]().catch((error) => check(`${job[0]}: ran`, false, String(error.message).slice(0, 400)));
+ };
+diff --git a/tests/platform/unfinishedAnswerRules.test.mjs b/tests/platform/unfinishedAnswerRules.test.mjs
+index b3b240ecf6509cd2ae2b688410980fe87a944969..7a2c15beb880745ccf1b17ad6e085aacb97bad6e 100644
+--- a/tests/platform/unfinishedAnswerRules.test.mjs
++++ b/tests/platform/unfinishedAnswerRules.test.mjs
+@@ -304,7 +304,7 @@ test('the rule is in no first load: one server module asks it, and the question\
+   };
+   await walk(new URL('../../src/', import.meta.url));
+   await walk(new URL('../../functions/', import.meta.url));
+-  assert.deepEqual(importers.sort(), ['unfinishedFocus.js', 'unfinishedResponse.mjs', 'unfinishedRules.mjs', 'unfinishedSystems.mjs', 'unfinishedToolWork.jsx']);
++  assert.deepEqual(importers.sort(), ['unfinishedFocus.js', 'unfinishedNewCourses.mjs', 'unfinishedResponse.mjs', 'unfinishedRules.mjs', 'unfinishedSystems.mjs', 'unfinishedToolWork.jsx']);
+   // Fetched when a tool opens, never part of the question's own files.
+   const screen = await readFile(new URL('../../src/tools/shared/unfinishedToolWork.jsx', import.meta.url), 'utf8');
+   assert.doesNotMatch(screen, /^import .*unfinishedRules/m);
+diff --git a/tests/platform/unfinishedNewCourses.test.mjs b/tests/platform/unfinishedNewCourses.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..119b21177208351643dfd18d80ae3a49bf3db97c
+--- /dev/null
++++ b/tests/platform/unfinishedNewCourses.test.mjs
+@@ -0,0 +1,132 @@
++/*
++ * WHAT IS STILL MISSING FROM AN ANSWER in the Geometry and Precalculus tools
++ * (functions/shared/serverGrading/unfinishedNewCourses.mjs), with both switches
++ * on. How the rule is asked is in unfinishedAnswerServer.test.mjs.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { errorText, openToolDraftRenderer } from './helpers/toolDraftRender.mjs';
++import { PLANE_FIGURE_ITEMS } from '../browser/planeFiguresItems.mjs';
++import { PROOF_ITEMS } from '../browser/proofBuilderItems.mjs';
++import { PIECE_ITEMS } from '../browser/pieceGraphItems.mjs';
++import { WAVE_ITEMS } from '../browser/waveGraphItems.mjs';
++
++const HELD = ['__NEW_COURSES__', '__UNFINISHED_ANSWER_USES_NO_TRY__'].map((name) => [name, globalThis[name]]);
++let rules;
++let manifest;
++let grading;
++let blank;
++let renderer;
++const captured = {};
++before(async () => {
++  HELD.forEach(([name]) => { globalThis[name] = true; });
++  rules = await import('../../functions/shared/serverGrading/unfinishedRules.mjs');
++  manifest = await import('../../functions/shared/serverGrading/gradingManifest.mjs');
++  grading = await import('../../functions/shared/serverGrading/serverResponseGrading.mjs');
++  blank = await import('../../functions/shared/serverGrading/blankRules.mjs');
++  renderer = await openToolDraftRenderer({ cacheName: 'unfinished-new-courses' });
++  for (const [tool, file] of [['planeFigures', 'PlaneFigures'], ['proofBuilder', 'ProofBuilder'], ['pieceGraph', 'PieceGraph'], ['waveGraph', 'WaveGraph']]) {
++    captured[tool] = JSON.parse(await readFile(new URL(`./fixtures/captured${file}.json`, import.meta.url), 'utf8'));
++  }
++});
++after(() => {
++  HELD.forEach(([name, value]) => { if (value === undefined) delete globalThis[name]; else globalThis[name] = value; });
++  return renderer?.close();
++});
++
++const ITEMS = { planeFigures: PLANE_FIGURE_ITEMS, proofBuilder: PROOF_ITEMS, pieceGraph: PIECE_ITEMS, waveGraph: WAVE_ITEMS };
++const missing = (tool, question, work) => rules.unfinishedParts(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, work).map(({ name, state }) => (state === 'half' ? `${name} (half)` : name));
++const complete = (tool, question, work) => grading.gradeToolWork({ toolId: tool, question, work }).isComplete;
++const each = (visit) => Object.keys(ITEMS).forEach((tool) => Object.entries(captured[tool]).forEach(([item, { rawWork }]) => visit(tool, ITEMS[tool][item], rawWork, `${tool} ${item}`)));
++
++test('GENERATED: every answer a real screen sent has nothing missing', () => {
++  let answers = 0;
++  each((tool, question, work, name) => { answers += 1; assert.deepEqual(missing(tool, question, work), [], name); });
++  assert.ok(answers >= 14, `${answers} answers`);
++});
++
++/** A point is placed or it is not: no screen reports half of one. */
++const isPoint = (value) => (Array.isArray(value) ? value.length > 0 && value.every(Number.isFinite) : Number.isFinite(value?.x));
++/** Every work one entry short of this one: a box emptied, a point not placed, a line or a move taken out. */
++const shorter = (value) => {
++  if (Array.isArray(value)) {
++    return [
++      ...value.map((_, index) => value.filter((__, at) => at !== index)),
++      ...value.flatMap((inner, index) => (typeof inner === 'string' ? [] : shorter(inner).map((less) => value.map((entry, at) => (at === index ? less : entry))))),
++    ];
++  }
++  return Object.entries(value).flatMap(([key, inner]) => (typeof inner === 'string' ? [''] : isPoint(inner) ? [null] : shorter(inner)).map((less) => ({ ...value, [key]: less })));
++};
++
++test('GENERATED: with one entry taken away, the rule calls it finished exactly when the grader does', () => {
++  const wrong = [];
++  const seen = { finished: 0, unfinished: 0 };
++  each((tool, question, work, name) => shorter(work).forEach((less) => {
++    // Nothing at all left: that is the blank rule's to say (blankRules.mjs).
++    if (blank.toolWorkIsBlank(tool, manifest.TOOL_GRADING_DECLARATIONS[tool], question, less)) return;
++    const finished = missing(tool, question, less).length === 0;
++    seen[finished ? 'finished' : 'unfinished'] += 1;
++    if (finished !== complete(tool, question, less)) wrong.push(`${name}: rule ${finished}: ${JSON.stringify(less)}`);
++  }));
++  assert.deepEqual(wrong, []);
++  assert.ok(seen.finished > 20 && seen.unfinished > 40, JSON.stringify(seen));
++});
++
++const [write, order, link] = ['writeProof', 'orderProof', 'linkSteps'].map((mode) => Object.entries(PROOF_ITEMS).find(([, item]) => item.mode === mode)[0]);
++const placed = Object.entries(PLANE_FIGURE_ITEMS);
++const plane = (mode, back = false) => placed.find(([, item]) => (item.mode || 'placeImage') === mode && (item.find === 'preimage') === back)[1];
++const CASES = () => {
++  const proof = captured.proofBuilder[write].rawWork.lines;
++  const goal = PROOF_ITEMS[write].statements.find(({ id }) => id === PROOF_ITEMS[write].prove).text;
++  return [
++    ['proofBuilder', PROOF_ITEMS[write], { lines: [{ ...proof[0], reason: '' }, ...proof.slice(1)] }, ['Line 1: reason']],
++    ['proofBuilder', PROOF_ITEMS[write], { lines: [proof[0], { statement: '', reason: proof[1].reason, from: [] }, { statement: '', reason: '', from: [] }] }, ['Line 2: statement', `Prove: ${goal}`]],
++    ['proofBuilder', PROOF_ITEMS[order], { order: captured.proofBuilder[order].rawWork.order.slice(1) }, ['Lines to put in order']],
++    ['planeFigures', plane('nameMoves'), { moves: [{ type: 'translate', dx: '3', dy: '' }, { type: 'reflect', line: 'vertical', at: '' }, { type: 'rotate', turn: '', cx: '1', cy: '0' }, { type: '' }] }, ['Move 1: Change in y', 'Move 2: x =', 'Move 3: Turn', 'Move 4: kind']],
++    ['planeFigures', plane('nameMoves'), { moves: [{ type: 'dilate', k: '1/', cx: '', cy: '0' }, { type: 'reflect', line: '' }] }, ['Move 1: Scale factor (half)', 'Move 1: Center x', 'Move 2: Over']],
++    ['planeFigures', plane('writeRule'), { xRule: 'x + 2', yRule: '' }, ['New y-coordinate']],
++    ['pieceGraph', PIECE_ITEMS.rays, { pieces: [captured.pieceGraph.rays.rawWork.pieces[0], { a: { x: 1, y: 1, end: 'open' }, b: null }] }, ['Piece 2, second end']],
++    ['waveGraph', WAVE_ITEMS.sine, { middle: { x: 0, y: 1 }, turn: null }, ['High or low point']],
++  ];
++};
++
++test('the names said are the screen’s own, each beside the box it names', async () => {
++  for (const [tool, question, work, names] of CASES()) {
++    assert.deepEqual(missing(tool, question, work), names, tool);
++    const view = await renderer.open({ id: `unfinished-${tool}`, type: tool, toolId: tool, prompt: 'Prompt.', switchOn: 'NEW_COURSES', ...question }, { record: work });
++    assert.deepEqual(errorText(view), []);
++    const shown = view.html.replace(/<!-- -->/g, '').replace(/<\/?strong>/g, '').replace(/&#x27;/g, "'");
++    names.map((name) => name.replace(' (half)', '')).forEach((name) => assert.ok(shown.includes(name), `${tool}: ${name}`));
++  }
++});
++
++test('a vertex not placed is named as its button names it, with the primes its question gives it', () => {
++  const two = plane('placeImage');
++  const all = captured.planeFigures[placed.find(([, item]) => item === two)[0]].rawWork.points;
++  const [first] = Object.keys(all);
++  const { [first]: _gone, ...rest } = all;
++  assert.match(missing('planeFigures', two, { points: rest }).join(), new RegExp(`^${first}′+$`));
++  const back = plane('placeImage', true);
++  assert.deepEqual(missing('planeFigures', back, { points: {} }), back.shape.vertices.map(({ name }) => name));
++});
++
++test('an extra blank line, the lines a step uses and the marks on a circle are never said to be missing', () => {
++  const { lines } = captured.proofBuilder[write].rawWork;
++  assert.deepEqual(missing('proofBuilder', PROOF_ITEMS[write], { lines: [...lines, { statement: '', reason: '', from: [] }] }), []);
++  assert.deepEqual(missing('proofBuilder', PROOF_ITEMS[write], { lines: lines.map((line) => ({ ...line, from: [] })) }), []);
++  assert.deepEqual(missing('unitCircle', { mode: 'markAngles' }, { angles: [3] }), []);
++});
++
++test('the question as the server hands it out, with no answer in it, gets the same list', async () => {
++  const { issuedProof } = await import('../../functions/shared/toolMath/proofBuilder/proofMath.mjs');
++  const { issuedPlaneFigure } = await import('../../functions/shared/toolMath/planeFigures/planeFigureMath.mjs');
++  const uses = { uses: {} };
++  const asked = missing('proofBuilder', PROOF_ITEMS[link], uses);
++  assert.ok(asked.length && asked.every((name) => /^Line \d+ uses$/.test(name)), String(asked));
++  assert.deepEqual(missing('proofBuilder', issuedProof(PROOF_ITEMS[link]), uses), asked);
++  [plane('placeImage'), plane('placeImage', true)].forEach((question) => {
++    assert.ok(missing('planeFigures', question, { points: {} }).length > 2);
++    assert.deepEqual(missing('planeFigures', issuedPlaneFigure(question), { points: {} }), missing('planeFigures', question, { points: {} }));
++  });
++});
+-- 
+2.43.0
+
