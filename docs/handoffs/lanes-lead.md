@@ -141,6 +141,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:02 UTC, 30 December 2026: track 3, 0098 to 0102 are on the line (nothing run on the new ends yet)
+
+- Audit one (01:01 UTC): TAKE on the tests-only cure `9bcd0c3df242…` (the Learning Profile phone check carries the district label). Without it red, with it 188 checks, exit 0. No program code. Its TAKE of row 59 stands with it.
+- `claude/lane-polish-fixes-assignments-library` at `d1027359a5`, README has every hash. 0098 the cure; 0099 row 583 (owner's yes N94); 0100 to 0102 SP1, SP2, SP3 (owner's yes).
+- Website end, 0001 to 0102: `06fec44fb45eb8706b3293c479a5b826bb1bd1f4`, ledger 0. Full end with SERVER-01 to 23 and WORKFLOW-01, 02: `fc3d062eb302b0cbc1c8e1c9bc259bdb23a15222`, ledger 0. With row 63's WORKFLOW-03 and 04: `94d82861e6da`. On track 2's whole line 01 to 09 (`e5b67bb346d0`) all of it applies too: full end `129c5ecfe6f8`, ledger 0.
+- NOT FINAL: nothing has run on these ends. What is proved is `6b3a99816a7a` and `fb27995c347f`. Rows 30 and 60's lanes run their browser jobs on `fc3d062eb302` now. The whole suite and first load wait for the calculator, the last patch.
+
 ## 01:01 UTC, 30 December 2026: track 1b, the time-dependent test is a real fault in the made-up school's numbers; ruled
 
 - Lane 1b reproduced it on `cd27235803d7` and tried the cure in the test alone: with the clock held at the test's own moment it is ALWAYS red, 11 different middle scores of 13. The made-up school as delivered has three classes on the same middle score (88). The lane's green runs were luck of the calendar, and its own mutations did not catch it. A second test file, `demoSchoolFilled.test.mjs`, has the same pattern and needs the same hold.
