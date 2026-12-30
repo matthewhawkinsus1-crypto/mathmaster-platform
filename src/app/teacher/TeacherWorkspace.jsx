@@ -734,7 +734,7 @@ export default function TeacherWorkspace({
       nowValue={now}
       presenceById={presenceById}
       onSelectPeriod={handleGoToClassFromHome}
-      {...(globalThis.__TEACHER_FIRST_DAY__ ? { firstStep, onOpenLibrary: () => setTeacherTab('library') } : null)}
+      {...(globalThis.__TEACHER_FIRST_DAY__ ? { firstStep, onOpenLibrary: () => setTeacherTab('library'), onOpenDemo: () => setTeacherTab('demo') } : null)}
       needsAttention={globalThis.__TEACHER_FIRST_DAY__ && firstStep ? withoutNoClassAlert(needsAttentionQueue) : needsAttentionQueue}
       needsAttentionCompletionCoverage={Boolean(activeClass.classId) && weeklyPathProgressLoadedFor === activeClass.classId}
       needsAttentionWeeklyLine={weeklyPathLine({

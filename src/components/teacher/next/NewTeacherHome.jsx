@@ -224,7 +224,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <span className="tw-muted tw-small">{now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
       </div>
 
-      {!hasClass && (
+      {!hasClass && !(globalThis.__TEACHER_FIRST_DAY__ && homeProps.firstStep) && (
         <section aria-labelledby="tn-no-class" className="tn-first">
           <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
           <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
@@ -234,8 +234,8 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         </section>
       )}
 
-      {/* Before any of their classes has had a lesson (firstDaySwitch.js, OFF as shipped). */}
-      {globalThis.__TEACHER_FIRST_DAY__ && hasClass && homeProps.firstStep && <Suspense fallback={null}><FirstDayStep step={homeProps.firstStep} className="tn-first" onOpenLibrary={() => onOpenTab('library')} /></Suspense>}
+      {/* Before their first class, or its first lesson (firstDaySwitch.js, OFF as shipped): in place of the card above. */}
+      {globalThis.__TEACHER_FIRST_DAY__ && homeProps.firstStep && <Suspense fallback={null}><FirstDayStep step={homeProps.firstStep} className="tn-first" isRootAdmin={isRootAdmin} onOpenAdministration={onOpenAdministration} onOpenLibrary={() => onOpenTab('library')} onOpenDemo={() => onOpenTab('demo')} /></Suspense>}
 
       {day.classes.length > 0 ? (
         <nav aria-label="Today's classes" className="tn-day">

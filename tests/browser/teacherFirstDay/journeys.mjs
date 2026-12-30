@@ -64,6 +64,14 @@ for (const [name, size] of [['laptop', { width: 1366, height: 768 }], ['phone', 
       check(!ALARMS.test(said), `${label}: no class: no alarm`, ALARMS.exec(said)?.[0]);
       check(await fits(page), `${label}: no class: nothing scrolls sideways`);
       await shot(page, `no-class-${name}-${view}`);
+      // Two places that need no class. Home is opened again between them.
+      for (const [button, there] of [['Open Demo Experience', /demo/i], ['Open the Library', /Start with a ready lesson/]]) {
+        await page.getByRole('button', { name: button }).click();
+        await page.waitForTimeout(1500);
+        const shown = await words(page);
+        check(there.test(shown) && !/No classes yet/.test(shown), `${label}: no class: "${button}" opens it`, shown.slice(0, 200));
+        if (button !== 'Open the Library') await page.getByRole('button', { name: 'Home', exact: true }).first().click();
+      }
       await context.close();
     }
     {

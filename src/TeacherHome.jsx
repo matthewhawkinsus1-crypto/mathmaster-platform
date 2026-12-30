@@ -218,7 +218,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
   );
   const attentionQueue = globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep ? (
     <>
-      <Suspense fallback={null}><FirstDayStep step={firstDay.firstStep} isRootAdmin={isRootAdmin} onOpenAdministration={onOpenAdministration} onOpenLibrary={firstDay.onOpenLibrary}
+      <Suspense fallback={null}><FirstDayStep step={firstDay.firstStep} isRootAdmin={isRootAdmin} onOpenAdministration={onOpenAdministration} onOpenLibrary={firstDay.onOpenLibrary} onOpenDemo={firstDay.onOpenDemo}
         attendanceFor={currentClass ? [] : classOptions.filter((entry) => entry.classId && studentsInClass({ students: allStudents, classes, classId: entry.classId }).length)}
         openRoom={roomFor[0]} onOpenRoom={roomFor[1]}
       /></Suspense>

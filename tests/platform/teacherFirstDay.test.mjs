@@ -84,6 +84,7 @@ test('classic Home: on, one step and no live room, alert box or recovery; off, o
     const bell = { version: 2, periods: { 'Period 3': { enabled: true, start: '11:30', end: '12:30' } } };
     const inSession = drawn(draw({ ...props, firstStep: 'lesson', classSchedule: bell }));
     assert.deepEqual([inSession.step, inSession.room], [['lesson'], 1]);
+    assert.deepEqual(steps(draw({ ...props, firstStep: 'lesson', classSchedule: bell }))[0].props.attendanceFor, [], 'the room of the class in session is there: no second way to it');
     steps(draw({ ...props, firstStep: 'lesson' }))[0].props.onOpenLibrary();
     assert.deepEqual(pressed, ['library']);
   });
@@ -120,7 +121,7 @@ test('the workspace works the step out once, for both Homes, and takes the class
   const on = String.raw`globalThis\.__TEACHER_FIRST_DAY__`;
   assert.match(workspace, new RegExp(`const firstStep = ${on} && navigator\\.onLine !== false \\? firstDayStep\\(\\{ classes, assignments \\}\\) : null;`));
   assert.match(workspace, new RegExp(`needsAttention=\\{${on} && firstStep \\? withoutNoClassAlert\\(needsAttentionQueue\\) : needsAttentionQueue\\}`));
-  assert.match(workspace, new RegExp(`${on} \\? \\{ firstStep, onOpenLibrary: \\(\\) => setTeacherTab\\('library'\\) \\} : null`));
+  assert.match(workspace, new RegExp(`${on} \\? \\{ firstStep, onOpenLibrary: \\(\\) => setTeacherTab\\('library'\\), onOpenDemo: \\(\\) => setTeacherTab\\('demo'\\) \\} : null`));
   assert.match(workspace, new RegExp(`const barHidden = ${on} && teacherTab === 'home' && firstStep === FIRST_DAY_STEP\\.CLASS \\? \\{ hidden: true \\} : null;`));
   assert.match(workspace, /<div \{\.\.\.barHidden\}[^>]*>\s*<ClassContextBar/);
 });
@@ -138,20 +139,44 @@ test('the step\'s card: whom to ask, with a button only for who can use it', asy
   const [root, buttons] = card({ step: 'class', isRootAdmin: true, onOpenAdministration: open });
   assert.doesNotMatch(root, /ask your administrator/);
   assert.deepEqual(buttons, ['Open Administration']);
-  assert.deepEqual(card({ step: 'lesson', onOpenLibrary: open })[1], ['Open the Library']);
+  assert.deepEqual(card({ step: 'lesson', onOpenLibrary: open, onOpenDemo: open })[1], ['Open the Library'], 'with a class, one step and no detour');
 });
 
-test('the new view\'s Home: the lesson step, on, until the first lesson; its own no-class card is not said twice', async () => {
+test('no class: two places that need none, for a new teacher and for a coordinator, who is not told to wait for one', async (t) => {
+  const loader = await startAppModuleLoader({ components: true });
+  t.after(() => loader.close());
+  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
+  const FirstDayStep = (await loader.ssrLoadModule('/src/components/teacher/firstDay/FirstDayStep.jsx')).default;
+  const opened = [];
+  const { output } = mount(FirstDayStep, { step: 'class', onOpenLibrary: () => opened.push('library'), onOpenDemo: () => opened.push('demo') });
+  assert.match(text(output), /You do not need a class to look around: try a made-up class in Demo Experience, or see the lessons in the Library\./);
+  all(output, (node) => node.type === 'button').forEach((node) => node.props.onClick());
+  assert.deepEqual(opened, ['demo', 'library']);
+});
+
+test('the new view\'s Home: the step, on, until the first lesson, in place of its own no-class card', async () => {
   const opened = [];
   const home = (props) => ({ homeProps: { classes: [CLASS], needsAttention: [], nowValue: NOON, firstStep: 'lesson', ...props }, onOpenTab: (tab) => opened.push(tab) });
   const FILE = '/src/components/teacher/next/NewTeacherHome.jsx';
-  await withScreen(false, FILE, (draw) => assert.equal(steps(draw(home({}))).length, 0, 'off'));
+  await withScreen(false, FILE, (draw) => {
+    assert.equal(steps(draw(home({}))).length, 0, 'off');
+    assert.match(text(draw(home({ classes: [], firstStep: 'class' }))), /No classes yet/, 'off: the usual card');
+  });
   await withScreen(true, FILE, (draw) => {
     const [step] = steps(draw(home({})));
     assert.equal(step.props.step, 'lesson');
     step.props.onOpenLibrary();
     assert.deepEqual(opened, ['library']);
-    assert.equal(steps(draw(home({ classes: [], firstStep: 'class' }))).length, 0);
+    const none = draw(home({ classes: [], firstStep: 'class' }));
+    assert.deepEqual(steps(none).map((node) => node.props.step), ['class']);
+    assert.doesNotMatch(text(none), /No classes yet/, 'the step says it, and nothing else does');
+    steps(none)[0].props.onOpenDemo();
+    assert.deepEqual(opened, ['library', 'demo']);
+    const root = draw(home({ classes: [], firstStep: 'class', isRootAdmin: true, onOpenAdministration: () => opened.push('administration') }));
+    assert.equal(steps(root)[0].props.isRootAdmin, true, 'an administrator with no class keeps their button');
+    steps(root)[0].props.onOpenAdministration();
+    assert.deepEqual(opened, ['library', 'demo', 'administration']);
+    assert.match(text(draw(home({ classes: [], firstStep: null }))), /No classes yet/, 'a teacher who taught before, with no class now: the usual card');
     assert.equal(steps(draw(home({ firstStep: null }))).length, 0);
   });
 });
