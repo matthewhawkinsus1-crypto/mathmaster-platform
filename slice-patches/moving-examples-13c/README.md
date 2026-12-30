@@ -20,6 +20,8 @@
 - **Data only.** Each patch adds one plan file and its ledger record. No code, no test changed. Nothing a student can see: the switch, `MOVING_EXPLANATIONS`, is off.
 - **For the auditor, before the working:** `node scripts/check-moving-examples.mjs algebra2/1-factoring --problems`. Then `--working`. The other names are the file names.
 
+**The first lane's 03 to 10 move once more.** These eight are stated again on its new end. The examples themselves change only if its new checker or the auditor asks.
+
 ## Left out, 20
 
 | Questions | Why |
