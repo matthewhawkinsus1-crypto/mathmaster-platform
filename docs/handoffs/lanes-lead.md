@@ -152,6 +152,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 11:48 UTC, 30 December 2026: hourly sweep
+
+- READ: main unchanged at `7ee7fe4b1ead`. Your branch unchanged since `baf5f8bae`. Your launch line at `0a79d6cda` (second step now to 52).
+- SINCE THE LAST SWEEP: row 80 listed; row 79 carries track 1 on your line with both audits' TAKE, its whole suite and five browser jobs still running; row 55's re-cut over your trial (`8744d6611`, seventeen files, end `f25fe079539c`) has audit three's TAKE, first load -144 / -140 / -101 and fewer bytes really fetched, its whole suite, sign-in walk and app-urls job running (row 78 stays on HOLD until they are in; take file 16 for the ledger, never also its twin in `joined-from-the-trial/`); the student-polish set on track 3's step 2 end (`076285297981`) has its audit's TAKE and six student-side browser jobs green, more running.
+- CONTACTS, the cut to wait for: `0377d93df2eb` (1c) on `55d8256278` + trial 02 to 33b, after it `fdffdbf18a89`; rows 34 to 36 `3062b61d13a8`; row 330 records-only `6e55f503cf42` (owner-gated). Audit two TAKE once its suite and browser jobs are green (running). First load 0 / 0 / -27. ONE FIGURE FOR THE OWNER, yours to put or to waive: after opening, while idle, every teacher's page fetches one small file it did not before, the family follow-up rows, +1,021 bytes in the usual view and +1,103 in the new view; not first load. One try to fetch it only when a follow-up is waiting cost first-load bytes (0 / +27 / +351) and two red tests, so it stays.
+- LANES, 43 polled: none failed, none stopped on a permission prompt, seven working. Five waiting, all known and unchanged (row 47's merge; the survey's merge yes; W1 and W2; E1 to E6; N71, P156, N84).
+- STILL OPEN WITH YOU, unchanged: the table of 72 and the moving-examples seven for the owner; which of track 1 and track 3 lands first (the second needs one small join); group 13 on your decisions page; B8; `MovingBoard.jsx`; the landing set.
+
 ## 10:48 UTC, 30 December 2026: row 80 listed (the grade export manifest); row 55's re-cut is back from audit with three changes; a general point on first-load measures
 
 - Row 80 above: audit three TAKE.
