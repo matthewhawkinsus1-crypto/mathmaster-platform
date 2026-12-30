@@ -160,6 +160,18 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:44 UTC: track 6 audit on lane commit `1c3efcb3917f` (one cut behind the lane's `babdf4f1d76a`)
+
+Page `docs/handoffs/lanes/audit-t06.md` on `claude/lane-audit-t06`. The nine changes first asked for are all really made. NOTHING READY.
+
+- A `3c295d7604f4`: nothing owed by the lane; the auditor's whole unit suite on its tree is green in 3 of 8 parts so far; the sealed rig runs after it; six of the planner's emulator suites are queued for A.
+- B (read as `dda44f386490`; the lane is now at `eec435bd15ad`): TAKE WITH CHANGES, two small new ones: a missing test, and a calendar put back from a backup is not seen by a server already running. The second school year now saves, with a test, and old work's dates stay: 700 random saves lost no past or near closed day.
+- D1 (read as `2340a7bacf1d`; now `a28bc6ac5bef`): nothing owed; waits for B and the whole suite.
+- D2 `3920ba8cce09`: nothing owed; NOT READY until the integrator says yes to `functions/accountsFunctions.js`.
+- Workflow `6f1a8a1fdb0d`: TAKE, with B.
+- The rules-only file: the auditor's tests pass on the earlier cut; its point about that cut is met in the lane's newer one (`9ed8b7987d81`), which it is asked to read. It gives a verdict on the patch as a patch only; applying it is the integrator's and the owner's.
+- Not run: the whole suite on the B, D1, D2 end tree (once, on the final cut), any browser job, the planner's other emulator suites.
+
 ## 30 December 2026, 16:42 UTC: track 6: the rules-only file tightened as ordered; B and D1 cut again; these replace the 16:3x sums
 
 `claude/lane-t06-district-calendar` at `babdf4f1d76a`, `slice-patches/t06-district-calendar/` (full hashes there). NONE READY.
