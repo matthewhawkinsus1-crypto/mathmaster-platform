@@ -15,7 +15,7 @@
 
 No change is owed.
 
-**The whole unit suite.** On patches 1 to 5 (`fcd91a4720c1`) the lane ran it: 27,746 tests, 27,744 pass, none fail, 2 skipped. The two skip themselves without the emulator, and are not this lane's. **Patch 6 still waits for its own whole run,** which the lane has started on `c2beb725c8d9`.
+**The whole unit suite.** On patches 1 to 5 (`fcd91a4720c1`) the lane ran it: 27,746 tests, 27,744 pass, none fail, 2 skipped. The two skip themselves without the emulator, and are not this lane's. With patch 6 on top (`c2beb725c8d9`) the lane ran it again: 27,747 tests, 27,745 pass, none fail, the same 2 skipped. That is one test more, the one patch 6 adds. **All six are READY from my side.**
 
 **The count against the base.** Nobody ran the whole suite on the bare base, so I worked it out. `tests/tools` holds 2,165 tests (run here). These patches add 16. That leaves 25,565 for `tests/platform` on the base. The maintenance lane's run of `tests/platform`, less its own 6 new tests, gives the same 25,565. So no test is missing.
 
