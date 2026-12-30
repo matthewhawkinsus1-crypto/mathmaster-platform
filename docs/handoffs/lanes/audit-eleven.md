@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-13-STATUS-BOX-HEARD: the status box is one paragraph, and the checks read the accessibility tree (Plane Space lane at `bec5caaf1c`) | `31e41bfe8c20…` | patch 12, tree `8ce44637a2ce` | `580ca5ac3a5b` (matches) | **TAKE.** Both my notes on 12 are answered: the list given `hidden` is now red, and so is `aria-hidden`; the comment says "counted". The heading without its full stop: red. The chosen plane's equation left out: red. The one assertion removed is replaced by a stricter one. Switched-off build identical to the tree after 12 (830 files). Ledger 0 over 9 to 13 from the base. Lint 0. No test name removed (hundred-and-thirty-seventh round) |
 | The Places CI step moves job, and the "Hide" corner check, for the trial line (places lane at `455fa4cea731`; tests and CI only) | `7465da43ae5c…` | launch line `b838b7303` with its trial list 02 to 53 applied (tree `9316596a852a`, rebuilt here and matched) | `b380044beb85` (matches) | **TAKE.** By parsed YAML one step leaves `pass3-student-screens` (13 to 12) and is the last of `student-runtime-3` (12 to 13), unchanged; all 114 steps of the file are the same steps. The five test lines are the ones I read in round 134. Screens check here: 115 pass; corner rule removed, 1 red, exit 1. Ledger 0, lint 0. The minutes are the lane's reckoning, not checked (hundred-and-thirty-sixth round) |
 | PLANE-SPACE-12-PICTURE-IN-PIECES: the picture's name is one sentence, the words on each plane a list beside it (Plane Space lane at `be5c90bdda`) | `f20fa5e39375…` | patches 9, 10, 11 on `4be36a3b6949` (tree after 11 `493d82bfd38b`, matched here; 9 and 11 not audited by me) | `8ce44637a2ce` (matches) | **TAKE, with two notes.** Where how the planes meet is withheld, no piece says it: planted, red. The name made to say it: red. `aria-details` removed: red. The list hidden from everyone: the browser check stays green, only the test that reads the source goes red (note 1). A comment says the audit "heard" nine sentences; nobody has listened (note 2). Switched-off build identical to the tree after 11 (830 files). Ledger 0 over 9 to 12 from the base. Lint 0. No test name removed (hundred-and-thirty-fifth round) |
 | New student view, groups 5 to 9 (files 51 to 94), cut again on today's main (places lane at `d9c3cde2d7d2`) | every sha256 as the lane's README | main `7ee7fe4b1ead` | `0acc51a4ea33` after 94, and each tree as the README | **TAKE, every group** (69 audit eight's; 94 still waits for the owner's yes to its bytes, round 127). Against the cut I took, the only new lines are a check in file 53 that Home's "Hide" sits in the card's corner; with the rule removed it is red, so my note of round 130 is answered. Places' CI step is now the last of `student-runtime-3`, Grades' the last of `pass3-student-screens`; no step gone. Each group's ledger 0, lint 0, switched-off build identical to main (830 files). The 5 test names removed are the 5 of the cut I took, each replaced in place (hundred-and-thirty-fourth round) |
@@ -8196,6 +8197,43 @@ student browser-gates workflow and `newStudentViewScreens.mjs`. Ledger 0. Lint 0
 **Not checked:** the minutes of either job (the lane's figures are from one run in its container, and it
 says so); the Places, Grades and Frame checks on this tree; the patch after 44 or 45, or with the CI
 repair lane's Q746 patch; the workflow on GitHub; a full suite.
+
+## Hundred-and-thirty-seventh round, 30 December: Plane Space, the status box
+
+Plane Space lane at `bec5caaf1c`, `slice-patches/PLANE-SPACE-13-STATUS-BOX-HEARD.patch`, `31e41bfe8c20…`,
+after patch 12 (unchanged): tree `580ca5ac3a5b`, as stated. Ledger from the launch base over 9 to 13: 0;
+the lane has written down that the records fit the set and the patches land together. Lint 0. The switch
+stays off; the graded-checks switch is not touched.
+
+**The change.** In `PlaneSpace.jsx` the status box's heading and sentences are one paragraph, and the
+heading ends in a full stop ("How the planes meet. ", "What you have built. ", "Where you are. "). Where
+how the planes meet is withheld, the chosen plane comes first with its equation and where it sits, then
+the other two equations. Still nothing there says how the planes meet. One CSS rule for the paragraph's
+margin. The lane says this comes from listening with Orca; I did not listen.
+
+**My two notes on patch 12.**
+
+1. *Nothing in a browser held that the list reaches a screen reader.* `planeSpaceScreen` now reads the
+   browser's accessibility tree for the picture, its list and the status box. The list given `hidden`:
+   red. Given `aria-hidden`: red.
+2. *The comment said "heard".* It says "counted".
+
+**Other faults planted** against `planeSpaceScreen`, on my own harness: the heading without its full stop,
+red; the chosen plane's equation left out of the box, red. Clean: `planeSpaceScreen`, `planeSpace`,
+`planeSpaceTurn`, `planeSpaceFit` pass. `planeSpacePictureInPieces`: 4 of 4.
+
+**The one assertion removed** asked that the box hold "Plane B is chosen." and where B sits. Its
+replacement asks for the whole box, word for word in order. Stricter. No test name removed.
+
+**Switched-off build,** built here: identical to the tree after 12 by content, 830 files.
+
+**TAKE.**
+
+**For the polish lane:** the box now reads "Plane B is chosen. Plane B: y + z = 0. …", the plane's name
+twice in a row.
+
+**Not checked:** a screen reader, by me; ChromeVox, by anyone; a real Chromebook; 390 wide;
+`planeSpaceLesson`; the emulator; a full suite. Patches 9 and 11 remain unread by me.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
