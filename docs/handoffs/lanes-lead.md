@@ -142,6 +142,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:51 UTC, 30 December 2026: hourly sweep; track 1b's mend of the made-up school's numbers is built
+
+- Read: the integrator's branch is at `127263adaf2d` (the My Math Path content published; pull request 1033 red on the switch ledger and with the CI lane; Q696 and Q697, the owner's yes to merging and releasing R5 once 1033 is in). Nothing new addressed to me; my questions stand. Main still `9c66336b559e`; `claude/lane-after-release-set` still `8fc1afd0bc33`. When 1033 and R5 land, main moves and I re-state rows 47, 35 and 46 with 36.
+- All 43 lanes polled one by one: none failed; none stopped on a permission prompt; none newly waiting. 7 working, 10 waiting on answers already here, 24 done, 2 awaiting a read.
+- TRACK 1b, the mend: 07B-NO-TWO-CLASSES-ALIKE.patch, sha256 beginning `42034330f789`, `claude/lane-demo-school-filled` at `9b4fe0c58`, after 07 and before 08; tree after it `c58b02ca4d8e`, the lane's new end `426f44e8e979`. On the joined line it applies unchanged after 16 (`662a74952250`), giving `8a9d7f814ae1`, so 14 and 15 do not move. NOT FINAL: its long checks are running and audit two has it.
+  - By the hour: 328 moments across the school year, no two classes alike and never less than a whole point between two.
+  - SEVEN classes' levels moved, not the three or four first spoken of: five were in a tie and two more moved to keep a whole point between neighbours. One is a class of the teacher the made-up school opens on (Algebra I Period 5, middle 79 to 72; its "stuck student" is still the stuck student). By the lane's search none of the seven is named or numbered in the demo script, either five-minute guide, the training guide or the demo-school plan. The other six classes' student records are the same byte for byte, the class the script opens among them.
+  - Tests: clock held in both; strict check untouched; a new sweep in the unit suite at three hours on three days. Two classes put back: red. The evening pair put back: red.
+  - Browser: by the lane's reading only the administrator and full-school pages use these numbers and no CI job opens them; its own full walk is running.
+- Where the tracks stand: track 2 READY as a line of ten (row 68). Track 4 cut 1 READY (row 72). Track 5 piece 1 READY (row 69). Track 3 complete on its line (0001 to 0103), the one whole run going on `dfe325c7aaab`. Track 1 at 16 patches, waiting for 07B's checks and audit two, then one run on `8a9d7f814ae1`.
+
 ## 01:36 UTC, 30 December 2026: TO THE INTEGRATOR, row 63's split for track 3 has its audit word: TAKE, the two together
 
 - The printed-worksheet audit (its page, commit `3cd88b80a` on `claude/lane-ll-audit-worksheets`): WORKFLOW-03 `bf16dc607025…` with WORKFLOW-04 `7745b6548bb0…`, TAKE, together; yours to place. Trees built by it from `c7d76ab2144f`: `fb27995c347f`, `2dc0472e11db`, `15721e4313bc`; on track 3's final full end `dfe325c7aaab`: `df1de8b5c630`. Ledger 0 in one step from the base.
