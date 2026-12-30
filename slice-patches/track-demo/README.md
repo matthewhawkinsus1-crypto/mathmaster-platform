@@ -39,7 +39,7 @@ Lane 1b's seven, as delivered (`claude/lane-demo-school-filled` at `9bc9502b7`, 
 | 14 | `14-OWNER-GATED-DM3-DEMO-EXPERIENCE-WHOLE-CLASSES.patch` (lane 1b's 08; **no switch**: today's teachers see it) | DM3 | `d605d4231f3fd11f752c49f89ee714bfd2b052ec329e0c587f05d9534322e657` |
 | 15 | `15-OWNER-GATED-DM4-STUDENT-GUIDE-ON-LAST-CARD.patch` (was 07 here) | DM4 | `056bbebad7b4feb434da034dc6f1a32f038fbd66bb3606944a760a004119e0a3` |
 
-**THE LINE'S END IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both.** The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
+**THE LINE'S END WITH THESE 15 IS `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`, with both** (a 16th is coming, see below). The other three are kept for the record (switch ledger from the base in one step: exit 0 in all four):
 
 | DM3 | DM4 | End tree |
 | --- | --- | --- |
@@ -111,7 +111,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
-DS1, the student guide's words: the owner said yes. His one point, the teacher's name on its sign-in card, is ruled right as it is (lanes lead's board, 23:38 UTC, 29 December): no patch comes, and `2a98bc1cfdc7` stays the end.
+DS1, the student guide's words: the owner said yes. His one point, the teacher's name on its sign-in card, is ruled right as it is (lanes lead's board, 23:38 UTC, 29 December).
+
+**ONE MORE PATCH IS COMING, lane 1c's, to be 16:** the card reads its names from `demoExperienceData.js`, with a test, and "Period 2" leaves the made-up student's account menu. No other word changes. **The end `2a98bc1cfdc7` then moves**, and the whole suite and the jobs that open the student guide are run on the new one.
 
 ## Before the switch is turned on
 
