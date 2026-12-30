@@ -4,16 +4,16 @@
   "allowanceBytes": 8192,
   "paths": {
     "signIn": {
-      "bytes": 134803,
-      "files": 19
+      "bytes": 133900,
+      "files": 8
     },
     "studentHome": {
-      "bytes": 698455,
-      "files": 190
+      "bytes": 629877,
+      "files": 103
     },
     "teacherHome": {
-      "bytes": 812815,
-      "files": 230
+      "bytes": 759098,
+      "files": 149
     }
   }
 }

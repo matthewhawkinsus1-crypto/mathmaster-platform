@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
+import { joinFirstLoad } from './scripts/lib/firstLoadChunks.mjs'
 import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
 import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
 import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitch.js'
@@ -59,8 +60,11 @@ export default defineConfig(() => {
   // runs (scripts/lib/modulePreload.mjs): the rest were bytes on every
   // student's first load that told the browser nothing.
   const preload = preloadOnlyWhatIsMissing()
+  // What sign-in, Home and a teacher's Home always load in full comes as a few
+  // joined files, not two hundred (scripts/lib/firstLoadChunks.mjs).
+  const firstLoad = joinFirstLoad()
   return {
-    plugins: [printedOnItsOwn(), react(), preload.plugin],
+    plugins: [printedOnItsOwn(), react(), preload.plugin, firstLoad.plugin],
     // THE BROWSER CARRIES ITS DISTRICT: its one switch, as a constant the build
     // folds (src/platform/district/browserCarriesDistrict.js). On as shipped
     // since R3; off, every one of the 22 writes builds to exactly the code
@@ -139,7 +143,7 @@ export default defineConfig(() => {
       // top-level constants stay in the Path screen's file and every file name
       // that follows from it moves. Read by the build only; with the switch on it
       // changes nothing, as all of them are used.
-      rolldownOptions: { treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
+      rolldownOptions: { output: { codeSplitting: firstLoad.codeSplitting }, treeshake: { moduleSideEffects: [{ test: /\/(?:src\/components\/student\/goals\/[^/]+|src\/platform\/student\/studentGoalModel|src\/services\/studentGoalService|src\/components\/teacher\/goals\/[^/]+|src\/platform\/teacher\/goalEvidenceModel|src\/services\/goalEvidenceService|functions\/shared\/studentGoals)\.(?:js|jsx|mjs)$/, sideEffects: false }] } },
     },
     resolve: {
       // The shared graders under functions/shared import mathjs, and so does

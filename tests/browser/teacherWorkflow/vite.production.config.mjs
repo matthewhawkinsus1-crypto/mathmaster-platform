@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import harness from './vite.config.mjs';
+import { joinFirstLoad } from '../../../scripts/lib/firstLoadChunks.mjs';
 import { preloadOnlyWhatIsMissing } from '../../../scripts/lib/modulePreload.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -31,12 +32,20 @@ const root = path.resolve(here, '../../..');
 // As vite.config.js: each import()'s preload list names only the files not
 // already loaded when it runs (scripts/lib/modulePreload.mjs).
 const preload = preloadOnlyWhatIsMissing();
+// And its first load is joined (scripts/lib/firstLoadChunks.mjs), but for one
+// file, `start`: here it would hold the stand-in for Firestore, which waits, as
+// it loads, for the lesson a page asks for (`?questions=`). That lesson would
+// import the file that waits for it: neither ends, and the page stays blank
+// without an error. No module of the app waits as it loads.
+const firstLoad = joinFirstLoad();
+const [joined] = firstLoad.codeSplitting.groups;
+const groups = [{ name: (id) => (joined.name(id) === 'start' ? null : joined.name(id)) }];
 
 export default defineConfig({
   ...harness,
   // Production mode even when a caller's shell sets NODE_ENV for its tools.
   mode: 'production',
-  plugins: [...harness.plugins, preload.plugin],
+  plugins: [...harness.plugins, preload.plugin, firstLoad.plugin],
   resolve: { ...harness.resolve, dedupe: ['mathjs'] },
   build: {
     outDir: path.resolve(root, process.env.OUT_DIR || 'dist-harness'),
@@ -44,6 +53,9 @@ export default defineConfig({
     sourcemap: process.env.SOURCEMAP === 'off' ? false : 'hidden',
     ...(process.env.MINIFY === 'off' ? { minify: false } : {}),
     modulePreload: { resolveDependencies: preload.resolveDependencies },
-    rollupOptions: { input: { harness: path.join(here, 'index.html') } },
+    rollupOptions: {
+      input: { harness: path.join(here, 'index.html') },
+      output: { codeSplitting: { ...firstLoad.codeSplitting, groups } },
+    },
   },
 });
