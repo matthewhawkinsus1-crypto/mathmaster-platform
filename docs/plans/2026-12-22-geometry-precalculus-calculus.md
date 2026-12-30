@@ -117,10 +117,10 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2C | represent as a composite | **In part** | Choices only. A typed answer has many right forms, and the checker knows one | E |
 | P.2D | describe | Suits | Choices |  |
 | P.2E | determine, represent | **In part** | Inverse and Composition finds the inverse and a cut-down domain. It does not ask for the inverse's graph or table | questions |
-| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise | F |
-| P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine | F |
-| P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis | F |
-| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions | F |
+| P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, step and piecewise graphs with π on the axis. | F |
+| P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine and cosine. | F |
+| P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: graphing sine and cosine with π on the axis. | F |
+| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
 | P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
 | P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
@@ -296,7 +296,17 @@ There is an example set of ten questions, which needs a teacher's review before 
 
 **Built, not turned on: the circle.** Students turn to an angle, or mark every angle that fits. The circle prints on a worksheet, and the key shows the answer.
 
-**Built, waiting: the waves.** Students graph a sine or cosine wave by placing two points. One privacy test must first be told that "amplitude" is a math word.
+**Built, not turned on: the waves.** Students graph a sine or cosine wave by placing two points.
+
+**Built, not turned on: reading a wave.** The wave is drawn. Students type its maximum, minimum, midline, amplitude and period, and one whole stretch where it is increasing or decreasing. The teacher picks which of these to ask. It prints with a line for each answer, and the key has the answers. Any whole stretch of the right kind counts, and 3π/4 must be typed exactly: a decimal such as 2.36 does not count.
+
+- **For you to decide: may students see these words?** I recommend yes.
+  - *Hints:* "The highest value is the y-value of the high points." "The lowest value is the y-value of the low points." "The midline is halfway between the highest and the lowest points of the wave." "The amplitude is how far a high point is above the midline." "The period is how far along the x-axis it is from one high point to the next." "The wave is increasing from a low point to the next high point. Give the x-values." "The wave is decreasing from a high point to the next low point. Give the x-values."
+  - *After Submit:* "You read the wave." "Check: Amplitude. The rest is right." "Not yet. Start with the high and low points."
+  - *Boxes empty or not a number:* "Fill in every box first." "Write one number in each box, such as 3, −2 or 3π/4. Check: Period."
+  - *Beside the graph:* "Every high point, low point and midline crossing is where two grid lines meet." "For π, press the π button or type pi." "One whole stretch where the wave is increasing."
+
+**Still to build for P.2F to P.2I:** zeros, symmetry, the features of a piecewise graph, and the graphs of arcsine and arccosine.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
 

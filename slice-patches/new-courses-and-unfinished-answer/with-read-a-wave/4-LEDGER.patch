@@ -1,0 +1,25 @@
+From 4ebf364260b2b7b19b4967565509a1b19f9c2097 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:44:58 +0000
+Subject: [PATCH] The two sets together: the switch ledger with reading a wave
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/serverGrading/unfinishedNewCourses.mjs.json       | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+index 47f734268a58193bb75ea12ee7ab8749024169af..7a62aee742d0e7b70e2eaaab906477c8ec94d0a6 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/unfinishedNewCourses.mjs.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"8bf20a4a5a0e5b56","at":"+9","box":"b","what":"Behind NEW_COURSES and UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a wave to read says what is missing; notes/unfinished-new-courses.md"},
+-{"key":"953370c7ae4ceb56","at":"+11,2","box":"b","what":"Behind NEW_COURSES and UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a wave to read says what is missing; notes/unfinished-new-courses.md"},
+-{"key":"c190477f892db681","at":"+70,9","box":"b","what":"Behind NEW_COURSES and UNFINISHED_ANSWER_USES_NO_TRY, off as shipped: a wave to read says what is missing; notes/unfinished-new-courses.md"},
+-{"key":"cabe060666a5e30d","at":"+1,70 (added)","box":"b","what":"Behind NEW_COURSES (or SHAPES_TOOL) and UNFINISHED_ANSWER_USES_NO_TRY, all off as shipped: lines of the two sets that touch; notes/unfinished-new-courses.md"}
++{"key":"d6dc77b251af0414","at":"+1,80 (added)","box":"b","what":"Behind NEW_COURSES and UNFINISHED_ANSWER_USES_NO_TRY, off as shipped; notes/unfinished-new-courses.md"}
+ ]
+-- 
+2.43.0
+

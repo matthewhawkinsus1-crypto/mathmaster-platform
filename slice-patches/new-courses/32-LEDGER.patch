@@ -1,0 +1,152 @@
+From 2040248803f10d600f9c2ee315796e0ba79742ae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 19:41:50 +0000
+Subject: [PATCH] New courses: the switch ledger counted over the whole set,
+ with reading a wave
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnGDjkto6yCC5oyhHQ
+---
+ .../shared/pathWaveGraphGrading.mjs.json          | 10 +---------
+ .../serverGrading/declarations/waveGraph.mjs.json |  4 +---
+ .../shared/serverGrading/tools/waveGraph.mjs.json |  6 +-----
+ .../shared/toolMath/waveGraph/waveMath.mjs.json   | 15 +--------------
+ .../platform/contract/newCourseIntents.js.json    |  3 +--
+ .../src/platform/contract/waveGraphIntent.js.json |  7 +------
+ .../platform/resources/newCourseWorksheet.js.json |  5 +----
+ .../src/tools/toolStatePersistence.js.json        |  5 ++---
+ .../src/tools/waveGraph/WaveGraph.jsx.json        |  8 +-------
+ 9 files changed, 10 insertions(+), 53 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+index d2f80c10ff36cb0c7ab13cc037d172479dd8453d..9be17b44134fd9af9e91188c756b735c9906355c 100644
+--- a/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/pathWaveGraphGrading.mjs.json
+@@ -1,11 +1,3 @@
+ [
+-{"key":"084d6157faac38b2","at":"+8","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"0a38b32bed9c5193","at":"+34","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"5e8f17fbe354fa12","at":"+28","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"6df8aad44474e598","at":"+17,4","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"86269464f72b28d1","at":"+1,32 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"da1834cdfb507a6c","at":"+30","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"da8f7eb2d08ef883","at":"+5,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"e0409663795f976d","at":"+13","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"f0e997db16cfea80","at":"+10","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"ae1e0db25632b8c0","at":"+1,37 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+index 49275f9856c6041ccdf440b56a47e9ebf67b6a12..f393af5b2cb3ae6cd1f3e4d4e195aa0139857af2 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/declarations/waveGraph.mjs.json
+@@ -1,5 +1,3 @@
+ [
+-{"key":"71f93453a25be19c","at":"+16,3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"9740cbe2bcd1b577","at":"+1,24 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"ec848e1fa111df41","at":"+21","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"4f8675b775f44101","at":"+1,25 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+index 50e47d0dd9dd0b1a45712723ff96b3347806805e..7c6f51731e3ddc7a793fc01dad24b633b850c437 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/waveGraph.mjs.json
+@@ -1,7 +1,3 @@
+ [
+-{"key":"2d1fb55acb55a4f7","at":"+31","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"3eff824c041db8db","at":"+22","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"b55e32e10a8615c3","at":"+6,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"da5324c6e4ba5a35","at":"+1,31 (added)","box":"b","what":"Behind NEW_COURSES, off as shipped: Sine and cosine graphs."},
+-{"key":"ef711a9063225689","at":"+17","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"317c201cdedab8d3","at":"+1,33 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+index 1a0e41b417ae52d489f5bafa6e63accfb33bffbb..cd72ca3f5f097c5e05d48eab5481b56b78625c90 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/waveGraph/waveMath.mjs.json
+@@ -1,16 +1,3 @@
+ [
+-{"key":"08797b4b5abb4967","at":"+60","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"2f8e2f11920eb467","at":"+58","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"3614ac68527a05a7","at":"+35,6","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"4ec4421a78807242","at":"+182,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"5d1d34ee11566074","at":"+49","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"5d47094bc01aa2bd","at":"+140,5","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"78edaf8d94f06048","at":"+106,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"78efc9ad2aca5bfe","at":"+89,11","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"8a50df4a4a76fb69","at":"+111","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"90aa381e440296e4","at":"+21,7","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"b4b2196cfae09f9f","at":"+1,163 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"d5cb7ec0e928ebdc","at":"+115,4","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"e1387449a9742073","at":"+177","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"e9d9f6791a73a06e","at":"+12,3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"3c06696acb78f0cc","at":"+1,193 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+index dc5dc46fed1512fbadd207c7dda43deea1f90f88..1be051a3d61377e5897a3a7780b4e9b8ddd59746 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/newCourseIntents.js.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"372604b07029fae5","at":"+43","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"bfc457a030c0784e","at":"+1,54 (added)","box":"b","what":"the Proof Builder, behind the new courses' switch NEW_COURSES (functions/shared/newCoursesSwitch.mjs, off as shipped): off, nothing registers, compiles, issues or marks it; newCoursesSwitch.test.mjs (off), proofBuilderGrader, proofBuilderIssued and proofBuilderAssign.test.mjs (on)"}
++{"key":"ea528c8df09f15c5","at":"+1,54 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+index c3f028c288fd71fce25092290e78fc3eeacc4c1e..b9294a3d8333c6af230b3c93a502b4a65987641b 100644
+--- a/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
++++ b/docs/plans/switch-ledger/src/platform/contract/waveGraphIntent.js.json
+@@ -1,8 +1,3 @@
+ [
+-{"key":"11065a48a38a0c94","at":"+1,22 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"228dc108c91347cd","at":"+3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"4bc63ffe039d834b","at":"+6,3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"9a7ee53c2780373d","at":"+11,4","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"a695f80db7f85245","at":"+20,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"e215041a71ba84f2","at":"+17","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"592176043ed352ee","at":"+1,26 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+index 08da6f18b9261b2f38b0dc922fd527dd53a8edd1..148915e1e39ed7a91466f19b5783906209cc5339 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/newCourseWorksheet.js.json
+@@ -1,6 +1,3 @@
+ [
+-{"key":"2e68f04931c6f224","at":"+166","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"3f906f73afc99dd4","at":"+171,8","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"8aa0d4fe60ce3409","at":"+1,175 (added)","box":"b","what":"the printed worksheet shows a Proof Builder question's lines and a Shapes on the Plane question's figure, and their answers on a key"},
+-{"key":"ab1e0cbfd0dbc9df","at":"+17","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"c969b1ca732c62f2","at":"+1,184 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+index 79390e256c8c73b46de89345d5d9f5d14e586f3c..6d711ad66159ee070e44aeb26012d9d2ebc14d65 100644
+--- a/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
++++ b/docs/plans/switch-ledger/src/tools/toolStatePersistence.js.json
+@@ -1,9 +1,8 @@
+ [
+ {"key":"233e5344a0517d48","at":"+30","box":"b","what":"Shapes on the Plane has its own switch, SHAPES_TOOL, beside NEW_COURSES (functions/shared/newCoursesSwitch.mjs, both off as shipped): off, nothing registers, loads or imports it; shapesToolSwitch.test.mjs (the tool alone), newCoursesSwitch.test.mjs (both off), planeFiguresGrader.test.mjs (both on)"},
++{"key":"2a9f181d3599f34a","at":"+216,19","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"},
+ {"key":"55a0c4522b67c2b3","at":"+136,5","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"8b9fdf4b798a259c","at":"+128,3","box":"b","what":"Behind PLACE_A_POINT (functions/shared/placePointSwitch.mjs), false: Number Line and Intervals takes a place-a-point mode. Off, the server refuses the mode and the browser build has no new file and no new byte. No question in either bank uses it. Proof: tests/platform/placePointSwitchedOff.test.mjs and placePointOnTheLine.test.mjs."},
+ {"key":"9608bace02947c82","at":"+28,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"b0aaae589d6b483c","at":"+216,19","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"fae556cd87507902","at":"+232","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"9fd2a2d272ceab1a","at":"+206,2","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  ...((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) ? planeSpacePersistence(entry) : null), Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+index 86c9de818e9b857109a28a18c9c87c75cc6977f6..32d5d2b5e07747221a7d8724f33cae8cfed69e7f 100644
+--- a/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/waveGraph/WaveGraph.jsx.json
+@@ -1,9 +1,3 @@
+ [
+-{"key":"2ce86e23598c5092","at":"+131","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"8d092c54fc91d84d","at":"+40","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"8d8a377089358d6b","at":"+103,0","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"b8cd12750bd5ce73","at":"+20,2","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"c791ef3272f80289","at":"+12,3","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"},
+-{"key":"d1996a59cf6fcd50","at":"+1,169 (added)","box":"b","what":"Sine and cosine graphs, only with NEW_COURSES on"},
+-{"key":"dcc979a9fa52610d","at":"+129","box":"b","what":"reading a drawn wave (P.2I), behind NEW_COURSES, off; notes/precalculus-f4-waves.md"}
++{"key":"2f42a161a28bbe66","at":"+1,165 (added)","box":"b","what":"the new courses' tools, behind NEW_COURSES, off; reading a drawn wave (P.2I) among them, notes/precalculus-f4-waves.md"}
+ ]
+-- 
+2.43.0
+

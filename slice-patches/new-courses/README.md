@@ -1,8 +1,9 @@
-# Geometry and Precalculus: 30 patches, in order
+# Geometry and Precalculus: 32 patches, in order
 
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
-- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 30. Applied in order, they give the last tree below.
+- **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 32. Applied in order, they give the last tree below.
+- **31 and 32 are new, for both audits** (reading a drawn wave). 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
 - **29 and 30 are new since `7847486d4`,** for audit eight and the full suite; 1 to 28 are the same files. 27 and 28 were new there: the note above each proof, and the ledger count with it.
 - 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
 - With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
@@ -39,6 +40,8 @@ Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`
 | 28 | New courses: the switch ledger counted over the whole set, with the note above each proof | `96b8772ff2ad9834153c49c4d8d6d7a8c57d0330` | `e23dd5a43c11b5c8449f187f7c9c357815328cff` | `902580e13dcd428d59c6e80a832051d53666f332bdc5f976355ccd9180482570` |
 | 29 | New courses: what the printed worksheet loads for them is on the build's list | `e623f64480febe501abb76c0f97c5bf6296bafdb` | `2d0dab0c80c7c2d829e1d20c4a034c1223b83fce` | `cb243ebf3994dfbcae60cff64e23d0a678bcee2d5363691d861e6ac8eae7a3a5` |
 | 30 | Geometry: the diagram check waits for the printed sheet, which main now builds later | `506480a182d611bba0782e02a9b37744e0475354` | `f0bcf58f901a34cffec19f7e3873eef419cca483` | `697ddec86bc0bf6e4913a4dd405131f649a4c6d6208b35ed5b8d62ea24b40303` |
+| 31 | A sine or cosine graph to read: its highest and lowest values, midline, amplitude, period, and where it rises or falls | `856bed102bd35bc8e3c5c999193963d4a25708f5` | `cf3a05060f601edbcbbed973f1e43fc0e44e2f99` | `f04bd20a63039a6c9187cf570d9652dc2247881cf5b1a4e2f91e8cb72de05e51` |
+| 32 | New courses: the switch ledger counted over the whole set, with reading a wave | `2040248803f10d600f9c2ee315796e0ba79742ae` | `de73fdbbb0e2e0bac2176c594aa6cef152afe4bc` | `7b845bdc574fd37af114aa52883362d5bbfb2ca1d2973de3918347e9c00ed7d7` |
 
 ## What is not as the audits read it
 
@@ -56,10 +59,20 @@ Everything not named here is the audited code, moved.
 9. **What the printed worksheet loads** (29): the base lists every file the worksheet loads, and `printLoadsAreListed.test.mjs` was red from patch 9 on. The four files of these tools are on the build's list now.
 10. **The diagram check** (30) waits for the printed sheet, which main now builds later. Without it the job of these tools would have been red.
 
+11. **Reading a drawn wave** (31): the wave graph tool's second kind of question, `describeWave`. The student types the maximum, minimum, midline, amplitude and period, and one whole stretch where the wave rises or falls. A teacher's question picks which. The server marks it, and the question it hands a student has the curve to draw but not the equation. The check that a prompt's graph is really there now knows that this question draws its own.
+
 ## Checks
 
 | Check | Result |
 |---|---|
+| Patch 31: switches off, built | the same as the base, file by file; first load unchanged |
+| Patch 31: switches on, built | student Home 651.3 KB (limit 693.0), teacher Home 774.7 KB (limit 809.3) |
+| Patches 31 and 32: switch ledger | exit 0 for 31 against 30, and over the whole set with 32 |
+| Patch 31: planted faults | 18 of 18 red |
+| Patch 31: browser | `waveReading.mjs` passes at 1366, 390 and 320 wide, and with the question issued by the server. Printed worksheet: 43 questions, student 41 pages, answer key 40, teacher copy 40, nothing cut off |
+| Tool tests (`tests/tools`), patch 32 | still running |
+| Full platform suite, patch 32 | still running |
+| CI job `polish-screens`, patch 32 | not run yet |
 | Switches off, built, after each of 1 to 25, and after 27 and 29 | the same as the base, file by file; first load unchanged (sign-in 135.0, student Home 647.5, teacher Home 770.7 KB) |
 | Switches on, built | student Home 651.3 KB (limit 693.0), teacher Home 774.6 KB (limit 809.3) |
 | Switch ledger | exit 0 for each patch against the one below, over 1 to 26, and over the whole set |
