@@ -8372,6 +8372,48 @@ Test section alone, 1 red. Plane platform 61 of 61.
 
 **Not checked:** as round 140; the other three browser checks were not rerun on this cut.
 
+## Hundred-and-forty-third round, 30 and 31 December: the record of step 1 of the launch line
+
+Asked by the integrator. The release line's page `slice-patches/STEP-1-FOR-THE-OWNER.md` (branch
+`claude/lane-after-release-set`, head `ca7dc16a5`) could not find an audit's TAKE for some parts of step 1.
+The code is `f3d3a3201`, tree `0c52cf6225a2`, checked out here; the switch ledger from main `666581f98` to it
+is 0, run here.
+
+**How each row was made.** Every audit lane's page (two to eleven, and the numbered track audits), the lead
+page and `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2` were searched for the
+part's patch sum, commit, tree, pull request number and name. Where a TAKE was found, the file or commit the
+audit names was fetched and compared with the commit on the line: every added and removed line, in order.
+"Equal" means none differs. "Equal but for ledger records" means the only lines that differ are in
+`docs/plans/switch-ledger/`, where the release line joined two sides' records. I did not read these parts
+again; the TAKE is the named audit's, not mine.
+
+| Part | Sum, or commit on the line | Where taken, or my own verdict | Line against what was taken | Owed |
+| --- | --- | --- | --- | --- |
+| D. CI repairs 981, 980, 979, 976, 973, 975, 977, 953 | `f60cb1fee480`, `18e69c228faf`, `14fcf628cd41`, `c3959a658277`, `1f4e95b08736`, `6a4f07ec3591`, `e97f23a6b4ec`, `b089b106018d`; line `abebbc8640` to `70ce63052d` | Audit seven's page, row "Eight test-and-check pull requests as one set", `slice-patches/ci-set` at `bd3b0ab2a`: **TAKE** | Equal, all eight | From that row, not seen closed: #977's guard, loaded before main's guard, does not fail the test that tried; for #953 the owner's yes to the Playwright cache and the server log is to be named |
+| D. CI repair 16, the timer by its new name | `663371e6521e`; line `5baf686db6` | No page names it. **Mine: TAKE.** One line of one test, following set H's rename to `settleStep`; 5 of 5 pass on the line; with the call taken away, 1 red | read on the line | nothing |
+| G. Accessibility, 947 | `fc7289bc4e92`; line `2dd2e9d6a6` | Audit six's page, table of `slice-patches/december-24/` at `2b60f7cd266f`, row "Accessibility gaps, #947": **TAKE**, "Nothing owed" | Equal | nothing |
+| M. A lab named by its lesson, 987 | `622cde434684`; line `3eaf3daf66` | The same table of audit six, row "Server: a lab is named by its lesson, #987": **TAKE** | Equal | From that row: its functions release is a separate yes, after the count script has run |
+| I. Shared device, 1 to 4 | line `2aeed9956d`, `80b5ca66b4`, `7d9202efbc`, `ae444c18cd` (files `71a8627a653a`, `14ede3ae4014`, `625bd135381e`, `a03f264e54dc`) | Audit four's page, "What a shared device keeps after a sign-out, both parts", `claude/lane-support-records` at `ffcd9a6d9`, tree `2982d1a2a`: **TAKE, nothing owed**; its four rows are commits `348659b93`, `c7dd2d652`, `67106c561`, `ffcd9a6d9` | The four commits against the four on the line: 2, 3 and 4 equal; 1 equal but for one ledger record file (`src/App.jsx.json`) | nothing |
+| J. Lesson classes saved in steps, 1 to 6 | `487cc1db3b15`, `5442a7a4f107`, `f50992884f5e`, `abaa2ded2bfc`, `2263694bfb74`, `7a5d8ca9d8f2`; line `990728bfaf` to `3c8f879e29` | Audit nine's page, "A teacher's lesson and another teacher's class, cut again on `54ecf00dc`: TAKE", end tree `6a64ad838201`; and "On R4's head … with a seventh patch … TAKE … nothing is owed now". The page names the tree, not the sums: the lane's six files (`claude/lane-last-three-switches`, `slice-patches/stepped-save-on-next-main/`) applied here on `54ecf00dc` give `6a64ad838201` | Equal, all six (and 7, `150963167bdf`) | nothing |
+| N. Teacher settings, 01 to 06 | `5fbaa34c2a74`, `eeeb625d1af7`, `275f6d24e202`, `fbf1a92c7ce5`, `1fe55f2863fc`, `addb10a40a60`; line `7e63d3548a` to `ec0c99ba8f` | Audit nine's page, "Teacher settings, one series for the pull request, on the joined next main: TAKE", folder `teacher-settings-on-next-main`, "All six sha256 values match its README … Nothing owed". The page gives no sums; the README it names lists these six and the end tree `a0937ba79950` | 01, 02, 05, 06 equal; 03 and 04 equal but for one ledger record file each | nothing |
+| O. The demo's own screens, 1 and 2 | `177417b202d8`, `d7ef9fa8afaf`; line `b64e2d4df7`, `5832f74dac` | Audit eight's page, "Demo district patches 6 to 11, recut on R2's final commit (`claude/lane-demo-district-rehearsal` at `1eafd117a`): TAKE", "All six checksums match the README". The README there lists these two as patches 6 and 7 (and 3 to 6 of the line as 8 to 11) | Equal but for ledger record files (one in 1, three in 2). 3, 4 and 6 equal; 5 equal but for one ledger record file | nothing |
+| U 02, 03. First day 01, the vite switch line | lane `b7df0209a70b`, `32743edb2f54`; joined `4fddd221508d`, `238e2b7ab2be` | Audit two's page: "**CONFIRMED: TAKE once the owner says yes.**" | Equal | the owner's yes (the launch README names Q740 for the bytes) |
+| U 04, 05, 06, 07. First day 03, 04, 08, 09 | lane `afc90ec31027`, `4f020f7ca818`, `5fa1d371d0e9`, `b2b48c0db59b` | Audit two's page: "**TAKE, each, once the owner says yes**" | Equal, each | as above |
+| U 08. First day 10 | lane `31bc8e02a023` | Audit two's page: "**CONFIRMED: TAKE.**" | Equal | nothing |
+| U 09. Lightweight 01c, 01b, 02, 03 | lane `4dcbc1ef23ad`, `5068f4ac7e55`, `2368440f5650`, `eb2c59e98655`; joined `4d5e3fcdbd29` | Audit three's page: "Each TAKE stands" for the four, and "Track 4 on the launch line: trial file 09 is right. CONFIRMED", which names the joined file itself | The joined file equals the line's commit `8c247a482d` | nothing |
+| U 11. New district set-up screens, off | lane `93b6c87aa15c`, `512f8d9f4431`; joined `3c8cf7972e48`; line `151b35a31d` | **No audit page found.** The lane's own page (`docs/handoffs/lanes/new-district-setup.md`) says "Audit one … **TAKE, switched off**" for these two sums; no branch holds a page of audit one | The lane's two files together equal the line's commit, 1,263 lines | my own read: see below |
+| U 12. Held own numbers keep the answer | lane `f4f4d0c823c2` | Audit two's page: "**CONFIRMED: TAKE.**" | Equal | nothing |
+| U 13. Blank submit, inequality rewrite | lane `95e9757c70fc` | Audit two's page: "**TAKE**, once CI's own browser job is green" | Equal | that browser job, if not yet seen green |
+| U 14. Path bank regression tolerance | lane `f08f0574a3c7` | Audit two's page: "**CONFIRMED: TAKE**, once the lane's run is green" | Equal | that run, if not yet seen green |
+| U 15, 16. Two chance failures, tests only | lane `e2aec1a8308f`, `58072d77b664` | Audit two's page: "**TAKE**", each | Equal | nothing |
+| U 17. Ledger records joined for 11 | `275094b231db`; line `a578ae300e` | No page names it. **Mine: TAKE.** Three ledger record files and nothing else; the ledger over the whole of step 1 is 0, run here | read on the line | nothing |
+| A. Audit four's row with both TAKE and TAKE WITH CHANGES | `6fd17fdb4b29` (script `322bbf44bdc3`, page `d260e6615c50`) | The row is "Readiness lines 12, 19 and 22, second cut": script and prompt TAKE, page TAKE WITH CHANGES. **It is not about step 1:** its four files are on `claude/lane-last-three-switches` only, and none of them is in `f3d3a3201`. It names `2e15628c9e26` only as a tree the script was run on. The small set's own rows on that page are "the six patches … TAKE, each of the six" and "on the moved base … TAKE; the earlier verdicts carry over" | nothing to compare | nothing for step 1. For the lane: the one correction to that page, if it is ever used |
+| C. First sign-in and set-up codes | line `8d6e5ac260`, `854a8afbac`, `316d6652d0`, `ebbb6a2852` | **No written TAKE found** for any of the four commits, their trees or their functions, on any page. `owner-decisions.md` (Q673 to Q675) says of the first two: "with audit six, TAKE WITH CHANGES on its first cut, a third cut in test; reported by message only". Audit six's page does not hold it. The track 7 audit's page says "No verdict has been given" | nothing to compare | my own read: see below |
+
+**Not done in this round:** I ran no suite on `f3d3a3201` beyond the ledger and the one test file named.
+Equal lines show the line carries what an audit took; they do not show that the parts still work together,
+which is the release line's own full run.
+
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
 From the integrator, after a step name with a colon and a space reached a landing file unseen (invalid YAML: the
