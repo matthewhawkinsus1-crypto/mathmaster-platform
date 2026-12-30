@@ -101,6 +101,10 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 20:40 UTC. Track 16, new order from the integrator: unworked answers first.** Two rules are cut, one patch each, no switch: `slice-patches/unworked-answers/`. 01 refuses the question typed back as its own answer; 02 refuses an inequality with the solving left to do. On the integrator's posted end, tree `ae1bfe9d3e2f`.
+  - **Proof:** of 100,643 answers, 6 change under 01 and 0 under 02, and each is the refused form. 9 and 45 questions are touched. Counts only on the page.
+  - **Not run yet:** the whole suite, emulator suites, browser jobs, first load, an audit. The near tests are running.
+  - **Next:** the form asked for (fraction, decimal, lowest terms), then the recorded steps behind a switch. Patch 4 of the answer forms and the browser jobs for 2 and 3 wait behind this.
 - **2026-12-30 19:57 UTC. Track 16, patch 4 cut: the Representations board and the Matrix Lab.** `slice-patches/answer-forms/04-BOARD-AND-MATRIX-LAB-FORMS-WRITTEN-ANOTHER-WAY.patch`, on patch 3, same switch, off; also over the newer trial. Off: 119,369 answers as before. On: 18,980 change, each to what the same value written plainly gets today. Not run yet: the built site, the whole suite, a browser, an audit.
   - **Correction:** the README named a wrong tree for the base of patch 1. It is `73912a073639`; the commit and every tree after were right.
   - **Patch 1 is not ready:** the whole suite ran on the withdrawn cut, one table row away, and not on its own tree.
