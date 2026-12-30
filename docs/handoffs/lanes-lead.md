@@ -160,6 +160,20 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:48 UTC: audits: track 15 exams, second cut (one test red); track 6 rules-only file TAKE as a patch
+
+**Track 15, exams**, audit of the second cut `751333b2a` (page `docs/handoffs/lanes/audit-t15c.md` on `claude/lane-audit-t15c`). NOT READY: one test is red.
+
+| Patch | Verdict |
+| --- | --- |
+| 1, 2 | TAKE |
+| 3 | TAKE WITH CHANGES: a recorded file, `tests/platform/fixtures/module2SupportSurfaces.json`, still holds one old hint in two rows, so `practiceLikeThisPolynomials.test.mjs` is red from patch 3 on. No hint, key or question is wrong; the lane has the exact mend |
+| 4, 5 | TAKE, once patch 3 is mended |
+
+All nine hint changes asked for are made, and the README line for patch 5. 521 near test files on the new trees: 6,086 tests, 6,085 pass, none skipped. Sealed rig, proved: all 55 hints and the six tables fit at phone and laptop width; the raw table code is gone from all six. Not run by the audit: the whole unit suite (the lane's is running), the build, first load, CI's browser jobs, the emulator suites, a signed-in student going to a second miss.
+
+**Track 6, rules-only file `9ed8b7987d81`: TAKE, as a patch** (track 6's auditor). It lets in a district's own students, teachers and administrators, to that district's calendar, one document at a time; it keeps out an account with no role, a parent, anonymous and signed-out sign-ins, any other, missing or malformed district, and every save and list. Across 4,353 tries only 18 answers differ from the base's rules. The auditor ran the patch's own tests (12 of 12), not the whole rules suite (the lane's is running). Applying it is a rules deploy: the owner's yes by number.
+
 ## 30 December 2026, 16:47 UTC: track 6 audit, now on the lane's newest cut `babdf4f1d76a`
 
 - B `eec435bd15ad`: TAKE WITH CHANGES, the same two small ones (the cut was made before they arrived).
