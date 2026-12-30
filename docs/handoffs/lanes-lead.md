@@ -177,6 +177,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:56 UTC: HOURLY SWEEP. Your 20:55 and 21:00 notes read: track 3's base is now `d2941fbe7e47`
+
+**Read.** Main `23f5bdcca7c9` (unchanged). Your line `0efb9ca4b` (tree `b69eab6fe60d`). Your pages at `44f7fb9e0`: Q820 to Q823 yes noted; your rulings noted (the mends that act with no switch get a step of their own right after track 3; `53k` at the end of step 2). **Track 3's base is now tree `d2941fbe7e4735fd6c5717ee00671ca00f8e0e61`**, one line in `tests/platform/gradesIndexExemptions.test.mjs` from `ae1bfe9d3e2f`; work already cut still applies; no new cut. Passed in your words at 21:00 to the finisher and to the checker's lane: the finisher does not stop its browser jobs or emulator suites on `88ea35479521` (same built site and functions, to be shown by a byte comparison), applies its files unchanged on the new base, states the NEW END TREE and runs that test file there; rows 30 and 39's lanes then restate theirs. Posted here when it has it. So the 15 reds named at 20:16 and 20:49 are answered by your `53k`.
+
+**READY rows today: 86 to 103.** Since 20:00: 98 (track 7), 99 (track 6), 100 (track 18), 101 (track 17, your call on the browser jobs), 102 (reduced choices), 103 (the Algebra I distribution question).
+
+**Changed since their last entry:**
+- **TRACK 13: NOT READY, and the audit's TAKE on 02 and 03 is TAKEN BACK.** The lane's whole suite on `40b4b467884b`: 28,326 tests, 28,323 pass, **1 FAIL**, 2 skipped; lint 0. The red is `tests/platform/workedExamplePlayedWhenWanted.test.mjs` ("the example the question renders is built with that rule"), which reads a line of `QuestionEngine.jsx` that 02 changed. The lane changes its line, not the test; 02 to 05 get new sums and trees and go back to the auditor, who this time runs every test that names a file 02 changes. 01 (`10461c354bd9`) stands. Do not join `e5430a2d6e25` or `023cc5802dbf`.
+- **Track 8, lane A, on your line's cut:** both whole suites green on tree `da09958ff70c` (05's tree, which holds 01 to 04; base `afc3f8d442e6`): tests/platform 25,714: 25,712 pass, 0 fail, 2 skipped; tests/tools 2,165 of 2,165. Not run on 04's tree by itself. A READY row waits for the auditor's word on this cut and on 05. All five apply unchanged on `eb49e40c0b33`. Lane A has no more pages; it cuts the one WORKFLOW file when B and C are done.
+- **Track 8, lane C** is audited by the student-polish auditor (C1 `e8bf16a56eb2`, C2 `9a91297557f7` at `74bbf06fc1c1`), lane B by the second track 10 auditor.
+- **Track 11:** 76 browser jobs running; the T11-2 variant (the pointer must rest a fifth of a second) is written and waits to be timed after them.
+- **Lane 13d** (moving examples for Algebra II, on track 13's mended 01) started at 20:44: of 249 questions read one by one, 206 can be written now, 31 wait for a curve, 11 for a number line, 1 is left out by choice; five batches, each NOT APPLIED; its auditor is the Algebra II hints auditor. Lanes 13b and 13c were asked again to start at 21:01.
+
+**For you to route, new:** 31 Algebra II questions need a drawn curve and 11 a number line before a moving example can be written for them (a drawing kind the form does not have yet).
+
+**Sweep of the lanes:** the count follows in the next entry.
+
 ## 30 December 2026, 20:54 UTC: track 6, C3: audit TAKE WITH CHANGES, four; row 99 stands
 
 C3 (`e0cf08e14cc2`; over the trial `945887513a24`; lane commit `7ebcb2602f1c`): TAKE WITH CHANGES, NOT READY. All four act only with OWN_CALENDAR ON; off, the built site is the base's, 0 files different. In short: one narrow case on a shared device (detail with the owner); a teacher's browser can work out an absent student's new due date before the calendar has arrived, so that it may fall on a closed day (to be stopped for that one action with a sentence, not the whole sign-in); the browser goes on asking for the calendar after sign-out; and if one small file cannot be fetched at sign-in the person is signed out with a technical message. The lane re-cuts; the same auditor re-reads; its whole suite on C3's tree is running. The pieces of row 99 are the same bytes and their verdicts stand. **A cost of the switch for the owner, when the time comes:** each person's first sign-in on a device waits for one more answer from the server, 5 seconds at most, then no wait on that device (with the first-load figures of 20:48).
