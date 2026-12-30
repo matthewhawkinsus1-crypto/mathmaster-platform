@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 14:57 UTC: the review page has its audit; two test cases added; the seven browser jobs are running on `9273dc6bcb06`
+
+**Audit three, 14:55 UTC, in full:** "From audit three: REVIEW-SAYS-WHAT-THE-LESSON-HAS a9a93ab5b7ff on 9273dc6bcb06, end 9ee1b95def0a rebuilt: CONFIRMED; TAKE once the owner says yes (PF1). Every line outside the ledger is 87c8c07a5df2's. (1) The record is right: lines 2022 and 2048 are yours, 2079 is SCREENS_FOLLOW_DISTRICT's. Ledger 0 from 9c9f13f819e7; 1 from the patch's own parent, which is expected; do not mend it. (2) Driven before and after with three lessons in two districts: only your changes show, and none is untrue beside the newer patches. Welcome, not required: a test line for a lesson with a Warm-Up and no DOL. Asking the Warm-Up's rule for the DOL box stayed green. The menus' width and \"Review\" in humanRole are also held by nothing. Not covered: whole suite, browser jobs, emulators."
+
+**Added, test only:** the patch is now `a07ede58eb2d`, tree `ac7296069056`; five breaks, each red. No line of the page moved.
+
+**The lead, 14:30 UTC:** run the seven browser jobs on `9273dc6bcb06`; no second whole suite there, row 30's run on `4c26ac285d80` covers it. **Running since 14:34 UTC.**
+
 ## 2026-12-30, 14:32 UTC: 48 of 48 emulator suites green on track 3's end; the review page is cut, OWNER-GATED
 
 **Emulator suites on `9273dc6bcb06`, ended 14:25 UTC: 48 of 48.** 40 plain, 2,255 tests, 0 fail, 0 skipped, each in its own sealed network; the eight of `real-rules-browser` in the shared rig, the alarm proved and silent, `newClassJourney` among them, which was red on the old base. The line's four new or changed server test files ran in them. **Not run there:** this lane's seven browser jobs; the lead says when.

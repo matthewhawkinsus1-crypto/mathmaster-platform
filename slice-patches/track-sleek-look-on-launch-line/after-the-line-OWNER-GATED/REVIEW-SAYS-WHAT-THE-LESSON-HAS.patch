@@ -1,6 +1,6 @@
-From bb309eff6271ed1c759b104b6dfea4c685381050 Mon Sep 17 00:00:00 2001
+From f08bcf654b9236cfe557d013883b57385ce07618 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 13:06:08 +0000
+Date: Wed, 30 Dec 2026 14:57:28 +0000
 Subject: [PATCH] The review before assigning speaks of the lesson in front of
  it
 
@@ -22,9 +22,9 @@ Claude-Session: https://claude.ai/code/session_01L3q7PNZ77gvKh5oY5HMmBz
  tests/platform/afterLastMiss.test.mjs         |   9 +-
  tests/platform/answerFormLoading.test.mjs     |  10 +-
  .../questionEditorPreflightFindings.test.mjs  |   9 +-
- .../reviewSaysWhatTheLessonHas.test.mjs       | 144 ++++++++++++++++++
+ .../reviewSaysWhatTheLessonHas.test.mjs       | 163 ++++++++++++++++++
  .../teacherSpanishHintsAndSolutions.test.mjs  |   9 +-
- 16 files changed, 272 insertions(+), 47 deletions(-)
+ 16 files changed, 291 insertions(+), 47 deletions(-)
  create mode 100644 docs/plans/switch-ledger/notes/review-says-what-the-lesson-has.md
  create mode 100644 docs/plans/switch-ledger/src/platform/preflight/solutionReviewPreflight.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/preflight/spanishVersionPreflight.js.json
@@ -566,10 +566,10 @@ index 690d0ea71b74b24c9041fa859625443d42d7af2b..bb68391336d42fdfb500225ad5952732
    assert.equal(found.noteCount, 8);
 diff --git a/tests/platform/reviewSaysWhatTheLessonHas.test.mjs b/tests/platform/reviewSaysWhatTheLessonHas.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..cfebaf6e6f80f1eeb19744c2af07bfeeff10c967
+index 0000000000000000000000000000000000000000..07ad64b0c35cb6187510bb3d8d6bce4fe2e7fc01
 --- /dev/null
 +++ b/tests/platform/reviewSaysWhatTheLessonHas.test.mjs
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,163 @@
 +/*
 + * THE REVIEW BEFORE ASSIGNING SPEAKS OF THE LESSON IN FRONT OF IT (polish walk,
 + * rows 60, 61, 62, 73 and 117).
@@ -656,6 +656,25 @@ index 0000000000000000000000000000000000000000..cfebaf6e6f80f1eeb19744c2af07bfee
 +  assert.match(text, /Use the class-period Warm-Up window/);
 +  assert.match(text, /Use the class-period DOL window/);
 +  assert.match(text, /Separate Practice due date \(optional\)/);
++});
++
++test('each is asked by its own section: one of the three never brings another', () => {
++  const asksFor = (output) => [
++    ...legends(output).filter((legend) => /^(?:Warm-Up|DOL) timing$/.test(legend)),
++    ...(/Separate Practice due date/.test(textOf(output)) ? ['Practice date'] : []),
++  ];
++  assert.deepEqual(asksFor(review(lesson(section('warmup'), section('classwork')))), ['Warm-Up timing']);
++  assert.deepEqual(asksFor(review(lesson(section('classwork'), section('dol')))), ['DOL timing']);
++  assert.deepEqual(asksFor(review(lesson(section('classwork'), section('practice')))), ['Practice date']);
++});
++
++test('a review section is named as the others are, and a version menu has room for its longest choice', () => {
++  const output = review(lesson(section('review')));
++  assert.ok(findElement(output, (node) => node.type === 'strong' && textOf(node) === 'Review'));
++  assert.equal(findElement(output, (node) => node.type === 'strong' && textOf(node) === 'review'), null);
++  // At 220 pixels "Different versions, same difficulty" was cut on a laptop, seen on 1366 by 768.
++  const menus = findElement(output, (node) => node.type === 'div' && node.props?.style?.gridTemplateColumns && /Different versions, same difficulty/.test(textOf(node)));
++  assert.equal(menus.props.style.gridTemplateColumns, 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))');
 +});
 +
 +const pacing = (output) => findElement(output, (node) => node.type === 'div' && ['status', 'alert'].includes(node.props?.role) && /^Classwork planned time/.test(textOf(node)));
