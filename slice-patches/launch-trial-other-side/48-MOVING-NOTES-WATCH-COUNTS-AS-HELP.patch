@@ -1,0 +1,330 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index fb24093b7ec7f241bcd2b916fb546625be165b60..437305ef86c5f5acdb36bf0380f3af991db0d758 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -179,7 +179,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+-| `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded, recorded or kept | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
++| `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+diff --git a/docs/plans/switch-ledger/notes/notes-progress.md b/docs/plans/switch-ledger/notes/notes-progress.md
+index ef9d3dbecc8f2889f8190b42961a83edde46ced4..96ab8855d3c9671efe26a290e82452382766ec0b 100644
+--- a/docs/plans/switch-ledger/notes/notes-progress.md
++++ b/docs/plans/switch-ledger/notes/notes-progress.md
+@@ -1,6 +1,6 @@
+ # The teacher sees who finished the notes (lane: moving explanations and guided notes)
+ 
+-Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 6 ("Not graded: you see who finished"). The switch: `NOTES_PROGRESS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server asks `notesProgressOn`; `vite.config.js` defines `globalThis.__NOTES_PROGRESS__`. Both are true only when `CLASSWORK_NOTES` is on too. **Owner-gated:** Q729 (build it) and Q730 (Show me is shown to the teacher; the words on the cards).
++Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 6 ("Not graded: you see who finished"). The switch: `NOTES_PROGRESS` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. The server asks `notesProgressOn`; `vite.config.js` defines `globalThis.__NOTES_PROGRESS__`. Both are true only when `CLASSWORK_NOTES` is on too. The owner said yes on 30 December to building it (Q729) and to showing the teacher Show me and saying so on the cards (Q730). Turning it on is a separate yes.
+ 
+ Every hunk is box **b**.
+ 
+diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
+index bf52c622c9e4609087936b2c86013085981e1b4c..3642787dd3daf3cd6b4a5c66c9a3479b6e4138b1 100644
+--- a/docs/plans/switch-ledger/notes/notes-watch-it.md
++++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
+@@ -11,4 +11,6 @@ Every hunk is box **b**. Off, the built files are the same, file for file and by
+ - `classworkNotes.js`: `classworkNotes` on the assignment gains `watch`, one question id or '' for each card, only where one was picked. It is the teacher's setting, not student data.
+ - `WorkedExamplePlayer.jsx`: on a note card its last button says "Back to the note".
+ 
+-Watching is not graded, not recorded and not kept. No collection, rule or server change.
++Watching is not graded and not kept. No collection, rule or server change.
++
++**Does it count as help?** (The owner's yes to Q726, 30 December.) At the start of Classwork no question is open, and nothing is marked. Opened from the Notes button on a question, `QuestionEngine.jsx` sets the same `workedExampleUsed` that asking for an example sets, so the next try is a supported one.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 160afbd6e9621a4c8bbdc07e87cd04ff63b071ce..476f46af4a472d42b55102c68518085ae5f147a2 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"1e2ab30ab30a9b5a","at":"+3616,7","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"2010b29b434996ec","at":"+1794","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"255992a5eda70668","at":"+2035","box":"d","what":"A question's dialog (start over, start fresh, new problem), answered after the student has left the question, clears nothing: it cleared the work they had left (notes/question-dialog-after-leaving.md)"},
++{"key":"2b69ae05db49c0d6","at":"+3155,2","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"348023e415fc6604","at":"+1698,4","box":"d","what":"Submit and Enter wait for the answer state to settle before they act (submit-grades-what-is-shown)"},
+ {"key":"34fc90a2a44ad789","at":"+3285","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"3772bed55f2a32a4","at":"+945","box":"d","what":"a question built again unchanged keeps the answer typed into it (own-numbers-keep-the-answer)"},
+@@ -28,6 +29,7 @@
+ {"key":"7d7608bc180ae222","at":"+2797,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"806aed80925c7bc3","at":"+131,2","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"83d15f5a9ad28d42","at":"+1789,14","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
++{"key":"8fb92da713287867","at":"+3160","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"90adfb0958e59633","at":"+3625","box":"a","what":"NEEDS THE OWNER'S YES. F29: the words after a miss use the error text colour (WCAG 1.4.3)"},
+ {"key":"90b573a35a3fc55b","at":"+1711,13","box":"d","what":"Acts once the answer state has held still for two renders (submit-grades-what-is-shown)"},
+ {"key":"922eceacfc596fb6","at":"+199,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -35,7 +37,6 @@
+ {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+-{"key":"9ea291c6e8dc2776","at":"+3158","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
+index e361d9d5a38da2c11c898e100a79d65c849a39b6..934736a40203f5e5e56b0ac9cb055d2ebd7209b5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"3939a8695647597e","at":"+1,74 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"15f332645e83bc44","at":"+1,74 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+index 9364dd850354bfe43b394b2d1d4126c5a0ac2873..1f641fea9e3534a6a6625a6fdd271e769cdb733a 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+@@ -1,8 +1,8 @@
+ [
+-{"key":"09b34e9027245329","at":"+95,2","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"1c3a77667f4fd075","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
+-{"key":"ad04ea89646185d0","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"bcb7e2dae4e30012","at":"+95,2","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json b/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
+index 61a031c684d6dc3e3f68a9291d41cf1735dbd350..928035723575845a8a414d79c41a864ef2ff4295 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"0d6766b0fd83bfac","at":"+1,49 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"761e8c3155b0060b","at":"+1,52 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 5cfcbd76a9f499580fa229ac8ad36601c5b7ee94..ffd4ec0978b6fc82377d22070ac45aba7e116760 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3167,10 +3167,12 @@ function QuestionEngineBody({
+   // built-in card is only known once the Notes have been opened (ReferenceCards
+   // onNone): the button then goes, unless there are Guided Notes to show.
+   const classworkNotesOffered = globalThis.__CLASSWORK_NOTES__ && !dolMode && Boolean(classworkNotes);
++  // "Watch it" from here is an example the student asked for on this question, so it marks the next try as every such
++  // example does (openSimilarExample). At the start of Classwork no question is open, and nothing is marked (Q726).
+   const classworkNotesCards = classworkNotesOffered ? (
+     <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
+       <Suspense fallback={null}>
+-        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch } : {})} />
++        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch, onWatched: () => { if (!locked) setWorkedExampleUsed(true); } } : {})} />
+       </Suspense>
+     </QuestionSupplementBoundary>
+   ) : null;
+diff --git a/src/components/teacher/NotesWatchSetup.jsx b/src/components/teacher/NotesWatchSetup.jsx
+index ae9674fe40c18697dbdcb864a6c14715ca25b6ea..2b30c42bb07ee299b66af0145c1ea649508f0c11 100644
+--- a/src/components/teacher/NotesWatchSetup.jsx
++++ b/src/components/teacher/NotesWatchSetup.jsx
+@@ -52,7 +52,7 @@ export default function NotesWatchSetup({ lesson, lines, watch, onChange, disabl
+   return (
+     <fieldset data-notes-watch-setup="" style={{ margin: 0, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--mm-border)', display: 'grid', gap: 10, minWidth: 0 }}>
+       <legend style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>Watch it</legend>
+-      <p style={{ ...small, margin: 0 }}>A card can have a Watch it button. It plays a moving example like one of this lesson’s questions, with different numbers. Not graded and not recorded.</p>
++      <p style={{ ...small, margin: 0 }}>A card can have a Watch it button. It plays a moving example like one of this lesson’s questions, with different numbers. Not graded. At the start of Classwork it is not marked at all. Opened from Notes on a question, it counts as help on that question, like any example.</p>
+       {lostNote}
+       {waiting ? (
+         <div><button type="button" data-notes-watch-match="" disabled={disabled} onClick={() => onChange(lines.map((line, index) => watch[index] || matches[line] || ''))} style={buttonStyle}>Match {waiting} {waiting === 1 ? 'card' : 'cards'} for me</button></div>
+diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
+index 3eb6980c8bc44e6bd0c3710f786ab920db719b0c..1fecb9c9915eeb9a09862aa17156436ca3ec1563 100644
+--- a/src/platform/notes/ClassworkNotes.jsx
++++ b/src/platform/notes/ClassworkNotes.jsx
+@@ -35,7 +35,7 @@ const watchedQuestion = (watch, lines, card) => {
+ 
+ // A card with something to watch: the card and its button, or, once pressed, the example in the card's place, so it is
+ // seen whole on a phone. Close and "Back to the note" bring the card back as it was, and focus with it.
+-function WatchCard({ question, watch, readAloud, translation, children, ...card }) {
++function WatchCard({ question, watch, onWatched, readAloud, translation, children, ...card }) {
+   // Which card's example is open: another card is another example, and starts closed.
+   const [openCard, setOpenCard] = useState(null);
+   const id = card['data-notes-card'];
+@@ -44,7 +44,7 @@ function WatchCard({ question, watch, readAloud, translation, children, ...card
+   if (question && openCard === id) {
+     return (
+       <Suspense fallback={<p role="status" style={{ margin: 0 }}>Loading the example…</p>}>
+-        <LazyNotesWatch question={question} watch={watch} readAloud={readAloud} translation={translation} onClose={close} buttonStyle={button} />
++        <LazyNotesWatch question={question} watch={watch} readAloud={readAloud} translation={translation} onWatched={onWatched} onClose={close} buttonStyle={button} />
+       </Suspense>
+     );
+   }
+@@ -57,7 +57,7 @@ function WatchCard({ question, watch, readAloud, translation, children, ...card
+ }
+ const Card = globalThis.__NOTES_WATCH_IT__ ? WatchCard : 'div';
+ 
+-export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null }) {
++export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null, onWatched = null }) {
+   const cards = noteCards(lines);
+   const [stored, setStored] = useLocalDraftState(draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }) });
+   const saved = notesRecord(stored);
+@@ -93,7 +93,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
+       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
+       {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish and how often you use Show me.</p> : null}
+-      <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
++      <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, onWatched, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+         <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+           {card.parts.map((part, index) => {
+             if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;
+diff --git a/src/platform/notes/NotesWatch.jsx b/src/platform/notes/NotesWatch.jsx
+index 3125ff03dc108c840938cf4974b4df5d1814cecf..0fb12032743923b33a0d5fa18b1928219e5609d5 100644
+--- a/src/platform/notes/NotesWatch.jsx
++++ b/src/platform/notes/NotesWatch.jsx
+@@ -9,7 +9,8 @@ import { exampleMoves, noteExampleFor } from './noteExamples.js';
+  * place of the card: it starts to play, and its own buttons pause it, play
+  * it again, slow it down or stop it moving. A device that asks for less motion
+  * gets the finished steps, one press at a time. Loaded when the button is
+- * pressed. Nothing here is graded, recorded or kept.
++ * pressed. Nothing here is graded or kept. `onWatched` is told once when an
++ * example is shown: a question whose Notes button opened this marks it as help.
+  */
+ class WatchBoundary extends Component {
+   constructor(props) { super(props); this.state = { failed: false }; }
+@@ -21,9 +22,11 @@ class WatchBoundary extends Component {
+ 
+ export const NothingToWatch = () => <p role="status" data-notes-watch-none="" style={{ margin: 0, lineHeight: 1.5 }}>This example cannot be shown right now. Your notes still work.</p>;
+ 
+-export default function NotesWatch({ question, watch, readAloud = null, translation = null, onClose, buttonStyle }) {
++export default function NotesWatch({ question, watch, readAloud = null, translation = null, onWatched = null, onClose, buttonStyle }) {
+   // The lesson may have changed since the teacher picked: an example that no longer moves is not played here.
+   const example = useMemo(() => { const found = noteExampleFor(question, watch); return exampleMoves(found) ? found : null; }, [question, watch]);
++  const shown = Boolean(example);
++  useEffect(() => { if (shown) onWatched?.(); /* Once for this example: onWatched is new on every render. */ }, [shown]); // eslint-disable-line react-hooks/exhaustive-deps
+   const headingRef = useRef(null);
+   const playerRef = useRef(null);
+   const sectionRef = useRef(null);
+diff --git a/tests/browser/classworkNotesMain.jsx b/tests/browser/classworkNotesMain.jsx
+index 9f4e8b6214e55da55100382e6c97c8c2640416fc..3e13f41ff25c5fe0e3c2b97fd0aeeb6a23e77cc5 100644
+--- a/tests/browser/classworkNotesMain.jsx
++++ b/tests/browser/classworkNotesMain.jsx
+@@ -42,7 +42,8 @@ const lessonQuestions = lesson.sections[0].questions.map((question) => ({ ...que
+ const watch = params.get('watch') === '1' ? { watch: { ids: assignment.classworkNotes.watch, questions: lessonQuestions, lessonSupports: null } } : {};
+ const lines = classworkNotesFor({ assignment, sectionRole: role, activityRole: role });
+ const notes = lines && { lines, ...watch, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
+-const question = { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
++// ?ask=plain: a question answered with one number, for a check that submits a try.
++const question = params.get('ask') === 'plain' ? { questionId: 'q1', activityRole: role, type: 'multiAnswer', prompt: 'What is 2 + 2?', answerFields: [{ id: 'sum', label: 'Sum', type: 'number', answer: '4' }] } : { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
+ const profile = params.get('support') === 'read' ? { accommodations: ['text-to-speech'] } : null;
+ 
+ function Student() {
+@@ -62,7 +63,7 @@ function Student() {
+           studentProfile={profile}
+           classworkNotes={notes}
+           onGrade={async (isCorrect, details, parts, supportUsage, responseKey) => {
+-            window.__mmGrades.push({ isCorrect });
++            window.__mmGrades.push({ isCorrect, supportUsage });
+             const outcome = recordQuestionAttempt({ record, isCorrect, questionDetails: details, parts, supportUsage, responseKey, maximumAttempts: 3 });
+             setRecord(outcome.record);
+             return outcome.result;
+diff --git a/tests/browser/notesWatchIt.mjs b/tests/browser/notesWatchIt.mjs
+index 0b63517a4f57332ee21204c00f12ffffddc75d15..e8b7e57b026e7c94a47eebfccbbdb79c9d15aaa4 100644
+--- a/tests/browser/notesWatchIt.mjs
++++ b/tests/browser/notesWatchIt.mjs
+@@ -136,6 +136,29 @@ for (const [name, options] of [['phone', { width: 360, height: 740 }], ['200% te
+   await shot(name.replace(/\W+/g, '-'));
+   await close();
+ }
++// DOES WATCHING COUNT AS HELP? (Q726) What a submitted try records, three ways.
++for (const [label, atTheStart, onTheQuestion, helped] of [
++  ['nothing watched', false, false, false],
++  ['watched at the start of Classwork: not marked as help', true, false, false],
++  ['watched from Notes on the question: marked as help', false, true, true],
++]) {
++  const { page, close } = await open({ query: 'opening=1&watch=1&ask=plain' });
++  await secondCard(page);
++  if (atTheStart) { await press(page); await page.locator('[data-notes-watch-close]').click(); }
++  await page.locator('[data-notes-start]').click();
++  await page.locator('[data-notes-control]').click();
++  await page.locator('[data-notes-sheet] [data-notes-next]').click();
++  if (onTheQuestion) { await press(page); await page.locator('[data-notes-watch-close]').click(); }
++  await page.keyboard.press('Escape');
++  await page.locator('[data-notes-sheet]').waitFor({ state: 'detached' });
++  await page.locator('main input:not([type="checkbox"]), main math-field').first().click();
++  await page.keyboard.type('4');
++  await page.locator('.mathmaster-bar-submit').click();
++  await page.waitForFunction(() => window.__mmGrades.length === 1);
++  const [{ isCorrect, supportUsage }] = await page.evaluate(() => window.__mmGrades);
++  check(isCorrect === true && (supportUsage?.workedExampleUsed === true) === helped, label, `right ${isCorrect}, example used ${supportUsage?.workedExampleUsed === true}`);
++  await close();
++}
+ {
+   const { page, close } = await open({ query: 'role=dol&opening=1&watch=1' });
+   check(!(await page.locator('[data-notes-watch-it]').count()), 'never on a DOL');
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index 11b6a61452c190b2af7bbcc04f8bf6c8023a5c66..b1679d8c25e614c9b8a19fe9394ea2f24dc1417f 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -97,11 +97,12 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
+   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
+   assert.match(read(files[2]), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
+-  // The engine hands the notes the question to draw after them, and none of the question's callbacks.
++  // The engine hands the notes the question to draw after them, and none of the question's callbacks but one: with "Watch it" on,
++  // an example opened from the Notes button marks help, as asking for one does (the owner's Q726). Help never raises a grade.
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
+   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
+-  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch \} : \{\}\)\} \/>/);
++  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch, onWatched: \(\) => \{ if \(!locked\) setWorkedExampleUsed\(true\); \} \} : \{\}\)\} \/>/);
+   // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
+   assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
+   // Notes that cannot load never stand between a student and the question.
+diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
+index 2bc32396548dc602fc8cc079f5ce689bd9e120f9..d6e94a47b3f8dd1b289de2a0ef21214178c5f0f4 100644
+--- a/tests/platform/notesWatchIt.test.mjs
++++ b/tests/platform/notesWatchIt.test.mjs
+@@ -16,6 +16,7 @@ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), '
+ const lessonOf = (file) => compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${file}`))).package;
+ const equations = lessonOf('algebra1-module3/T1_L1_Solving_Linear_Equations.json');
+ const LINE = 'To undo adding, [[subtract]] the same number.';
++const watchedId = () => noteExampleChoices(equations)[0].id;
+ // Each switch's constant is read when a function runs, so a test sets it and puts it back.
+ const switchedOn = (run) => {
+   const names = ['__NOTES_WATCH_IT__', '__MOVING_EXPLANATIONS__'];
+@@ -36,7 +37,7 @@ test('off as shipped: the build is told no, nothing is stored, and no card or te
+   for (const [file, places] of [
+     ['src/platform/notes/ClassworkNotes.jsx', ["lazy(() => import('./NotesWatch.jsx'", 'watchedQuestion(watch, lines, card)', "WatchCard : 'div'"]],
+     ['src/platform/notes/ClassworkNotesOpening.jsx', ['{ watch: notes.watch }']],
+-    ['src/QuestionEngine.jsx', ['{ watch: classworkNotes.watch }']],
++    ['src/QuestionEngine.jsx', ['{ watch: classworkNotes.watch, onWatched: ']],
+     ['src/app/student/assignmentWorkspaceView.jsx', ['{ watch: { ids:']],
+     ['src/components/teacher/LessonPreflightModal.jsx', ['{ lesson: workingAssignmentV5 }']],
+     ['src/components/teacher/ClassworkNotesSetup.jsx', ["lazy(() => import('./NotesWatchSetup.jsx'", '<LazyWatchSetup ']],
+@@ -160,13 +161,35 @@ test('"Match for me": a tip\'s own question first, then its standard, else nothi
+   assert.equal(noteExampleForTip(null, choices), '');
+ });
+ 
+-test('watching is not graded, recorded or kept, and is withheld wherever hints are', () => {
++test('watching is not graded or kept, and is withheld wherever hints are', () => {
+   for (const file of ['src/platform/notes/NotesWatch.jsx', 'src/platform/notes/noteExamples.js']) {
+     assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onSpotTheMistake|writeQuestionDraft|localStorage|sessionStorage|firebase|fetch\(/, file);
+   }
+   assert.match(executableSource(read('src/app/student/assignmentWorkspaceView.jsx')), /globalThis\.__NOTES_WATCH_IT__ && runtimeQuestionActivityPolicy\?\.hintsAllowed !== false\s*\? \{ watch: \{/);
+ });
+ 
++test('opened from Notes on a question it counts as help there; at the start of Classwork it marks nothing', () => {
++  // What a submitted try then records is held in a browser: tests/browser/notesWatchIt.mjs.
++  const engine = executableSource(read('src/QuestionEngine.jsx'));
++  assert.match(engine, /globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch, onWatched: \(\) => \{ if \(!locked\) setWorkedExampleUsed\(true\); \} \}/);
++  assert.doesNotMatch(executableSource(read('src/platform/notes/ClassworkNotesOpening.jsx')), /onWatched/);
++  // Told only once there is an example to show.
++  assert.match(executableSource(read('src/platform/notes/NotesWatch.jsx')), /if \(shown\) onWatched\?\.\(\);/);
++});
++
++test('an example that does not move is never played on a card', async () => {
++  const question = { ...equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === switchedOn(() => watchedId())), activityRole: 'classwork' };
++  const drawnWith = async (moving) => {
++    const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__NOTES_WATCH_IT__': 'true', 'globalThis.__MOVING_EXPLANATIONS__': String(moving) } });
++    try {
++      const { default: NotesWatch } = await server.ssrLoadModule('/src/platform/notes/NotesWatch.jsx');
++      return renderToStaticMarkup(React.createElement(NotesWatch, { question, watch: { questions: [question] }, onClose: () => {} }));
++    } finally { await server.close(); }
++  };
++  assert.match(await drawnWith(true), /data-worked-example-player/, 'control: moving, it plays');
++  assert.match(await drawnWith(false), /data-notes-watch-none/);
++});
++
+ test('the button is on a card whose question is still in the lesson, and on no other', async () => {
+   const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__NOTES_WATCH_IT__': 'true' } });
+   try {

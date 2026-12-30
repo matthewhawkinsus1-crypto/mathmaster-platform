@@ -51,7 +51,7 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
-**The first step ends at 33b**, tree `b679f27f6333`. **The second step is the new student view's groups 5 to 9**, off; the first does not wait for it.
+**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 49: the new student view's groups 5 to 9, and moving examples and notes**, all off; the first does not wait for it.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -67,6 +67,12 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 | `43-NEW-STUDENT-VIEW-RECORDS-IF-TAKEN-TOGETHER` | `cf0eec58a5dd49af8c401ac8b486e88769110b213982a451966da26d51afa6e8` | `77d699ca383f` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
 | `44-NEW-STUDENT-VIEW-CALCULATOR-BEFORE-THE-FRAME` | `f252dfcfc223529432526b675f8e40dad80e6c80f608a45c372b2fe9e17f09a4` | `c9b009a4bf44` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
 | `45-Ledger-joined-record-for-44` | `6f21d50e324ef764c526899c45a07bce46cb429c7c4d3a40a46141030d891fb9` | `d1714262a568` | this lane's, records only | one record |
+| `46-MOVING-NOTES-WATCH-IT` | `4572587f4be209eba09ca1254cc3acc40a519b3ea0baa6a0a8459d5f1317292c` | `7cd3be3566ba` | moving examples and notes lane, `59dae7994b94`; off; Q726, Q727, Q729, Q730; audit four TAKE | `QuestionEngine.jsx`'s ledger records |
+| `47-MOVING-NOTES-WHO-FINISHED` | `7eafdad2d139735825a95d060d219ffcfcb6d7c043c5f8c5ae6b27bb3e3486b9` | `c33359712bbc` | moving examples and notes lane, `53ed41c4d7a2`; off; Q726, Q727, Q729, Q730; audit four TAKE | `AssignmentHub.jsx` imports, two test lists, ledger records |
+| `48-MOVING-NOTES-WATCH-COUNTS-AS-HELP` | `71950d120bd7a11f81a47399c57a1f5902e078e579c6a8f02f58d46c0099adc5` | `eca7127c5f63` | moving examples and notes lane, `d650b38f5285`; off; Q726, Q727, Q729, Q730; audit four TAKE | `QuestionEngine.jsx`'s ledger records |
+| `49-Ledger-joined-record-for-47` | `10dc609cc236b5f69c3302d1fdb4f7e4bbdc64cdaf963ff15b3e99edf1261d97` | `e8cce7e568fe` | this lane's, records only | one record |
+
+**47 adds a server function, `getClassNotesProgress`: functions must be released with the website or before it.** It refuses while its switch is off.
 
 **A pair kept OFF the line: `pair-off-the-line/`.** They were cut after 32.
 
@@ -86,10 +92,6 @@ By hand: two imports in `TransformationsLab.jsx`, and the ledger records of `App
 
 **Waiting for the integrator and the owner's yes (Q746), not on the list:** CI runs the new views' screens, in place of row 45
 (`claude/lane-ci-repair` at `b33409bec`, `a6cb243e91f5`; audit eleven TAKE). It applies on the line's tip and after 45. It changes a workflow.
-
-**Waiting for the integrator's word, not on the list:** moving examples and notes 01 to 03, off (`claude/lane-demo-district-rehearsal` at `5752b8426`,
-`slice-patches/moving-notes-launch/`; audit four TAKE). Tried after 45: tree `e8cce7e568fe`, ledger 0, 562 related tests pass. By hand: the imports of
-`AssignmentHub.jsx`, two test lists (261 callables; the shared class filter's callers) and the ledger records beside them. Nothing from its `not-applied/`.
 
 **Left out:** first day 05 to 07 as first cut (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; 33 replaces them); track 3 (cut again after 33);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,

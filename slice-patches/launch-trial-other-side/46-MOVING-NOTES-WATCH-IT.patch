@@ -1,0 +1,1170 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 65fa5a7c08e0b56f184c723ec0d68418bf5c28c2..0678168f2fca9a2ead559ef56ef030eb04e154c2 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -179,6 +179,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+ | `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
++| `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded, recorded or kept | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index 318059ffd20b92bebec199755d14c8d35860fc4d..43d04a0bba519e18e0f19711da401e17591d77f9 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
++{"key":"52403e8fb870d699","at":"+54,10","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bf52c622c9e4609087936b2c86013085981e1b4c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
+@@ -0,0 +1,14 @@
++# "Watch it" on a note card (lane: moving explanations and guided notes)
++
++Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 3, Card 2. The switch: `NOTES_WATCH_IT` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too: it plays a moving example on a note card, so it means nothing without either.
++
++Every hunk is box **b**. Off, the built files are the same, file for file and byte for byte (measured with the commit and time held still), and so they are with only this switch on.
++
++- `src/platform/notes/noteExamples.js` (new): the example a card plays. It is the worked example of a question of the lesson, by `workedExampleFor`, with its guard: never an item on the assignment, never a DOL, quiz or test question's. Pre-Flight and the student's card both ask here.
++- `src/platform/notes/NotesWatch.jsx` (new): the player in the card's place. Loaded by the press.
++- `src/components/teacher/NotesWatchSetup.jsx` (new) and the hunks in `ClassworkNotesSetup.jsx` and `LessonPreflightModal.jsx`: the teacher picks which cards have it, from the questions whose example moves and whose numbers are the same for every student. None has it until picked. A pick whose question was since edited, moved or removed is dropped there, and the teacher is told which card.
++- `ClassworkNotes.jsx`, `ClassworkNotesOpening.jsx`, `QuestionEngine.jsx`, `assignmentWorkspaceView.jsx`: the button, and the lesson's questions handed to it, nowhere hints are withheld.
++- `classworkNotes.js`: `classworkNotes` on the assignment gains `watch`, one question id or '' for each card, only where one was picked. It is the teacher's setting, not student data.
++- `WorkedExamplePlayer.jsx`: on a note card its last button says "Back to the note".
++
++Watching is not graded, not recorded and not kept. No collection, rule or server change.
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index f997007cc46ba2de5a7cc95d5052767be9831b15..160afbd6e9621a4c8bbdc07e87cd04ff63b071ce 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -35,6 +35,7 @@
+ {"key":"9505a5930edf3c97","at":"+3378","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9827975ac498851a","at":"+4041,4","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"9d1705c7f6d3e7ff","at":"+964,4","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
++{"key":"9ea291c6e8dc2776","at":"+3158","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"9f332d67cfc56a69","at":"+2152","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ad64ce1607928c5b","at":"+1853","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: the gate: no answer, no Submit, no attempt"},
+ {"key":"af8d2698359e05de","at":"+4362","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index f053c9a8e39816ad3d5dd0b90b5a535db889c0d2..8c0ba59f8379c9c195c7ef8d31bbc76b7052f84b 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"129740020e479589","at":"+850","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"1840b4ad85507a9e","at":"+55,2","box":"b","what":"Slice 5, the question frame: the two imports and the one folded branch of placeQuestionStage, `globalThis.__NEW_STUDENT_VIEW__ && !preview && studentViewOptedIn(user?.id) ? <StudentQuestionSlot …>{stage}</StudentQuestionSlot> : stage`. NEW_STUDENT_VIEW is false: the build folds it to `stage` and drops the imports (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"233415955119fd27","at":"+190","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
++{"key":"2820673a09f73397","at":"+855,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"42c588be2021c4b3","at":"+1152","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the first chooser"},
+ {"key":"4dc7484b891c29f6","at":"+1052","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"5598c8e95ec44f96","at":"+1532","box":"a","what":"The owner's yes Q217, words only: a closed Warm-Up no longer says the teacher closed it when its time ran out (warmup-closed-words, finding 21)"},
+@@ -37,6 +39,7 @@
+ {"key":"e84940a6b5dbf96a","at":"+1015,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"e99d4a5d7b8c365a","at":"+196,4","box":"a","what":"NEEDS THE OWNER'S YES: a Warm-Up or exit ticket that closed unanswered is not counted as done and claims no saved response (notes/closed-unanswered.md)"},
+ {"key":"eebe995e375b2ab3","at":"+52","box":"a","what":"NEEDS THE OWNER'S YES. F5: the import"},
++{"key":"f62ccba94e0f979a","at":"+14","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"fcead606d0b5711e","at":"+1260","box":"a","what":"NEEDS THE OWNER'S YES. F5: the closing tag of the second chooser"},
+ {"key":"fdf4ba6aef7e1667","at":"+56","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
+index f44e189d6264b7dc92926fe72ebaf6e95fb19a92..73efa33bb55981cad7cd4c9cc4479bafeee00e75 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"0d6f88dafc237927","at":"+1,65 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useId, useState } from 'react';"}
++{"key":"052d005065e6a425","at":"+20,0","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"0d6f88dafc237927","at":"+1,65 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useId, useState } from 'react';"},
++{"key":"2948d9b5398cd6f0","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"32fbde75b150bcf2","at":"+16","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"35aa6641ae42b9be","at":"+67,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"3b59cf8b4220854d","at":"+22,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"9cba1d2f42e85a81","at":"+3,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"ef21938c2f0bedd9","at":"+37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 452ca22f432c433a720a9bb659883714b03504d7..269197ca7b11d857d26a71b0412aab828aa181bf 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -56,6 +56,7 @@
+ {"key":"9086dfcae2cc4276","at":"+1449","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
+ {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
++{"key":"93978bdb0b2412d6","at":"+1883","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..e361d9d5a38da2c11c898e100a79d65c849a39b6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/NotesWatchSetup.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3939a8695647597e","at":"+1,74 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+index ef2fe029caf537654c51c26ed05bf97cfc51012a..bc81b0d074a7696b4cbb6ea05d1afa247481b97e 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"}
++{"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
++{"key":"ad04ea89646185d0","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"c62f27b23e1a56f8","at":"+95","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
+index d3df4c0354350cb92d971994d84b085fe4e099ca..bb4476980c2d718a243eba1836040629520b02e5 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotesOpening.jsx.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"2a8d75ab197b12ff","at":"+1,64 (added)","box":"b","what":"Classwork notes: +import { Component, Suspense, createElement, lazy, useState } from 'react';"}
++{"key":"2a8d75ab197b12ff","at":"+1,64 (added)","box":"b","what":"Classwork notes: +import { Component, Suspense, createElement, lazy, useState } from 'react';"},
++{"key":"dceda8958d0d02f9","at":"+52","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json b/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..61a031c684d6dc3e3f68a9291d41cf1735dbd350
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/notes/NotesWatch.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0d6766b0fd83bfac","at":"+1,49 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+index 449803bfc6348af0a2ba31ee239d609afdc3990c..29b03485eaddcbf9d827b490e9b626bc9ff24e5c 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
++++ b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"}
++{"key":"0b4f2e718280364f","at":"+35,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"},
++{"key":"1874c717efbe7ceb","at":"+29,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json b/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e44c71a2dd160675d6dc2de355c120532c9558c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/notes/noteExamples.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"131fc239fd2ab9d2","at":"+1,72 (added)","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+index 5c348417b04707698ac7413fdc771f16f47a4a34..79021640cf29af05d5d57cf59e5dec6b91f989c1 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/WorkedExamplePlayer.jsx.json
+@@ -9,6 +9,7 @@
+ {"key":"661c979240573a03","at":"+239,2","box":"b","what":"MOVING_EXPLANATIONS: -function PlaneFigure({ plane }) {"},
+ {"key":"8ce09b28efdba5b6","at":"+274","box":"b","what":"MOVING_EXPLANATIONS: +          style={arrive?.('lines', index, plane.points.length ? [px(plane.points[0].x), py(plane.points[0].y)] : [SIZE / 2, SIZE / 2])}"},
+ {"key":"9cc3735b193ef816","at":"+260","box":"b","what":"MOVING_EXPLANATIONS: -        <polygon key={`r${index}`} data-example-plane-region=\"\" points={region.points.map(([x, y]) => `${px(x)},${py(y)}`).join(' ')} fill="},
++{"key":"a26aad2f02c46e82","at":"+617","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"b1a172185a215b91","at":"+548","box":"b","what":"MOVING_EXPLANATIONS: -        {slide.board ? <ReplayBoard MathText={MathText} board={slide.board} /> : ("},
+ {"key":"e522d46cb0b2c6b5","at":"+610,3","box":"b","what":"MOVING_EXPLANATIONS: +        {globalThis.__MOVING_EXPLANATIONS__ && moving.offered ? ("},
+ {"key":"e5b62cc889acb898","at":"+278","box":"b","what":"MOVING_EXPLANATIONS: -        <line key={`a${index}`} data-example-plane-move=\"\" x1={px(arrow.from[0])} y1={py(arrow.from[1])} x2={px(arrow.to[0])} y2={py(arrow."},
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index 7cf35f5de9a53069d93e519f7d5f86a337db5bc9..bd4069cf5e6ee3c188d3a6480b8eb7a1b02dd4da 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -51,6 +51,16 @@ export const MOVING_EXPLANATIONS = false;
+  */
+ export const CLASSWORK_NOTES = false;
+ 
++/*
++ * NOTES_WATCH_IT: a note card may carry a "Watch it" button that plays a moving
++ * example under the card (docs/plans/2026-12-22-guided-notes-design.md, section
++ * 3, Card 2). OFF as shipped. It needs both switches above: vite.config.js
++ * defines globalThis.__NOTES_WATCH_IT__ true only when all three are on. The
++ * teacher picks which cards have it. Only the browser reads it; off, no line of
++ * it is in the build. tests/platform/notesWatchIt.test.mjs holds both states.
++ */
++export const NOTES_WATCH_IT = false;
++
+ /*
+  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
+  * question whose results the teacher still holds waits for the release, then
+diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
+index 4a40c31580ff748a59c691062f952b9b712e4e98..5cfcbd76a9f499580fa229ac8ad36601c5b7ee94 100644
+--- a/src/QuestionEngine.jsx
++++ b/src/QuestionEngine.jsx
+@@ -3170,7 +3170,7 @@ function QuestionEngineBody({
+   const classworkNotesCards = classworkNotesOffered ? (
+     <QuestionSupplementBoundary stage="classwork-notes" context={failureContext} resetKey={supplementResetKey}>
+       <Suspense fallback={null}>
+-        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} />
++        <LazyClassworkNotes key={classworkNotes.generation} lines={classworkNotes.lines} draftKey={classworkNotes.draftKey} readAloud={supportedTextReadAloud} translation={supportedTextTranslation} {...(globalThis.__NOTES_WATCH_IT__ ? { watch: classworkNotes.watch } : {})} />
+       </Suspense>
+     </QuestionSupplementBoundary>
+   ) : null;
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index a5e51d1d8b9b95cf03bdb9ee9e408c5f33049578..f7fa7b686063489c6641f21ca2b828381955e404 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -11,7 +11,7 @@ import { extraTimeFrom } from '../../platform/assessment/extraTimeWords.js';
+ import { isFamilyBackedQuestion } from '../../../functions/shared/questionFamilySlot.mjs';
+ import { resolveQuestionMaximumAttempts, resolveQuestionReplacementAllowed, resolveTeacherGrantedExtraAttempts } from '../../attemptPolicy';
+ import { buildQuestionDraftKey, questionDraftRestoreGeneration } from '../../questionDraftStorage';
+-import { classworkNotesFor, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
++import { classworkNotesFor, classworkNotesSetting, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../platform/notes/classworkNotes.js';
+ import { formatRemainingTime, getWarmupState, getSectionVariantMode, studentDueDateLines } from '../../assignmentLifecycle';
+ import { nextHelpRequest } from '../../platform/supports/helpRequest.js';
+ import { ASK_MODE, questionFor } from '../../platform/supports/askTeacher.js';
+@@ -855,10 +855,15 @@ export function createAssignmentWorkspaceView(
+     const classworkNotes = globalThis.__CLASSWORK_NOTES__ ? renderMemo('classworkNotes', [
+       assignment, activeQuestionRole, runtimeActivityRole, preview, user?.id, activeAssignmentId, questionDraftRestoreGeneration(),
+       currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
++      ...(globalThis.__NOTES_WATCH_IT__ ? [questions, runtimeQuestionActivityPolicy?.hintsAllowed] : []),
+     ], () => {
+       const lines = classworkNotesFor({ assignment, sectionRole: activeQuestionRole, activityRole: runtimeActivityRole });
+       return lines && {
+         lines,
++        // "Watch it" (NOTES_WATCH_IT) is help, so it is nowhere hints are withheld.
++        ...(globalThis.__NOTES_WATCH_IT__ && runtimeQuestionActivityPolicy?.hintsAllowed !== false
++          ? { watch: { ids: classworkNotesSetting(assignment.classworkNotes).watch, questions, lessonSupports: assignment.lessonSupports || null } }
++          : {}),
+         generation: questionDraftRestoreGeneration(),
+         opening: activeQuestionRole === 'classwork' && currentSectionQuestionNumber === 1 && !lifecycle.isPracticeOnly && !staarSectionShown,
+         // One record for the lesson, whichever question it is opened from.
+diff --git a/src/components/teacher/ClassworkNotesSetup.jsx b/src/components/teacher/ClassworkNotesSetup.jsx
+index 806890b66fbcddc4b22d4c4794811ba1ef689280..25259216a7ba463d51893f81640bed0545eb4b36 100644
+--- a/src/components/teacher/ClassworkNotesSetup.jsx
++++ b/src/components/teacher/ClassworkNotesSetup.jsx
+@@ -1,6 +1,9 @@
+-import { useId, useState } from 'react';
++import { Suspense, lazy, useId, useState } from 'react';
+ import MathText from '../common/MathText.jsx';
+-import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings } from '../../platform/notes/classworkNotes.js';
++import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, picksAfterEdit } from '../../platform/notes/classworkNotes.js';
++
++// "Watch it" for the cards (NOTES_WATCH_IT). It plays the lesson's examples to see which move, so it loads once notes are ticked.
++const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./NotesWatchSetup.jsx').catch(() => ({ default: () => null }))) : null;
+ 
+ /*
+  * PRE-FLIGHT: NOTES AT THE START OF CLASSWORK
+@@ -10,13 +13,17 @@ import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings }
+  * word makes the blank: typed by hand, or filled in from the tips the lesson
+  * already has. A warning never stops the assignment.
+  */
+-export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle }) {
++export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle, lesson = null }) {
+   const id = useId();
+   const on = value?.on === true;
+   const cards = Array.isArray(value?.cards) ? value.cards : [];
+   const [text, setText] = useState(cards.join('\n'));
+-  const write = (next) => { setText(next); onChange({ on, cards: noteLines(next) }); };
+   const lines = noteLines(text);
++  const watch = globalThis.__NOTES_WATCH_IT__ ? { watch: lines.map((_, index) => value?.watch?.[index] || '') } : {};
++  const write = (next) => {
++    setText(next);
++    onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: picksAfterEdit(lines, watch.watch, noteLines(next)) } : {}) });
++  };
+   const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
+   const warnings = [
+     ...noteWarnings(lines),
+@@ -27,7 +34,7 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+     <fieldset data-classwork-notes-setup="" style={{ ...fieldsetStyle, textAlign: 'left' }}>
+       <legend style={legendStyle}>Notes at the start of Classwork</legend>
+       <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, fontWeight: 800, color: 'var(--mm-text-strong)' }}>
+-        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines })} />
++        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines, ...watch })} />
+         Open Classwork with fill-in-the-word notes
+       </label>
+       <p style={small}>Not graded. Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
+@@ -57,6 +64,11 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+               ))}
+             </ol>
+           ) : <p style={{ ...small, margin: 0 }}>With no cards, Classwork opens as usual.</p>}
++          {globalThis.__NOTES_WATCH_IT__ && lines.length ? (
++            <Suspense fallback={<p role="status" style={{ ...small, margin: 0 }}>Finding this lesson’s moving examples…</p>}>
++              <LazyWatchSetup lesson={lesson} lines={lines} watch={watch.watch} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, watch: next })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
++            </Suspense>
++          ) : null}
+           {warnings.length ? <ul data-notes-warnings="" role="status" style={{ margin: 0, paddingLeft: 22, color: 'var(--mm-warning-text)', lineHeight: 1.6 }}>{warnings.map((line) => <li key={line}>{line}</li>)}</ul> : null}
+         </div>
+       ) : null}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 2e72adfcf84b6af355d531a426a30f88c4a45037..586e4550f8d16b410b3fe1d69bbf94d741bad441 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1888,6 +1888,7 @@ export const LessonPreflightModal = ({
+           value={draft.classworkNotes}
+           onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+           questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
++          {...(globalThis.__NOTES_WATCH_IT__ ? { lesson: workingAssignmentV5 } : {})}
+           legendStyle={legendStyle}
+           fieldsetStyle={fieldsetStyle}
+           inputStyle={inputStyle}
+diff --git a/src/components/teacher/NotesWatchSetup.jsx b/src/components/teacher/NotesWatchSetup.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..ae9674fe40c18697dbdcb864a6c14715ca25b6ea
+--- /dev/null
++++ b/src/components/teacher/NotesWatchSetup.jsx
+@@ -0,0 +1,74 @@
++import { useEffect, useMemo, useState } from 'react';
++import MathText from '../common/MathText.jsx';
++import { toPlainMath } from '../common/mathSegments.js';
++import { noteCard, noteLinesFromTips } from '../../platform/notes/classworkNotes.js';
++import { keptPicks, noteExampleChoices, noteExampleForTip } from '../../platform/notes/noteExamples.js';
++
++/*
++ * PRE-FLIGHT: "WATCH IT" ON A NOTE CARD (NOTES_WATCH_IT). For each card, the
++ * lesson question whose example it plays, or none. Only questions whose example
++ * moves are listed, and of those only the ones with the same numbers for every
++ * student (noteExamples.js), so the button is never on a card with nothing to watch.
++ * No card gets one by itself: the teacher picks, or presses one button for the
++ * cards made from the tips of a question with a moving example on that standard.
++ *
++ * A lesson changes after it is picked from: a question is edited, moved or taken
++ * out. A pick that is no longer on the list is dropped here, and the teacher is
++ * told which card lost it, so the list and the student's card always agree.
++ */
++// The problem alone, in a list that cannot typeset: "Solve 2x + 4 = -8 for x", "Graph the inequality y > 3x - 2".
++const problem = (value) => toPlainMath(value).split(/: |\.(?: |$)/)[0].replace(/(\d) (?=[a-z]\b)/g, '$1').replace(/(?<=[a-z\d)])([+-])(?=\d)/g, ' $1 ');
++const short = (value) => (value.length > 70 ? `${value.slice(0, 69).trimEnd()}…` : value);
++
++export default function NotesWatchSetup({ lesson, lines, watch, onChange, disabled, inputStyle, buttonStyle, small }) {
++  const choices = useMemo(() => noteExampleChoices(lesson), [lesson]);
++  const matches = useMemo(() => {
++    const found = {};
++    for (const section of lesson?.sections || []) {
++      if (section.role !== 'classwork') continue;
++      for (const question of section.questions || []) {
++        const id = noteExampleForTip(question, choices);
++        if (id) for (const line of noteLinesFromTips([question])) found[line] ||= id;
++      }
++    }
++    return found;
++  }, [lesson, choices]);
++  const [dropped, setDropped] = useState([]);
++  // Nothing is dropped before the lesson is here to ask.
++  const kept = lesson?.sections?.length ? keptPicks(watch, choices) : watch;
++  const stale = lines.filter((_, index) => watch[index] && !kept[index]);
++  const staleKey = stale.join('\n');
++  useEffect(() => {
++    if (!staleKey || disabled) return;
++    setDropped((before) => [...new Set([...before, ...staleKey.split('\n')])]);
++    onChange(kept);
++    // The picks themselves are the trigger: the rest is new on every render.
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [staleKey, disabled]);
++  const lost = lines.flatMap((line, index) => ((stale.includes(line) || dropped.includes(line)) && !kept[index] ? [index + 1] : []));
++  const lostNote = lost.length ? <p role="status" data-notes-watch-lost="" style={{ margin: 0, color: 'var(--mm-warning-text)', lineHeight: 1.5 }}>{lost.length === 1 ? `Card ${lost[0]} has` : `Cards ${lost.join(', ')} have`} no Watch it button now: the question picked before has changed. Pick another, or leave it.</p> : null;
++  if (!choices.length) return <>{lostNote}<p data-notes-watch-setup="none" style={{ ...small, margin: 0 }}>No question in this lesson can be used here yet, so its cards have no Watch it button. It needs a moving example, and the same numbers for every student.</p></>;
++  const waiting = lines.filter((line, index) => !watch[index] && matches[line]).length;
++  return (
++    <fieldset data-notes-watch-setup="" style={{ margin: 0, padding: '10px 12px', borderRadius: 10, border: '1px solid var(--mm-border)', display: 'grid', gap: 10, minWidth: 0 }}>
++      <legend style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>Watch it</legend>
++      <p style={{ ...small, margin: 0 }}>A card can have a Watch it button. It plays a moving example like one of this lesson’s questions, with different numbers. Not graded and not recorded.</p>
++      {lostNote}
++      {waiting ? (
++        <div><button type="button" data-notes-watch-match="" disabled={disabled} onClick={() => onChange(lines.map((line, index) => watch[index] || matches[line] || ''))} style={buttonStyle}>Match {waiting} {waiting === 1 ? 'card' : 'cards'} for me</button></div>
++      ) : null}
++      {lines.map((line, index) => {
++        const chosen = choices.find((choice) => choice.id === watch[index]);
++        return (
++          <label key={`${index}-${line}`} style={{ display: 'grid', gap: 4, minWidth: 0, lineHeight: 1.5 }}>
++            <span>Card {index + 1}: <MathText>{noteCard(line).plain}</MathText></span>
++            <select data-notes-watch-choice={index} disabled={disabled} value={chosen?.id || ''} onChange={(event) => onChange(lines.map((_, at) => (at === index ? event.target.value : watch[at] || '')))} style={{ ...inputStyle, width: '100%', maxWidth: '100%', minHeight: 44, boxSizing: 'border-box' }}>
++              <option value="">No Watch it button</option>
++              {choices.map((choice) => <option key={choice.id} value={choice.id}>{`${choice.place}. Plays: ${short(problem(choice.plays))}`}</option>)}
++            </select>
++          </label>
++        );
++      })}
++    </fieldset>
++  );
++}
+diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
+index add6e4d0d825927447465e2dd38628d60d34d472..2f6dc4644f136fd018e84d9316fe07cef52fc651 100644
+--- a/src/platform/notes/ClassworkNotes.jsx
++++ b/src/platform/notes/ClassworkNotes.jsx
+@@ -1,10 +1,10 @@
+-import { useRef, useState } from 'react';
++import { Suspense, lazy, useRef, useState } from 'react';
+ import MathText from '../../components/common/MathText.jsx';
+ import { writeQuestionDraft } from '../../questionDraftStorage.js';
+ import useLocalDraftState from '../../useLocalDraftState.js';
+ import { SupportedTextActions } from '../supports/SupportedText.jsx';
+ import { SR_ONLY_STYLE } from '../../ui/srOnly.js';
+-import { blanksLeft, filledWords, noteCards, notesRecord, placeWord } from './classworkNotes.js';
++import { blanksLeft, filledWords, noteCard, noteCards, notesRecord, placeWord } from './classworkNotes.js';
+ 
+ /*
+  * THE NOTE CARDS A STUDENT FILLS IN (classworkNotes.js), one card at a time.
+@@ -21,7 +21,43 @@ const button = {
+ };
+ export const primaryNotesButton = { ...button, border: '1px solid var(--mm-primary)', background: 'var(--mm-primary)', color: 'var(--mm-on-primary)' };
+ 
+-export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null }) {
++// "Watch it" (NOTES_WATCH_IT): the example, its player and all it needs, fetched by the press.
++const LazyNotesWatch = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./NotesWatch.jsx').catch(() => ({
++  default: ({ onClose, buttonStyle }) => <p role="status" data-notes-watch-none="" style={{ margin: 0 }}>This example could not load. Your notes still work. <button type="button" onClick={onClose} style={buttonStyle}>Close</button></p>,
++}))) : null;
++// The question a card plays the example of, or null: the teacher's choice, while the lesson still has that question in
++// Classwork or Practice (it may have been moved since).
++const watchedQuestion = (watch, lines, card) => {
++  const id = watch?.ids?.[lines.findIndex((line) => noteCard(line).id === card.id)];
++  const question = id && watch.questions?.find((entry) => entry?.questionId === id);
++  return question && (!question.activityRole || ['classwork', 'practice'].includes(question.activityRole)) ? question : null;
++};
++
++// A card with something to watch: the card and its button, or, once pressed, the example in the card's place, so it is
++// seen whole on a phone. Close and "Back to the note" bring the card back as it was, and focus with it.
++function WatchCard({ question, watch, readAloud, translation, children, ...card }) {
++  // Which card's example is open: another card is another example, and starts closed.
++  const [openCard, setOpenCard] = useState(null);
++  const id = card['data-notes-card'];
++  const openRef = useRef(null);
++  const close = () => { setOpenCard(null); setTimeout(() => openRef.current?.focus()); };
++  if (question && openCard === id) {
++    return (
++      <Suspense fallback={<p role="status" style={{ margin: 0 }}>Loading the example…</p>}>
++        <LazyNotesWatch question={question} watch={watch} readAloud={readAloud} translation={translation} onClose={close} buttonStyle={button} />
++      </Suspense>
++    );
++  }
++  return (
++    <>
++      <div {...card}>{children}</div>
++      {question ? <div><button ref={openRef} type="button" data-notes-watch-it="" onClick={() => setOpenCard(id)} style={{ ...button, background: 'var(--mm-surface)' }}><span aria-hidden="true">▶ </span>Watch it</button></div> : null}
++    </>
++  );
++}
++const Card = globalThis.__NOTES_WATCH_IT__ ? WatchCard : 'div';
++
++export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null }) {
+   const cards = noteCards(lines);
+   const [stored, setStored] = useLocalDraftState(draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }) });
+   const saved = notesRecord(stored);
+@@ -56,7 +92,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+   return (
+     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
+       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
+-      <div data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
++      <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+         <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+           {card.parts.map((part, index) => {
+             if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;
+@@ -85,7 +121,7 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+           </div>
+         ) : null}
+         <SupportedTextActions text={spoken} readAloud={readAloud} translation={translation} label="this note" />
+-      </div>
++      </Card>
+       <p role="status" data-notes-said="" style={said ? { margin: 0, fontWeight: 700, lineHeight: 1.5, color: 'var(--mm-text)' } : SR_ONLY_STYLE}>{said}</p>
+       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+         {at > 0 ? <button type="button" data-notes-back="" onClick={() => go(at - 1)} style={button}>Back</button> : null}
+diff --git a/src/platform/notes/ClassworkNotesOpening.jsx b/src/platform/notes/ClassworkNotesOpening.jsx
+index e4a72f7bf9d34a9daab3c77d8028cc6748af8452..b7ff33e19c019639ed58cd7815cbd48c79c86589 100644
+--- a/src/platform/notes/ClassworkNotesOpening.jsx
++++ b/src/platform/notes/ClassworkNotesOpening.jsx
+@@ -49,6 +49,7 @@ export default function ClassworkNotesOpening({ notes, studentProfile, skip, chi
+             key: notes.generation,
+             lines: notes.lines,
+             draftKey: notes.draftKey,
++            ...(globalThis.__NOTES_WATCH_IT__ ? { watch: notes.watch } : {}),
+             ...notesSupports(studentProfile),
+             finish: ({ last, left, start }) => (
+               <>
+diff --git a/src/platform/notes/NotesWatch.jsx b/src/platform/notes/NotesWatch.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..3125ff03dc108c840938cf4974b4df5d1814cecf
+--- /dev/null
++++ b/src/platform/notes/NotesWatch.jsx
+@@ -0,0 +1,49 @@
++import { Component, useEffect, useMemo, useRef } from 'react';
++import MathText from '../../components/common/MathText.jsx';
++import { SupportedTextActions } from '../supports/SupportedText.jsx';
++import WorkedExamplePlayer from '../supports/workedExample/WorkedExamplePlayer.jsx';
++import { exampleMoves, noteExampleFor } from './noteExamples.js';
++
++/*
++ * "WATCH IT" ON A NOTE CARD (NOTES_WATCH_IT). The worked-example player, in
++ * place of the card: it starts to play, and its own buttons pause it, play
++ * it again, slow it down or stop it moving. A device that asks for less motion
++ * gets the finished steps, one press at a time. Loaded when the button is
++ * pressed. Nothing here is graded, recorded or kept.
++ */
++class WatchBoundary extends Component {
++  constructor(props) { super(props); this.state = { failed: false }; }
++
++  static getDerivedStateFromError() { return { failed: true }; }
++
++  render() { return this.state.failed ? <NothingToWatch /> : this.props.children; }
++}
++
++export const NothingToWatch = () => <p role="status" data-notes-watch-none="" style={{ margin: 0, lineHeight: 1.5 }}>This example cannot be shown right now. Your notes still work.</p>;
++
++export default function NotesWatch({ question, watch, readAloud = null, translation = null, onClose, buttonStyle }) {
++  // The lesson may have changed since the teacher picked: an example that no longer moves is not played here.
++  const example = useMemo(() => { const found = noteExampleFor(question, watch); return exampleMoves(found) ? found : null; }, [question, watch]);
++  const headingRef = useRef(null);
++  const playerRef = useRef(null);
++  const sectionRef = useRef(null);
++  // The button pressed is gone (and the page is tall enough from the first step to bring the whole example up): the example's name takes its place, and the buttons come next.
++  useEffect(() => { headingRef.current?.focus({ preventScroll: true }); sectionRef.current?.scrollIntoView?.({ block: 'start' }); }, []);
++  // The press asked to watch, so its Play is pressed too. A device that asks for less motion has no Play: nothing starts.
++  useEffect(() => { playerRef.current?.querySelector('[data-moving-play="play"]')?.click(); }, []);
++  return (
++    <section ref={sectionRef} data-notes-watch="" aria-label="Watch it" style={{ display: 'grid', gap: 12, minWidth: 0, scrollMarginTop: 8, alignContent: 'start', minHeight: 'min(calc(100dvh - 190px), 540px)' }}>
++      {/* One Back and one Next at a time: the notes' own row, and what was last said of the card, wait until the card is back. */}
++      <style>{'[data-classwork-notes]:has(> [data-notes-watch]) > :is([data-notes-said], :last-child) { display: none !important }'}</style>
++      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
++        <p ref={headingRef} tabIndex={-1} style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Watch one worked out</p>
++        <button type="button" data-notes-watch-close="" onClick={onClose} style={buttonStyle}>Close</button>
++      </div>
++      <div ref={playerRef} style={{ minWidth: 0 }}><WatchBoundary>
++        {example
++          ? <WorkedExamplePlayer MathText={MathText} SupportedTextActions={SupportedTextActions} example={example} readAloud={readAloud} translation={translation} onYourTurn={onClose} />
++          : <NothingToWatch />}
++      </WatchBoundary></div>
++    </section>
++  );
++}
+diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
+index 81605a0ed9c43ce753a15fe11f1712a46e5cfef8..04f2d73d727fa27c98f4558ff7e59796d5c2b482 100644
+--- a/src/platform/notes/classworkNotes.js
++++ b/src/platform/notes/classworkNotes.js
+@@ -26,8 +26,23 @@ const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
+ /** The teacher's lines, one card each; empty lines are not cards. */
+ export const noteLines = (text) => String(text ?? '').split('\n').map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
+ 
+-/** What is stored: exactly { on, cards }, whatever it is given. */
++/**
++ * What is stored: exactly { on, cards }, whatever it is given. With
++ * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
++ * in order, the id of the lesson question whose moving example it plays, or ''.
++ */
+ export const classworkNotesSetting = (value) => {
++  if (globalThis.__NOTES_WATCH_IT__) {
++    const kept = (Array.isArray(value?.cards) ? value.cards : [])
++      .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
++      .filter(({ card }) => card)
++      .slice(0, MAX_NOTE_CARDS);
++    return {
++      on: value?.on === true && kept.length > 0,
++      cards: kept.map(({ card }) => card),
++      ...(kept.some(({ watch }) => watch) ? { watch: kept.map(({ watch }) => watch) } : {}),
++    };
++  }
+   const cards = (Array.isArray(value?.cards) ? value.cards : []).map(cardText).filter(Boolean).slice(0, MAX_NOTE_CARDS);
+   return { on: value?.on === true && cards.length > 0, cards };
+ };
+@@ -65,6 +80,17 @@ export const noteCard = (line) => {
+ const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+ const different = (words) => words.filter((word, index) => words.findIndex((other) => same(other, word)) === index);
+ 
++/**
++ * The examples the cards play, kept with their own card while the teacher
++ * types: a line that is still there keeps its example wherever it moves to,
++ * and a line being reworded keeps its place's.
++ */
++export const picksAfterEdit = (before, watch, after) => after.map((line, index) => {
++  const was = before.indexOf(line);
++  if (was >= 0) return watch[was] || '';
++  return before.length === after.length ? watch[index] || '' : '';
++});
++
+ /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
+ export const noteCards = (lines) => {
+   const cards = lines.map(noteCard).filter((card, index, all) => all.findIndex((other) => other.id === card.id) === index);
+diff --git a/src/platform/notes/noteExamples.js b/src/platform/notes/noteExamples.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..4214b2a5f73b6455a935ce0b314b06b6eb82a0c3
+--- /dev/null
++++ b/src/platform/notes/noteExamples.js
+@@ -0,0 +1,72 @@
++import { canGenerateDistinctVariants } from '../../../functions/shared/questionVariability.mjs';
++import { generateQuestion } from '../../problemGenerator.js';
++import { prepareQuestionForRuntimeRouting } from '../algebra/algebraWorkspaceRoute.js';
++import { normalizeContextualQuestion } from '../context/wordProblemLayer.js';
++import { lastBeatOf } from '../supports/workedExample/movingPlan.js';
++import { NO_EXAMPLE_SECTION_ROLES, assignmentProblemKeys, workedExampleFor } from '../supports/workedExample/examplePlayer.js';
++import { primaryStandardOf } from '../supports/workedExample/exampleSkill.js';
++
++/*
++ * THE MOVING EXAMPLE A NOTE CARD CAN PLAY (NOTES_WATCH_IT; docs/plans/
++ * 2026-12-22-guided-notes-design.md, section 3, Card 2).
++ *
++ * A card names one of the lesson's questions, and what plays is that question's
++ * own worked example: a problem like it, never an item on the assignment
++ * (examplePlayer.js holds that). Pre-Flight and the student's card both ask
++ * here, so a teacher is offered exactly what the student will see. Loaded on
++ * demand by both: no page loads it first.
++ */
++// Not the generated example the question itself opens with first (variant 0), so a student who watches here meets other
++// numbers there. An example the lesson wrote itself is the same in both places: there is only the one.
++const NOTE_SEED = 7;
++
++const isQuestion = (value) => Boolean(value) && typeof value === 'object';
++
++/** The example for a stored question, marked as played on a note, or null. */
++export const noteExampleFor = (stored, { questions = [], lessonSupports = null } = {}) => {
++  // Each student meets such a question with numbers of their own. A card's example cannot be checked against them all, so it has none.
++  if (!isQuestion(stored) || NO_EXAMPLE_SECTION_ROLES.includes(stored.activityRole) || canGenerateDistinctVariants(stored)) return null;
++  try {
++    const question = normalizeContextualQuestion(generateQuestion(prepareQuestionForRuntimeRouting(stored, {}), 0, null, null, null));
++    const example = workedExampleFor(question, { seed: NOTE_SEED, lessonSupports, sectionRole: stored.activityRole, assignmentProblems: assignmentProblemKeys(questions) });
++    return example ? { ...example, onNote: true } : null;
++  } catch {
++    return null;
++  }
++};
++
++/** Whether anything in an example moves. */
++export const exampleMoves = (example) => Boolean(example?.steps?.some((step) => lastBeatOf(step?.board?.stage) > 0));
++
++/** The Classwork and Practice questions of a lesson whose example moves: what Pre-Flight offers a card. */
++export const noteExampleChoices = (lesson) => {
++  const placed = (lesson?.sections || []).flatMap((section) => (section.questions || []).map((question, index) => ({
++    question: { ...question, activityRole: section.role }, number: index + 1,
++  })));
++  const questions = placed.map((entry) => entry.question);
++  return placed.flatMap(({ question, number }) => {
++    if (!question.questionId || !['classwork', 'practice'].includes(question.activityRole)) return [];
++    const example = noteExampleFor(question, { questions, lessonSupports: lesson.lessonSupports || null });
++    if (!exampleMoves(example)) return [];
++    return [{
++      id: question.questionId,
++      place: `${question.activityRole === 'classwork' ? 'Classwork' : 'Practice'} question ${number}`,
++      plays: example.prompt,
++      standard: primaryStandardOf(question),
++    }];
++  });
++};
++
++/** The picks that are still on offer, in place; '' for one that is not. */
++export const keptPicks = (watch, choices) => watch.map((id) => (choices.some((choice) => choice.id === id) ? id : ''));
++
++/**
++ * The question to offer first for a card made from a question's tip: that
++ * question when its own example moves, else the first on the same standard.
++ * '' where neither: the teacher may still pick one.
++ */
++export const noteExampleForTip = (question, choices) => {
++  if (!isQuestion(question)) return '';
++  const standard = primaryStandardOf(question);
++  return (choices.find((choice) => choice.id === question.questionId) || choices.find((choice) => standard && choice.standard === standard))?.id || '';
++};
+diff --git a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+index e94be040a5e60c1886aca80f611cdda893521377..873023e4949156b30e6be58ee8843e6d638a393d 100644
+--- a/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
++++ b/src/platform/supports/workedExample/WorkedExamplePlayer.jsx
+@@ -614,7 +614,7 @@ export default function WorkedExamplePlayer({
+           <MovingPlay moving={moving} slides={slides} onNext={next} onRestart={() => { setDirection('next'); setPosition(0); }} buttonStyle={button} />
+         ) : null}
+         <button ref={nextRef} type="button" data-example-next="" data-example-your-turn={slide.last ? '' : undefined} onClick={next} style={primaryButton}>
+-          {slide.last ? EXAMPLE_YOUR_TURN_LABEL : 'Next'}
++          {slide.last ? (globalThis.__NOTES_WATCH_IT__ && example?.onNote ? 'Back to the note' : EXAMPLE_YOUR_TURN_LABEL) : 'Next'}
+         </button>
+       </div>
+     </div>
+diff --git a/tests/browser/classworkNotesMain.jsx b/tests/browser/classworkNotesMain.jsx
+index c057fbeb59df2fa1a4b49038f2c5808fe2ce953e..9f4e8b6214e55da55100382e6c97c8c2640416fc 100644
+--- a/tests/browser/classworkNotesMain.jsx
++++ b/tests/browser/classworkNotesMain.jsx
+@@ -5,6 +5,7 @@
+ //   ?opening=1                     the first Classwork question
+ //   ?support=read                  a student whose plan has Read aloud
+ //   ?setup=1                       the teacher's side instead
++//   ?watch=1                       with "Watch it" on the second card (notesWatchIt.mjs)
+ //
+ // What the assignment hands the question is worked out here with the same
+ // functions the workspace uses (classworkNotesFor). Any graded submission
+@@ -31,9 +32,16 @@ const assignment = { classworkNotes: classworkNotesSetting({ on: true, cards: [
+   'An [[equation]] uses an equals sign to show that two [[expressions]] are equal.',
+   'In $y = 2x + 3$, the number 2 is the [[slope]].',
+   'A [[solution]] is a value that makes the equation true.',
+-] }) };
++], watch: ['', 'q2', 'gone'] }) };
++// The lesson the "Watch it" cards name a question of: one whose example moves (a balance), and one with none.
++const lesson = { sections: [{ role: 'classwork', questions: [
++  { questionId: 'q1', type: 'numeric', prompt: 'What is 2 + 2?', answer: '4', primaryStandard: 'A.5A' },
++  { questionId: 'q2', toolId: 'stepAlgebra', type: 'stepAlgebra', prompt: 'Solve $4x + 7 = 31$ for $x$.', equation: '4x + 7 = 31', solveFor: 'x', primaryStandard: 'A.5A' },
++] }] };
++const lessonQuestions = lesson.sections[0].questions.map((question) => ({ ...question, activityRole: 'classwork' }));
++const watch = params.get('watch') === '1' ? { watch: { ids: assignment.classworkNotes.watch, questions: lessonQuestions, lessonSupports: null } } : {};
+ const lines = classworkNotesFor({ assignment, sectionRole: role, activityRole: role });
+-const notes = lines && { lines, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
++const notes = lines && { lines, ...watch, generation: 0, opening: params.get('opening') === '1', draftKey: `${key(NOTES_DRAFT_INDEX)}:${NOTES_DRAFT_SUFFIX}` };
+ const question = { questionId: 'q1', activityRole: role, type: 'algebra', prompt: 'Solve $2x + 3 = 11$ for $x$.', equation: '2x + 3 = 11', answer: '4' };
+ const profile = params.get('support') === 'read' ? { accommodations: ['text-to-speech'] } : null;
+ 
+@@ -68,12 +76,16 @@ function Student() {
+ function Setup() {
+   const [value, setValue] = useState(undefined);
+   window.__mmSetup = value;
++  // The question is moved out of Classwork after a card has picked it.
++  const [taught, setTaught] = useState(lesson);
++  window.__mmMoveToDol = () => setTaught({ ...lesson, sections: lesson.sections.map((section) => ({ ...section, role: 'dol' })) });
+   return (
+     <div style={{ padding: 12, maxWidth: 900 }}>
+       <ClassworkNotesSetup
+         value={value}
+         onChange={setValue}
+         questions={[{ guidedNotes: { steps: [{ title: 'Equation', instruction: 'An equation is a mathematical sentence that uses an equals sign to show that two expressions are equivalent.' }] } }]}
++        lesson={taught}
+         inputStyle={{ padding: 8 }}
+         buttonStyle={{ minHeight: 44 }}
+       />
+diff --git a/tests/browser/notesWatchIt.mjs b/tests/browser/notesWatchIt.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b63517a4f57332ee21204c00f12ffffddc75d15
+--- /dev/null
++++ b/tests/browser/notesWatchIt.mjs
+@@ -0,0 +1,165 @@
++// "Watch it" on a note card, in a real browser, with the switches it needs on:
++//
++//   npx vite --config tests/browser/notesWatchIt.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort &
++//   node tests/browser/notesWatchIt.mjs
++//
++// A student: the button is on the card with an example and on no other; nothing
++// is fetched before the press; it plays by itself to the end, pauses, slows,
++// stops moving; the card comes back as it was; keyboard only; reduced motion; a
++// 360 px phone; 200% text; dark; behind the Notes button; nothing graded or
++// kept. A teacher: only questions whose example moves are offered.
++//
++// Exits non-zero on any failure. Screenshots: tests/browser/artifacts/notesWatchIt.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const ORIGIN = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
++const ARTIFACTS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'artifacts/notesWatchIt');
++mkdirSync(ARTIFACTS, { recursive: true });
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const launch = { args: ['--no-sandbox'] };
++if (process.env.CHROMIUM_PATH) launch.executablePath = process.env.CHROMIUM_PATH;
++const browser = await chromium.launch(launch);
++const failures = [];
++const check = (ok, label, detail = '') => {
++  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail !== '' ? `: ${String(detail).replace(/\s+/g, ' ')}` : ''}`);
++  if (!ok) failures.push(label);
++};
++const open = async ({ width = 1366, height = 768, textScale = 1, dark = false, still = false, query = 'opening=1&watch=1' } = {}) => {
++  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: still ? 'reduce' : 'no-preference' });
++  const page = await context.newPage();
++  page.setDefaultTimeout(20000);
++  page.on('pageerror', (error) => check(false, 'page error', String(error)));
++  const fetched = [];
++  page.on('request', (request) => fetched.push(new URL(request.url()).pathname));
++  if (textScale !== 1) await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 16 * textScale, fixed: 13 * textScale } });
++  await page.goto(`${ORIGIN}/tests/browser/classworkNotes.html?${query}`, { waitUntil: 'networkidle' });
++  if (dark) await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
++  return { page, fetched, close: () => context.close(), shot: (name) => page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`) }) };
++};
++const place = (page) => page.locator('[data-notes-watch] [data-example-progress]').innerText();
++const focused = (page) => page.evaluate(() => document.activeElement?.innerText || document.activeElement?.tagName || '');
++const secondCard = async (page) => { await page.locator('[data-classwork-notes]').waitFor(); await page.locator('[data-notes-next]').click(); };
++const press = async (page) => { await page.locator('[data-notes-watch-it]').click(); await page.locator('[data-notes-watch] [data-worked-example-player]').waitFor(); };
++const drafts = (page) => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
++
++{
++  const { page, fetched, close, shot } = await open();
++  await page.locator('[data-classwork-notes]').waitFor();
++  check(!(await page.locator('[data-notes-watch-it]').count()), 'a card with no example has no button');
++  await secondCard(page);
++  await page.locator('[data-notes-word="slope"]').click();
++  check(await page.locator('[data-notes-watch-it]').innerText() === '▶ Watch it', 'the card with one has Watch it');
++  check(!fetched.some((file) => /NotesWatch|noteExamples|WorkedExamplePlayer/.test(file)), 'nothing of it is fetched before the press');
++  const before = await drafts(page);
++  await press(page);
++  check(!(await page.locator('[data-notes-card]').count()) && !(await page.locator('[data-notes-next]').isVisible()), 'the example takes the card\'s place, with one Back and one Next');
++  check(!(await page.locator('[data-notes-said]').isVisible()), 'and nothing about the card is left under it');
++  check(await focused(page) === 'Watch one worked out', 'focus goes to its name', await focused(page));
++  check(await page.locator('[data-moving-play]').getAttribute('data-moving-play') === 'pause', 'it is playing');
++  await page.waitForFunction(() => /^2 of/.test(document.querySelector('[data-notes-watch] [data-example-progress]').innerText));
++  await page.locator('[data-moving-play]').click();
++  const paused = await place(page);
++  await page.waitForTimeout(3500);
++  check(await place(page) === paused && await page.locator('[data-moving-play]').innerText() === 'Play', 'Pause holds it', paused);
++  await page.locator('[data-moving-again]').click();
++  check(await page.locator('[data-moving-again]').innerText() === 'Watch this step again', 'a step can be watched again');
++  await page.locator('[data-moving-words-list] summary').click();
++  await page.locator('[data-moving-slower]').check();
++  await page.locator('[data-moving-still]').check();
++  check(!(await page.locator('[data-moving-play]').count()), 'No movement stops it');
++  await page.locator('[data-moving-still]').uncheck();
++  await page.locator('[data-moving-slower]').uncheck();
++  await shot('laptop');
++  // Movement allowed again, the step finishes first.
++  await page.locator('[data-moving-play="play"]').click();
++  await page.locator('[data-notes-watch] [data-example-your-turn]').waitFor({ timeout: 30000 });
++  check(await page.locator('[data-example-next]').innerText() === 'Back to the note', 'it plays to its end, and the last button is Back to the note');
++  await page.locator('[data-example-next]').click();
++  await page.waitForTimeout(200);
++  check(/Notes · 2 of 3/.test(await page.locator('[data-notes-place]').innerText()) && await page.locator('[data-notes-card]').count() === 1 && await focused(page) === '▶ Watch it', 'the card is back, and focus with it');
++  check(await drafts(page) === before, 'nothing about watching is kept');
++  await page.locator('[data-notes-next]').click();
++  check(!(await page.locator('[data-notes-watch-it]').count()), 'a question no longer in the lesson gives no button');
++  await page.locator('[data-notes-start]').click();
++  await page.locator('[data-notes-control]').click();
++  await page.locator('[data-notes-sheet] [data-notes-next]').click();
++  await press(page);
++  check(await page.locator('[data-notes-sheet] [data-notes-watch]').count() === 1, 'and behind the Notes button');
++  await shot('behind-the-notes-button');
++  check(await page.evaluate(() => window.__mmGrades.length) === 0, 'nothing was graded');
++  await close();
++}
++{
++  const { page, close } = await open();
++  await secondCard(page);
++  for (let step = 0; step < 14 && await focused(page) !== '▶ Watch it'; step += 1) await page.keyboard.press('Tab');
++  await page.keyboard.press('Enter');
++  await page.locator('[data-notes-watch] [data-worked-example-player]').waitFor();
++  for (let step = 0; step < 14 && await focused(page) !== 'Pause'; step += 1) await page.keyboard.press('Tab');
++  await page.keyboard.press('Space');
++  check(await focused(page) === 'Play', 'the keyboard alone opens and pauses it', await focused(page));
++  for (let step = 0; step < 14 && await focused(page) !== 'Close'; step += 1) await page.keyboard.press('Shift+Tab');
++  await page.keyboard.press('Enter');
++  await page.waitForTimeout(200);
++  check(await focused(page) === '▶ Watch it', 'and closes it');
++  await close();
++}
++{
++  const { page, close } = await open({ still: true });
++  await secondCard(page);
++  await press(page);
++  await page.waitForTimeout(3000);
++  check(!(await page.locator('[data-moving-play]').count()) && /^1 of/.test(await place(page)), 'a device that asks for less motion: nothing starts');
++  await page.locator('[data-example-next]').click();
++  check(/^2 of/.test(await place(page)), 'and each finished step is one press');
++  await close();
++}
++for (const [name, options] of [['phone', { width: 360, height: 740 }], ['200% text on the phone', { width: 360, height: 740, textScale: 2 }], ['dark', { width: 360, height: 740, dark: true }]]) {
++  const { page, close, shot } = await open(options);
++  await secondCard(page);
++  await press(page);
++  await page.waitForFunction(() => /^2 of/.test(document.querySelector('[data-notes-watch] [data-example-progress]').innerText));
++  await page.locator('[data-moving-play]').click();
++  const problems = await page.evaluate(() => {
++    const wide = document.documentElement.clientWidth;
++    const found = document.documentElement.scrollWidth > wide + 1 ? ['the page scrolls sideways'] : [];
++    for (const button of document.querySelectorAll('[data-notes-watch] button')) {
++      const box = button.getBoundingClientRect();
++      if (box.height < 43.5) found.push(`"${button.innerText}" is ${box.height} px high`);
++      if (box.right > wide + 1) found.push(`"${button.innerText}" leaves the screen`);
++    }
++    return found;
++  });
++  check(!problems.length, `${name}: it all fits`, problems.join('; '));
++  await shot(name.replace(/\W+/g, '-'));
++  await close();
++}
++{
++  const { page, close } = await open({ query: 'role=dol&opening=1&watch=1' });
++  check(!(await page.locator('[data-notes-watch-it]').count()), 'never on a DOL');
++  await close();
++}
++{
++  const { page, close, shot } = await open({ query: 'setup=1' });
++  await page.locator('[data-notes-on]').check();
++  await page.locator('[data-notes-lines]').fill('To undo adding, [[subtract]] on both sides.\nA [[solution]] makes it true.');
++  const choices = page.locator('[data-notes-watch-choice]');
++  await choices.first().waitFor();
++  const offered = await choices.first().locator('option').allInnerTexts();
++  check(offered.length === 2 && offered[0] === 'No Watch it button' && /^Classwork question 2\. Plays: Solve .+ for x$/.test(offered[1]), 'a teacher is offered only the question whose example moves', offered.join(' | '));
++  check(!(await page.evaluate(() => window.__mmSetup.watch.some(Boolean))), 'and no card has one until it is picked');
++  await choices.first().selectOption('q2');
++  await page.locator('[data-notes-lines]').fill('A new [[card]] in front.\nTo undo adding, [[subtract]] on both sides.\nA [[solution]] makes it true.');
++  check(await page.evaluate(() => window.__mmSetup.watch.join()) === ',q2,', 'a card added in front leaves the example with its own card', await page.evaluate(() => window.__mmSetup.watch.join()));
++  await shot('teacher');
++  await page.evaluate(() => window.__mmMoveToDol());
++  await page.locator('[data-notes-watch-lost]').waitFor();
++  check(/^Card 2 has no Watch it button now/.test(await page.locator('[data-notes-watch-lost]').innerText()), 'the question is moved to the DOL: the teacher is told which card lost its example');
++  check(!(await page.evaluate(() => window.__mmSetup.watch.some(Boolean))), 'and the old pick is not kept to be saved');
++  await close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED:\n- ${failures.join('\n- ')}` : '\nAll passed.');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/browser/notesWatchIt.vite.config.mjs b/tests/browser/notesWatchIt.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..43d18d50435e4974ee8c2a58c62150d8f42203fd
+--- /dev/null
++++ b/tests/browser/notesWatchIt.vite.config.mjs
+@@ -0,0 +1,18 @@
++/*
++ * The app's own Vite config with the three switches "Watch it" needs ON. Used
++ * only by tests/browser/notesWatchIt.mjs; the shipped constants are not touched.
++ *
++ *   npx vite --config tests/browser/notesWatchIt.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort
++ */
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { defineConfig } from 'vite';
++import appConfig from '../../vite.config.js';
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const on = Object.fromEntries(['MOVING_EXPLANATIONS', 'CLASSWORK_NOTES', 'NOTES_WATCH_IT'].map((name) => [`globalThis.__${name}__`, 'true']));
++
++export default defineConfig(async (env) => {
++  const base = await appConfig(env);
++  return { ...base, root, cacheDir: path.join(root, 'node_modules/.vite-notes-watch-it-on'), define: { ...base.define, ...on } };
++});
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index 13555c6b095673b139bebb0b7aedf77eab0fec04..e5d862d2e33b2eac6c8529f2621d0b84b9dfa189 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -91,7 +91,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+   const imports = files.flatMap((file) => [...read(file).matchAll(/(?:from|import\()\s*'([^']+)'/g)].map((match) => match[1]));
+   assert.deepEqual([...new Set(imports)].sort(), [
+     '../../components/common/MathText.jsx', '../../questionDraftStorage.js', '../../studentSupport.js', '../../ui/srOnly.js', '../../useLocalDraftState.js',
+-    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './classworkNotes.js', 'react',
++    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', 'react',
+   ], 'a new import has to be read here first');
+   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
+   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
+@@ -100,7 +100,7 @@ test('no grade, attempt, progress or mastery can move: a note is no question and
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+   const gate = executableSource(read('src/QuestionEngineGate.jsx'));
+   assert.match(gate, /<LazyClassworkNotesOpening notes=\{props\.classworkNotes\} studentProfile=\{props\.studentProfile\} skip=\{Boolean\(props\.assignmentLocked\) \|\| \(Number\(props\.questionRecord\?\.totalAttempts\) \|\| 0\) > 0\}>/);
+-  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \/>/);
++  assert.match(engine, /<LazyClassworkNotes key=\{classworkNotes\.generation\} lines=\{classworkNotes\.lines\} draftKey=\{classworkNotes\.draftKey\} readAloud=\{supportedTextReadAloud\} translation=\{supportedTextTranslation\} \{\.\.\.\(globalThis\.__NOTES_WATCH_IT__ \? \{ watch: classworkNotes\.watch \} : \{\}\)\} \/>/);
+   // A DOL is refused here as well as by classworkNotesFor, so one slip is not enough to show them.
+   assert.match(engine, /const classworkNotesOffered = globalThis\.__CLASSWORK_NOTES__ && !dolMode && Boolean\(classworkNotes\);/);
+   // Notes that cannot load never stand between a student and the question.
+diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2bc32396548dc602fc8cc079f5ce689bd9e120f9
+--- /dev/null
++++ b/tests/platform/notesWatchIt.test.mjs
+@@ -0,0 +1,188 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { classworkNotesSetting, noteLinesFromTips, picksAfterEdit } from '../../src/platform/notes/classworkNotes.js';
++import { exampleMoves, keptPicks, noteExampleFor, noteExampleChoices, noteExampleForTip } from '../../src/platform/notes/noteExamples.js';
++import { compileAuthoringIntentV5 } from '../../src/platform/contract/authoringIntentV5.js';
++import { assignmentProblemKeys, workedExampleFor } from '../../src/platform/supports/workedExample/examplePlayer.js';
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { NOTES_WATCH_IT } from '../../functions/shared/learningDesignSwitches.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const lessonOf = (file) => compileAuthoringIntentV5(JSON.parse(read(`teacher-import-jsons/${file}`))).package;
++const equations = lessonOf('algebra1-module3/T1_L1_Solving_Linear_Equations.json');
++const LINE = 'To undo adding, [[subtract]] the same number.';
++// Each switch's constant is read when a function runs, so a test sets it and puts it back.
++const switchedOn = (run) => {
++  const names = ['__NOTES_WATCH_IT__', '__MOVING_EXPLANATIONS__'];
++  const before = names.map((name) => globalThis[name]);
++  names.forEach((name) => { globalThis[name] = true; });
++  try { return run(); } finally { names.forEach((name, index) => { globalThis[name] = before[index]; }); }
++};
++
++test('off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it', async () => {
++  assert.equal(NOTES_WATCH_IT, false);
++  const { default: config } = await import('../../vite.config.js');
++  const built = await config({ command: 'build', mode: 'production' });
++  assert.equal(built.define['globalThis.__NOTES_WATCH_IT__'], 'false');
++  // It plays a moving example on a note card: without either of those it is off whatever it says.
++  assert.match(read('vite.config.js'), /JSON\.stringify\(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS\)/);
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: [LINE], watch: ['q1'] }), { on: true, cards: [LINE] });
++  // Every line that names it asks the build's constant first.
++  for (const [file, places] of [
++    ['src/platform/notes/ClassworkNotes.jsx', ["lazy(() => import('./NotesWatch.jsx'", 'watchedQuestion(watch, lines, card)', "WatchCard : 'div'"]],
++    ['src/platform/notes/ClassworkNotesOpening.jsx', ['{ watch: notes.watch }']],
++    ['src/QuestionEngine.jsx', ['{ watch: classworkNotes.watch }']],
++    ['src/app/student/assignmentWorkspaceView.jsx', ['{ watch: { ids:']],
++    ['src/components/teacher/LessonPreflightModal.jsx', ['{ lesson: workingAssignmentV5 }']],
++    ['src/components/teacher/ClassworkNotesSetup.jsx', ["lazy(() => import('./NotesWatchSetup.jsx'", '<LazyWatchSetup ']],
++  ]) {
++    const source = executableSource(read(file));
++    for (const place of places) {
++      assert.equal(source.split(place).length, 2, `${file}: ${place}`);
++      assert.match(source.slice(0, source.indexOf(place)).slice(-260), /globalThis\.__NOTES_WATCH_IT__ (?:&&|\?)/, `${file}: ${place}`);
++    }
++  }
++});
++
++test('on, a card\'s example is stored beside it, and only where one was picked', () => switchedOn(() => {
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: [LINE, ' ', 'A [[solution]] is true.'], watch: ['', 'gone', 'q2'], graded: 'yes' }), { on: true, cards: [LINE, 'A [[solution]] is true.'], watch: ['', 'q2'] });
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: [LINE], watch: [''] }), { on: true, cards: [LINE] });
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: [LINE], watch: 'q1' }), { on: true, cards: [LINE] });
++  assert.deepEqual(classworkNotesSetting(null), { on: false, cards: [] });
++}));
++
++test('while the teacher types, an example stays with its own card', () => {
++  assert.deepEqual(picksAfterEdit(['a', 'b'], ['q1', 'q2'], ['new', 'a', 'b']), ['', 'q1', 'q2']);
++  assert.deepEqual(picksAfterEdit(['a', 'b'], ['q1', 'q2'], ['b']), ['q2']);
++  assert.deepEqual(picksAfterEdit(['a', 'b'], ['q1', 'q2'], ['a', 'b reworded']), ['q1', 'q2']);
++  assert.deepEqual(picksAfterEdit([], [], ['a']), ['']);
++});
++
++test('a teacher is offered only questions whose example moves, and the student gets that same example', () => switchedOn(() => {
++  const choices = noteExampleChoices(equations);
++  assert.ok(choices.length >= 1);
++  const questions = equations.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role })));
++  const items = assignmentProblemKeys(questions);
++  for (const choice of choices) {
++    assert.match(choice.place, /^(Classwork|Practice) question \d+$/);
++    const example = noteExampleFor(questions.find((question) => question.questionId === choice.id), { questions, lessonSupports: equations.lessonSupports });
++    assert.ok(exampleMoves(example));
++    assert.equal(example.prompt, choice.plays);
++    assert.equal(example.onNote, true);
++    assert.ok(!items.has(example.prompt.toLowerCase().replace(/[\s$]+/g, '')), 'never an item on the assignment');
++  }
++  // A lesson with none offers none.
++  assert.deepEqual(noteExampleChoices({ sections: [{ role: 'classwork', questions: [{ questionId: 'q', type: 'numeric', prompt: 'What is 2 + 2?' }] }] }), []);
++  assert.deepEqual(noteExampleChoices(null), []);
++}));
++
++test('never a DOL, quiz or test question\'s example', () => switchedOn(() => {
++  const moving = noteExampleChoices(equations)[0];
++  const question = equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id);
++  for (const activityRole of ['dol', 'quiz', 'test']) assert.equal(noteExampleFor({ ...question, activityRole }), null, activityRole);
++  assert.deepEqual(noteExampleChoices({ ...equations, sections: equations.sections.map((section) => ({ ...section, role: 'dol' })) }), []);
++  assert.equal(noteExampleFor(null), null);
++}));
++
++test('only Classwork and Practice are offered, whatever moves in the other sections', () => switchedOn(() => {
++  const [moving] = noteExampleChoices(equations);
++  const question = equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id);
++  const lesson = { ...equations, sections: [{ role: 'warmup', questions: [question] }, { role: 'classwork', questions: [{ questionId: 'plain', type: 'numeric', prompt: 'What is 2 + 2?' }] }] };
++  assert.ok(exampleMoves(noteExampleFor({ ...question, activityRole: 'warmup' }, { questions: [question] })), 'control: it does move');
++  assert.deepEqual(noteExampleChoices(lesson), []);
++}));
++
++test('a question whose numbers vary by student is not offered, and plays nothing', () => switchedOn(() => {
++  const [moving] = noteExampleChoices(equations);
++  const fixed = { ...equations.sections.flatMap((section) => section.questions).find((entry) => entry.questionId === moving.id), activityRole: 'classwork' };
++  // The same question, with two versions for students to be given.
++  const varied = { ...fixed, variants: [{ prompt: fixed.prompt }, { prompt: `${fixed.prompt} ` }] };
++  assert.ok(noteExampleFor(fixed, { questions: [fixed] }), 'control: with one version it plays');
++  assert.equal(noteExampleFor(varied, { questions: [varied] }), null);
++  assert.deepEqual(noteExampleChoices({ sections: [{ role: 'classwork', questions: [varied] }] }), []);
++
++  // And in the lesson files that have both kinds: what is offered reads the same for every student.
++  let offered = 0;
++  let varies = 0;
++  for (const file of ['T1_L1_Solving_Linear_Equations', 'T2_L1_Solving_Systems_by_Graphing']) {
++    const lesson = lessonOf(`algebra1-module3/${file}.json`);
++    const ids = new Set(noteExampleChoices(lesson).map((choice) => choice.id));
++    for (const question of lesson.sections.filter((section) => ['classwork', 'practice'].includes(section.role)).flatMap((section) => section.questions)) {
++      const versions = new Set(Array.from({ length: 30 }, (_, index) => JSON.stringify(generateQuestion(question, `lesson|student-${index}|${question.questionId}`))));
++      if (versions.size > 1) { varies += 1; assert.ok(!ids.has(question.questionId), `${file}: ${question.questionId}`); }
++      offered += ids.has(question.questionId) ? 1 : 0;
++    }
++  }
++  assert.ok(offered >= 1, 'control: some are offered');
++  assert.ok(varies >= 1, 'control: some vary');
++}));
++
++test('an item on the assignment is never the example, even where it would have been', () => switchedOn(() => {
++  const questions = equations.sections.flatMap((section) => section.questions.map((question) => ({ ...question, activityRole: section.role })));
++  let held = 0;
++  for (const choice of noteExampleChoices(equations)) {
++    const question = questions.find((entry) => entry.questionId === choice.id);
++    // The teacher adds, on the DOL, the very problem the card would have played.
++    const withIt = [...questions, { questionId: 'added', activityRole: 'dol', type: 'numeric', prompt: choice.plays }];
++    assert.ok(assignmentProblemKeys(withIt).size > assignmentProblemKeys(questions).size, 'control: it is a new item');
++    assert.notEqual(noteExampleFor(question, { questions: withIt, lessonSupports: equations.lessonSupports })?.prompt, choice.plays, choice.place);
++    held += 1;
++  }
++  assert.ok(held >= 1);
++}));
++
++test('a generated example here is not the one its question opens with', () => switchedOn(() => {
++  const stored = { questionId: 'q', type: 'stepAlgebra', equation: '3x + 5 = 20', activityRole: 'classwork' };
++  const here = noteExampleFor(stored, { questions: [stored] });
++  const there = workedExampleFor(stored, { seed: 0, sectionRole: 'classwork', assignmentProblems: assignmentProblemKeys([stored]) });
++  assert.ok(here && there);
++  assert.equal(here.source, there.source);
++  assert.notEqual(here.prompt, there.prompt);
++}));
++
++test('a pick whose question changed is dropped in Pre-Flight, so the list and the card agree', () => {
++  const choices = [{ id: 'q1' }, { id: 'q2' }];
++  assert.deepEqual(keptPicks(['q1', 'gone', '', 'q2'], choices), ['q1', '', '', 'q2']);
++  assert.deepEqual(keptPicks(['q1'], []), ['']);
++});
++
++test('"Match for me": a tip\'s own question first, then its standard, else nothing', () => {
++  const choices = [{ id: 'q1', standard: 'A.5A' }, { id: 'q2', standard: 'A.5A' }];
++  assert.equal(noteExampleForTip({ questionId: 'q2', primaryStandard: 'A.5A' }, choices), 'q2');
++  assert.equal(noteExampleForTip({ questionId: 'q9', primaryStandard: 'A.5A' }, choices), 'q1');
++  assert.equal(noteExampleForTip({ questionId: 'q9', primaryStandard: 'A.2C' }, choices), '');
++  assert.equal(noteExampleForTip({ questionId: 'q9' }, [{ id: 'q1', standard: '' }]), '');
++  assert.equal(noteExampleForTip(null, choices), '');
++});
++
++test('watching is not graded, recorded or kept, and is withheld wherever hints are', () => {
++  for (const file of ['src/platform/notes/NotesWatch.jsx', 'src/platform/notes/noteExamples.js']) {
++    assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onSpotTheMistake|writeQuestionDraft|localStorage|sessionStorage|firebase|fetch\(/, file);
++  }
++  assert.match(executableSource(read('src/app/student/assignmentWorkspaceView.jsx')), /globalThis\.__NOTES_WATCH_IT__ && runtimeQuestionActivityPolicy\?\.hintsAllowed !== false\s*\? \{ watch: \{/);
++});
++
++test('the button is on a card whose question is still in the lesson, and on no other', async () => {
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__NOTES_WATCH_IT__': 'true' } });
++  try {
++    const { ClassworkNotesCards } = await server.ssrLoadModule('/src/platform/notes/ClassworkNotes.jsx');
++    const drawn = (watch) => renderToStaticMarkup(React.createElement(ClassworkNotesCards, { lines: [LINE], draftKey: 'notes-watch-test', watch }));
++    const questions = [{ questionId: 'q1', activityRole: 'classwork' }];
++    assert.match(drawn({ ids: ['q1'], questions }), /data-notes-watch-it=""[^>]*><span aria-hidden="true">▶ <\/span>Watch it</);
++    for (const none of [null, undefined, {}, { ids: [''], questions }, { ids: ['gone'], questions }, { ids: ['q1'], questions: null }, { questions },
++      // Moved to the DOL, a quiz or the Warm-Up since the teacher picked it.
++      ...['dol', 'quiz', 'warmup'].map((activityRole) => ({ ids: ['q1'], questions: [{ questionId: 'q1', activityRole }] }))]) assert.doesNotMatch(drawn(none), /Watch it/);
++  } finally { await server.close(); }
++});
++
++test('the tips of a real lesson can be matched to an example that moves', () => switchedOn(() => {
++  const choices = noteExampleChoices(equations);
++  const matched = equations.sections.filter((section) => section.role === 'classwork').flatMap((section) => section.questions)
++    .flatMap((question) => noteLinesFromTips([question]).map(() => noteExampleForTip(question, choices)));
++  assert.ok(matched.filter(Boolean).length >= 1, JSON.stringify(matched));
++}));
+diff --git a/tests/platform/workedExamplePlayer.test.mjs b/tests/platform/workedExamplePlayer.test.mjs
+index 0eecb63b4b9db18ec3849fc0fb149b2c21677029..88bc1743673cc6d1abe48a6f61622d9d363299a8 100644
+--- a/tests/platform/workedExamplePlayer.test.mjs
++++ b/tests/platform/workedExamplePlayer.test.mjs
+@@ -682,7 +682,7 @@ test('the player draws one slide, with Back and Next, in a polite live region',
+   const player = executableSource(read('src/platform/supports/workedExample/WorkedExamplePlayer.jsx'));
+   const next = region(player, 'const next = () => {', '};', 'Next');
+   assert.match(next, /if \(slide\.last\) onYourTurn\?\.\(\);\s*else \{ setDirection\('next'\); setPosition\(at \+ 1\); \}/);
+-  assert.match(player, /\{slide\.last \? EXAMPLE_YOUR_TURN_LABEL : 'Next'\}/);
++  assert.match(player, /\{slide\.last \? \(globalThis\.__NOTES_WATCH_IT__ && example\?\.onNote \? 'Back to the note' : EXAMPLE_YOUR_TURN_LABEL\) : 'Next'\}/);
+   assert.match(region(player, 'const back = () => {', '\n  };', 'Back'), /if \(!first\) \{ setDirection\('back'\); setPosition\(at - 1\); \}/);
+   // MOVEMENT IS DECORATION, AND REDUCED MOTION TURNS ALL OF IT OFF (owner decision 2026-12-02: the pop-up has
+   // colour and movement). The player sets no animation itself: each one is a class styled in SupportSheet.css,
+diff --git a/vite.config.js b/vite.config.js
+index 93b3e364efbf9182db8ba037f2c67ca05fa8fe9d..36588877f9f387382fc2957023ace60c2bef1e4a 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -10,6 +10,7 @@ import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitc
+ import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
+ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
++import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -119,6 +120,8 @@ export default defineConfig(() => {
+       'globalThis.__OWN_CLASS_CHOICES__': JSON.stringify(OWN_CLASS_CHOICES),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
++      // "Watch it" on a note card (the same module), OFF as shipped: folded out. It plays a moving example, so it needs both.
++      'globalThis.__NOTES_WATCH_IT__': JSON.stringify(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
