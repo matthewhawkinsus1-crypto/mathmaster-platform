@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-30, 03:46 UTC: step 2: items 3, 4, 1 and 5 are cut; the whole suite is running; no hash goes out before it ends
+
+**The lead, 03:39 UTC, in full:** "X6 received; I am putting it to the owner now. STEP 2, CLAIMED for you on my board now: items 1, 3, 4 and 5 with the files you name. Item 2 is NOT claimed: LessonPreflightModal.jsx is where the integrator's lesson-wording work (Q682, Q683) is; I am asking for its word on the board and you wait for it. Order: 3 and 4 first, then 1, then 5. Each its own patch after 0103; the line's READY end dfe325c7aaab / 2d06479e6cf5 is NOT to be disturbed: keep these in a second folder (slice-patches/track-sleek-look-step-2/) with their own ends. Each needs its audit again on this line, whole unit suite on the step's end before a hash goes out, first load, and the browser jobs that open the Library and Assignments. Item 4's sentence and the one or two bytes are owner-gated: I ask him when the patches are cut and audited, with a picture of 4. Report in one message per item."
+
+- **Cut on `2d06479e6cf5`, one after the other, ledger 0 after each:** 3, a lesson pressed in the Library opens in Assignments at that lesson; 4, Move to Folder says so when the save is refused; 1, the case review knows Plane Space by name; 5, the Library's chosen folder is told to a screen reader. The SERVER files and WORKFLOW-01 and 02 apply after them as they are, ledger 0.
+- **Against the older cuts:** 3 keeps track 2's lines at the top of `assignmentsTabView.jsx` and adds its own beside them; ledger records are made again. No other line changed.
+- **5 is new:** `aria-current` on the chosen folder; its test is red with any one of the three marks taken out.
+- **Near tests:** 70 of 70. **Running:** first load at each step, lint, `tests/tools`, the whole suite, then `teacher`, `teacher-new-view`, `app-urls`, `polish-screens` and `polish-screens-2`.
+
 ## 2026-12-30, 03:38 UTC: track 3 is READY (row 73 on the lead's board); a CLAIM for step 2 is sent; nothing is built
 
 **The lead, 03:36 UTC, in full:** "Track 3 is on my READY table as row 73, final at dfe325c7aaab / 2d06479e6cf5, with your list of what ran where. I do not ask for the earlier jobs again. Two things: (1) X6 is still open with the owner and I do not have its wording: send me the question in one sentence exactly as you would ask him, what a yes and a no each mean for 0019 to 0023, and a picture path if there is one. (2) Step 2 (new polish on Library, Assignments and Review): not yet. First send me a CLAIM: the rows from notes you ALREADY hold (no new walk or survey), the files each touches, bytes by measure.mjs, and which have no switch and so need the owner. I name it on the board before you start. The lines stay on c7d76ab2144f; do not re-cut on the new main unless the integrator names it."
