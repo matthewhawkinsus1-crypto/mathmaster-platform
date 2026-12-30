@@ -10,11 +10,11 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 
 | Patch | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| 01 the setting | `6b243e60c1c8` | `e0e6a530627c` | `5c49c41a3ee0` | with the auditor |
-| 02 class code count (detail with the owner) | `9a2d831f51d0` | `5c49c41a3ee0` | `6f87b8003f59` | with the auditor; waits for the integrator |
-| 03 by district, off | `f9f7b9f7e3f9` | `6f87b8003f59` | `cc98baa54e8a` | with the auditor; waits for the integrator |
+| 01 the setting | `6597ede55333` | `e0e6a530627c` | `9d7fe70d39d0` | with the auditor |
+| 02 class code count (detail with the owner) | `9a2d831f51d0` | `9d7fe70d39d0` | `43c53c70d41d` | with the auditor; waits for the integrator |
+| 03 by district, off | `f9f7b9f7e3f9` | `43c53c70d41d` | `3ef584d68782` | with the auditor; waits for the integrator |
 
-## What was run, on the end tree `cc98baa54e8a`
+## What was run
 
 | Run | Result |
 | --- | --- |
@@ -27,7 +27,9 @@ In `slice-patches/set-up-codes-by-district/`; its README says what each does.
 
 **The breaks** were made on the cut before 02 was split out. Two passed unseen at first. The tests they called for are in 03, and both are red now.
 
-**02 was cut again at 16:25 UTC.** The first cut (`6e2047fabebe`) broke the repository's rule on how a record's district is written, and the unit suite caught it. What it does is unchanged. 03's file is the same; its end tree moved.
+**02 was cut again at 16:25 UTC.** `6e2047fabebe` is withdrawn: it broke the repository's rule on how a record's district is written, and the unit suite caught it. What it does is unchanged. 03's file is the same; its end tree moved.
+
+**01 was cut again at 16:40 UTC.** `6b243e60c1c8` is withdrawn: it lacked the new switch's row on the page of every switch. The row is the only change. 02 and 03 are the same files; their trees moved. The runs above were on `cc98baa54e8a`, the same tree without the row; `switchLedger.test.mjs` passes on all three new trees.
 
 ## Not run
 

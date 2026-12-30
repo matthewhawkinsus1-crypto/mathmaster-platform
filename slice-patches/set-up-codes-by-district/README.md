@@ -4,9 +4,9 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` on `claude/lane-after-release-s
 
 | Patch | What it is | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `01-WHETHER-A-DISTRICT-USES-SET-UP-CODES.patch` | A new file that answers whether a district uses set-up codes. Nothing loads it yet. | `6b243e60c1c807c6d103de3efb9fe9acb255c3323b7d072f703b7aa104739ddd` | `5c49c41a3ee002f3213f03a61dd26de3ad42363e` |
-| `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `9a2d831f51d0cfdf9496f83c2d913a0a7df26e2ebdbeff07a946b2207b77acd1` | `6f87b8003f598b038da82b3acc3db6ce15938fa4` |
-| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `f9f7b9f7e3f944075bd7f095a532255ed4731ec920c438c98d16916895a3525c` | `cc98baa54e8a7ae16f4ebb7d91754ddcb5aec960` |
+| `01-WHETHER-A-DISTRICT-USES-SET-UP-CODES.patch` | A new file that answers whether a district uses set-up codes. Nothing loads it yet. | `6597ede55333914688e270891208eb2d6308682350739754492acdd81f29d084` | `9d7fe70d39d083c58914e914091370bd30eaf883` |
+| `02-CLASS-CODE-COUNT.patch` | A mend, with no switch. Detail with the owner. | `9a2d831f51d0cfdf9496f83c2d913a0a7df26e2ebdbeff07a946b2207b77acd1` | `43c53c70d41d37ac1f593e910a402a64cc287978` |
+| `03-SET-UP-CODES-BY-DISTRICT-OFF.patch` | The server asks the district's own setting, behind `SETUP_CODES_BY_DISTRICT`, off. | `f9f7b9f7e3f944075bd7f095a532255ed4731ec920c438c98d16916895a3525c` | `3ef584d68782438dc21634a283dda650ffb72a0d` |
 
 02 also applies alone on the base (tree `fab820f4e218743b1429e91d3d6b8480615cc7f6`). 03 needs 01 and 02.
 
