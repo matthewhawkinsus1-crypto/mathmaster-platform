@@ -53,9 +53,14 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | `26-RULES-ONLY-past-classes-and-sign-in-off` | `e94e3c519ccf5a6d053cf55c9292d8999e008880cbce194929879ba782d8a082` | `ba4024c3590d` | teacher view lane 1b, unchanged; audit nine TAKE; changes `firestore.rules` |
 | `27-past-classes-and-sign-in-off-on-the-screens` | `5bf8177201354e30c2ef17a298f17d31530afe2bf5c6ff5f2e54a733001bc8b1` | `b8f57b0f8e47` | teacher view lane 1, unchanged; Q719; audit nine TAKE |
 
-- **27 must never ship before 26's rules are live.** 27 trusts two things on a roster row that only 26 stops a browser from writing.
+- **27 must never ship before 26's rules are live.** 26 is a roster row: two fields only the server may set.
+- Straight after 26, off the line too, comes the rules lane's patch `7ce9d19bde67`, once audited: a roster row: two fields only the server may set.
 - **Which release:** not releases 1, 2 or 3 of this line, nor the piece after 2: none of them changes `firestore.rules`. 26 goes in a rules release of its own,
   the first after them for which the integrator has the owner's yes for the rules, by number. 27 goes in the website release after that, once the live rules are read back.
+
+**Waiting for the owner's yes, not on the list:** the tool-sample lane's set (`claude/lane-tool-sample-never-graded` at `9cb900912`; audit ten TAKE). Its 1 to 8
+add bytes to the first loads, asked as Q737; its 9, 10 and two counts, Q738. Tried after 32: 1 to 8 join, with both sides kept in
+`TransformationsLab.jsx` (two imports) and its ledger record; tree `c965e90e0821`.
 
 **Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
