@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "compilerSchemaVersion": 2,
   "releaseLine": "course",
-  "releaseId": "course-path-v2-65a44afd38ab611f",
-  "contentHash": "65a44afd38ab611f17abf0622382ace868bfa134d51f820dfb00b665b1c49482",
+  "releaseId": "course-path-v2-c5e9fdbd4f7a3672",
+  "contentHash": "c5e9fdbd4f7a367218799fff2979cb750a7a341727969081e7a4c653c051318f",
   "questionCount": 1178,
   "courses": [
     "grade6",
@@ -42,8 +42,8 @@
     {
       "courseId": "algebra1",
       "file": "algebra1_pathQuestionBank_seed.json",
-      "sha256": "b8a38f7494965fb01e924e3d85847fd508e539ba27e84e869fd3ff9bcb7591af",
-      "bytes": 964723
+      "sha256": "7f01781243367ea1e9172c7a3ce3625beeaa82fe92f07476e472391e7c4f21f6",
+      "bytes": 965119
     },
     {
       "courseId": "algebra2",
@@ -2864,28 +2864,28 @@
       "id": "mm_A_4C_v2_linear-regression-context-extrapolation",
       "familyId": "mathmaster:A.4C:v2-linear-regression-context-extrapolation",
       "courseId": "algebra1",
-      "contentHash": "4891c5b686acef25175b742e0a5653c984bb950e412e9b84011f96a1d0163e15",
+      "contentHash": "cf85e3c0e8acddd5752cb75e41f21a0bc58b82333b6ef8fb04aac73a54dfe0d0",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-error-two-points",
       "familyId": "mathmaster:A.4C:v2-linear-regression-error-two-points",
       "courseId": "algebra1",
-      "contentHash": "dff11b672d790d8483b1e252f49f29f1034cca8e5a7e63b2bfb4c45bf51d41bf",
+      "contentHash": "f12c28e78009124ef29c496613d8aa45554bdf6ab485ba3cbf6ce2f5497ed13a",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-interpolation",
       "familyId": "mathmaster:A.4C:v2-linear-regression-interpolation",
       "courseId": "algebra1",
-      "contentHash": "6f59b5cc7c68cfd774615aec07345691be4658fb7519c0d100f9bf0db14f655b",
+      "contentHash": "7130a0668483063a88705d3f408626190239c367f0103036e670ce9eb70e5234",
       "samples": 12
     },
     {
       "id": "mm_A_4C_v2_linear-regression-noisy",
       "familyId": "mathmaster:A.4C:v2-linear-regression-noisy",
       "courseId": "algebra1",
-      "contentHash": "3b4baa36f08390b96eb88c803d039b89bb13b0cd6fbedd0221181ef2eced09e5",
+      "contentHash": "b0a555d2b3dd39b26b268eddd1d2ef21da0ccf3e36ee9a28ae235f650cf300b6",
       "samples": 12
     },
     {
@@ -8301,10 +8301,10 @@
     }
   ],
   "build": {
-    "builtAt": "2026-12-25T19:47:27.487Z",
+    "builtAt": "2026-12-25T20:00:35.157Z",
     "builtBy": "scripts/build-course-path-release-v2.mjs",
-    "gitCommit": "2f2e932ce8b23daf699e3ea31d1b4e091c8b33c0",
-    "nodeVersion": "v22.23.5",
-    "certificationMs": 1154
+    "gitCommit": "92c7fee40ce24baabbc5dcf44386c213a37c425c",
+    "nodeVersion": "v22.24.0",
+    "certificationMs": 1554
   }
 }

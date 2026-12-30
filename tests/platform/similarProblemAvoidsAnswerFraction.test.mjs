@@ -63,7 +63,12 @@ test('no worked sibling of a regression question matches the fraction spelling o
     }
   }
   assert.deepEqual(matched.slice(0, 5), [], `${matched.length} siblings match`);
-  assert.deepEqual(seen, { siblings: 1800, withheld: 40, withFraction: 240 });
+  // 40 before the four Algebra I regression families got tolerances of their own
+  // (docs/plans/switch-ledger/notes/path-bank-regression-tolerance.md). A sibling
+  // is withheld when its answer states a number this question would accept. Four
+  // questions accept fewer numbers now, so their 20 siblings are safe to show. The
+  // 20 left are four questions of the clean family, whose settings did not change.
+  assert.deepEqual(seen, { siblings: 1800, withheld: 20, withFraction: 240 });
 });
 
 test('nor the fraction spelling of an intercept or a prediction', () => {

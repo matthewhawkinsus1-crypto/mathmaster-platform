@@ -12261,6 +12261,9 @@
         }
       ],
       "predictionX": 7,
+      "slopeTolerance": 0.03,
+      "interceptTolerance": 0.05,
+      "predictionTolerance": 0.15,
       "solutionReview": {
         "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
@@ -12436,6 +12439,9 @@
         }
       ],
       "predictionX": 2.5,
+      "slopeTolerance": 0.03,
+      "interceptTolerance": 0.05,
+      "predictionTolerance": 0.15,
       "context": {
         "title": "Calibration data"
       },
@@ -12522,6 +12528,9 @@
         }
       ],
       "predictionX": 8,
+      "slopeTolerance": 0.03,
+      "interceptTolerance": 0.05,
+      "predictionTolerance": 0.15,
       "context": {
         "title": "School trend data"
       },
@@ -12608,6 +12617,9 @@
         }
       ],
       "predictionX": 6,
+      "slopeTolerance": 0.03,
+      "interceptTolerance": 0.05,
+      "predictionTolerance": 0.15,
       "solutionReview": {
         "headline": "Find the regression equation first. Then use it to predict.",
         "reasoning": [
