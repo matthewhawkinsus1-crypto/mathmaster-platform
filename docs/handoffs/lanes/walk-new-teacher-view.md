@@ -9,7 +9,10 @@ Asked by the lanes lead: set 1 has the owner's yes (W1, W2, told to me by the le
 - **File:** `slice-patches/walk-new-teacher-view/on-after-release-7e54fc738/SET-1.patch`, sha256 `5e223e8a0f1316266c8199383a5b78234ebe769b2e05bb51b47c15301de673b2`, tree `bb68af84a813`. Its three parts stand beside it, in order 1, 2, 3.
 - **What moved:** nothing. Every added and removed line is the same as in the last set 1 (`200d031e3947`).
 - **Ledger, one step from that tip:** exit 0. **Edited existing checks:** none. **Server functions touched:** none.
-- **Whole platform suite on `bb68af84a813`:** running.
+- **Whole platform suite on `bb68af84a813`,** ended 07:30: 25,567 tests, 25,565 pass, 0 fail, 2 skipped by the tests themselves.
+- **`npm run audit:theme-colors`: red, and it is the base's own.** All its lines name `GoalEvidencePage.jsx`, which set 1 does not touch.
+- **Worksheet audit, 30 December: TAKE,** read line by line; 359 near tests, 0 fail; 3 planted faults, 3 red.
+- **Where the owner's yes stands:** the lanes lead's board, OWNER'S ANSWERS, group 13, 16:22 UTC on 25 December. W1 is its T1; W2 is its T2, T3 and T4.
 - **Not run:** any browser job, by the lead's order.
 - **Sets 2 to 7** wait for the owner and are cut once, after his answers.
 
