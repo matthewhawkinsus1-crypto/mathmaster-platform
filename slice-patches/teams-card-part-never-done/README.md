@@ -18,6 +18,6 @@ First load: +0 / +0 / +0 bytes (sign-in / student Home / teacher Home), by `slic
 - Full platform suite on `4be36a3b6`: 25,572 tests, 25,549 green, 2 skipped, 21 red, none from this patch. Twenty need commit signing, which the test sandbox lacks; their files are green outside it (59 of 59). One, `recordsWithoutDistrict`, is red on the plain base too and is mended on the launch line (`5e8730b0c`).
 - CI jobs run here and green: Live Challenge finish, family emails, student, student grade journeys, teacher, teacher new view, isolation, classes. The audits job had one red step, the colours of the goals page's printed copy: it is the base's, and the after-release lane has mended it.
 - On `dbba8e702` the patch applies clean (tree `2d9646d6d69179360a2caa6ff6bf8138afa3a326`), and the 197 tests round it are green.
-- Not run here: the other 47 of the 58 CI job runs, four of which are the full suite in parts.
+- Not run here: the other 49 of the 58 CI job runs. Five of those were covered by hand: the full suite (its four parts) and the switch ledger.
 
 No test was changed, skipped or loosened.
