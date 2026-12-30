@@ -150,7 +150,8 @@ export default attendanceByStudentForDay;
  *   liveToday            a record last heard from before today is not today's
  *   calmWhenNothingOpen  when the class has nothing it can open, a student with
  *                        nothing open is not late: "No assignment open", no
- *                        alarm, no advice about their device
+ *                        alarm, no advice about their device. The same with no
+ *                        class in session, lessons open or not: "Not in a lesson"
  *
  * They live here because both Homes already fetch this file: a file of their own cost
  * the first load more, and livePresence.js is on every student's page.
@@ -161,13 +162,13 @@ export const startOfDay = (nowValue) => new Date(nowValue).setHours(0, 0, 0, 0);
 export const liveToday = (live, dayStartMs) => (live && (toMillis(live.updatedAt) ?? dayStartMs) >= dayStartMs ? live : null);
 
 /** `summary` is summarizeLiveClass's answer (livePresence.js); returned as it came unless nothing is open. */
-export const calmWhenNothingOpen = (summary, nothingOpen) => { // true, or 'test' while the class sits one
+export const calmWhenNothingOpen = (summary, nothingOpen) => { // true, 'test' while the class sits one, or 'between' with no class in session
   if (!nothingOpen) return summary;
   // In a Test, one who worked and then left a lesson (leftTheLesson.js) may be testing too.
   const idle = (row) => row.flags.includes(LIVE_FLAGS.NOT_STARTED) || (row.leftLesson && nothingOpen === 'test');
   const rows = [
     ...summary.rows.filter((row) => !idle(row)),
-    ...summary.rows.filter(idle).map((row) => ({ ...row, flags: [], severity: LIVE_SEVERITY.OK, headline: nothingOpen === 'test' ? 'Not in a lesson' : 'No assignment open', nothingOpen: true })),
+    ...summary.rows.filter(idle).map((row) => ({ ...row, flags: [], severity: LIVE_SEVERITY.OK, headline: nothingOpen === true ? 'No assignment open' : 'Not in a lesson', nothingOpen: true })),
   ];
   return { ...summary, rows, counts: { ...summary.counts, needsAttention: rows.filter((row) => row.severity === LIVE_SEVERITY.ALERT).length } };
 };

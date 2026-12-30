@@ -811,8 +811,11 @@ export default function LiveClassMonitor({
   const eligibleAssignmentIds = useMemo(() => new Set(eligibleAssignments.map((assignment) => String(assignment.id))), [eligibleAssignments]);
   const teachableAssignments = eligibleAssignments;
   // The class has nothing it can open, or is sitting a Test, so nobody in it is late (liveAttendance.js).
-  const testLine = testOpenLine(eligibleAssignments, activeClassId, getPeriodWindow(classSchedule, activeClassPeriodLabel, nowValue), nowValue);
-  const nothingOpen = testLine ? 'test' : Boolean(activeClassId) && eligibleAssignments.length === 0;
+  const bell = getPeriodWindow(classSchedule, activeClassId ? activeClassPeriodLabel : classPeriod, nowValue);
+  const testLine = testOpenLine(eligibleAssignments, activeClassId, bell, nowValue);
+  // Nor is anybody late with no class in session: every period together, or the period of a bell that has rung. A period
+  // picked by hand that has no bell times is watched as before: no clock can say it is over.
+  const nothingOpen = testLine ? 'test' : activeClassId ? eligibleAssignments.length === 0 : !(bell ? nowValue >= bell.start && nowValue <= bell.end : classPeriod !== 'all') && 'between';
 
   // Switching class starts the room over: no assignment, question position or
   // "checked" mark from the previous class may carry into this one. The
