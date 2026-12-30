@@ -1,6 +1,6 @@
 # R5, an unmarked sign-in counts only while there is one district: the prompt for the owner's terminal
 
-**It is not ready to paste.** The integrator fills in every `<…>` below once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
+**It is not ready to paste.** Only the commit to release is still missing, `<R5_COMMIT>`. The integrator fills it in once it is merged, and says so. Until then nothing here can run: `names.sh` refuses a blank.
 
 **This page is not a yes.** It releases R5, the switch `claimRequired`, on its own typed yes. It writes no record. Not run by anybody yet.
 
@@ -12,6 +12,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 - **Once a second district is made active, a person or a staff record without the mark is refused.** So this release protects that later day.
 - If the list of districts cannot be read for a moment, a person reads "try again" instead of being let in by a guess.
 - The release tool itself refuses this release without a readiness report that is READY from top to bottom.
+- It also carries a safety update of one part that the server uses, `node-forge` (your Q687). Nobody sees it.
 
 ## What the integrator fills in
 
@@ -19,16 +20,17 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 |---|---|
 | Live before it | `9c66336b559e99ab2a5b130501ab909295211c06`: R6 |
 | The commit to release | `<R5_COMMIT>` |
-| Its tree | starts `e0804bfd27fa`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in order | `<R5_PULL_REQUESTS>` |
-| Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `oneKnownDistrict.js` |
+| Its tree | starts `fdfa6f175641`. **Another tree means `main` holds something else: this page is measured again first** |
+| Pull requests, in order | `1033` (the safety update of `node-forge`, a longer time limit for the checks, and tests) and `1034` (R5) |
+| Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/districtRequest.js`, `districtGuard.js`, `districtStamp.js`, `oneKnownDistrict.js`; and from 1033 the two lists of parts, `functions/package-lock.json` and `functions-path-admin/package-lock.json` |
 | Website, rules, index | no source of the website, no rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | `Q697` for this release (`Q696` was the merge) |
+| Since R6 | the Path questions were published on 30 December, closed at 01:21Z, and their log line has its label. No program was released: the live build is still R6's |
 
 Measured on 28 December on the last-three-switches lane's commit `d6fdd3328e85`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
-Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The check inside the release tool, alone, took the first report and refused the last. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label and with one account without a record. The check inside the release tool, alone, took the first report and refused the last. The switches read as step 1 says, and the functions' definitions are R4's. **Tried again on 30 December on the merged files, 1033 and R5 together (tree `fdfa6f175641`):** the same answers, 287 definitions identical, and the changed files are those of the table. **Not tried:** the release tool, not even its plan, the count of addresses, and anything against the real project.
 
 ---
 
@@ -49,7 +51,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: the page before this one says yes to all its points; no class is running; nobody merges to `main`.
+Ask me to confirm, and wait: R6's page and the page of the Path questions say yes to all their points; no class is running; nobody merges to `main`.
 
 ```
 mkdir -m 700 ~/mathmaster-r5
@@ -88,7 +90,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r5/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `e0804bfd27fa`; the log shows exactly `<R5_PULL_REQUESTS>`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `9c66336b559e99ab2a5b130501ab909295211c06`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `fdfa6f175641`; the log shows exactly two, `1033` and then `1034`. In the first list **six** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks` and `claimRequired`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`, and so is `knownDistrictsFromRecords`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `9c66336b559e99ab2a5b130501ab909295211c06`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -158,7 +160,7 @@ Expect: only the changed files of the table; `Every function's definition is ide
 
 STOP here. Tell me the commit, the pull requests, about how long, and the time. Then wait until I type exactly:
 
-`yes, release R5 (<NUMBER>), with the readiness report READY from top to bottom`
+`yes, release R5 (Q697), with the readiness report READY from top to bottom`
 
 ## 4. The release (this changes the live site)
 
