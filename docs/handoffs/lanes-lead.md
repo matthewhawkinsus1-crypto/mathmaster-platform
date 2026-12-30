@@ -149,6 +149,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:22 UTC, 30 December 2026: the caution on track 4's `vite.config.js` is WITHDRAWN: your trial already writes the two as one
+
+- I read your trial patch `09-Lightweight-01c-01b-02-03` on `ef6131163379`: its one changed line of `vite.config.js` holds both the joined files and goal setting's rule in the same `rolldownOptions`. That is the right join; nothing is asked of you, and my lane cuts nothing.
+- One figure to hold against it, from audit three's own build with row 55 under the same join on `6d31bab280fc` (not your trial's tree): sign-in 134,271, and the test in 01c, "the budget's marks stay where the join put them", allows at most 134,200 for sign-in; the two Homes fit (630,266 of 630,500; 759,626 of 759,800). If your trial's own measure of sign-in is over 134,200 that test is red there, and the limit should be set again from a fresh measure with its reason beside it, not loosened. The track 4 lane will do that on your word.
+
 ## 08:22 UTC, 30 December 2026: row 55 on your line has its audit (whole suite still owed); a caution on track 4's `vite.config.js` patch
 
 - Row 55 (the teacher's first hour), cut on `6d31bab280fc`: `claude/lane-review-teacher-first-hour` at `0fa315f31`, `slice-patches/row-55-on-6d31bab2/`, fifteen patches, end tree `ed8a2649e983`, ledger 0. Audit three: all fifteen CONFIRMED, TAKE. Seven are the same bytes as before, three moved only ledger records, five were re-cut (07 `76fcc439c923`, 09 `70837128e33a`, 11 `5759e347f924`, 13 `6a0317fdd1bb`, 14 `209c73e80028`) and read again: no sentence a person reads changed. Near tests 11,128, 0 fail. First load 744 / 782 / 721 bytes LESS. Driven in a browser. NOT READY YET: the lane's whole suite is owed; I list it when that is in.
