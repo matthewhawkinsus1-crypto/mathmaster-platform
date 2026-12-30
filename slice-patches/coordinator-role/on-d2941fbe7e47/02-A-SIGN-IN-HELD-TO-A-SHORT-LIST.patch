@@ -1,0 +1,285 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json b/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json
+new file mode 100644
+index 0000000000..6ffd8aef02
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/lib/narrowSignIn.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"70b908851259ded9","at":"+1,118 (added)","box":"b","what":"Nothing loads this file until the hook lands, and no sign-in carries the role."}
++]
+diff --git a/docs/plans/switch-ledger/notes/coordinator-role.md b/docs/plans/switch-ledger/notes/coordinator-role.md
+index 675d91cbc0..68b5fa52e8 100644
+--- a/docs/plans/switch-ledger/notes/coordinator-role.md
++++ b/docs/plans/switch-ledger/notes/coordinator-role.md
+@@ -10,3 +10,12 @@ The owner's Q689: a read-only role that shows class results without student name
+ - It cannot be turned on while `signedIn()` in `firestore.rules` does not read `rulesUntil`: a test holds that.
+ - The role is one field of a staff record, `coordinator`, and not a word in the record's `roles` list, as the design first had it. One field holds what they see and when the role starts, and nothing that reads `roles` today changes.
+ - Held by `tests/platform/coordinatorRole.test.mjs`.
++
++## Piece 2: a sign-in that may ask only a short list
++
++**Box b.** `functions/lib/narrowSignIn.js`, new, **loaded by nothing until the hook (piece 3) lands.** It refuses a coordinator's sign-in every function that is not on its list, before the function starts, and reads the person's staff record afresh for one that is. The company's own visit is to be its second kind.
++
++- It asks no switch: a sign-in that carries the role is held to its list whatever the switch says.
++- For every other sign-in it reads and awaits nothing.
++- Each kind has a list, read before its own check, and its check may name the district the request runs in (the visit's will; a coordinator's never does). A sign-in that is two kinds at once is refused everything.
++- Held by `tests/platform/narrowSignIn.test.mjs`.
+diff --git a/functions/lib/narrowSignIn.js b/functions/lib/narrowSignIn.js
+new file mode 100644
+index 0000000000..50eda013c4
+--- /dev/null
++++ b/functions/lib/narrowSignIn.js
+@@ -0,0 +1,118 @@
++"use strict";
++
++/**
++ * SIGN-INS THAT MAY ASK ONLY A SHORT LIST OF FUNCTIONS. The request wrapper (functions/lib/districtRequest.js,
++ * withCallerDistrict) asks this before a callable's handler runs, so a function that never thought of such a person
++ * refuses them all the same, and one added next year does too.
++ *
++ *   isNarrowSignIn(auth)                             whether the sign-in is one of these: reads its labels, nothing else
++ *   refuseWhatANarrowSignInMayNotAsk(name, request)  throws the refusal the browser is told; or returns null, and the
++ *                                                    request goes on as anyone's; or { district }, the one district
++ *                                                    it is to run in
++ *
++ * Each kind is one entry of KINDS:
++ *   is(token)                its sign-in, told from the labels alone
++ *   lists()                  { always, asks }: what it may ask with nothing read, and what it may ask once checked
++ *   notOnTheList             the words for everything else, refused HERE, before the kind's own check runs
++ *   check(name, request, asks)  throws, or returns null or { district }
++ *   - a coordinator who does not teach (functions/shared/coordinatorRole.mjs; the owner's Q689). Its district is the
++ *     one on its sign-in, worked out as everyone's is, so it names none.
++ *   The company's own visit (Q685) is to be the second, and names the district it is a visit to.
++ * A sign-in that is two kinds at once is nobody's, and is refused everything.
++ *
++ * NO SWITCH IS ASKED HERE. A role's switch lets the role be given; a sign-in that carries the role is held to its list
++ * whatever the switch says. Nobody carries one of these labels as shipped, and for every other sign-in this reads and
++ * awaits nothing.
++ *
++ * The person's own staff record is read FRESH for each question, never kept: a role taken away is refused at the next
++ * question, not when a sign-in runs out.
++ */
++const { HttpsError } = require("firebase-functions/v2/https");
++
++const { TEACHER_COLLECTION } = require("./auth");
++
++const NOT_ON_THE_LIST = "Your sign-in is a coordinator's, and this is not one of the things it can do.";
++const ACCESS_ENDED = "Your coordinator access has ended. Ask your district's administrator.";
++const ACCESS_NOT_STARTED = "Your coordinator access has not started yet. Try again in an hour.";
++const TWO_KINDS = "This is not available with this sign-in.";
++const RECORD_UNAVAILABLE = "Your account's record could not be read just now. Try again.";
++
++let coordinatorRoleModule = null;
++const coordinatorRole = async () => {
++  if (!coordinatorRoleModule) coordinatorRoleModule = await import("../shared/coordinatorRole.mjs");
++  return coordinatorRoleModule;
++};
++
++let readStaffRecord = async (email) => {
++  const { getFirestore } = require("firebase-admin/firestore");
++  const snapshot = await getFirestore().collection(TEACHER_COLLECTION).doc(email).get();
++  return snapshot.exists ? snapshot.data() : null;
++};
++
++/** TESTS ONLY: read staff records with `reader(email)` until the returned function is called. */
++function standInStaffRecordReaderForTest(reader) {
++  const original = readStaffRecord;
++  readStaffRecord = reader;
++  return () => { readStaffRecord = original; };
++}
++
++let questionsForTest = null;
++/** TESTS ONLY: run as if these were a coordinator's questions, until the returned function is called. */
++function standInCoordinatorQuestionsForTest(questions) {
++  questionsForTest = questions;
++  return () => { questionsForTest = null; };
++}
++
++async function coordinatorLists() {
++  const role = await coordinatorRole();
++  return { always: role.COORDINATOR_MAY_ALWAYS_ASK, asks: questionsForTest ?? role.COORDINATOR_QUESTIONS };
++}
++
++async function checkCoordinator(name, { auth }, questions) {
++  const role = await coordinatorRole();
++  const id = role.coordinatorRecordId(auth);
++  let record = null;
++  if (id) {
++    try {
++      record = await readStaffRecord(id);
++    } catch {
++      throw new HttpsError("unavailable", RECORD_UNAVAILABLE);
++    }
++  }
++  const { allowed, reason } = role.mayCoordinatorAsk({ auth, name, record, questions });
++  if (!allowed) throw new HttpsError("permission-denied", reason === "not_started" ? ACCESS_NOT_STARTED : ACCESS_ENDED);
++  return null;
++}
++
++const KINDS = [
++  { is: (token) => token.role === "coordinator", lists: coordinatorLists, notOnTheList: NOT_ON_THE_LIST, check: checkCoordinator },
++];
++
++/** TESTS ONLY: run with one more kind of narrow sign-in, until the returned function is called. */
++function standInNarrowKindForTest(kind) {
++  KINDS.push(kind);
++  return () => { KINDS.splice(KINDS.indexOf(kind), 1); };
++}
++
++const kindsOf = (auth) => (auth?.token ? KINDS.filter((kind) => kind.is(auth.token)) : []);
++
++/** Whether a sign-in is one of these. */
++const isNarrowSignIn = (auth) => kindsOf(auth).length > 0;
++
++/** Null or { district } when the sign-in may call the function; otherwise throws. For any other sign-in: null, having read nothing. */
++async function refuseWhatANarrowSignInMayNotAsk(name, request) {
++  const kinds = kindsOf(request?.auth);
++  if (!kinds.length) return null;
++  if (kinds.length > 1) throw new HttpsError("permission-denied", TWO_KINDS);
++  const [kind] = kinds;
++  const { always, asks } = await kind.lists();
++  if (always.includes(name)) return null;
++  if (!asks.includes(name)) throw new HttpsError("permission-denied", kind.notOnTheList);
++  return kind.check(name, request, asks);
++}
++
++module.exports = {
++  ACCESS_ENDED, ACCESS_NOT_STARTED, NOT_ON_THE_LIST, RECORD_UNAVAILABLE, TWO_KINDS,
++  isNarrowSignIn, refuseWhatANarrowSignInMayNotAsk, standInCoordinatorQuestionsForTest, standInNarrowKindForTest,
++  standInStaffRecordReaderForTest,
++};
+diff --git a/tests/platform/narrowSignIn.test.mjs b/tests/platform/narrowSignIn.test.mjs
+new file mode 100644
+index 0000000000..40dd7724e4
+--- /dev/null
++++ b/tests/platform/narrowSignIn.test.mjs
+@@ -0,0 +1,129 @@
++// A SIGN-IN THAT MAY ASK ONLY A SHORT LIST OF FUNCTIONS (functions/lib/narrowSignIn.js): a coordinator's.
++//
++// What is held here:
++//   - every other sign-in is answered at once: no record read, nothing imported or awaited that refuses;
++//   - a coordinator is refused a function not on the list before anything is read;
++//   - for one on the list, their own staff record is read each time, never kept: a role taken away between two
++//     questions refuses the second;
++//   - the switch lets the role be given, and never lets a coordinator's sign-in past the list;
++//   - a second kind keeps the same order (its list before its own check), may name the district, and with a
++//     coordinator's label on the same sign-in is refused everything;
++//   - a record that cannot be read is "try again", never yes and never "your access has ended".
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
++import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
++import { COORDINATOR_MAY_ALWAYS_ASK, coordinatorAppointment, coordinatorClaims, coordinatorRemoval, standInCoordinatorSwitchesForTest } from '../../functions/shared/coordinatorRole.mjs';
++
++const require = createRequire(import.meta.url);
++const {
++  ACCESS_ENDED, ACCESS_NOT_STARTED, NOT_ON_THE_LIST, RECORD_UNAVAILABLE, TWO_KINDS, isNarrowSignIn, refuseWhatANarrowSignInMayNotAsk,
++  standInCoordinatorQuestionsForTest, standInNarrowKindForTest, standInStaffRecordReaderForTest,
++} = require('../../functions/lib/narrowSignIn.js');
++
++const refuse = (name, auth) => refuseWhatANarrowSignInMayNotAsk(name, { auth, data: {} });
++const EMAIL = 'coordinator@district-one.example';
++const ASKED = 'coordinatorResults';
++const signedIn = (token = {}) => ({ uid: 'u-1', token: { email: EMAIL, email_verified: true, ...token } });
++const coordinator = (token = {}) => signedIn({ ...coordinatorClaims(), district: 'district-one', ...token });
++const staff = (over = {}) => ({ email: EMAIL, district: 'district-one', ...coordinatorAppointment({ nowMs: Date.now() - 1000 }), ...over });
++const refusal = (code, message) => (error) => { assert.equal(error.code, code); assert.equal(error.message, message); return true; };
++
++/** Runs with the role on, one question on the list and `records` in the staff list; `reads` is what was read. */
++const withRole = async (records, run, { giveRole = true } = {}) => {
++  const reads = [];
++  const undo = [
++    standInCoordinatorSwitchesForTest({ giveRole }), standInCoordinatorQuestionsForTest([ASKED]),
++    standInStaffRecordReaderForTest(async (email) => { reads.push(email); if (records instanceof Error) throw records; return records[email] ?? null; }),
++  ];
++  try { await run(reads); } finally { undo.forEach((put) => put()); }
++};
++
++test('every other sign-in is none of these, and nothing is read for it', async () => {
++  const others = {
++    nobody: undefined, 'signed in, no labels yet': signedIn(), 'no token': { uid: 'u-1' }, 'a teacher': signedIn({ role: 'teacher', district: 'district-one' }),
++    'a student': signedIn({ role: 'student', studentId: 's-1' }), 'today\'s administrator': signedIn({ role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL }),
++    'a district\'s administrator': signedIn({ role: 'teacher', districtAdmin: true, district: 'district-one' }), 'the platform\'s administrator': signedIn({ platformAdmin: true }),
++  };
++  await withRole(new Error('a staff record was read'), async (reads) => {
++    for (const [who, auth] of Object.entries(others)) {
++      assert.equal(isNarrowSignIn(auth), false, who);
++      assert.equal(await refuse('listClasses', auth), null, who); // eslint-disable-line no-await-in-loop
++    }
++    assert.deepEqual(reads, []);
++  });
++});
++
++test('a coordinator is refused every function a page can call but four, as shipped, and nothing is read', async () => {
++  const names = listDeployableFunctions().functions.filter(({ trigger }) => trigger === 'callable').map(({ name }) => name);
++  assert.ok(names.length > 200);
++  const reads = [];
++  const undo = standInStaffRecordReaderForTest(async (email) => { reads.push(email); return staff(); });
++  try {
++    assert.equal(isNarrowSignIn(coordinator()), true);
++    const answered = [];
++    for (const name of names) {
++      try { await refuse(name, coordinator()); answered.push(name); } catch (error) { refusal('permission-denied', NOT_ON_THE_LIST)(error); } // eslint-disable-line no-await-in-loop
++    }
++    assert.deepEqual(answered.sort(), [...COORDINATOR_MAY_ALWAYS_ASK].sort());
++    assert.deepEqual(reads, []);
++  } finally { undo(); }
++});
++
++test('a question on the list is answered from their own record, read each time: taken away, the next is refused', async () => {
++  const records = { [EMAIL]: staff() };
++  await withRole(records, async (reads) => {
++    assert.equal(await refuse(ASKED, coordinator()), null, 'and it goes on in the district on its sign-in');
++    await refuse(ASKED, coordinator({ email: EMAIL.toUpperCase() }));
++    assert.deepEqual(reads, [EMAIL, EMAIL], 'read twice, by the address as the list keeps it');
++    records[EMAIL] = { ...records[EMAIL], ...coordinatorRemoval() };
++    await assert.rejects(refuse(ASKED, coordinator()), refusal('permission-denied', ACCESS_ENDED));
++    delete records[EMAIL];
++    await assert.rejects(refuse(ASKED, coordinator()), refusal('permission-denied', ACCESS_ENDED));
++    assert.equal(reads.length, 4);
++  });
++});
++
++test('refused: another district, one who teaches, an address not verified, the switch off; not started says so', async () => {
++  const ended = refusal('permission-denied', ACCESS_ENDED);
++  await withRole({ [EMAIL]: staff() }, async (reads) => {
++    await assert.rejects(refuse(ASKED, coordinator({ district: 'district-two' })), ended);
++    await assert.rejects(refuse(ASKED, coordinator({ district: undefined })), ended);
++    reads.length = 0;
++    await assert.rejects(refuse(ASKED, coordinator({ email_verified: false })), ended);
++    assert.deepEqual(reads, [], 'an address anyone could claim finds no record');
++  });
++  await withRole({ [EMAIL]: staff({ active: true }) }, () => assert.rejects(refuse(ASKED, coordinator()), ended));
++  await withRole({ [EMAIL]: staff() }, () => assert.rejects(refuse(ASKED, coordinator()), ended), { giveRole: false });
++  await withRole({ [EMAIL]: staff(coordinatorAppointment({ hasSignedInAsTeacher: true })) }, () => assert.rejects(refuse(ASKED, coordinator()), refusal('permission-denied', ACCESS_NOT_STARTED)));
++});
++
++test('a record that cannot be read is "try again"', async () => {
++  await withRole(new Error('the database is away'), async () => {
++    await assert.rejects(refuse(ASKED, coordinator()), refusal('unavailable', RECORD_UNAVAILABLE));
++    await refuse('reportClientCrashes', coordinator());
++  });
++});
++
++test('another kind: its list before its check, the district it names, and never two kinds at once', async () => {
++  const checked = [];
++  const visit = {
++    is: (token) => token.companyVisit !== undefined, lists: async () => ({ always: ['platformBuildInfo'], asks: ['visitQuestion'] }),
++    notOnTheList: 'not in a visit', check: async (name, request) => { checked.push([name, request.data.page]); return { district: request.auth.token.companyVisit }; },
++  };
++  const undo = standInNarrowKindForTest(visit);
++  const ask = (name, token) => refuseWhatANarrowSignInMayNotAsk(name, { auth: signedIn(token), data: { page: 2 } });
++  const visiting = { companyVisit: 'district-two' };
++  try {
++    assert.equal(isNarrowSignIn(signedIn(visiting)), true);
++    await assert.rejects(ask('listClasses', visiting), refusal('permission-denied', 'not in a visit'));
++    assert.equal(await ask('platformBuildInfo', visiting), null);
++    assert.deepEqual(checked, [], 'neither reached the check');
++    assert.deepEqual(await ask('visitQuestion', visiting), { district: 'district-two' });
++    assert.deepEqual(checked, [['visitQuestion', 2]]);
++    for (const name of ['platformBuildInfo', 'visitQuestion', 'listClasses']) await assert.rejects(ask(name, { ...visiting, ...coordinatorClaims() }), refusal('permission-denied', TWO_KINDS)); // eslint-disable-line no-await-in-loop
++  } finally { undo(); }
++  assert.equal(isNarrowSignIn(signedIn(visiting)), false, 'taken out again');
++});

@@ -1,5 +1,18 @@
 # The coordinator's role (track 2 of twenty), off
 
+## THE CUT TO USE: `on-d2941fbe7e47/`
+
+Cut again on the integrator's posted end, tree `d2941fbe7e47` (commit `6899d1248` of `claude/lane-after-release-set`, then files 34 to 61 of `slice-patches/launch-trial-other-side/` as at `0efb9ca4b`). Ledger: `node scripts/switch-ledger.mjs --base 23f5bdcca`.
+
+| Patch | sha256 | Tree after |
+|---|---|---|
+| `01-THE-ROLE-AS-RULES` | `4f23ef395543` | `432fa0334435` |
+| `02-A-SIGN-IN-HELD-TO-A-SHORT-LIST` | `44cd0db079d8` (same bytes) | `65252f45a2c6` |
+
+05 and 03 follow. **05 as first cut is withdrawn:** its audit wants changes, detail with the owner.
+
+# The first cut, on `ad2e1ba37` (kept for reference; do not apply)
+
 Design: `docs/plans/2026-12-29-coordinator-role.md` on `claude/lane-company-sign-in-design`. Cut on `ad2e1ba37` (the tip of `claude/lane-after-release-set`, tree `e0e6a530627c`). Apply in order with `git apply --index`. Hashes: `SHA256SUMS`.
 
 | Patch | Tree after | What it is |
