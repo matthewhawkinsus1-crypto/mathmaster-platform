@@ -92,6 +92,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Unfinished answer, recut (7 `acdbe6014dbb`, 8 `0e4ab19534c5`), end tree `ad3237045ec0` | **TAKE, switch off** | Done as asked. It still meets ROW-556 at one line, as its README says. |
+| The two joined, recut (`650430515d2e`, `62d040ec5ea1`), end tree `87d184381ba2` | **TAKE, switches off** | Done as asked. On the course set's full suite being clean. |
+| Brackets hint, recut (`2b27cb036cb4`), tree `368e747e4113`, still held for its words | **TAKE** once the words are agreed | Nothing owed. No switch: students see it as soon as it is live. |
 | PLANE-SPACE-11-STUDENT-WORK-OWED (`ae5999a7e881`), after 9 and 10, end tree `493d82bfd38b` | **TAKE, switch off** | Both things owed on patch 9 are done. Nothing owed. |
 | Course patches 27 and 28 (`b2919cf62300`, `902580e13dcd`), end tree `e23dd5a43c11` | **TAKE, switch off** | A teacher's note and the ledger count. No marking. |
 | Brackets hint (`fb6cb25665f0`), held for its words | Asked, not a verdict | One case where the sentence is untrue: the student did type brackets, in the wrong place. |
@@ -1396,6 +1399,17 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Unfinished answer, the join and the brackets hint, recut (30 December): all TAKE
+
+At `7847486d4`. Every tree is as stated and the ledger exits 0 over each.
+
+- **Unfinished answer.** Only patches 7 and 8 are new, and 7 differs from the one I read in one test alone. That test now holds the Number Line's work as it is sent, and that "one end is placed" is behind the switch: I took the switch off that line and it went red. My emulator run on the first recut still stands, since no code changed.
+- **The join.** No code differs from the join I read but the teacher's note of patch 27. The new test puts an empty piece first, last and twice into every captured right answer. The fault that no test saw is now red.
+- **Together:** 3,116 near and tool tests on the joined tree, all pass.
+- **The brackets hint** is now silent for `(-2^n)` and for a power written `2n+1`. It still speaks for the same power written `1+2n`: true, but no help. That is rare, and only a polish note.
+
+**Not run:** the whole suite. The lane reports 25,602 pass, 2 skipped and 1 fail on the unfinished-answer set, the fail being the base's own `recordsWithoutDistrict`; the course set's run is still going.
 
 ## PLANE-SPACE-11, course patches 27 and 28, and the brackets hint (30 December)
 
