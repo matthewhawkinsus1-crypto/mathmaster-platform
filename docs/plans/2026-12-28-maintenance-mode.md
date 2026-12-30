@@ -233,7 +233,7 @@ So about 20 minutes, not a moment. The log cannot shorten it, because it shows w
 
 **Turned off:** by the tool, by the button, or by itself at the return time.
 
-**Proved off:** the same call answers; the every-minute jobs have run again without errors; any skipped job is listed by name; answers that were waiting have arrived.
+**Proved off:** the same call answers; the every-minute jobs have run again without errors; any skipped job is listed by name (the tool lists them: before a closing is set, in `--status`, and as MathMaster is opened); answers that were waiting have arrived.
 
 **If something goes wrong:**
 

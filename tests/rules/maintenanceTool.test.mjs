@@ -187,3 +187,24 @@ test('the private list is written and removed; a browser reads the notice and ne
   write('--let-in-nobody');
   assert.equal((await db.doc(LIST).get()).exists, false);
 });
+
+test('it names the jobs a closing skips: before it is set, while it runs, and as MathMaster is opened', async () => {
+  // A closing that began before last night's 3:17 AM and has been late since: work on records, still closed.
+  const day = minute(Date.now());
+  const at = (ms) => Timestamp.fromMillis(ms);
+  const closes = day - 11 * 60 * MIN;
+  await db.doc(FLAG).set({ closed: true, kind: 'data', setAt: at(closes - 1500 * MIN), noticeFrom: at(closes - 1500 * MIN), confirmedAt: at(closes - 5 * MIN), closesAt: at(closes), reopensAt: at(closes + 60 * MIN) });
+  const { jobLines, closedSpan } = await import('../../scripts/lib/maintenanceJobs.mjs');
+  const expected = jobLines(closedSpan(await flag(), Date.now()));
+  assert.ok(expected.length >= 1);
+  for (const said of [tool('--status').stdout, tool('--reopen').stdout]) for (const line of expected) assert.ok(said.includes(line), `${line}\n---\n${said}`);
+  const out = newOut();
+  const args = yes(planOf(tool('--reopen')), out).filter((_, index, all) => all[index] !== '--owner-yes' && all[index - 1] !== '--owner-yes');
+  const written = tool('--reopen', ...args);
+  assert.equal(written.status, 0, written.all);
+  for (const line of expected) assert.ok(written.stdout.includes(line), `${line}\n---\n${written.stdout}`);
+  assert.doesNotMatch(tool('--status').stdout, /jobs/, 'open, with no closing: nothing about jobs');
+
+  const dry = tool(...closing(40));
+  assert.match(dry.stdout, /jobs go on by themselves at their next time after opening\./, 'said before it is set');
+});

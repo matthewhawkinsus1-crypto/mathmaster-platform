@@ -35,6 +35,8 @@
  *       # With --execute --confirm-project <project-id> --i-understand-this-writes it stays running,
  *       # looks every 5 seconds, and puts today's closing back if the restore replaces it.
  *
+ * It names every daily or weekly job a closing skips: before it is set, in --status, and as MathMaster is opened.
+ *
  * It works only when the released server has the hold and its switch is on.
  * Run only by the owner, or the one person the owner names, on the owner's yes each time.
  */
@@ -46,6 +48,7 @@ import {
   MAINTENANCE_ACCESS_PATH, MAINTENANCE_FLAG_PATH, MaintenanceRefused, MaintenanceWriteUncertain, applyPlan, guardOnce, guardReceiptProblems,
   planClosing, planConfirm, planExtend, planLetIn, planReopen, readFacts, readRecord, schoolTimeMs, schoolTimeText,
 } from './lib/maintenanceMode.mjs';
+import { closedSpan, jobLines } from './lib/maintenanceJobs.mjs';
 import { maintenanceFlagProblems, maintenanceStateOf } from '../functions/shared/maintenance.mjs';
 
 const ACTION_FLAGS = ['--status', '--close', '--confirm', '--extend', '--reopen', '--let-in-nobody', '--guard'];
@@ -108,11 +111,18 @@ const say = (state, found) => {
   if (state.phase === 'closed') return `CLOSED (${state.kind}): ${times}.${state.overdue ? ' PAST ITS TIME.' : ''} It opens by itself at ${schoolTimeText(state.opensByItselfAtMs)}.`;
   return `OPEN, a closing is ${state.phase === 'last-call' ? 'minutes away' : 'announced'} (${state.kind}): ${times}.${found.data.confirmedAt ? '' : ' It closes only after --confirm in the last 15 minutes.'}`;
 };
+/** The jobs a closing that is set skips, from its time to its return time, or to now when it is late. */
+const jobsOf = (state, nowMs) => (state.closesAtMs === null ? [] : jobLines({ fromMs: state.closesAtMs, toMs: Math.max(state.reopensAtMs, Math.min(nowMs, state.opensByItselfAtMs)) }));
+/** The jobs it has skipped, as MathMaster is opened: every server program knows within 30 seconds. */
+const jobsMissed = (data, nowMs) => {
+  const span = closedSpan(data, nowMs + 30_000);
+  return span ? jobLines(span) : [];
+};
 const AFTER = {
   close: (state) => `The notice is up. In the last 15 minutes before ${schoolTimeText(state.closesAtMs)} run --confirm: without it nothing closes.`,
   confirm: (state) => `It closes at ${schoolTimeText(state.closesAtMs)}. Work may start 18 minutes and 30 seconds later, at ${schoolTimeText(state.closesAtMs + 19 * 60_000)}: 30 seconds for every server program to notice, 9 minutes for a request already running, 9 more for what it set off. Then check that an ordinary person is refused and that the every-minute jobs log "held".`,
   extend: (state) => `It is back at ${schoolTimeText(state.reopensAtMs)}.`,
-  reopen: () => 'MathMaster is open within 30 seconds. Check that an ordinary call answers, that the every-minute jobs ran without errors, and that waiting answers arrived. List by name any daily or weekly job whose time fell inside.',
+  reopen: () => 'MathMaster is open within 30 seconds. Check that an ordinary call answers, that the every-minute jobs ran without errors, and that waiting answers arrived.',
   'let-in': () => 'The list is written.',
 };
 
@@ -121,7 +131,9 @@ try {
   const values = firestoreValues();
   if (action === '--status') {
     const found = await readRecord(db, MAINTENANCE_FLAG_PATH);
-    console.log(say(maintenanceStateOf(found.data, Date.now()), found));
+    const state = maintenanceStateOf(found.data, Date.now());
+    console.log(say(state, found));
+    (state.phase === 'open' ? jobsMissed(found.data, Date.now()) : jobsOf(state, Date.now())).forEach((line) => console.log(`  - ${line}`));
     process.exit(0);
   }
   if (action === '--guard') {
@@ -160,6 +172,8 @@ try {
     '--let-in': () => planLetIn({ project, uids: letIn, found }),
     '--let-in-nobody': () => planLetIn({ project, uids: [], found }),
   }[action]();
+  // What the scheduled jobs do: said, never written, and no part of the plan's fingerprint.
+  const jobs = plan.reasons.length ? [] : action === '--reopen' ? jobsMissed(found.data, nowMs) : plan.after.exists && place === MAINTENANCE_FLAG_PATH ? jobsOf(maintenanceStateOf(plan.after.data, nowMs), nowMs) : [];
 
   if (!execute) {
     console.log(`DRY RUN. Nothing was written. ${place} in project "${project}".`);
@@ -168,6 +182,7 @@ try {
     if (plan.reasons.length) throw new MaintenanceRefused(plan.reasons);
     plan.findings?.inside.forEach((entry) => console.log(`  PASSED OVER, for the emergency: ${entry}`));
     console.log(plan.after.exists ? `  would write: ${JSON.stringify(Object.fromEntries(Object.entries(plan.after.data).map(([key, entry]) => [key, typeof entry?.toMillis === 'function' ? schoolTimeText(entry.toMillis()) : entry])))}` : '  would delete the record');
+    jobs.forEach((line) => console.log(`  - ${line}`));
     console.log(`PLAN FINGERPRINT: ${plan.fingerprint}`);
     console.log('To write it: the same command with --execute and the rest (see the top of this file).');
     process.exit(0);
@@ -177,6 +192,7 @@ try {
     outDir: value('--out'), confirmWrites: args.flags.has('--i-understand-this-writes'), tool: toolVersion('scripts/maintenance-mode.mjs'),
   });
   console.log(`WRITTEN: ${plan.action}. ${AFTER[plan.action](maintenanceStateOf(plan.after.data, nowMs))}`);
+  jobs.forEach((line) => console.log(`  - ${line}`));
   console.log(`Receipt: ${value('--out')}`);
   process.exit(0);
 } catch (error) {

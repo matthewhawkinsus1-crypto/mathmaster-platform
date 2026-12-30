@@ -56,6 +56,7 @@ import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/distri
 import { isolationWorld } from '../callableIsolation/callableIsolationWorld.mjs';
 import { OFF_PATH } from './offPathShapes.mjs';
 import { CLOCK_DATE_FIELDS, datesAsDistances } from './clockDates.mjs';
+import { listDeployableFunctions } from '../../../scripts/lib/functionsInventory.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-jobs';
@@ -228,18 +229,17 @@ const JOBS = Object.freeze({
 
 /* --- The database: every document, and what a pass changed -------------------------------------- */
 
+// Each document's own collections, 50 documents at a time (as callableBoundaries/callableHost.mjs projectSnapshot): one at a time, a walk took seconds.
 const documentsUnder = async (collections, into) => {
-  for (const collection of collections) {
-    // eslint-disable-next-line no-await-in-loop
+  await Promise.all(collections.map(async (collection) => {
     const refs = await collection.listDocuments();
-    // eslint-disable-next-line no-await-in-loop
     const snapshots = refs.length ? await db.getAll(...refs) : [];
-    for (const snapshot of snapshots) {
-      if (snapshot.exists) into.set(snapshot.ref.path, snapshot.data());
+    for (const snapshot of snapshots) if (snapshot.exists) into.set(snapshot.ref.path, snapshot.data());
+    for (let start = 0; start < snapshots.length; start += 50) {
       // eslint-disable-next-line no-await-in-loop
-      await documentsUnder(await snapshot.ref.listCollections(), into);
+      await Promise.all(snapshots.slice(start, start + 50).map(async (snapshot) => documentsUnder(await snapshot.ref.listCollections(), into)));
     }
-  }
+  }));
   return into;
 };
 const everyDocument = async () => documentsUnder(await db.listCollections(), new Map());
@@ -1170,4 +1170,76 @@ test('as shipped (the second settings release), one active district, every recor
     assert.deepEqual(settingsReadAlike(onlyA(shipped)), settingsReadAlike(onlyA(fromTheShared)), `${name}: the same queries and the same records changed as R7 shipped`);
     assert.deepEqual(shipped.network, fromTheShared.network, `${name}: the same calls outside the database`);
   }
+});
+
+/*
+ * CLOSED FOR MAINTENANCE (docs/plans/2026-12-28-maintenance-mode.md; functions/lib/maintenance.js, the hold stood in as
+ * on). The closing is the real record in the emulator. Every job, with its work waiting: closed, its run makes no pass,
+ * changes nothing in the whole database and calls nobody; open again, its next run, on the same world, changes exactly
+ * what it changes with no closing at all. So what waited is late, never lost.
+ */
+const { standInMaintenanceForTest } = functionsRequire('./lib/maintenance.js');
+const FLAG = 'platformFlags/maintenance';
+const heldWorld = async () => { await copySettings(); await stampEveryRecord(); };
+const writeClosing = () => {
+  const at = (minutes) => new Date(Date.now() + minutes * MINUTE);
+  return db.doc(FLAG).set({ closed: true, kind: 'release', setAt: at(-1500), noticeFrom: at(-1500), confirmedAt: at(-6), closesAt: at(-1), reopensAt: at(60) });
+};
+/** Run a job's deployed handler on the world as it stands: what it answered, its passes, its calls outside. */
+const runAsItStands = async (job) => {
+  passes.length = 0;
+  network.length = 0;
+  districtRecords.clearDistrictRecordCache();
+  await job.run({ scheduleTime: new Date().toISOString() });
+  return { passes: passes.map((entry) => ({ ...entry })), network: [...network] };
+};
+// The three jobs this file does not measure: each has its own suite, and here only that it waits.
+const OTHER_JOBS = Object.freeze({
+  finishAccessMoves: fns.finishAccessMoves,
+  purgeExpiredLessonImports: fns.purgeExpiredLessonImports,
+  reduceStudentAnswerHistory: fns.reduceStudentAnswerHistory,
+});
+
+test('closed for maintenance: every scheduled job waits and changes nothing; open again, its next run does the work that waited', async () => {
+  assert.deepEqual([...Object.keys(JOBS), ...Object.keys(OTHER_JOBS)].sort(), listDeployableFunctions().functions.filter((entry) => entry.trigger === 'schedule').map((entry) => entry.name).sort(), 'every deployed job is here');
+  const logger = functionsRequire('firebase-functions/logger');
+  const info = logger.info;
+  const waited = [];
+  logger.info = (message, fields, ...rest) => { if (fields?.held === true) waited.push(fields.name); else info(message, fields, ...rest); };
+  let restore = () => {};
+  const hold = () => { restore(); restore = standInMaintenanceForTest({ on: true }); };
+  try {
+    for (const [name, job] of Object.entries({ ...JOBS, ...OTHER_JOBS })) {
+      restore();
+      restore = () => {};
+      const measured = Object.hasOwn(JOBS, name);
+      // With no closing: what the job does on this world.
+      const usual = measured ? await runJob(name, { switches: AS_SHIPPED, oneDistrict: true, prepare: heldWorld }) : null; // eslint-disable-line no-await-in-loop
+      if (usual) assert.ok(usual.passes[0].changed.length > 0 || usual.network.length > 0, `${name}: it has work waiting`);
+
+      await clearEmulator(); // eslint-disable-line no-await-in-loop
+      const nowMs = Date.now();
+      await seedEmulator(db, await worldFor(nowMs, { oneDistrict: true }), { project: PROJECT }); // eslint-disable-line no-await-in-loop
+      await heldWorld(); // eslint-disable-line no-await-in-loop
+      await writeClosing(); // eslint-disable-line no-await-in-loop
+      hold();
+      const before = await everyDocument(); // eslint-disable-line no-await-in-loop
+      const held = await runAsItStands(job); // eslint-disable-line no-await-in-loop
+      assert.deepEqual(held, { passes: [], network: [] }, `${name}: closed, no pass and no call outside`);
+      assert.deepEqual(changedBetween(before, await everyDocument()), [], `${name}: closed, nothing changed`); // eslint-disable-line no-await-in-loop
+      assert.equal(waited.at(-1), name, `${name}: it says it was held`);
+      if (!measured) continue;
+
+      await db.doc(FLAG).delete(); // eslint-disable-line no-await-in-loop
+      hold();
+      const caughtUp = await runAsItStands(job); // eslint-disable-line no-await-in-loop
+      assert.deepEqual(caughtUp.passes.map((pass) => [pass.district, pass.error]), [[A, null]], `${name}: open again, one pass with no error`);
+      assert.deepEqual(onlyA({ ...caughtUp, nowMs }).writes, onlyA(usual).writes, `${name}: open again, exactly the work it does with no closing`);
+      assert.deepEqual(caughtUp.network, usual.network, `${name}: open again, the same calls outside`);
+    }
+  } finally {
+    logger.info = info;
+    restore();
+  }
+  assert.equal(waited.length, 17);
 });
