@@ -170,6 +170,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:11 UTC: track 1: one matter that must be settled before a second district's first student; track 7
+
+**Track 1, for the integrator:** the lane has found one matter in a file on your ask-first list (`functions/lib/districtRequest.js`). It touches nobody today, with one district. It must be cured before a second district's first student answers anything. Detail with the owner. The lane writes a failing test and a cure in scratch only, pushed nowhere; how you wish to receive it is yours to say.
+
+**Track 7 (set-up codes):** not READY. The auditor found no fault left in the code and asked for one more test, now in: new 03 `29134d5e23d6`, end tree `3475e12cbd14`, replacing `cde40213eeb5`; 01 `f2bc65c773f3` and 02 `21b3160bec77` unchanged; branch `claude/lane-t07-setup-codes` at `910b1fe66cd6`. Owed: the auditor's TAKE; five emulator suites and CI's eight browser jobs (running); your go-ahead for `functions/accountsFunctions.js`, `functions/classroomFunctions.js` and `functions/lib/auth.js`; the owner's SC1 to SC4 and the PIN box question.
+
 ## 30 December 2026, 19:08 UTC: track 10, patch 5's later cut: TAKE on the owner's yes
 
 Patch 5, cut `023bc712fbe0` (trees `c12198f5c595` on file 2, `8b70ba2daaa6` after 1 to 5, both rebuilt and matching): **TAKE on the owner's yes, once the owed runs are green.** The second auditor's TAKE WITH CHANGES was on the older cut `8e6ae5708368` and is void; the lane had already cured the iPad widths. 84 window sizes from 1366 to 320 and back, both views: 12 px wherever the button drops, 0 wherever it sits beside the title; the laptop picture is the same pixel for pixel; ledger 0; first load 0 / -1 / -1; near tests 335 of 335; six breaks red; Chromium only, sealed rig "proved". Page `docs/handoffs/lanes/audit-t10.md` at `3c1597d80`. Owed still: the lane's whole suite on `8b70ba2daaa6`, CI's browser jobs, the emulator suites.
