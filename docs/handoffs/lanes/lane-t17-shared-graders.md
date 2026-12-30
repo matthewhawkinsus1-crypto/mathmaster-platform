@@ -24,7 +24,7 @@ The tree before each is the tree after the one above it; before 01, the base's.
 | `12-OWN-NUMBER-TEMPLATES` | `2a6cbbd583e090129b1663ba832569adc9766dc7cfc7d8b7bc420c700b11c8a5` | `7a9650784e8c` |
 | `12w-WORKFLOW-RUNS-THE-COUNT-SUITE` | `295f1e819361651acd4d24f5e77b545fbc5d4eacc02c8ea02ac396466441b9e3` | `4cb8668577ad` |
 
-**Audit of the second cut** (`audit-t17-second-cut.md` on `claude/lane-audit-t03`): 02 with 12w TAKE; 01 TAKE WITH CHANGES; 03 to 12 TAKE once cut again on the new 01. The change is made here, with a second one found while making it, each with a failing test first. The third cut waits for its audit.
+**Audit of the second cut** (`audit-t17-second-cut.md` on `claude/lane-audit-t03`): 02 with 12w TAKE; 01 TAKE WITH CHANGES; 03 to 12 TAKE once cut again on the new 01. The change is made here, with a second one found while making it, each with a failing test first. **The third cut: TAKE, 01 to 12 (audit one, 18:04 UTC); 02 and 12w stand, and land together.**
 
 **Run on the third cut:**
 
@@ -34,13 +34,13 @@ The tree before each is the tree after the one above it; before 01, the base's.
 - Breaks by hand of 01's new lines: 4 of 4 red.
 - With 12w on: the emulator-suite coverage, CI split and ledger files green.
 
-**Not run yet on the third cut:** the whole unit suite, `tests/tools` and lint, on `4cb8668577ad`. They start when track 18's suite ends. On the second cut without 12w: 25,597 tests, 1 red (the missing 12w), and `tests/tools` 2,165 of 2,165. The second cut's run with 12w was stopped when the cut was replaced.
+**Not run yet on the third cut:** the whole unit suite, `tests/tools` and lint, on `4cb8668577ad`. They are running now. On the second cut without 12w: 25,597 tests, 1 red (the missing 12w), and `tests/tools` 2,165 of 2,165. The second cut's run with 12w was stopped when the cut was replaced.
 
 **Not run:** any browser job, the other emulator suites, CI's release and audit scripts.
 
 ## Also on this branch
 
-Track 18's second cut, `slice-patches/t18-readiness-counts-second-cut/`, by the lanes lead's order.
+Track 18's third cut, `slice-patches/t18-readiness-counts-third-cut/`, by the lanes lead's order.
 
 ## Waiting
 
