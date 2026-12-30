@@ -93,7 +93,14 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
-**With all 18, the line's end `6f754c38ba3a`, so far:** ledger from the base in one step 0. First load, both switches off: 138,273 / 663,040 / 789,300, and every built file the same as after 16. `demoSchoolAdministrator.test.mjs` with the clock at 23:50 and at 00:05 UTC, red before 17: green. The app's own server started alone: its opening scan is clean; on the tree before 18 it fails, naming `virtual:demo-district`. `tests/tools`: exit 0.
+**With all 18, the line's end `6f754c38ba3a`:**
+
+- **The whole platform suite: 25,438 tests, 25,436 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165.**
+- `demoSchoolAdministrator.test.mjs` with the clock at 23:50 and at 00:05 UTC, red before 17: green.
+- Sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 117 of 117. CI's job `work-view-matrix`, red before 18: green, all three commands.
+- Switch ledger from the base in one step: 0. First load, both switches off: 138,273 / 663,040 / 789,300, and every built file the same as after 16.
+- The app's own server started alone: its opening scan is clean; on the tree before 18 it fails, naming `virtual:demo-district`.
+- CI's 20 plain checks ran on the line before lane 1b's patches (`1bfa6728027e`), and the 18 of them lane 1b runs on its own end; not again here.
 
 **With 16 on it, `662a74952250`:** ledger from the base in one step 0. The app built with both switches off is the same, byte for byte, as after 15, so the first load is too. Sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 117 of 117. The demo track's nine platform test files, 65 tests, with the clock set to six times: green at four, and at two near midnight UTC one test red, the one 17 is for. Lane 1c ran the whole suite there: 25,433 pass, 2 skipped, 1 fail, the same test.
 
@@ -119,9 +126,9 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- **Running on the line's end, `6f754c38ba3a`:** the whole suite, then the guide's walk, lane 1c's check and CI's job `work-view-matrix`.
-- **`work-view-browser-matrix/work-view-matrix` green with 18.** It was red with lane 1b's patches and without 18: a page file of the made-up school named a module only the teacher harness's own Vite knows, so other test servers reloaded a page mid-open. Tests' tooling, not the app. **Do not take 7 to 17 without 18.** 1 to 6 never held it.
+- CI's four browser jobs that open a screen of 1 to 3, once more on the end (they were green on the first 15): running.
 - Lane 1b's suite and browser jobs on its own new end; audit two's TAKE on 17 and 18 rests on them.
+- **7 to 17 are not to be taken without 18:** without it CI's `work-view-matrix` is red. 1 to 6 do not need it.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
 DS1, the student guide's words: the owner said yes. His one point, the teacher's name on its sign-in card, is ruled right as it is (lanes lead's board, 23:38 UTC, 29 December).

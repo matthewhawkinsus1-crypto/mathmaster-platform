@@ -3,7 +3,7 @@
 This lane is 1a (Demo Experience to the front; a teacher's guided first five minutes) and the track's finisher.
 
 - **Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Patches are cut on it in a separate checkout. This branch carries patch files, their README and this page; its own tree is three commits past the base and is not the line's end tree.
-- **State, 30 December 2026, 02:30 UTC:** all 18 patches are on the line, end `6f754c38ba3a`. Every patch has its audit's TAKE (17 and 18 on condition of lane 1b's suite and browser jobs on its own end); the owner said yes to DM1 to DM4 and DS1 (DM3b no). The whole suite was green on the first 15 (`2a98bc1cfdc7`) and is running once more on the end; after it, both browser walks and the one CI job that was red before 18. **NOT READY until those and lane 1b's jobs are in. Do not take 7 to 17 without 18.** Everything else: `slice-patches/track-demo/README.md`.
+- **State, 30 December 2026, 03:18 UTC:** all 18 patches are on the line, end `6f754c38ba3a`. **Green there: the whole suite (25,436 pass, 0 fail, 2 skipped), `tests/tools`, both browser walks, and CI's job that was red before 18.** The owner said yes to DM1 to DM4 and DS1 (DM3b no). NOT READY for one reason: audit two's TAKE on 17 and 18 rests on lane 1b's suite and browser jobs on its own end, which are running. Do not take 7 to 17 without 18. Everything else: `slice-patches/track-demo/README.md`.
 - **First load on the base** (gzip bytes, `measure.mjs`): sign-in 138,273, student Home 663,040, teacher Home 789,205. Measured here; the same as published.
 - **Switch:** `DEMO_FRONT`, off as shipped.
 
