@@ -263,3 +263,14 @@ sha256 `671c6bf3efb9`, tree `c31f56916af9`, the same as the lane's. I compared t
 - **My breaks:** a wrong sum in a row, a wrong moved x, a moved point off its curve and a wrong output: all red.
 
 **Not run:** the whole suite (owed on the last cut), Safari and Firefox, and a Spanish-speaking teacher's read. The two mended examples will be played again on the next cut.
+
+# The hints on main's tree: 05 is the file I audited (30 December 2026, 23:05 UTC)
+
+**CONFIRMED.** Folder `slice-patches/hints-join/` at `ba1167241` on `claude/lane-t15-hints-algebra-2`.
+
+- **`05` (sha256 `663e016385bc`) against my audited `b22caa837942`:** 48 files in both, the same 1,562 added and removed lines, file by file and in order. Only two unchanged lines beside a change differ, in `pathRecapWithheld.test.mjs`; the Algebra I hints, which go on first, wrote them. My TAKE on the content stands. A changed line planted in a copy was found by the same program.
+- **The other three of that lane,** `03`, `04` and `06`, against my audited 1, 2 and 4: the same lines too (360, 1,218 and 51).
+- **From a clean main `4c57c407a3e5`, all 17 in name order:** every file applies. After 05 `f11069a7d111`, after 15 `fc9c1dd2e5a8`, after 17 `afcb9d8a6ec6`, all as the lane says. The sums in its `SHA256SUMS` are right.
+- **The fitted test file** passes on the tree after 05 and on the last tree: 8 of 8 on each.
+
+**Not run by me:** the whole suite on the last tree. The lane runs it and reports it. This is not a verdict on the content of 16 and 17.
