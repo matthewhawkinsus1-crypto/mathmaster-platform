@@ -31,4 +31,6 @@ and gets no question. The program is as audit ten read it. Deploy: Functions.
   have no box and 8 records are gone, in `districtTenancy.mjs`, `browserCarriesDistrict.js` and `ownSettingsSwitch.js`. These patches
   add none.
 - Lint 0. Build 0. Planted faults: 4 in A and 1 in B, each red.
-- Whole suites on the end tree: running.
+- Whole suites on the end tree `695881437c57`: platform 25,572 of 25,574, 2 skipped, 0 failed; tools 2,165 of 2,165. On the emulator:
+  integration 903, My Math Path 54, callable boundaries 168, callable isolation 5, rules 616, student deletion 78, 0 failed.
+- **Audit ten: TAKE on all three**, on that run being clean.
