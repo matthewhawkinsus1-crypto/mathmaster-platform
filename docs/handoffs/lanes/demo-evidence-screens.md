@@ -2,6 +2,19 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: track 3 on the launch line's newer tip, step 2's end `3626f2f704b2` (30 December 2026, 08:56 UTC)
+
+This base replaces the one below. Rebuilt here from the assignments lane's branch at `e0056f813d`, on the launch line's `b094128cc41d`: base `96a469fee9ce`, step 2's end `3626f2f704b2fe0663deebecf825015d734fd87e`, full end `828eee887aad107c348efea30960162531ac8a35`; each as its README says.
+
+**`TEKS-FILES-TEXT-COLUMNS` applies unchanged,** sha256 `e2fe5cea91639f9cae4a60fdcf038b9e30280acc218ebaf76e9d4b44680ce911`:
+
+| On | End tree | Ledger from its parent, and in one step from `9c9f13f819e7` |
+| --- | --- | --- |
+| Step 2's end | `6fdd74f7b2cd2f6175c69f3d4dba4dda33dffd25` | 0 and 0 |
+| Track 3's full end | `450387feb871ab1a0d7ab1a3fe03b41a4620f2a9` | 0 and 0 |
+
+162 of 162 near tests on the first. Audit three's word on this cut is asked. **Not run here:** the whole suite (the lead: not needed), first load (0 on the base below), browser jobs.
+
 ## BASE: the launch line with track 3, step 2's end `5dfd33d9f276` (30 December 2026, 08:54 UTC)
 
 Base rebuilt here from the files, every tree the same as `slice-patches/track-sleek-look-on-launch-line/README.md` says (assignments lane's branch, `a1455e98c8`): base `3dcca99e9a0a`, website end `081eeb8a17ad`, **step 2's end `5dfd33d9f27604c4dbfb2b2fc09d8aedbbbaa7e0`**, full end `03906f8da25b`.
