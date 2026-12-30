@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-16-FIT-FOR-ONE-TRY: the tool allowed in an Exit Ticket and a Quiz, never a Test (Plane Space lane at `1ca917f3eb`; the lane says the owner's yes is Q766) | `b446dbc5558b…` | patch 15, tree `8da08b012705` | `1733d92c50ad` (matches) | **TAKE WITH ONE CHANGE**, read before the lane's full gate ended. The change: no test holds the Test Cycle refusal, and after this patch it is the only thing keeping the tool out of an Exit Ticket or Quiz section of a Test Cycle (rule removed: 21 of 21 still green; the rule itself works, checked here). Driven here as an exit ticket and as a quiz, before and after Submit: nothing on the page, in hidden text or in attributes says how the planes meet; no result line; no dot. Test rule removed: 5 red. Capability left false: 2 red. Switched-off build identical to the tree after 15 (830 files). Ledger 0. Lint 0. Three test names reworded, none lost (hundred-and-fortieth round) |
 | PLANE-SPACE-15-OUTSIDE-THE-BOX: which crossings are outside the box is a sentence of its own (Plane Space lane at `77da06de4b`; the lane says the owner's yes is Q767) | `68c7330bc966…` | patch 14, tree `e8ebe1899281` | `8da08b012705` (matches) | **TAKE**, read before the lane's own full gate ended. The new sentence checked here against the arithmetic for 44,408 whole-number planes: 0 wrong; exactly 6 is inside. Edge counted as outside: 2 red. Always plural: 1 red. Sentence dropped: 1 red in the maths tests and the Turn check red. The two assertions removed are replaced by the new words. Switched-off build identical to the tree after 14 (830 files). Ledger 0 over 9 to 15 from the base. Lint 0. No test name removed (hundred-and-thirty-ninth round) |
 | PLANE-SPACE-14-HEADING-SPACE: the space after the status box's heading sits outside the bold (Plane Space lane at `675ff88e93`) | `fa242274ec3e…` | patch 13, tree `580ca5ac3a5b` | `e8ebe1899281` (matches) | **TAKE.** Two program lines; the words on screen are the same. The space removed: red. The space put back inside the heading: red. Switched-off build identical to the tree after 13 (830 files). Ledger 0 over 9 to 14 from the base. Lint 0. No test name removed (hundred-and-thirty-eighth round) |
 | PLANE-SPACE-13-STATUS-BOX-HEARD: the status box is one paragraph, and the checks read the accessibility tree (Plane Space lane at `bec5caaf1c`) | `31e41bfe8c20…` | patch 12, tree `8ce44637a2ce` | `580ca5ac3a5b` (matches) | **TAKE.** Both my notes on 12 are answered: the list given `hidden` is now red, and so is `aria-hidden`; the comment says "counted". The heading without its full stop: red. The chosen plane's equation left out: red. The one assertion removed is replaced by a stricter one. Switched-off build identical to the tree after 12 (830 files). Ledger 0 over 9 to 13 from the base. Lint 0. No test name removed (hundred-and-thirty-seventh round) |
@@ -8291,6 +8292,60 @@ With the sentence dropped, `planeSpaceTurn` is red.
 
 **Not checked:** the lane's full gate, which had not ended; a screen reader on these words, by anyone;
 ChromeVox; a real Chromebook; 390 wide; the emulator; a full suite. Patches 9 and 11 remain unread by me.
+
+## Hundred-and-fortieth round, 30 December: Plane Space, fit for one try
+
+Plane Space lane at `1ca917f3eb`, `slice-patches/PLANE-SPACE-16-FIT-FOR-ONE-TRY.patch`, `b446dbc5558b…`,
+after patch 15 (unchanged): tree `1733d92c50ad`, as stated. 10 files, +96 −78. Ledger from the launch base
+over 9 to 16: 0. Lint 0. The lane's full gate was still running. The lane says the owner's yes is Q766, by
+way of the integrator; I have not seen it myself. `PLANE_SPACE` itself stays off.
+
+**The change, every program line read.** `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` false to true, and the Plane
+Space line of `toolCapabilities.js` `supportsAssessmentMode` false to true. In Pre-Flight: a new rule refuses
+a Test section whatever the constant says; the unknown-role sentence lists Exit Ticket and Quiz. Nothing else
+in `src` or `functions` reads the constant or the capability. The student's tool is not touched.
+
+**What Pre-Flight now does,** checked here by calling it: Exit Ticket and Quiz pass; Test refused ("… in a
+Test section. Plane Space is never on a Test. …"); a variant carrying a Test role is refused; an assessment
+context refused; on a Test Cycle every role is refused, Exit Ticket and Quiz included.
+
+**ONE CHANGE ASKED: hold the Test Cycle refusal with a test.** With `isTestCycleAssignment` taken out of the
+rule, `planeSpaceTeacherSide` and `planeSpaceRegistration` stay 21 of 21 green. The test's own comment says
+"an assessment context, and a Test Cycle", and only the context is asserted. Before this patch an Exit Ticket
+or Quiz section on a Test Cycle was also stopped by the one-try rule; after it, the Test Cycle rule is the
+only thing stopping them (shown here: rule removed on this cut, Exit Ticket and Quiz pass; on the cut before,
+they were still refused). The rule itself is right today. The gap was there before for Review and Corrections.
+
+**Can a student learn how the planes meet, in an exit ticket or a quiz?** Driven here on my own harness, both
+roles, Build it and Turn the planes, before and after Submit, reading the page's text, its hidden text, and
+every `aria-`, `title` and `data-plane-space` attribute:
+- before Submit: meeting "withheld", no dot, no count of letters alone;
+- after Submit: no result line, no tick or cross, the tool locked, meeting still "withheld", no dot; the app
+  says "Your answer is saved. You will see whether it is right when this activity's results open.";
+- the only words my search caught are "Turn the view right" (a view button) and "No x: this plane runs
+  parallel to the x-axis" (about one plane and an axis, not about two planes);
+- the sounds are a tick on a change and a move sound on a move; neither depends on how the planes meet;
+- in practice the same driver sees the meeting words, the dot and the result line, so the search does catch them.
+A Section Recovery runs its questions with feedback held to the end (`SectionRecoveryRunner.jsx`), which is
+the same withheld path; I read that and did not drive a Recovery.
+
+**Tests.** Plane platform 60 of 60, plane tools 62 of 62. Three test names reworded to say the new
+behaviour, none lost; the assertions under them now say pass where they said refuse, and the Test stays
+refused. Planted: Test rule removed, 5 red; Plane Space capability left false, 2 red; assessment-context rule
+removed, 1 red; Test Cycle rule removed, 0 red (the change above).
+
+**Browser.** `planeSpaceScreen` and `planeSpaceTurn` pass on the flipped tree. Note: those checks drive
+practice, an exit ticket and a test, not a quiz; the quiz I drove myself. Adding `quiz` to their lists would
+hold it.
+
+**Switched-off build,** built here: identical to the tree after 15 by content, 830 files. Budget passes.
+
+**TAKE WITH ONE CHANGE.**
+
+**Not checked:** the lane's full gate; grading and stored data (audit ten has that side); a Section Recovery
+in a browser; what a student sees after results open, where verdicts are meant to show; a screen reader, by
+me; ChromeVox; a real Chromebook; 390 wide; the emulator; the signed-in live app; a full suite. Patches 9 and
+11 remain unread by me.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
