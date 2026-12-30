@@ -5060,6 +5060,611 @@
 "answer": "4/6",
 "form": "fraction not reduced"
 }
+],
+"W12": [
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3C_v2_factor-two-intersections",
+"box": "reduced",
+"key": "x^2- 1x- 20=0",
+"answer": "2x^2-2x-40=0",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3C_v2_tangent-repeated-root",
+"box": "reduced",
+"key": "x^2=0",
+"answer": "2x^2=0",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3C_v2_no-real-solution",
+"box": "reduced",
+"key": "x^2- 6x+ 10=0",
+"answer": "2x^2-12x+20=0",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3C_v2_quadratic-formula-exact",
+"box": "reduced",
+"key": "x^2+ 2x- 1=0",
+"answer": "2x^2+4x-2=0",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3C_v2_error-finish-ordered-pairs",
+"box": "reduced",
+"key": "x^2- 4x- 5=0",
+"answer": "2x^2-8x-10=0",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_substitution-backsolve",
+"box": "sub-y",
+"key": "y-4=-1",
+"answer": "2y-8=-2",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_substitution-backsolve",
+"box": "sub-x",
+"key": "x+6-(-4)=4",
+"answer": "2x+12+8=8",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_gaussian-elimination-rows",
+"box": "row2",
+"key": "-3y-z=12",
+"answer": "-6y-2z=24",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_gaussian-elimination-rows",
+"box": "row3",
+"key": "y-2z=-11",
+"answer": "2y-4z=-22",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_gaussian-elimination-rows",
+"box": "row4",
+"key": "-7z=-21",
+"answer": "-14z=-42",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_context-gaussian-elimination",
+"box": "elim1",
+"key": "y+2z=6",
+"answer": "2y+4z=12",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_gaussian-error-repair",
+"box": "correct-row2",
+"key": "-3y-z=-7",
+"answer": "-6y-2z=-14",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_gaussian-error-repair",
+"box": "eliminate-y",
+"key": "-7z=14",
+"answer": "-14z=28",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3B_v2_gaussian-error-repair",
+"box": "row2",
+"key": "-3y-z=-5",
+"answer": "-6y-2z=-10",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra1",
+"question": "mm_A_12E_v2_temperature-style",
+"box": "after-multiply",
+"key": "3P=4m-18",
+"answer": "6P=8m-36",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra1",
+"question": "mm_A_12E_v2_temperature-style",
+"box": "after-add",
+"key": "3P+18=4m",
+"answer": "6P+36=8m",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4F_v2_multistep-square-root",
+"box": "squared",
+"key": "5x- 31=4",
+"answer": "10x-62=8",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4F_v2_context-radical-model",
+"box": "squared",
+"key": "t-(-10)=16",
+"answer": "2t+20=32",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4F_v2_isolation-error-repair",
+"box": "squared",
+"key": "2x+ 1=9",
+"answer": "4x+2=18",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_5D_v2_same-base-complete-solve",
+"box": "exponents",
+"key": "x+(0)=1",
+"answer": "2x=2",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6B_v2_basic-complete-cube-root-solve",
+"box": "cubed",
+"key": "x-(5)=8",
+"answer": "2x-10=16",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6B_v2_scaled-linear-radicand",
+"box": "cubed",
+"key": "4x- 13=-1",
+"answer": "8x-26=-2",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6B_v2_noninteger-real-cube-root",
+"box": "cubed",
+"key": "5x- 18.375=-3.375",
+"answer": "10x-\\frac{147}{4}=-\\frac{27}{4}",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6B_v2_context-modeled-cube-root",
+"box": "cubed",
+"key": "2t+ 9=27",
+"answer": "4t+18=54",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6B_v2_square-instead-of-cube-error",
+"box": "cubed",
+"key": "2x+ 12=8",
+"answer": "4x+24=16",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_two-case-complete",
+"box": "case-plus",
+"key": "x-(2)=9",
+"answer": "2x-4=18",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_two-case-complete",
+"box": "case-minus",
+"key": "x-(2)=-9",
+"answer": "2x-4=-18",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_scaled-linear-inside",
+"box": "case-plus",
+"key": "5x- 25=20",
+"answer": "10x-50=40",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_scaled-linear-inside",
+"box": "case-minus",
+"key": "5x- 25=-20",
+"answer": "10x-50=-40",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_zero-distance-one-solution",
+"box": "linear",
+"key": "2x+ 8=0",
+"answer": "4x+16=0",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_context-two-times",
+"box": "case-plus",
+"key": "5t- 55=20",
+"answer": "10t-110=40",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6E_v2_context-two-times",
+"box": "case-minus",
+"key": "5t- 55=-20",
+"answer": "10t-110=-40",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra1",
+"question": "mm_A_2I_v2_error-analysis-mixed-variables",
+"box": "count-equation",
+"key": "x+y=16",
+"answer": "\\frac{1}{16}x+\\frac{1}{16}y=1",
+"form": "divided by 16"
+},
+{
+"surface": "path",
+"course": "algebra1",
+"question": "mm_A_2I_v2_error-analysis-mixed-variables",
+"box": "revenue-equation",
+"key": "10x+5y=120",
+"answer": "2x+y=24",
+"form": "divided by 5"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_store-three-equation-model",
+"box": "eq1",
+"key": "x+y+z=16",
+"answer": "2x+2y+2z=32",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_store-three-equation-model",
+"box": "eq2",
+"key": "2x+y+z=24",
+"answer": "4x+2y+2z=48",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_store-three-equation-model",
+"box": "eq3",
+"key": "x+2y+z=18",
+"answer": "2x+4y+2z=36",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_shipping-three-variable-model",
+"box": "count",
+"key": "x+y+z=15",
+"answer": "2x+2y+2z=30",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_shipping-three-variable-model",
+"box": "weight",
+"key": "2x+3y+5z=45",
+"answer": "4x+6y+10z=90",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_shipping-three-variable-model",
+"box": "volume",
+"key": "x+4y+2z=36",
+"answer": "2x+8y+4z=72",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_table-to-three-equations",
+"box": "eq1",
+"key": "x+2y+z=-10",
+"answer": "2x+4y+2z=-20",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_table-to-three-equations",
+"box": "eq2",
+"key": "3x+y+2z=-12",
+"answer": "6x+2y+4z=-24",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_3A_v2_table-to-three-equations",
+"box": "eq3",
+"key": "2x+3y+z=-14",
+"answer": "4x+6y+2z=-28",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4A_v2_nonzero-x-coefficient-system",
+"box": "eq-neg2",
+"key": "4a-2b+c=7",
+"answer": "8a-4b+2c=14",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4A_v2_nonzero-x-coefficient-system",
+"box": "eq-one",
+"key": "a+b+c=-2",
+"answer": "2a+2b+2c=-4",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4A_v2_nonzero-x-coefficient-system",
+"box": "eq-three",
+"key": "9a+3b+c=22",
+"answer": "18a+6b+2c=44",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4A_v2_error-repair-coefficient-system",
+"box": "eq-one",
+"key": "a+b+c=5",
+"answer": "2a+2b+2c=10",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_4A_v2_error-repair-coefficient-system",
+"box": "eq-two",
+"key": "4a+2b+c=11",
+"answer": "8a+4b+2c=22",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "algebra2",
+"question": "mm_A2_6H_v2_average-speed-equation",
+"box": "equation",
+"key": "100/55+80/40=(100+80)/v",
+"answer": "\\frac{40}{11}+4=2(100+80)/v",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_8C_rectangle-equation",
+"box": "answer",
+"key": "2x=10",
+"answer": "4x=20",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_9A_addition-equation",
+"box": "answer",
+"key": "x+3=27",
+"answer": "2x+6=54",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_9A_subtraction-equation",
+"box": "answer",
+"key": "x-9=17",
+"answer": "2x-18=34",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_9A_multiplication-equation",
+"box": "answer",
+"key": "9x=135",
+"answer": "18x=270",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_10A_solve-addition",
+"box": "equation",
+"key": "36+n=65",
+"answer": "72+2n=130",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_10A_solve-subtraction",
+"box": "equation",
+"key": "n-17=12",
+"answer": "2n-34=24",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade6",
+"question": "mm_gen_6_6_10A_solve-multiplication",
+"box": "equation",
+"key": "7n=63",
+"answer": "14n=126",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade7",
+"question": "mm_gen_7_7_10A_two-step-equation",
+"box": "answer",
+"key": "11x+47=135",
+"answer": "22x+94=270",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade7",
+"question": "mm_gen_7_7_10A_reverse-total",
+"box": "answer",
+"key": "4x=20",
+"answer": "8x=40",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade7",
+"question": "mm_gen_7_7_11A_ticket-coupon",
+"box": "equation",
+"key": "9n-8=136",
+"answer": "18n-16=272",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade7",
+"question": "mm_gen_7_7_11A_temperature-rise",
+"box": "equation",
+"key": "-5+6n=49",
+"answer": "-10+12n=98",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade8",
+"question": "mm_gen_8_8_8A_two-plans-equation",
+"box": "answer",
+"key": "9x+45=22x+11",
+"answer": "18x+90=44x+22",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade8",
+"question": "mm_gen_8_8_8A_table-model",
+"box": "answer",
+"key": "10x+26=11x+5",
+"answer": "20x+52=22x+10",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade8",
+"question": "mm_gen_8_8_8C_break-even",
+"box": "equation",
+"key": "54+9n=19+14n",
+"answer": "108+18n=38+28n",
+"form": "times 2"
+},
+{
+"surface": "path",
+"course": "grade8",
+"question": "mm_gen_8_8_8C_tank-story",
+"box": "equation",
+"key": "150-9n=7+4n",
+"answer": "300-18n=14+8n",
+"form": "times 2"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "warmup/dol2r-wu-4",
+"box": "total",
+"key": "a+s+c=219",
+"answer": "2a+2s+2c=438",
+"form": "times 2"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "warmup/dol2r-wu-4",
+"box": "money",
+"key": "15a+6s+5c=1953",
+"answer": "30a+12s+10c=3906",
+"form": "times 2"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2/District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "practice/dol2r-pr-15",
+"box": "sum",
+"key": "x+y+z=180",
+"answer": "2x+2y+2z=360",
+"form": "times 2"
+}
 ]
 },
 "notCountedAsFaults": {

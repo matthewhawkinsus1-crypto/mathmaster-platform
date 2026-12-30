@@ -1,6 +1,6 @@
 # Track 16, step 1: questions a checker marks right without the work, and wrong for a correct form
 
-Written 2026-12-30 15:50 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
+Written 2026-12-30 16:09 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
 
 **What was run.** Every My Math Path bank (grades 6, 7, 8, Algebra I, Algebra II, ACT, ASVAB, Digital SAT, TSIA2; three draws of each generated family), both secure test banks, and every lesson in `teacher-import-jsons`. 100,643 answers went to the real server graders, in 3,823 typed boxes. ACT, ASVAB and TSIA2 have choice boxes only. Every key is marked right. Every question in A1 to A4 and A6 was run through the grader too, except where it says so.
 
@@ -17,7 +17,7 @@ Written 2026-12-30 15:50 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-relea
 | Division that names long division | 2 |
 | A method, reason or paper work asked for, and no box for it | 11 |
 | A form asked for and not held to (fraction, decimal, lowest terms) | 20 |
-| **(b) Marked wrong for a correct form** | **275** |
+| **(b) Marked wrong for a correct form** | **289** |
 
 A question can be in more than one row of (b), so its rows add to more than the total.
 
@@ -155,10 +155,11 @@ The program found 382 questions whose words name a method or ask for a reason. I
 | W9 | A fraction written as a decimal inside an expression or equation, or the other way round | 12 | 11 | Path Alg II 3, algebra2-honors-radicals 3, algebra2-polynomials-radicals 2, algebra2-polynomials-radicals-honors 3, thanksgiving-packet 1 |
 | W10 | A right fraction not in lowest terms, where the question does not say lowest terms (one of the five does say "reduce") | 7 | 7 | algebra1-module4 2, algebra2-polynomials-radicals 3, algebra2-polynomials-radicals-honors 1, thanksgiving-packet 1 |
 | W11 | The answer after its own name, `Q(x) = ...`, on a test | 2 | 2 | ; tests 2 |
+| W12 | An equation multiplied or divided through by one number: `x^2-x-12=0` for `2x^2-2x-24=0` | 67 | 47 | Path 6 7, Path 7 4, Path 8 4, Path Alg I 4, Path Alg II 45, algebra2-honors-dol2 3 |
 
 **The checkers do not agree with each other.** Lessons take a point without brackets; My Math Path and the secure tests refuse it. A cure is one rule read by all of them.
 
-**Held back by the screen, so not marked wrong and not in the counts:** an equals sign in an expression box, in lessons and on My Math Path (`Q(x) = ...`, `y = ...`; the owner's Q53), and a decimal or `x =` in a box that asks for a fraction (Q52). The student reads a sentence and no try is used. **Correction:** the first version of this page, `4842e1df1`, counted those on My Math Path as marked wrong: 14 boxes of an answer after its own name and 4 of `x =` before a fraction. I had asked the server and not the screen.
+**Held back by the screen, so not marked wrong and not in the counts:** an equals sign in an expression box, in lessons and on My Math Path (`Q(x) = ...`, `y = ...`; the owner's Q53), and a decimal or `x =` in a box that asks for a fraction (Q52). The student reads a sentence and no try is used. A lesson number box holds back `x = 2` the same way, though its grader would take it; the code says that rule is with the owner. **Correction:** the first version of this page, `4842e1df1`, counted those on My Math Path as marked wrong: 14 boxes of an answer after its own name and 4 of `x =` before a fraction. I had asked the server and not the screen.
 
 **Already right everywhere it was tried,** so nothing to do: `x = 2` in a number box, fractions for decimals and decimals for fractions in number boxes, mixed numbers, `.5`, `2.0`, a comma in 1,234, a full stop at the end, an equation with its sides swapped, a set or a union in another order inside its braces or brackets.
 
@@ -740,6 +741,97 @@ Test questions: 1 boxes.
 
 Test questions: 2 boxes.
 
+### W12. An equation multiplied or divided through by one number
+
+Found by the Algebra II hints audit in one family (`mm_A2_3C_v2_no-real-solution`), then counted by program: every equation key was sent times 2, times -1 and, where its numbers share a factor, divided by it. The new equation has the same solutions, checked apart from the graders. 120 more boxes refuse it and are not counted: the box names a form, or the key has one letter alone on a side (`y = 2x+3`, `x = -2`).
+
+**Reduced quadratic equations: 5 boxes**
+
+| Where | Question, box | The question says | Key | Marked wrong |
+| --- | --- | --- | --- | --- |
+| Path Alg II | `mm_A2_3C_v2_factor-two-intersections · reduced` | Solve the system algebraically. First set the two expressions for $y$ equal and reduce to … | `x^2- 1x- 20=0` | `2x^2-2x-40=0` |
+| Path Alg II | `mm_A2_3C_v2_tangent-repeated-root · reduced` | Solve the linear-quadratic system algebraically. The graph description says the line is … | `x^2=0` | `2x^2=0` |
+| Path Alg II | `mm_A2_3C_v2_no-real-solution · reduced` | Solve the system algebraically over the real numbers: $y=-2x+ 2$ and $y=x^2- 8x+ 12$. … | `x^2- 6x+ 10=0` | `2x^2-12x+20=0` |
+| Path Alg II | `mm_A2_3C_v2_quadratic-formula-exact · reduced` | Solve the system algebraically using the quadratic formula after substitution. Give both … | `x^2+ 2x- 1=0` | `2x^2+4x-2=0` |
+| Path Alg II | `mm_A2_3C_v2_error-finish-ordered-pairs · reduced` | A student tries to solve the system $y=x+ 1$ and $y=x^2- 3x- 4$. Diagnose the algebra … | `x^2- 4x- 5=0` | `2x^2-8x-10=0` |
+
+**Rows of an elimination or a back-substitution: 9 boxes**
+
+| Where | Question, box | The question says | Key | Marked wrong |
+| --- | --- | --- | --- | --- |
+| Path Alg II | `mm_A2_3B_v2_substitution-backsolve · sub-y` | Solve the 3×3 system by substitution/back-substitution. Show the substitution into the … | `y-4=-1` | `2y-8=-2` |
+| Path Alg II | `mm_A2_3B_v2_substitution-backsolve · sub-x` | Solve the 3×3 system by substitution/back-substitution. Show the substitution into the … | `x+6-(-4)=4` | `2x+12+8=8` |
+| Path Alg II | `mm_A2_3B_v2_gaussian-elimination-rows · row2` | Use Gaussian elimination on the system. Record the reduced equations created by the … | `-3y-z=12` | `-6y-2z=24` |
+| Path Alg II | `mm_A2_3B_v2_gaussian-elimination-rows · row3` | Use Gaussian elimination on the system. Record the reduced equations created by the … | `y-2z=-11` | `2y-4z=-22` |
+| Path Alg II | `mm_A2_3B_v2_gaussian-elimination-rows · row4` | Use Gaussian elimination on the system. Record the reduced equations created by the … | `-7z=-21` | `-14z=-42` |
+| Path Alg II | `mm_A2_3B_v2_context-gaussian-elimination · elim1` | A cafeteria models three meal counts $x,y,z$ with $x+y+z=10$, $2x+3y+4z=26$, and … | `y+2z=6` | `2y+4z=12` |
+| Path Alg II | `mm_A2_3B_v2_gaussian-error-repair · correct-row2` | A student is solving $E_1:x+y+z=4$, $E_2:2x-y+z=1$, $E_3:x+2y-z=11$ by Gaussian … | `-3y-z=-7` | `-6y-2z=-14` |
+| Path Alg II | `mm_A2_3B_v2_gaussian-error-repair · eliminate-y` | A student is solving $E_1:x+y+z=4$, $E_2:2x-y+z=1$, $E_3:x+2y-z=11$ by Gaussian … | `-7z=14` | `-14z=28` |
+| Path Alg II | `mm_A2_3B_v2_gaussian-error-repair · row2` | A student solves $x+y+z=3$, $2x-y+z=1$, $x+2y-z=7$ and writes $R_2-2R_1$ as $-3y+z=-5$. … | `-3y-z=-5` | `-6y-2z=-10` |
+
+**The equation after one step (squared, cubed, one case of an absolute value): 18 boxes**
+
+| Where | Question, box | The question says | Key | Marked wrong |
+| --- | --- | --- | --- | --- |
+| Path Alg I | `mm_A_12E_v2_temperature-style · after-multiply` | Solve $P=(4m-18)/3$ for $m$. Complete all three inverse-operation checkpoints so your … | `3P=4m-18` | `6P=8m-36` |
+| Path Alg I | `mm_A_12E_v2_temperature-style · after-add` | Solve $P=(4m-18)/3$ for $m$. Complete all three inverse-operation checkpoints so your … | `3P+18=4m` | `6P+36=8m` |
+| Path Alg II | `mm_A2_4F_v2_multistep-square-root · squared` | Solve the square-root equation. First isolate the radical, then square both sides, then … | `5x- 31=4` | `10x-62=8` |
+| Path Alg II | `mm_A2_4F_v2_context-radical-model · squared` | A sensor reading after $t$ seconds is $R=1+3\sqrt{t+ 10}$. At what time t will the … | `t-(-10)=16` | `2t+20=32` |
+| Path Alg II | `mm_A2_4F_v2_isolation-error-repair · squared` | A student tries to solve $\sqrt{2x+ 1}+1=4$ but squares before isolating the radical. … | `2x+ 1=9` | `4x+2=18` |
+| Path Alg II | `mm_A2_5D_v2_same-base-complete-solve · exponents` | Solve $2^{x}=2^{1}$. Show the equal-exponents equation before giving x. | `x+(0)=1` | `2x=2` |
+| Path Alg II | `mm_A2_6B_v2_basic-complete-cube-root-solve · cubed` | Solve $\sqrt[3]{x- 5}=2$. Show the equation after cubing before giving x. | `x-(5)=8` | `2x-10=16` |
+| Path Alg II | `mm_A2_6B_v2_scaled-linear-radicand · cubed` | Solve $2\sqrt[3]{{4x- 13}}+ 5=3$. Isolate the cube root, cube both sides, then solve the … | `4x- 13=-1` | `8x-26=-2` |
+| Path Alg II | `mm_A2_6B_v2_noninteger-real-cube-root · cubed` | Solve the cube-root equation from the table. The isolated cube-root value is a noninteger … | `5x- 18.375=-3.375` | `10x-\frac{147}{4}=-\frac{27}{4}` |
+| Path Alg II | `mm_A2_6B_v2_context-modeled-cube-root · cubed` | A calibration model is $R=8+2\sqrt[3]{{2t+ 9}}$. At what time t will the reading be 14? … | `2t+ 9=27` | `4t+18=54` |
+| Path Alg II | `mm_A2_6B_v2_square-instead-of-cube-error · cubed` | A student solves $2\sqrt[3]{{2x+ 12}}- 2=2$ by isolating the radical correctly but then … | `2x+ 12=8` | `4x+24=16` |
+| Path Alg II | `mm_A2_6E_v2_two-case-complete · case-plus` | Solve $\|x- 2\|=9$. Write both linear cases, then give both real solutions. | `x-(2)=9` | `2x-4=18` |
+| Path Alg II | `mm_A2_6E_v2_two-case-complete · case-minus` | Solve $\|x- 2\|=9$. Write both linear cases, then give both real solutions. | `x-(2)=-9` | `2x-4=-18` |
+| Path Alg II | `mm_A2_6E_v2_scaled-linear-inside · case-plus` | Solve $3\|5x- 25\|- 4=56$. First isolate the absolute value, then write both linear cases … | `5x- 25=20` | `10x-50=40` |
+| Path Alg II | `mm_A2_6E_v2_scaled-linear-inside · case-minus` | Solve $3\|5x- 25\|- 4=56$. First isolate the absolute value, then write both linear cases … | `5x- 25=-20` | `10x-50=-40` |
+| Path Alg II | `mm_A2_6E_v2_zero-distance-one-solution · linear` | Solve $4\|2x+ 8\|- 3=-3$. Use the table to record what happens after isolating the … | `2x+ 8=0` | `4x+16=0` |
+| Path Alg II | `mm_A2_6E_v2_context-two-times · case-plus` | A timing model is $R(t)=4\|5t- 55\|+ 3$. At what two times will the reading equal 83? … | `5t- 55=20` | `10t-110=40` |
+| Path Alg II | `mm_A2_6E_v2_context-two-times · case-minus` | A timing model is $R(t)=4\|5t- 55\|+ 3$. At what two times will the reading equal 83? … | `5t- 55=-20` | `10t-110=-40` |
+
+**Equations that model a story or a table. In grades 6 to 8 the question often asks for the story in order, so the form may be the point: 35 boxes**
+
+| Where | Question, box | The question says | Key | Marked wrong |
+| --- | --- | --- | --- | --- |
+| Path Alg I | `mm_A_2I_v2_error-analysis-mixed-variables · count-equation` | A school sells 16 tickets: adult tickets cost 10 dollars and student tickets cost 5 … | `x+y=16` | `\frac{1}{16}x+\frac{1}{16}y=1` |
+| Path Alg I | `mm_A_2I_v2_error-analysis-mixed-variables · revenue-equation` | A school sells 16 tickets: adult tickets cost 10 dollars and student tickets cost 5 … | `10x+5y=120` | `2x+y=24` |
+| Path Alg II | `mm_A2_3A_v2_store-three-equation-model · eq1` | A school store sells notebooks for $x$ dollars, folders for $y$ dollars, and binders for … | `x+y+z=16` | `2x+2y+2z=32` |
+| Path Alg II | `mm_A2_3A_v2_store-three-equation-model · eq2` | A school store sells notebooks for $x$ dollars, folders for $y$ dollars, and binders for … | `2x+y+z=24` | `4x+2y+2z=48` |
+| Path Alg II | `mm_A2_3A_v2_store-three-equation-model · eq3` | A school store sells notebooks for $x$ dollars, folders for $y$ dollars, and binders for … | `x+2y+z=18` | `2x+4y+2z=36` |
+| Path Alg II | `mm_A2_3A_v2_shipping-three-variable-model · count` | A shipment contains small crates $x$, medium crates $y$, and large crates $z$. There are … | `x+y+z=15` | `2x+2y+2z=30` |
+| Path Alg II | `mm_A2_3A_v2_shipping-three-variable-model · weight` | A shipment contains small crates $x$, medium crates $y$, and large crates $z$. There are … | `2x+3y+5z=45` | `4x+6y+10z=90` |
+| Path Alg II | `mm_A2_3A_v2_shipping-three-variable-model · volume` | A shipment contains small crates $x$, medium crates $y$, and large crates $z$. There are … | `x+4y+2z=36` | `2x+8y+4z=72` |
+| Path Alg II | `mm_A2_3A_v2_table-to-three-equations · eq1` | Each table row records the coefficients of $x$, $y$, and $z$ and the measured total. … | `x+2y+z=-10` | `2x+4y+2z=-20` |
+| Path Alg II | `mm_A2_3A_v2_table-to-three-equations · eq2` | Each table row records the coefficients of $x$, $y$, and $z$ and the measured total. … | `3x+y+2z=-12` | `6x+2y+4z=-24` |
+| Path Alg II | `mm_A2_3A_v2_table-to-three-equations · eq3` | Each table row records the coefficients of $x$, $y$, and $z$ and the measured total. … | `2x+3y+z=-14` | `4x+6y+2z=-28` |
+| Path Alg II | `mm_A2_4A_v2_nonzero-x-coefficient-system · eq-neg2` | The points $(-2,7)$, $(1,-2)$, and $(3,22)$ lie on one quadratic. None has x=0. Write the … | `4a-2b+c=7` | `8a-4b+2c=14` |
+| Path Alg II | `mm_A2_4A_v2_nonzero-x-coefficient-system · eq-one` | The points $(-2,7)$, $(1,-2)$, and $(3,22)$ lie on one quadratic. None has x=0. Write the … | `a+b+c=-2` | `2a+2b+2c=-4` |
+| Path Alg II | `mm_A2_4A_v2_nonzero-x-coefficient-system · eq-three` | The points $(-2,7)$, $(1,-2)$, and $(3,22)$ lie on one quadratic. None has x=0. Write the … | `9a+3b+c=22` | `18a+6b+2c=44` |
+| Path Alg II | `mm_A2_4A_v2_error-repair-coefficient-system · eq-one` | A student is writing the quadratic through the THREE points $(0,7)$, $(1,5)$, and … | `a+b+c=5` | `2a+2b+2c=10` |
+| Path Alg II | `mm_A2_4A_v2_error-repair-coefficient-system · eq-two` | A student is writing the quadratic through the THREE points $(0,7)$, $(1,5)$, and … | `4a+2b+c=11` | `8a+4b+2c=22` |
+| Path Alg II | `mm_A2_6H_v2_average-speed-equation · equation` | A trip has two segments. Let v be the overall average speed. Use total time = total … | `100/55+80/40=(100+80)/v` | `\frac{40}{11}+4=2(100+80)/v` |
+| Path 6 | `mm_gen_6_6_8C_rectangle-equation · answer` | A rectangle has area $10$ square units and length $2$. Let $x$ be its width. Write a … | `2x=10` | `4x=20` |
+| Path 6 | `mm_gen_6_6_9A_addition-equation · answer` | A number increased by $3$ is $27$. Write an equation using $x$. | `x+3=27` | `2x+6=54` |
+| Path 6 | `mm_gen_6_6_9A_subtraction-equation · answer` | A number decreased by $9$ is $17$. Write an equation using $x$. | `x-9=17` | `2x-18=34` |
+| Path 6 | `mm_gen_6_6_9A_multiplication-equation · answer` | A student represents “9 times a number is 135” with $x+9=135$. Write the equation that … | `9x=135` | `18x=270` |
+| Path 6 | `mm_gen_6_6_10A_solve-addition · equation` | You have 36 stickers. A friend gives you $n$ more. Now you have 65 stickers. Write an … | `36+n=65` | `72+2n=130` |
+| Path 6 | `mm_gen_6_6_10A_solve-subtraction · equation` | A shop has $n$ bikes. It sells 17 of them. Now 12 bikes are left. Write an equation that … | `n-17=12` | `2n-34=24` |
+| Path 6 | `mm_gen_6_6_10A_solve-multiplication · equation` | Some friends buy a gift. 7 friends each pay $n$ dollars. Together they pay 63 dollars. … | `7n=63` | `14n=126` |
+| Path 7 | `mm_gen_7_7_10A_two-step-equation · answer` | A gym charges a one-time fee of 47 dollars plus 11 dollars per visit. A member pays 135 … | `11x+47=135` | `22x+94=270` |
+| Path 7 | `mm_gen_7_7_10A_reverse-total · answer` | Add 6 to both sides of $4x-6=14$. Write the new equation. | `4x=20` | `8x=40` |
+| Path 7 | `mm_gen_7_7_11A_ticket-coupon · equation` | You buy 9 tickets. Each ticket costs $n$ dollars. A coupon takes 8 dollars off the total. … | `9n-8=136` | `18n-16=272` |
+| Path 7 | `mm_gen_7_7_11A_temperature-rise · equation` | The temperature is $-5$ degrees. It rises $n$ degrees each hour. After 6 hours it is 49 … | `-5+6n=49` | `-10+12n=98` |
+| Path 8 | `mm_gen_8_8_8A_two-plans-equation · answer` | Plan A costs 45 plus 9 per use. Plan B costs 11 plus 22 per use. Let $x$ be the number of … | `9x+45=22x+11` | `18x+90=44x+22` |
+| Path 8 | `mm_gen_8_8_8A_table-model · answer` | Two quantities grow linearly. Rule A has starting value 26. Use the table to write an … | `10x+26=11x+5` | `20x+52=22x+10` |
+| Path 8 | `mm_gen_8_8_8C_break-even · equation` | Plan A costs 54 dollars plus 9 dollars for each visit. Plan B costs 19 dollars plus 14 … | `54+9n=19+14n` | `108+18n=38+28n` |
+| Path 8 | `mm_gen_8_8_8C_tank-story · equation` | Tank A has 150 gallons and loses 9 gallons each minute. Tank B has 7 gallons and gains 4 … | `150-9n=7+4n` | `300-18n=14+8n` |
+| algebra2-honors-dol2 | `warmup/dol2r-wu-4 · total` | A theater sells adult, student, and child tickets. Let a, s, and c be the numbers of … | `a+s+c=219` | `2a+2s+2c=438` |
+| algebra2-honors-dol2 | `warmup/dol2r-wu-4 · money` | A theater sells adult, student, and child tickets. Let a, s, and c be the numbers of … | `15a+6s+5c=1953` | `30a+12s+10c=3906` |
+| algebra2-honors-dol2 | `practice/dol2r-pr-15 · sum` | In triangle ABC, the measure of angle B is 3 times the measure of angle A, and the … | `x+y+z=180` | `2x+2y+2z=360` |
+
 ## What this list does not cover
 
 - **Typed boxes inside the lesson tools** (about 700 questions in 28 tools): not answered yet. Next.
@@ -748,4 +840,4 @@ Test questions: 2 boxes.
 - **Three draws of each generated family.** A fault that needs particular numbers can be missed.
 - Which form counts is the owner's ruling, asked through the lanes lead. No row here is a decision.
 
-The same list as data: `answer-checker-survey-track16/list.json`. The program for (b) is beside it: `TREE=<a checkout with node_modules> node run-forms.mjs rows.jsonl 3`.
+The same list as data: `answer-checker-survey-track16/list.json`. The programs for (b) are beside it: `TREE=<a checkout with node_modules> node run-forms.mjs rows.jsonl 3`, and `run-scaled.mjs rows.jsonl` for W12.

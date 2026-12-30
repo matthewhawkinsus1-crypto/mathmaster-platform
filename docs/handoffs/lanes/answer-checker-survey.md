@@ -101,6 +101,7 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 16:09 UTC. Track 16, one form added to the list, W12: an equation multiplied or divided through by one number.** From the Algebra II hints audit's finding. 67 boxes in 47 questions refuse it where no form is named; (b) is now 289 questions. 120 more boxes name a form or have one letter alone, and are not counted.
 - **2026-12-30 16:07 UTC. Track 16, patch 1 is CUT, not applied, switch off: `slice-patches/answer-forms/01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.patch`,** `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d`. Base `225bf1b91d64`, tree before `69f365799b5a`, after `e3b166a97b8af5e8c5c0308ae41e1b5d5ada3395`. Proof in the folder's README.
   - Off: 267,964 verdicts the same as the base's; the built site is the base's byte for byte. On: 6,981 change, all from wrong to right, none the other way.
   - Its own tests 63, 0 fail; 24 of 24 breaks seen; ledger 0; lint 0. **The whole suite is running.** Not run yet: emulator suites, browser jobs.
