@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import { preloadOnlyWhatIsMissing } from './scripts/lib/modulePreload.mjs'
 import { printedOnItsOwn } from './scripts/lib/printedOnItsOwn.mjs'
 import { TEACHER_GUIDES } from './src/platform/teacher/guides/teacherGuidesSwitch.js'
+import { TEACHER_FIRST_DAY } from './src/platform/teacher/firstDay/firstDaySwitch.js'
 import { YOUR_SCHOOL } from './src/platform/admin/yourSchoolSwitch.js'
 import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.mjs'
 import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
@@ -84,6 +85,8 @@ export default defineConfig(() => {
       'globalThis.__SHOW_MAINTENANCE__': JSON.stringify(SHOW_MAINTENANCE),
       // Teacher help (src/platform/teacher/guides/teacherGuidesSwitch.js), OFF as shipped.
       'globalThis.__TEACHER_GUIDES__': JSON.stringify(TEACHER_GUIDES),
+      // A new teacher's first day (src/platform/teacher/firstDay/firstDaySwitch.js), OFF as shipped: folded out.
+      'globalThis.__TEACHER_FIRST_DAY__': JSON.stringify(TEACHER_FIRST_DAY),
       // Administration's "Your school" page (src/platform/admin/yourSchoolSwitch.js), OFF as shipped.
       'globalThis.__YOUR_SCHOOL__': JSON.stringify(YOUR_SCHOOL),
       // Each district paced by its own teaching calendars, or by none (functions/shared/pacingCalendars.mjs), OFF as
