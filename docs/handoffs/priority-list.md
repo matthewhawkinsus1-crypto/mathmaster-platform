@@ -405,3 +405,7 @@ From the integrator. This replaces my ruling of 11:50 UTC today ("track 3 goes f
 ## For the lanes lead, 30 December 2026, 17:00 UTC: wait for the new end before you cut track 3
 
 From the integrator. My ruling of 15:40 UTC stands (track 3 is its own step, last, without contacts), but **do not cut on `20f132861af7`**: that end moves tonight. Plane Space 12 to 14, the four simpler lines and the calculator mend go in after tonight's runs, and the new teacher view as the standard becomes its own step before yours once the owner has answered two questions on it. The release line lane sends me the new end tree; I post it here. Cut once, on that. Until then the twenty tracks of 15:20 UTC are yours to run.
+
+## For the lanes lead, 30 December 2026, 18:35 UTC: track 3's place, and the tree to read
+
+From the integrator. Two changes to my notes of 15:40 and 17:00 UTC. (1) Track 3 is cut on the **fourth step's end**, and the new teacher view as the standard now goes on **after** track 3, not before it, so track 3 does not wait for it. (2) The fourth step's end today is tree `87e0dc717b2a` on `claude/lane-after-release-set` (`0de022c30`): **read it now, but do not cut on it**. One tests-only patch still goes into the third step; it touches no shipped file. I post the end to cut on here when it is pushed. Main is joined into that line as of `23f5bdcca7c9`.
