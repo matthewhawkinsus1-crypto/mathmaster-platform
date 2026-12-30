@@ -86,6 +86,16 @@ B and C start once A's switch and shared parts are pushed.
 - **The browser check is in no CI job until `WORKFLOW-TEACHER-PHONE-CHECK.patch` is placed** (sha256 `86f91e8cff32`, tree `9582aba007c4` after 01; one workflow file; for the integrator, by the lanes lead's word). 87 of 87 CI tests pass on it; the job itself is waiting to run on the rig.
 - **A slip, put right:** commit `d5e5f017e` of this branch took in two app files by mistake. The next commit put them back to the base. The branch holds pages and patches only.
 
+## Piece 2: the Class grid, cut, NOT READY (audit and whole suite owed)
+
+`slice-patches/t08-teacher-phone/02-CLASS-GRID.patch`, after 01, sha256 `0139f673ee3ee994bb74715e981ddd4973445a3cb1e1848bf02f3235b55b582a`, tree `152728a4d7af`.
+
+- **On, on a phone:** the class for one lesson, newest first, with arrows, a list to jump and "Open this lesson". A grade, a name and the lesson open what they open on a laptop. New words: "Newer lesson", "Older lesson", "Lesson 2 of 37", "Open this lesson".
+- **Off:** the whole build is the base's, byte for byte, so the first load does not change. **Ledger** 0, **lint** exit 0, unit test 5 of 5.
+- **Sealed rig:** 27 of 27 at 390 light and 360 dark, text at 100, 150 and 200%, and at 601 and 1366. Piece 1's check still 37 of 37 with it on. Full-page pictures of the Class grid at 601, 768 and 1366 wide are the same off and on.
+- **Broken on purpose:** 6 of 6 red (2 in the unit test, 4 in the browser check).
+- **Not in any CI job:** its browser check needs a step beside piece 1's.
+
 ## Run and not run
 
 In progress: the whole unit suite and the `teacher-new-view` browser job on piece 1. Not run: the other jobs CI's planner names (88, as `vite.config.js` is touched), the emulator suites, large text, a real phone. The walk's scripts are in `t08-teacher-phone/walk/`.
