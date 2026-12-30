@@ -4,17 +4,7 @@
 
 ## Now (30 December 2026)
 
-**Ready, and waiting for the lane's first piece. No verdict yet: no patch has been sent.**
-
-| | |
-| --- | --- |
-| Base read | `ad2e1ba374aa`, the tip of `claude/lane-after-release-set` |
-| Design read | `docs/plans/2026-12-29-company-sign-in.md` at `32fb69ce81a5` on `claude/lane-company-sign-in-design` |
-| Sealed rig | Commit `8590bdb9345e`, run on the base: its last line was "chromium 159.0.8154.112: proved". Stopped afterwards |
-| Code read | In whole or in part: the request wrapper, the sign-in labels, the role labels, the district records reader, the administrative log's writer, reader and deletion code, and the matching parts of the database rules |
-| Tests run on the base | `districtRequestCoverage`, `adminAuthority`, `districtRequest`, `administratorDistrict`, `districtAdminRules` (platform): 52 of 52 |
-
-**Not run yet:** the rules suite, the whole platform suite, the emulator suites, first load, and any walk of the app beyond the rig's own proof.
+**Patch 01: TAKE WITH CHANGES (four). Patch 02: read, not judged; it stands on 01, so it is judged on the next cut.**
 
 ## What each piece will be tried against, beyond the common list
 
@@ -26,4 +16,39 @@
 
 ## Verdicts
 
-None yet.
+### 01, A VISIT LEAVES A LINE: TAKE WITH CHANGES
+
+sha256 `9651e11a5018`, base `ad2e1ba374aa`, tree `e0e6a530627c` to `6888e83f7572`. Most of the work below ran on the withdrawn cut `12cf5f77b992` (tree `bd94ff4d2150`). The two trees differ in one row of the switches table and nothing else; I compared them.
+
+**The central promise holds:** I found no way for a visit to start, or a read in it to run, without its line in the district's log, and no browser can change or remove one.
+
+**Changes asked for, each with a test that fails first:**
+
+| # | Change | Why |
+| --- | --- | --- |
+| 1 | What is checked when a student's record is opened is checked again at each read | Detail with the owner |
+| 2 | What is checked about the district when a visit starts is checked again at each request in it (the design's C2) | Detail with the owner |
+| 3 | A reason must be one the district can read: invisible characters taken out, direction marks too, and some letters required | A reason of twelve invisible characters is accepted today, and its line looks blank |
+| 4 | Which sign-ins may start a visit or be in one: both checks refuse the same full list of labels | Detail with the owner |
+
+**What was run**
+
+| What | Result |
+| --- | --- |
+| Hashes; trees rebuilt from the files | equal to the lane's |
+| Every changed line | read |
+| Breaks by my own hand in the code | 36: 35 caught. The other (the visit's number not compared) changes no answer, because the line's own check refuses the same visit |
+| Breaks in the database rules, on the lane's rules test | 2, both caught |
+| My own attack script on the database emulator | twelve visits started at once: twelve start lines, eleven end lines, one left open. Opening a student while another visit starts, six times, and two students opened at once: every opening had its line and nothing was read after it should not be |
+| The log's reader that exists today, called as the administrator with a second district present | shows this district's visit lines and not the other's |
+| Built website, base against patch, stamp fixed | 830 files, byte for byte the same; first load 138,273 / 663,035 / 789,202, change 0 / 0 / 0 |
+| Lint; switch ledger from the base in one step | 0; 0 |
+| `test:roster-link-deleted-student` | 20 of 20 |
+| On the new cut: ledger, stamping, data map, audit targets and the patch's own unit tests | 40 of 40 |
+| Private words, model names, skipped or loosened tests in the patch | none |
+
+**Still running as this is written:** the whole platform, rules, callable, student deletion and student purge suites. Nothing has failed so far. An earlier start of these was thrown away: two of my emulators met on one port, so its results count for nothing.
+
+**Not run:** the sealed rig on this patch (no page or callable reaches the new code, so there is nothing to drive), CI's browser jobs, `tests/tools`.
+
+**For later pieces, not owed by this one:** the switch-off tool must also end the open visit; today's list shows at most 100 lines, so the district's own list of visits must reach older ones; and a line that fails when a student's record is opened says "the visit was not started".
