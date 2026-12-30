@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| PLANE-SPACE-10-WORDS: where each plane sits, in words for a screen reader (Plane Space lane at `66cf97be5f`) | `0cdc663c734e…` | PLANE-SPACE-9 (`086d56e75eda…`, tree `2c8b61c475ac`, matched here; not audited by me) on `4be36a3b6949` | `ce2bb4427a03` (matches) | **TAKE.** The words are about one plane at a time and are right: checked here against the arithmetic for 13,851 whole-number planes, 0 wrong. They do not say how planes meet. Three faults planted, each red. Switched-off build identical to the tree before (830 files). Ledger 0, lint 0. No test name removed. On lifting the graded-checks switch: my yes is for what the words say; nobody has listened to them in a screen reader, and the owner should know that first (hundred-and-thirty-first round) |
 | New student view, groups 5 to 9 (files 51 to 94), cut on #1016's head (places lane at `bbec2e6db`, files as at `394505f03`) | every sha256 as the lane's README | `331d9694e526` (#1016's head) | `5ca8fcfddf28` after 94, and each tree as the README | **TAKE for this cut, with one note; but it no longer applies on today's main** (`7ee7fe4b1e`: it stops at file 52), so it must be cut again and the joins read. Against the copies I took, only 53, 81 and 91 differ outside the ledger records, as the lane said; 93 and 94 have the code lines I took; 69 is audit eight's. Each group's ledger 0. Switched-off build identical to the base (825 files). Lint 0. Note: no check goes red when the corner rule for the phone Home's "Hide" is removed (hundred-and-thirtieth round) |
 | polish-screens divided in two (CI repair lane at `79e5efd47`; workflow, its test, one comment) | `00beeb3cdaeb…` | `7aea60c2e23a` (the patch of round 128 on #1015's head) | `8426c14454f5` (matches) | **TAKE; the floor is enough, I do not ask for the list.** By parsed YAML the old job's 62 steps are 3 of setup and 59 drivers; the halves hold 28 and 31, every one once, none new, order kept, each half with its own checkout, setup and teacher harness. Both limits 30. No other job changed. No test name removed. A driver dropped from either half, moved across, or run in both: red each time. Lint 0 (hundred-and-twenty-ninth round) |
 | pass3-student-journeys divided in two (CI repair lane at `48393c549`; workflow and its test, no program file) | `657de32a8941…` | `07714767a9ef` (#1015's head) | `7aea60c2e23a` (matches) | **TAKE.** By parsed YAML the old job's 23 steps are 4 of setup and 19 drivers; the halves hold 8 and 11 drivers, every one once, none new, order kept, each half with its own checkout, setup and both harnesses. Both limits 30, as before. No other job changed. No test name removed. A driver dropped from the second half: red. Its limit raised to 45: red. Lint 0 (hundred-and-twenty-eighth round) |
@@ -7959,6 +7960,53 @@ and does not write. I do not know whether my container's network let the calls o
 
 **Not checked:** the Screens check clean on this cut (the lane: passes; I ran it only with the rule
 removed); the other browser checks; the bytes with the switch on; a full suite.
+
+## Hundred-and-thirty-first round, 30 December: Plane Space, where each plane sits
+
+Plane Space lane at `66cf97be5f`, `slice-patches/PLANE-SPACE-10-WORDS.patch`, `0cdc663c734e…`. Applied
+after `PLANE-SPACE-9-STUDENT-WORK.patch` on `4be36a3b6949`: trees `2c8b61c475ac` then `ce2bb4427a03`, both
+as stated. **I did not audit patch 9**; it is only the base here. Ledger from patch 9: 0. Lint 0. `PLANE_SPACE`
+stays off and `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` stays false; only the note above it is reworded.
+
+**The change.** `planeSitsWords` says where one plane sits: where it crosses each axis and which axes it does
+not cross, or, through the centre, the centre and one or two more points or a whole axis. Three uses in
+`PlaneSpace.jsx`: after each equation in the picture's label, in every role; after "Plane B is chosen."
+where how the planes meet is withheld; and after a move that adds, in what is announced.
+
+**The lane's question: do the words describe the picture without saying how the planes meet?**
+
+- *They are right.* I ran the function over every plane with x, y, z numbers from −4 to 4 and right side
+  −9 to 9, 13,851 in all, and checked each sentence against the arithmetic: every crossing within a
+  hundredth of the true one, "about" exactly where the number is rounded, every axis it "does not cross" or
+  "holds the whole of" is one whose number is 0, every named point on the plane and not the centre. 0
+  wrong. 70 shapes of sentence; none odd.
+- *They fix the plane.* Three crossings, or the centre and what is named with it, are enough to place the
+  plane, so a reader who cannot see has what the picture of that plane gives.
+- *They say nothing of how planes meet.* The function is given one plane and nothing else. Its words are
+  "crosses", "does not cross", "passes through the centre", "the point", "holds the whole of", "outside
+  the box". The check's own list of telling words finds none in them.
+
+So: yes to both, for what the words say.
+
+**Faults planted** against `planeSpaceScreen`, run here on my own harness (clean: passes; `planeSpaceTurn`
+and `planeSpaceFit` pass too): the chosen plane's words taken from the status line, red; the words taken
+from the move's announcement, red; "A and B are parallel and never meet." added to each plane's words, red.
+
+**Tests.** `planeSpaceMath`: 20 of 20. No test name removed.
+
+**Switched-off build,** built here: the tree after 9 and after 10 are the same by content, 830 files.
+
+**TAKE.**
+
+**On lifting `PLANE_SPACE_FIT_FOR_GRADED_CHECKS`.** My yes covers what the words say. It does not cover how
+they are heard: nobody has listened in a screen reader, and the label is now three sentences for each of
+three planes in one go. The owner should know that before the switch is lifted.
+
+**For the polish lane:** "…at 40, outside the box, the y-axis at 40, outside the box and the z-axis…" is
+hard to follow by ear; the commas of the list and of "outside the box" run together.
+
+**Not checked:** patch 9; a screen reader; a real Chromebook; 390 wide; `planeSpace` and `planeSpaceLesson`
+checks; the emulator; a full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
