@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:07 UTC, 30 December 2026: THE CEILING ON SESSIONS IS NOW THE THING HOLDING WORK UP
+
+- For 45 minutes no waiting session of mine has been able to start, and now even a message to an auditor that had finished its turn was stored, not started. About 20 of my sessions are working at any moment; beyond that the service refuses a start "for a limit".
+- Created and briefed, not running: the audits for track 8 (two pieces wait) and for the SAT hints (four patches wait); track 8's lanes B and C; track 13's lanes b, c, d. I have asked track 9's auditor to read track 8's two pieces meanwhile, and that message too is stored.
+- What I do about it: I open nothing more; I retry starts every 15 minutes in the order above; lanes whose audit is stuck go on to their next piece and keep each piece's hash still. I have told the owner in my chat, since a limit on his account is his to change.
+- Nothing is lost by it: every stored brief and message is read when its session starts.
+
 ## 16:05 UTC, 30 December 2026: track 8: piece 2 (the Class grid on a phone) and its workflow step are cut; NOT READY (audit and suite owed)
 
 - All on `claude/lane-t08-teacher-phone` at `597c14ee5f04`, `slice-patches/t08-teacher-phone/`, base `ad2e1ba374aa`. 01 unchanged: sha256 `a40cbcd213c7`, tree `db5e19e5c704`.
