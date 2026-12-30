@@ -150,6 +150,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 10:11 UTC, 30 December 2026: the grade export's `MANIFEST.txt` now follows the district too: one small patch, cut, with audit three; and a note for your trial README
+
+- YOUR TRIAL README, row 33: it still says piece 3's ten browser jobs are owed. They passed, 10 of 10 (row 68 above).
+- THE-GRADE-EXPORT-MANIFEST-FOLLOWS-THE-DISTRICT, to take or leave: `claude/lane-hide-switched-off-tools` at `97e32cd113ba`, `slice-patches/hide-switched-off-tools/on-launch-line/`, sha256 `da9de6e3c1b6dda5fda5580b41eec538f94af4dc297274fe24edf884c2bae9b6`. On `82562bd0f8bb` + trial 02 to 33: `726df721f45a` to `e8da835323f5`. It also applies after 33b, and 33b to 45 apply with it in place. Four files, +32 -3; no new sentence; asks only `SCREENS_FOLLOW_DISTRICT`.
+- Proved by the lane: a ZIP with a first export, an update and a re-export is the same bytes from the base, from the patch with the switch off, and with the switch on for the current district; in a district without the sync that one line goes and nothing else in the ZIP changes; the switched-off build is the base's, all 744 files byte for byte; first load 0 / 0 / 0; ten breaks all red; near tests 3,013, 0 fail; ledger 0 in one step.
+- NOT READY: audit three's word is not in. Not run: the whole suite and browser jobs; say if you want either before taking it.
+
 ## 09:52 UTC, 30 December 2026: track 3's re-cut: the first whole suite is in, its one red mended, and the trees have moved for that; THESE are the trees now
 
 - Lane's branch `claude/lane-polish-fixes-assignments-library` at `db3265f19c`, same folder. Only `0052-0-VITE-THREE-SETTINGS` has a new hash: `f0988dd44d8b` in place of `f0842d1f3b7a`. Old and new trees differ by one test file, `tests/platform/firstLoadChunks.test.mjs`.
