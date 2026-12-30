@@ -159,6 +159,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:20 UTC: the small Algebra I distribution patch, cut again (replaces `543a0ade933d`)
+
+`slice-patches/path-distribution-two-terms/PATH-DISTRIBUTION-TWO-TERMS.patch` on `claude/lane-t15-hints` at `8f6d8111a`, sha256 `e5579611d9c7241851e770359578b5dd87773b88847387d3fbada2d66cdfeced`, tree `a03d0ee31f2b` (the base with the two Algebra I hint patches) to `dc46d0947a52`. NOT APPLIED, OWNER-GATED (question H6), needs its own audit. WITHDRAWN: `543a0ade933d`, tree `918bd690bed3`.
+
+The 0 was red first on both versions. The 1 in front was red on the first version only; the second version draws 2 to 5 in front, never had that fault and is unchanged there. The new test's four checks pass; the tests near it have not finished.
+
 ## 30 December 2026, 16:20 UTC: row 85 (contacts, row 36, row 330) cut on the end of the whole trial; a small Algebra I question patch and owner question H6
 
 **Row 85, on the whole trial.** `claude/lane-polish-top-twenty` page at `033e4decb6`, `slice-patches/polish-top-twenty/on-whole-trial/README.md`. Base: the line's tip `3c48a26ae7` with trial files 02 to 61, tree `c6e8e9b791d1`. NOT READY: whole suite running, then the browser jobs; audit two asked to read what moved.
