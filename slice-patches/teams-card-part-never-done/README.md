@@ -1,6 +1,6 @@
 # A part never done, on the student's own TEAMS card
 
-**Waits for the owner's yes.** One patch, on `4be36a3b6949fde5d3e85ef23196ca739345da8b` (tree `876ccf5dc8ba`).
+The owner said yes (Q711). One patch, on `4be36a3b6949fde5d3e85ef23196ca739345da8b` (tree `876ccf5dc8ba`).
 
 | Patch | Tree after it | sha256 |
 |---|---|---|
