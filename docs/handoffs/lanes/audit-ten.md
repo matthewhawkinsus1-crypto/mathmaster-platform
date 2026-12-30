@@ -92,6 +92,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
+| Unfinished answer, 12 and 13 (`a3a7f05f7aea`, `4e5c5e72b299`), end tree `d2caee385929` | **TAKE, switch off** | Done as asked. Nothing owed before the switch but the joins with ROW-555 and ROW-556. |
+| The two joined, fourth cut (`ae532430e5c7`, `a2c5162cffdf`), end tree `bf1405700a61` | **TAKE, switches off** | Nothing owed. |
 | Excluded values, no switch (`d95a2dbda972`) on `36f286413b13`, end tree `4ec761b51218`, held for the owner (Q758) | **TAKE WITH CHANGES** | Read more ways to say "none", Spanish among them, before it ships. |
 | Unfinished answer, 9 to 11 (`e81512ab480d`, `618f7ab85d36`, `900ee448a17e`), end tree `daa6068dd7eb` | **TAKE, switch off** | One thing owed before the switch goes on: more ways to write "none". One test to change at the join with ROW-555. |
 | Course patches 29 and 30 (`cb243ebf3994`, `697ddec86bc0`), end tree `f0bcf58f901a` | **TAKE, switch off** | Print lists and one line in a browser check. |
@@ -1404,6 +1407,20 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Excluded values, both patches, second cut (30 December): TAKE
+
+At `eddac9b33`. Every sha256 and tree is as stated; the ledger exits 0; no test name is removed.
+
+**The rule for "none" is in both patches:** no digit in the entry, and a word or sign for none in it, English or Spanish.
+
+- **With no switch:** I put my phrases to it again, and more. All but a handful that are right today stay right. Still turned wrong: "there aren't any", "nope", "null", `()`, "0 values", "zero values", "vacío" and "conjunto vacío". "All real numbers" alone is wrong, as I listed it. I would add "vacío", the Spanish for the "empty" that is read already.
+- **It gives marks too:** "x = 2" and "x ≠ 2" are now right without the switch. "2, x=2" is read.
+- **Patch 12, switch on:** the same reading, and `+/-2`, "2 & -2", `[2, -2]` and `{}` are read. Switch off, every answer I tried is marked as on the base.
+- **Polish:** "no lo sé" and "no entiendo" ("I don't know", "I don't understand") are taken as "none", where "no sé" is not. They are today as well.
+- **The join:** 3,319 near and tool tests, all pass; the build with switches off is the base's but for its date and commit. On the no-switch tree, 2,179 of 2,179. Three faults planted in patch 12, three red.
+
+**Not run:** the whole suites (the lane's, going now), the browser checks and the emulator.
 
 ## The excluded-values box, the part with no switch (30 December): TAKE WITH CHANGES
 
