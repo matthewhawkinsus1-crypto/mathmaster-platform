@@ -159,6 +159,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:26 UTC: track 15 exams: patches 2 to 5 cut again after the audit's first reading; H4 corrected to 55
+
+`claude/lane-t15-hints-exams` at `751333b2a`, base `3c48a26ae7e4`, nothing applied. The lane took all nine changes: now 55 hints are new and 111 kept. Patch 1 unchanged; patches 2 to 5 cut again. Trees after, in order: `642c8ea2e6ed`, `57c03f63d360`, `0b6018fdda48`, `d04f6aaed3b0`, `8ca3348a23a5`; the sha256 of each is in the lane's status file; sums posted before this entry for patches 2 to 5 are withdrawn. Run: related tests 593 of 593; all 55 hints on the sealed rig; ledger 0 (unconfirmed while the helper awaits its auditor). Whole suite restarted on all five. Audit's final verdicts still to come. NOT READY.
+
+**H4 (owner), corrected:** May the 55 (not 46) new SAT hints go in, once their audit has passed? Recommendation: yes. H5 (the six tables) is unchanged.
+
 ## 30 December 2026, 16:23 UTC: track 15 audits: Algebra II no TAKE until the suite passes; exams first reading
 
 **Algebra II auditor** (page `docs/handoffs/lanes/audit-t15b.md` on `claude/lane-audit-t15b`): its earlier TAKE on `41965063d` is withdrawn by the auditor itself; that cut is red in the whole suite. One was a real fault its reading had missed (two graph hints held numbers that are also a point the student plots); the others are older tests that record version numbers. On the re-cut `8d65b5eb5` it has read every line that moved: the reworded hints are sound and no test is loosened; all four trees rebuild. NO TAKE until the whole suite has passed on this cut (running at the auditor's and the lane's); ledger not proved.
