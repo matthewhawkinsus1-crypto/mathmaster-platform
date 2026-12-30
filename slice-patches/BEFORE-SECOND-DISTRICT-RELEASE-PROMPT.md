@@ -102,10 +102,10 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | Line | Must read |
 |---|---|
 | **1**, 2, 8, 9, 11, 21, 23, 24, 25 | READY |
-| **6**, staff and students | READY, as on R6's page |
+| **6**, staff and students | **READY.** `have no record to read` may be more than 0 only when all of them are `disabled, not judged` |
 | **The last line of the report** | READY |
 | **4** | **READY**, `every settings document the program copies is there and equal to its source` |
-| 10 | NOTED, with the words of R6's page |
+| 10 | NOTED, with the words `every record in the collections the scheduled jobs walk carries an active district, exactly, or none` |
 | **12**, **19**, **22** | READY, or NOTED with a number: students in no class, students whose record does not name their class's teacher, and lessons in no class. **NOTED does not stop this release:** with one district nobody is refused. But each must be READY before the demo district's record exists, so tell me the three numbers, and the integrator plans the mending now. NOT READY: STOP |
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 

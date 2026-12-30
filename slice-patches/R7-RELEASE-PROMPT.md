@@ -21,7 +21,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 | Live before it | `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`: R5 |
 | The commit to release | `<R7_COMMIT>` |
 | Its tree | starts `664faf19442b`. **Another tree means `main` holds something else: this page is measured again first** |
-| Pull requests, in order | `<R7_PULL_REQUESTS>` |
+| Pull requests, in order | `1035` (the four question mends) and `<R7_PULL_REQUEST>` (R7) |
 | Functions | 287 before and after, every definition the same. Changed files: `functions/shared/districtTenancy.mjs` (the switch), `functions/lib/oneKnownDistrict.js`, `districtRequest.js`, `districtRecords.js` (a comment); and from the question mends `asvab_`, `grade6_` and `grade7_pathQuestionBank_seed.json` in `functions/seeds/pathQuestionBank/`, and `functions-path-admin/release/coursePathReleaseV2.manifest.json` |
 | Website, rules, index | one file of the website changes, `src/platform/path/pathReleaseManifest.generated.js`: the name of the course questions' release, of the same length as before. No rule and no index changes. The website is sent all the same: the tool does so whenever `functions/shared/` changes |
 | What is sent | `indexes,functions,path-admin,rules,hosting`, the tool's full order, about two and a half hours |
@@ -29,7 +29,7 @@ The order: R4, the first settings release, the mended readiness line 6, the sett
 
 Measured on 28 December on the last-three-switches lane's commit `e9cc70b5e780`, which stands on R4, the first settings release, the mended line 6 and the district claims work. Audit four: take on every patch of the set. The lane's full test run on the set's end, before the last seven test files came in: 25,041 tests, none failed.
 
-Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **The question mends came after that.** With them, 1033 and R5 the files were put together on 30 December: no conflict, 287 definitions identical, the changed files those of the table. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
+Tried on the lane's commit of a few hours before, which differs in seven test files and nothing else, on the test emulators with made-up records and a made-up administrator, with the rules' switch on: step 2's report is READY with everything in order, and NOT READY with one record without a label, with the district ended, and with one account without a record. **Tried again on 30 December on the files as they will be merged, 1035 and R7 on R5 (tree `664faf19442b`):** the same answers, also with the district ended; 287 definitions identical, and the changed files are those of the table. The switches read as step 1 says, and the functions' definitions are R4's. **Not tried:** the release tool, not even its plan, and anything against the real project.
 
 ---
 
@@ -50,7 +50,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: the page before this one says yes to all its points; no class is running; nobody merges to `main`.
+Ask me to confirm, and wait: R5's page says yes to all its points; no class is running; nobody merges to `main`.
 
 ```
 mkdir -m 700 ~/mathmaster-r7
@@ -89,7 +89,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-r7/names.sh && gcloud scheduler jobs list --project "$LIVE" --location us-central1 --format="value(name.basename(),state)" | tee "$NOTES/jobs-before.txt"
 ```
 
-Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `664faf19442b`; the log shows exactly `<R7_PULL_REQUESTS>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`. 17 jobs, all `ENABLED`. **STOP on any difference.**
+Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tree starts `664faf19442b`; the log shows exactly two, `1035` and then `<R7_PULL_REQUEST>`. In the first list **seven** switches are `true`: the four of R2's page (`stampNewWrites`, `dualWriteDistrictSettings`, `issueDistrictClaim`, `requestDistrictFromAccount`) and `scopeJobWalks`, `claimRequired` and `knownDistrictsFromRecords`. `refuseInactiveDistrict` and `readDistrictSettings` are `false`. In the second list `BROWSER_CARRIES_DISTRICT` and `QUERIES_ASK_BY_DISTRICT` are `true`, `OWN_SETTINGS` is `saveBoth`, the other three `false`. Hosting and Functions both run `7ee7fe4b1eadfd8e52806f0e8027277406610ac8`. 17 jobs, all `ENABLED`. **STOP on any difference.**
 
 ## 2. Is everything ready? (reads only)
 
@@ -104,10 +104,10 @@ Expect: nothing from `status`. HEAD, origin/main and `NEW` are the same; the tre
 | **1** | **READY**: the district's own record exists, is valid and is active |
 | **2** | READY: no other district has a record |
 | 8, **9**, 11, 21, 23, 24, 25 | **READY** |
-| **6**, staff and students | READY, as on R6's page |
+| **6**, staff and students | **READY.** `have no record to read` may be more than 0 only when all of them are `disabled, not judged` |
 | **The last line of the report** | READY |
 | **4** | **READY**, `every settings document the program copies is there and equal to its source` |
-| 10 | NOTED, with the words of R6's page |
+| 10 | NOTED, with the words `every record in the collections the scheduled jobs walk carries an active district, exactly, or none` |
 | **12**, **19**, **22** | READY, or NOTED with a number: students in no class, students whose record does not name their class's teacher, and lessons in no class. **NOTED does not stop this release:** with one district nobody is refused. But each must be READY before the demo district's record exists, so tell me the three numbers, and the integrator plans the mending now. NOT READY: STOP |
 | **7** | **READY**, `platformFlags/districtTenancy.enforced is true, expected true`: the rules' switch is on. STOP otherwise |
 
@@ -186,8 +186,10 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 | | What I do | What I should see |
 |---|---|---|
-| 1 | The four sign-ins of R5's page, once each | Home, four times |
-| 2 | The lesson of R6's page again: due in one hour, one typed answer from each student, not submitted | Fifteen minutes after DUE both are turned in and graded. **This is the proof that the jobs find the district** |
+| 1 | I sign out and in with Google as the main administrator; a teacher signs in with Google; made-up student one by PIN; made-up student two with Google | Home, four times |
+| 2 | I assign a small lesson to `R2 check`, three questions answered by typing a number, due one hour from now, the box `Final late due date` empty. Write the minute down as DUE | Both students see it |
+| 3 | Before DUE each student types a number on one question, does **not** submit, waits until it is saved, and closes the window | Nothing more |
+| 4 | **Fifteen minutes after DUE** I look at both grades | Both answers were turned in by themselves and are graded. **This is the proof that the jobs find the district** |
 
 **STOP on anything refused or missing.** Write the words and the time down.
 
@@ -203,7 +205,7 @@ Show me the list, each with yes or no:
 2. Step 5: every row is right, and the report after it too.
 3. `. ~/mathmaster-r7/names.sh && cp ~/mathmaster-r2/night.sh "$NOTES/" && bash "$NOTES/night.sh" "$LIVE" "$(cat "$NOTES/release-end.txt")"`, at least one hour after the release's end and fifteen minutes after DUE, shows no refusal and no error with words.
 4. Nobody reported that they cannot sign in, or that something is missing.
-5. The integrator says what comes next. **A second district is not made active by this page.** Next is the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`, no switch), then the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
+5. The integrator says what comes next. **A second district is not made active by this page.** Next are two buttons on the site, each on its own yes, first the course questions (`PATH-PUBLISH-TWO-PROMPT.md`), then ASVAB (`TEST-PRACTICE-REFRESH-PROMPT.md`). Then the small set for a second district (`BEFORE-SECOND-DISTRICT-RELEASE-PROMPT.md`, no switch), then the second settings release (`SETTINGS-TWO-RELEASE-PROMPT.md`), then the record of the demo district, `DEMO-DISTRICT-SKELETON.md`: the settings copy is refused as soon as a second record exists. Before that record, lines 12, 13, 19, 21, 22, 23 and 24 must be READY too.
 
 The same day, when all five say yes.
 
