@@ -1,6 +1,44 @@
-# Contacts with nothing added to the first load, 30 December, on the trial folder to 33
+# Contacts, nothing added to the first load and no contacts module fetched by every teacher, 30 December
 
-**`1b-contacts-first-load-kept.patch` is the one to take; it stands in place of `1-contacts-and-follow-ups.patch`, which is kept here beside it.** Never both.
+**Take `1c-contacts-nothing-more-fetched.patch`, in place of `1b` and `1`,** which stay here beside it. Only one of the three, ever.
+
+Under it: `claude/lane-after-release-set` at `55d8256278`, the trial folder's first step, 02 to 33b, applied. Last patch: `33b-WORDS-THE-DISTRICT-DOES-NOT-HAVE`. Tree: `0843f23d9c94`.
+
+| # | Patch | sha256 | Tree after | Owner |
+| --- | --- | --- | --- | --- |
+| 1 | `1c-contacts-nothing-more-fetched.patch` | `0377d93df2eb68221d3a344232cb3df77272fff6c188a846ecb39e86ee8aabd2` | `fdffdbf18a89` | yes to build, 25 December, group 3; the launch release is being asked |
+| 2 | `../on-after-release/2-rows-34-35-36-projector-and-medal.patch`, unchanged | `02546d80aa50` | `3062b61d13a8` | yes, 23 December, group 8 |
+| 3 | `3c-row-330-progress-brief.patch`, cut again, records only | `6e55f503cf4275b47e9a55c4cb41611207b7c0c8ecb3642cb05c3b9f46ce1f05` | `20714e5a2195` | **OWNER-GATED**; stands on 1c |
+
+**What moved from `1b` (`b0ef3841748b`):**
+
+- `src/app/teacher/storedCopy.js`, which every teacher's page fetches about five seconds in, no longer imports the contacts' module to ask whether an unsaved contact is kept. The module sets `globalThis.mathmasterUnsavedContacts` and `storedCopy.js` reads it.
+- `StudentSupportDashboard.jsx`: one comment back over the lines it is about. No code.
+- New test, `storedCopyBringsNoContacts.test.mjs`. Four faults, one at a time, each turn it or `contactRefusedElsewhere.test.mjs` (unchanged) red.
+- A file of its own for that question was tried first: every new file the contact form needs is named in both Homes' first load, so it cost +17 student Home and +14 teacher Home.
+
+**First load** (sign-in / student Home / teacher Home), `measure.mjs`, against the folder's tree: **0 / 0 / -27** after 1, the same after all three.
+
+**Really fetched,** gzip, the harness built as production, sealed rig "proved", `count/count.mjs`:
+
+| | Before (folder) | `1b` | `1c` with rows 34 to 36 | Files more than before |
+| --- | --- | --- | --- | --- |
+| Sign-in, 30 s | 1,221,310 | 1,221,146 | 1,221,310 | none |
+| Student Home, 30 s | 2,383,589 | 2,383,345 | 2,383,584 | none |
+| Teacher Home, usual view, 1.5 s after its heading | 2,380,631 | 2,381,433 | 2,381,622 | `ParentFollowUpRows.js` |
+| Teacher Home, usual view, 30 s | 2,382,451 | 2,386,146 | 2,383,472 (+1,021) | `ParentFollowUpRows.js` |
+| Teacher Home, new view, 1.5 s after its heading | 2,374,213 | 2,375,092 | 2,375,286 | `ParentFollowUpRows.js` |
+| Teacher Home, new view, 30 s | 2,376,033 | 2,379,805 | 2,377,136 (+1,103) | `ParentFollowUpRows.js` |
+
+File names are not held still here, so a figure moves by up to about 250 bytes with no change of content (sign-in on `1b`). `1b` also fetched `parentContactCenter.js`. What is left is the follow-up list's own file, about 955 bytes, fetched while the page is idle.
+
+**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; `switchLedger.test.mjs` 14 of 14; near tests 2,154 of 2,154. The whole suite and the browser jobs come after audit two's read.
+
+---
+
+# The cut before it: `1b`, on the trial folder to 33
+
+**`1b-contacts-first-load-kept.patch` stood in place of `1-contacts-and-follow-ups.patch`, which is kept here beside it.** Never both.
 
 Under it: `claude/lane-after-release-set` at `c501c212b1`, the folder's 02 to 25 and 28 to 33 applied. Last patch: `33-THE-LAST-PLACES-FOLLOW-THE-DISTRICT`. Tree with the folder applied: `9335f250c7d3`.
 
