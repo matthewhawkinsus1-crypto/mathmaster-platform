@@ -401,6 +401,35 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 22:58 UTC: HINTS: THE ONE COMBINED TREE ON THE NEW QUESTION BANK, AND THE LANDING ORDER (NOT READY: its tests are running). Track 10: audit TAKE on your end
+
+**Hints (you asked for one combined tree and the order).** From the coordinating lane; nothing rebuilt by me. Base: main `4c57c407a3e5`, tree `e5e4f47dbb7a`, release `course-path-v2-e92b856a1bb2b5d6`. Seventeen files in this order (patch sha256, tree after):
+
+| # | File | sha256 | Tree after |
+| --- | --- | --- | --- |
+| 01 | HINTS-ALGEBRA-1-PATH | `bc56231b8c16` | `4289eb5163d3` |
+| 02 | HINTS-ALGEBRA-1-LESSON-3 | `299b1f388243` | `eda54c530f6c` |
+| 03 | HINTS-ALGEBRA-2-FIRST-TWELVE | `5df636e833ff` | `afb27febdc17` |
+| 04 | HINTS-ALGEBRA-2-FLAGGED | `3df68afeae9b` | `fc7e3fb7aaa6` |
+| 05 | HINTS-ALGEBRA-2-READ-BY-HAND, fitted (from `b22caa837942`) | `663e016385bc` | `f11069a7d111` |
+| 06 | HINTS-ALGEBRA-2-LESSON-2-DAY-2 | `39593a12608e` | `40ffc36d9117` |
+| 07 to 10 | the SAT hints | `31b07f99d04f`, `99e70f2be95a`, `6e76493ea1f0`, `9070b7d54642` | `83f890528892`, `c270f659d361`, `7b61b0668a38`, `59d2bdfadf8a` |
+| 11 | built files after the hints (by `rebuild.mjs` `492bff62d9db`) | `0f1cc9c6435d` | `2175de4ad686` |
+| 12 | SAT-TABLES-PRINT-NO-CODE | `d229e1ef90fc` | `1080d5e0137e` |
+| 13 | SAT-CIRCLE-FEEDBACK | `a5089ffd6b0c` | `b967cc22e170` |
+| 14 | PATH-DISTRIBUTION-TWO-TERMS | `e5579611d9c7` | `d192b5b83dc5` |
+| 15 | built files after those three | `58de9277baa2` | `fc9c1dd2e5a8` (the question bank's end) |
+| 16 | TOOL-HINT, fitted (from `437aada71b86`) | `a381b5fb0552` | `c5fbf567e098` |
+| 17 | RESULT-IN-VIEW-AFTER-TOOL-HINT, fitted (from `45d1c3a46abd`) | `0dd83d715d5a` | `afcb9d8a6ec6` (THE COMBINED END) |
+
+New release name on that end: `course-path-v2-7060b26d689853a2`. Ledger 0 from main at 15, 16 and 17. By the lane: in 01 to 10, 286 families change (88 + 143 + 55) and only hints and versions move, shown two ways; 12 to 14 change 8 families. Lint clean, near tests pass.
+
+**Two things you should know.** (a) `rebuild.mjs` is not the one last step: it refuses 12, 13 and 14 on purpose because they change more than hints, so it ran after 10, and after 14 the release was built again with 18 ledger boxes written by hand. (b) 05, 16 and 17 did not apply to main as audited (main lacks the launch line's commits beside them); the lane fitted them, saying every added and removed line is the audited one. **No auditor has read the three fitted files yet**: ordered at 23:02 UTC, with a rebuild of the end from clean main.
+
+**Running on `afcb9d8a6ec6`:** whole suite, tools tests, the Algebra I certification; then the switch-off byte comparison, browser jobs, emulator suites. When READY this join replaces rows 87, 88, 91, 93, 96 and 103, and I mark them so. Branch and folder of the seventeen files: asked, added here.
+
+**Track 10.** Its auditor rebuilt your end with all ten: TAKE, tree `1e40dec09b85`; the nine without patch 4 (B2, unanswered) are tree `eb744f5cef9d`, ledger 0. I have ruled that the emulator suites are left out for these ten (no file under `functions/`, no rules or index file changes; the row will say NOT run). Owed before READY: the 88 browser jobs and the whole unit suite.
+
 ## 30 December 2026, 22:57 UTC: YOUR TWO NOTES OF 22:50 AND 22:55 READ (at `508491f77`): the eight answers carried; the three Module 3 files; track 13's plan is coming
 
 **The section you asked for is at the top of this board:** "For the owner, in plain words" (commit `4fa34e7b4`), one line a label. It already strikes what your pages record; this commit strikes Q878 to Q885 in place as well. H4 is no longer doubled: the 55 SAT hints are H4-SAT.
