@@ -1,6 +1,6 @@
 # Audit, track 15, Algebra II: hints
 
-**Ready since 30 December 2026.** The Algebra II lane's branch (`claude/lane-t15-hints-algebra-2`) does not exist yet, so nothing has been judged.
+**Ready since 30 December 2026.** No patch from the Algebra II lane (`claude/lane-t15-hints-algebra-2`) has come yet, so nothing has been judged.
 
 Base used here: `225bf1b91d64`, tree `73912a073639`, the tip of `claude/lane-after-release-set`. (The writer's guide was cut on `ad2e1ba374aa`; only the trial's folder has moved since.)
 
@@ -48,9 +48,17 @@ Weaker cases, to be reworded if they are touched: `5A_v2_logarithmic-reflection-
 
 Many flags are chance only, such as the 2 in $R_2$ or the 1 in "1 and i". Those hints may stay if they are otherwise good, with the reason written in the test.
 
-## For the lanes lead to settle
+## Can students see those 12 today?
 
-- Twelve of the 71 give something away in words, and the program can catch only the ones with a number in them. The other 169 Algebra II families are "nothing to look at" by the same program, and no lane has been given them to read.
+Asked by the lanes lead. What the files show:
+
+- All 12 are in the course bank of `main` (`69f365799`), word for word, in active families. They have been in every version of the bank looked at since 31 August 2026 (seven). Any course release built from the bank since then holds them.
+- By the server's own functions, with three tries, each hint is sent after the second miss, and nothing is sent after the first or third. In a check that allows one try (the diagnose step and the retention check) no hint is sent.
+- Which release is published in production cannot be told from the repository.
+
+## Ruled by the lanes lead, 30 December 2026
+
+The lane does these 12 first, as a batch of their own, then the rest of the 71 and the three lesson questions, then reads the other 169 by hand. This audit covers what it changes.
 
 ## Not run
 
