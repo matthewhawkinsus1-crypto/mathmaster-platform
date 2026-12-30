@@ -4,6 +4,23 @@ The audit lane for the student polish patches. It builds nothing and fixes nothi
 
 ## Verdicts
 
+### 30 December 2026, 10:49 UTC: 20c, 21 to 28 and row 50 on track 3's re-cut line: TAKE, all of them
+
+`claude/lane-polish-student-screens` at `802588b014`, `slice-patches/student-screens/on-launch-line-recut/`. The owner's yes is on each: S6, S8, S4, N54 and Q710.
+
+**No line of code, test or note moved,** by a comparison of my own: 21 `863253d0be7d`, 24 `c787fdda605d`, 25 `8a8e2cfa186c`, 26 `5802eaabac6a`, 27 `3198b5bc72c6`, 28 `53a41420951f` against the cuts I took; 20c `f799722c7a25`, 22 `59badf4c630d`, 23 `417cd6067350` and the records join 29 `51bc6dbf5f5b` are the same files. **24b `55578a8d2193`, row 50:** the lanes lead's board says to use `8a03ecc4083e` and not `917bf5edc868`, which this one is made from. The three, and `f6c56b396994` for the older tip, hold the same lines, so nothing is lost by it; that patch's own audits are two and three, and it was theirs to take.
+
+**Trees, built here from the finisher's files at `db3265f19c`:** step 2's end `fcd18f39c50e`, then every one of the eleven as the README has it, end `076285297981`; with the server and workflow files `10c7bb5e70b1`. Ledger from `9c9f13f819e7` in one step 0 at both ends. First load 0 / 0 / 0.
+
+**Where 24b, 25 and 26 meet row 60 in `QuestionEngine.jsx`, looked at hardest, on `10c7bb5e70b1`:** they touch different lines, and together they do what each promises. A probe of mine holds Enter for a second and a half on a question of two boxes, as practice and as classwork, before each try. With these patches no try is ever used by the hold, and the question "Your answers have not changed" does not come up by itself; pressed on purpose, it comes, and "Submit the same" uses one try. After the last one the question closes and row 60's result has the focus. On the line without them the same hold uses a try and brings the question up.
+
+**Ran on `10c7bb5e70b1`:**
+
+- 633 test files, those that read the source folders and those that name what these patches change: 6,448 of 6,448.
+- On the sealed rig ("proved"), each exit 0: `afterLastMiss` 334 checks, `closedVerdictChip` 142, `submitAndFinishJourneys` 89, `feedbackTeaches` 158, `assignmentChromeJourneys` 266, `innerScreenBackJourneys` 172 (21's own), `mathKeypadToolbar`, `pathTopicBrowser`, `liveChallengeGame`; Gate Rider's ride at 844x390, 30 of 30.
+
+**For whoever lands it:** 29 is needed only where row 30's 0088 and 26 land in one merge, as here. **Not run by me:** the whole unit suite on this end (the lane: 28,148 on the end just before, one red, since mended by the finisher and green here), the emulator suites, CI's jobs whole.
+
 ### 30 December 2026, 09:32 UTC: my part of track 3 on the launch line: TAKE, with student screens 20c landing with it
 
 Read: `claude/lane-polish-fixes-assignments-library` at `e0056f813d`, `slice-patches/track-sleek-look-on-launch-line/`: rows 30 (0083 to 0091), 60 (0093 to 0097, SERVER-23), 583 (0099), SP1 to SP3 (0100 to 0102) and the keypad calculator (0103).
