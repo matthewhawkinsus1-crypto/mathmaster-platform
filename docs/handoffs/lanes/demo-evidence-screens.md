@@ -2,6 +2,19 @@
 
 Branch `claude/lane-demo-evidence-screens`, from `main` `5f52032a5c5c`. Newest first.
 
+## BASE: track 3 on the launch line's `b838b7303c45` (30 December 2026, 13:01 UTC)
+
+Rebuilt here from the assignments lane's branch at `38315be272`; each tree as its README says. **`TEKS-FILES-TEXT-COLUMNS` `e2fe5cea9163` applies unchanged.**
+
+| On | End tree with it | Ledger, from its parent and from `9c9f13f819e7` |
+| --- | --- | --- |
+| Step 2's end `352d8af18ad0` | `46aabd152452722e823d417a2c8fba8736092f5b` | 0 and 0 |
+| Full end `9273dc6bcb06` | `d4fd4eddb1edca5bb4ad43d19a6cdeacc8fa7f8c` | 0 and 0 |
+
+162 of 162 near tests on the first. Not run there: the whole suite, first load, browser jobs. Later on the trial list, file 36 changes the same screen file; not tried with it.
+
+**The owner's question b), its rigor part:** `GRADEBOOK-SAYS-WHAT-IT-FOUND` (his yes, Q501) is under this line. It settles what the line says **after** "Check delivered rigor" is pressed and finds too little. What is still open is only what it says **before** anyone presses: "RIGOR UNKNOWN" today, "NOT CHECKED YET" proposed. The next cut leaves out "TOO FEW TO COMPARE" where his approved words already stand.
+
 ## BASE: track 3's ends moved by one test file (30 December 2026, 09:53 UTC)
 
 Assignments lane's branch at `db3265f19c`: only `firstLoadChunks.test.mjs` differs from the ends below. **`TEKS-FILES-TEXT-COLUMNS` `e2fe5cea9163` applies unchanged.** Audit three CONFIRMED it at 09:27 UTC on step 2's end as it was, `3626f2f704b2`.
