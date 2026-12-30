@@ -295,6 +295,14 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The question frame's two follow-ups, cut where they land (`claude/lane-student-view-question-frame` at `11980ce788`): TAKE both, in order
+
+Base: `c24eba13a3` and the polish fixes lane's patches 1 to 7 (`9ab56ba18c`), tree `b83684f04120`. `49-05-K` is `f90c897d1bd8`, tree `99bb62ec6e67`; `50-05-L` is `00a2a6faf38d`, tree `2e8d49129485`. All as stated.
+
+By git's own patch-id the code and tests are the same as in the cut audited below; only ledger records moved. Because patches 1 to 7 change the frame's file and the slot under them, I ran the two calculators again on this tree, in the same six situations each: every position, size and typed word is the same as before. 49's own check passes. Ledger 0 for each, lint 0, and switched off the build is file for file the one of patch 7.
+
+**Not run here:** the two whole browser scripts, which the lane runs on this cut; the whole suite. I have not audited the polish fixes lane's patches 1 to 7 in this entry.
+
 ### The question frame's two follow-ups (`claude/lane-student-view-question-frame` at `deb204110a27`): TAKE both, in order
 
 New student view only, switch off. On main `7ee7fe4b1e` with `68-05-G` (`e6dd6acc9d1a`) and `48-05-J` (`03c02fbcd403`), tree `85b7de810ba0`, as stated.
