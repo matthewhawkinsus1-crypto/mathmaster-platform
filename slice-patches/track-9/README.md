@@ -4,13 +4,15 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 
 | File | sha256 | Tree after it |
 | --- | --- | --- |
-| `01-PHONE-VIEW-CHOICES.patch` | `5415ad7f1c80b60eeda35879b3832da2932a898b239b50b425b712ab77c7d59d` | `714885410345ad78b7412844e6d86b5a5c02d534` |
-| `02-VITE-SWITCH-LINE.patch`: `vite.config.js`, one import, one comment, one define | `821467c66b5bfffbee879dd80583470090aa556d8b8bd7702c69c954a5cb8434` | `b80007868400dbdeefc9954e86bbc2f09b9a006e` |
+| `01-PHONE-VIEW-CHOICES.patch` | `21b4dcd55e84a69ffbb2c24c2592135e40cf232e1999b9011db92f09836ccaac` | `f04757106f17cd8a453416461867158ee43ee004` |
+| `02-VITE-SWITCH-LINE.patch`: `vite.config.js`, one import, one comment, one define | `3703f7724d4e5eab7d26f2741b7cf479d7a30118746a5c738617c8a12b38be43` | `8b152ab2f36a2b9b3075a4e78697b39a101d61c6` |
 
-**Withdrawn, three cuts:** `30e74b0a6bb9` with `6845a9ee3d14` (end `a1908e55cea6`): the switch's row was missing on the page of switches. `91c0128f9578` with `17a254e19e42` (end `06684b7f2be9`): the words of "Phone view" did not grow with a person's larger text. `2e3c911eea30` with `c39edd42ca90` (end `ca2b27cbcc5b`): the auditor found three faults, cured here, each with a check of its own:
+**Withdrawn, four cuts:** `30e74b0a6bb9` with `6845a9ee3d14` (end `a1908e55cea6`): the switch's row was missing on the page of switches. `91c0128f9578` with `17a254e19e42` (end `06684b7f2be9`): the words of "Phone view" did not grow with a person's larger text. `2e3c911eea30` with `c39edd42ca90` (end `ca2b27cbcc5b`): the auditor found three faults, cured here, each with a check of its own:
 1. "Phone view" lay over the last lines of a long page. The page now ends with room for it.
 2. On a laptop, leaving the new view also ended a full screen begun by other means. Now only on a phone.
 3. After a choice the keyboard was back at the top of the page. It now goes on from the account menu's button.
+
+`5415ad7f1c80` with `821467c66b5b` (end `b80007868400`): the auditor found those three cures good, and that a laptop fetched the choices' file too, for nothing. Now the top bar asks whether this is a phone before it fetches (`phoneGlass.js`).
 
 **The switch:** `PHONE_VIEW_CHOICES`, `src/platform/teacher/phoneView/phoneViewSwitch.js`, off. **OWNER-GATED:** FS1, FS2, DV1 to DV5 and BOTH on `docs/handoffs/lanes/track-9-full-screen.md`. Built on the recommendations.
 
@@ -23,15 +25,17 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 - **Typed work:** held both ways by the browser check, in Find's box.
 - **A way back at 0.3 of the size:** 48 pixels high on the glass, whole or pinched and moved about, pressed with a finger.
 
-**First load,** `measure.mjs`, sign-in / student Home / teacher Home: base 138,273 / 663,035 / 789,202; off the same; **on the same.** When on, a teacher's top bar fetches one more file, 2,393 bytes gzipped by the built files, on every device, after the bar is drawn; everything else it needs is already there. Not counted in a browser yet.
+**First load,** `measure.mjs`, sign-in / student Home / teacher Home: base 138,273 / 663,035 / 789,202; off the same; **on the same.**
 
-**Run on `b80007868400`, this cut**
-- `tests/browser/teacherWorkflow/phoneViewChoices.mjs`, sealed rig, proved: 47 of 47, at 390, 360 and 844 by 390, with text at 200%, at the end of a long Gradebook, an iPhone by its name, another phone, a tablet, a laptop. The three new checks were red before their cures, and red again when each cure was taken out.
-- `phoneViewChoices.test.mjs`: 7 of 7. Switch ledger from the base: 0 after each file. Both builds, off and on, as above. Lint: nothing.
+**What comes after the first load, only when the switch is on,** gzip bytes of the built files, for a teacher in the new view: the top bar's own file is 378 larger, on every device (1,365 to 1,743). **A phone also fetches one file more, 2,307.** A tablet and a laptop do not: the walk watches their requests. A phone's figure is for the lanes lead to rule on.
+
+**Run on `8b152ab2f36a`, this cut**
+- `tests/browser/teacherWorkflow/phoneViewChoices.mjs`, sealed rig, proved: 51 of 51, at 390, 360 and 844 by 390, with text at 200%, at the end of a long Gradebook, an iPhone by its name, another phone, a tablet, a laptop. With the question "is this a phone?" taken out, five checks go red, and the unit test.
+- `phoneViewChoices.test.mjs`: 7 of 7. Switch ledger from the base: 0 after each file. Both builds, off and on, as above.
 - The whole unit suite, platform and tools: running.
 
 **Run on the withdrawn cuts, and why it still holds**
-- Breaks made on purpose: nine in the unit test, five in the browser check, each red.
+- Breaks made on purpose: nine in the unit test, five in the browser check, and the auditor's three cures each taken out, all red.
 - The whole platform suite on `a1908e55cea6`: 25,571 run, 25,567 pass, 2 skipped (they need an emulator), and the 2 fails cured here. `tests/tools`: 2,165 of 2,165.
 - The job `teacher-new-view` on `06684b7f2be9`: 3 of 3 commands. With the switch off no built file has changed since.
 
