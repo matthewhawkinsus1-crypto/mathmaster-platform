@@ -13,6 +13,9 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 | 7 GRAB-THE-GRAPH-GRID-STAYS-STILL, second cut | `c7138a3eb966` | **TAKE.** Behind `GRAB_THE_GRAPH`, off |
 | 7 after 3, the same patch for a tree that has 3 | `4cdaa39f7396` | **TAKE.** Only the ledger's record differs |
 | 8 THE-PIN-CHECK-ASKS-NOBODY-OUTSIDE, a test only | `0dd73239d7f5` | **TAKE** |
+| 9 GUIDED-DEMO-ANSWER-IN-SIGHT, on the walk tree | `7c265ef5a5e9` | **TAKE.** Behind the guided demo's switch, off. One small test asked for, not to wait for |
+| 10 WAY-OUT-KEY-WHOLE | `f4caf632551b` | **TAKE, after the owner's yes** |
+| 11 CTRL-K-ONE-LINE | `70f781714ae1` | **TAKE, after the owner's yes** |
 
 **None is READY yet.** The whole unit suite, CI's browser jobs and the emulator suites have not been run on them; the lane says so too.
 
@@ -48,11 +51,21 @@ By the auditor for track 3, asked by the lanes lead. 30 December 2026. **Read:**
 
 ## Patch 8: a browser test that asks nobody outside
 
-- **Tree** `e711c8bc2732` on main `23f5bdcca7c9`, equal to the lane's. The second base, `ae1bfe9d3e2f`, is not on the remote where I could find it, so its tree `9101dae7abba` is the lane's word. One test file is changed, 26 lines added, none taken out. Every line read.
+- **Trees** `e711c8bc2732` on main `23f5bdcca7c9`, and `457cf876d2b6` on the integrator's later end `d2941fbe7e47`, which I rebuilt from its files: both equal to the lane's. One test file is changed, 26 lines added, none taken out. Every line read.
 - **On the sealed rig, "proved" first, Chromium, on main:** before, the test tried to reach outside in its Recovery parts and the rig stopped it, 77 checks pass; after, the rig stopped nothing, 78 checks pass; the same slowed six times, 78.
 - **Breaks by my own hand:** 3, all red: the made-up answer taken out; one request to another address put in; the app letting a pin that does not match go through (5 findings).
 - **Lint** no error; the unit test beside it 28 of 28. No check was loosened.
 - **Not needed today:** its answer to the end of a transaction. In my run the app asked only for the read, three times. Harmless, because anything that writes is still a finding.
+
+## Patches 9, 10 and 11
+
+Every line read. Trees, all equal to the lane's: 9 `ae77b91f03c2` on the walk tree `223c3cfe13e9`, which I rebuilt; 10 `890d8297aa45` and 11 `7745e8b4882a`, each alone on the trial list. Ledger 0 and lint 0 on each. All the browser work is on the sealed rig, "proved" first, in Chromium.
+
+- **10, the keypad's "move out" key.** It has no switch: students see it as soon as it lands. I measured the key at 6 widths and 6 settings. **Before, its words were cut wherever text was larger** (120% in 5 of 6 widths, 150% and 200% in all 6) or letters wider (3 of 6). After, never. At the usual text size nothing changes and the key is as tall as before; with larger text it takes two lines and grows with them (three lines in two cases at 200%). The new check in the driver is red on the base and green with the patch. Breaks: 3, 2 red; the other changes nothing to see. First load 0 / -1 / -1.
+- **11, Ctrl K in Find, new teacher view.** On Setup at 1280 wide the words broke in two **in Chromium as well**, in our own letters; at 1366 with slightly wider letters. After, never, at 7 widths and 4 letter widths, and nothing leaves its place or scrolls sideways. Breaks: 3, 2 red; the other is a second rule elsewhere in the sheet, which the test does not look for. First load 0 / 0 / 0.
+- **9, the guided demo.** The whole driver is green, 178 checks. With the scroll taken out, 2 red. Built site, switch off: 750 files, byte for byte the same. Its unit tests 13 of 13. **What no test holds:** I took out, one by one, "only on a laptop", "not after it was seen", "not after the visitor scrolled", "once", and the room for the ring, and then two of them together: the driver stayed green each time. On a phone, and on a laptop scrolled as far as it goes, I saw nothing wrong with those lines out, so this is a missing test and not a fault.
+
+**Not run by me:** Firefox (the lane's Firefox half has seen all three there), a real Safari, the long suites.
 
 ## Seen by others, not by me
 
