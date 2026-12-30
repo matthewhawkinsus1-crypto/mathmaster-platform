@@ -2,6 +2,23 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 09:26 UTC: four sets cut again on the launch line, and row 55's suite: all CONFIRMED
+
+I compared every added and removed line outside the switch ledger with the cut I took, by a program that counts each hunk's lines, and rebuilt every tree. **In all of them, only the ledger, line numbers and the mail header and footer differ.** Every ledger run below exits 0.
+
+| Set | Where | Files that moved | End tree (rebuilt, the lane's) | Verdict |
+|---|---|---|---|---|
+| Held Enter | `claude/lane-review-accessibility` at `809487ad15f6`, on `7e54fc738c6c` | `f6c56b396994` (was `8a03ecc4083e`) | `d1e7a7680207` | **CONFIRMED** |
+| Accessibility seven, 01 to 07 | the same commit and base | 03 `9f4afd7db032`, 05 `de09a59634e4`, 06 `760086b7b298`; the other four are the same files | `a8a66ba32971` | **CONFIRMED** |
+| Track 3, step 2, 01 to 04 | `claude/lane-polish-fixes-assignments-library` at `cde106cebcb2`, on `b094128cc` with its trial list and track 3's website part (`ca2c2dca8910`) | `d5f191952229`, `f782229f5e6c`, `8e4c1a43e806`, `6a1462b95281` | `3626f2f704b2` | **CONFIRMED, TAKE.** The lane gives the owner's yes to 02 as Q710; I have not looked it up |
+| TEKS-FILES-TEXT-COLUMNS | `claude/lane-demo-evidence-screens` at `6a091f5962`, on step 2's end | `e2fe5cea9163` (was `28c4a6f51ebe`) | `6fdd74f7b2cd` | **CONFIRMED** |
+
+**Near tests, none failed, none skipped:** held Enter 3,193 in 276 files; the seven 432 in 44; step 2 with the text columns 360 in 47.
+
+**What this does not cover:** track 3's own files 0001 to 0103, SERVER and WORKFLOW. I applied the website part to reach the base, and it gives the lane's tree; I did not read it. Its README lists six files whose lines are not the audited cut's (`0026`, `0052-0-VITE`, `0052`, `0053`, `0056`, `WORKFLOW-02`); those need their auditor's word. Not run by me: the whole suites, the browser jobs, the first load on these ends.
+
+**Row 55, the whole suite the lane owed:** 25,616 tests, 25,609 pass, 2 skipped, 5 fail by its account. All five are `anthropicProvider.test.mjs`, for want of a server package in its checkout. On the same tree (`ed8a2649e983`), with the packages in, I ran that file: 13 of 13. Row 55 changes no package file and nothing in `functions/lib`. **Nothing more owed; TAKE stands.**
+
 ## 30 December 2026, 09:05 UTC: the last places that name a tool the district lacks, on the launch line: TAKE
 
 **Covers:** `slice-patches/hide-switched-off-tools/on-launch-line/THE-LAST-PLACES-FOLLOW-THE-DISTRICT.patch`, `claude/lane-hide-switched-off-tools` at `01f94760b`, sha256 `13cdbc315c31386911ef7e5a235a91db2060db645819d05e5176de6ffb7d4d33`, on `7e54fc738c6c` with trial files 01 to 08 (tree `60cb68721422`). End tree **`ff8fc8f6b854`, the lane's.** It takes the place of first-day 05, 06 and 07, and my words on those no longer stand for anything to land.
