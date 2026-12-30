@@ -43,6 +43,19 @@ Why the three lines: the cut before, `d05b72e99a96`, which audit nine took, turn
 
 Each forced run opens the lesson twice. The draft was saved after the 409 in all 16, 0.4 to 1.3 seconds later, and the server held it. The journey goes red when it judges, a fixed 2.5 seconds after the question opens, before that second save is answered. So the red is a false alarm in the journey, on this list with or without the patch. A journey that waits for the second save, and still fails when none comes, would end it; not built here. Why the first save sometimes meets a draft already there is still not known.
 
+## The other form: a teacher who chose Classic keeps Classic, `classic-choice-kept/`
+
+For the owner's Q770, so that either answer is ready. Two patches in `after-the-visitor-set/without-track-3/classic-choice-kept/`, in place of the one above.
+
+| Patch | Sum | Tree after 57v | Tree after 61 |
+|---|---|---|---|
+| `1-CLASSIC-CHOICE-IS-SAVED` | `3c05e50c219d` | `f9c56be1122c` | `17803196a948` |
+| `2-HELD-new-view-is-the-standard` | `4d8191449905` | `173ab1466bab` | `97494664016d` |
+
+**What it can and cannot do.** Today, choosing Classic removes the saved choice and leaves no mark, on the device or on the server. So a teacher who has already gone back looks the same as one who never chose, and no patch can keep them on Classic without also keeping every teacher who never chose there. Patch 1 saves the choice from the day it is released, and shows nothing new. A teacher who presses "Classic view" after that day keeps Classic when patch 2 is released. So patch 1 helps only if it is released before patch 2, and the longer before, the more teachers it covers.
+
+Patch 2 ends on the same `src` and `tests` as the audited patch, but for a two-line comment. Ledger 0 on both ends, lint 0, and after 61 the related tests pass (1,234 with patch 1; 1,236 with both). No browser run of patch 1 yet, and the audit has read neither.
+
 ## For the record: on track 3's end, `after-track-3/`
 
 Made while track 3 was to go first. The five files apply unchanged, `git apply --index`, on its newest full end `9273dc6bcb06` (its README's table of 30 December, 12:59 UTC; rebuilt here from its files, same trees).
