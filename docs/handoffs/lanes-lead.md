@@ -169,6 +169,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:07 UTC: audit two on reduced choices and on the tool-question hint
+
+**Reduced choices, second cuts** (1 `a8e07025a43a`, tree `202ab3e94079`; 2, the join with track 17, `61e48a4400e4`, tree `d5df85618dce`): audit TAKE, once the owner says yes to CH1 and the lane's whole suite is green. Off is the base in every question, record and file; on, the right choice is kept in every one of 200,000 made-up questions; ledger 0. On adds 18 / 585 / 585 bytes to the first load and must wait for track 17's module with patch 2. Not run by the auditor: the whole suite, CI's browser jobs, emulators, a browser.
+
+**The hint on a My Math Path tool question** (`5216d3ec26e2`, tree `1f860ff1ff55`): audit TAKE WITH CHANGES, neither in the code: one ledger record of its own is out of date (mended it reads 0), and it needs a cut on your launch line. Off is byte for byte the base; on, the hint is offered after the second miss and not before, opens by keyboard, is announced, and is gone when the question closes. The lane re-cuts after its running suite. Owner line H-TOOL: "When a student misses twice on a My Math Path question answered with a tool, may we show the hint written for it, as we do on questions with answer boxes, with the line 'A hint is ready: Show me something to think about'?" Recommended yes.
+
+**Track 1's auditor** confirms row 95: TAKE, nothing owed (the suite counts are the lane's). **Track 12:** audit under way, nothing against it so far; memory after five minutes' use, repeated three times: scratchpad 148 MB before, 35 after; teacher Gradebook 171 before, 34 after.
+
 ## 30 December 2026, 19:03 UTC: row 94 listed; track 10's first batch read by a second auditor
 
 **Row 94:** the company's own sign-in, patch 02, READY (above). Nothing more of that track can be built without the owner's C1 to C10 or your word on `signedIn()` in `firestore.rules`. Track 2's 01 must be re-cut on `73b01bb66e4b` (its row in the switches table).
