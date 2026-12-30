@@ -24,7 +24,9 @@ Under it: `claude/lane-after-release-set` at `c501c212b1`, the folder's 02 to 25
 
 **A first try, `b478eb715a13`, is withdrawn:** audit two found one of the platform's own tests red on it. No existing test is changed here.
 
-**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; own tests and those that name the file, 617 of 617. The whole suite is running; the browser jobs that open contacts come after it.
+**Ran:** ledger exit 0 for each patch from the one under it, and from `9c9f13f819e7`; own tests and those that name the file, 617 of 617. Whole suite on the tree after 3: 25,763 platform tests, 25,761 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The browser jobs that open contacts are running.
+
+**Audit two, 09:54 UTC: TAKE, once the whole suite and these browser jobs are green.**
 
 ---
 
