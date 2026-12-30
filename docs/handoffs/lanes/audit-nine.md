@@ -33,7 +33,28 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Log Out waits for the last answer, mended; and the integrity mark is not drawn on projected tiles: TAKE both
+
+At `f0fef0860`. In this order, on the fourth step's end `d2941fbe7e47` (list at `0efb9ca4b`).
+
+| Patch | Sum | Tree after | Verdict |
+|---|---|---|---|
+| `LOG-OUT-SAVES-THE-LAST-DRAFT-on-the-launch-line` (Q777, Q791) | `50f628aac953` | `383416eaf796` | TAKE |
+| the same, on main `23f5bdcca`; one or the other, never both | `5fff6bd7ab15` | `0e00e98b0796` | TAKE |
+| `INTEGRITY-MARK-NOT-PROJECTED` (Q790) | `5a647113dc7f` | `c2cdf1dce1ec` | TAKE |
+
+- **What I asked for in Log Out is done.** At the press, the sign-in is taken out of the browser's storage and kept by the open page alone, for the last save. A page loaded again, or closed and opened in a new tab, shows the sign-in screen, for a sign-in kept on the device too. Signing in again is kept as before. With that one call taken out, the browser check fails.
+- **A last save that fails is now tried again** with the lesson closed. With that taken out, a test fails.
+- **The integrity mark** is gone from the Large room tiles, in both teacher views, on a laptop and a phone, and stays on the teacher's own tiles. On the old code the new check fails.
+- **Suggested, one line:** Log Out should wait for the sign-in to have left the storage before it signs out. If a save were quicker than a slow Chromebook's storage, the two would overlap. Read in the code, not seen.
+- **For the owner, about the first load,** compressed, by my measure: Log Out adds 75 bytes on sign-in, 285 on student Home and 310 on teacher Home; the lane has 72 and 275. That is more than the first cut's 27 and about 205. The integrity mark adds 2 at most.
+- **For the owner, one question:** while the large tiles are projected, should Home's "Student Support & Intervention" panel, lower on the same page, be hidden? It names the student with the review. Recommended: yes. By the lane's account; I did not open it.
+- **Ran:** the ledger from `23f5bdcca` after each; lint; 3,299 related tests; the Log Out journey twice on the list's end and once on main; seven other real-rules journeys; the integrity check twice. No test name removed, six added.
+- **Not run:** a full suite, the CI browser jobs (the lane is running three), a real Chromebook.
+
 ## Log Out waits for the answer a student has just typed (Q777): TAKE WITH CHANGES, both cuts; and it waits for the owner's yes
+
+**Replaced by the cuts just above.**
 
 At `8d8f79f72`. `d4ea2038a651` on main `23f5bdcca7c9`, tree `70e957d622c1`. `f542f9c7bbf0` on the list at `eb49e40c0`, tree `9272dd36de06` after 57z7, `479b064191a2` after 61. The same change in `src` in both.
 
