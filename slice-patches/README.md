@@ -248,7 +248,7 @@ The first cut, on main `7ee7fe4b1ead`, had the same code and tests line for line
   the one their patch 6 gives, byte for byte. Switched on, a student's first load goes from 633,284 to 632,959 as downloaded (325 less) and from 1,919,186 to 1,918,612
   as written (574 less). No full suite.
 
-## 51: a calculator opened before the frame comes (30 December; at audit eight)
+## 51: a calculator opened before the frame comes (30 December; audit eight: TAKE, both cuts; it follows the polish fixes lane's patch 10)
 
 `51-05-M-calculator-before-the-frame.patch`, sha256 `f252dfcfc223529432526b675f8e40dad80e6c80f608a45c372b2fe9e17f09a4`, after patch 10 of the polish fixes lane's set (`fb0657dd00`, tree `f287cf8a34a6`); tree `89dbba56f591`. New student view only.
 Found by audit eight, older than 49 and 50. On a slow connection, a graphing calculator opened before the frame's file came stayed over Submit and the tools until it was
