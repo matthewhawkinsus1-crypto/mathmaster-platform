@@ -1,0 +1,57 @@
+diff --git a/docs/plans/switch-ledger/notes/proctor-empty-in-sight.md b/docs/plans/switch-ledger/notes/proctor-empty-in-sight.md
+new file mode 100644
+index 000000000..0a9239152
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/proctor-empty-in-sight.md
+@@ -0,0 +1,5 @@
++# The proctor monitor's empty words are in sight on a phone
++
++OWNER-GATED: he has not been asked when this is written, and it does not land without his yes.
++
++Polish walk row 529, the part about the cut words. On a phone the words for no session were cut to "No secure ex": they stood in the middle of a 760 px table that slides. They now stay in the part that is in sight. At laptop size they stand where they did, to the pixel.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+index b3b9fd5fd..7f8bdc50e 100644
+--- a/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
++++ b/docs/plans/switch-ledger/src/components/assessment/ProctorLiveMonitor.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"04a53553a582a442","at":"+55","box":"d","what":"a fix, OWNER-GATED: the owner has not been asked and has not said yes. On a phone the words for no session stand in the middle of what is in sight, not of a table wider than the phone; where the table fits they stand where they did (notes/proctor-empty-in-sight.md)"},
+ {"key":"0a61ce4edb4d27c6","at":"+54,2","box":"a","what":"The approved proctor monitor buttons, joined with #954's rules for which button shows"},
+ {"key":"2a7bbe057c86b58d","at":"+54","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+ {"key":"637a1634c869e35e","at":"+50,3","box":"a","what":"owner's yes to Q280, 23 December: the proctor monitor's Submit asks first, naming the test and the student. What Submit does is unchanged. Tests: proctorSubmitAsks.test.mjs, proctorSubmitJourneys.mjs"},
+diff --git a/src/components/assessment/ProctorLiveMonitor.jsx b/src/components/assessment/ProctorLiveMonitor.jsx
+index 15a9eff65..7210628ad 100644
+--- a/src/components/assessment/ProctorLiveMonitor.jsx
++++ b/src/components/assessment/ProctorLiveMonitor.jsx
+@@ -52,7 +52,7 @@ export const ProctorLiveMonitor = ({ examType = '', students = [] }) => {
+   };
+ 
+   // Submit ends the student's test, so it stands apart from Pause and +5 min, in the danger colour.
+-  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const { canUnlock, canPause, canAddTime } = proctorSessionControls(session); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: terminal ? 'wrap' : 'nowrap', whiteSpace: terminal ? 'normal' : 'nowrap' }}>{canUnlock && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{canPause && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{canAddTime && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}>No secure exam sessions yet.</td></tr>}</tbody></table></div></section>;
++  return <section style={{ textAlign: 'left' }}><div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}><div><h2 style={{ marginBottom: 4 }}>Live proctor monitor</h2><p style={{ margin: 0, color: 'var(--mm-text-muted)' }}>Controls require the signed-in teacher role; there is no browser-stored proctor PIN.</p></div><button type="button" onClick={refresh} className="tw-btn tw-btn--sm">Refresh</button></div>{error && <p role="alert" style={{ color: 'var(--mm-error-text)' }}>{error}</p>}<div role="region" aria-label="Live proctor monitor sessions" tabIndex={0} style={{ overflowX: 'auto', marginTop: 18 }}><table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}><thead><tr>{['Student', 'Exam', 'Status', 'Progress', 'Integrity', 'Proctor actions'].map((label) => <th key={label} style={{ textAlign: 'left', padding: 9, borderBottom: '2px solid var(--mm-border)' }}>{label}</th>)}</tr></thead><tbody>{sessions.map((session) => { const terminal = ['submitted', 'force_submitted', 'time_expired'].includes(session.status); const { canUnlock, canPause, canAddTime } = proctorSessionControls(session); const shown = proctorSessionStatus(session.status); return <tr key={session.examSessionId}><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{rosterStudentLabel(session.studentId, students, session.studentName)}<div style={{ fontSize: 'calc(11 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{session.classPeriod}</div></td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.title}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)', color: statusColor(shown.tone), fontWeight: 800 }} data-proctor-status={shown.status}>{shown.label}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.answeredQuestions}/{session.requiredQuestions}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}>{session.violationCount || 0}</td><td style={{ padding: 9, borderBottom: '1px solid var(--mm-border-soft)' }}><div style={{ display: 'flex', gap: 6, flexWrap: terminal ? 'wrap' : 'nowrap', whiteSpace: terminal ? 'normal' : 'nowrap' }}>{canUnlock && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'unlock')}>Unlock</button>}{canPause && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'lock')}>Pause</button>}{canAddTime && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'extendTime', { minutes: 5 })}>+5 min</button>}{!terminal && <button type="button" className="tw-btn tw-btn--sm tw-btn--danger" style={{ marginLeft: 18 }} disabled={busyId === session.examSessionId} onClick={() => submitAfterAsking(session)}>Submit</button>}{terminal && !session.feedbackReleased && <button type="button" className="tw-btn tw-btn--sm" disabled={busyId === session.examSessionId} onClick={() => act(session, 'releaseFeedback')}>{releaseLabel(session)}</button>}{session.feedbackReleased && <span style={{ color: 'var(--mm-success-text)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>Released</span>}</div></td></tr>; })}{!sessions.length && <tr><td colSpan="6" style={{ padding: 24, textAlign: 'center', color: 'var(--mm-text-muted)' }}><span style={{ position: 'sticky', left: 24, right: 24 }}>No secure exam sessions yet.</span></td></tr>}</tbody></table></div></section>;
+ };
+ 
+ export default ProctorLiveMonitor;
+diff --git a/tests/platform/proctorMonitorEmptyInSight.test.mjs b/tests/platform/proctorMonitorEmptyInSight.test.mjs
+new file mode 100644
+index 000000000..89dc47be6
+--- /dev/null
++++ b/tests/platform/proctorMonitorEmptyInSight.test.mjs
+@@ -0,0 +1,17 @@
++// "NO SECURE EXAM SESSIONS YET." IS ON THE SCREEN OF A PHONE.
++//
++// The monitor's table is at least 760 px wide and slides in its box. The words stood in the middle of the table, so a
++// phone's 366 px showed "No secure ex". They now stand in the middle of the box: at 366 px from 155 to 342, and in
++// the same place as before where the table fits (Chromium, measured).
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const monitor = executableSource(readFileSync(new URL('../../src/components/assessment/ProctorLiveMonitor.jsx', import.meta.url), 'utf8'));
++
++test('the words for no session stay in the part of the table that is in sight', () => {
++  assert.match(monitor, /<div role="region" aria-label="Live proctor monitor sessions"[^>]*overflowX: 'auto'/, 'the box slides');
++  assert.match(monitor, /minWidth: 760/, 'and its table is wider than a phone');
++  assert.match(monitor, /<td colSpan="6"[^>]*><span style=\{\{ position: 'sticky', left: 24, right: 24 \}\}>No secure exam sessions yet\.<\/span><\/td>/);
++});
