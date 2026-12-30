@@ -3,7 +3,7 @@
 This lane is 1a (Demo Experience to the front; a teacher's guided first five minutes) and the track's finisher.
 
 - **Base:** `c7d76ab2144fbb693adca84636d7f500e1953a82`, tree `eb25ffd68496`. Patches are cut on it in a separate checkout. This branch carries patch files, their README and this page; its own tree is three commits past the base and is not the line's end tree.
-- **State, 30 December 2026, 03:52 UTC:** all 18 patches are on the line, end `6f754c38ba3a`. **Green there: the whole suite (25,436 pass, 0 fail, 2 skipped), `tests/tools`, both browser walks, CI's job that was red before 18, its four jobs for the changed screens and its 20 plain checks.** The owner said yes to DM1 to DM4 and DS1 (DM3b no). NOT READY for one reason: audit two's TAKE on 17 and 18 rests on lane 1b's suite and browser jobs on its own end, which are running. Do not take 7 to 17 without 18. Everything else: `slice-patches/track-demo/README.md`.
+- **State, 30 December 2026, 10:45 UTC, two lines.** (1) On the old base `c7d76ab2144f`: all 18 patches, end `6f754c38ba3a`, every check green, every audit's TAKE, audit two's condition met by lane 1b's suite and jobs (the lanes lead's word); listed as row 79. (2) **On the integrator's launch line, `af75ff2df5c7` with its trial folder 02 to 45 (tree `6b749e4c8a91`): tried, not cut.** Two patches stop on code, both where two additions meet on one spot: 2 in `vite.config.js`, 7 in the test server's `fakeFunctions.js`. Asked of the lanes lead with the joins proposed; nothing of it is published until it answers.
 - **First load on the base** (gzip bytes, `measure.mjs`): sign-in 138,273, student Home 663,040, teacher Home 789,205. Measured here; the same as published.
 - **Switch:** `DEMO_FRONT`, off as shipped.
 
