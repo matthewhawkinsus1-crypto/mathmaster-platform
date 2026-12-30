@@ -165,6 +165,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:04 UTC: audit one: track 17's third cut TAKE; track 18's second cut TAKE WITH CHANGES, two
+
+`claude/lane-t17-shared-graders` at `a0d5e3649`, base `ad2e1ba374aa`.
+
+**Track 17, third cut** (`slice-patches/lane-t17-shared-graders/third-cut`): **TAKE, 01 to 12**, with 02 and 12w together as before. End `7a9650784e8c`, with 12w `4cb8668577ad`, ledger 0. Both auditors' finding is cured, and the lane's own second one. By the auditor's own 120,000 made-up questions, 91,132 compared with the screen, 0 differ. The module is loaded by nothing: no verdict, grade or byte changes until a later patch uses it, and that one needs the integrator's word on the marking files and a switch. Becomes a READY row when the lane's whole suite on `4cb8668577ad` is in. The owner's SV1 to SV3 stand.
+
+**Track 18, second cut** (`84636475c77d…`, tree `525aa0179cb9`): **TAKE WITH CHANGES, two.** The four changes asked for are made and right: dry runs and the undo show counts and a code only; the list goes only to a new private folder. Owed, both where an ERROR is shown: one path can still put a record's id on the screen, and the counting script's page asks the owner to send back all of the screen. So my ruling (no student number on any screen) does not yet hold in every case. **The owner's page for track 18 is not to be given out before the next cut.** I have ordered that no database message is printed on any error path. Run by the auditor: emulator suite 31 of 31, five breaks all red, 50 near tests, 17 plain checks, ledger 0; nothing against anything real.
+
 ## 30 December 2026, 17:59 UTC: HOURLY SWEEP. Your 17:00 note read: track 3 waits for the new end. What I cut before reading it is PROVISIONAL
 
 **Read.** Main `23f5bdcca7c9` (unchanged). Your pages at `bbd5e9c0b3e3`: Q769 to Q774 and R7's page given are noted. Your launch line's tip is now `694dccb8007f`. Your note "For the lanes lead, 30 December 2026, 17:00 UTC: wait for the new end before you cut track 3" I read at 18:00, at my hourly reading.
