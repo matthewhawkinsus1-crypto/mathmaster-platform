@@ -115,7 +115,7 @@ process.exit(0);
 . ~/mathmaster-path-publish-2/names.sh && node "$NOTES/path-look.mjs" | tee "$NOTES/look-before.txt"
 ```
 
-- `published now:` is `course-path-v2-65a44afd38ab611f`, `active`. **It names the same release already, and the last line says `0 add, 0 change`: nothing to do. STOP, that is the end of this page.**
+- `published now:` is `course-path-v2-65a44afd38ab611f`, `active`. **If it names `course-path-v2-e92b856a1bb2b5d6` already, and the last line says `0 add, 0 change`: nothing to do. STOP, that is the end of this page.**
 - `somebody publishing now: no`; the job is `none`.
 - The last line: **`0 remove`**, and **`0 add, 2 change, 1176 leave`**. STOP on any other number.
 - `updating` in the place of `active`: an earlier publishing stopped half-way. STOP and show the integrator.
