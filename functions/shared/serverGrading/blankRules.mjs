@@ -26,6 +26,15 @@ const statedValues = (question, mode, work) => (work.method === 'byEquation' ? {
 const printedRightSides = (verification) => (verification && typeof verification === 'object' ? Object.fromEntries(
   Object.entries(verification).map(([equation, sides]) => [equation, { right: sides?.right }]),
 ) : null);
+// A rewrite opens on the inequality the question prints. The solver spaces it
+// its own way ("2 x - y < 4"), so only the symbols are compared.
+const inequalitySymbols = (text) => text.replace(/\s+/g, '').replace(/−/g, '-').replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=');
+const printedInequalities = (question, work) => {
+  const printed = question.sourceConstraints || question.inequalities;
+  if (!Array.isArray(printed) || !Array.isArray(work.rewrite)) return null;
+  return work.rewrite.map((row, index) => (typeof printed[index] === 'string' && typeof row?.relation === 'string'
+    && inequalitySymbols(row.relation) === inequalitySymbols(printed[index]) ? row : null));
+};
 /*
  * The values the parameter boxes open with (transformationsMath.mjs
  * startingValues; the blank-submit test holds the two together). A match
@@ -114,14 +123,19 @@ export const BLANK_RULES = Object.freeze({
   // Before the first step the equation is still the given one. Submitted like
   // that, a rewrite the student never began earned 75%.
   stepAlgebra2: { ignore: [], opening: (question, mode, work) => (Array.isArray(work.steps) && !work.steps.length ? work : null) },
-  // A route, a check whose right sides are printed, and counts of presses are
-  // no answer; the values, points and choices beside them are.
+  // A route, a check whose right sides are printed, an inequality still as the
+  // question prints it, and counts of presses are no answer; the values,
+  // points and choices beside them are.
   systemsWorkspace: {
     ignore: [
       'id', 'dimension', 'method', 'visible', 'outcomesWithheld', 'modelingSent', 'technologyUsed',
       'boundaryAttempts', 'styleAttempts', 'shadeAttempts',
     ],
-    opening: (question, mode, work) => ({ ...statedValues(question, mode, work), verification: printedRightSides(work.verification) }),
+    opening: (question, mode, work) => ({
+      ...statedValues(question, mode, work),
+      verification: printedRightSides(work.verification),
+      rewrite: printedInequalities(question, work),
+    }),
   },
   transformationsLab: { ignore: [], opening: openingParameters },
   // The planes as the question opened them, or no moves. A browser build with

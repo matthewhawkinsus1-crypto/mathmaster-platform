@@ -1,3 +1,6 @@
 [
-{"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"}
+{"key":"3ace0ac03b29bddd","at":"+29,9","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the same rule kept for the inequality rewrite: a question opened with its printed inequality and nothing entered spends no try"},
+{"key":"5e8dc9b490b443fa","at":"+1,141 (added)","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: an empty answer spends no try, is marked nothing and never waits for a teacher"},
+{"key":"6bdec21fce0db403","at":"+126,3","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the same rule kept for the inequality rewrite: a question opened with its printed inequality and nothing entered spends no try"},
+{"key":"f8b3275823d999fe","at":"+134,5","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, the same rule kept for the inequality rewrite: a question opened with its printed inequality and nothing entered spends no try"}
 ]

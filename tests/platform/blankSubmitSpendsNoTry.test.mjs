@@ -323,6 +323,34 @@ test('what counts as an answer: any number, any mark, any choice — and a delib
   assert.equal(toolWorkIsBlank('signSolutionAnalyzer', TOOL_GRADING_DECLARATIONS.signSolutionAnalyzer, radical, { isolated: '', rows: [], noRealSolution: true }), false);
 });
 
+test('an inequality still as the question prints it is no answer; one step on it is', () => {
+  const declaration = TOOL_GRADING_DECLARATIONS.systemsWorkspace;
+  const row = (relation, graphingForm = null) => ({ relation, graphingForm });
+  const drawn = { method: '', x1: '', y1: '', x2: '', y2: '', slope: '', intercept: '', constant: '', point1Plotted: false, point2Plotted: false, boundaryAttempts: 0, style: '', styleAttempts: 0, shadePoint: null, shadeAttempts: 0, visible: true };
+  const question = (sourceConstraints, expectedConstraints) => ({
+    type: 'systemsWorkspace', mode: 'inequalities', questionId: 'rewrite', prompt: 'Graph it.', sourceConstraints, expectedConstraints,
+    studentBuild: { rewrite: true, boundary: true, lineStyle: true, shading: true },
+  });
+  const one = question(['2x - y < 4'], [{ A: 2, B: -1, C: -4, relation: '<' }]);
+  const two = question(['x + y > 1', '-x + y <= 3'], [{ A: 1, B: 1, C: -1, relation: '>' }, { A: -1, B: 1, C: -3, relation: '<=' }]);
+  const blank = (asked, rewrite, build = {}) => toolWorkIsBlank('systemsWorkspace', declaration, asked, { rewrite, build: rewrite.map(() => ({ ...drawn, ...build })), regionClassification: '', vertices: [] });
+
+  // As the first render reports it, and as the solver spaces it in the browser.
+  assert.equal(blank(one, [row('2x - y < 4')]), true);
+  assert.equal(blank(one, [row('2 x - y < 4')]), true);
+  assert.equal(blank(two, [row('x + y > 1'), row('−x + y ≤ 3')]), true);
+  // A committed step, the finished rewrite, the other sign, one row of two, and a boundary drawn first are answers.
+  assert.equal(blank(one, [row('-y < -2 x + 4')]), false);
+  assert.equal(blank(one, [row('y > 2 x - 4', { A: -2, B: 1, C: 4, relation: '>' })]), false);
+  assert.equal(blank(one, [row('2 x - y > 4')]), false);
+  assert.equal(blank(two, [row('x + y > 1'), row('y <= x + 3', { A: -1, B: 1, C: -3, relation: '<=' })]), false);
+  assert.equal(blank(one, [row('2 x - y < 4')], { style: 'dashed' }), false);
+
+  const work = { rewrite: [row('2 x - y < 4')], build: [drawn], regionClassification: '', vertices: [] };
+  const response = buildToolResponse({ toolId: 'systemsWorkspace', mode: 'inequalities', work });
+  assert.equal(attempt(one, response).blank, true, 'the server uses no try');
+});
+
 test('a match graph left as it opened is blank; one whose target is that very graph is not', () => {
   const declaration = TOOL_GRADING_DECLARATIONS.transformationsLab;
   for (const initial of [undefined, { a: 3, h: 2, k: 1 }, { h: 4 }]) {

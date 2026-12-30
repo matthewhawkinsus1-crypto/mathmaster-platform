@@ -24,6 +24,7 @@ export const BLANK_OPENING_SCENES = Object.freeze([
   dataLab('notAMode', LINE_DATA),
   ...['full', 'composition', 'inverse'].map((mode) => ({ id: `inverseCompositionLab-${mode}`, type: 'inverseCompositionLab', mode, f: { type: 'quadratic', a: 1, h: 0, k: 0 }, g: { type: 'linear', a: 1, h: 0, k: 2 } })),
   { ...spatial, id: 'systemsWorkspace-spatial-fields', mode: 'spatial', answerFields: ['x', 'y', 'z'] },
+  { id: 'systemsWorkspace-inequalities-rewrite', type: 'systemsWorkspace', mode: 'inequalities', sourceConstraints: ['2x - y < 4'], expectedConstraints: [{ A: 2, B: -1, C: -4, relation: '<' }], studentBuild: { rewrite: true, boundary: true, lineStyle: true, shading: true } },
   { id: 'systemsWorkspace-matrix', type: 'systemsWorkspace', mode: 'matrix', equations: ['2x + y = 7', 'x - y = -1'], variables: ['x', 'y'] },
   { id: 'signSolutionAnalyzer-polynomial', type: 'signSolutionAnalyzer', mode: 'polynomial', factors: [{ root: -2, multiplicity: 1 }, { root: 3, multiplicity: 1 }], relation: '>' },
   { id: 'signSolutionAnalyzer-radicalCheck', type: 'signSolutionAnalyzer', mode: 'radicalCheck', radicalEquation: { radicand: { m: 2, b: 3 }, rhs: { m: 1, b: 0 } }, candidates: [3, -1] },
