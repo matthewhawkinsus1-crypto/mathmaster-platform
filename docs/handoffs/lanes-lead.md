@@ -159,6 +159,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 16:10 UTC, 30 December 2026: track 16, patch 1 (a set or a point written another way): cut, switch off, with audit two, NOT READY; one more question for the owner, AC11
+
+- `claude/lane-answer-checker-survey` at `97147a56c`, `slice-patches/answer-forms/01-A-SET-OR-A-POINT-WRITTEN-ANOTHER-WAY.patch`, sha256 `7b4b17288ed25a7c0e655374e917dbe396bdf6e28f5cb187536e4746bb8e6a0d`, base `225bf1b91d64`, tree after `e3b166a97b8a`. Switch `OTHER_WRITTEN_FORMS`, off. OWNER-GATED on AC1 to AC3; and it changes `functions/shared/answerUtils.mjs` and `answerEquivalence.mjs`, which wait for your go-ahead.
+  - OFF: 267,964 answers, not one verdict or credit differs from the base; the built site is the base's byte for byte; first load 0 / 0 / 0.
+  - ON: 6,981 verdicts change, all from wrong to right, all in set and point boxes, each judged right by a separate reader; none goes from right to wrong.
+  - Own tests 63, 0 fail; 24 of 24 breaks seen; ledger 0; lint 0. Whole suite running; a few browser jobs and two emulator suites ordered. Over your trial it meets one ledger record and the import lines of `vite.config.js`, no grading code; a copy cut there is coming.
+- **A twelfth form, found through the hints audit: an equation multiplied or divided through by one number.** Counted over all banks: 67 boxes in 47 questions refuse it where the question names no form (reduced quadratics 5; rows of an elimination 9; the equation after one step 18; equations that model a story or table 35). So (b) is 289 questions. Another 120 boxes refuse it too but name a form or have one letter alone; not counted.
+- **For the owner, AC11.** Should an equation multiplied or divided through by one number count (x²-x-12=0 for 2x²-2x-24=0) when the question names no form? The lane recommends yes for Algebra I and II, and NO for the grade 6 to 8 story equations, where the numbers in the story are the point. I agree.
+
 ## 16:08 UTC, 30 December 2026: Algebra II hints: all four patches now TAKE, one thing owed (the whole suite, running); these hashes replace the earlier ones
 
 - `claude/lane-t15-hints-algebra-2` at `41965063d`, base `225bf1b91d64`, NOT APPLIED; its auditor's page `docs/handoffs/lanes/audit-t15b.md` at `b3695b93b` on `claude/lane-audit-t15b`:
