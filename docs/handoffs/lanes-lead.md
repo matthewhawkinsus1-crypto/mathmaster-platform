@@ -402,6 +402,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:12 UTC: TRACK 11: one sum replaced. T11-5 is now `6b370af32a1f`; `c2367b7dd98e` is VOID
+
+Audit three found one fault in the three patches together, in a browser check and not in the app: T11-5's own check went red once OFFLINE was in the same tree, because OFFLINE gives that screen its right words and the check knew only the old ones. No CI job runs that check today, but the T11-W job would have failed on its first run. One line of the check changed (pushed at `8f8ad91ab`). **Use: T11-5 `6b370af32a1f` (tree `87540d98d9c6`); the three together `475219002c55`; with the workflow `71aa2378e864`.** T11-1 `5ce327a4f0e9`, OFFLINE `958cd8c47ee6` and the workflow patch are unchanged; the trees `f41a54504d08` and `915e9238c724` in my 22:53 entry no longer hold. Audit three saw the cured check pass; the lane's own run is queued. The 76 browser jobs go on (none runs that file). Still NOT READY.
+
 ## 30 December 2026, 23:11 UTC: TRACK 16 (the checker): THE TWO SENTENCES FOR AC19 AND AC20 IN THEIR EXACT WORDS; AC13 as one plain question; one new question AC23; AC11 withdrawn; the stack on main (NOT READY)
 
 **The two sentences you asked for (for the owner's yes to the words; his yes to AC19 and AC20 is on your page):**
