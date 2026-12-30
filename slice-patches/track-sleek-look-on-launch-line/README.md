@@ -30,6 +30,18 @@ Every file's sha256 is in `SHA256SUMS`. Applied from these files on the base in 
 
 **The numbers are the old ones.** Not here: `0092` and `SERVER-22` (the "Practice" spelling already on the launch line replaces them), `0023` and `0082` (ledger records only, nothing left in them). New: `0052-0-VITE-THREE-SETTINGS`, before `0052`. The first-hour lane's button cure `052182002c60` is **`0028`**, the same lines outside `docs/`.
 
+## On the launch line's next tip, `b094128cc41ddaa4e7ce5a157c98f63900fef60c`
+
+Base: that tip, its trial folder 02 to 25 and 28 to 32 (01 is on the line; 26 and 27 are kept off it) `d65e056786f6`, then `base/` 26 to 28, which apply plain: **`96a469fee9ce34c7bc7a265e1128d41c00bbee1a`**. Every file above applies in the same order but one: **use `on-b094128cc/0088-…` (sha256 `e6c1d686521ca7cfe5005d0570056e68d26e8b62404acbde508b24a5016ccd67`) in place of `0088`.** One ledger record of `App.css` sits among other records there; no line of the change is different.
+
+| | Tree |
+| --- | --- |
+| website end | `ca2c2dca89107b36de33e7947287f7e00e80e2c1` |
+| step 2's end | `3626f2f704b2fe0663deebecf825015d734fd87e` |
+| **full end** | `828eee887aad107c348efea30960162531ac8a35` |
+
+Ledger from `9c9f13f819e7`: 0 on the base and on the end. Every added and removed line outside the ledger, from base to full end, is the same on both bases (compared by program). Row 48's patch 28 meets nothing here.
+
 ## What an auditor must read: every line outside the ledger that is not the audited cut's
 
 Compared by program, file by file. All the others only joined, and their ledger records moved.
