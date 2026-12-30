@@ -21,6 +21,26 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The student's TEAMS card, a part never done after a Recovery only (support-records lane, 30 December)
+
+`slice-patches/teams-card-part-never-done/`, commit `99a39abb6257`, sha256 `429c19798d7a`, tree `247203f94616` on `4be36a3b6`. **TAKE.**
+
+- Read: only `functions/shared/myTeamsGrades.mjs` changes in the product, +8 -3. The new reason is written only where the student has a Recovery and no other work on the lesson, and never for a part the teacher graded, so work a student did is not called missing.
+- Through the real publish builder and the server's own check of what is stored: the three parts read "missing" and the estimate is 32. A student with the same Recovery and one wrong Classwork answer also gets 32; one who did nothing gets 16.
+- A state of its own is right: Sync does not raise such a part, and treating it as "nothing turned in" makes the card promise a raise that is not sent (its test goes red).
+- Six faults of mine, each red: the match removed, the state made the same as nothing turned in, the missing status dropped, the Late Pass line dropped, the publish's words changed, every held grade read as left blank.
+- 54 platform and tools test files that reach these modules: 829 of 829. Ledger, lint and writing checks clean. Nothing removed or loosened.
+- Not run: the full platform suite, the emulator jobs, and the browser journeys of the card, whose made-up data has no such part.
+
+`slice-patches/teams-makeup-after-recovery-only/`, commit `455f446edb5e`: a failing test with no mend, waiting for Q725. **It reproduces**: green before `b1f0f3d2e`; red on it, on `e621c17f0`, on `4be36a3b6` and with the card patch. No verdict to take: it must not join a release without its mend.
+
+## The full-screen Log Out checks (after-release lane, 29 December)
+
+`slice-patches/full-screen-check/`, tests only, for after release two, on `c7d76ab21`.
+
+- First cut `c930a2a16`: TAKE WITH CHANGES. It turned `tests/platform/logOutCheckWaitsForFullScreen.test.mjs` red, which held the old line.
+- Second cut `da38f483a`, sha256 `d90bb4096148`, tree `605fa68970c3`: **TAKE.** The browser driver is the first cut's. In full Chromium and in the headless shell: the Log Out checks 4 of 4 runs each, `--part=frame` 153 of 153 each; red in both when leaving full screen does nothing and when entering is refused. The platform test and `studentQuestionFrame`: 18 of 18, and red with three faults of mine. Not run: the full platform suite, the driver's other parts.
+
 ## Approved work of 23 and 24 December, cut again (polish fixes lane, 27 December)
 
 `claude/lane-polish-fixes` at `2b60f7cd266f`, `slice-patches/december-24/`, on main `7205e19b49f0`. **TAKE all five. Nothing owed.**
