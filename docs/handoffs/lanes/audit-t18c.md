@@ -1,4 +1,17 @@
-# Audit, track 18, third cut: counts and clean-ups for readiness lines 12, 19 and 22
+# Audit, track 18, third and fourth cuts: counts and clean-ups for readiness lines 12, 19 and 22
+
+## Fourth cut: TAKE (30 December 2026)
+
+`01-READINESS-COUNTS-FOURTH-CUT.patch`, sha256 `f2cd1acd2c07`, on `claude/lane-t17-shared-graders`. From the file on `ad2e1ba374aa`: tree `57c2cb29a0aa`, the lane's. No change is owed. **Owed before READY: the whole unit suite and `tests/tools` on that tree.** The lane runs them next.
+
+- All three changes asked of the third cut (below) are made, and nothing else moved in the tools.
+- The same 463 commands: private words on the screen in 2 cases, where the third cut had 66. Both are a warning I made Node print by hand, which no library here is known to do. After all failed reads, first writes and undos, every record was as before.
+- **The lanes lead's ruling is met** in every use and every error I could make, but for that warning.
+- The lane's emulator suite 34 of 34; the unit file, operator-tool files and `switchLedger.test.mjs` 47 of 47; none skipped. Ledger 0 in one step from `9c9f13f819e7`. Lint: no error.
+- Three breaks of the new lines, all red: the count's handler taken away, the undo no longer saying records may be changed, and any code shown.
+- One limit, which the lane names: an error while Node is still loading the scripts comes before the handler. No record has been read by then.
+
+# The third cut
 
 30 December 2026. Made by the auditor of track 15's exams, at the lanes lead's request. The lane's commit `d2e9394a0` on `claude/lane-t17-shared-graders`. Earlier cuts: `audit-t18.md` on `claude/lane-audit-t19`, and audit one's page.
 
