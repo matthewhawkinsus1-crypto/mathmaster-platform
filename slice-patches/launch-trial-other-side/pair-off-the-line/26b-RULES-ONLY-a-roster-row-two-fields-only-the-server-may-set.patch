@@ -1,0 +1,228 @@
+From 7b7b2d60ee3d30e509a1caf231acd3a78f6f4a69 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 08:52:10 +0000
+Subject: [PATCH] Rules: a roster row: two fields only the server may set
+
+Claude-Session: https://claude.ai/code/session_01CM3eFnbsRMNip3XdujZrky
+---
+ firestore.rules                            |  11 +-
+ tests/rules/districtAdminRules.test.mjs    |   1 +
+ tests/rules/rosterRowServerFields.test.mjs | 158 +++++++++++++++++++++
+ 3 files changed, 169 insertions(+), 1 deletion(-)
+ create mode 100644 tests/rules/rosterRowServerFields.test.mjs
+
+diff --git a/firestore.rules b/firestore.rules
+index 14e47cc20..c5c55b6a8 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -729,7 +729,9 @@ service cloud.firestore {
+         // The classes they were in before (Q445): the server's too (classMoveFields).
+         && request.resource.data.get('pastClasses', null) == resource.data.get('pastClasses', null)
+         // When their sign-in was off (Q475): the server's too (signInBackOnFields).
+-        && request.resource.data.get('signInOff', null) == resource.data.get('signInOff', null);
++        && request.resource.data.get('signInOff', null) == resource.data.get('signInOff', null)
++        // A roster row: two fields only the server may set (setStudentAccountStatus).
++        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'deactivatedAt']);
+     }
+ 
+     // A browser's create of a roster row never says when the student joined a
+@@ -740,6 +742,12 @@ service cloud.firestore {
+       return !request.resource.data.keys().hasAny(['classJoinedAt', 'pastClasses', 'signInOff']);
+     }
+ 
++    // A browser's new roster row is an active one, or says nothing of it.
++    function rosterStatusAsNewOnClientCreate() {
++      return request.resource.data.get('status', 'active') == 'active'
++        && !request.resource.data.keys().hasAny(['deactivatedAt']);
++    }
++
+     // SIS identity is an administrative/export identity, not student work.
+     // Only audited Admin SDK callables may add or change it. This prevents a
+     // student (or a normal grade update) from changing the TEAMS import key.
+@@ -1214,6 +1222,7 @@ service cloud.firestore {
+         && teacherGradeOverridesAbsentOnCreate()
+         && request.resource.data.get('profile', {}).get('workloadCorrections', {}) == {}
+         && classJoinedAtAbsentOnClientCreate()
++        && rosterStatusAsNewOnClientCreate()
+         && serverRecoveryFieldsAbsentOnCreate()) && (recordInCallerDistrict());
+       allow delete: if false;
+ 
+diff --git a/tests/rules/districtAdminRules.test.mjs b/tests/rules/districtAdminRules.test.mjs
+index f5e3af2be..283513665 100644
+--- a/tests/rules/districtAdminRules.test.mjs
++++ b/tests/rules/districtAdminRules.test.mjs
+@@ -107,6 +107,7 @@ test('B\'s district administrator against A\'s records: refused, read and write'
+     await refused(getDoc(doc(db, 'grades/S_A')), `${name}: read`);
+     await refused(getDoc(doc(db, 'grades/S_A/supportEvidence/e-1')), `${name}: beneath`);
+     await refused(updateDoc(doc(db, 'grades/S_A'), { status: 'inactive' }), `${name}: update`);
++    await refused(updateDoc(doc(db, 'grades/S_A'), { teacherNoteMarker: 'x' }), `${name}: update of a field their own rows' administrator may change`);
+     await refused(getDocs(query(collection(db, 'grades'), where('district', '==', 'district-a'))), `${name}: a list of A's rows`);
+     await allowed(getDoc(doc(db, 'grades/S_B')), `${name}: and their own district's row is theirs`);
+   }
+diff --git a/tests/rules/rosterRowServerFields.test.mjs b/tests/rules/rosterRowServerFields.test.mjs
+new file mode 100644
+index 000000000..82056d071
+--- /dev/null
++++ b/tests/rules/rosterRowServerFields.test.mjs
+@@ -0,0 +1,158 @@
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
++import {
++  FieldPath, Timestamp, deleteField, doc, getDoc, runTransaction, setDoc, setLogLevel, updateDoc, writeBatch,
++} from 'firebase/firestore';
++
++import { writeTrackerSplit, writeTrackerWhole } from '../../src/platform/grades/responseDetailStore.js';
++import { saveSupportProfileRevision } from '../../src/platform/supportEvidence/supportEvidenceStore.js';
++
++// A ROSTER ROW: TWO FIELDS ONLY THE SERVER MAY SET.
++//
++// Whether a student's sign-in is on (`status`) and since when it is off
++// (`deactivatedAt`) are written by the server alone (setStudentAccountStatus).
++// Held here, by the database, under firestore.rules with the district switch
++// absent, off and on:
++//
++//   - every browser's change of either is refused: the teacher, a district
++//     administrator, the root administrator, the student;
++//   - every save the app makes to a roster row today still passes, from each
++//     person who makes it, on a row whose sign-in is on, off, and never set;
++//   - a browser's new row is an active one, or says nothing of it.
++//
++// Synthetic identities only. Its own projectIds: rules suites run in parallel
++// against one emulator.
++
++const TEACHER = 'teacher.a@example.test';
++const DISTRICT = 'district-here';
++const OFF_SINCE = Timestamp.fromMillis(1764600000000);
++const record = { status: 'attempted', attemptCount: 1, totalAttempts: 1, partialCredit: 50, bestPartialCredit: 50, variantIndex: 0 };
++const row = (extra = {}) => ({
++  classId: 'class-a', classPeriod: 'Period 1', assignedTeacherEmail: TEACHER, district: DISTRICT,
++  gradesByAssignment: { a1: { 0: { ...record } } }, ...extra,
++});
++const STORED = {
++  'sign-in on': { status: 'active', deactivatedAt: null },
++  'sign-in off': { status: 'disabled', deactivatedAt: OFF_SINCE },
++  'never set': {},
++};
++
++let envs = [];
++before(async () => {
++  setLogLevel('silent');
++  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8181').split(':');
++  const rules = await readFile(new URL('../../firestore.rules', import.meta.url), 'utf8');
++  for (const [name, flag] of [['absent', undefined], ['off', false], ['on', true]]) {
++    // eslint-disable-next-line no-await-in-loop
++    const env = await initializeTestEnvironment({ projectId: `mathmaster-roster-row-server-fields-${name}`, firestore: { rules, host, port: Number(port) } });
++    const as = (uid, claims) => () => env.authenticatedContext(uid, { ...claims, district: DISTRICT }).firestore();
++    envs.push({
++      name: `district switch ${name}`, env, flag,
++      staff: {
++        teacher: as('uid-ta', { role: 'teacher', email: TEACHER }),
++        'district administrator': as('uid-da', { role: 'teacher', districtAdmin: true, email: 'district.admin@example.test' }),
++        'root administrator': as('uid-root', { role: 'teacher', admin: true, rootAdmin: true, email: 'root.admin@example.test' }),
++      },
++      student: as('uid-sa', { role: 'student', studentId: 'S_A' }),
++    });
++  }
++});
++after(async () => { await Promise.all(envs.map(({ env }) => env.cleanup())); envs = []; });
++
++const seed = async ({ env, flag }, stored) => {
++  await env.clearFirestore();
++  await env.withSecurityRulesDisabled(async (context) => {
++    const db = context.firestore();
++    if (flag !== undefined) await setDoc(doc(db, 'platformFlags/districtTenancy'), { enforced: flag });
++    await setDoc(doc(db, 'classes/class-a'), { teacherOfRecord: TEACHER, status: 'active', district: DISTRICT });
++    if (stored) await setDoc(doc(db, 'grades/S_A'), row(stored));
++  });
++};
++const rowNow = async ({ env }) => {
++  let data;
++  await env.withSecurityRulesDisabled(async (context) => { data = (await getDoc(doc(context.firestore(), 'grades/S_A'))).data(); });
++  return data;
++};
++/* eslint-disable no-await-in-loop */
++
++test('no browser sets, changes or removes either field: a teacher, the administrators and the student are refused', async () => {
++  for (const entry of envs) {
++    for (const [state, stored] of Object.entries(STORED)) {
++      await seed(entry, stored);
++      const changes = {
++        'another status': { status: stored.status === 'disabled' ? 'active' : 'disabled' },
++        'an unknown status': { status: 'combined' },
++        'a date': { deactivatedAt: Timestamp.fromMillis(1764700000000) },
++        both: { status: 'disabled', deactivatedAt: Timestamp.fromMillis(1764700000000) },
++        'a date beside an ordinary field': { teacherNoteMarker: 'x', deactivatedAt: Timestamp.fromMillis(1764700000000) },
++        ...(stored.status ? { 'no status': { status: deleteField() }, 'a null status': { status: null }, 'no date': { deactivatedAt: deleteField() } } : { 'a null date': { deactivatedAt: null } }),
++      };
++      for (const [who, db] of Object.entries({ ...entry.staff, student: entry.student })) {
++        for (const [what, change] of Object.entries(changes)) {
++          const said = `${entry.name}, ${state}: ${who} writes ${what}`;
++          await assertFails(updateDoc(doc(db(), 'grades/S_A'), change), said);
++          await assertFails(setDoc(doc(db(), 'grades/S_A'), change, { merge: true }), `${said}, as a merge`);
++        }
++      }
++      assert.deepEqual(await rowNow(entry), row(stored), `${entry.name}, ${state}: the row is as it was`);
++    }
++  }
++});
++
++test('every save the app makes to a roster row still passes, and leaves both fields as they were', async () => {
++  for (const entry of envs) {
++    for (const [state, stored] of Object.entries(STORED)) {
++      for (const [who, open] of Object.entries(entry.staff)) {
++        const said = `${entry.name}, ${state}: ${who}`;
++        await seed(entry, stored);
++        const db = open();
++        const tracker = { 0: { ...record, attemptCount: 2 } };
++        // workspaceAssignmentActions.js (a live correction): the tracker whole, then the release signal, in one transaction.
++        await assertSucceeds(runTransaction(db, async (transaction) => {
++          const studentRef = doc(db, 'grades/S_A');
++          await transaction.get(studentRef);
++          writeTrackerWhole({ db, writer: transaction, studentId: 'S_A', assignmentId: 'a1', tracker });
++          transaction.update(studentRef, { classroomReleaseSignals: { a1: { reason: 'manual-retry', requestedAt: '2026-12-30T12:00:00.000Z', source: 'question-weight-change' } } });
++        }), `${said}, a live correction`);
++        // responseDetailStore.js writeTrackerSplit (a current-grader repair), whole and split.
++        for (const splitAll of [false, true]) {
++          const batch = writeBatch(db);
++          writeTrackerSplit({ db, writer: batch, studentId: 'S_A', assignmentId: 'a1', tracker, splitAll });
++          await assertSucceeds(batch.commit(), `${said}, a grader repair, split ${splitAll}`);
++        }
++        // supportEvidenceStore.js: a support profile revision and its projection, in one batch.
++        const profile = saveSupportProfileRevision({
++          db, student: { id: 'S_A', classId: 'class-a' }, teacherEmail: TEACHER, existingRevisions: [],
++          input: { effectiveStart: '2026-12-01', sourceLabel: 'IEP — annual review' },
++        });
++        // Only the student's own teacher writes one (the revision's own rule names its author).
++        await (who === 'teacher' ? assertSucceeds : assertFails)(profile, `${said}, a support profile`);
++        // assignmentActivity.js: the student's own engagement time.
++        await assertSucceeds(updateDoc(doc(entry.student(), 'grades/S_A'), new FieldPath('assignmentActivity', 'a1'), { totalTimeSeconds: 45 }), `${said}, then the student's time`);
++
++        const now = await rowNow(entry);
++        assert.deepEqual({ status: now.status, deactivatedAt: now.deactivatedAt }, { status: stored.status, deactivatedAt: stored.deactivatedAt }, said);
++        assert.equal(now.gradesByAssignment.a1[0].attemptCount, 2);
++        assert.equal(now.assignmentActivity.a1.totalTimeSeconds, 45);
++      }
++    }
++  }
++});
++
++test('a browser\'s new roster row is an active one, or says nothing of it', async () => {
++  for (const entry of envs) {
++    for (const [what, extra, expected] of [
++      ['an active row', { status: 'active' }, assertSucceeds],
++      ['a row that says nothing of it', {}, assertSucceeds],
++      ['a row that is off', { status: 'disabled' }, assertFails],
++      ['a row with a null status', { status: null }, assertFails],
++      ['a row with a date', { status: 'active', deactivatedAt: OFF_SINCE }, assertFails],
++      ['a row with an empty date', { status: 'active', deactivatedAt: null }, assertFails],
++    ]) {
++      await seed(entry, null);
++      await expected(setDoc(doc(entry.staff.teacher(), 'grades/S_A'), row({ gradesByAssignment: {}, ...extra })), `${entry.name}: the teacher creates ${what}`);
++    }
++  }
++});
+-- 
+2.43.0
+

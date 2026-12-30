@@ -1,5 +1,5 @@
 diff --git a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
-index 418de295411a2745b8b4f6acdf5486bcf55ca011..de4eb6ce8ad25dc8483027b9772b33ff06ee6255 100644
+index 418de2954..de4eb6ce8 100644
 --- a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
 @@ -2,6 +2,8 @@
@@ -12,7 +12,7 @@ index 418de295411a2745b8b4f6acdf5486bcf55ca011..de4eb6ce8ad25dc8483027b9772b33ff
  {"key":"a4c18e293aa355d5","at":"+344,9","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-index 3f493352ad8fc3f581b42a19b947813d07d11ee7..e74e6cb59b62af334ab3249fe22666b0524e494c 100644
+index 4a74b4777..76d5651e6 100644
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 @@ -1,6 +1,7 @@
@@ -23,14 +23,12 @@ index 3f493352ad8fc3f581b42a19b947813d07d11ee7..e74e6cb59b62af334ab3249fe22666b0
  {"key":"0d904cd24d0236a3","at":"+264","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
  {"key":"14cacefc302bba1d","at":"+59","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
  {"key":"163125b8112b6ab2","at":"+67","box":"d","what":"a fix: a new version starts only where the section's policy and the question allow one, the rule the screen already uses"},
-@@ -21,12 +22,14 @@
- {"key":"9f4fc76fcb7897df","at":"+687","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+@@ -19,10 +20,12 @@
+ {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
  {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
 +{"key":"afdff803da5e6996","at":"+483","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
- {"key":"b1385cb466510deb","at":"+90","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
  {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
- {"key":"bf9dd9e0b134a01c","at":"+566,5","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
  {"key":"ca70c3154d418ebc","at":"+747,14","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"cad58a7f2e24dbb6","at":"+892,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"cd0f97af7692cd99","at":"+589,0","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
@@ -40,7 +38,7 @@ index 3f493352ad8fc3f581b42a19b947813d07d11ee7..e74e6cb59b62af334ab3249fe22666b0
  {"key":"e29fcc4e145b9cf2","at":"+739,6","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 diff --git a/docs/plans/switch-ledger/notes/new-dol-question-and-step-credit.md b/docs/plans/switch-ledger/notes/new-dol-question-and-step-credit.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..bd3d0d77bd810b2f051d2e61623f0a09ee8ef06a
+index 000000000..bd3d0d77b
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/new-dol-question-and-step-credit.md
 @@ -0,0 +1,9 @@
@@ -54,7 +52,7 @@ index 0000000000000000000000000000000000000000..bd3d0d77bd810b2f051d2e61623f0a09
 +
 +**Held by:** `tests/platform/newDolQuestionStepCredit.test.mjs`. Four of its eleven tests fail without it.
 diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
-index b33978ba92c6871b6b141b6b0ee194daebd1d212..d116115ac78c1eceec3638245920131d735bbe5d 100644
+index b33978ba9..d116115ac 100644
 --- a/functions/shared/attemptPolicy.mjs
 +++ b/functions/shared/attemptPolicy.mjs
 @@ -671,9 +671,12 @@ export const recordQuestionAttempt = ({
@@ -72,10 +70,10 @@ index b33978ba92c6871b6b141b6b0ee194daebd1d212..d116115ac78c1eceec3638245920131d
      attemptCount: 0,
      variantIndex: current.variantIndex + 1,
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index 059bc6cce9ec6d17985753cd8b12bef952d9f794..ba8eb9339af5bd0480cf0bd9f54ad1b068a021ee 100644
+index c90b29db7..1597632ea 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
-@@ -474,8 +474,14 @@ export const sanitizeClientAttemptRecord = ({
+@@ -473,8 +473,14 @@ export const sanitizeClientAttemptRecord = ({
    if (resetting) {
      // The record the replacement policy itself produces, rebuilt on the server
      // from the server's own canonical row rather than trusted from the wire.
@@ -91,7 +89,7 @@ index 059bc6cce9ec6d17985753cd8b12bef952d9f794..ba8eb9339af5bd0480cf0bd9f54ad1b0
        status: 'unattempted',
        attemptCount: 0,
        questionDetails: '',
-@@ -484,7 +490,7 @@ export const sanitizeClientAttemptRecord = ({
+@@ -483,7 +489,7 @@ export const sanitizeClientAttemptRecord = ({
        // `clearHistory`/`clearBest` ride together on a DOL replacement; anything
        // the client did not clear stays at the canonical value.
        totalAttempts: Math.min(finite(claimed.totalAttempts, 0), finite(canonical.totalAttempts, 0)),
@@ -102,7 +100,7 @@ index 059bc6cce9ec6d17985753cd8b12bef952d9f794..ba8eb9339af5bd0480cf0bd9f54ad1b0
        algebraState: null,
 diff --git a/tests/platform/newDolQuestionStepCredit.test.mjs b/tests/platform/newDolQuestionStepCredit.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..15bf22bc5a2695ea62eea599fc2ceb19a27c003d
+index 000000000..15bf22bc5
 --- /dev/null
 +++ b/tests/platform/newDolQuestionStepCredit.test.mjs
 @@ -0,0 +1,65 @@

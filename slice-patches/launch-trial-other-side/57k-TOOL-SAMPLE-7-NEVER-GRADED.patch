@@ -1082,7 +1082,7 @@ index 0000000000000000000000000000000000000000..6cd398007b2b7676bb406c8543a2598c
 +| matchTableGrid | columns, rows | Pre-Flight blocks | Pre-Flight blocks | 1 of 7 | never reached | Pre-Flight blocks | 1 of 7 |
 +| operateOnFunctions | f, g, operations | import refuses | import refuses | 12 of 22 | never reached | import refuses | 12 of 22 |
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 5f713d7f8bd7de45502df9e3545f7749d26263df..cbe93beda82559288008ef0bd90af045b79f7236 100644
+index 34ca9d463c02796446de5dc850cf8c533ef164c1..e75452e7c639609874a19f12c3c25ba573865a7b 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 @@ -7,8 +7,10 @@
@@ -1112,7 +1112,7 @@ index 5f713d7f8bd7de45502df9e3545f7749d26263df..cbe93beda82559288008ef0bd90af045
  {"key":"8fdf72464d35d83b","at":"+4828","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"915a743d023b2acc","at":"+837,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
-@@ -121,6 +125,7 @@
+@@ -122,6 +126,7 @@
  {"key":"edef674b13cdeb3c","at":"+1070","box":"b","what":"what a Late Pass does in a class: each section's best date, an excused student, behind LATE_PASS_CHOICES, off; notes/teacher-settings-step-5.md"},
  {"key":"f1fe9591b9e540c1","at":"+18","box":"a","what":"grade transfers and Practice passes answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
  {"key":"f3bba623d40213c6","at":"+722,11","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
@@ -1162,10 +1162,10 @@ index 6eb8599494fa75149679dc11de330a74f4cb4e7d..4b17defea6e45efeac532a534fb97ef1
 +{"key":"f8844250d528ad90","at":"+72","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-index 11e54110bd9e09e885d9590ac359a26d294f65e0..52599e609078fa9106c5cc701f8644543775d89e 100644
+index 76d5651e6a1d9af56a33ecb918a2ac5be0b1886e..e74e6cb59b62af334ab3249fe22666b0524e494c 100644
 --- a/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/submissionIngestion.mjs.json
-@@ -7,6 +7,7 @@
+@@ -10,6 +10,7 @@
  {"key":"24bdd6017c3b9abf","at":"+920,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
  {"key":"2724e3f807cc56b1","at":"+64,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"2ad31b2a9552eac5","at":"+689,13","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
@@ -1173,13 +1173,14 @@ index 11e54110bd9e09e885d9590ac359a26d294f65e0..52599e609078fa9106c5cc701f864454
  {"key":"2e9878893dca3872","at":"+509,26","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
  {"key":"3706be222ad5148b","at":"+640,12","box":"d","what":"a fix: a replacement delivery the server's record does not authorize leaves that record as it stands"},
  {"key":"3ffc1da4b8f78da7","at":"+117,2","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
-@@ -15,9 +16,12 @@
+@@ -18,10 +19,13 @@
  {"key":"7b0fbc3ad25ffa6a","at":"+48","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: a blank response records no attempt"},
  {"key":"8bf0b4d653292147","at":"+900,13","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
  {"key":"9e64b2cc2eb8d447","at":"+896,3","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"9f4fc76fcb7897df","at":"+687","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
  {"key":"9f6788ac60e6f9c5","at":"+238","box":"d","what":"Past the assignment's close, whether a teacher had the Warm-Up open is read from the assignment"},
  {"key":"a88e91ca7d7d982c","at":"+603,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"afdff803da5e6996","at":"+483","box":"a","what":"A new question on a DOL starts from nothing, however the old record was stored (Q757, waits for the owner's yes; notes/new-dol-question-and-step-credit.md)."},
 +{"key":"b1385cb466510deb","at":"+90","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
  {"key":"bf48d9c6988d7364","at":"+846,5","box":"d","what":"SERVER-DECIDES-EVERY-MARK, a fix: the server keeps no device's verdict for a question it can mark"},
 +{"key":"bf9dd9e0b134a01c","at":"+566,5","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
@@ -1327,7 +1328,7 @@ index d62d2fc941b62ae1b5fec7c1976015f6ececeac9..e4ccbdad3eb5f23710406c68b5ab8d88
  {"key":"d2b3388247a53465","at":"+193,5","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +  if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE) && toolId === 'planeSpace') { Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 7c9bcd2cb3f01c1a360ba1d141a3d69100fe29af..efe8371dfbac12c419dc5032ef77e00a5d0b96d1 100644
+index b7f27ab0c4aaedd53eeaa75556fdbc6e0fb6a23e..51eacf36b1704aa0079df8bacf1ede20baf623f4 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
 @@ -266,6 +266,7 @@ async function finalizeOneResponseCheckpoint({ db, ref, schedule, classPeriodCac
@@ -1467,10 +1468,10 @@ index 32013bda3936fbafc19d4965cff7cab78f4593a7..014de5226df5f82478c3353aa354baf0
  /**
   * Is the shared grader for this question's surface consistent with its
 diff --git a/functions/shared/submissionIngestion.mjs b/functions/shared/submissionIngestion.mjs
-index d1eef3a09150f5e552df8d0328ca04d013481e16..616a556058489481bad98fe38ae92823c01138af 100644
+index 1597632eabf0f4e164e8da80721201de1c5ca878..ba8eb9339af5bd0480cf0bd9f54ad1b068a021ee 100644
 --- a/functions/shared/submissionIngestion.mjs
 +++ b/functions/shared/submissionIngestion.mjs
-@@ -92,6 +92,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
+@@ -94,6 +94,7 @@ import { normalizeDeliveryPin } from './questionGenerationIdentity.mjs';
  import { classifyMisconceptions } from './misconceptionClassifiers.mjs';
  
  import { PROGRESS_KINDS, boundedQuestionSeconds } from './submissionEnvelope.mjs';
@@ -1478,7 +1479,7 @@ index d1eef3a09150f5e552df8d0328ca04d013481e16..616a556058489481bad98fe38ae92823
  import { calculatorTechniquesOn, isCalculatorTechniqueItem, isPlaneSpaceItem, planeSpaceOn } from './learningDesignSwitches.mjs';
  
  export {
-@@ -596,6 +597,11 @@ export const buildIngestedAttempt = ({
+@@ -624,6 +625,11 @@ export const buildIngestedAttempt = ({
    // names (modelingLabGrading.mjs selectModelingLabMarker), read by the
    // caller inside the same transaction. Never anything the browser sent.
    modelingLabMarker = null,
@@ -1490,7 +1491,7 @@ index d1eef3a09150f5e552df8d0328ca04d013481e16..616a556058489481bad98fe38ae92823
    // The student's private override record (studentAssignmentOverrides.mjs),
    // read by the caller inside the same transaction: their own DOL attempt
    // grant. The envelope is never consulted for it.
-@@ -720,6 +726,16 @@ export const buildIngestedAttempt = ({
+@@ -749,6 +755,16 @@ export const buildIngestedAttempt = ({
    if (globalThis.__PLANE_SPACE__ !== false && !planeSpaceOn() && isPlaneSpaceItem(gradingQuestion)) {
      return { blocked: true, reason: 'plane-space-off' };
    }
@@ -1507,7 +1508,7 @@ index d1eef3a09150f5e552df8d0328ca04d013481e16..616a556058489481bad98fe38ae92823
    /*
     * A grader can learn only while grading that the student was shown a
     * surface the server does not mark — a balance literal whose workspace
-@@ -730,7 +746,7 @@ export const buildIngestedAttempt = ({
+@@ -759,7 +775,7 @@ export const buildIngestedAttempt = ({
     */
    let regradeGrading = null;
    if (!modelingLab && regrade.regrade) {
