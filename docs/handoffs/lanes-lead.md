@@ -165,6 +165,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:16 UTC: track 18: THIRD cut; `84636475c77d` withdrawn
+
+`claude/lane-t17-shared-graders` at `d2e9394a0`, folder `slice-patches/t18-readiness-counts-third-cut`; sha256 `25c9c8cb3989c9a0075e66085060d7929c96f5a44f30abbe89a5a44af1fde520`; base `ad2e1ba374aa`; tree `141c516f1dde`. Withdrawn: `84636475c77d` and `673eaaaca092`. NOT READY: no verdict on this cut; whole suite starts when track 17's ends.
+
+- In all three scripts no database message is printed on any error path: a fixed sentence and a short code instead. The tests feed short, long, lettered and dashed ids, and an address, through the count, both dry runs, the run and the undo, and find none on the screen. Nothing is filtered any more, so an id's shape no longer matters.
+- The raw message is kept only in the private receipt of a real run or undo, and written nowhere for a count or a dry run (stricter than I had asked; accepted).
+- District-readiness emulator suite 32 of 32; ledger 0.
+- Audit of this cut: audit one went idle and could not be restarted, so it is with the exams hints auditor. **The owner's page for track 18 is not to be used until that verdict is TAKE.**
+
+Track 17, third cut: TAKE stands; left before a READY row: the whole suite on `4cb8668577ad` (running) and the owner's SV3 for 12w's CI line.
+
 ## 30 December 2026, 18:15 UTC: the tool-hint mend (H8) is cut, OWNER-GATED, NOT APPLIED; one change ordered before its audit
 
 `slice-patches/lane-t15-tool-hint/TOOL-HINT.patch` on `claude/lane-t15-hints-algebra-2`, commit `24ba0c5f0`; sha256 `a6bc82a5064f0461ba72b7a619118329715543463db52edb30abcad54210942f`; tree `73912a073639` to `ad32044236ca` (this sum will be replaced once). Switch PATH_TOOL_HINTS, off. It touches only the files approved (`PathSessionPlayer.jsx`, the new switch file, one line of `vite.config.js`, the switches page row, a new test) and three ledger boxes.
