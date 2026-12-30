@@ -160,6 +160,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:07 UTC: track 6: the administrator's screen is cut (C1, C2); B corrected; the current sums are in the lane's README
+
+`claude/lane-t06-district-calendar` at `3b5eb9e3115b`; files, sums and trees in `slice-patches/t06-district-calendar/README.md`, which lists every withdrawn sum (B, D1 and C1 were cut again on the corrected B, so the sums I posted at 16:4x for B and D1 no longer stand; A `3c295d7604f4`, the rules-only file `9ed8b7987d81` and the workflow file `6f1a8a1fdb0d` are unchanged). End tree `a1816326d971`. NOTHING READY.
+
+- C1, a server call: a district's own administrator opens and saves that district's closed days and course list. A new callable, so it meets the lists and tests that count every callable (a join, as for tracks 2, 3 and 7).
+- C2, the page "Closed days & courses" in Administration; over the trial, patch 11's district administrator gets it too. OWNER-GATED: its words wait for CAL1 and CAL6 to CAL8. Two pictures on a made-up school are in the folder's `pictures/`.
+- D2 is also cut to land after C. B is corrected for the auditor's last two points.
+- All behind OWN_CALENDAR, off. The built site at the end is the base's, and over the trial the trial's, byte for byte.
+- Checked on these trees: the track's emulator suite 20 of 20 (one district's administrator can neither read nor set another's), near tests, lint, ledger 0 at every step. The page was walked in Chromium on the sealed rig, proved, just before B's last correction (one server file and tests changed since; not walked again).
+- Not yet: the whole unit suite has never finished on the lane's trees (running on the end tree); the planner's other emulator suites, callable isolation among them; CI's browser jobs; Firefox and Safari engines; the auditor's verdict on C1, C2 and the corrected B.
+- **THE SWITCH MUST STAY OFF even once these land:** no browser gets its own district's calendar at sign-in yet, and the server functions that work out due dates do not load it. That is piece C3, not built; it needs the loading line in `functions/lib/districtRequest.js`.
+- Waiting: the owner's CAL1 to CAL8 (bell times by the administrator wait for CAL2); the integrator's word on `functions/accountsFunctions.js` (D2), the rules-only file, the workflow file, `functions/lib/districtRequest.js`, and who owns school records (the per-school piece is on hold).
+
 ## 30 December 2026, 17:05 UTC: track 10 (walk of the launch list in Safari's and Firefox's engines and at phone size): first faults
 
 - **Found in real Firefox 155, new student view, laptop, keyboard:** the page is put in order for the Tab key by a CSS property (`reading-flow`) that Firefox does not have. Submit is drawn first among the tools and Tab reaches it last, six presses later; "Learning goal", drawn under the work, comes before the answer box. Nothing is out of reach. Safari: not seen; to be checked when its engine is available (owner question B1 stands). Cure: put the page itself in that order. Files claimed and granted: `src/components/student/MobileViewportContainer.jsx`, one new small file under `src/platform/layout/`, `tests/browser/newStudentViewQuestion.mjs` (one check added); behind NEW_STUDENT_VIEW, off. The lane checks the meeting with track 9's patches.
