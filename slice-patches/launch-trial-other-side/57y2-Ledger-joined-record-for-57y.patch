@@ -1,0 +1,20 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index e1e103e293f8b12277c13f617276c76c3cc8894a..909df5cb43a771d0c95c157407354372146eb32d 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -61,7 +61,6 @@
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"70e0cea3e1db079c","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"720eed89245ed2bd","at":"+1498,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+-{"key":"78e880e3d8f520bb","at":"+1710,0","box":"d","what":"a section Recovery action reads settings/serverGrading only after the call has passed every refusal; before, a refused call made one read more"},
+ {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"7bd442784310d1d3","at":"+108","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+@@ -75,7 +74,6 @@
+ {"key":"8b20a90982b03d64","at":"+4341,7","box":"a","what":"the stored TEAMS copy answered with the students the caller teaches now; the stored record is not changed (tests/integration/studentsTaughtNow.test.mjs)"},
+ {"key":"8c2de76525c1b045","at":"+7","box":"c","what":"imports Timestamp for the read as of the close"},
+ {"key":"8e03f6668bf30461","at":"+1517","box":"c","what":"the same, only on Start"},
+-{"key":"8e6899c8fbb199a4","at":"+1295,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"8fdf72464d35d83b","at":"+4828","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"90f6675992bea7d2","at":"+3640,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"915a743d023b2acc","at":"+837,3","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},

@@ -1,0 +1,71 @@
+diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+index e75452e7c639609874a19f12c3c25ba573865a7b..e1e103e293f8b12277c13f617276c76c3cc8894a 100644
+--- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
+@@ -45,6 +45,7 @@
+ {"key":"4df652732cd48c07","at":"+347,5","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"4e352ea88230e74f","at":"+3629,7","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"50a7bcf8484744dc","at":"+3686,14","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
++{"key":"515dee83926e61bb","at":"+1739,3","box":"d","what":"a section Recovery action reads settings/serverGrading only after the call has passed every refusal; before, a refused call made one read more"},
+ {"key":"53ff33fd0cfbe71b","at":"+752,22","box":"a","what":"ANSWERS-AFTER-SOLUTIONS and LATE-ARRIVALS in one pull request: an answer that arrives after the student opened the solutions is not counted (Q278); one that arrives after the close waits for the teacher (Q276, Q278)"},
+ {"key":"54d311903bd8a5dc","at":"+1513","box":"c","what":"reads the turn-in row in the same transaction, only when it will be written, so the stamp refuses one stored under another district (tests/platform/districtStampStoredUnmerged.test.mjs)"},
+ {"key":"55b73262bd64d930","at":"+607","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+@@ -60,6 +61,7 @@
+ {"key":"6e8ce62a9b026dfc","at":"+581,12","box":"a","what":"The teacher decides a late answer; a try they did not count uses up none, so the next one is not held back"},
+ {"key":"70e0cea3e1db079c","at":"+11","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"720eed89245ed2bd","at":"+1498,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples exactly true (absent and so off as shipped), a tool question that lacks its own numbers gets no verdict and no record (reason tool-data-missing) instead of being marked against the tool's example. Off, every verdict, record and checkpoint is what it was. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
++{"key":"78e880e3d8f520bb","at":"+1710,0","box":"d","what":"a section Recovery action reads settings/serverGrading only after the call has passed every refusal; before, a refused call made one read more"},
+ {"key":"79f5a877d79d0efd","at":"+923,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
+ {"key":"7b8e06d5f1c7ba3d","at":"+791","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"7bd442784310d1d3","at":"+108","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+diff --git a/docs/plans/switch-ledger/notes/tool-sample-never-graded.md b/docs/plans/switch-ledger/notes/tool-sample-never-graded.md
+index 1401e394ac996aa1e1cd499994dbfb8024a6ae98..6db7ee56411d508c669b29cb0061991867a734c2 100644
+--- a/docs/plans/switch-ledger/notes/tool-sample-never-graded.md
++++ b/docs/plans/switch-ledger/notes/tool-sample-never-graded.md
+@@ -8,7 +8,7 @@ Lane page: `docs/handoffs/lanes/tool-sample-never-graded.md`. Base: `d542afea7`.
+ 
+ - **The server.** `gradeServerResponse` takes `refuseToolSamples`, false unless a caller passes it. Ingestion, the deadline finalizer and section Recovery pass the setting. Off, each returns what it returned before (deep-equal in the test).
+ - **The student's screen.** Only a question that lacks its numbers asks for the setting. Off, or when it cannot be read within 4 seconds, the tool opens as before.
+-- One cost is there with the switch off: a section Recovery action reads the settings document once more.
++- One cost is there with the switch off: a section Recovery action reads the settings document once more. It is read only after the call has passed every refusal, so a refused call reads no more than before (`touchedBeforeRefusing.expected.json`).
+ 
+ ## Box (d): a fix, always on
+ 
+diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
+index 51eacf36b1704aa0079df8bacf1ede20baf623f4..de8f7ac0eca57f0813934458cf55edd8cfa095b7 100644
+--- a/functions/gradingFunctions.js
++++ b/functions/gradingFunctions.js
+@@ -1715,8 +1715,6 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+   const misconceptionRecords = RECOVERY_ACTIONS_WITH_TARGETING.has(action)
+     ? await readRecoveryMisconceptionRecords(gradeRef, assignmentId, service.MISCONCEPTION_EVIDENCE_COLLECTION)
+     : null;
+-  // Whether a tool question without its numbers is refused (settings/serverGrading).
+-  const refuseToolSamples = (await getSharedSetting(db, "serverGrading")).data()?.refuseToolSamples === true;
+   const stamp = await districtStampFor(request.auth);
+ 
+   const turnInRowRef = db.collection(CHECKPOINT_COLLECTION).doc(turnIn.recoveryTurnInRowId({ studentId, assignmentId, section }));
+@@ -1746,6 +1744,9 @@ exports.advanceSectionRecovery = onCall(withCallerDistrict("advanceSectionRecove
+       if (!studentMatchesAssignmentAudience({ assignment, classId: authoritativeStudentClassId(gradeData) })) {
+         throw new HttpsError("permission-denied", "This assignment is not assigned to your class.");
+       }
++      // Whether a tool question without its numbers is refused (settings/serverGrading).
++      // Read only now: a call refused above reads nothing for it (touchedBeforeRefusing).
++      const refuseToolSamples = (await getSharedSetting(db, "serverGrading")).data()?.refuseToolSamples === true;
+ 
+       const questions = runtimeQuestionsFromAssignment(assignment);
+       // The section original is the student's own required items — the same
+diff --git a/tests/platform/toolSampleNeverGraded.test.mjs b/tests/platform/toolSampleNeverGraded.test.mjs
+index 52dcec3d9cedf356ab4fca9fbc5725ee51c3d72c..1cef185f7d9c8cd2a61b4c1cdb53f19ad68fc7fd 100644
+--- a/tests/platform/toolSampleNeverGraded.test.mjs
++++ b/tests/platform/toolSampleNeverGraded.test.mjs
+@@ -369,6 +369,10 @@ test('the finalizer, the ingestion and section Recovery each pass the setting, r
+   assert.equal(source.match(/refuseToolSamples: serverGradingSettings\??\.refuseToolSamples === true/g)?.length, 2);
+   assert.match(source, /const refuseToolSamples = \(await getSharedSetting\(db, "serverGrading"\)\)\.data\(\)\?\.refuseToolSamples === true;/);
+   assert.match(source, /context: \{ \.\.\.context, refuseToolSamples \}/);
++  // Recovery reads it only for a call it does not refuse (touchedBeforeRefusing.expected.json counts the reads).
++  const door = source.slice(source.indexOf('exports.advanceSectionRecovery'));
++  const refusal = door.indexOf('"This assignment is not assigned to your class."');
++  assert.ok(refusal > 0 && refusal < door.indexOf('const refuseToolSamples ='), 'the setting is read after the refusal');
+   const recovery = executableSource(read('functions/shared/sectionRecoveryActions.mjs'));
+   assert.equal(recovery.match(/gradeFamilyInstanceResponse\(\{/g).length, recovery.match(/refuseToolSamples: context\.refuseToolSamples === true/g).length, 'every grading call in Recovery');
+ });
