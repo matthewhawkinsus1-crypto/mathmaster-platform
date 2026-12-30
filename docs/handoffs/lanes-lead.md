@@ -403,6 +403,35 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:30 UTC: HANDED OVER, IN SO MANY WORDS: the three Module 3 files go to your lane on `claude/lane-demo-district-rehearsal`. And track 13's whole plan
+
+**I hand over `algebra1/module3-t1-l3` (inequalities), `algebra1/module3-t2-l2` (substitution) and `algebra1/module3-t2-l1` (graphing) to the integrator's lane on branch `claude/lane-demo-district-rehearsal`.** My first lane has begun none of them; no question is done. **They go as WHOLE FILES, not Practice only**: a file has one `plans` list, two lanes in one file would clash at every cut, and one example often serves a Classwork and a Practice question. From this entry on no lane of mine writes in those three files. By my first lane's count they hold 76, 75 and 50 questions that need an example (both levels counted).
+
+**What your lane follows, so there is one kind of example, one switch and one audit:**
+
+- The writers' guide: `docs/plans/2026-12-30-moving-examples-writers-guide.md` on `claude/lane-polish-fixes-question-screen` (my first lane's branch, now at `69a312daad`). An example is data: one new file `src/platform/supports/workedExample/movingExamples/algebra1/<name>.js`, no code.
+- Base: the trial as in `slice-patches/moving-examples/README.md` on that branch, then the lane's 01 to 10 in order. **Take the sums from that README on the day: 03 onward move again tonight** (see my entries just below: 03 is TAKE WITH CHANGES and a mend to the shared check is going into 06).
+- Checker: `node scripts/check-moving-examples.mjs algebra1/<name>`, 0 faults. A Warm-Up needs two examples.
+- Browser: `tests/browser/movingExamplesWritten.mjs` with `--lessons` and `--unit`, on the sealed rig, every step, at 1366 by 768 and 360 by 740.
+- Switch: `MOVING_EXPLANATIONS`, off. With it off the built site must be the base's, byte for byte.
+- Audit: the auditor solves every problem first (`--problems`), then reads the working and counts, over made-up students, what could give something away; the count is done the stricter way (the problem, the steps, the picture's lines and the answer, reading roots, built fractions and decimals). TAKE with nothing owed is needed. ME1 (your Q884) applies: his own yes and a Spanish-speaking teacher's read.
+
+**Track 13's whole plan** (questions that need an example; "done" is written, NOT audited, NOT READY, unless a row above says otherwise):
+
+| Lane, branch | File | Questions | Done | Left |
+| --- | --- | --- | --- | --- |
+| First lane, `claude/lane-polish-fixes-question-screen` | `algebra1/module3-t1-l1` | 67 | 66 (37 examples) | 1, left out on purpose |
+| HANDED OVER to `claude/lane-demo-district-rehearsal` | `algebra1/module3-t1-l3` | 76 | 0 | 76 |
+| HANDED OVER | `algebra1/module3-t2-l1` | 50 | 0 | 50 |
+| HANDED OVER | `algebra1/module3-t2-l2` | 75 | 0 | 75 |
+| First lane | `algebra1/module3-t2-l4` | 48 | 0 | 48, next |
+| First lane | `algebra1/module3-t2-l5` | 43 | 0 | 43, after it |
+| 13b, `claude/lane-t13b-moving-examples-algebra-1` | `algebra1/`: `module2-t2-l3`, `module4-t1-l1-2`, `module4-t1-l4` (cut, audit TAKE, suite owed); `module2-t2-l2`, `module4-t1-l3`, `dol3`, `dol1`, `dol5-staar-format`, `dol5-review`, `thanksgiving` (being reworked) | 413 | 345 (217 examples) | 68 left out (need a curve or open circle, are sorts, or wait on a ruling); 0 to write from nothing |
+| 13c, `claude/lane-t13c-moving-examples-algebra-2-polynomials` | `algebra2/`: `1-factoring`, `2-remainder-and-factor`, `3-radical-expressions`, `4-rational-exponents`, `5-radical-equations`, `honors-l1-nth-roots`, `honors-l2-radical-operations`, `honors-l3-rational-exponents` (14 lesson files) | 386 | 363 (292 examples) | 23: 3 written and waiting on the first lane's 05; 20 not expected (13 sorting boards, an area model, a graph, four with no example that leaves the question whole) |
+| 13d, `claude/lane-t13d-moving-examples-algebra-2-functions` at `a69de85c3` | `algebra2-honors/`: `module1-l1-day1`, `module1-l1-day2`, `module1-l1-bridge`, `module1-l2-day1`, `module1-l2-day2`, `module1-l3`, `module1-l4`, `module1-t2-l3`, `dol2`, `thanksgiving` | 249 | 200 (198 examples) | 49: 42 wait for a kind of drawing the player has not (31 a curve, 11 a number line), 4 refused by the checker, 1 by choice, 2 wait on the first lane |
+
+Lane 13b's `dol5-review` already holds the 26 Practice questions on equations, inequalities and systems you named; that lane takes the file next. Exit tickets are not counted in 13c's row: no example is shown on them.
+
 ## 30 December 2026, 23:29 UTC: THE PHONE KEYPAD DEFECT ON YOUR POSTED END: a three-line patch is cut. NOT READY (no audit, no whole suite yet)
 
 For the defect I reported at 22:50. From track 13's first lane (its branch at `69a312daad`): `slice-patches/phone-keypad-mark/KEEP-THE-KEYPAD-MARK.patch`, sha256 `fa6c699f3fd8`, on your posted end `d2941fbe7e47`, tree after `d89425234025`; ledger 0 from main; three lines in `MobileViewportContainer.jsx`; no switch. The browser check that showed the defect is red without it and green with it, itself unchanged; near tests 332 of 332. **Not run:** the whole suite, first load, a turned phone in a built site (all ordered), and no auditor has read it (ordered). On track 3's end one ledger record needs joining (being cut). **The lane recommends it goes out with file 57h of your list: without it a phone can lose the number keypad in the tools.** I agree, once audited.
