@@ -1,0 +1,31 @@
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index c50a6d25e0b1ff675e89965cbd1dd0d00b995044..5306b7d89826ed9b69b1fa7246898dcc51566113 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,10 +1,9 @@
+ [
+ {"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"1d28db6f5ee2abb4","at":"+85,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+-{"key":"3436374fe6f2ee8b","at":"+94,4","box":"b","what":"The new student view, whose switch is off: no exit ticket notice where its top bar names it. The owner's yes: Q821."},
+ {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"a7019bf70578d0cf","at":"+85,14","box":"b","what":"The new student view, whose switch is off: no Warm-Up or exit ticket notice where its top bar names it. The owner's yes: Q743 and Q821."},
+ {"key":"b74a3e8b7e214620","at":"+59","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"},
+diff --git a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+index ebcb4982918ae74b9aa9246ba4f08d6f00b7c9f3..49e005e3e9771cf4f4c72677f8f5db468ecf4a7d 100644
+--- a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
++++ b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+@@ -4,9 +4,8 @@
+ {"key":"32d4ec2e17028d10","at":"+12","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"39b500b1e6f74873","at":"+76,5","box":"b","what":"The new student view, whose switch is off: no exit ticket notice where its top bar names it. The owner's yes: Q821."},
+ {"key":"40a558ff23281cc5","at":"+81","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+-{"key":"4e7e7d7dbe04cefb","at":"+21","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
++{"key":"4f20d82a7e080357","at":"+21","box":"b","what":"The new student view, whose switch is off: no Warm-Up or exit ticket notice where its top bar names it. The owner's yes: Q743 and Q821."},
+ {"key":"7826792958a80e0d","at":"+165","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+-{"key":"91799251194ddf66","at":"+21","box":"b","what":"The new student view, whose switch is off: no exit ticket notice where its top bar names it. The owner's yes: Q821."},
+ {"key":"aef407fd30ee8452","at":"+71,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b29f0c0e0ea9222f","at":"+87","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b6c43bcf0e13f4b9","at":"+36,10","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},

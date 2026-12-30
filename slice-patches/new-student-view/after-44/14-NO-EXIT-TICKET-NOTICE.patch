@@ -1,0 +1,179 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-no-exit-ticket-notice.md b/docs/plans/switch-ledger/notes/new-view-no-exit-ticket-notice.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4e770aa1f20bbcbe25760c82d4b7af18d1dddf6f
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-no-exit-ticket-notice.md
+@@ -0,0 +1,9 @@
++# The new student view: no exit ticket notice over the page
++
++Box **b**: code that runs only in the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today. The owner's yes: Q821, 30 December 2026.
++
++While an exit ticket is open and not started, a notice came over the top of the page every two minutes. The new view's top bar already has the open exit ticket, with its time and the way there, so the notice does not come. On a phone's Home page the bar at the foot has it, with Start. With two lessons' exit tickets open, the bar names the one that closes first, then the other; Home has both. On a phone, away from Home, the bar shows a dot and the time left, as it does for a Warm-Up; its words are there for a screen reader.
++
++**It still comes where the student would not be told otherwise:** where the top bar is not drawn (a question on a phone, a short window, full screen), when the bar's code could not be fetched, and while the bar names a Warm-Up that closes sooner. The notices that a teacher reopened the exit ticket or gave more attempts say something the bar does not, and are as they were.
++
++**Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
+index 872c88e4c6d2a253ab9cbe6fdc56fcb697386f99..6879e04bda4947084838840d4a5cb3584398d88b 100644
+--- a/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
++++ b/docs/plans/switch-ledger/notes/new-view-no-warm-up-notice.md
+@@ -4,6 +4,6 @@ Box **b**: code that runs only in the new student view, whose switch (`NEW_STUDE
+ 
+ While a Warm-Up is open, a notice came over the top of the page every two minutes. On a phone it hid the page's heading for some seconds. The new view's top bar already names the open Warm-Up, with its time and the way there, so the notice does not come.
+ 
+-**It still comes where that bar is not drawn:** in a question of another lesson on a phone, in a short window or in full screen, and when the bar's code could not be fetched. It comes at once as the bar goes, and goes as the bar comes back. The exit ticket's notice is as it was.
++**It still comes where that bar is not drawn:** in a question of another lesson on a phone, in a short window or in full screen, and when the bar's code could not be fetched. It comes at once as the bar goes, and goes as the bar comes back. The exit ticket's notice: `new-view-no-exit-ticket-notice.md`.
+ 
+ **Held by:** `tests/platform/studentFrameSlot.test.mjs` and the `told` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index be7e038ffb8f13f940c64eaa5ae3eb77cd4b463e..c50a6d25e0b1ff675e89965cbd1dd0d00b995044 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,6 +1,7 @@
+ [
+ {"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"1d28db6f5ee2abb4","at":"+85,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
++{"key":"3436374fe6f2ee8b","at":"+94,4","box":"b","what":"The new student view, whose switch is off: no exit ticket notice where its top bar names it. The owner's yes: Q821."},
+ {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+index 5498f50f3ae891f583272b480583a6beb65e2a49..ebcb4982918ae74b9aa9246ba4f08d6f00b7c9f3 100644
+--- a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
++++ b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+@@ -2,9 +2,11 @@
+ {"key":"04ae253b09006c1f","at":"+24","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"06da045695e1e5cd","at":"+175","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"32d4ec2e17028d10","at":"+12","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"39b500b1e6f74873","at":"+76,5","box":"b","what":"The new student view, whose switch is off: no exit ticket notice where its top bar names it. The owner's yes: Q821."},
+ {"key":"40a558ff23281cc5","at":"+81","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"4e7e7d7dbe04cefb","at":"+21","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"7826792958a80e0d","at":"+165","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"91799251194ddf66","at":"+21","box":"b","what":"The new student view, whose switch is off: no exit ticket notice where its top bar names it. The owner's yes: Q821."},
+ {"key":"aef407fd30ee8452","at":"+71,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b29f0c0e0ea9222f","at":"+87","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b6c43bcf0e13f4b9","at":"+36,10","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+diff --git a/src/app/student/next/studentFrameSlot.js b/src/app/student/next/studentFrameSlot.js
+index dcc182293278243836391ad9a0df70a08001804d..24691eebc1902c1318375623cb25d5c08f1c5a9d 100644
+--- a/src/app/student/next/studentFrameSlot.js
++++ b/src/app/student/next/studentFrameSlot.js
+@@ -91,6 +91,10 @@ export function studentFrameSaysWarmup(studentId) {
+   const bar = document.querySelector('.sv-top');
+   return bar ? bar.getClientRects().length > 0 : !studentFrameIsHere() && !lost;
+ }
++/** The same for an open exit ticket, while it is the one the bar names: with a Warm-Up open too, the bar names what closes first. */
++export function studentFrameSaysExitTicket(studentId) {
++  return studentFrameSaysWarmup(studentId) && (!document.querySelector('.sv-top') || Boolean(document.querySelector('.sv-top [data-student-live="dol"]')));
++}
+ 
+ export class StudentFrameBoundary extends Component {
+   constructor(props) {
+diff --git a/src/app/student/useTimedSectionReminders.js b/src/app/student/useTimedSectionReminders.js
+index c9b21532a2a3cc65429bbf436093867e48b70335..50cba1efd4639fa03ace6f300a201181692bdf6d 100644
+--- a/src/app/student/useTimedSectionReminders.js
++++ b/src/app/student/useTimedSectionReminders.js
+@@ -18,7 +18,7 @@ import { resolveQuestionActivityRole } from '../../platform/policies/activityPol
+ import { getStoredAssignmentQuestions } from '../../platform/contract/storedAssignmentV5.js';
+ import { shouldShowDolOpenReminder } from '../../platform/student/dolReminder.js';
+ import { calculateDOLSectionScore } from './assignmentRuntimeHelpers.js';
+-import { studentFrameSaysWarmup } from './next/studentFrameSlot.js';
++import { studentFrameSaysExitTicket, studentFrameSaysWarmup } from './next/studentFrameSlot.js';
+ 
+ export function useTimedSectionReminders({
+   toastSuccess, toastWarning, user, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+@@ -73,6 +73,11 @@ export function useTimedSectionReminders({
+         closeNotice(key);
+         return;
+       }
++      // The new student view's top bar says it, with the time and the way there.
++      if (globalThis.__NEW_STUDENT_VIEW__ && studentFrameSaysExitTicket(user.id)) {
++        closeNotice(key);
++        return;
++      }
+       const lastReminderAt = Number(dolOpenAnnouncedRef.current[key] || 0);
+       if (lastReminderAt && now - lastReminderAt < 120000) return;
+       const firstReminder = lastReminderAt === 0;
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 1304dc5e102d9c1ded2318851baad0bc0cda5331..bc5af78876b0621701db2e8307c96804b991e202 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -358,28 +358,31 @@ const row = page.locator('[data-next-row]').first();
+       await context.close();
+     }
+   },
+-  // The top bar says an open Warm-Up, so no notice of it is laid over the page. Where that bar is not drawn, another
++  // The top bar says an open Warm-Up or exit ticket, so no notice of it is laid over the page. Where that bar is not drawn, another
+   // lesson's question on a phone, the notice still comes, and goes when the bar is back.
+   told: async () => {
+-    const notices = (page) => page.locator('.mm-toast').filter({ hasText: 'Warm-Up' });
+-    for (const [name, size] of [['laptop', LAPTOP], ['phone', PHONE]]) {
+-      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: { ...WARM_UP_OPEN, twoToday: '1' }, ...size });
++    const EXIT_OPEN = { p3StartMin: '40', p3EndMin: '8', questions: 'lmr' };
++    // Of the two lessons open that day one has a Warm-Up, and both have an exit ticket.
++    for (const [section, clock, words, lessons] of [['Warm-Up', WARM_UP_OPEN, /Warm-Up/, 1], ['exit ticket', EXIT_OPEN, /exit ticket/i, 2]]) for (const [size, device] of [['laptop', LAPTOP], ['phone', PHONE]]) {
++      const notices = (page) => page.locator('.mm-toast').filter({ hasText: words });
++      const name = `${section} ${size}`;
++      const { context, page, errors } = await openStudent({ studentId: PLAIN, params: { ...clock, twoToday: '1' }, ...device });
+       let seen = 0;
+       const stay = async (ms) => { for (let at = 0; at < ms; at += 250) { seen += await notices(page).count(); await page.waitForTimeout(250); } };
+       await stay(3000);
+       await page.locator('[data-place="assignments"]:visible').first().click();
+       await stay(2000);
+-      check(seen === 0 && await shown(page, '.sv-live, [data-next-live-bar]') > 0, `told ${name}: no Warm-Up notice over Home or Assignments, and the bar says it`, seen);
+-      if (name === 'phone') {
+-        await page.goto(page.url().replace(/^(https?:\/\/[^/]+)[^?]*\?.*$/, `$1/assignments/a-today-2/classwork/1?${new URLSearchParams({ as: 'student', studentId: PLAIN, studentView: 'new', ...WARM_UP_OPEN, twoToday: '1' })}`), { timeout: 180000 });
++      check(seen === 0 && await shown(page, '.sv-live, [data-next-live-bar]') > 0, `told ${name}: no notice over Home or Assignments, and the bar says it`, seen);
++      if (size === 'phone') {
++        await page.goto(page.url().replace(/^(https?:\/\/[^/]+)[^?]*\?.*$/, `$1/assignments/a-today-2/classwork/1?${new URLSearchParams({ as: 'student', studentId: PLAIN, studentView: 'new', ...clock, twoToday: '1' })}`), { timeout: 180000 });
+         await page.waitForSelector('html[data-question-layout="phone"]', { timeout: 60000 });
+         // At once, not at the school clock's next half minute.
+-        await notices(page).waitFor({ timeout: 5000 }).catch(() => {});
+-        check(await notices(page).count() === 1 && await shown(page, '.sv-top') === 0, 'told phone: in another lesson\'s question, with no top bar, the notice comes');
++        await notices(page).nth(lessons - 1).waitFor({ timeout: 5000 }).catch(() => {});
++        check(await notices(page).count() === lessons && await shown(page, '.sv-top') === 0, `told ${name}: in another lesson's question, with no top bar, the notice comes`);
+         await page.locator('.mathmaster-unified-nav-back:visible').first().click();
+         await page.waitForSelector('html:not([data-question-layout]) .sv-top', { timeout: 60000 });
+         await page.waitForTimeout(1500);
+-        check(await notices(page).count() === 0, 'told phone: back under the top bar, it goes');
++        check(await notices(page).count() === 0, `told ${name}: back under the top bar, it goes`);
+       }
+       check(errors.length === 0, `told ${name}: no page error`, errors);
+       await context.close();
+diff --git a/tests/platform/studentFrameSlot.test.mjs b/tests/platform/studentFrameSlot.test.mjs
+index 049363f02f1fd16eb41a754b2490375bf653168d..eb908d38d96ab9b1ab59fc5d51c82757a9e024da 100644
+--- a/tests/platform/studentFrameSlot.test.mjs
++++ b/tests/platform/studentFrameSlot.test.mjs
+@@ -178,19 +178,30 @@ test('the chrome throws while drawing: today\'s screen is untouched and the devi
+   }
+ });
+ 
+-test('the top bar tells of an open Warm-Up while it is on the screen, or on its way; without it the notice does', async () => {
++test('the top bar tells of an open Warm-Up or exit ticket while it is on the screen, or on its way; without it the notice does', async () => {
+   const page = await openSlot();
+   try {
+-    const { studentFrameSaysWarmup } = page.slot;
++    const { studentFrameSaysExitTicket, studentFrameSaysWarmup } = page.slot;
+     let bar = null;
++    let named = null;
+     const ask = document.querySelector;
+-    document.querySelector = (selector) => (selector === '.sv-top' ? bar : ask.call(document, selector));
++    document.querySelector = (selector) => {
++      if (selector === '.sv-top') return bar;
++      return selector.startsWith('.sv-top [data-student-live') ? (selector.includes(`"${named}"`) ? {} : null) : ask.call(document, selector);
++    };
+     try {
+       assert.equal(studentFrameSaysWarmup('910004'), true, 'the bar\'s code is still on its way');
++      assert.equal(studentFrameSaysExitTicket('910004'), true, 'the same for an exit ticket');
+       bar = { getClientRects: () => [{}] };
+       assert.equal(studentFrameSaysWarmup('910004'), true, 'drawn');
++      assert.equal(studentFrameSaysExitTicket('910004'), false, 'the bar names no exit ticket');
++      named = 'warmup';
++      assert.equal(studentFrameSaysExitTicket('910004'), false, 'the bar names a Warm-Up that closes sooner');
++      named = 'dol';
++      assert.equal(studentFrameSaysExitTicket('910004'), true, 'the bar names it');
+       bar = { getClientRects: () => [] };
+       assert.equal(studentFrameSaysWarmup('910004'), false, 'hidden: a phone\'s question, a short window, full screen');
++      assert.equal(studentFrameSaysExitTicket('910004'), false, 'hidden, whatever it names');
+       bar = null;
+       // The small DOM here has a window that hears nothing.
+       const events = new EventTarget();

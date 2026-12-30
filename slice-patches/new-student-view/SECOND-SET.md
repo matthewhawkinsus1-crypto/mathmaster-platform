@@ -1,6 +1,6 @@
 # The second set: the owner's yes of 30 December 2026, Q741 to Q745
 
-For the integrator, audit six and the after-release lane. **Audit six: TAKE for the whole set as cut at `d35b7afefa`.** Since then only B2 changed, by the one fold audit six suggested, so that the app is the same byte for byte while the switch is off; B2's new sum is sent to it. The README beside this has the first set (1 to 11).
+For the integrator, audit six and the after-release lane. **Audit six: TAKE for the whole set as cut at `d35b7afefa`.** Since then only B2 changed, by the one fold audit six suggested, so that the app is the same byte for byte while the switch is off; it took B2's new sum too. The README beside this has the first set (1 to 11).
 
 **Base:** `claude/lane-after-release-set` at `ad2e1ba374` with its list 02 to 60, which makes tree `49ded93b210f`. Plain `git apply --index`, in this order.
 
@@ -44,7 +44,18 @@ For the integrator, audit six and the after-release lane. **Audit six: TAKE for 
 | C21 | `todays-screens/21-PHONE-SUBMIT-IN-SIGHT.patch` | On a phone, Submit is in sight as a My Path or Recovery question opens. Picture: `pictures/phone-submit-todays-view-before-after.jpg` | `e16313ae13013809cca25383e34b20b3396f67428c283416791d62370f8a5555` | `c071363c1bf865a3b6a67e348ccbb05d81e41b07` |
 | C22 | `todays-screens/22-RECORDS-IF-TAKEN-TOGETHER.patch` | No code: three ledger records that two patches share. Take it only when 07 to 11 go together | `73094b4a27c0dbfcad245dc0c5b87112326190a0c42c68fe44794de5fd214711` | `918f97119e0f158b13f0260e8ffd261c3aba5889` |
 
-**The eighteen** are C1 to C17 (S14 is two patches, C10 and C11), C21 and the calculator, A. C18 to C20 were ready and are cut here with them; the integrator says whether they go.
+## D. The exit ticket's notice, Q821. New view only, switch off. After C22, so nothing above moves
+
+| | Patch | What a student sees, with the switch on | sha256 | Tree after |
+| --- | --- | --- | --- | --- |
+| D1 | `after-44/14-NO-EXIT-TICKET-NOTICE.patch` | No exit ticket notice over the page while the top bar names the open exit ticket. It still comes where that bar is not drawn, and while the bar names a Warm-Up that closes sooner. Picture: `pictures/exit-ticket-notice-before-after.jpg` | `5f8376fcdcb29265bc5dd22142a10c66fc1beca297ab45824a38017195d135cd` | `33e9fd2f3f1c0272d00af2c2068d4dcb5419c1d8` |
+| D2 | `after-44/15-RECORDS-IF-13-AND-14-GO-TOGETHER.patch` | No code: ledger records that B2 and D1 share | `29eeaed6f9c975c6a8bfb6163ff0881bb212c7247680ddbdc00f164b4ee06a5f` | `d7127aae9dcd4c20202195f18123322eb4e52c0b` |
+
+D1 waits for audit six. Its Frame check: 142 pass; without the change, both of its "no notice" lines go red. The long checks on D2's tree are running. The switch-on patch applies after D2, tree `9cb510784fbe`, ledger 0.
+
+**One thing to know:** on a phone, away from Home, the top bar shows a dot and the time left, without the words "Exit ticket open" (they are there for a screen reader). It is the same for a Warm-Up.
+
+**The eighteen** are C1 to C17 (S14 is two patches, C10 and C11), C21 and the calculator, A. C18 to C20 were ready and are cut here with them; the integrator says they go with the set.
 
 **What is new in them since their own lanes cut them:** their lines are the same. C18 was joined by hand in one place, beside the late-work words above a question. C20 also gives Grab the Graph, which came later and is off, the same line: its test asks every file. The pictures of C1 to C20 are on the pages of the lanes that made them.
 
@@ -54,7 +65,7 @@ For the integrator, audit six and the after-release lane. **Audit six: TAKE for 
 
 ## Checks
 
-**The set as it stands here, end tree `918f97119e0f`:** platform 25,901 tests, 0 red, 2 skipped; tools 2,169 of 2,169; lint 0; theme colours pass; the builds pass, the switch-on one too. Browser: Frame 136, Question 308, Places and the tool outcome check all pass. With the switch off, the app built with B1 and B2 is the same byte for byte as without. First load, switch off: sign-in 0, student and teacher 18 bytes less. Switch on: sign-in +122, student -395, teacher -30,236.
+**The set up to C22, tree `918f97119e0f`:** platform 25,901 tests, 0 red, 2 skipped; tools 2,169 of 2,169; lint 0; theme colours pass; the builds pass, the switch-on one too. Browser: Frame 136, Question 308, Places and the tool outcome check all pass. With the switch off, the app built with B1 and B2 is the same byte for byte as without. First load, switch off: sign-in 0, student and teacher 18 bytes less. Switch on: sign-in +122, student -395, teacher -30,236.
 
 **Cut again on 30 December, 18:30 UTC, after audit six's reading:**
 
