@@ -1,6 +1,7 @@
 [
 {"key":"0986ddd6d4f5d784","at":"+352,0","box":"a","what":"NEEDS THE OWNER'S YES. F37: the wrapper's own 120%, which the question never read, goes"},
 {"key":"0af6b0345b33e6da","at":"+2053,2","box":"a","what":"A phone’s “Show progress” grows with its words (polish walk row 412); waits for the owner's yes; notes/show-progress-at-large-text.md"},
+{"key":"13f2ae7a1e1033ef","at":"+0,0","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"},
 {"key":"184b7c6be9868e3e","at":"+272,0","box":"c","what":"Styles that no screen draws are removed"},
 {"key":"1d0d620d7033d6bc","at":"+321,0","box":"c","what":"Styles that no screen draws are removed"},
 {"key":"3068db8a6c412ab1","at":"+1046,0","box":"c","what":"Styles of an old compact menu's parts, which no screen draws, are removed"},
@@ -18,6 +19,7 @@
 {"key":"a3ef2ba257454043","at":"+1982,6","box":"a","what":"NEEDS THE OWNER'S YES. F6: \"More\" does not shrink (WCAG 1.4.4)"},
 {"key":"ab98d9dbbeacbcac","at":"+268,0","box":"c","what":"Styles that no screen draws are removed"},
 {"key":"bfc379e1a968402a","at":"+1977","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+{"key":"c1dcf950521a5116","at":"+2524,2","box":"c","what":"The starter page's styles, which nothing draws, are removed; a comment says who keeps the column"},
 {"key":"c50b89d28ee1ccf6","at":"+881,2","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 {"key":"d2f6ad3fa92e76df","at":"+2694,0","box":"a","what":"The pinned task card and work bar have clean edges, for the owner's yes (notes/pinned-bars-clean-edges.md)"},
 {"key":"d473458de2ad3a38","at":"+1030,0","box":"c","what":"Styles that no screen draws are removed"},

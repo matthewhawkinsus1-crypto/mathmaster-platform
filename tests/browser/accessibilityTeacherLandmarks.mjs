@@ -181,6 +181,10 @@ try {
       await home.open(page, origins);
       await home.scenes[0].run(page, origins);
 
+      // ----------------------------------------------- L6, the page fills the window and does not scroll sideways
+      const width = await page.evaluate(() => ({ page: document.querySelector('#root').getBoundingClientRect().width, view: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+      check(tag, Math.abs(width.page - width.view) < 1 && width.content <= width.view, `L6 the page is as wide as the window (${JSON.stringify(width)})`);
+
       // What the link saves: the Tab stops from the top of a fresh screen to its first control, without it.
       let before = 0;
       for (let stop = 0; stop < 60; stop += 1) {
