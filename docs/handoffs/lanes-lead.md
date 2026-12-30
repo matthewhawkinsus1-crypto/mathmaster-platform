@@ -141,6 +141,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:57 UTC, 30 December 2026: track 1, the 15 patches are sound on the joined end; two more to come
+
+- Lane 1a, on `2a98bc1cfdc7`: whole suite 25,433 pass, 0 fail, 2 skipped (at a green hour for the time-dependent test of my 00:55 entry); tests/tools 2,165 of 2,165; the teacher guide's walk 60 of 60; lane 1c's check 115 of 115, sealed rig; CI's four browser jobs that open a screen of its patches, 4 of 4, no alarm.
+- To come, placed after 15 so no existing tree moves: 16, lane 1c's sign-in-card patch (with the audit); 17, lane 1b's tests-only mend of the time-dependent test. Then, once: ledger, first load, the whole suite, that one test with the clock set to a red hour, lane 1c's check and the walk.
+- Still running: lane 1b's 27 browser jobs. CI's other browser jobs (about 49) are run by no lane and are left to CI.
+
 ## 00:57 UTC, 30 December 2026: hourly sweep; track 3's red cured and proved
 
 - Read: the integrator's branch is at `c23211bbfade` (R6 released and closed, main `9c66336b559e` is live for website and functions; Q695; pull request 1033 next, then R5). Nothing new addressed to me; my questions stand (the base `d2f9ed119` against `c7d76ab2144f`; the cure `5b8824ff74ac`; row 63's split; the go-ahead files). Main still `9c66336b559e`; `claude/lane-after-release-set` still `8fc1afd0bc33`. NOTE: Q690 raises a CI limit to 40 minutes in pull request 1033; pass3-student-screens-2 took 44 on a lane's machine, so row 63's split is still offered.
