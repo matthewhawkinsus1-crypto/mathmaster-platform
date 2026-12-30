@@ -72,6 +72,23 @@ index 7e3e101ca..2d1e6e481 100644
            "prompt": "The graph shows y = −(1/2)x + 4 and the point (1, −1). Which line is perpendicular to y = −(1/2)x + 4 AND passes through (1, −1)? Select a choice to see it drawn, then decide."
          },
          {
+diff --git a/tests/platform/assignmentKeyExposureReport.test.mjs b/tests/platform/assignmentKeyExposureReport.test.mjs
+index ae8d152a3..22176bdd0 100644
+--- a/tests/platform/assignmentKeyExposureReport.test.mjs
++++ b/tests/platform/assignmentKeyExposureReport.test.mjs
+@@ -234,9 +234,10 @@ test('on the 16 lesson files it reproduces the design\'s count (§1.2): question
+     // seven items hints of their own instead of the generic ones: the District
+     // DOL 1 review's Warm-Up 2-4, CW 12, PR 7 and PR 8, and the transformations bridge's
+     // PR 3 (8 -> 11, 27 -> 28, 37 -> 40). The design's other counts are unchanged.
++    // Lesson 3's three choose-the-line questions have hints since track 15: 2 on Classwork, 1 on Practice.
+     warmup: { questions: 44, withStoredKey: 27, serverGradable: 42, familySlots: 2, deviceOnly: 0, withHints: 11 },
+-    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 30 },
+-    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 46 },
++    classwork: { questions: 108, withStoredKey: 51, serverGradable: 105, familySlots: 3, deviceOnly: 0, withHints: 32 },
++    practice: { questions: 110, withStoredKey: 55, serverGradable: 107, familySlots: 3, deviceOnly: 0, withHints: 47 },
+     dol: { questions: 45, withStoredKey: 30, serverGradable: 44, familySlots: 1, deviceOnly: 0, withHints: 0 },
+   });
+ });
 diff --git a/tests/platform/hintsThatFit.test.mjs b/tests/platform/hintsThatFit.test.mjs
 index c5dc94b76..e558417bc 100644
 --- a/tests/platform/hintsThatFit.test.mjs

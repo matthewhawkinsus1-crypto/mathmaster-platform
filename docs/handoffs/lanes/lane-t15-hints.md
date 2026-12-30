@@ -9,7 +9,7 @@ Guide: [the one-page writer's guide](../../plans/2026-12-30-hints-writers-guide.
 | Patch, in `slice-patches/lane-t15-hints/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
 | `1-HINTS-ALGEBRA-1-PATH` | `875451aa6618bc9a27cf19906de7f041ca8cd5099229143c9628c1443a12ab75` | `e0e6a530627c` | `1cac5b68139c` | with the auditor |
-| `2-HINTS-ALGEBRA-1-LESSON-3` | `f640e4e72c750e67bbd0dc1e7f29a44c20066551fa47f29b2b75978762e2b175` | `1cac5b68139c` | `cbf2a4393a7e` | with the auditor |
+| `2-HINTS-ALGEBRA-1-LESSON-3` | `15a1e6f88350206c290cc35ec302e2ec1b2fee59e7fb58de17b5d9d3ac36dbcb` | `1cac5b68139c` | `c57c2e39be4e` | with the auditor |
 
 **The whole course was read, not a sample.** The first check flagged 37 of the 245 families, and all 37 have a new hint. I then read the other 208 by hand, every version: 48 (23%) needed one. 36 of those told the student the answer or the reason a box asks for, such as "Solid means include equality" where the student must correct > to ≥. Another 7 held a number that can equal the answer, and 5 did not help with a first move. This is my reading; the auditor has not judged it yet.
 
@@ -66,6 +66,7 @@ Run on both patches together:
 
 - The new test `pathHintsAlgebra1.test.mjs`, 6 of 6. It was red on the base before the hints changed. Of 11 breaks, 10 turn it red. The other removes one of two readers that overlap, and the second still finds the answer.
 - `hintsThatFit.test.mjs`, 11 of 11. Three of its counts moved, because six questions now have hints; putting the answer in a lesson hint turns its new test red.
+- `assignmentKeyExposureReport.test.mjs`: the first cut of patch 2 left one count red (questions with hints, up by three). The recut has the new count.
 - The switch ledger, in one step from the base: 0.
 - The writing check, and lint on the changed tests.
 - In the banks and drafts, only `supportHints` and `familyVersion` differ from the base.

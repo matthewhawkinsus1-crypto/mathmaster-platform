@@ -7,7 +7,7 @@ Base: `ad2e1ba374aa`, tree `e0e6a530627c`. Apply with `git apply --index`, in th
 | File | What it changes | Tree after | Reaches a student when |
 | --- | --- | --- | --- |
 | `1-HINTS-ALGEBRA-1-PATH.patch` | 104 hints in 85 My Math Path families | `1cac5b68139c` | the question bank is published |
-| `2-HINTS-ALGEBRA-1-LESSON-3.patch` | two hints on each of 3 questions, in the regular and Honors files of Module 2 Topic 2 Lesson 3 | `cbf2a4393a7e` | a teacher imports the lesson again |
+| `2-HINTS-ALGEBRA-1-LESSON-3.patch` | two hints on each of 3 questions, in the regular and Honors files of Module 2 Topic 2 Lesson 3 | `c57c2e39be4e` | a teacher imports the lesson again |
 
 They touch no file in common, so either can go alone. No prompt, number, key, accepted answer or grader changes.
 
