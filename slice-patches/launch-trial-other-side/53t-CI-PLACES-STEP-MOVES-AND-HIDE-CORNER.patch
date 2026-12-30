@@ -1,0 +1,44 @@
+diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
+index 8257e5cf45df3ac727ddd9a5a3cbfb28c411b1b4..d2a690f9f64b4738b55bc5f84f86b0bfd0074fb6 100644
+--- a/.github/workflows/student-runtime-browser-gates.yml
++++ b/.github/workflows/student-runtime-browser-gates.yml
+@@ -433,6 +433,11 @@ jobs:
+           PLAYWRIGHT_MODULE: playwright
+           AUDIT_ORIGIN: "http://127.0.0.1:5199"
+         run: node tests/browser/draftEditTime.mjs
++      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
++        if: ${{ !cancelled() }}
++        env:
++          PLAYWRIGHT_MODULE: playwright
++        run: node tests/browser/newStudentViewPlaces.mjs
+ 
+   # The student-runtime gates, continued: student-runtime-3 ran these eighteen drivers in a row, 19.6 minutes on
+   # main's run of 2026-12-19 (e27bcdda3). The first nine (about 8.6 minutes) stay there and the other nine (about 9.9)
+@@ -566,11 +571,6 @@ jobs:
+         env:
+           PLAYWRIGHT_MODULE: playwright
+         run: node tests/browser/newStudentViewGrades.mjs
+-      - name: The new student view's My Path, Recovery, Test Cycle, Tests and Rewards, and a secure Test as it is today (the build switch forced on for this test only)
+-        if: ${{ !cancelled() }}
+-        env:
+-          PLAYWRIGHT_MODULE: playwright
+-        run: node tests/browser/newStudentViewPlaces.mjs
+ 
+   # Student pass 3's drivers, continued (see pass3-student-screens).
+   pass3-student-screens-2:
+diff --git a/tests/browser/newStudentViewScreens.mjs b/tests/browser/newStudentViewScreens.mjs
+index 25e04108c2a5aa1c50bcb5156319c6ffd66eeadd..242fdf39affe682f361e2eb7deff79d1c250f21c 100644
+--- a/tests/browser/newStudentViewScreens.mjs
++++ b/tests/browser/newStudentViewScreens.mjs
+@@ -270,6 +270,11 @@ const hideEverywhere = async () => {
+   const { page, context } = view;
+   const numbers = async () => (await page.locator('[data-next-grade="number"], [data-next-home-grade]').allInnerTexts()).filter((text) => /\d/.test(text));
+   await page.waitForSelector('[data-next-home-grade]');
++  const corner = await page.locator('[data-next-hide]').evaluate((button) => {
++    const [card, box] = [button.closest('.svn-glance'), button].map((node) => node.getBoundingClientRect());
++    return { top: Math.round(box.top - card.top), right: Math.round(card.right - box.right) };
++  });
++  check('"Hide" is in the top corner of the grade\'s card', corner.top >= 8 && corner.top <= 14 && corner.right >= 8 && corner.right <= 14, JSON.stringify(corner));
+   const before = (await numbers()).length;
+   await page.getByRole('button', { name: 'Hide grade' }).press('Enter');
+   check('Hide grade on a phone\'s Home hides every number there', before > 0 && (await numbers()).length === 0 && await page.getByRole('button', { name: 'Show grade' }).count() === 1, `${before} before`);

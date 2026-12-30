@@ -1,0 +1,128 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+index 4950c117facbf45f4189a2bc0553364ae7880a37..5aba3dff7a2b3aade1e473c2ecbdb6f38f22c3a5 100644
+--- a/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs.json
+@@ -3,12 +3,15 @@
+ {"key":"14ff98726b0b5451","at":"+166","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"1615aa2512391f14","at":"+182,8","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008, and a rounded candidate stands for the nearest exact one; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"1a41707e11db4a98","at":"+29","box":"c","what":"BLANK-SUBMIT: the code that binds a tool's graders moves to its own file, which loads with a question and not with Home"},
++{"key":"21d1485fe7684050","at":"+184,2","box":"d","what":"a rounded candidate is a solution or extraneous as the exact one it stands for is; notes/rounded-candidate-is-its-exact-one.md; signSolutionAnalyzerRoundedCandidate.test.mjs"},
+ {"key":"2a309daad7012777","at":"+70,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
+ {"key":"498a1fa456e2aafa","at":"+156,4","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"6314fc580191ea3a","at":"+76","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
++{"key":"677099f89405f0b9","at":"+191,4","box":"d","what":"a rounded candidate is a solution or extraneous as the exact one it stands for is; notes/rounded-candidate-is-its-exact-one.md; signSolutionAnalyzerRoundedCandidate.test.mjs"},
+ {"key":"898ba2db1f82d68c","at":"+192","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+ {"key":"8f960590a2b94da9","at":"+14,5","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
+ {"key":"a05baa5a068ca14c","at":"+96","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: \"nothing works\" is a choice the student makes"},
+ {"key":"a12aeeab9e2361c0","at":"+142,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
+-{"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"}
++{"key":"b4ab34d01db244c9","at":"+30,2","box":"d","what":"a small value is right only within a twentieth of it, so 0 is no longer right for 0.008; signSolutionAnalyzerSmallValues.test.mjs"},
++{"key":"fb6c09caa442b3f9","at":"+198","box":"d","what":"a rounded candidate is a solution or extraneous as the exact one it stands for is; notes/rounded-candidate-is-its-exact-one.md; signSolutionAnalyzerRoundedCandidate.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/rounded-candidate-is-its-exact-one.md b/docs/plans/switch-ledger/notes/rounded-candidate-is-its-exact-one.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0aa03ddbfe68b5743d3ffe4b41e08e22124ecbd
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/rounded-candidate-is-its-exact-one.md
+@@ -0,0 +1,7 @@
++# A rounded candidate is checked as the exact one it stands for
++
++Box **d**: a fix, always on. **It waits for the owner's yes** to merge.
++
++In the Sign and Solution Analyzer's radical equations, a student who rounds 2/3 to 0.667 gets two sides that are not quite equal. The check then wanted "extraneous" for a real solution, and marked "solution" wrong. The decision is now asked of the exact candidate the typed one is a rounding of. A candidate that is no rounding of one is judged as before.
++
++**Held by:** `tests/tools/signSolutionAnalyzerRoundedCandidate.test.mjs`. One line of `signSolutionAnalyzerSmallValues.test.mjs` had the fault written in as right (x = 1 is a solution there) and is corrected.
+diff --git a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+index 2c59784f5a48b763770e62738bbcbdb9c2716268..7097c69b3638d5370d8729eb56c1fe117b1be4ca 100644
+--- a/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
++++ b/functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs
+@@ -181,17 +181,21 @@ const radicalSolve = (question, work) => withKey(
+       const row = rows[index] && typeof rows[index] === 'object' && !Array.isArray(rows[index]) ? rows[index] : {};
+       const sides = radicalSolveSides(key.equation, value);
+       // A rounded candidate (0.667 for 2/3) moves a side off 0; the 0 the exact
+-      // candidate gives is still right there.
++      // candidate gives is still right there. It leaves the two sides unequal
++      // too, so whether it is a solution is asked of the exact candidate.
+       const exact = key.candidates.filter((candidate) => sameRadicalValueSet([value], [candidate]))
+         .sort((a, b) => Math.abs(a - value) - Math.abs(b - value))[0];
+       const exactSides = exact === undefined ? sides : radicalSolveSides(key.equation, exact);
+       const sideMatches = (typed, side) => matchesNumericAnswer(entry(typed), sides[side], 0.01)
+         && [sides, exactSides].some((at) => at[side] !== null && matchesNumericAnswer(entry(typed), at[side], decimalTolerance(at[side])));
+-      const leftRight = sides.left === null ? isNotRealEntry(entry(row.left)) : sideMatches(row.left, 'left');
++      // Rounding can also take the root itself away: 0.66 for 2/3 in √(3x − 2), whose left side is 0.
++      const leftRight = sides.left === null
++        ? (exactSides.left === null ? isNotRealEntry(entry(row.left)) : matchesNumericAnswer(entry(row.left), exactSides.left, decimalTolerance(exactSides.left)))
++        : sideMatches(row.left, 'left');
+       const decided = typeof row.decision === 'string' && DECISIONS.includes(row.decision) ? row.decision : '';
+       return {
+         complete: filled(row.left) && filled(row.right) && decided !== '',
+-        correct: leftRight && sideMatches(row.right, 'right') && decided === (sides.holds ? 'solution' : 'extraneous'),
++        correct: leftRight && sideMatches(row.right, 'right') && decided === (exactSides.holds ? 'solution' : 'extraneous'),
+         response: `${variable} = ${value}: ${entry(row.left) || '?'} vs ${entry(row.right) || '?'}, ${decided || '?'}`,
+       };
+     }) : [];
+diff --git a/tests/tools/signSolutionAnalyzerRoundedCandidate.test.mjs b/tests/tools/signSolutionAnalyzerRoundedCandidate.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d737838e0b25a5b4953d4151e6c909592127dc04
+--- /dev/null
++++ b/tests/tools/signSolutionAnalyzerRoundedCandidate.test.mjs
+@@ -0,0 +1,46 @@
++// A rounded candidate leaves the two sides a little unequal, so the check wanted "extraneous" for a real solution.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import grader from '../../functions/shared/serverGrading/tools/signSolutionAnalyzer.mjs';
++import { gradeWorkWithGrader } from '../../functions/shared/serverGrading/toolWorkGrading.mjs';
++
++const equation = (radicand, outside, rhs) => ({ type: 'signSolutionAnalyzer', mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand, outside, rhs, variable: 'x' } });
++const check = (question, candidates, rows) => gradeWorkWithGrader({
++  grader, question, work: { candidates, rows: rows.map(([left, right, decision]) => ({ left, right, decision })) },
++}).parts.find((part) => part.id === 'check').isCorrect;
++
++test('a solution rounded to 0.667 is a solution, not extraneous', () => {
++  // √(3x − 1) = 1: x = 2/3.
++  const question = equation({ m: 3, b: -1 }, 0, { m: 0, b: 1 });
++  for (const x of ['2/3', '0.667', '0.67', '0.6667']) {
++    assert.equal(check(question, x, [['1', '1', 'solution']]), true, `${x}: solution`);
++    assert.equal(check(question, x, [['1', '1', 'extraneous']]), false, `${x}: extraneous`);
++  }
++});
++
++test('a rounded extraneous candidate is still extraneous', () => {
++  // √(x + 1/3) + 1 = 3x − 2: 13/9 is the solution, and 2/3 gives 2 against 0.
++  const question = equation({ m: 1, b: 1 / 3 }, 1, { m: 3, b: -2 });
++  const rows = (first, second) => [['2', '0', first], ['7/3', '7/3', second]];
++  for (const x of ['2/3, 13/9', '0.667, 1.444']) {
++    assert.equal(check(question, x, rows('extraneous', 'solution')), true, x);
++    assert.equal(check(question, x, rows('solution', 'solution')), false, x);
++    assert.equal(check(question, x, rows('extraneous', 'extraneous')), false, x);
++  }
++});
++
++test('a candidate that is not one of the exact ones is still judged by its own two sides', () => {
++  // x = 1 in √(3x − 1) = 1: the root is 1.41, not 1.
++  const question = equation({ m: 3, b: -1 }, 0, { m: 0, b: 1 });
++  assert.equal(check(question, '1', [['1.41', '1', 'extraneous']]), true);
++  assert.equal(check(question, '1', [['1.41', '1', 'solution']]), false);
++});
++
++test('rounding down to where there is no real root does not take the solution away', () => {
++  // √(3x − 2) = 0: x = 2/3. At 0.66 the radicand is −0.02.
++  const question = equation({ m: 3, b: -2 }, 0, { m: 0, b: 0 });
++  assert.equal(check(question, '0.66', [['0', '0', 'solution']]), true);
++  assert.equal(check(question, '0.66', [['not real', '0', 'solution']]), false);
++  // A value with no real root at the exact candidate as well keeps "not real": √(x − 3) = x − 4 at 2.
++  assert.equal(check(equation({ m: 1, b: -3 }, 0, { m: 1, b: -4 }), '2', [['not real', '-2', 'extraneous']]), true);
++});
+diff --git a/tests/tools/signSolutionAnalyzerSmallValues.test.mjs b/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
+index 11e51320bc0ff604c9c5a41991139a143365410f..d9724842ef0bc772175f257d7521817894ace8b4 100644
+--- a/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
++++ b/tests/tools/signSolutionAnalyzerSmallValues.test.mjs
+@@ -61,7 +61,7 @@ test('a rounded candidate stands for the nearest exact one', () => {
+   // √(0.1x − 0.09) = x − 0.9: x = 0.9 and x = 1. Closer: √(0.008x − 0.007936) = x − 0.992 has x = 0.992 and x = 1.
+   const question = { mode: 'radicalSolve', radicalEquation: { index: 2, coefficient: 1, radicand: { m: 0.008, b: -0.007936 }, outside: 0, rhs: { m: 1, b: -0.992 }, variable: 'x' } };
+   // 0.9999 is a rounding of 1, where both sides are 0.008; at 0.992 both are 0.
+-  const row = (x, side) => marks(question, { candidates: `0.992, ${x}`, rows: [{ left: '0', right: '0', decision: 'solution' }, { left: side, right: side, decision: 'extraneous' }] }).check;
++  const row = (x, side) => marks(question, { candidates: `0.992, ${x}`, rows: [{ left: '0', right: '0', decision: 'solution' }, { left: side, right: side, decision: 'solution' }] }).check;
+   assert.equal(row('0.9999', '0.008'), true);
+   assert.equal(row('0.9999', '0'), false, '0 is what 0.992 gives');
+ });

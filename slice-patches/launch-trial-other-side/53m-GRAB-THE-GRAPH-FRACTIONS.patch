@@ -1,0 +1,212 @@
+diff --git a/docs/plans/switch-ledger/notes/grab-the-graph-fractions.md b/docs/plans/switch-ledger/notes/grab-the-graph-fractions.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..85c98a6dacb341cb0e11d350d262661d304add5c
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/grab-the-graph-fractions.md
+@@ -0,0 +1,7 @@
++# A fraction typed in Grab the Graph's boxes (after polish row 556)
++
++Behind `GRAB_THE_GRAPH`, which is off, so no student meets this yet.
++
++The a, h and k boxes were number boxes: a typed 1/2 became 12. They take a fraction now, as the lab's other boxes do since row 556, and the graph, the handles and the equation read 1/2 as a half.
++
++A handle rewrites a box only when it changes that number: with 1/2 typed for h, a drag straight up leaves it as 1/2. A drag that does change the number writes a decimal, as before.
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+index 40436b9d95ca0824122e253bfb0c024a82e2e5d6..616d15fc14aa05077e13c577f3107fce53edb6b8 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+@@ -1,3 +1,8 @@
+ [
+-{"key":"006e61e4b45b069f","at":"+1,312 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++{"key":"006e61e4b45b069f","at":"+1,312 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"0a4bb56810038697","at":"+6","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"},
++{"key":"2816dc846f8672d8","at":"+10","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"},
++{"key":"31c19253bd2e25bc","at":"+253","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"},
++{"key":"4725a8495c6f1c18","at":"+131","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"},
++{"key":"47cb05a19e05b77e","at":"+72","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json b/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json
+index 3345f878de4bafc0a769fcad2b449c39db857280..42da8fe6143ae645882a0c9405146deb8efdb5af 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/grabTheGraphModel.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"70c7ae0ca050a593","at":"+1,222 (added)","box":"b","what":"The new arithmetic for the handles and the words for the equation. Only the new panel and the fold import it, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."}
++{"key":"1537e8c798721986","at":"+41,2","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"},
++{"key":"439e84bab85029e4","at":"+19","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"},
++{"key":"70c7ae0ca050a593","at":"+1,222 (added)","box":"b","what":"The new arithmetic for the handles and the words for the equation. Only the new panel and the fold import it, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold."},
++{"key":"f09e1db3876c98d0","at":"+48,5","box":"b","what":"behind GRAB_THE_GRAPH, off: the handles' boxes take a typed fraction and read 1/2 as a half, and a handle rewrites only the box whose number it changed"}
+ ]
+diff --git a/src/tools/transformations/grab/GrabTheGraph.jsx b/src/tools/transformations/grab/GrabTheGraph.jsx
+index 6eaffae5d439b5de76d203630d4c9897dc18917d..88cdaea39dc17672833c27de68607cace6c0ef7c 100644
+--- a/src/tools/transformations/grab/GrabTheGraph.jsx
++++ b/src/tools/transformations/grab/GrabTheGraph.jsx
+@@ -3,10 +3,11 @@ import CoordinatePlane from '../../shared/CoordinatePlane';
+ import { planeDotGrowth, planeFontSize } from '../../shared/planeTextScale.js';
+ import { HintPanel } from '../../shared/ToolShell';
+ import { SubmitText } from '../../shared/ToolRuntimeContext';
++import { FRACTION_ENTRY_PROPS } from '../../../platform/interaction/numberEntry.js';
+ import { equalUnitBox, planeFrameStyle } from '../labPlaneShape.js';
+ import { evaluateTransformedFunction, normalizeTransformationSpec } from '../transformationsMath';
+ import {
+-  GRAB_STEP, armHandle, armsPath, arrowSteps, drawnValues, equationText, equationWords, gridPoint, moveArm, moveVertex, nudgeArm, nudgeVertex, pointWords,
++  GRAB_STEP, armHandle, armsPath, arrowSteps, changedBoxes, drawnValues, equationText, equationWords, gridPoint, moveArm, moveVertex, nudgeArm, nudgeVertex, pointWords,
+ } from '../grabTheGraphModel.js';
+ 
+ /*
+@@ -68,7 +69,7 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
+   const [run, setRun] = useState(null);
+   const [keyboardOn, setKeyboardOn] = useState(null);
+ 
+-  const shown = held ? { ...values, ...held.values } : values;
++  const shown = held ? { ...values, ...changedBoxes(held.values, values) } : values;
+   const numbers = drawnValues(shown);
+   const arm = armHandle(numbers, bounds, held?.run ?? run);
+   const vertexAt = [Math.min(bounds.xMax, Math.max(bounds.xMin, numbers.h)), Math.min(bounds.yMax, Math.max(bounds.yMin, numbers.k))];
+@@ -127,7 +128,7 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
+     bounds.yMin + ((height - pad - py) / innerH) * (bounds.yMax - bounds.yMin),
+   ];
+ 
+-  const save = (next) => ['a', 'h', 'k'].forEach((key) => { if (next[key] !== undefined && next[key] !== values[key]) setters[key](next[key]); });
++  const save = (next) => Object.entries(changedBoxes(next, values)).forEach(([key, text]) => setters[key](text));
+ 
+   const takeHold = (event) => {
+     if (event.button > 0 || holdRef.current) return;
+@@ -249,7 +250,7 @@ export default function GrabTheGraph({ values, setters, target, bounds, onCheck,
+           {['a', 'h', 'k'].map((key) => (
+             <label key={key} style={{ display: 'flex', flex: key === 'a' ? '1.35 1 0' : '1 1 0', minWidth: 0, alignItems: 'center', gap: 6 }}>
+               <strong>{key}</strong>
+-              <input type="number" step="0.5" value={shown[key]} onChange={(event) => setters[key](event.target.value)} style={{ flex: '1 1 0', width: '100%', minWidth: 0, minHeight: 44, padding: '4px 8px', border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' }} />
++              <input {...FRACTION_ENTRY_PROPS} value={shown[key]} onChange={(event) => setters[key](event.target.value)} style={{ flex: '1 1 0', width: '100%', minWidth: 0, minHeight: 44, padding: '4px 8px', border: '1px solid var(--mm-tint-border)', borderRadius: 8, boxSizing: 'border-box' }} />
+             </label>
+           ))}
+         </div>
+diff --git a/src/tools/transformations/grabTheGraphModel.js b/src/tools/transformations/grabTheGraphModel.js
+index f86176debb03316b41614a0830f10f628815f18d..a2990a383871b3cb202626420f7f2504a940596a 100644
+--- a/src/tools/transformations/grabTheGraphModel.js
++++ b/src/tools/transformations/grabTheGraphModel.js
+@@ -16,6 +16,7 @@
+  * saved or sent; without one the handle stands on the nearest grid point of
+  * its arm (armHandle).
+  */
++import { typedNumber } from '../shared/toolMath.js';
+ import { evaluateTransformedFunction, normalizeTransformationSpec, resolveTransformationsQuestion } from './transformationsMath.js';
+ 
+ export const GRAB_STEP = 0.5;
+@@ -37,13 +38,18 @@ const snapInside = (value, low, high) => clamp(
+ );
+ export const gridPoint = ([x, y], bounds) => [snapInside(x, bounds.xMin, bounds.xMax), snapInside(y, bounds.yMin, bounds.yMax)];
+ 
+-/** What a box holds, as the number the lab draws: an empty box draws as 0. */
+-const drawn = (text) => (Number.isFinite(Number(text)) ? Number(text) : 0);
++/** What a box holds, as the number the lab draws: 1/2 is a half; an empty or half-typed box draws as 0. */
++const drawn = (text) => { const value = typedNumber(text); return Number.isFinite(value) ? value : 0; };
+ export const drawnValues = ({ a, h, k }) => ({ a: drawn(a), h: drawn(h), k: drawn(k) });
+ 
+ /** A value as a box holds it: four decimals at most, so 1/3 is "0.3333". */
+ export const boxText = (value) => String(Number(Number(value).toFixed(4)) + 0);
+ 
++/** What a handle changed. A box whose number is the same keeps its text: a typed 1/2 is not rewritten as 0.5. */
++export const changedBoxes = (next, values) => Object.fromEntries(
++  Object.entries(next).filter(([key, text]) => text !== values[key] && text !== boxText(typedNumber(values[key]))),
++);
++
+ const armPoint = ({ a, h, k }, run) => [h + run, k + a * Math.abs(run)];
+ // a comes back from a box as 0.3333, so a point three across is a hair off the
+ // grid: within the box's own rounding it stands on it.
+diff --git a/tests/browser/grabTheGraph.mjs b/tests/browser/grabTheGraph.mjs
+index 215da2e63cf81d668aef1f4cf8099b8c981690f7..e9b01f591f6af34e4355f0294864a75693630887 100644
+--- a/tests/browser/grabTheGraph.mjs
++++ b/tests/browser/grabTheGraph.mjs
+@@ -84,7 +84,7 @@ const open = async (spec = THIRD, options = CHROMEBOOK, run = null) => {
+ };
+ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
+ const equation = (page) => page.locator('[data-grab-equation]').innerText();
+-const boxes = (page) => page.locator('[data-grab-the-graph] input[type="number"]').evaluateAll((list) => list.map((box) => box.value));
++const boxes = (page) => page.locator('[data-grab-the-graph] input[data-mm-number-entry="fraction"]').evaluateAll((list) => list.map((box) => box.value));
+ const sent = (page) => page.evaluate(() => window.__GRADES__.map((args) => ({ right: args[0], value: args[5]?.toolResponse?.value })));
+ const submit = (page) => page.locator('[data-grab-the-graph]').getByRole('button', { name: /^(Submit|Check)/ }).click();
+ 
+@@ -212,7 +212,7 @@ const stillPage = async () => {
+ 
+ const typing = async () => {
+   const page = await open();
+-  const fields = page.locator('[data-grab-the-graph] input[type="number"]');
++  const fields = page.locator('[data-grab-the-graph] input[data-mm-number-entry="fraction"]');
+   await fields.nth(0).fill('0.3333');
+   await fields.nth(1).fill('2');
+   await fields.nth(2).fill('-3');
+@@ -227,6 +227,21 @@ const typing = async () => {
+   same(await sent(page), [{ right: true, value: '{"a":"0.3333","h":"2","k":"-3"}' }], 'typing: sends what dragging sent');
+   await page.context().close();
+ 
++  // Fractions, key by key (fill() would not show a dropped slash). A handle rewrites only the box whose number it changes.
++  const typed = await open();
++  const typedFields = typed.locator('[data-grab-the-graph] input[data-mm-number-entry="fraction"]');
++  for (const [index, text] of ['1/3', '1/2', '-3'].entries()) { await typedFields.nth(index).fill(''); await typedFields.nth(index).pressSequentially(text); }
++  same([await equation(typed), await boxes(typed)], ['y = (1/3)|x − 0.5| − 3', ['1/3', '1/2', '-3']], 'fractions: the boxes keep them and the equation reads them');
++  check(await handleGap(typed, 'vertex', 0.5, -3) < 1.5 && await handleGap(typed, 'arm', 2, -2.5) < 1.5, 'fractions: the handles follow');
++  await dragTo(typed, [0.5, -3], [0.5, -2]);
++  same(await boxes(typed), ['1/3', '1/2', '-2'], 'fractions: a drag straight up leaves the typed 1/3 and 1/2');
++  await dragTo(typed, [0.5, -2], [2, -3]);
++  same(await boxes(typed), ['1/3', '2', '-3'], 'fractions: a drag across rewrites h');
++  await submit(typed);
++  await typed.waitForTimeout(500);
++  same(await sent(typed), [{ right: true, value: '{"a":"1/3","h":"2","k":"-3"}' }], 'fractions: 1/3 is marked right');
++  await typed.context().close();
++
+   const wrong = await open();
+   await dragTo(wrong, [0, 0], [1, 1]);
+   await submit(wrong);
+@@ -372,7 +387,7 @@ const elsewhere = async () => {
+     ['identify', { ...THIRD, mode: 'identify', function: { type: 'absolute', a: 2, h: 1, k: 1 } }],
+   ]) {
+     const page = await open(spec);
+-    check(await page.locator('[data-grab-the-graph], [data-grab-handle]').count() === 0 && await page.locator('input[type="number"]').count() >= 3, `elsewhere: ${name} keeps today's panel`);
++    check(await page.locator('[data-grab-the-graph], [data-grab-handle]').count() === 0 && await page.locator('input[data-mm-number-entry="fraction"]').count() >= 3, `elsewhere: ${name} keeps today's panel`);
+     await page.context().close();
+   }
+ };
+diff --git a/tests/platform/grabTheGraphModel.test.mjs b/tests/platform/grabTheGraphModel.test.mjs
+index 04254b7d3ecdb400e0df4de462ed8d4f1f65bba0..02f1ed2642583ae8157d15001cd3b060b69f4ca4 100644
+--- a/tests/platform/grabTheGraphModel.test.mjs
++++ b/tests/platform/grabTheGraphModel.test.mjs
+@@ -6,7 +6,7 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {
+-  armHandle, armsPath, arrowSteps, boxText, canGrab, drawnValues, equationText, equationWords, moveArm, moveVertex, nudgeArm, nudgeVertex,
++  armHandle, armsPath, arrowSteps, boxText, canGrab, changedBoxes, drawnValues, equationText, equationWords, moveArm, moveVertex, nudgeArm, nudgeVertex,
+ } from '../../src/tools/transformations/grabTheGraphModel.js';
+ import { evaluateTransformedFunction } from '../../functions/shared/toolMath/transformations/transformationsMath.mjs';
+ import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
+@@ -184,3 +184,29 @@ test('handles are offered only where they can reach the target', () => {
+   assert.equal(canGrab(question({ a: 1, h: 0, k: 0 }, { graphBounds: { xMin: 0, xMax: 0, yMin: 0, yMax: 1 } })), false);
+   assert.equal(canGrab(undefined), false);
+ });
++
++test('a typed fraction is its number: drawn, on the curve, in the equation and marked right', () => {
++  assert.deepEqual(drawnValues({ a: '1/2', h: '-1 1/2', k: '3/2' }), { a: 0.5, h: -1.5, k: 1.5 });
++  // Empty and half-typed boxes draw as 0, as an empty one always has.
++  assert.deepEqual(drawnValues({ a: '', h: '1/', k: '-' }), { a: 0, h: 0, k: 0 });
++  const typed = { a: '1/2', h: '1', k: '-2' };
++  const arm = armHandle(drawnValues(typed), BOUNDS);
++  assert.deepEqual([arm.x, arm.y], [2, -1.5]);
++  assert.equal(equationText(typed), 'y = (1/2)|x \u2212 1| \u2212 2');
++  for (const n of [2, 3, 4]) {
++    const item = matchAbsoluteValueFamily.tools.transformationsLab({ n, h: 3, k: -2 });
++    assert.equal(gradeToolCheck(grader, item, { a: `1/${n}`, h: '3', k: '-2' }).isCorrect, true, `1/${n}`);
++  }
++});
++
++test('a handle rewrites only the box whose number it changed', () => {
++  const typed = { a: '1/3', h: '1/2', k: '1' };
++  // The vertex straight up: moveVertex gives h back as 0.5, and the box keeps 1/2.
++  assert.deepEqual(changedBoxes(moveVertex([0.5, 2], BOUNDS), typed), { k: '2' });
++  assert.deepEqual(changedBoxes(moveVertex([1, 1], BOUNDS), typed), { h: '1' });
++  // The arm dragged away and back to where 1/3 put it.
++  assert.deepEqual(changedBoxes({ a: moveArm([3.5, 2], typed, BOUNDS, 3).a }, typed), {});
++  assert.deepEqual(changedBoxes({ a: moveArm([2.5, 2], typed, BOUNDS, 3).a }, typed), { a: '0.5' });
++  // An empty or half-typed box draws as 0, and a handle put at 0 writes the 0.
++  assert.deepEqual(changedBoxes({ h: '0', k: '0' }, { a: '1', h: '', k: '1/' }), { h: '0', k: '0' });
++});

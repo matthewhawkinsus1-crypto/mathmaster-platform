@@ -1,0 +1,261 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+index bf14cfafd..03b18ad42 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncClassCard.jsx.json
+@@ -1,6 +1,9 @@
+ [
++{"key":"07406503d44dd137","at":"+83,5","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Tells the panel whether its class is linked, and draws nothing while the one card speaks for it; never on Sync or in the classic view"},
++{"key":"33763e485cb01825","at":"+321,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Tells the panel whether its class is linked, and draws nothing while the one card speaks for it; never on Sync or in the classic view"},
+ {"key":"89ad10f8051425d6","at":"+181,21","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"a30d719188116c44","at":"+27","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"},
+ {"key":"da18803be0076bd1","at":"+443","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Routes & make-ups is one short line a lesson"},
++{"key":"fbbc0e251a212d0d","at":"+366,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Tells the panel whether its class is linked, and draws nothing while the one card speaks for it; never on Sync or in the classic view"},
+ {"key":"ffb3ad92d98f104c","at":"+174","box":"a","what":"owner's yes to Q280, 23 December: saving an emptied TEAMS section box asks before it unlinks the class, and with nothing linked saves nothing. Tests: teamsUnlinkAsks.test.mjs, teamsRemovalJourneys.mjs T1"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/TeamsSyncPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncPanel.jsx.json
+new file mode 100644
+index 000000000..c2ace34bb
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/TeamsSyncPanel.jsx.json
+@@ -0,0 +1,7 @@
++[
++{"key":"076ddfce66535e9d","at":"+116,11","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view's TEAMS tool tabs only: classes the server says are not linked are one card with a button to Sync; Sync and the classic Grade Export draw every class, as before"},
++{"key":"a02e5b8d87023976","at":"+49,8","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view's TEAMS tool tabs only: classes the server says are not linked are one card with a button to Sync; Sync and the classic Grade Export draw every class, as before"},
++{"key":"f1b9534597045935","at":"+96,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view's TEAMS tool tabs only: classes the server says are not linked are one card with a button to Sync; Sync and the classic Grade Export draw every class, as before"},
++{"key":"f581b14b9f6c94bc","at":"+1","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view's TEAMS tool tabs only: classes the server says are not linked are one card with a button to Sync; Sync and the classic Grade Export draw every class, as before"},
++{"key":"f716b01c153a04aa","at":"+112","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view's TEAMS tool tabs only: classes the server says are not linked are one card with a button to Sync; Sync and the classic Grade Export draw every class, as before"}
++]
+diff --git a/src/components/teacher/TeamsSyncClassCard.jsx b/src/components/teacher/TeamsSyncClassCard.jsx
+index 1b83c8511..29f6b033e 100644
+--- a/src/components/teacher/TeamsSyncClassCard.jsx
++++ b/src/components/teacher/TeamsSyncClassCard.jsx
+@@ -80,6 +80,11 @@ function TeamsSyncClassCard({
+   studentIdFor,
+   makeupOptionsFor,
+   ready = false,
++  // (classId, linked) => said once the class's state is read, and again when it changes (the panel's one card for
++  // the classes with no TEAMS section yet, TeamsSyncPanel). `folded`: that card speaks for this class, so nothing is
++  // drawn here; the card stays, with the state it read.
++  onLinkedKnown = null,
++  folded = false,
+   // The new teacher view's TEAMS tabs (plan 2026-12-07, phase 3): draw one part of the card.
+   // null: the whole card, as Grade Export always has. 'sync': the status, sections and Send now,
+   // with no tools. 'differences' | 'routes' | 'outlook' | 'gradebook': that tool only, under the
+@@ -313,6 +318,8 @@ function TeamsSyncClassCard({
+   const decisions = useMemo(() => groups.filter((group) => !group.info), [groups]);
+   const notes = useMemo(() => groups.filter((group) => group.info), [groups]);
+   const linked = (state?.sections || []).length > 0;
++  const known = state !== null;
++  useEffect(() => { if (known) onLinkedKnown?.(classId, linked); }, [onLinkedKnown, classId, known, linked]);
+   const isWorking = working !== null;
+   const inputId = `teams-sections-${classId}`;
+   // The class's lessons, for the two lists: asked for only while one is open.
+@@ -356,6 +363,8 @@ function TeamsSyncClassCard({
+     </div>
+   );
+ 
++  // A notice is this class's own and is still shown.
++  if (folded && !notice) return null;
+   return (
+     <div className="tw-card tw-stack" style={{ gap: 8 }} data-teams-sync-class={classId}>
+       <div className="tw-row" style={{ gap: 8 }}>
+diff --git a/src/components/teacher/TeamsSyncPanel.jsx b/src/components/teacher/TeamsSyncPanel.jsx
+index fa5ddbaa3..0792a7df9 100644
+--- a/src/components/teacher/TeamsSyncPanel.jsx
++++ b/src/components/teacher/TeamsSyncPanel.jsx
+@@ -1,4 +1,4 @@
+-import { memo, useState } from 'react';
++import { memo, useCallback, useState } from 'react';
+ import TeamsSyncClassCard from './TeamsSyncClassCard.jsx';
+ 
+ const noName = (row) => row.sisStudentId || '';
+@@ -46,6 +46,14 @@ function TeamsSyncPanel({
+   onOpenFocus = null,
+ }) {
+   const [opened, setOpened] = useState(false);
++  // classId => whether it has a TEAMS section, once its card has read it. Asked for by a tool tab of the new view.
++  const [linkedBy, setLinkedBy] = useState({});
++  const onLinkedKnown = useCallback((classId, linked) => {
++    setLinkedBy((current) => (current[classId] === linked ? current : { ...current, [classId]: linked }));
++  }, []);
++  // On a tool's tab, a class with no TEAMS section has nothing to show: one card names all of them (below).
++  const onToolTab = Boolean(focus) && focus !== 'sync';
++  const unlinked = onToolTab ? classes.filter((entry) => linkedBy[entry.classId] === false) : [];
+ 
+   const onToggle = (event) => {
+     if (!event.currentTarget.open || opened) return;
+@@ -85,6 +93,8 @@ function TeamsSyncPanel({
+         studentIdFor={studentIdFor}
+         makeupOptionsFor={makeupOptionsFor}
+         ready={ready}
++        onLinkedKnown={onToolTab ? onLinkedKnown : null}
++        folded={unlinked.includes(entry)}
+         onOpenFocus={onOpenFocus}
+       />
+   ));
+@@ -100,10 +110,21 @@ function TeamsSyncPanel({
+             <div className="tw-stack" style={{ gap: 8 }}>{explanation}</div>
+           </details>
+         )}
+-        {focus !== 'sync' && classes.length > 1 && (
++        {focus !== 'sync' && classes.length - unlinked.length > 1 && (
+           <p className="tw-small tw-muted" style={{ margin: 0 }}>Choose a class in the top bar to open it here at once, or open one below.</p>
+         )}
+         {cards}
++        {unlinked.length > 0 && (
++          <section className="tw-card tw-stack" style={{ gap: 10, justifyItems: 'start' }} aria-labelledby="teams-not-linked" data-teams-not-linked>
++            <h3 id="teams-not-linked" className="tw-card__title">Not linked to TEAMS yet</h3>
++            <p className="tw-small tw-muted" style={{ margin: 0 }}>
++              {unlinked.length === classes.length && classes.length > 1
++                ? 'None of these classes is linked to TEAMS yet. This page fills in once a class has its TEAMS section.'
++                : `${unlinked.map((entry) => entry.name || entry.period || entry.classId).join(', ')}: this page fills in once ${unlinked.length === 1 ? 'the' : 'a'} class has its TEAMS section.`}
++            </p>
++            {onOpenFocus && <button type="button" className="tw-btn tw-btn--primary" data-teams-link-a-class onClick={() => onOpenFocus(null)}>{unlinked.length === 1 ? 'Link it on the Sync tab' : 'Link a class on the Sync tab'}</button>}
++          </section>
++        )}
+       </div>
+     );
+   }
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index cc18ed86f..2085da3b5 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -819,6 +819,32 @@ const JOURNEYS = [
+     await main.getByText('A preview bench for the interactive tools.').waitFor({ timeout: WAIT });
+     await main.getByRole('heading', { name: 'Math Tools Preview Bench' }).waitFor({ timeout: WAIT });
+   }],
++  ['teams-unlinked', 'TEAMS with no class linked: each tool tab is one card with a button to Sync; a class linked there is drawn on its own', async (page, done) => {
++    const main = page.locator('.mm-dashboard-content');
++    const one = main.locator('[data-teams-not-linked]');
++    const cards = main.locator('[data-teams-sync-panel] .tw-card');
++    await place(page, 'teams');
++    for (const name of ['Differences', 'Routes & make-ups', 'Outlook', 'TEAMS gradebook']) {
++      await tab(page, name);
++      await one.getByText('None of these classes is linked to TEAMS yet').waitFor({ timeout: WAIT });
++      if (await cards.count() !== 1) throw new Error(`${name} draws ${await cards.count()} cards`);
++    }
++    await done('teams-unlinked');
++    await one.getByRole('button', { name: 'Link a class on the Sync tab' }).click();
++    const field = main.getByLabel('TEAMS section(s)');
++    await field.first().waitFor({ timeout: WAIT });
++    if (await field.count() < 2) throw new Error('the Sync tab does not list every class');
++    const first = cards.first();
++    const name = await first.locator('strong').first().innerText();
++    await field.first().fill('15001/05');
++    await first.getByRole('button', { name: 'Save sections' }).click();
++    await first.getByText('Not linked to TEAMS').waitFor({ state: 'detached', timeout: WAIT });
++    await tab(page, 'Outlook');
++    await one.waitFor({ timeout: WAIT });
++    if ((await one.innerText()).includes(name)) throw new Error(`${name} is linked, and still listed as not`);
++    if (await cards.count() !== 2 || !(await cards.first().innerText()).includes(name)) throw new Error('the linked class has no card of its own');
++    await done('teams-one-linked');
++  }],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+diff --git a/tests/platform/teamsNotLinkedCard.test.mjs b/tests/platform/teamsNotLinkedCard.test.mjs
+new file mode 100644
+index 000000000..2d6a68d90
+--- /dev/null
++++ b/tests/platform/teamsNotLinkedCard.test.mjs
+@@ -0,0 +1,83 @@
++// THE CLASSES WITH NO TEAMS SECTION, IN ONE CARD (the visitor walk, 30 December 2026).
++//
++// Before a class was linked, four TEAMS tabs drew one near-empty card for each class. On a tool's tab one card names
++// them and opens the Sync tab. A class whose state has not been read, or could not be, keeps its own card: nothing
++// here says a class is not linked before the server has. (src/components/teacher/TeamsSyncPanel.jsx; the journey
++// `teams-unlinked` in tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs links one for real.)
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { RERENDERING_SHIM, findElement } from './helpers/rerenderingComponent.mjs';
++
++const CLASSES = [{ classId: 'a', name: 'First' }, { classId: 'b', name: 'Second' }, { classId: 'c', name: 'Third' }];
++const text = (node) => (Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.props?.children) : typeof node === 'string' || typeof node === 'number' ? String(node) : '');
++
++const open = async (t, props) => {
++  const loader = await startAppModuleLoader({ components: true });
++  t.after(() => loader.close());
++  const Panel = (await loader.ssrLoadModule('/src/components/teacher/TeamsSyncPanel.jsx')).default;
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const opened = [];
++  const given = { classes: CLASSES, buildTargets: () => [], onOpenFocus: (focus) => opened.push(focus), ...props };
++  const view = mount(Panel.type || Panel, given);
++  const cardOf = (id) => findElement(view.output, (node) => node.props.entry?.classId === id);
++  return {
++    view, opened, cardOf,
++    goTo: (focus) => view.update({ ...given, focus }),
++    say: (id, linked) => cardOf(id).props.onLinkedKnown(id, linked),
++    folded: () => (props.classes || CLASSES).filter((entry) => cardOf(entry.classId).props.folded).map((entry) => entry.classId),
++    one: () => findElement(view.output, (node) => 'data-teams-not-linked' in node.props),
++  };
++};
++
++test('three classes not linked: one card for them all, and its button opens the Sync tab', async (t) => {
++  const page = await open(t, { focus: 'outlook' });
++  assert.equal(page.one(), null, 'nothing is said before the classes are read');
++  assert.deepEqual(page.folded(), []);
++  page.say('a', false);
++  assert.match(text(page.one()), /First: this page fills in once the class has its TEAMS section/);
++  assert.deepEqual(page.folded(), ['a'], 'the two not read yet keep their own cards');
++  page.say('b', false);
++  page.say('c', false);
++  assert.deepEqual(page.folded(), ['a', 'b', 'c']);
++  assert.match(text(page.one()), /None of these classes is linked to TEAMS yet/);
++  assert.doesNotMatch(text(page.view.output), /Choose a class in the top bar/, 'with nothing to open, nothing asks for a class');
++  findElement(page.one(), (node) => node.type === 'button').props.onClick();
++  assert.deepEqual(page.opened, [null], 'Sync is the tab itself: it has no view of its own');
++  page.goTo('sync');
++  assert.deepEqual([page.folded(), page.one()], [[], null], 'where every class has its card, with the box for its section');
++});
++
++test('a linked class keeps its card, and one linked later gets its own back', async (t) => {
++  const page = await open(t, { focus: 'differences' });
++  page.say('a', true);
++  page.say('b', false);
++  page.say('c', false);
++  assert.deepEqual(page.folded(), ['b', 'c']);
++  assert.match(text(page.one()), /Second, Third: this page fills in/);
++  page.say('b', true);
++  page.say('c', true);
++  assert.deepEqual(page.folded(), []);
++  assert.equal(page.one(), null);
++});
++
++test('the Sync tab and the classic Grade Export draw every class, linked or not', async (t) => {
++  for (const focus of ['sync', null]) {
++    const page = await open(t, { focus });
++    for (const { classId } of CLASSES) assert.equal(page.cardOf(classId).props.onLinkedKnown, null, 'and none is asked, so the panel is never drawn again for it');
++    assert.deepEqual(page.folded(), [], String(focus));
++    assert.equal(page.one(), null, String(focus));
++  }
++});
++
++test('one class\'s answer draws that class and no other: every other card is given exactly what it had', async (t) => {
++  const page = await open(t, { focus: 'gradebook', targetsFor: () => [] });
++  const given = (id) => ({ ...page.cardOf(id).props });
++  const before = Object.fromEntries(CLASSES.map(({ classId }) => [classId, given(classId)]));
++  page.say('b', false);
++  assert.equal(page.cardOf('b').props.folded, true);
++  for (const id of ['a', 'c']) {
++    const now = given(id);
++    assert.deepEqual(Object.keys(now).filter((key) => !Object.is(now[key], before[id][key])), [], `${id}: memo leaves it as it is`);
++  }
++});
+diff --git a/tests/platform/teamsSyncPanel.test.mjs b/tests/platform/teamsSyncPanel.test.mjs
+index 04144dbe1..164d5d693 100644
+--- a/tests/platform/teamsSyncPanel.test.mjs
++++ b/tests/platform/teamsSyncPanel.test.mjs
+@@ -183,8 +183,10 @@ test('the panel loads only when opened, validates sections first, and sends only
+ 
+ test('one class\'s typing, choices and saves draw that class and no other', () => {
+   const source = executableSource(panel());
+-  // Nothing about a single class is kept by the panel.
+-  assert.deepEqual([...source.matchAll(/useState\(/g)].length, 1, 'the panel keeps only whether it has been opened');
++  // The panel keeps whether it has been opened, and on the new view's tool tabs which classes have a TEAMS section
++  // (teamsNotLinkedCard.test.mjs: one class's answer draws no other class). Nothing else about a single class.
++  assert.deepEqual([...source.matchAll(/const \[(\w+), \w+\] = useState\(/g)].map((match) => match[1]), ['opened', 'linkedBy']);
++  assert.equal([...source.matchAll(/useState\(/g)].length, 2);
+   assert.match(source, /export default memo\(TeamsSyncPanel\);/, 'and is drawn again only when one of its own props changes');
+   const card = executableSource(classCard());
+   assert.match(card, /export default memo\(TeamsSyncClassCard\);/);

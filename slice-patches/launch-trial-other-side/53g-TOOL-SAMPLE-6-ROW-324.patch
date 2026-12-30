@@ -1,0 +1,191 @@
+diff --git a/docs/plans/switch-ledger/notes/refused-change-says-what-to-do.md b/docs/plans/switch-ledger/notes/refused-change-says-what-to-do.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..86623f255380518b2fd22edd2a65caa12997f39b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/refused-change-says-what-to-do.md
+@@ -0,0 +1,7 @@
++# A change MathMaster refused says what to do (polish walk row 324)
++
++Box **a**: a visible change with no switch. **It waits for the owner's yes** to merge.
++
++“The assignment is no longer available” was shown while the assignment was open: only a section had closed. Words only.
++
++**Held by:** `refusedChangeWords.test.mjs`, `draftSaveFailureNotice.test.mjs`; each fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index d6cab3c5d4ad220b3b20db57967df37be7e4f9f7..13fa9aaa9be460cca472956d4b03fa3488c2e100 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -18,6 +18,7 @@
+ {"key":"244973b6d2af11bf","at":"+373","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"2be1c6c581d79467","at":"+1702","box":"b","what":"R4 row 8 (the owner's wording, 2026-12-19): a student's list that fails to load shows STUDENT_WORK_LOAD_FAILED; App passes the notice's setter to useAssignmentListeners; called only with QUERIES_ASK_BY_DISTRICT on"},
+ {"key":"2f5ddbac59c54696","at":"+4226","box":"a","what":"For Grading, To review only: App hands the workspace the students' extensions and excusals it already follows. Nothing is drawn from it in Classic"},
++{"key":"35182bcf5c9822aa","at":"+184","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"35436ef0adde268d","at":"+4703","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"3796afaa05f5a88f","at":"+4747","box":"a","what":"The results pages, the review of answers and Grades say when a late answer waits, and the review asks before the solutions (Q471, Q472)"},
+ {"key":"3a2e1f6491a06a31","at":"+3405","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+@@ -74,6 +75,7 @@
+ {"key":"bd51eafcee792cdc","at":"+3949","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"bf51809bf761539d","at":"+452,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"bfff4049a73379d5","at":"+973","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
++{"key":"c04961084f1ac333","at":"+2140","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"c5dfa67d218f617b","at":"+968","box":"b","what":"HELD_RESULTS_WAIT: a held answer's grade entry is marked, and the student's skills and Path read it as before until the release; off, nothing is marked and nothing is read differently (notes/held-results.md)"},
+ {"key":"c83d6538ee37fafa","at":"+1345,2","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"c937e53ede85d8ac","at":"+2657,2","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
+diff --git a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+index 8c0ba59f8379c9c195c7ef8d31bbc76b7052f84b..0f032512c9480df87ef5c624b89fe14d034dbf5f 100644
+--- a/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/assignmentWorkspaceView.jsx.json
+@@ -15,6 +15,7 @@
+ {"key":"74f9cd94d46b85b5","at":"+898,0","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"79c91b604a8ad396","at":"+78","box":"a","what":"The Warm-Up band no longer covers the navigator, for the owner's yes (notes/warmup-band-covers-nothing.md)"},
+ {"key":"86fcc4a779a508c9","at":"+185,2","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
++{"key":"91e79783f50e93fe","at":"+56","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"94106f331e028b39","at":"+1019","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"9beba456857f2a3f","at":"+1524","box":"a","what":"A closed section’s answer box looks closed (polish walk row 322); waits for the owner's yes; notes/closed-section-looks-closed.md"},
+ {"key":"9e44733c1b687729","at":"+717,5","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+@@ -31,6 +32,7 @@
+ {"key":"c265eb1f885af208","at":"+1521,2","box":"d","what":"An answer is kept only for the question it was typed on (notes/answer-kept-for-its-question.md)"},
+ {"key":"c2bdd052e0ff397b","at":"+1636","box":"a","what":"owner's yes to Q342, 23 December: plain words instead of a code word when the connection drops (notes/connection-lost-words.md)"},
+ {"key":"cfff80ff506561e5","at":"+1571,0","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
++{"key":"d2b97885e76f95a0","at":"+1615","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"d520fcae26d6785f","at":"+1002","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"d63f2e1584e55c7a","at":"+1520","box":"b","what":"CLASSWORK_NOTES (off as shipped): +              classworkNotes={classworkNotes}"},
+ {"key":"e179a7706c66bb36","at":"+6","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+diff --git a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+index 1a24f35754c1974b34bc06ae60858ad9a320b80a..1286d26d8ad7df7b7d224c9600a2329dd90d2df6 100644
+--- a/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/saveStatusModel.js.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"06b72198b5f22d47","at":"+35","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"2068df30377b501d","at":"+318,2","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"28e32b116b8cb891","at":"+166,2","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"37478eba8565e71d","at":"+310,2","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+@@ -9,8 +10,10 @@
+ {"key":"62a61fc031bf23ab","at":"+284","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"6ea2fc6e4392211d","at":"+282","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"96c96e002b48b8e6","at":"+14","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
++{"key":"9ea4010e381c780f","at":"+13,2","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"a974ec0813b83d76","at":"+210","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"bd7e7463f3b463a4","at":"+208","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
++{"key":"d7e38862d6c2ba87","at":"+38,7","box":"a","what":"A change MathMaster refused says what to do (polish walk row 324); waits for the owner's yes; notes/refused-change-says-what-to-do.md"},
+ {"key":"dcbafeaa05e83364","at":"+286,4","box":"a","what":"needs the owner's yes, with BLANK-SUBMIT: when the server refuses an empty answer from an older page, the save line says nothing was entered and no try was used, not that the assignment is no longer available"},
+ {"key":"e3b3ce7c301e4fd0","at":"+175","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."},
+ {"key":"ed4a02f3b41b2c9c","at":"+37","box":"a","what":"The owner's yes to Q276: an answer that reaches the server after the close waits for the teacher, unless the server already held it."}
+diff --git a/src/App.jsx b/src/App.jsx
+index 612bc91fd12a93dfd97441d8d9ce809f0759e945..dbbb458bfe4c79c75ccdbbb9111a2d392a7f64a8 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -185,6 +185,7 @@ import {
+   buildWhatChanged, countUnseenWhatChanged, readWhatChangedSeenAt, rememberWhatChangedFirstSeen, untimedWhatChangedKeys,
+ } from './platform/student/whatChangedModel.js';
+ import { describeRuntimeSaveLine, describeSaveStatus, initialSaveSubject, nextSaveSubject, persistenceStatusOnAssignmentChange, persistenceStatusWithQueuedWork, persistenceStatusWithUnstoredWork, saveLineIsAboutDrafts, saveLineIsRoutine, withUnstoredWork, withoutUnstoredWork } from './platform/student/saveStatusModel.js';
++import { REFUSED_CHANGE_TEXT } from './platform/student/saveStatusModel.js';
+ import { buildWaysToRaise, countWaysToRaise } from './platform/student/waysToRaiseModel.js';
+ import { loadMyReviewWork } from './services/reviewMyWorkService.js';
+ import { recoveryStatesFromSummaries } from './platform/student/recoveryStates.js';
+@@ -2172,7 +2173,7 @@ function App() {
+   const studentSaveLineRoutine = saveLineIsRoutine({ persistenceStatus: studentPersistenceStatus });
+   // What the save line says aloud: only when the student must act.
+   const studentSaveLineAnnouncement = studentPersistenceStatus === 'rejected'
+-    ? 'This change was not accepted because the assignment is no longer available.'
++    ? REFUSED_CHANGE_TEXT
+     : ['offline', 'needs-review', 'held', 'blank'].includes(studentPersistenceStatus) ? studentSaveLine || '' : '';
+   // From the subject the line shows (the fold's), not the state it last started from.
+   const markAnswerSent = () => setStudentSaveSubject((current) => nextSaveSubject(renderFold.from('saveSubject', current), { type: 'answer-sent' }));
+diff --git a/src/app/student/assignmentWorkspaceView.jsx b/src/app/student/assignmentWorkspaceView.jsx
+index f7fa7b686063489c6641f21ca2b828381955e404..1fb7e63611f068113cf3bda850f87f468bd6c103 100644
+--- a/src/app/student/assignmentWorkspaceView.jsx
++++ b/src/app/student/assignmentWorkspaceView.jsx
+@@ -55,6 +55,7 @@ import QuestionChooser from './QuestionChooser.jsx';
+ import { db } from '../../firebase.js';
+ import { notePlatformLinkOpened } from '../../platform/signals/signalPageNotes.js';
+ import { districtSetting } from '../../platform/district/districtSettings.js';
++import { REFUSED_CHANGE_TEXT } from '../../platform/student/saveStatusModel.js';
+ import { studentViewOptedIn } from './next/studentFrameSlot.js';
+ import { StudentQuestionSlot } from './next/studentQuestionSlot.js';
+ 
+@@ -1645,7 +1646,7 @@ export function createAssignmentWorkspaceView(
+                   {studentSaveLine
+                     ? (currentSectionClosed ? saveLineWhenClosed(studentSaveLine) : studentSaveLine)
+                             : studentPersistenceStatus === 'rejected'
+-                              ? 'This change was not accepted because the assignment is no longer available.'
++                              ? REFUSED_CHANGE_TEXT
+                               // The device queue could not be written: the last
+                               // change is on screen only (saveStatusModel.js).
+                               // Never "saved" — nothing was (RUN-3).
+diff --git a/src/platform/student/saveStatusModel.js b/src/platform/student/saveStatusModel.js
+index 0049863e9159b5af9ba79ee59a24b99a20ae5a7d..50516e9efff6598f8c73d4fe43476df63ccccd4d 100644
+--- a/src/platform/student/saveStatusModel.js
++++ b/src/platform/student/saveStatusModel.js
+@@ -10,7 +10,8 @@
+  *   needs-review  something sent was not recorded yet (the server owes it)
+  *   durable       recorded by the server
+  *   submitted     recorded by the server, nothing left to send
+- *   rejected      not accepted — the assignment is no longer available
++ *   rejected      not accepted, for any of several reasons: a section that
++ *                 closed, a question or class that changed
+  *   held          MathMaster has it, and it waits for the teacher: it arrived
+  *                 after the assignment closed
+  *   blank         not recorded — nothing was entered, and no try was used
+@@ -34,10 +35,17 @@ export const SAVE_STATUS_TEXT = Object.freeze({
+   saving: 'Saving…',
+   offline: 'Offline — your work is saved on this device and will send when you reconnect',
+   attention: 'Some work needs attention — keep this tab open',
+-  rejected: 'Some work could not be saved because the assignment has closed',
++  rejected: 'MathMaster did not accept some of your work. Ask your teacher.',
+   held: 'Your answer arrived after the assignment closed. Your teacher will decide if it counts.',
+ });
+ 
++/*
++ * THE LINE UNDER THE QUESTION AFTER A REFUSAL. It said the assignment "is no
++ * longer available", over an assignment open on the screen: only the server
++ * knows which of its reasons it was, and only some are a close.
++ */
++export const REFUSED_CHANGE_TEXT = 'MathMaster did not accept this change. Its section may have closed. Ask your teacher.';
++
+ const count = (value) => (Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0);
+ 
+ /*
+diff --git a/tests/platform/draftSaveFailureNotice.test.mjs b/tests/platform/draftSaveFailureNotice.test.mjs
+index 471672ab1cb8beb94688d4ec367d1cca0ef4da5a..8a1934d76ce4b0f81904dec451a208e5084aee0e 100644
+--- a/tests/platform/draftSaveFailureNotice.test.mjs
++++ b/tests/platform/draftSaveFailureNotice.test.mjs
+@@ -241,7 +241,7 @@ test('while a draft is not being saved, no line says drafts are saved', async ()
+   assert.equal(describeSaveStatus({ persistenceStatus: 'submitted', draftsUnsaved: true }).tone, 'attention');
+   assert.equal(describeSaveStatus({ persistenceStatus: 'idle', draftsUnsaved: true }).tone, 'attention');
+   assert.equal(describeSaveStatus({ persistenceStatus: 'offline', draftsUnsaved: true }).tone, 'attention', 'not "saved on this device" either');
+-  assert.match(describeSaveStatus({ persistenceStatus: 'rejected', draftsUnsaved: true }).text, /assignment has closed/, 'the closed assignment keeps its own words');
++  assert.match(describeSaveStatus({ persistenceStatus: 'rejected', draftsUnsaved: true }).text, /did not accept some of your work/, 'refused work keeps its own words');
+   assert.equal(describeSaveStatus({ persistenceStatus: 'submitted' }).tone, 'saved');
+ });
+ 
+diff --git a/tests/platform/refusedChangeWords.test.mjs b/tests/platform/refusedChangeWords.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..40c982b4495354f358c70b46d35e97a2ff18bfd1
+--- /dev/null
++++ b/tests/platform/refusedChangeWords.test.mjs
+@@ -0,0 +1,23 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { REFUSED_CHANGE_TEXT, describeSaveStatus } from '../../src/platform/student/saveStatusModel.js';
++
++// "…because the assignment is no longer available", over an assignment that
++// was open: the server refuses a change for several reasons, and the screen is
++// not told which (polish walk, row 324).
++test('a refused change is not blamed on a closed assignment, and names who to ask', () => {
++  for (const words of [REFUSED_CHANGE_TEXT, describeSaveStatus({ persistenceStatus: 'rejected' }).text]) {
++    assert.match(words, /^MathMaster did not accept /);
++    assert.match(words, /Ask your teacher\.$/);
++    assert.doesNotMatch(words, /no longer available|has closed/);
++  }
++});
++
++test('the line under the question and the one read aloud are the same words', () => {
++  for (const file of ['src/App.jsx', 'src/app/student/assignmentWorkspaceView.jsx']) {
++    const code = readFileSync(file, 'utf8');
++    assert.match(code, /studentPersistenceStatus === 'rejected'\s+\? REFUSED_CHANGE_TEXT/, file);
++    assert.doesNotMatch(code, /no longer available\.'/, file);
++  }
++});

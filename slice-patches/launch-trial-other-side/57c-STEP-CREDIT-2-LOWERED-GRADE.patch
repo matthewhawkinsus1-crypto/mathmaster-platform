@@ -1,0 +1,232 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+index 6cd99744c..418de2954 100644
+--- a/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/attemptPolicy.mjs.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"021aecb1681730a6","at":"+714,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"14547c3a0b218729","at":"+696,11","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+-{"key":"7b3d0c7199aa2c58","at":"+709,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"}
++{"key":"29e382e2f67a7501","at":"+369,2","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."},
++{"key":"7b3d0c7199aa2c58","at":"+709,3","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
++{"key":"a4c18e293aa355d5","at":"+344,9","box":"a","what":"A teacher's grade on a question stands alone; the step credit under it adds nothing (Q754, waits for the owner's yes; notes/teacher-lowered-grade-and-step-credit.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/teacher-lowered-grade-and-step-credit.md b/docs/plans/switch-ledger/notes/teacher-lowered-grade-and-step-credit.md
+new file mode 100644
+index 000000000..528ac67c7
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/teacher-lowered-grade-and-step-credit.md
+@@ -0,0 +1,13 @@
++# A teacher's lowered grade and step credit (Q754)
++
++Box **a**: a grade changes on screen, with no switch. **It waits for the owner's yes** to merge. It goes on after `recovery-score-and-step-credit.md`, and the two are placed only as a pair: alone, it would part Classroom from the other three after a Recovery over a teacher's grade.
++
++**Before.** A student earns step credit on a question, say 60. The teacher then gives that question a lower grade, or a zero for Classwork. Google Classroom got the teacher's grade. The gradebook, the student's Grades page and TEAMS kept the 60. With three Classwork questions, a zero read 0 in Classroom and 20 in the other three.
++
++**After.** A teacher's grade on a question stands alone in all four places. The student's steps stay stored, and still show as their work. A grade the student has worked past (they tried the question again) still stops counting, as before.
++
++**What it does not do.** It writes nothing, and regrades no stored record. The grade is worked out again whenever a page or a sync asks for it.
++
++**Work already graded.** The gradebook and the Grades page show the teacher's lower grade the next time they open. TEAMS gets it on its next Sync, where MathMaster wrote the number that is there. A number typed in TEAMS by hand stays, except that a zero for cheating replaces it, as today. Google Classroom does not change.
++
++**Held by:** `tests/platform/classworkGradeFourWays.test.mjs`. Its lowered-grade tests fail on `main`.
+diff --git a/functions/shared/attemptPolicy.mjs b/functions/shared/attemptPolicy.mjs
+index 930168b74..b33978ba9 100644
+--- a/functions/shared/attemptPolicy.mjs
++++ b/functions/shared/attemptPolicy.mjs
+@@ -341,6 +341,15 @@ export const normalizeQuestionRecord = (record) => {
+     ? record.stepGrades.slice(-MAX_STORED_STEP_GRADES)
+     : [];
+ 
++  // `stepCredit`: what the steps earned, kept on a summary stored apart from
++  // its detail (gradeEntryStorage.mjs), so a summary alone grades the same.
++  // A teacher's grade on the question (canonicalGradeProjection.js puts this
++  // mark on the copy it shows) stands alone, as it does in Google Classroom:
++  // the steps stay on the record as the student's work and add no credit.
++  const fromSteps = record.teacherGradeOverrideDisplay
++    ? 0
++    : Math.max(calculateStepPartialCredit(stepGrades, record.variantIndex ?? 0), clampPercent(record.stepCredit ?? 0));
++
+   const normalized = {
+     ...emptyQuestionRecord(),
+     ...record,
+@@ -357,18 +366,8 @@ export const normalizeQuestionRecord = (record) => {
+       : 0,
+     lastAttemptAt: record.lastAttemptAt || record.recordedAt || null,
+     stepGrades,
+-    // `stepCredit`: what the steps earned, kept on a summary stored apart from
+-    // its detail (gradeEntryStorage.mjs), so a summary alone grades the same.
+-    partialCredit: Math.max(
+-      clampPercent(record.partialCredit),
+-      calculateStepPartialCredit(stepGrades, record.variantIndex ?? 0),
+-      clampPercent(record.stepCredit ?? 0),
+-    ),
+-    bestPartialCredit: Math.max(
+-      clampPercent(record.bestPartialCredit ?? record.partialCredit),
+-      calculateStepPartialCredit(stepGrades, record.variantIndex ?? 0),
+-      clampPercent(record.stepCredit ?? 0),
+-    ),
++    partialCredit: Math.max(clampPercent(record.partialCredit), fromSteps),
++    bestPartialCredit: Math.max(clampPercent(record.bestPartialCredit ?? record.partialCredit), fromSteps),
+     stepCreditVersion: Math.max(0, Number(record.stepCreditVersion) || 0),
+     algebraState: record.algebraState || null,
+     partGrades: Array.isArray(record.partGrades) ? record.partGrades.slice(0, 40) : [],
+diff --git a/tests/platform/classworkGradeFourWays.test.mjs b/tests/platform/classworkGradeFourWays.test.mjs
+new file mode 100644
+index 000000000..2ef2728b4
+--- /dev/null
++++ b/tests/platform/classworkGradeFourWays.test.mjs
+@@ -0,0 +1,153 @@
++// ONE CLASSWORK GRADE, IN ALL FOUR PLACES IT IS SHOWN.
++//
++// Every case goes through Google Classroom, the gradebook, the student's Grades
++// page and TEAMS, and the whole assignment's grade through its three
++// (helpers/fourWayGrade.mjs says why they can differ).
++//
++// The one that was wrong (Q754): a teacher's grade LOWER than the step credit
++// the student earned on that question. Classroom got the teacher's grade; the
++// other three kept the step credit, so a zero for Classwork read 0, 20, 20, 20.
++// A teacher's grade on a question stands alone in every place.
++
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { projectTeacherOverridesForDisplay } from '../../src/platform/grading/canonicalGradeProjection.js';
++import { SECTION_INTEGRITY_KEY_PREFIX, splitIntegrityConsequence } from '../../functions/shared/integrityOverridePrivacy.mjs';
++import { getQuestionCredit, normalizeQuestionRecord } from '../../functions/shared/attemptPolicy.mjs';
++import { buildSupportProjection } from '../../functions/shared/supportProfileModel.mjs';
++import {
++  AT, DAY, TEACHER, answered, challengeOf, everywhere, fourWays, lesson, only, recoveryOf, teacherGrade,
++} from './helpers/fourWayGrade.mjs';
++
++// An equation worked step by step to 60 of 100 points.
++const STEPS = [{
++  variantIndex: 0, equationBefore: '2x+4=8', equationAfter: '2x=4', earned: 60, possible: 100, expectedTotalPoints: 100, accepted: true, productive: true,
++}];
++const BY_STEPS = answered(1, 'expired', 0, { stepGrades: STEPS });
++const STEPS_APART = answered(1, 'expired', 0, { stepCredit: 60 });
++const zero = (scope) => splitIntegrityConsequence({
++  scope, reasonCode: 'academicDishonesty', reasonLabel: 'Unauthorized assistance / cheating', sectionRole: scope === 'section' ? 'classwork' : null,
++  participantRole: 'individual', note: '', actor: TEACHER, incidentId: 'incident-1', at: AT,
++}).studentOverride;
++// As overrideStudentAssignmentGrade stores a zero for Classwork: one for each question.
++const classworkZero = (indices) => ({
++  ...Object.fromEntries(indices.map((index) => [index, zero('section')])),
++  [`${SECTION_INTEGRITY_KEY_PREFIX}classwork`]: {
++    active: true, incidentId: 'incident-1', sectionRole: 'classwork', previousOverridesByQuestion: Object.fromEntries(indices.map((index) => [index, null])),
++  },
++});
++
++const RIGHT_AND_PART = { 1: answered(1, 'correct'), 2: answered(2, 'attempted', 45) };
++const reducedPlan = buildSupportProjection({
++  revisions: [{
++    id: 'r1', revisionId: 'r1', revision: 1, status: 'active', effectiveStart: '2026-08-17',
++    accommodations: [{ id: 'reduced-item-count-same-rigor', params: { itemReduction: { mode: 'percent', value: 50 } }, appliesTo: [] }], modifications: [],
++  }],
++  todayKey: new Date().toISOString().slice(0, 10),
++});
++
++const CASES = [
++  ['one right, one part right, one not answered', { work: RIGHT_AND_PART }, 48, 36],
++  ['questions worth different amounts', { assignment: lesson({ values: [3, 0.5, 2] }), work: RIGHT_AND_PART }, 59, 50],
++  ['a value outside the limits, a zero, and one that is not a number', { assignment: lesson({ values: [50, 0, 'two'] }), work: RIGHT_AND_PART }, 93, 89],
++  ['after the due date', { assignment: lesson({ due: -DAY }), work: RIGHT_AND_PART }, 48, 36],
++  ['step credit', { work: { 1: BY_STEPS } }, 20, 15],
++  ['step credit kept apart from its steps', { work: { 1: STEPS_APART } }, 20, 15],
++  ['the teacher raises an answer', { work: RIGHT_AND_PART, overrides: { 2: teacherGrade(RIGHT_AND_PART[2], 80) } }, 60, 45],
++  ['the teacher lowers a right answer', { work: RIGHT_AND_PART, overrides: { 1: teacherGrade(RIGHT_AND_PART[1], 40) } }, 28, 21],
++  ['a zero for Classwork', { work: { 0: answered(0, 'correct'), ...RIGHT_AND_PART }, overrides: classworkZero([1, 2, 3]) }, 0, 25],
++  ['a zero for Classwork, over step credit', { work: { 1: BY_STEPS }, overrides: classworkZero([1, 2, 3]) }, 0, 0],
++  ['a zero for Classwork, over step credit kept apart from its steps', { work: { 1: STEPS_APART }, overrides: classworkZero([1, 2, 3]) }, 0, 0],
++  ['the teacher lowers an answer below its step credit', { work: { 1: BY_STEPS }, overrides: { 1: teacherGrade(BY_STEPS, 10) } }, 3, 3],
++  ['the teacher lowers an answer below step credit kept apart', { work: { 1: STEPS_APART }, overrides: { 1: teacherGrade(STEPS_APART, 10) } }, 3, 3],
++  ['a lowered answer the student has tried again: their own work counts', {
++    work: { 1: { ...BY_STEPS, totalAttempts: 2, attemptCount: 2, lastSubmissionId: 'submit-1-again' } }, overrides: { 1: teacherGrade(BY_STEPS, 10) },
++  }, 20, 15],
++  ['a zero for the whole assignment', { work: RIGHT_AND_PART, overrides: { __assignment: zero('assignment') } }, 0, 0],
++];
++for (const [name, given, classwork, whole] of CASES) {
++  test(`the same grade in all four places: ${name}`, async () => {
++    assert.deepEqual(only('classwork', await fourWays(given)), everywhere('classwork', classwork, whole));
++  });
++}
++
++test('the same grade in all four places: a question the teacher took out', async () => {
++  const assignment = lesson();
++  assignment.sections[1].questions[2].teacherExcluded = true;
++  assert.deepEqual(only('classwork', await fourWays({ assignment, work: RIGHT_AND_PART })), everywhere('classwork', 73, 48));
++});
++
++test('the same grade in all four places: a plan that gives the student fewer questions', async () => {
++  const assignment = lesson({ values: Array(10).fill(1) });
++  const work = Object.fromEntries([1, 2, 3].map((n) => [n, answered(n, 'correct')]));
++  const everyQuestion = only('classwork', await fourWays({ assignment, work }));
++  const fewer = only('classwork', await fourWays({ assignment, work, profile: reducedPlan }));
++  assert.deepEqual(everyQuestion, everywhere('classwork', 30, 27));
++  assert.ok(fewer.classwork.classroom > 30, 'the plan left out questions');
++  assert.deepEqual(fewer, everywhere('classwork', fewer.classwork.classroom, fewer.whole.classroom));
++});
++
++// A teacher's grade on a Warm-Up question, and then a Recovery or a Live
++// Challenge. The two rules have to hold together: with only one of them, the
++// server's sum and the browser's part ways here.
++for (const [score, after, warmup, whole] of [
++  [10, { recovery: recoveryOf(100) }, 70, 88],
++  [10, { recovery: recoveryOf(0) }, 5, 62],
++  [10, { challenge: challengeOf(5) }, 50, 80],
++  [95, { recovery: recoveryOf(100) }, 70, 88],
++  [95, { recovery: recoveryOf(0) }, 48, 79],
++  [95, { challenge: challengeOf(5) }, 50, 80],
++]) {
++  for (const [stored, steps] of [['whole', { stepGrades: STEPS }], ['in two halves', { stepCredit: 60 }]]) {
++    test(`the same grade in all four places: the teacher gives ${score}, then ${JSON.stringify(after)}, stored ${stored}`, async () => {
++      const first = answered(0, 'expired', 60, steps);
++      const work = { 0: first, 1: answered(1, 'expired'), 2: answered(2, 'correct'), 3: answered(3, 'correct'), 4: answered(4, 'correct') };
++      const grades = await fourWays({ assignment: lesson({ warmups: 2 }), work, overrides: { 0: teacherGrade(first, score) }, ...after });
++      assert.deepEqual(only('warmup', grades), everywhere('warmup', warmup, whole));
++    });
++  }
++}
++
++// Lessons nobody thought to write down. The seed is fixed, so a failure repeats.
++test('the same grade in all four places: 120 made-up lessons', async () => {
++  let seed = 7;
++  const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
++  const pick = (choices) => choices[Math.floor(random() * choices.length)];
++  let compared = 0;
++  for (let round = 0; round < 120; round += 1) {
++    const values = Array.from({ length: 1 + Math.floor(random() * 5) }, () => pick([undefined, 1, 0.5, 3, '2', 0, -1, 50, 0.1]));
++    const assignment = lesson({ warmups: 2, values, due: pick([-DAY, 7 * DAY]) });
++    assignment.sections[1].questions.slice(1).forEach((entry) => { if (random() < 0.12) entry.teacherExcluded = true; });
++    const work = {};
++    const overrides = {};
++    for (let index = 0; index < values.length + 2; index += 1) {
++      if (random() < 0.2) continue;
++      const withSteps = random() < 0.3;
++      const status = pick(['correct', 'expired', 'attempted', 'incorrect', 'working']);
++      work[index] = answered(index, status, status === 'correct' ? 100 : pick([0, 33.333, 45, 60, 99.6]), withSteps ? pick([{ stepGrades: STEPS }, { stepCredit: 60 }]) : {});
++      if (random() < 0.3) overrides[index] = teacherGrade(work[index], pick([0, 20, 85.5, 100]));
++    }
++    if (random() < 0.08) overrides.__assignment = { ...zero('assignment'), score: pick([0, 72]) };
++    if (!Object.keys(work).length) continue;
++    const recovery = random() < 0.3 ? recoveryOf(pick([0, 40, 100])) : null;
++    const challenge = random() < 0.2 ? challengeOf(pick([0, 5, 9])) : null;
++    const { warmup, classwork, whole } = await fourWays({ assignment, work, overrides, recovery, challenge });
++    // Classroom is sent nothing while too little is done to send.
++    const told = `round ${round}: ${JSON.stringify({ values, work, overrides, recovery, challenge })}`;
++    for (const part of [warmup, classwork]) {
++      assert.deepEqual(part, { classroom: part.classroom === null ? null : part.gradebook, gradebook: part.gradebook, studentPage: part.gradebook, teams: part.gradebook }, told);
++    }
++    assert.deepEqual(whole, { classroom: whole.classroom === null ? null : whole.gradebook, gradebook: whole.gradebook, studentPage: whole.gradebook }, told);
++    if (classwork.classroom !== null) compared += 1;
++  }
++  assert.ok(compared > 60, `Classroom was sent a grade in ${compared} lessons`);
++});
++
++test('a lowered grade leaves the student\'s steps stored and shown as their work', () => {
++  const [stored, shown] = [structuredClone(BY_STEPS), projectTeacherOverridesForDisplay({ A1: { 1: BY_STEPS } }, { A1: { 1: teacherGrade(BY_STEPS, 10) } }).A1[1]];
++  assert.deepEqual(BY_STEPS, stored, 'the stored record is not touched');
++  assert.deepEqual(normalizeQuestionRecord(shown).stepGrades, STEPS, 'every step is still there to show');
++  assert.equal(getQuestionCredit(shown), 0.1);
++  assert.equal(getQuestionCredit(BY_STEPS), 0.6, 'the student\'s own credit is what it was');
++});

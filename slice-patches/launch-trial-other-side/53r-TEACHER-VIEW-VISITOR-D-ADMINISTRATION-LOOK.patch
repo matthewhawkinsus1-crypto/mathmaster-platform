@@ -1,0 +1,185 @@
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationNewView.css.json b/docs/plans/switch-ledger/src/app/teacher/administrationNewView.css.json
+new file mode 100644
+index 000000000..eda531d2f
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationNewView.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"595a03d61c44f8cd","at":"+1,66 (added)","box":"a","what":"NEEDS THE OWNER'S YES (Q739). New view only: Administration has this view's light bar and tabs and starts at the left; no button does anything new"}
++]
+diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+index ac749793c..c419cec8f 100644
+--- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
++++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
+@@ -2,11 +2,11 @@
+ {"key":"28281f27e9e3fb12","at":"+144,50","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"309ad6a99ee0f896","at":"+100,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
+-{"key":"5d039efb51f09c9b","at":"+77","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
+ {"key":"7b92b1c4fed902d5","at":"+84","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+-{"key":"8083040523d5a0ff","at":"+81,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"7d2fc5b34bdd8caa","at":"+21,2","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Three class names, and rules that are written into the page in the new view only; the classic Administration is as it was. Joined with (b), a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"92980dd29bfdf161","at":"+139","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+-{"key":"a786ab5a7d0d3ab9","at":"+21","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+-{"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
++{"key":"9aa8bd64f3fabf20","at":"+80,4","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Three class names, and rules that are written into the page in the new view only; the classic Administration is as it was. Joined with (b), a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
++{"key":"f6c3ca846f1a4c1e","at":"+78,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). Three class names, and rules that are written into the page in the new view only; the classic Administration is as it was. Joined with (b), a district administrator's screens, off as shipped: folded to the code before"}
+ ]
+diff --git a/src/app/teacher/administrationNewView.css b/src/app/teacher/administrationNewView.css
+new file mode 100644
+index 000000000..09a1ba348
+--- /dev/null
++++ b/src/app/teacher/administrationNewView.css
+@@ -0,0 +1,66 @@
++/*
++ * ADMINISTRATION IN THE NEW TEACHER VIEW. Its frame is written inline for the classic view (./administrationView.jsx),
++ * which these rules leave alone: every one sits under html[data-teacher-view='new'], and answers an inline style with
++ * !important. A bar at the top like the teacher's own (.tn-top), tabs like its tabs (.tn-tab), and the page starting
++ * at the left. The screen writes these rules into the page itself, for an administrator in this view only.
++ * Administration opened at its own address has not loaded teacherNext.css, so nothing here leans on it.
++ */
++html[data-teacher-view='new'] #root:has(.mm-admin) { width: auto; max-width: none; border-inline: 0; }
++html[data-teacher-view='new'] .mm-admin { padding: 0 !important; background: var(--mm-page-bg) !important; font-family: inherit !important; text-align: left; }
++html[data-teacher-view='new'] .mm-admin__page {
++  max-width: none !important; min-height: 100vh; border-radius: 0 !important; box-shadow: none !important;
++  background: var(--mm-page-bg) !important;
++}
++
++html[data-teacher-view='new'] .mm-admin__head {
++  padding: 10px 24px !important; background: var(--mm-surface) !important; color: var(--mm-text) !important;
++}
++html[data-teacher-view='new'] .mm-admin__head > div:first-child > div {
++  color: var(--mm-text-muted) !important; font-size: calc(11.5 * var(--mm-px)) !important; font-weight: 700 !important;
++}
++html[data-teacher-view='new'] .mm-admin__head h1 {
++  margin: 0 !important; color: var(--mm-text-strong) !important; font-size: calc(20 * var(--mm-px)) !important; line-height: 1.3; letter-spacing: normal;
++}
++html[data-teacher-view='new'] .mm-admin__head p { margin: 0 !important; color: var(--mm-text-muted) !important; }
++html[data-teacher-view='new'] .mm-admin__head > div:last-child { align-items: center; }
++html[data-teacher-view='new'] .mm-admin__head button {
++  min-height: 38px; border: 1px solid var(--mm-border) !important; background: var(--mm-surface) !important;
++  color: var(--mm-text) !important; font-size: calc(13.5 * var(--mm-px)); font-weight: 800 !important; cursor: pointer;
++}
++html[data-teacher-view='new'] .mm-admin__head button:hover { background: var(--mm-surface-hover) !important; }
++html[data-teacher-view='new'] .mm-admin__head [role='group'] { background: var(--mm-surface-control) !important; border-color: var(--mm-border) !important; }
++html[data-teacher-view='new'] .mm-admin__head [role='group'] button { min-height: 32px; border-color: transparent !important; background: transparent !important; }
++html[data-teacher-view='new'] .mm-admin__head [role='group'] button[aria-pressed='true'] {
++  border-color: var(--mm-border) !important; background: var(--mm-surface) !important; color: var(--mm-primary-text) !important;
++}
++
++html[data-teacher-view='new'] .mm-admin-tabs {
++  gap: 2px !important; padding: 0 24px !important; background: var(--mm-surface); border-bottom: 1px solid var(--mm-border-soft);
++}
++html[data-teacher-view='new'] .mm-admin-tabs > [role='tab'] {
++  min-height: 42px !important; padding: 0 12px !important; border: 0 !important; border-radius: 8px !important;
++  background: transparent !important; color: var(--mm-text-muted) !important; font-weight: 800 !important;
++}
++html[data-teacher-view='new'] .mm-admin-tabs > [role='tab']:hover { background: var(--mm-surface-hover) !important; color: var(--mm-text-strong) !important; }
++html[data-teacher-view='new'] .mm-admin-tabs > [role='tab'][aria-selected='true'] {
++  color: var(--mm-primary-text) !important; box-shadow: inset 0 -3px 0 var(--mm-primary); border-radius: 8px 8px 0 0 !important;
++}
++html[data-teacher-view='new'] .mm-admin-tabs > [role='tab']:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: -3px; }
++html[data-teacher-view='new'] .mm-admin main { max-width: 1240px; margin: 0 auto; padding: 16px 24px 48px !important; box-sizing: border-box; }
++
++@media (max-width: 760px) {
++  html[data-teacher-view='new'] .mm-admin__head { padding: 8px 12px !important; }
++  html[data-teacher-view='new'] .mm-admin__head button,
++  html[data-teacher-view='new'] .mm-admin__head [role='group'] button,
++  html[data-teacher-view='new'] .mm-admin-tabs > [role='tab'] { min-height: 44px !important; }
++  html[data-teacher-view='new'] .mm-admin-tabs { padding: 0 8px !important; }
++  html[data-teacher-view='new'] .mm-admin main { padding: 12px 12px 32px !important; }
++}
++
++/* A contrast theme: the chosen tab and the pressed button keep the system's highlight (src/theme/forcedColors.css). */
++@media (forced-colors: active) {
++  html[data-teacher-view='new'] .mm-admin-tabs > [role='tab'][aria-selected='true'],
++  html[data-teacher-view='new'] .mm-admin__head [role='group'] button[aria-pressed='true'] {
++    background: Highlight !important; color: HighlightText !important;
++  }
++}
+diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
+index 8383e49ed..f4d4cb78b 100644
+--- a/src/app/teacher/administrationView.jsx
++++ b/src/app/teacher/administrationView.jsx
+@@ -18,6 +18,7 @@ import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChro
+ import { app } from '../../firebaseApp.js';
+ import { adminSectionsFor, isLiveProject } from '../../platform/runtime/liveProject.js';
+ import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
++import NEW_VIEW_LOOK from './administrationNewView.css?inline';
+ import { openSetupForm } from '../../platform/roles/openSetupForm.js';
+ 
+ // The administrator's five sections, as a tab list (TT27): the selected tab is
+@@ -74,10 +75,12 @@ export function renderAdministration(scope) {
+     user,
+   } = scope;
+   return (
+-      <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'clamp(8px, 3vw, 20px)' : '20px' }}>
++      <div className="mm-admin" style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'clamp(8px, 3vw, 20px)' : '20px' }}>
++        {/* In this file's own code, not a stylesheet beside it: that would be named in every teacher's first load. */}
++        {typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' && <style>{NEW_VIEW_LOOK}</style>}
+         <SkipToContent />
+-        <div style={{ maxWidth: 1260, margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,.06)', overflow: 'hidden', overflowWrap: 'anywhere' }}>
+-          <header style={{ padding: '22px clamp(14px, 4vw, 28px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', background: '#202124', color: '#fff' }}>
++        <div className="mm-admin__page" style={{ maxWidth: 1260, margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,.06)', overflow: 'hidden', overflowWrap: 'anywhere' }}>
++          <header className="mm-admin__head" style={{ padding: '22px clamp(14px, 4vw, 28px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', background: '#202124', color: '#fff' }}>
+             <div><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.08em', color: '#c6dafc' }}>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'DISTRICT ADMINISTRATOR' : 'ROOT ADMINISTRATOR'}</div><h1 style={{ margin: '4px 0 0', fontSize: 'calc(25 * var(--mm-px))', color: 'inherit' }}>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'District Administration' : 'MathMaster Administration'}</h1><p style={{ margin: '4px 0 0', color: '#dadce0', fontSize: 'calc(13 * var(--mm-px))' }}>{user.email}</p></div>
+             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><div role="group" aria-label={globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'District administrator workspace' : 'Root administrator workspace'} style={{ display: 'inline-flex', flexWrap: 'wrap', padding: 3, borderRadius: 9, background: '#3c4043', border: '1px solid #5f6368' }}><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('teacher')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: '#e8eaed', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontWeight: 900 }}>Administration</button></div>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? null : <button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }} style={{ padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Open Demo Experience</button>}<button onClick={handleLogout} style={{ padding: '9px 13px', background: 'transparent', color: '#f28b82', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8, fontWeight: 900 }}>Log Out</button></div>
+           </header>
+diff --git a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+index 2085da3b5..e7c7b2f24 100644
+--- a/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
++++ b/tests/browser/teacherWorkflow/newTeacherViewParityJourneys.mjs
+@@ -845,6 +845,51 @@ const JOURNEYS = [
+     if (await cards.count() !== 2 || !(await cards.first().innerText()).includes(name)) throw new Error('the linked class has no card of its own');
+     await done('teams-one-linked');
+   }],
++  ['administration', 'Administration in the new view: a light bar, tabs like the teacher\'s and text from the left; the classic view keeps its own', async (page, done) => {
++    const head = page.locator('.mm-admin header');
++    const looks = () => page.evaluate(() => {
++      const light = (node) => { const [r, g, b] = getComputedStyle(node).backgroundColor.match(/[\d.]+/g).map(Number); return (r + g + b) / 3; };
++      const at = (selector) => document.querySelector(selector);
++      const chosen = getComputedStyle(at('.mm-admin-tabs [aria-selected="true"]'));
++      return { bar: light(at('.mm-admin header')), page: light(document.body), align: getComputedStyle(at('.mm-admin h1')).textAlign, tabTop: chosen.borderTopWidth, tabLine: chosen.boxShadow !== 'none', wide: at('.mm-admin').getBoundingClientRect().width >= document.documentElement.clientWidth };
++    });
++    const dark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
++    await page.locator('.tn-menu > summary').click();
++    await page.locator('.tn-menu').getByRole('button', { name: /Administration/ }).click();
++    await head.waitFor({ timeout: WAIT });
++    await page.getByRole('heading', { name: 'Create a class' }).waitFor({ timeout: WAIT });
++    const now = await looks();
++    if (!(dark ? now.bar < 90 : now.bar > 240) || now.align !== 'left' || now.tabTop !== '0px' || !now.tabLine || !now.wide) throw new Error(`the new view's Administration is ${JSON.stringify(now)}`);
++    await done('administration-classes');
++    for (const name of ['Accounts & sign-in', 'Assignment AI health']) {
++      await page.getByRole('tab', { name }).click();
++      await page.getByRole('tab', { name, selected: true }).waitFor({ timeout: WAIT });
++      await page.waitForTimeout(600);
++      await done(`administration-${name.split(' ')[0].toLowerCase()}`);
++    }
++    const centred = await page.locator('.mm-admin main :is(h2, h3, p)').evaluateAll((list) => list.filter((node) => getComputedStyle(node).textAlign === 'center').length);
++    if (centred) throw new Error(`${centred} lines are centred`);
++    // In a contrast theme (Windows) the chosen tab and the pressed button are filled with the system's highlight.
++    await page.emulateMedia({ forcedColors: 'active' });
++    const filled = await page.evaluate(() => {
++      const probe = document.body.appendChild(document.createElement('i'));
++      probe.style.cssText = 'forced-color-adjust: none; background: Highlight; color: HighlightText';
++      const paint = (node) => { const { backgroundColor, color } = getComputedStyle(node); return `${backgroundColor} on ${color}`; };
++      const answer = [probe, ...document.querySelectorAll('.mm-admin-tabs [aria-selected="true"], .mm-admin__head [aria-pressed="true"]')].map(paint);
++      probe.remove();
++      return answer;
++    });
++    if (filled.length !== 3 || new Set(filled).size !== 1) throw new Error(`in a contrast theme the highlight, the chosen tab and the pressed button are ${filled.join(' | ')}`);
++    await page.emulateMedia({ forcedColors: 'none' });
++    // The classic view, in the same school: its dark bar and its tab boxes.
++    await page.getByRole('button', { name: 'Teacher View' }).click();
++    await page.locator('summary[aria-label="Account menu"]').click();
++    await page.getByRole('button', { name: 'Classic view', exact: true }).click();
++    await page.locator('[aria-label="Root administrator workspace"]').getByRole('button', { name: 'Administration' }).click();
++    await head.waitFor({ timeout: WAIT });
++    const old = await looks();
++    if (old.bar > 60 || old.tabTop !== '1px' || old.tabLine) throw new Error(`the classic Administration is ${JSON.stringify(old)}`);
++  }, `${BASE}&rootAdmin=1`],
+ ];
+ 
+ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
