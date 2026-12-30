@@ -1,6 +1,6 @@
 # Track 16, step 1: questions a checker marks right without the work, and wrong for a correct form
 
-Written 2026-12-30 16:09 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
+Written 2026-12-30 16:11 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-release-set`). Read by program; nothing changed. This page says which questions and what the checker should require. For the first half, how a mark is reached is not written here: detail with the owner.
 
 **What was run.** Every My Math Path bank (grades 6, 7, 8, Algebra I, Algebra II, ACT, ASVAB, Digital SAT, TSIA2; three draws of each generated family), both secure test banks, and every lesson in `teacher-import-jsons`. 100,643 answers went to the real server graders, in 3,823 typed boxes. ACT, ASVAB and TSIA2 have choice boxes only. Every key is marked right. Every question in A1 to A4 and A6 was run through the grader too, except where it says so.
 
@@ -10,8 +10,8 @@ Written 2026-12-30 16:09 UTC. **Base: `225bf1b91d64`** (`claude/lane-after-relea
 
 | | Questions |
 | --- | ---: |
-| **(a) Marked right without the work asked for** | **182** |
-| Step-by-step equations | 82 |
+| **(a) Marked right without the work asked for** | **224** |
+| Step-by-step equations | 124 |
 | Systems solved by a named method | 36 |
 | Sorts that ask for a reason | 31 |
 | Division that names long division | 2 |
@@ -23,32 +23,26 @@ A question can be in more than one row of (b), so its rows add to more than the 
 
 ## (a) Marked right without the work
 
-### A1. Step-by-step equations: 82 (checker: Step Algebra)
+### A1. Step-by-step equations: 124 (checker: Step Algebra)
 
 The checker should require the recorded steps that lead from the question's equation to the answer. Detail with the owner.
 
 - Path 7 (3): `mm_gen_7_7_11A_add-equation`, `mm_gen_7_7_11A_subtract-equation`, `mm_gen_7_7_11A_negative-constant`
 - Path 8 (1): `mm_gen_8_8_8C_balance-workspace`
 - Path Alg I (1): `mm_A_5A_v2_balance-workspace`
-- algebra1-module3 · T1_L1_Solving_Linear_Equations (16): `m3l1-wu-1`, `m3l1-wu-2`, `m3l1-cw-3`, `m3l1-cw-4`, `m3l1-cw-6`, `m3l1-cw-7`, `m3l1-cw-9`, `m3l1-cw-12`, `m3l1-pr-1`, `m3l1-pr-2`, `m3l1-pr-3`, `m3l1-pr-4`, `m3l1-pr-6`, `m3l1-pr-7`, `m3l1-pr-15`, `m3l1-dol-1`
-- algebra1-module3 · T1_L1_Solving_Linear_Equations_Honors (14): `m3l1h-wu-1`, `m3l1h-wu-2`, `m3l1h-cw-3`, `m3l1h-cw-4`, `m3l1h-cw-6`, `m3l1h-cw-7`, `m3l1h-cw-9`, `m3l1h-pr-1`, `m3l1h-pr-2`, `m3l1h-pr-4`, `m3l1h-pr-5`, `m3l1h-pr-6`, `m3l1h-pr-7`, `m3l1h-dol-1`
-- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities (12): `m3l3-wu-3`, `m3l3-cw-17`, `m3l3-cw-19`, `m3l3-pr-1`, `m3l3-pr-2`, `m3l3-pr-3`, `m3l3-pr-4`, `m3l3-pr-7`, `m3l3-pr-8`, `m3l3-pr-9`, `m3l3-pr-10`, `m3l3-dol-1`
-- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors (8): `m3l3h-wu-3`, `m3l3h-pr-1`, `m3l3h-pr-2`, `m3l3h-pr-3`, `m3l3h-pr-6`, `m3l3h-pr-7`, `m3l3h-pr-8`, `m3l3h-dol-1`
+- algebra1-module3 · T1_L1_Solving_Linear_Equations (22): `m3l1-wu-1`, `m3l1-wu-2`, `m3l1-cw-3`, `m3l1-cw-4`, `m3l1-cw-6`, `m3l1-cw-7`, `m3l1-cw-9`, `m3l1-cw-11`, `m3l1-cw-12`, `m3l1-cw-13`, `m3l1-pr-1`, `m3l1-pr-2`, `m3l1-pr-3`, `m3l1-pr-4`, `m3l1-pr-5`, `m3l1-pr-6`, `m3l1-pr-7`, `m3l1-pr-13`, `m3l1-pr-14`, `m3l1-pr-15`, `m3l1-dol-1`, `m3l1-dol-2`
+- algebra1-module3 · T1_L1_Solving_Linear_Equations_Honors (18): `m3l1h-wu-1`, `m3l1h-wu-2`, `m3l1h-cw-3`, `m3l1h-cw-4`, `m3l1h-cw-6`, `m3l1h-cw-7`, `m3l1h-cw-9`, `m3l1h-cw-11`, `m3l1h-cw-12`, `m3l1h-pr-1`, `m3l1h-pr-2`, `m3l1h-pr-3`, `m3l1h-pr-4`, `m3l1h-pr-5`, `m3l1h-pr-6`, `m3l1h-pr-7`, `m3l1h-dol-1`, `m3l1h-dol-2`
+- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities (15): `m3l3-wu-3`, `m3l3-cw-9`, `m3l3-cw-14`, `m3l3-cw-17`, `m3l3-cw-19`, `m3l3-pr-1`, `m3l3-pr-2`, `m3l3-pr-3`, `m3l3-pr-4`, `m3l3-pr-7`, `m3l3-pr-8`, `m3l3-pr-9`, `m3l3-pr-10`, `m3l3-pr-14`, `m3l3-dol-1`
+- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors (10): `m3l3h-wu-3`, `m3l3h-cw-7`, `m3l3h-cw-12`, `m3l3h-pr-1`, `m3l3h-pr-2`, `m3l3h-pr-3`, `m3l3h-pr-6`, `m3l3h-pr-7`, `m3l3h-pr-8`, `m3l3h-dol-1`
 - algebra1-module3 · T2_L2_Solving_Systems_by_Substitution (1): `m3t2l2-wu-2`
 - algebra1-module3 · T2_L2_Solving_Systems_by_Substitution_Honors (1): `m3t2l2h-wu-2`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet (12): `tg-u6-q1`, `tg-u6-q2`, `tg-u6-q3`, `tg-u6-q4`, `tg-u6-q5`, `tg-u6-q6`, `tg-u6-q7`, `tg-u7-q2`, `tg-u7-q3`, `tg-u7-q4`, `tg-u7-q5`, `tg-u7-q6`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (13): `tg-u6-q1`, `tg-u6-q2`, `tg-u6-q3`, `tg-u6-q4`, `tg-u6-q5`, `tg-u6-q6`, `tg-u6-q7`, `tg-u7-q2`, `tg-u7-q3`, `tg-u7-q4`, `tg-u7-q5`, `tg-u7-q6`, `tg-u7-h1`
-
-**42 more on the same checker, not confirmed:** absolute values, radicals and special answers. They also ask for a number line or a check of each answer, and my program could not build those yet. Not in the count.
-
-- algebra1-module3 · T1_L1_Solving_Linear_Equations (6): `m3l1-cw-11`, `m3l1-cw-13`, `m3l1-pr-5`, `m3l1-pr-13`, `m3l1-pr-14`, `m3l1-dol-2`
-- algebra1-module3 · T1_L1_Solving_Linear_Equations_Honors (4): `m3l1h-cw-11`, `m3l1h-cw-12`, `m3l1h-pr-3`, `m3l1h-dol-2`
-- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities (3): `m3l3-cw-9`, `m3l3-cw-14`, `m3l3-pr-14`
-- algebra1-module3 · T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors (2): `m3l3h-cw-7`, `m3l3h-cw-12`
 - algebra2-honors-dol2 · District_DOL2_Absolute_Value_and_3x3_Systems_Review (11): `dol2r-wu-3`, `dol2r-cw-6`, `dol2r-cw-7`, `dol2r-cw-8`, `dol2r-pr-7`, `dol2r-pr-8`, `dol2r-pr-9`, `dol2r-pr-10`, `dol2r-pr-18`, `dol2r-dol-4`, `dol2r-dol-5`
 - algebra2-polynomials-radicals-honors · 5_Solving_Radical_Equations_Honors_Step_Algebra (9): `srh-cw-1`, `srh-cw-2`, `srh-cw-9`, `srh-p-1`, `srh-p-2`, `srh-p-3`, `srh-p-4`, `srh-dol-1`, `srh-dol-3`
-- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (1): `tg-u6-h1`
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet (12): `tg-u6-q1`, `tg-u6-q2`, `tg-u6-q3`, `tg-u6-q4`, `tg-u6-q5`, `tg-u6-q6`, `tg-u6-q7`, `tg-u7-q2`, `tg-u7-q3`, `tg-u7-q4`, `tg-u7-q5`, `tg-u7-q6`
+- thanksgiving-packet · Algebra1_Thanksgiving_Packet_Honors (14): `tg-u6-q1`, `tg-u6-q2`, `tg-u6-q3`, `tg-u6-q4`, `tg-u6-q5`, `tg-u6-q6`, `tg-u6-q7`, `tg-u6-h1`, `tg-u7-q2`, `tg-u7-q3`, `tg-u7-q4`, `tg-u7-q5`, `tg-u7-q6`, `tg-u7-h1`
 - thanksgiving-packet · Algebra2_Honors_Thanksgiving_Packet (6): `tgp-u4-3`, `tgp-u4-4`, `tgp-u4-6`, `tgp-u4-7`, `tgp-u4-8`, `tgp-u11-2`
+
+28 of them also ask for a number line, a check of each answer or a solution set. The checker requires those already; it should require the steps as well.
 
 ### A2. Systems by substitution or elimination: 36 (checker: Systems Workspace, algebraic)
 

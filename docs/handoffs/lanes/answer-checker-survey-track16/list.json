@@ -8786,7 +8786,23 @@
 "surface": "lesson",
 "course": "algebra1-module3",
 "lesson": "T1_L1_Solving_Linear_Equations.json",
+"question": "classwork/m3l1-cw-11",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations.json",
 "question": "classwork/m3l1-cw-12",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations.json",
+"question": "classwork/m3l1-cw-13",
 "box": "",
 "shouldRequire": "recorded steps"
 },
@@ -8826,6 +8842,14 @@
 "surface": "lesson",
 "course": "algebra1-module3",
 "lesson": "T1_L1_Solving_Linear_Equations.json",
+"question": "practice/m3l1-pr-5",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations.json",
 "question": "practice/m3l1-pr-6",
 "box": "",
 "shouldRequire": "recorded steps"
@@ -8842,6 +8866,22 @@
 "surface": "lesson",
 "course": "algebra1-module3",
 "lesson": "T1_L1_Solving_Linear_Equations.json",
+"question": "practice/m3l1-pr-13",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations.json",
+"question": "practice/m3l1-pr-14",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations.json",
 "question": "practice/m3l1-pr-15",
 "box": "",
 "shouldRequire": "recorded steps"
@@ -8851,6 +8891,14 @@
 "course": "algebra1-module3",
 "lesson": "T1_L1_Solving_Linear_Equations.json",
 "question": "dol/m3l1-dol-1",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations.json",
+"question": "dol/m3l1-dol-2",
 "box": "",
 "shouldRequire": "recorded steps"
 },
@@ -8914,6 +8962,22 @@
 "surface": "lesson",
 "course": "algebra1-module3",
 "lesson": "T1_L1_Solving_Linear_Equations_Honors.json",
+"question": "classwork/m3l1h-cw-11",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations_Honors.json",
+"question": "classwork/m3l1h-cw-12",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations_Honors.json",
 "question": "practice/m3l1h-pr-1",
 "box": "",
 "shouldRequire": "recorded steps"
@@ -8923,6 +8987,14 @@
 "course": "algebra1-module3",
 "lesson": "T1_L1_Solving_Linear_Equations_Honors.json",
 "question": "practice/m3l1h-pr-2",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations_Honors.json",
+"question": "practice/m3l1h-pr-3",
 "box": "",
 "shouldRequire": "recorded steps"
 },
@@ -8969,8 +9041,32 @@
 {
 "surface": "lesson",
 "course": "algebra1-module3",
+"lesson": "T1_L1_Solving_Linear_Equations_Honors.json",
+"question": "dol/m3l1h-dol-2",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
 "lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities.json",
 "question": "warmup/m3l3-wu-3",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities.json",
+"question": "classwork/m3l3-cw-9",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities.json",
+"question": "classwork/m3l3-cw-14",
 "box": "",
 "shouldRequire": "recorded steps"
 },
@@ -9058,6 +9154,14 @@
 "surface": "lesson",
 "course": "algebra1-module3",
 "lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities.json",
+"question": "practice/m3l3-pr-14",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities.json",
 "question": "dol/m3l3-dol-1",
 "box": "",
 "shouldRequire": "recorded steps"
@@ -9067,6 +9171,22 @@
 "course": "algebra1-module3",
 "lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json",
 "question": "warmup/m3l3h-wu-3",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json",
+"question": "classwork/m3l3h-cw-7",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra1-module3",
+"lesson": "T1_L3_Modeling_and_Solving_Linear_Inequalities_Honors.json",
+"question": "classwork/m3l3h-cw-12",
 "box": "",
 "shouldRequire": "recorded steps"
 },
@@ -9144,6 +9264,166 @@
 },
 {
 "surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "warmup/dol2r-wu-3",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "classwork/dol2r-cw-6",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "classwork/dol2r-cw-7",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "classwork/dol2r-cw-8",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "practice/dol2r-pr-7",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "practice/dol2r-pr-8",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "practice/dol2r-pr-9",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "practice/dol2r-pr-10",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "practice/dol2r-pr-18",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "dol/dol2r-dol-4",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-honors-dol2",
+"lesson": "District_DOL2_Absolute_Value_and_3x3_Systems_Review.json",
+"question": "dol/dol2r-dol-5",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "classwork/srh-cw-1",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "classwork/srh-cw-2",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "classwork/srh-cw-9",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "practice/srh-p-1",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "practice/srh-p-2",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "practice/srh-p-3",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "practice/srh-p-4",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "dol/srh-dol-1",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "algebra2-polynomials-radicals-honors",
+"lesson": "5_Solving_Radical_Equations_Honors_Step_Algebra.json",
+"question": "dol/srh-dol-3",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
 "course": "thanksgiving-packet",
 "lesson": "Algebra1_Thanksgiving_Packet.json",
 "question": "unit-6/tg-u6-q1",
@@ -9291,6 +9571,14 @@
 "course": "thanksgiving-packet",
 "lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
 "question": "unit-6/tg-u6-q7",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
+"question": "unit-6/tg-u6-h1",
 "box": "",
 "shouldRequire": "recorded steps"
 },
@@ -9339,6 +9627,54 @@
 "course": "thanksgiving-packet",
 "lesson": "Algebra1_Thanksgiving_Packet_Honors.json",
 "question": "unit-7/tg-u7-h1",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "unit-4/tgp-u4-3",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "unit-4/tgp-u4-4",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "unit-4/tgp-u4-6",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "unit-4/tgp-u4-7",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "unit-4/tgp-u4-8",
+"box": "",
+"shouldRequire": "recorded steps"
+},
+{
+"surface": "lesson",
+"course": "thanksgiving-packet",
+"lesson": "Algebra2_Honors_Thanksgiving_Packet.json",
+"question": "unit-11/tgp-u11-2",
 "box": "",
 "shouldRequire": "recorded steps"
 },
