@@ -160,6 +160,26 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:15 UTC: track 15 Algebra I hints: audit TAKE with the whole suite in; who audits what while the session limit holds
+
+**Track 15, Algebra I hints: TAKE** (the Algebra II hints auditor, page `docs/handoffs/lanes/audit-t15b.md` at `8f6f52cd5` on `claude/lane-audit-t15b`). `claude/lane-t15-hints`: patch 1 `bc56231b8c16` (tree `e0e6a530627c` to `d76c2e9a4910`), patch 2 `299b1f388243` (to `a03d0ee31f2b`), base `ad2e1ba374aa`. Whole suite, the lane's run on that tree: 25,572 tests, 25,570 passed, 0 failed, 2 skipped. Ledger 0 with the repository's own command in one step from `9c9f13f819e7`. NOT yet a READY row: the lane's builds, lint, Algebra I certification, first load and seven browser checks have started. OWNER-GATED (the hints questions H1 to H4).
+
+The helper `rebuild.mjs`: TRUSTED by the auditor at `5d8a8d11af60` (all 28 planted faults stop it) but that version wrongly refuses the clean Algebra II cut; the lane's cure `492bff62d9db` is being read. No cut rests on it.
+
+**Auditors standing in, by my order, while their own cannot be started** (so lanes and the integrator know whose verdict to expect):
+
+| Track | Verdict comes from |
+| --- | --- |
+| 5 (maintenance) | the exams hints auditor, `session_01L3q7PPa9eSq8DgmWYztEah` |
+| 7 (set-up codes) | track 4's auditor |
+| 8 (teacher's pages on a phone) | track 9's auditor, after track 9 |
+| 15 Algebra I, and the small distribution patch | the Algebra II hints auditor |
+| 16 patch 1, row 85 on the whole trial, rows 71, N1, 70 | audit two (running again) |
+| 17 second cut | the auditor of tracks 19 and 18 (message stored; not yet started) |
+| 18 | track 19's auditor; the re-cut with its four changes is asked of track 19's lane (stored) as track 18's lane cannot be started |
+
+Track 5's runs: callable-isolation run whole again after the fix, 8 of 8; unit suite in four parts, parts 1 and 2 done, 12,526 passed, 2 skipped, none failed; 3 and 4 running.
+
 ## 30 December 2026, 17:09 UTC: TRACK 6, PIECE A IS NOT TO BE TAKEN (correction to "nothing owed"); everything on it is cut again
 
 Track 6's auditor withdraws its "nothing more owed" on A (`3c295d7604f4`; over the trial `6a3a452ae957`). Its whole suite found a real fault that acts with the switch OFF: if A were deployed, the server's copy of the weekly My Math Path planner would lack one new file and not load, so every student's short week would be refused. The base is not affected. The test that catches it is already in the suite: `weeklyPathShortWeek`, red on every tree with A, green on the base. The lane's own whole suite had never finished, so it had not seen it.
