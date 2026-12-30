@@ -53,7 +53,7 @@ At step 3 the open hint pushes the answer box under the window's edge and nothin
 
 Each alone on the trial list `0dfd339e0660`, ledger 0. Both seen in real Firefox 155 by the Firefox half (its rows 7 and 8). OWNER-GATED: not yet asked. Not audited yet.
 
-**By the Firefox half, both on, CI's fonts, Chromium and Firefox 155.** 10: the keypad's driver red at both sizes in both browsers without it, green with it; at 390 the key takes two lines and is 44 px high like its neighbours. **In today's student view at 390 the key is cut in Chromium too, so students can meet this now.** 11: at 1366, 1280, 1241, 1200 and 1024 "Ctrl K" is on one line in both; before, it broke at three of them in Firefox and at two in Chromium; no further tab goes out of sight. (10's sum has changed since: its note's words only.)
+**By the Firefox half, both on, CI's fonts, Chromium and Firefox 155.** 10: the keypad's driver red at both sizes in both browsers without it, green with it; at 390 the key takes two lines and is 44 px high like its neighbours. **In today's student view at 390 the key is cut in Chromium too, so students can meet this now.** 11: at 1366, 1280, 1241, 1200 and 1024 "Ctrl K" is on one line in both; before, it broke at three of them in Firefox and at two in Chromium; no further tab goes out of sight. (10's sum has changed since: its note's words only.) First load, sign-in / student Home / teacher Home: 10: 0 / -1 / -1 bytes; 11: 0 / 0 / 0. Neither has a switch: 10 acts for everyone, 11 in the new teacher view. NOT APPLIED until the owner's yes (B5, B6).
 
 | File | sha256 | Tree alone | What |
 |---|---|---|---|
