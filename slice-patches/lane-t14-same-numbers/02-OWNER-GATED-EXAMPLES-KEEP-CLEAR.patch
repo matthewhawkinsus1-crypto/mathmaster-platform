@@ -75,12 +75,12 @@ index 000000000..92b69fc9b
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 new file mode 100644
-index 000000000..9bb138760
+index 000000000..fbe6ef6f4
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"724472c7303e55e9","at":"+1,145 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"36d9c3f9e0b4a139","at":"+1,184 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
 new file mode 100644
@@ -179,10 +179,10 @@ index 000000000..8899001f1
 +export const ownContextOf = (questions) => (questions && known.get(questions)) || null;
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
 new file mode 100644
-index 000000000..f30d8eb51
+index 000000000..8c4ba9505
 --- /dev/null
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,184 @@
 +/*
 + * A STUDENT'S WORKED EXAMPLE IS NOT ANOTHER OF THEIR OWN QUESTIONS
 + * (EXAMPLES_KEEP_CLEAR).
@@ -205,6 +205,8 @@ index 000000000..f30d8eb51
 + * a relation by its points.
 + * A line or an expression that is one of two on each side, or a number they
 + * share, is not a match.
++ * And it matches, however the question is asked, when the example is about the
++ * same numbers (sameNumbers) and its steps show the question's answer: "Simplify $√72$." is the side of a square of area 72.
 + *
 + * Pure: no React, no I/O.
 + */
@@ -263,8 +265,42 @@ index 000000000..f30d8eb51
 +  const held = [...list(question.pairs), ...list(question.points)].map((point) => (Array.isArray(point) ? point : [point?.x, point?.y]));
 +  return [...new Set([...held, ...pointsIn(question.prompt)].map(String))];
 +};
-+// "Between which two whole numbers is $√50$?" is not "Simplify $√50$.", and tells nothing of it.
-+const BETWEEN = /\bbetween\s+(?:which|what)\b/i;
++// "Between which two whole numbers is $√50$?" is not "Simplify $√50$.": where one problem asks that alone, and the other does not ask it, one expression is not one problem.
++const OTHER_TASK = /\b(?:simplif|multipl|divid|add|subtract|factor|expand|rewrit|writ|express|exact|evaluat|solv|find|graph|round|estimat|decimal|tenth|hundredth)/i;
++const betweenIn = (prompt) => {
++  const asks = /\bbetween\b/i.test(prompt) && /\b(?:whole\s+numbers?|integers?)\b/i.test(prompt);
++  return { asks, alone: asks && !OTHER_TASK.test(prompt) && prompt.split(/[.?!](?=\s|$)/).filter((sentence) => /[a-z]/i.test(sentence)).length === 1 };
++};
++const otherTask = (one, other) => (one.alone && !other.asks) || (other.alone && !one.asks);
++
++// What a problem gives, and what its steps show, without their colors: "\\dfrac{\\textcolor{…}{5}\\sqrt{2}}{3}" is "(5√2)/(3)".
++// Small numbers are in every problem: the same numbers have one that is not small.
++const TELLING = 10;
++const NUMBERS = /\d+(?:\.\d+)?/g;
++// "Question 16", "in 2 steps": the wording's numbers, not the problem's.
++const WORDING = /\b(?:question|part|step|problem|activity|example|lesson|section|unit|day|card)\s*#?\d+(?:\.\d+)?|\b\d+\s+(?:steps?|parts?|ways?|answers?|questions?|decimal\s+places?)\b/gi;
++const givenIn = (value) => [...new Set(text(value).replace(WORDING, ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').match(NUMBERS) || [])];
++const uncolored = (value) => {
++  let out = text(value).replace(/var\([^()]*\)/g, '');
++  for (let pass = 0; pass < 4; pass += 1) {
++    out = out.replace(/\\textcolor\s*\{[^{}]*\}\s*\{([^{}]*)\}/g, '$1').replace(/\\(?:cancel|boxed|mathbf|text|mathrm)\s*\{([^{}]*)\}/g, '$1')
++      .replace(/\\sqrt\s*\{([\w.]*)\}/g, '√$1').replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)');
++  }
++  return plain(out).toLowerCase().replace(/[−–]/g, '-').replace(/[\s${}]+/g, '');
++};
++const shownBy = (example) => [...list(example?.steps).map((step) => (typeof step === 'string' ? step : step?.show)), example?.answer].map(uncolored).join('|');
++const answersOf = (question) => [...new Set([...list(question.answerFields).map((field) => field?.answer), question.answer, ...list(question.acceptedAnswers)]
++  .filter((value) => typeof value === 'string' || typeof value === 'number').map(uncolored).filter((value) => /\d/.test(value)))];
++const isShown = (answer, shown) => {
++  for (let at = shown.indexOf(answer); at >= 0; at = shown.indexOf(answer, at + 1)) {
++    if (!/[\w.√/^]/.test(shown[at - 1] || '') && !/[\w.√^]/.test(shown[at + answer.length] || '')) return true;
++  }
++  return false;
++};
++/** All that a question gives is in the example, and is at least half of what the example gives: a story with a dozen numbers has most small ones. */
++const sameNumbers = (own, given) => own.some((number) => Number(number) >= TELLING) && all(own, given) && own.length * 2 >= given.size;
++/** Any one of its answers, unless the example's own question simply gives it. */
++const tellsAnswer = ({ answers }, given, shown) => answers.some((answer) => !given.has(answer) && isShown(answer, shown));
 +const RELATION = 3;
 +/** "Graph the line through (-3, -2) with slope -5/2": the line itself, where it is written with no y. */
 +const lineInWords = (prompt) => {
@@ -278,10 +314,10 @@ index 000000000..f30d8eb51
 +export const exampleMatcher = (own) => {
 +  const problems = list(own).map(({ answerFields, ...asked }) => {
 +    const withAnswers = { ...asked, answerFields: list(answerFields) };
-+    const math = [asked.prompt, ...[asked.expression, asked.equation, asked.equationLatex, asked.dividend].map((field) => (field ? `$${text(field).replace(/\$/g, '')}$` : ''))];
++    const math = [asked.prompt, ...[asked.expression, asked.equation, asked.equationLatex, asked.latex, asked.dividend].map((field) => (field ? `$${text(field).replace(/\$/g, '')}$` : ''))];
 +    const inWords = lineInWords(asked.prompt);
 +    const stated = linesOf(asked);
-+    return { written: assignmentProblemKeys([asked]), between: BETWEEN.test(text(asked.prompt)), relation: relationOf(asked), expressions: new Set(math.flatMap(expressionsIn)), inPrompt: expressionsIn(asked.prompt), equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: stated.length ? stated : inWords, lines: new Set([...linesOf(withAnswers), ...inWords]) };
++    return { written: assignmentProblemKeys([asked]), between: betweenIn(text(asked.prompt)), given: givenIn(math.join(' ')), answers: answersOf(withAnswers), relation: relationOf(asked), expressions: new Set(math.flatMap(expressionsIn)), inPrompt: expressionsIn(asked.prompt), equations: new Set([asked.prompt, asked.equation, asked.equationLatex, asked.inequality].flatMap(equationsIn)), asked: stated.length ? stated : inWords, lines: new Set([...linesOf(withAnswers), ...inWords]) };
 +  });
 +  return (example) => {
 +    const prompt = text(example?.prompt);
@@ -291,12 +327,15 @@ index 000000000..f30d8eb51
 +    const wording = [...assignmentProblemKeys([{ prompt }])];
 +    const expressions = expressionsIn(prompt);
 +    const set = new Set(expressions);
-+    const between = BETWEEN.test(prompt);
++    const between = betweenIn(prompt);
++    const given = new Set(givenIn(prompt));
++    let shown = null;
++    const solves = (problem) => sameNumbers(problem.given, given) && tellsAnswer(problem, given, shown ??= shownBy(example));
 +    const relation = relationOf({ prompt });
 +    const sameRelation = (own) => Math.min(own.length, relation.length) >= RELATION && (all(relation, new Set(own)) || all(own, new Set(relation)));
-+    return problems.some((problem) => all(wording, problem.written) || sameRelation(problem.relation) || (lines.length
++    return problems.some((problem) => all(wording, problem.written) || sameRelation(problem.relation) || solves(problem) || (lines.length
 +      ? all(lines, problem.lines) || all(problem.asked, held)
-+      : all(equations, problem.equations) || (problem.between === between && (all(expressions, problem.expressions) || all(problem.inPrompt, set)))));
++      : all(equations, problem.equations) || (!otherTask(problem.between, between) && (all(expressions, problem.expressions) || all(problem.inPrompt, set)))));
 +  };
 +};
 +
@@ -344,10 +383,10 @@ index 000000000..9cc923b1f
 +export const EXAMPLES_KEEP_CLEAR = false;
 diff --git a/tests/platform/examplesKeepClear.test.mjs b/tests/platform/examplesKeepClear.test.mjs
 new file mode 100644
-index 000000000..8126a1668
+index 000000000..63aaa57d9
 --- /dev/null
 +++ b/tests/platform/examplesKeepClear.test.mjs
-@@ -0,0 +1,257 @@
+@@ -0,0 +1,316 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readdirSync, readFileSync } from 'node:fs';
@@ -481,7 +520,14 @@ index 000000000..8126a1668
 +  assert.ok(!matches('Simplify $\\sqrt{72}$.', { prompt: 'Simplify $\\sqrt{75}$.' }));
 +  const whole = 'Between which two whole numbers is $\\sqrt{50}$?';
 +  assert.ok(!matches(whole, { prompt: 'Simplify $\\sqrt{50}$.' }) && !matches('Simplify $\\sqrt{50}$.', { prompt: whole }), 'another thing asked of it, that tells nothing of the first');
-+  assert.ok(matches(whole, { prompt: 'Think of squares. Between what whole numbers is $\\sqrt{ 50 }$?' }));
++  for (const prompt of [
++    'Think of squares. Between what whole numbers is $\\sqrt{ 50 }$?', 'Which two whole numbers is $\\sqrt{50}$ between?', 'Name the two consecutive integers $\\sqrt{50}$ lies between.',
++    'Simplify $\\sqrt{50}$. Then say between which two whole numbers it lies.',
++  ]) assert.ok(matches(whole, { prompt }) && matches(prompt, { prompt: whole }), `the same thing asked, alone or not: ${prompt}`);
++  for (const both of ['Simplify $\\sqrt{50}$. Then say between which two whole numbers it lies.', 'Simplify $\\sqrt{50}$ and say which two whole numbers it is between.']) {
++    assert.ok(matches('Simplify $\\sqrt{50}$.', { prompt: both }) && matches(both, { prompt: 'Simplify $\\sqrt{50}$.' }), `a problem that asks both: ${both}`);
++  }
++  assert.ok(matches('Simplify $\\sqrt{50}$.', { prompt: 'Simplify it.', latex: '\\sqrt{50}' }), 'the expression is in the latex field');
 +  const byPoint = 'Graph the line through (-3, -2) with slope -5/2.';
 +  assert.ok(matches(byPoint, { type: 'graphing2', mode: 'pointSlope', point: [-3, -2], slope: -2.5, prompt: 'Graph line k.' }), 'a line told by a point and its slope');
 +  assert.ok(matches(byPoint, { prompt: 'Line k has slope −5/2 and passes through (−3, −2). Graph line k.' }));
@@ -494,7 +540,41 @@ index 000000000..8126a1668
 +  assert.ok(matches('For the relation {(2, −6), (-5, 7), (9, 7)}, draw a mapping.', relation), 'a relation told by its points');
 +  assert.ok(!matches('For the relation {(2, −6), (-5, 7), (9, 8)}, draw a mapping.', relation));
 +  assert.ok(!matches('The point (2, −6) is on it. Where does it land?', relation), 'a point they share');
++  assert.ok(!matches('Is (2, −6) or (9, 7) higher?', relation), 'two points they share');
++  assert.ok(!matches('Reflect $y = 4x + 1$ over $y = x$.', { prompt: 'Graph $y = x$.' }) && !matches('Graph $y = x$.', { prompt: 'Reflect $y = 4x + 1$ over $y = x$.' }), 'the mirror of an inverse is no question\'s line');
 +  for (const shared of ['f(x)', 'x_1', '-12.5', '25%', 'x = 7']) assert.ok(!matches(`Say what $${shared}$ means here.`, { prompt: `Mark $${shared}$ on it.` }), `${shared} is not a problem`);
++});
++
++test('an example that works out the answer to one of their questions, from the same numbers, is held back however that question is asked', () => {
++  const colored = (value) => `\\textcolor{var(--mm-success-text)}{${value}}`;
++  const between = { prompt: 'Between which two whole numbers is $\\sqrt{50}$?', steps: [{ show: '$49 < 50 < 64$' }, { show: `$${colored(7)} < \\sqrt{50} < ${colored(8)}$` }, { show: `$\\sqrt{50} \\ne ${colored('\\cancel{25}')}$` }], answer: `$\\sqrt{50} \\ne ${colored('\\cancel{25}')}$` };
++  const simplify = { prompt: 'Simplify $\\sqrt{72}$.', steps: [{ show: '$\\sqrt{36 \\cdot 2}$' }, { show: `$${colored(6)}\\sqrt{${colored(2)}}$` }], answer: `$${colored(6)}\\sqrt{${colored(2)}}$` };
++  const quotient = { prompt: 'Simplify $\\sqrt{\\dfrac{50}{9}}$.', steps: [{ show: `$\\dfrac{${colored(5)}\\sqrt{2}}{3}$` }], answer: `$\\dfrac{${colored(5)}\\sqrt{2}}{3}$` };
++  const garden = (area, side, lower, upper) => ({ type: 'multiAnswer', prompt: `A square garden has an area of $ ${area} $ square feet. Find the exact length of one side, and the two whole numbers of feet it lies between.`, answerFields: [side, lower, upper].map((answer, index) => ({ id: `f${index}`, label: 'Feet', answer })) });
++  const holds = (example, ...own) => exampleMatcher(own)(example);
++  assert.ok(holds(between, garden(50, '5√2', 7, 8)), 'its two whole numbers, in the steps and not in the last one');
++  assert.ok(holds(simplify, garden(72, '6√2', 8, 9)), 'its exact side');
++  assert.ok(holds(quotient, garden(50, '5√2', 7, 8)), 'its exact side, over 3');
++  assert.ok(!holds(between, garden(72, '6√2', 7, 8)) && !holds(simplify, garden(98, '6√2', 8, 9)), 'other numbers given');
++  assert.ok(holds(between, garden(50, '5√2', 7, 9)), 'any one of its answers');
++  const worded = { ...garden(72, '6√2', 8, 9), prompt: 'Question 16. In 2 steps, find the exact side of a square of area 72. Give 3 decimal places in part 1.' };
++  assert.ok(holds(simplify, worded), 'numbers of the wording are not numbers it gives');
++  assert.ok(holds(simplify, { ...garden(72, '6√2', 8, 9), prompt: 'Rewrite it.', equation: 'A = 72' }), 'the numbers of its equation field');
++  const half = { type: 'multiAnswer', prompt: 'Find half of 72.', answerFields: [{ id: 'a', label: 'Half', answer: '36' }] };
++  assert.ok(holds({ prompt: 'Find half of 72, then add 1.', steps: [{ show: '$36 + 1$' }], answer: '$37$' }, half), 'its one number, on the way');
++  assert.ok(!holds(simplify, half), 'a number under a root is not that number');
++  assert.ok(!holds(simplify, { type: 'multiAnswer', prompt: 'Find a third of 72.', answerFields: [{ id: 'a', label: 'Third', answer: '24' }] }), 'the same number, and an answer it does not show');
++  assert.ok(!holds(simplify, { type: 'multiAnswer', prompt: 'How many sides has a square?', answerFields: [{ id: 'a', label: 'Sides', answer: '6√2' }] }), 'no number given: nothing the two share');
++  const field = (answer, index) => ({ id: `f${index}`, label: 'Answer', answer });
++  const asks = (prompt, ...answers) => ({ type: 'multiAnswer', prompt, answerFields: answers.map(field) });
++  const table = { prompt: 'Write $f(x) = a \\cdot b^x$ for the table $x = 1, 2, 3, 4$ and $f(x) = 35, 175, 875, 4375$. Then find $f(5)$.', steps: [{ show: '$175 \\div 35 = 5$' }, { show: '$a = 35 \\div 5 = 7$' }], answer: '$f(5) = 21875$' };
++  assert.ok(holds(table, asks('A function has $f(1) = 35$, $f(2) = 175$, $f(3) = 875$. Find $b$ and $a$.', 5, 7)), 'the same function, less of it');
++  assert.ok(holds({ prompt: 'Multiply $\\sqrt{6} \\cdot \\sqrt{10}$.', steps: [{ show: '$2\\sqrt{15}$' }], answer: '$2\\sqrt{15}$' }, asks('Multiply $\\sqrt{10} \\cdot \\sqrt{6}$.', '2√15')), 'the other way round');
++  assert.ok(!holds(table, asks('Which of 5, 35, 175, 875 and 4375 is the least?', 5)), 'a number the example gives is not one it tells');
++  const story = { prompt: 'A van has 12 seats and needs 174 dollars. Adults bring 19 each, children 7. There are 3 or more adults and 10 days.', steps: [{ show: '$1 + 2$' }], answer: '$2$' };
++  assert.ok(!holds(story, asks('Which of 3 and 10 is it?', 1, 2)), 'a story that has most numbers in it');
++  assert.ok(!holds({ prompt: 'Solve $2x + 3 = 9$.', steps: [{ show: '$x = 4$' }], answer: '' }, asks('Add 2 to 3, or to 9.', 4)), 'small numbers are in every problem');
++  assert.ok(!holds({ ...simplify, steps: [{ show: '$16\\sqrt{2}$' }], answer: '$16\\sqrt{2}$' }, garden(72, '6√2', 8, 9)), 'a part of a longer number is not it');
 +});
 +
 +test('where every example matches, none plays; with nothing to compare, nothing changes', () => {
@@ -604,6 +684,24 @@ index 000000000..8126a1668
 +  }
 +  assert.equal(compared, 144);
 +  assert.ok([...keys].some((entry) => entry.endsWith('variant:5')) && [...keys].some((entry) => entry.includes('shared-version')), 'control: New Question, and a section everyone shares');
++});
++
++test('the question on screen asks with itself, its lesson and its student, and asks again when one of them changes', () => {
++  const source = executableSource(read('src/QuestionEngine.jsx'));
++  const [, asked, on] = /clearExamples\(\{([^}]*)\}\)[\s\S]*?\n\s*globalThis\.__EXAMPLES_KEEP_CLEAR__ \? \[([^\]]*)\]/.exec(source);
++  // With no `question` its own example would be compared with the question itself.
++  assert.deepEqual(asked.split(',').map((part) => part.trim()).filter(Boolean), ['questions: lessonQuestions', 'question', 'studentProfile: stableStudentProfile']);
++  for (const needed of ['processedQuestion', 'record.variantIndex', 'playStepAlgebraExample', 'lessonQuestions', 'question', 'stableStudentProfile']) assert.ok(on.split(',').map((part) => part.trim()).includes(needed), needed);
++});
++
++test('a question is not compared with itself', () => {
++  const question = line('q', 2, 1);
++  const options = { seed: 0, sectionRole: 'classwork' };
++  const before = workedExampleFor(question, options);
++  const mine = { ...question, prompt: before.prompt };
++  const questions = [mine, line('other', 9, 9)];
++  keepOwnContext(questions, keyFor(1));
++  assert.equal(clearExamples({ questions, question: mine })(question, options).prompt, before.prompt);
 +});
 diff --git a/tests/platform/workedExamplePlayedWhenWanted.test.mjs b/tests/platform/workedExamplePlayedWhenWanted.test.mjs
 index 2946c7b7d..b50908203 100644

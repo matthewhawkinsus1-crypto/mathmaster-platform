@@ -1,0 +1,56 @@
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/lineReading.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/lineReading.js.json
+index fb6482dee..9fa223e66 100644
+--- a/docs/plans/switch-ledger/src/platform/supports/workedExample/lineReading.js.json
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/lineReading.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"4bdf133b132ba288","at":"+1,475 (added)","box":"b","what":"One example for everyone, behind NOTES_FIXED_EXAMPLE, which is off; nothing imports it yet, so it is in no file of the build. notes/same-numbers.md"}
++{"key":"8bc912a151117500","at":"+1,478 (added)","box":"b","what":"One example for everyone, behind NOTES_FIXED_EXAMPLE, which is off; nothing imports it yet, so it is in no file of the build. notes/same-numbers.md"}
+ ]
+diff --git a/src/platform/supports/workedExample/lineReading.js b/src/platform/supports/workedExample/lineReading.js
+index dc613bfcb..e22e71744 100644
+--- a/src/platform/supports/workedExample/lineReading.js
++++ b/src/platform/supports/workedExample/lineReading.js
+@@ -387,6 +387,9 @@ const linesSaid = (question, text, scope) => {
+   return key.includes('{{') ? readWords(said, boxes, scope) : plainWords(key);
+ };
+ 
++// The question's own prompt, whose words are read with its answer boxes; a prompt inside it (a source, a part) is read by itself.
++const OWN_PROMPT = 'its own prompt';
++
+ /** Reads one question, or one version of it, into the facts. */
+ export const readInto = (facts, question, scope = {}, answers = questionAnswerValues(question)) => {
+   const keep = (line) => {
+@@ -404,7 +407,7 @@ export const readInto = (facts, question, scope = {}, answers = questionAnswerVa
+   keepSaid(linesSaid(question, String(question.prompt ?? ''), scope));
+   const walk = (value, key = '') => {
+     if (NOT_READ.has(key)) return;
+-    if (typeof value === 'string') { linesOf(value, scope, told).forEach(keep); if (key !== 'prompt') keepSaid(linesSaid(null, value, scope)); }
++    if (typeof value === 'string') { linesOf(value, scope, told).forEach(keep); if (key !== OWN_PROMPT) keepSaid(linesSaid(null, value, scope)); }
+     else if (Array.isArray(value)) {
+       if (value.length >= 2) columnPairs(value).forEach((places) => { const through = lineThrough(places, scope); if (through) keep(through); });
+       value.forEach((entry) => walk(entry));
+@@ -416,7 +419,7 @@ export const readInto = (facts, question, scope = {}, answers = questionAnswerVa
+         const turn = a * e - b * d;
+         if (Math.abs(turn) > EPS) facts.points.add(placeKey((b * f - c * e) / turn, (c * d - a * f) / turn));
+       } else if (value.m1 !== undefined && (first === null || second === null)) facts.pairs.push([ANY, ANY]);
+-      Object.entries(value).forEach(([name, entry]) => walk(entry, name));
++      Object.entries(value).forEach(([name, entry]) => walk(entry, value === question && name === 'prompt' ? OWN_PROMPT : name));
+     }
+   };
+   walk(question);
+diff --git a/tests/platform/lessonLines.test.mjs b/tests/platform/lessonLines.test.mjs
+index 248ff4274..1316edfe1 100644
+--- a/tests/platform/lessonLines.test.mjs
++++ b/tests/platform/lessonLines.test.mjs
+@@ -86,6 +86,10 @@ test('a line another question gives only in words is stated too', () => {
+     ['It costs $5 to enter, and one dollar per ride.'],
+   ];
+   for (const [prompt, more] of said) assert.ok(lineIsStated(facts(prompt, more), line), prompt);
++  for (const more of [{ source: { kind: 'scenario', prompt: 'A line passes through (0, 5) and (1, 6).' } }, { parts: [{ prompt: 'Line r has slope 1 and y-intercept 5.' }] }, { choices: [{ id: 'a', text: 'The line with slope 1 and y-intercept 5' }] }]) {
++    assert.ok(lineIsStated(facts('Which is it?', more), line), `beside the prompt: ${JSON.stringify(more)}`);
++  }
++  assert.ok(lineIsStated(facts('In 3 weeks a club of 20 sells tickets. It starts with 5 dollars and gains 1 dollar each day.'), line), 'a story with more amounts than the two');
+   assert.ok(lineIsStated(facts('A 12 foot candle burns down 2 inches every hour.'), { a: -2, b: -1, c: 12 }), 'a story that goes down');
+   assert.ok(lineIsStated(facts('Each ticket costs $3.'), { a: 3, b: -1, c: 0 }), 'a story that starts at 0');
+   assert.ok(lineIsStated(facts('A pool holds 1,200 gallons and drains 40 per hour.'), { a: -40, b: -1, c: 1200 }));
