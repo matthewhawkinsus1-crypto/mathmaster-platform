@@ -23,6 +23,13 @@ the change as it is after joining, so its sha256 is not the lane's own. The lane
 | `16-Row-35-rush-finish-says-what-was-heard` | `032b97fcff7ee1ad20487f8f4e3bb11c9f3753c929bdc422c7ed4bee21dceee3` | `e38cc44464a8` | `58072d77b664` | nothing |
 | `17-Ledger-joined-records-for-11` | `275094b231dbc9621a658ffb380a9dcf476b3a905c27a6bfd12b96f21aa0b09d` | `f8b8b1179028` | this lane's, records only | nine records that release 1 and patch 11 now share |
 
+**Next in the order, after the seventeen** (each audited, owner's yes; not in the suites running on the seventeen, so run whole again with them).
+Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc419`.
+
+| # | sha256 | Tree after | From | Joined by hand |
+| --- | --- | --- | --- | --- |
+| `18-TEAMS-CARD-PART-NEVER-DONE` | `429c19798d7a330cc03f49deb95c92a5a0f2699ff2746d7ca4120da268766541` | `95ae9f0b29ae` | records lane, unchanged; Q711; audit six TAKE | nothing |
+
 **Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
 the integrator's to place). Row 35's `6f25abf7efde` and `566ca184d98d` are on this line already.
