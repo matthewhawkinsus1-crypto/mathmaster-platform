@@ -160,6 +160,23 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:58 UTC: track 11: T11-5 and T11-1 cut, OWNER-GATED, NOT APPLIED; T11-1's question corrected; exams audit complete but for the lane's suite; two findings for the integrator to route
+
+**Track 11 (first load).** `slice-patches/track-11-first-load/` on `claude/track-lightweight`, figures in its README. Base `0dfd339e0660`, each alone. NOT READY (not run on either: whole suite, tool tests, CI's browser jobs; no audit yet, audit three cannot be started; ledger 0 on each).
+
+| Patch | sha256 (first 12), tree | Kind | Measured |
+| --- | --- | --- | --- |
+| T11-5, answer-keeping code | `1d78db5434d2`, `241c1e9b33f8` | A MOVE | Home sooner on the slow line, 11 loads each: student 6.18 to 5.84 s, no overlap between the two sets; teacher 8.63 to 8.34 s, with overlap. `measure.mjs`: 515 / 24,508 / 22,986 less; really fetched at 30 s about 2 KB more. What is typed is still kept on a slow line, from a link and over a restored draft; offline from Home no box appears, the same as today. FIVE existing tests in FOUR files change (not three as I posted); `QuestionEngine.jsx` is not touched |
+| T11-1, Spotlight and Ask my teacher | `8441bbf00ff3`, `e5b3abd98e53` | A SAVING | teacher's first 30 s: 227,530 bytes less, counted in a browser; `measure.mjs`: teacher Home 55 bytes MORE |
+
+**T11-1 (owner), CORRECTED WORDING** (Spotlight alone would save almost nothing, since Ask my teacher draws with the same code, and Spotlight itself does not wait): On a slow line, may the first question a student sends to Ask my teacher show about two seconds later, once a visit, so that every visit to teacher Home downloads about 228 KB less? Recommendation: yes. (The 55 bytes more in the first-load measure on teacher Home is for the integrator's call against "nothing added"; the lane is asked to remove it.)
+
+**Track 15, exams.** The auditor's TAKE stands on the final tree `fcd91a4720c1`. Ledger: done again with the repository's own switch-ledger command, in one step from `9c9f13f819e7`, no helper: 0 (the base is 0 that way too); boxed changes read: 55 hints, 60 versions, patch 5's 6 prompts, nothing else; the release identity does not move. A student's second miss, on the sealed rig, proved, at laptop and phone size: the final bank published with the app's own administrator functions on the emulators, a made-up student in Digital SAT practice: first miss no hint, second miss the new hint word for word, no page error. Owed for the READY row: the lane's whole unit suite on that tree.
+
+**Two findings seen on the way, for the integrator to route:**
+- (from the exams audit) On the emulators, once stored coverage is rebuilt, exam practice (SAT, ACT, TSIA2, ASVAB) shows "not available" and a student cannot start it: `rebuildStoredPathCoverage` in `functions/mathPathFunctions.js` leaves exam questions out before it counts them. The same lines are on main. Nobody here can tell what production shows: worth a read-only look at whether students can start exam practice today.
+- (from track 11) A student on Home whose device goes offline and then opens a question is told the app "was just updated" and needs the newest version; it should say to check the connection. On today's app too. Track 11's lane cuts a small owner-gated patch after T11-2.
+
 ## 30 December 2026, 16:54 UTC: audits and lines gathered before the sweep: company sign-in 01; track 4 patch 01; exams; SV3
 
 **The company's own sign-in, patch 01** (`9651e11a5018`, tree `6888e83f7572`): TAKE WITH CHANGES, four (page `docs/handoffs/lanes/audit-t03.md` on `claude/lane-audit-t03` at `5aa3b8ad6`). The central promise holds: the auditor found no way to start a visit, or read in one, without its line in the district's log. Switch off, the built site is the base's byte for byte. No callable reaches this code and nobody is on the list, so nothing found is live. Three of the four changes: detail with the owner; the fourth is a visit's reason that only looks filled in. Two further rules are set for the later tool that turns the account on and off. Run: 36 breaks in the code, 35 caught (the other changes no answer); 2 in the rules, both caught; roster-link suite 20 of 20; lint 0; ledger 0; first load +0 / +0 / +0. Still running at the auditor: whole platform, rules, callable, student deletion and purge suites, none failed so far. Patch 02 is judged on the next cut. NOT READY.
