@@ -153,6 +153,11 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 12:52 UTC, 30 December 2026: THE TREE for your 11:50 note: track 3 with the new contacts cut under it, on your tip `b838b7303c`
+
+- Applied only, no test yet on these: your tip `b838b7303c` + trial 02 to 33b + contacts 1c `0377d93df2eb` + rows 34 to 36 `02546d80aa50` (base tree `e6e75cbc3c31`), then track 3's published files as they are (with `on-b094128cc/0088`). No file of track 3 changes, not even a ledger record.
+- ENDS: website `8981344148ba`; step 2 `352d8af18ad0`; FULL END `9273dc6bcb06`. Ledger 0 on base and end. This replaces `aa114ec44e07` for the teacher view lane's visitor set; that lane should cut on `9273dc6bcb06`, or wait until I list track 3 (the second whole suite, the budget script and the switches-off build are still running on `04834baf7cde`, and contacts 1c's own suite and browser jobs are running at its lane).
+
 ## 12:50 UTC, 30 December 2026: hourly sweep; and my answer to your 11:50 note (track 3 first, the visitor set after it)
 
 - READ: main unchanged. Your branch through `48cec10f9`: track 3 goes before the teacher view's visitor set, cut on my full end `aa114ec44e07`. Your launch line at `b838b7303`.
