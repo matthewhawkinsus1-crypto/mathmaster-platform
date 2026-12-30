@@ -1,0 +1,646 @@
+diff --git a/docs/plans/switch-ledger/notes/new-view-phone-submit-in-sight.md b/docs/plans/switch-ledger/notes/new-view-phone-submit-in-sight.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e37a389871dc1389ac2e80c61b53491e78008bc
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-phone-submit-in-sight.md
+@@ -0,0 +1,9 @@
++# The new student view, on a phone: Submit is in sight as a question opens
++
++Box **b**: rules in the new student view's own stylesheet for My Path and Recovery, loaded only with that view, and its switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++On a phone a question is laid out one screen tall. In an assignment nothing stands above it. In a My Path session, a Recovery and a Recovery's practice, the page's own heading does, so the question's bar, with Submit or Save answer, waited past the bottom of the screen under a blank stretch: at 1,037 to 1,194 pixels on an 844 tall phone. In the new view the question is now as tall as its work and the bar stays at the bottom of the screen when the work is longer.
++
++**Today's view has the same fault** and is not changed here: that is a change students would see, for the owner to decide.
++
++**Held by:** a check in `tests/browser/newStudentViewPlaces.mjs`, which CI runs: the answer's box and Submit under it are both on the screen as the question opens. All six (three places, light and dark) fail without the rules.
+diff --git a/docs/plans/switch-ledger/notes/new-view-short-page.md b/docs/plans/switch-ledger/notes/new-view-short-page.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..030810d67e2813ef2c0a3fb7b030624c49751f7b
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-view-short-page.md
+@@ -0,0 +1,7 @@
++# The new student view: a page with little on it does not scroll
++
++Box **b**: one rule in the new student view's own stylesheet, which is loaded only with that view, and its switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++Today's screens ask for a window's whole height. Inside the new view's frame that height began below the top bar, so every page was too tall by the bar: 57 pixels on a laptop, and 117 on a phone, where the bottom bar is counted too. Home, Assignments, Grades, Rewards and Tests all scrolled with nothing further down. The frame is already a window tall, so inside it the screen no longer asks for one.
++
++**Held by:** the `short` scene of `tests/browser/newStudentViewFrame.mjs`, which CI runs. Without the rule it fails on a laptop (825 for a 768 window) and on a phone (961 for 844).
+diff --git a/docs/plans/switch-ledger/notes/walk-crumb-says-this-assignment.md b/docs/plans/switch-ledger/notes/walk-crumb-says-this-assignment.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f46b62542c016a8609315d0c2516011c2a6b480d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-crumb-says-this-assignment.md
+@@ -0,0 +1,7 @@
++# The breadcrumb does not call work not started a result
++
++Box **b**: loaded only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++Where: new student view, an assignment's page, on a laptop. "Home › Assignments › This result" stood over work nobody had begun. It now ends "This assignment", the words the same trail uses for an open assignment. The Back buttons of today's view keep their words.
++
++**Held by:** `tests/platform/newStudentViewFrameModels.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/notes/walk-new-view-says-no-connection.md b/docs/plans/switch-ledger/notes/walk-new-view-says-no-connection.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a1ede12d3d2aba33d3491e69db0d96c52094cab8
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-new-view-says-no-connection.md
+@@ -0,0 +1,14 @@
++# The new student view says when the connection is gone
++
++Box **b**: loaded only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today, and today's student view is as it was.
++
++Where: new student view, laptop and phone. With no internet and nothing waiting to be sent, nothing said so until the student pressed Submit; on a laptop the top bar went on saying "✓ Saved". While the browser reports it is offline the view now says "No internet connection", and stops by itself when the connection is back:
++
++- in the top bar's save place. What the bar says of work that is waiting, or that needs the student, stays as it is;
++- with the due time in a question's strip, where the top bar is not drawn: a phone, a short window, full screen.
++
++**The page can move down when the connection drops, and back up when it returns.** On a laptop nothing moves (1366x768, 1000x700, 683x384). On a phone the top bar has no line for "Saved", so on Home and the other pages it grows by the message's own line, 33 to 38 pixels. In a question the words stand beside a short due date and nothing moves; beside a long one ("Your due date: Dec 18, 2026, 11:59 PM") they take a second line, 17 pixels, 20 with larger text. At 820 pixels wide with larger text the top bar grows 48.
++
++A secure Test draws no top bar and is not changed.
++
++**Held by:** two new tests, in `tests/platform/newStudentViewFrameRoutes.test.mjs` and `tests/platform/studentQuestionFrame.test.mjs`; each fails without the change. No check that was there is changed.
+diff --git a/docs/plans/switch-ledger/notes/walk-phone-row-says-when-due.md b/docs/plans/switch-ledger/notes/walk-phone-row-says-when-due.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a8d9893fa51c16030d9f78e72d18d009577fcd41
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/walk-phone-row-says-when-due.md
+@@ -0,0 +1,7 @@
++# A phone row says when started work and a Test are due
++
++Box **b**: loaded only by the new student view, whose switch (`NEW_STUDENT_VIEW`) is off. Nothing changes for any school today.
++
++Where: new student view, Assignments, on a phone. A row has no Due column there. Work not started said "Due Sat, Dec 26"; once started it said only "In progress", and a Test said only "Review · 0 of 1", even when it was due the same night. Now: "In progress · due Sat, Dec 26" and "Review · 0 of 1 · due today 11:59 PM". A Test already turned in says no date. The laptop list, which has a Due column, is unchanged.
++
++**Held by:** `tests/platform/studentNextWork.test.mjs`; it fails on `main`.
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+index db180022abc2013b8c465a314258fe2871c561bc..7d39a3574d5bf4555073ebf18ed519ad65b3967f 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentFrameChrome.js.json
+@@ -3,7 +3,10 @@
+ {"key":"04fb2031d1ff40cc","at":"+95","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"056bb3de27d55187","at":"+138","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"153fad05fc37753b","at":"+113,6","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"1def002bcacc7310","at":"+87,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"288897a7945a9ac8","at":"+247","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"2a87b1551429fe7c","at":"+113","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"3ce7f9238717cfb6","at":"+161","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"3dd7d4252a31f342","at":"+65,4","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f1292e10ee2b445","at":"+54,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"3f5be7be17d14024","at":"+32,2","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -11,6 +14,7 @@
+ {"key":"50187acf5943cf4e","at":"+233","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"5a8e4e5b701b72ad","at":"+44,9","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"637bacd9c9d14838","at":"+97,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"6dc3ed8631473e59","at":"+55","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"73f9f917b54bba0e","at":"+235,10","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"74825806508e006e","at":"+228,0","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"7d59f9670653a940","at":"+60,2","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+@@ -33,5 +37,6 @@
+ {"key":"e551e8468dcb7377","at":"+235","box":"b","what":"Slices 1c, 2b, 2d and 5: the new view's frame, a later file. Off, it is not emitted (two exact builds, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"e67cd2e0422952a9","at":"+239","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ed7c36aa9659c5f4","at":"+220","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+-{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"}
++{"key":"f07296262dc19827","at":"+206","box":"b","what":"Slice 1c: the frame's top bar becomes the page's one pinned bar (the live chip, the points, full screen, the account), a phone's bar opens More, the chrome publishes the bar's height for today's sticky parts, and it stands down for any secure exam session (1b tested for `true`, and the app hands an id). A later file fetched only by the slot's folded lazy(); off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameRoutes.test.mjs, tests/browser/newStudentViewFrame.mjs"},
++{"key":"f6bd8207d780c44a","at":"+74","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+index e71b9c0c58469428502902763836635190ba2458..828c7b705633a15e7057bba263ae45a6d9fd3f23 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
++++ b/docs/plans/switch-ledger/src/app/student/next/StudentQuestionFrame.jsx.json
+@@ -1,3 +1,6 @@
+ [
++{"key":"1851e68b257cec05","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"33ce72907d81586d","at":"+326","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"94afdd0058af36aa","at":"+308,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"982dbbd7c2c4d9a1","at":"+1,331 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+index b9028d85686adc93216568a5e8a8c01a581d51fa..1f4321be86f8bc8af014960435a7362a25f352ba 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentNext.css.json
+@@ -10,6 +10,7 @@
+ {"key":"63fdfcc70ae8bffa","at":"+3","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"657125f40231ce42","at":"+248,2","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+ {"key":"703b4e3d325b0da3","at":"+269","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"820c3acfd6482c49","at":"+31,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8bedd274001ab684","at":"+256,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8fba4974cf6ca399","at":"+59,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98d7f886e177737d","at":"+44,29","box":"b","what":"Slice 1c: the frame's stylesheet: the pinned top bar, the notice rows, the More sheet, and today's bar, navigation and Warm-Up banner hidden only where the frame's top bar is drawn. A later file, imported only by the chrome; every rule is an sv- class or under html[data-student-view='new']; off, it is not emitted (two exact builds against main c874fbe1d, diff -r). tests/platform/newStudentViewFrameStyles.test.mjs, tests/browser/newStudentViewFrame.mjs"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+index 479af88bbe942e0e0b2215ab8bc159aa42f46243..f8d5e65b30921d2e859d1e11d1c5c23d25dcc4a0 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"1f4a1a0570d70efb","at":"+1,90 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"1f4a1a0570d70efb","at":"+1,90 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"43df13c8d32ee80a","at":"+68,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index 6db063ea17ccd52c9f1c98a61c306841c36c5ad8..c94563f0aad66912e8efa01d1eda32b1abe4ca1a 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,7 +1,10 @@
+ [
++{"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
++{"key":"b6abc69cba87285a","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"bb0db827c9736c5d","at":"+192,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"d83fc710e79bc342","at":"+158","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"eab923852aece405","at":"+119,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/connectionLost.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/connectionLost.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b87ff21c91adb85a5b1ae544548f18defbda449b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/connectionLost.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"461ee0fad9f47096","at":"+1,18 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cad59c4cd91489bb30db75216794aaa232ffca6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentFramePlaces.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"20ed2d9d54496363","at":"+80,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"c601805fbb2baf7c","at":"+94","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+index e9a0d73c9ebcf8040a3b2e62b8f030045cb0c102..6a98160d42bfa5a5904360ed7c35cedcd0731e60 100644
+--- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
++++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
+@@ -1,16 +1,21 @@
+ [
+ {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
++{"key":"2832b0ef8416c297","at":"+27","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"28b40df70898f7b5","at":"+30,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"669699862662f4ee","at":"+102","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"82c90b544c413939","at":"+105,11","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8520f5772f5f7ee8","at":"+2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"898cfaa70a699d75","at":"+32","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"8d55c09b021b7fe4","at":"+46","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
+ {"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
+ {"key":"a6eb5f342389ec45","at":"+255,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"bd7f732a3aa2ce23","at":"+127","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"c0467cf359e589fb","at":"+99","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"cade6d1b8d3d2e6c","at":"+118,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"cb30fe99fca19820","at":"+146","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"ced6e5af1b37658b","at":"+16,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d0612615c4712527","at":"+26,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"dca3cd64d161cdfe","at":"+80","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+diff --git a/src/app/student/next/StudentFrameChrome.js b/src/app/student/next/StudentFrameChrome.js
+index 6704274599abcfc6989866954e7f9d51b9b0fb76..990c19f85ead7bfd52391e09700290fa9c7e1b79 100644
+--- a/src/app/student/next/StudentFrameChrome.js
++++ b/src/app/student/next/StudentFrameChrome.js
+@@ -52,6 +52,7 @@ import { STUDENT_SELF_NEUTRAL_LABEL, formatStudentName } from '../../../platform
+ import { studentPeriodLabel } from '../../../platform/student/studentWords.js';
+ import { LEVEL } from '../../../platform/student/navigationModel.js';
+ import { useStudentFrameInside } from '../../../platform/student/nextView/studentFrameInside.js';
++import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { openExitTicket, studentLiveSection } from '../../../platform/student/nextView/studentLiveSection.js';
+ import { STUDENT_LAYOUT, useStudentFrameLayout } from '../../../platform/student/nextView/studentFrameLayout.js';
+@@ -70,7 +71,7 @@ export const STUDENT_TOP_HEIGHT = '--sv-top-height';
+ export const STUDENT_STACK_HEIGHT = '--sv-stack-height';
+ 
+ /** What the frame draws for what the shell handed it, or null when it draws nothing. */
+-export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0 } = {}) => {
++export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0, offline = false } = {}) => {
+   // `secureExam` is the exam session's id while one is in progress (useSecureExamActive), not `true`: any value stops the frame.
+   if (!frame || frame.secureExam || !frame.routes) return null;
+   const { routes } = frame;
+@@ -83,7 +84,10 @@ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0
+   const place = studentFramePlaceFor(where.level, { origin: where.origin });
+   const support = studentFrameSupport(frame.support);
+   const phone = layout === STUDENT_LAYOUT.PHONE;
+-  const save = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
++  const told = frame.saveStatus && frame.saveStatus.text ? frame.saveStatus : null;
++  // Offline with nothing waiting, the save status is still "Saved": the lost connection is said in its place. What it
++  // says of work that is waiting or needs the student says more, and stays.
++  const save = offline && !SAVE_PROBLEM.has(told?.tone) ? NO_CONNECTION : told;
+   // What the screen itself has open below its place (one assignment's grade): the Up place closes that first.
+   const below = inside && inside.level === where.level ? inside : null;
+   const crumbs = support.breadcrumb && layout === STUDENT_LAYOUT.WIDE && !where.ownsItsExit ? studentFrameCrumbs(where.level, { origin: where.origin }) : [];
+@@ -106,6 +110,7 @@ export const studentFrameView = (frame, layout, { inside = null, waysToRaise = 0
+ };
+ 
+ const SAVE_PROBLEM = new Set(['offline', 'attention']);
++const NO_CONNECTION = Object.freeze({ tone: 'offline', text: NO_CONNECTION_WORDS });
+ const count = (value, one, many) => `${value} ${value === 1 ? one : many}`;
+ 
+ /** Who is signed in, as the account button and the More sheet say it. */
+@@ -153,7 +158,7 @@ export default function StudentFrameChrome({ frame = null }) {
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+     [frame?.live?.assignments, frame?.live?.tracker, frame?.live?.now, frame?.activeView, frame?.routes?.studentDashboardMode, frame?.secureExam],
+   );
+-  const view = studentFrameView(frame, layout, { inside, waysToRaise });
++  const view = studentFrameView(frame, layout, { inside, waysToRaise, offline: useConnectionLost() });
+   // A page opens at its top: they share one page, so one opened from a scrolled page would start part-way down. The
+   // shell puts focus on its heading (screenChange.js), and a question comes into view its own way (useQuestionReveal.js).
+   const page = view && view.where.level !== LEVEL.ASSIGNMENT ? `${view.where.level} ${frame.routes.assignmentResultRoute?.assignmentId || ''}` : null;
+diff --git a/src/app/student/next/StudentQuestionFrame.jsx b/src/app/student/next/StudentQuestionFrame.jsx
+index fec0a4bc77a121cd41ababee46c0ded30d72f30a..9de5ae7a4bebc5e1b84c76baafdd5e3a8e767021 100644
+--- a/src/app/student/next/StudentQuestionFrame.jsx
++++ b/src/app/student/next/StudentQuestionFrame.jsx
+@@ -20,6 +20,7 @@ import { createPortal, flushSync } from 'react-dom';
+ import { useModalDialog } from '../../../ui/Dialog.jsx';
+ import { DUE_WORDS } from '../../../platform/student/studentWords.js';
+ import { revealBelowSticky } from '../../../platform/layout/stickyReveal.js';
++import { NO_CONNECTION_WORDS, useConnectionLost } from '../../../platform/student/nextView/connectionLost.js';
+ import { useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
+ import { StudentLogOut } from './StudentFrameParts.jsx';
+ import { useStudentFrameAccount } from './studentFrameAccount.js';
+@@ -304,6 +305,10 @@ export default function StudentQuestionFrame({ host, touched }) {
+ 
+   // Due times are always kept on the screen (the owner's Q191); the rest of the header's lines are in More.
+   const due = (host.late && host.dates?.finalLine) || (host.dates?.dueLine !== DUE_WORDS.noDue && host.dates?.dueLine) || null;
++  // Where the top bar is not drawn, the strip says a lost connection, with the due time.
++  const connectionLost = useConnectionLost();
++  const lost = connectionLost && (layout === QUESTION_LAYOUT.PHONE || short || full.on)
++    ? <span className="sv-q-lost" role="status" data-question-connection-lost="">{NO_CONNECTION_WORDS}</span> : null;
+ 
+   return (
+     <>
+@@ -318,7 +323,7 @@ export default function StudentQuestionFrame({ host, touched }) {
+         </>,
+         panel,
+       )}
+-      {strip && due && createPortal(<span className="sv-q-due" data-question-due="">{due}</span>, strip)}
++      {strip && (due || lost) && createPortal(<span className="sv-q-due" data-question-due={due ? '' : undefined}>{due}{lost}</span>, strip)}
+       {strip && (layout !== QUESTION_LAYOUT.PHONE || full.on) && createPortal(
+         <>
+           {full.on && host.saveText && <span className="sv-q-saved">{host.saveText}</span>}
+diff --git a/src/components/student/next/studentNext.css b/src/components/student/next/studentNext.css
+index a41da79c7f4a74d04bd821bf5d8011e88d9cd199..d51e788c2d23da805f2b32251601674c32473e78 100644
+--- a/src/components/student/next/studentNext.css
++++ b/src/components/student/next/studentNext.css
+@@ -28,6 +28,9 @@ html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) {
+   min-height: 100vh; background: var(--mm-page-bg);
+ }
+ html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { grid-column: 2; grid-row: 3; min-width: 0; }
++/* The frame is already a whole window tall. A window's height again below the top bar, today's inline one, made every page scroll
++   by the bar's height with nothing there; the row stretches to the bottom without it. */
++html[data-student-view='new'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] { min-height: 0 !important; }
+ html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) { grid-template-columns: minmax(0, 1fr); }
+ html[data-student-view='new'][data-student-layout='phone'] [data-student-frame-slot]:has(> .sv-top) > [data-authenticated-student-shell] {
+   grid-column: 1; padding-bottom: var(--sv-bar-height, calc(var(--sv-bar) + env(safe-area-inset-bottom)));
+diff --git a/src/components/student/next/studentPlaces.css b/src/components/student/next/studentPlaces.css
+index 6b304ee0bacbe9eaeb5d0de3001d3c6922f83c9b..e20cd0a2b7bc838913bc7aaa39bb7acf1946bdaf 100644
+--- a/src/components/student/next/studentPlaces.css
++++ b/src/components/student/next/studentPlaces.css
+@@ -65,6 +65,11 @@ html[data-student-frame='drawn'][data-question-layout='columns'] .svp [data-plac
+ 
+ /* A question with no other to go to (a Recovery's practice, a Path session) has no arrows in the phone's dock. */
+ html[data-student-frame='drawn'] .svp [data-place-question='one'] .sv-q-dock[aria-label] { display: none; }
++/* On a phone today's question is a screen tall and starts below this page's own heading, so its bar, Submit with it, waited
++   under a blank stretch, past the bottom. Here it is as tall as its work, the page scrolls, and the bar stays in view. */
++html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait { height: auto !important; max-height: none !important; overflow: visible !important; }
++html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait .math-tool-workspace { flex: 0 0 auto !important; overflow: visible !important; }
++html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait .portrait-action-bar { position: sticky; bottom: 0; }
+ /* A Recovery's title and its question numbers share one line, so the question starts higher. */
+ html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] { display: flex !important; flex-wrap: wrap; align-items: center; }
+ html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > * { order: 1; flex: 1 0 100%; box-sizing: border-box; min-width: 0; }
+diff --git a/src/components/student/next/studentQuestion.css b/src/components/student/next/studentQuestion.css
+index 8ba868c1600a4a763f130ccfbad50ecbb493a5c8..c40c1b3efc5ce12cb8cc7382a9b56724c5c180ef 100644
+--- a/src/components/student/next/studentQuestion.css
++++ b/src/components/student/next/studentQuestion.css
+@@ -20,6 +20,7 @@
+ .sv-q-full:hover { background: var(--mm-surface-hover); }
+ .sv-q-full:focus-visible, .sv-q-dock:focus-visible { outline: 3px solid var(--mm-focus); outline-offset: 2px; }
+ .sv-q-saved { color: var(--mm-text-muted); font-size: calc(13 * var(--mm-px)); font-weight: 700; }
++.sv-q-due > .sv-q-lost { color: var(--mm-warning-text); font-weight: 800; }
+ 
+ /* ------------------------------------------------------------ Columns and phone: the strip is the only thing above the work */
+ /* What the lesson's header and banners say is in the strip's status button ("More", or the most urgent line), as
+@@ -151,8 +152,10 @@ html:is([data-question-layout='columns'], [data-question-layout='phone']) .mathm
+ /* The due time (or the last day, once that has passed) is never a press away. Off a wide laptop it has the strip's second row. */
+ .sv-q-due { box-sizing: border-box; flex: 0 1 auto; min-width: 90px; font-size: calc(13 * var(--mm-px)); font-weight: 600; line-height: 1.3; color: var(--mm-text); }
+ html[data-question-layout='columns'] .sv-q-due { flex: 0 0 auto; width: max-content; max-width: 200px; margin-left: auto; text-wrap: balance; }
++html[data-question-layout='columns'] .sv-q-due > .sv-q-lost { display: block; }
+ html:not([data-question-layout='columns'])[data-question-layout] .mathmaster-assignment-screen .mathmaster-assignment-unified-top:has(> .sv-q-due) { flex-wrap: wrap; row-gap: 0; }
+ html:not([data-question-layout='columns'])[data-question-layout] .sv-q-due { order: 9; flex: 1 0 100%; padding: 2px 4px 0; text-align: left; }
++html:not([data-question-layout='columns'])[data-question-layout] .sv-q-due:has(> .sv-q-lost) { display: flex; flex-wrap: wrap; column-gap: 10px; }
+ 
+ /* ------------------------------------------------------------ A short window: a laptop zoomed to 200% or more, a phone on its side */
+ /* Under 500px the bars would leave the work a quarter of the window, so the places are one press away, behind the
+diff --git a/src/platform/student/nextView/connectionLost.js b/src/platform/student/nextView/connectionLost.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d48a172f97f52a1be5f6deb996c4002690db09f4
+--- /dev/null
++++ b/src/platform/student/nextView/connectionLost.js
+@@ -0,0 +1,18 @@
++/*
++ * THE NEW STUDENT VIEW SAYS WHEN THE CONNECTION IS GONE: in the top bar's save place (StudentFrameChrome.js), and in
++ * the question's strip where that bar is not drawn (StudentQuestionFrame.jsx). It says nothing of the work: a lesson's
++ * answers wait on the device, a live round's do not.
++ */
++import { useSyncExternalStore } from 'react';
++
++export const NO_CONNECTION_WORDS = 'No internet connection';
++
++const watch = (onChange) => {
++  window.addEventListener('online', onChange);
++  window.addEventListener('offline', onChange);
++  return () => { window.removeEventListener('online', onChange); window.removeEventListener('offline', onChange); };
++};
++// A browser that cannot say counts as online: never said on a guess.
++const isLost = () => typeof navigator !== 'undefined' && navigator.onLine === false;
++
++export const useConnectionLost = () => useSyncExternalStore(watch, isLost, () => false);
+diff --git a/src/platform/student/nextView/studentFramePlaces.js b/src/platform/student/nextView/studentFramePlaces.js
+index 835764576aecc912b69e327e70d4f4258aa85418..eb8979ff4ceb3c476abd3657cc6af82cb06a4312 100644
+--- a/src/platform/student/nextView/studentFramePlaces.js
++++ b/src/platform/student/nextView/studentFramePlaces.js
+@@ -77,6 +77,9 @@ export const studentUpPlace = (level, { origin = null, parentTitle = '' } = {})
+   return { kind: 'up', level: back.level, label: sentenceStart(words), name: `Up to ${words}` };
+ };
+ 
++// The trail ends in what is open. An assignment's page is there before any work is done on it, so it is no "result".
++const CRUMB_LABEL = Object.freeze({ ...LEVEL_LABEL, [LEVEL.ASSIGNMENT_RESULT]: LEVEL_LABEL[LEVEL.ASSIGNMENT] });
++
+ /**
+  * The breadcrumb's trail (laptop only; none for a student who declutters):
+  * Home down to the level, each a place's name or the level's own words, the
+@@ -88,6 +91,6 @@ export const studentFrameCrumbs = (level, { origin = null, titles = {} } = {}) =
+   const path = from && from !== level ? [...breadcrumb(from), level] : breadcrumb(level);
+   return path.map((step) => ({
+     level: step,
+-    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(LEVEL_LABEL[step] || step),
++    label: PLACE_BY_ID.get(step)?.label || String(titles[step] || '').trim() || sentenceStart(CRUMB_LABEL[step] || step),
+   }));
+ };
+diff --git a/src/platform/student/nextView/studentNextWork.js b/src/platform/student/nextView/studentNextWork.js
+index 26257300e1983f34cfc59e5c5717175c180219d0..7e97057ba6f721db49c802814732e0188f42474d 100644
+--- a/src/platform/student/nextView/studentNextWork.js
++++ b/src/platform/student/nextView/studentNextWork.js
+@@ -24,6 +24,7 @@ import {
+   buildStudentAssignmentsCenter,
+ } from '../studentAssignmentsCenterModel.js';
+ import { STANDING } from '../assignmentStanding.js';
++import { TEST_CYCLE_DISCOVERY } from '../testCycleDiscovery.js';
+ import { GRADE_STATUS } from '../studentGradeCenterModel.js';
+ import { CLOSED_WORK, DUE_WORDS, SEE_RESULTS } from '../studentWords.js';
+ import { formatWhenDate, formatWhenDateTime, formatWhenTime, toWhenDate } from '../studentWhen.js';
+@@ -101,10 +102,21 @@ export const recoveryWords = (phase) => (phase === 'inProgress' ? 'Recovery star
+ /** A chip: `icon` is for the eye only, `text` says the same thing. */
+ export const chip = (kind, icon, text) => ({ kind, icon, text });
+ 
++// A Test the student has still to turn in (testCycleDiscovery.js): after that, its due date asks nothing of them.
++const TEST_STILL_TO_TAKE = new Set([
++  TEST_CYCLE_DISCOVERY.REVIEW, TEST_CYCLE_DISCOVERY.TEST_PENDING, TEST_CYCLE_DISCOVERY.TEST_READY, TEST_CYCLE_DISCOVERY.TEST_IN_PROGRESS,
++]);
++/** What a phone row's chip adds, having no Due column: " · due Thu, Dec 17", or nothing. */
++const dueAfter = (row, nowValue) => {
++  if (!toWhenDate(row.dueAt)) return '';
++  const words = nextDueText(row.dueAt, { nowValue });
++  return ` · ${words.startsWith('Was ') ? `was due ${words.slice(4)}` : words.startsWith('Today ') ? `due today ${words.slice(6)}` : `due ${words}`}`;
++};
++
+ /**
+  * The one chip that matters most on a row. `dueInChip`: a phone row has no Due
+- * column, so its plain "To do" says when it is due instead. `waiting`: how
+- * many late answers wait for the teacher.
++ * column, so its chip says when unfinished work is due as well. `waiting`:
++ * how many late answers wait for the teacher.
+  */
+ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowValue = Date.now(), dueInChip = false, waiting = 0 } = {}) => {
+   const now = toWhenDate(nowValue) || new Date();
+@@ -112,7 +124,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
+   if (window) return chip('pass', '⏰', `Late Pass · ${latePassLeftText(window, { hideCountdowns, nowValue })}`);
+   const offer = list(row.reopened)[0];
+   if (offer) return chip('recovery', '↻', offer.line || offer.chip);
+-  if (row.isTestCycle) return chip(row.finished ? 'done' : 'progress', row.finished ? '✓' : '◆', row.statusLabel || 'Test');
++  if (row.isTestCycle) return chip(row.finished ? 'done' : 'progress', row.finished ? '✓' : '◆', `${row.statusLabel || 'Test'}${dueInChip && TEST_STILL_TO_TAKE.has(row.testCycleKey) ? dueAfter(row, nowValue) : ''}`);
+   const recovery = list(row.recovery)[0];
+   if ((recovery || row.canRecover) && !row.canContinue) return chip('recovery', '↻', recoveryWords(recovery?.phase));
+   if (isClosed(row)) {
+@@ -131,7 +143,7 @@ export const nextChipFor = (row, { window = null, hideCountdowns = false, nowVal
+     const due = toWhenDate(row.dueAt);
+     return chip('soon', '◷', due ? `Due today ${formatWhenTime(due)}` : 'Due today');
+   }
+-  if (Number(row.questionsAttempted) > 0) return chip('progress', '▸', 'In progress');
++  if (Number(row.questionsAttempted) > 0) return chip('progress', '▸', `In progress${dueInChip ? dueAfter(row, nowValue) : ''}`);
+   const due = toWhenDate(row.dueAt);
+   return chip('todo', '○', dueInChip && due ? `Due ${formatWhenDate(due, { now })}` : 'To do');
+ };
+diff --git a/tests/browser/newStudentViewFrame.mjs b/tests/browser/newStudentViewFrame.mjs
+index 520fbc5708305472f8118ea48e68c698deb332cd..b4ab8a0a5d47faa2ff3879f9192096b62e5c260f 100644
+--- a/tests/browser/newStudentViewFrame.mjs
++++ b/tests/browser/newStudentViewFrame.mjs
+@@ -304,6 +304,19 @@ const scenes = {
+       await context.close();
+     }
+   },
++  // A place with little on it ends at the bottom of the window: it once scrolled by the top bar's height, with nothing there.
++  short: async () => {
++    for (const [name, size] of [['laptop', LAPTOP], ['phone', { ...PHONE, viewport: { width: 390, height: 844 } }]]) {
++      const { context, page } = await openStudent({ studentId: PLAIN, ...size });
++      if (name === 'phone') await page.locator('.sv-bar [data-place="more"]').click();
++      await page.locator('[data-place="secureExams"]:visible').first().click();
++      await page.getByRole('heading', { level: 1, name: 'Tests & Exams' }).waitFor({ state: 'attached' });
++      await page.waitForTimeout(500);
++      const seen = await page.evaluate(() => ({ page: document.documentElement.scrollHeight, window: window.innerHeight }));
++      check(seen.page <= seen.window, `short ${name}: a place that fits does not scroll`, seen);
++      await context.close();
++    }
++  },
+   // The skip link is the first Tab stop, and every page opens at its top with focus on its heading.
+   top: async () => {
+     for (const [name, size] of [['phone', { ...PHONE, viewport: { width: 390, height: 844 } }], ['laptop', LAPTOP]]) {
+diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
+index ad07d218939c15400eae6ba726bc8e4df2475398..add5a68c666fd65ac6535cb1c7af666cdcb26151 100644
+--- a/tests/browser/newStudentViewPlaces.mjs
++++ b/tests/browser/newStudentViewPlaces.mjs
+@@ -269,6 +269,16 @@ const audit = async (view) => {
+         check(`${label}: no control smaller than the design that is not today's`, !worse.length, JSON.stringify(worse));
+         await before.context.close();
+       }
++      if (view.phone && place.question) {
++        // The question is a screen tall and starts below the page's own heading: its Submit once waited under a blank screen's end.
++        const send = await page.evaluate(() => {
++          const button = [...document.querySelectorAll('.portrait-action-bar button')].find((entry) => /^(Submit|Save answer)/.test(entry.textContent.trim()));
++          const box = button?.getBoundingClientRect();
++          const answer = document.querySelector('.portrait-action-bar')?.parentElement.querySelector('math-field')?.getBoundingClientRect();
++          return box && answer ? { answer: Math.round(answer.height), above: Math.round(box.top - answer.bottom), bottom: Math.round(box.bottom), window: window.innerHeight } : null;
++        });
++        check(`${label}: the answer's box and Submit under it are on the screen as the question opens`, send !== null && send.bottom <= send.window && send.answer >= 40 && send.above >= 0, JSON.stringify(send));
++      }
+       const found = await auditAccessibility(page, { name: label, viewport: view.name });
+       const violations = Object.values(found.details);
+       check(`${label}: axe`, violations.length === 0, JSON.stringify(violations.map((entry) => [entry.ruleId, entry.targets, entry.examples[0]?.summary])).slice(0, 400));
+diff --git a/tests/platform/newStudentViewFrameModels.test.mjs b/tests/platform/newStudentViewFrameModels.test.mjs
+index 7c8fd5b26a0febb4c77d69a572ee28053776967c..101be629c22683ffed9c4e17f8fe3336c4c76374 100644
+--- a/tests/platform/newStudentViewFrameModels.test.mjs
++++ b/tests/platform/newStudentViewFrameModels.test.mjs
+@@ -163,6 +163,8 @@ test('the breadcrumb runs from Home to the level, by place names, under the plac
+   assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_QUESTION, { titles: { [LEVEL.ASSIGNMENT]: 'Lesson 4' } }).map((crumb) => crumb.label), ['Home', 'Assignments', 'Lesson 4', 'This question']);
+   assert.deepEqual(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin: LEVEL.GRADES }).map((crumb) => crumb.level), [LEVEL.HOME, LEVEL.GRADES, LEVEL.ASSIGNMENT_RESULT]);
+   assert.deepEqual(studentFrameCrumbs(LEVEL.PATH_QUESTION).map((crumb) => crumb.label), ['Home', 'My Path', 'This session', 'This question']);
++  // An assignment's page opens before any work is done on it: the trail never calls it a result.
++  for (const origin of [null, LEVEL.GRADES]) assert.equal(studentFrameCrumbs(LEVEL.ASSIGNMENT_RESULT, { origin }).at(-1).label, 'This assignment');
+   // Its last crumb but one is where the Up place goes.
+   for (const [level, origin] of [[LEVEL.ASSIGNMENT_RESULT, LEVEL.GRADES], [LEVEL.ASSIGNMENT_QUESTION, null], [LEVEL.TEST_CYCLE, LEVEL.SECURE_EXAMS]]) {
+     const crumbs = studentFrameCrumbs(level, { origin });
+diff --git a/tests/platform/newStudentViewFrameRoutes.test.mjs b/tests/platform/newStudentViewFrameRoutes.test.mjs
+index 2cabb667e368a2c0b639cac32e358a936f5e633f..44fe45e75d17beff93c31c7760483ee1beb61edb 100644
+--- a/tests/platform/newStudentViewFrameRoutes.test.mjs
++++ b/tests/platform/newStudentViewFrameRoutes.test.mjs
+@@ -537,3 +537,38 @@ test('the account and the Rewards note say only what is known', async () => {
+     assert.equal(studentRewardsNote({ inventoryUnavailable: true, grants: [] }, null, now), '');
+   });
+ });
++
++test('the top bar says a lost connection while it is lost, in place of "Saved", and never over what it says of the work', async () => {
++  const React = (await import('react')).default;
++  for (const wide of [true, false]) {
++    await withChrome(async ({ draw, container }) => {
++      let onLine = true;
++      Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => onLine });
++      const heard = { online: new Set(), offline: new Set() };
++      window.addEventListener = (type, run) => { heard[type]?.add(run); };
++      window.removeEventListener = (type, run) => { heard[type]?.delete(run); };
++      const turn = (type, to) => React.act(async () => { onLine = to; heard[type].forEach((run) => run()); });
++      const said = () => find(container.querySelectorAll('header')[0], (element) => element.getAttribute('class') === 'sv-saved').map((element) => [element.getAttribute('data-save-tone'), element.textContent]);
++      // On a phone the top bar says only what is wrong.
++      const saved = wide ? [['saved', '✓ Saved']] : [];
++      const lost = [['offline', 'No internet connection']];
++      const routes = routesFor('connection', {});
++      await draw(frameWith(routes));
++      assert.deepEqual(said(), saved);
++      await turn('offline', false);
++      assert.deepEqual(said(), lost, 'at once, with no new draw by App');
++      // Work that is waiting, or needs the student, says more: its own words stay.
++      for (const saveStatus of [{ tone: 'offline', text: 'Offline, one answer is waiting' }, { tone: 'attention', text: 'Not saved yet' }]) {
++        await draw(frameWith(routes, { saveStatus }));
++        assert.deepEqual(said(), [[saveStatus.tone, saveStatus.text]]);
++      }
++      await draw(frameWith(routes, { saveStatus: null }));
++      assert.deepEqual(said(), lost);
++      await draw(frameWith(routes));
++      await turn('online', true);
++      assert.deepEqual(said(), saved, 'and gone when the connection is back');
++      await turn('offline', undefined);
++      assert.deepEqual(said(), saved, 'a browser that cannot say is never called offline');
++    }, { wide });
++  }
++});
+diff --git a/tests/platform/studentNextWork.test.mjs b/tests/platform/studentNextWork.test.mjs
+index 443c3e2ec61943b38d97baf81eab43166de9683f..c130a5276177f346faa083a25fecfdbf7ac12f2d 100644
+--- a/tests/platform/studentNextWork.test.mjs
++++ b/tests/platform/studentNextWork.test.mjs
+@@ -13,7 +13,8 @@ import { latePassCandidates, openLatePassWindows } from '../../src/platform/rewa
+ import { formatWhenTime } from '../../src/platform/student/studentWhen.js';
+ import { questionAddressFor, studentQuestionEntries } from '../../src/app/routes/questionAddress.js';
+ import { describeResultNextStep } from '../../src/platform/student/studentResultNextStep.js';
+-import { HELD_BY_TEACHER, NEXT_TAB, NEXT_TAB_ORDER, buildNextAssignments, nextDueText, nextGradeCell } from '../../src/platform/student/nextView/studentNextWork.js';
++import { TEST_CYCLE_DISCOVERY } from '../../src/platform/student/testCycleDiscovery.js';
++import { HELD_BY_TEACHER, NEXT_TAB, NEXT_TAB_ORDER, buildNextAssignments, nextChipFor, nextDueText, nextGradeCell } from '../../src/platform/student/nextView/studentNextWork.js';
+ import { nextContinueLabel, nextHeaderChips, nextHeaderDates, nextSectionRows, omittedIndicesOf } from '../../src/platform/student/nextView/studentNextPage.js';
+ 
+ const week = buildScreens();
+@@ -90,6 +91,24 @@ test('each row has one chip in words, and one button that does what it says', ()
+   for (const row of view.tabs.flatMap((tab) => tab.entries)) assert.ok(/[A-Za-z]/.test(row.chip.text), `${row.assignmentId}: a chip is never a symbol alone`);
+ });
+ 
++test('a phone row, which has no Due column, says when started work and a Test still to take are due', () => {
++  const phoneText = (row) => nextChipFor(row, { nowValue: NOW, dueInChip: true }).text;
++  const started = { questionsAttempted: 1, entry: { actionable: true }, dueAt: inHours(60) };
++  assert.equal(phoneText(started), `In progress · due ${nextDueText(started.dueAt, { nowValue: NOW })}`);
++  assert.equal(nextChipFor(started, { nowValue: NOW }).text, 'In progress', 'a laptop row has the Due column');
++  assert.equal(phoneText({ ...started, dueAt: null }), 'In progress');
++  const cycle = (testCycleKey, dueAt = inHours(4)) => ({ isTestCycle: true, statusLabel: 'Test ready', testCycleKey, dueAt });
++  for (const key of ['review', 'testPending', 'testReady', 'testInProgress']) {
++    assert.equal(phoneText(cycle(key)), `Test ready · due today ${formatWhenTime(new Date(inHours(4)))}`, key);
++    assert.match(phoneText(cycle(key, inHours(-60))), /^Test ready · was due [A-Z]/, key);
++    assert.equal(nextChipFor(cycle(key), { nowValue: NOW }).text, 'Test ready', key);
++  }
++  // Turned in, or on to corrections and a retest: the Test's own due date asks nothing of them.
++  for (const key of ['awaitingResults', 'corrections', 'retestReady', 'complete', 'opensLater']) assert.equal(phoneText(cycle(key)), 'Test ready', key);
++  // The keys are the ones the list's rows carry.
++  assert.deepEqual(['review', 'testPending', 'testReady', 'testInProgress'].filter((key) => !Object.values(TEST_CYCLE_DISCOVERY).includes(key)), []);
++});
++
+ test('closed work with nothing answered says Missing, not only Closed', () => {
+   const { closed: _, ...tracker } = TRACKER;
+   const screens = buildScreens({ tracker });
+diff --git a/tests/platform/studentQuestionFrame.test.mjs b/tests/platform/studentQuestionFrame.test.mjs
+index 7067b95914d06177e63690cce9ee308aa5c13c7e..fcfa651e6314f42e835254c7b03f103392a479ef 100644
+--- a/tests/platform/studentQuestionFrame.test.mjs
++++ b/tests/platform/studentQuestionFrame.test.mjs
+@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
+ import { parseAst } from 'rolldown/parseAst';
+ import { installMinimalDom } from './helpers/minimalDom.mjs';
+ import { parseCss } from './helpers/cssRules.mjs';
+-import { QUESTION_LAYOUT, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
++import { COLUMNS_QUERY, PHONE_QUERY, QUESTION_LAYOUT, SHORT_QUERY, questionLayout, questionUp, toolPressClosesSheet } from '../../src/app/student/next/questionFrameModel.js';
+ import { QUESTION_FORMATS_LESSON } from '../browser/teacherWorkflow/questionFormatsLesson.js';
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -310,6 +310,59 @@ test('Next and Previous go where the question says, and a closed question leaves
+   } finally { await server.close(); }
+ });
+ 
++test('the strip says a lost connection wherever the top bar is not drawn, and only there', async () => {
++  const { createServer } = await import('vite');
++  const server = await createServer({ configFile: false, root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, watch: null } });
++  const css = raw('src/components/student/next/studentQuestion.css');
++  try {
++    for (const [name, matches, inFullScreen] of [
++      ['a phone', [PHONE_QUERY], false],
++      ['a short window', [SHORT_QUERY], false],
++      ['a laptop', [COLUMNS_QUERY], true],
++      ['a narrow laptop', [], true],
++    ]) {
++      await withReact(async ({ React, container, render, caught }) => {
++        let onLine = true;
++        const heard = { online: new Set(), offline: new Set() };
++        Object.defineProperty(globalThis.navigator, 'onLine', { configurable: true, get: () => onLine });
++        window.addEventListener = (type, run) => { heard[type]?.add(run); };
++        window.removeEventListener = (type, run) => { heard[type]?.delete(run); };
++        window.matchMedia = (query) => ({ matches: matches.includes(query), addEventListener() {}, removeEventListener() {} });
++        globalThis.requestAnimationFrame ??= (run) => setTimeout(run, 0);
++        globalThis.cancelAnimationFrame ??= clearTimeout;
++        const strip = document.createElement('nav');
++        container.parentNode.appendChild(strip);
++        // helpers/minimalDom.mjs finds elements by tag name only; the frame asks for the strip by its class.
++        document.querySelector = (selector) => (selector === '.mathmaster-assignment-unified-top' ? strip : null);
++        const { default: Frame } = await server.ssrLoadModule(`/${NEXT}StudentQuestionFrame.jsx`);
++        const { questionFrameNow } = await server.ssrLoadModule(`/${NEXT}questionFrameStore.js`);
++        const turn = (to) => React.act(async () => { onLine = to; heard[to ? 'online' : 'offline'].forEach((run) => run()); });
++        const said = () => elements(strip).filter((element) => element.getAttribute('role') === 'status').map((element) => element.textContent);
++        const LOST = ['No internet connection'];
++        const host = { number: 1, count: 2, title: 'Lesson', sectionLabel: 'Classwork', backLabel: 'Home', leave() {}, collapsed: true, toggleNavigator() {}, dates: { dueLine: 'Due: Jun 1' } };
++        const draw = (given) => render(React.createElement(Frame, { host: given, touched: { current: true } }));
++        await draw(host);
++        assert.deepEqual(said(), [], name);
++        await turn(false);
++        assert.deepEqual(said(), inFullScreen ? [] : LOST, `${name}: ${inFullScreen ? 'the top bar says it' : 'the top bar is not drawn'}`);
++        await draw({ ...host, dates: { dueLine: null } });
++        assert.deepEqual(said(), inFullScreen ? [] : LOST, `${name}, a lesson with no due date`);
++        await draw(host);
++        if (inFullScreen) {
++          await React.act(async () => { await questionFrameNow().full.toggle(); });
++          assert.deepEqual(said(), LOST, `${name} in full screen`);
++        }
++        await turn(true);
++        assert.deepEqual(said(), [], `${name}: gone when the connection is back`);
++        assert.match(elements(strip).map((element) => element.textContent).join(), /Due: Jun 1/);
++        assert.deepEqual(caught, []);
++      });
++    }
++  } finally { await server.close(); }
++  // The three places the stylesheet takes the top bar away are the three above.
++  assert.equal([...css.matchAll(/^.*\.sv-top\b.*display: none !important;/gm)].length, 3);
++});
++
+ test('no file of the frame decides about a calculator, an answer or a grade', () => {
+   // Where a calculator that is offered opens is the frame's; whether one is offered is not. The file that places it knows
+   // of no question: it imports nothing and is given a box.

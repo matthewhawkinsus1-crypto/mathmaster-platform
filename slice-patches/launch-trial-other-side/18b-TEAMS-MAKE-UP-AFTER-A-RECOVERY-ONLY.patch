@@ -1,0 +1,330 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 08:08:08 +0000
+Subject: [PATCH] A finished make-up counts in TEAMS after a Recovery only
+
+A student who did only a Recovery on a closed lesson, and then finished the
+teacher's make-up, got nothing for it in TEAMS, where a student who did nothing
+at all got the make-up score. Both get it now, and the student's own card
+offers the make-up up to its cap. With no make-up finished the part stays
+blank, and no zero is sent.
+
+Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
+---
+ .../functions/shared/myTeamsGrades.mjs.json   |   8 +-
+ .../shared/teamsMakeupRules.mjs.json          |   4 +
+ .../notes/teams-card-part-never-done.md       |  19 +++-
+ functions/shared/myTeamsGrades.mjs            |  15 +--
+ functions/shared/teamsMakeupRules.mjs         |   6 +-
+ .../platform/myTeamsRecoveryOnlyCard.test.mjs |  17 +--
+ .../teamsMakeupAfterRecoveryOnly.test.mjs     | 101 ++++++++++++++++++
+ 7 files changed, 141 insertions(+), 29 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/functions/shared/teamsMakeupRules.mjs.json
+ create mode 100644 tests/platform/teamsMakeupAfterRecoveryOnly.test.mjs
+
+diff --git a/docs/plans/switch-ledger/functions/shared/myTeamsGrades.mjs.json b/docs/plans/switch-ledger/functions/shared/myTeamsGrades.mjs.json
+index 02de66962ec622b9db86f78a64b7c778f778ff01..4bb9c93f3a7069d55a2f57c73231b425d30c39d6 100644
+--- a/docs/plans/switch-ledger/functions/shared/myTeamsGrades.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/myTeamsGrades.mjs.json
+@@ -1,8 +1,4 @@
+ [
+-{"key":"284b1c2fa14cf3b2","at":"+844","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card and counts as 0 in the estimate; it was worded as turned in and left out."},
+-{"key":"38dc18c6a29c4666","at":"+377","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card and counts as 0 in the estimate; it was worded as turned in and left out."},
+-{"key":"45a750a273e7d841","at":"+210","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card and counts as 0 in the estimate; it was worded as turned in and left out."},
+-{"key":"70482f817146067b","at":"+167,2","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card and counts as 0 in the estimate; it was worded as turned in and left out."},
+-{"key":"8e993d8ab11ce363","at":"+170","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card and counts as 0 in the estimate; it was worded as turned in and left out."},
+-{"key":"aeb925e30f98b97c","at":"+108,2","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card and counts as 0 in the estimate; it was worded as turned in and left out."}
++{"key":"1eb8d682f7603ca3","at":"+206","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card, counts as 0 in the estimate, and is offered the teacher's make-up up to its cap (Q711, Q725)."},
++{"key":"85b5693b15d9481f","at":"+40","box":"d","what":"A part never done after a Recovery only is missing on the student's TEAMS card, counts as 0 in the estimate, and is offered the teacher's make-up up to its cap (Q711, Q725)."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/teamsMakeupRules.mjs.json b/docs/plans/switch-ledger/functions/shared/teamsMakeupRules.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c53a73a0e5e61dc1e1f181119b7e6fc92a6638c
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/teamsMakeupRules.mjs.json
+@@ -0,0 +1,4 @@
++[
++{"key":"0107b29864310aa5","at":"+726","box":"d","what":"A finished teacher's make-up raises a part never done after a Recovery only, as for a student who did nothing at all (Q725)."},
++{"key":"b86116862905dda5","at":"+84,4","box":"d","what":"A finished teacher's make-up raises a part never done after a Recovery only, as for a student who did nothing at all (Q725)."}
++]
+diff --git a/docs/plans/switch-ledger/notes/teams-card-part-never-done.md b/docs/plans/switch-ledger/notes/teams-card-part-never-done.md
+index 0c4a93524702b038d62cbd1afef6287227aef2cb..4a060394d5e291fa7a5e57c1b8e03e41f8b46cbd 100644
+--- a/docs/plans/switch-ledger/notes/teams-card-part-never-done.md
++++ b/docs/plans/switch-ledger/notes/teams-card-part-never-done.md
+@@ -1,14 +1,25 @@
+-# A part never done, on the student's own TEAMS card
++# A part never done after a Recovery only: the student's TEAMS card, and a teacher's make-up
+ 
+ Box **d**: a fix. On a closed lesson where a student did only a Recovery, each part they never did said "Turned in, not in TEAMS yet" on their own card, and the estimate left it out, so the estimate read higher than it should.
+ 
+ Such a part now says "Missing", and the estimate counts it as 0, as for any missing work. The card's words are unchanged: "It counts missing work as 0" was not true of these parts, and now is.
+ 
+-- No grade is changed and nothing different is sent to TEAMS: the part stays blank there (Q598).
++- With no make-up finished, the part stays blank in TEAMS and no zero is sent (Q598).
+ - The teacher's class outlook and the family message read the same card, so their count of missing work now has these parts too.
+-- The DOL's own Recovery is offered as before. A teacher's make-up is shown as a link, with no promise that it raises the grade: Sync does not raise such a part.
++- The DOL's own Recovery is offered as before. A teacher's make-up that raises the grade is offered up to its cap.
++
++## A finished make-up counts again (Q725)
++
++Between 28 December 2026 and this release, a student who did only a Recovery and then finished the teacher's make-up got nothing for it in TEAMS, where a student who did nothing at all got the make-up score. Both get it now.
++
++- A teacher has nothing to do. The published grades are rebuilt every 30 minutes, 6:00 to 22:00 Central, and the next Sync fills the blank.
++- A make-up finished before this release counts too, from the first publish after it.
++- What a teacher put in TEAMS is treated as for any student: a code, a cleared cell and a higher number stay. A lower number typed by hand is raised to the make-up score, as that rule does for everybody.
++- Google Classroom has no make-up raise: nothing changes there (Q603).
++
++## The rest
+ - Work that waits on the teacher (a held Recovery, a grade that needs review) still says it is turned in.
+ 
+ Functions only: no change to the site's own files, and nothing to run. The published copies already say which parts these are.
+ 
+-Held by `tests/platform/myTeamsRecoveryOnlyCard.test.mjs`.
++Held by `tests/platform/myTeamsRecoveryOnlyCard.test.mjs` and `tests/platform/teamsMakeupAfterRecoveryOnly.test.mjs`.
+diff --git a/functions/shared/myTeamsGrades.mjs b/functions/shared/myTeamsGrades.mjs
+index d25cb6e4905989fc1de1e12d94f008a5cffbf226..9fe75ce9b084eb0def9616d733eac5ffd1fc631d 100644
+--- a/functions/shared/myTeamsGrades.mjs
++++ b/functions/shared/myTeamsGrades.mjs
+@@ -37,7 +37,7 @@ import { teamsDay } from './teamsSyncEngine.mjs';
+ import { applyTeamsCategories, chosenTeamsTargets, findTeamsSendRequest, teamsMakeupKey, teamsRouteOf, teamsRoutesInForce, TEAMS_ROUTE_POSTS } from './teamsSyncServer.mjs';
+ import {
+   effectiveTeamsMakeupRules, isTeamsMakeupRaiseKey, raisedTeamsGrade, teamsHandMadeRaiseRule, teamsLessonRaiseRule, teamsMakeupOptionScore,
+-  TEAMS_NO_GRADE_REASON, teamsMakeupOptionKeyIn, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
++  isTeamsPartNeverDone, TEAMS_NO_GRADE_REASON, teamsMakeupOptionKeyIn, teamsMakeupNeedCount, TEAMS_MAKEUP_NEED_ALL,
+ } from './teamsMakeupRules.mjs';
+ import { DEFAULT_PASSING_SCORE } from './testCyclePolicy.mjs';
+ import { planTeamsMoves, planTeamsPassUses, TEAMS_MOVE_KINDS } from './myTeamsMoves.mjs';
+@@ -105,8 +105,6 @@ export const SEND_REASONS = Object.freeze({
+ 
+ /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
+ export const NO_GRADE_REASON = TEAMS_NO_GRADE_REASON;
+-/** What it says of a part never done by a student with only a Recovery on the lesson (gradeTransferProjection.js): blank in TEAMS, no zero sent. */
+-export const RECOVERY_ONLY_REASON = 'Only a Recovery is on record: left blank, no zero sent';
+ 
+ // 'review': a Unit Test's Review, its own Daily TEAMS assignment beside the
+ // Test (owner 2026-12-07; teamsSync.js buildTeamsSyncTargets).
+@@ -164,10 +162,8 @@ const rounded = (value) => (value === null ? null : Math.round(Number(value.toFi
+ // PAST_DUE: published as open, but its due date has passed. REOPENED: the
+ // teacher reopened it for this student, which holds the grade and opens
+ // nothing (studentAssignmentOverrides.mjs, resolveStudentDeadlines).
+-// LEFT_BLANK: never done, as NOTHING is, but the sync raises it from no
+-// make-up (teamsMakeupRules.mjs), so the card offers none as a raise.
+ const LESSON = Object.freeze({
+-  FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown', PAST_DUE: 'pastDue', REOPENED: 'reopened', LEFT_BLANK: 'leftBlank',
++  FINAL: 'final', OPEN: 'open', EXTENDED: 'extended', EXCUSED: 'excused', HELD: 'held', NOTHING: 'nothing', UNKNOWN: 'unknown', PAST_DUE: 'pastDue', REOPENED: 'reopened',
+ });
+ /** Why a student is withheld from a closed lesson (gradeTransferModel.js buildTransferUnit). Only an extension opens it again. */
+ export const WITHHELD_REASONS = Object.freeze({ EXTENSION: 'Active individual extension', REOPENED: 'Student explicitly reopened' });
+@@ -207,8 +203,7 @@ const publishedStateOf = (target, studentId) => {
+   const withheld = mine('withheld');
+   if (withheld) return { kind: text(withheld.reason) === WITHHELD_REASONS.EXTENSION ? LESSON.EXTENDED : LESSON.REOPENED };
+   const unresolved = mine('unresolved');
+-  if (unresolved && text(unresolved.reason) === RECOVERY_ONLY_REASON) return { kind: LESSON.LEFT_BLANK };
+-  if (unresolved) return { kind: text(unresolved.reason) === NO_GRADE_REASON ? LESSON.NOTHING : LESSON.HELD };
++  if (unresolved) return { kind: isTeamsPartNeverDone(unresolved.reason) ? LESSON.NOTHING : LESSON.HELD };
+   return { kind: target.closed === true ? LESSON.UNKNOWN : LESSON.OPEN };
+ };
+ 
+@@ -374,7 +369,7 @@ export const planMyTeamsGrades = ({
+       // Past due but not yet closed by the publish, or reopened by the
+       // teacher: no work the student does now is promised to count.
+       status = MY_TEAMS_STATUS.NOT_COUNTED_YET;
+-    } else if (state?.kind === LESSON.NOTHING || state?.kind === LESSON.LEFT_BLANK) {
++    } else if (state?.kind === LESSON.NOTHING) {
+       status = enrolledBy(dueDate) ? MY_TEAMS_STATUS.MISSING : MY_TEAMS_STATUS.NOT_COUNTED_YET;
+     } else if (state) {
+       // The lesson is closed and says nothing of this student.
+@@ -841,7 +836,7 @@ export const planMyTeamsGrades = ({
+       if (!item.lesson || !LATE_PASS_STEP_SECTIONS.includes(text(item.lesson.section))) return false;
+       if (!item.weighable || item.decided || item.inBasis === null || !isNumber(item.max) || item.inBasis >= item.max) return false;
+       if (state?.kind === LESSON.FINAL) return state.verdict !== true && state.holdRaise !== true;
+-      return (state?.kind === LESSON.NOTHING || state?.kind === LESSON.LEFT_BLANK) && item.status === MY_TEAMS_STATUS.MISSING;
++      return state?.kind === LESSON.NOTHING && item.status === MY_TEAMS_STATUS.MISSING;
+     }).map((item) => ({
+       itemKey: item.key, name: item.name, floor: item.inBasis, ceiling: item.max, max: item.max,
+       assignmentId: item.lesson.assignmentId, section: item.lesson.section,
+diff --git a/functions/shared/teamsMakeupRules.mjs b/functions/shared/teamsMakeupRules.mjs
+index 17dcc8ad49e59aaf523ddc6dde10bc74fdc9d4b2..dc654a2db3386a5deca90362df5a50cce7201f34 100644
+--- a/functions/shared/teamsMakeupRules.mjs
++++ b/functions/shared/teamsMakeupRules.mjs
+@@ -81,6 +81,10 @@ export const TEAMS_MAKEUP_RULE_LIMITS = Object.freeze({
+ });
+ /** What a published target says of a student with nothing turned in (gradeTransferModel.js buildTransferUnit). */
+ export const TEAMS_NO_GRADE_REASON = 'No finalized canonical grade';
++/** What it says of a part never done by a student with only a Recovery on the lesson (gradeTransferProjection.js): blank in TEAMS, no zero sent. */
++export const TEAMS_RECOVERY_ONLY_REASON = 'Only a Recovery is on record: left blank, no zero sent';
++/** The student never did this part, whichever of the two the target says: a finished make-up raises it, and the student's card counts it as not done. */
++export const isTeamsPartNeverDone = (reason) => [TEAMS_NO_GRADE_REASON, TEAMS_RECOVERY_ONLY_REASON].includes(text(reason));
+ /** "All of these": every option of the rule is needed. */
+ export const TEAMS_MAKEUP_NEED_ALL = 'all';
+ /** The part of an assignment an option names; '' is the whole assignment. */
+@@ -719,7 +723,7 @@ export const applyTeamsMakeupRules = ({ classId = '', classState = {}, targets =
+       const graded = new Set(rows.map((row) => text(row.studentId)));
+       unresolved = unresolved.filter((entry) => {
+         const studentId = text(entry?.studentId);
+-        if (!studentId || graded.has(studentId) || text(entry.reason) !== TEAMS_NO_GRADE_REASON) return true;
++        if (!studentId || graded.has(studentId) || !isTeamsPartNeverDone(entry.reason)) return true;
+         const option = optionFor(studentId);
+         let grade = option.final ? raisedTeamsGrade({ original: 0, score: option.score, cap: rule.cap }) : 0;
+         if (grade > 0) {
+diff --git a/tests/platform/myTeamsRecoveryOnlyCard.test.mjs b/tests/platform/myTeamsRecoveryOnlyCard.test.mjs
+index 34c17ff0e3564ad5882e5be97f931045948d9ac3..cd12ae49af1ce541fc5d8dae67cd94cbd83f6d20 100644
+--- a/tests/platform/myTeamsRecoveryOnlyCard.test.mjs
++++ b/tests/platform/myTeamsRecoveryOnlyCard.test.mjs
+@@ -9,8 +9,8 @@
+ import assert from 'node:assert/strict';
+ import test from 'node:test';
+ 
+-import { MY_TEAMS_STATUS as STATUS, planMyTeamsGrades, RECOVERY_ONLY_REASON } from '../../functions/shared/myTeamsGrades.mjs';
+-import { applyTeamsMakeupRules } from '../../functions/shared/teamsMakeupRules.mjs';
++import { MY_TEAMS_STATUS as STATUS, planMyTeamsGrades } from '../../functions/shared/myTeamsGrades.mjs';
++import { applyTeamsMakeupRules, TEAMS_RECOVERY_ONLY_REASON } from '../../functions/shared/teamsMakeupRules.mjs';
+ import { teamsMakeupKey } from '../../functions/shared/teamsSyncServer.mjs';
+ import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
+ 
+@@ -73,7 +73,7 @@ test('the estimate counts each part never done as 0', () => {
+ 
+ test('the card knows the publish\'s own words for such a part', () => {
+   const reasons = targetsFor(RECOVERY_ONLY).filter((target) => !target.key.endsWith('__warmup')).flatMap((target) => target.unresolved.map((entry) => entry.reason));
+-  assert.deepEqual(reasons, Array(3).fill(RECOVERY_ONLY_REASON));
++  assert.deepEqual(reasons, Array(3).fill(TEAMS_RECOVERY_ONLY_REASON));
+ });
+ 
+ test('work that waits on the teacher is still turned in: a held Recovery, and a grade held for another reason', () => {
+@@ -104,7 +104,7 @@ test('the DOL\'s own Recovery is offered up to its cap; a part with none is the
+   assert.deepEqual([part(card, 'classwork').makeup, part(card, 'classwork').whatIf], [null, null]);
+ });
+ 
+-test('a teacher\'s make-up is a link on such a part: the card promises no raise the sync will not send', () => {
++test('a teacher\'s make-up is offered on such a part up to its cap, as the sync will send it', () => {
+   const key = `${CLASS}__a1__classwork`;
+   const column = { id: 'C', name: 'Lesson 1 - classwork', category: 'Daily', markingPeriod: '3', assignedDate: '2026-11-13', dueDate: '2026-11-13', count: 1, max: 100, source: 'created', lessonKey: key };
+   const copy = { ...COPY, columns: [...COPY.columns, column] };
+@@ -112,12 +112,13 @@ test('a teacher\'s make-up is a link on such a part: the card promises no raise
+   const makeup = (rows) => ({ key: `${CLASS}__m1`, classId: CLASS, name: 'Make-up 1', category: 'Daily', dueDate: '2026-12-01', closed: true, countedWeight: 1, rows, withheld: [], excused: [], unresolved: [] });
+   const raisedBySync = (who) => applyTeamsMakeupRules({ classId: CLASS, classState, targets: [...targetsFor(who), makeup([{ studentId: 'u-ada', sisStudentId: '150001', grade: 95 }])] })
+     .targets.find((target) => target.key === key).rows.map((row) => row.grade);
+-  // The rule is read: the same make-up does raise the part of a student who did nothing at all.
++  // As for a student who did nothing at all.
+   assert.deepEqual(raisedBySync(NOTHING_DONE), [70]);
+-  assert.deepEqual(raisedBySync(RECOVERY_ONLY), []);
++  assert.deepEqual(raisedBySync(RECOVERY_ONLY), [70]);
+   const open = (who) => part(cardOf(who, { copy, classState, targets: [...targetsFor(who), { ...makeup([]), closed: false, dueDate: '2026-12-20' }] }), 'classwork');
+-  assert.deepEqual([open(NOTHING_DONE).status, open(NOTHING_DONE).makeup.label, open(NOTHING_DONE).whatIf], [STATUS.MISSING, 'Make-up 1', { min: 0, max: 70 }]);
+-  assert.deepEqual([open(RECOVERY_ONLY).status, open(RECOVERY_ONLY).makeup.label, open(RECOVERY_ONLY).whatIf], [STATUS.MISSING, 'Make-up 1', null]);
++  for (const who of [NOTHING_DONE, RECOVERY_ONLY]) {
++    assert.deepEqual([open(who).status, open(who).makeup.label, open(who).whatIf], [STATUS.MISSING, 'Make-up 1', { min: 0, max: 70 }]);
++  }
+ });
+ 
+ test('a Late Pass is thought of for such a part as for any missing one', () => {
+diff --git a/tests/platform/teamsMakeupAfterRecoveryOnly.test.mjs b/tests/platform/teamsMakeupAfterRecoveryOnly.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9dc593acf60802f61cd09e5627bf7282f2ca4211
+--- /dev/null
++++ b/tests/platform/teamsMakeupAfterRecoveryOnly.test.mjs
+@@ -0,0 +1,101 @@
++// A TEACHER'S MAKE-UP ON A PART NEVER DONE: TWO STUDENTS SIDE BY SIDE.
++//
++// Both left the Classwork of a closed lesson undone, and both then finished the
++// make-up the teacher put on it (a rule that raises, up to 70). One had done
++// nothing else on the lesson; the other had done only the Warm-Up Recovery.
++// The second got nothing from it between 28 December 2026 and this test's mend.
++// The targets come from the publish's own builder. Made-up students.
++import assert from 'node:assert/strict';
++import test from 'node:test';
++
++import { applyTeamsMakeupRules, isTeamsPartNeverDone, TEAMS_NO_GRADE_REASON, TEAMS_RECOVERY_ONLY_REASON } from '../../functions/shared/teamsMakeupRules.mjs';
++import { planTeamsTarget, TEAMS_CELL_STATUS } from '../../functions/shared/teamsSyncEngine.mjs';
++import { teamsMakeupKey } from '../../functions/shared/teamsSyncServer.mjs';
++import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
++
++const CLASS = 'alg1p1';
++const SECTION = '15001/05';
++const TEACHER = 'teacher@example.test';
++const KEY = `${CLASS}__a1__classwork`;
++const LESSON = {
++  id: 'a1', schemaVersion: 5, assignedClassIds: [CLASS], releaseAt: '2026-11-09T14:00:00Z', dueAt: '2026-11-13T22:00:00Z', lateDueAt: '2026-11-20T22:00:00Z',
++  sections: ['warmup', 'classwork'].map((role) => ({ role, questions: [{ id: `${role}-1` }] })),
++};
++const student = (id, sisStudentId, extra = {}) => ({ id, sisStudentId, classId: CLASS, gradesByAssignment: {}, ...extra });
++const DID_NOTHING = student('u-ben', '150002');
++const RECOVERY_ONLY = student('u-ada', '150001', { sectionRecoveryByAssignment: { a1: { warmup: { schemaVersion: 1, section: 'warmup', status: 'completed', type: 'recovery', rawScore: 80, cap: 90, opportunitiesUsed: 1 } } } });
++const classState = {
++  sections: [{ sectionRef: SECTION, label: '' }], columnMap: { [`${KEY}@${SECTION}`]: 'C' },
++  makeupRules: { [teamsMakeupKey(SECTION, 'C')]: { effect: 'raise', options: [{ assignmentId: 'm1', section: '', title: 'Make-up 1' }], need: 1, cap: 70, at: '2026-12-01T00:00:00Z', by: TEACHER } },
++};
++const published = (key, name, dueDate, extra) => ({ key, classId: CLASS, name, category: 'Daily', dueDate, closed: true, countedWeight: 1, rows: [], withheld: [], excused: [], unresolved: [], ...extra });
++
++const BOTH = [DID_NOTHING, RECOVERY_ONLY];
++/** The publish's rows and problems for the Classwork, with the make-up beside it as `makeup` says. */
++const raised = ({ makeup = { rows: BOTH.map((who) => ({ studentId: who.id, sisStudentId: who.sisStudentId, grade: 95 })) }, state = {} } = {}) => {
++  const { units } = projectGradeTransferUnits({ classes: [{ classId: CLASS, teacherOfRecord: TEACHER }], assignments: [LESSON], students: BOTH, teacherEmail: TEACHER, now: Date.parse('2026-12-03T18:00:00Z') });
++  const unit = units.flatMap((entry) => entry.sectionUnits || [entry]).find((entry) => entry.sectionKey === 'classwork');
++  assert.deepEqual(unit.allRows, [], 'neither student has a Classwork grade of their own');
++  const sisOf = (id) => BOTH.find((entry) => entry.id === id).sisStudentId;
++  const result = applyTeamsMakeupRules({
++    classId: CLASS, classState: { ...classState, ...state },
++    targets: [
++      published(KEY, 'Lesson 1 - Classwork', '2026-11-13', { unresolved: unit.problems.map(({ studentId, reason }) => ({ studentId, sisStudentId: sisOf(studentId), reason })) }),
++      ...(makeup ? [published(`${CLASS}__m1`, 'Make-up 1', '2026-12-01', makeup)] : []),
++    ],
++  });
++  return { ...result, classwork: result.targets.find((target) => target.key === KEY) };
++};
++const gradesIn = (target) => Object.fromEntries(target.rows.map((row) => [row.studentId, row.grade]));
++
++test('both finished the teacher\'s make-up: both get its score on the part they had not done', () => {
++  const { classwork, raised: count, makeupRaised } = raised();
++  assert.deepEqual(gradesIn(classwork), { 'u-ben': 70, 'u-ada': 70 });
++  assert.deepEqual(classwork.rows.map((row) => row.makeup), Array(2).fill({ from: 0, missing: true }));
++  assert.deepEqual([classwork.unresolved, count, makeupRaised], [[], 2, { [KEY]: { 'u-ben': 70, 'u-ada': 70 } }]);
++});
++
++test('no make-up score, no grade: the part stays blank, and no zero is sent', () => {
++  const blank = ({ classwork, raised: count, raisedChanged }) => {
++    assert.deepEqual([classwork.rows, count, raisedChanged], [[], 0, false]);
++    assert.deepEqual(Object.fromEntries(classwork.unresolved.map((entry) => [entry.studentId, entry.reason])), { 'u-ben': TEAMS_NO_GRADE_REASON, 'u-ada': TEAMS_RECOVERY_ONLY_REASON });
++  };
++  const rows = BOTH.map((who) => ({ studentId: who.id, sisStudentId: who.sisStudentId, grade: 95 }));
++  blank(raised({ makeup: null }));
++  blank(raised({ makeup: { closed: false, rows } }));
++  blank(raised({ makeup: { rows: rows.map((row) => ({ ...row, grade: 0 })) } }));
++  blank(raised({ makeup: { rows: rows.map((row) => ({ ...row, holdRaise: true })) } }));
++  blank(raised({ state: { makeupRules: { [teamsMakeupKey(SECTION, 'C')]: { ...classState.makeupRules[teamsMakeupKey(SECTION, 'C')], effect: 'link' } } } }));
++});
++
++test('a raise on record from before the rule was taken off is still the student\'s', () => {
++  const { classwork, raisedChanged } = raised({ makeup: null, state: { makeupRules: {}, makeupRaised: { [KEY]: { 'u-ada': 60 } } } });
++  assert.deepEqual([gradesIn(classwork), raisedChanged], [{ 'u-ada': 60 }, false]);
++});
++
++test('only the two ways a part can be never done are raised', () => {
++  [TEAMS_NO_GRADE_REASON, TEAMS_RECOVERY_ONLY_REASON].forEach((reason) => assert.equal(isTeamsPartNeverDone(reason), true, reason));
++  ['', undefined, 'Canonical grade needs review', 'Missing SIS student ID'].forEach((reason) => assert.equal(isTeamsPartNeverDone(reason), false, String(reason)));
++});
++
++test('Sync fills the blank, once; what a teacher put in TEAMS is treated as for any student', () => {
++  const target = { ...raised().classwork, teamsSectionRef: SECTION };
++  const gradebook = (value) => ({
++    sectionRef: SECTION, markingPeriods: [{ id: '3', start: '2026-10-20', end: '2027-01-15', locked: false }], roster: BOTH.map((who) => ({ sisStudentId: who.sisStudentId })),
++    columns: [{ id: 'C', name: target.name, category: 'Daily', markingPeriod: '3', assignedDate: '2026-11-13', dueDate: '2026-11-13', weight: 1, max: 100 }],
++    cells: { C: { 150002: value, 150001: value } },
++  });
++  const cells = (value, ledgerCell) => {
++    const plan = planTeamsTarget({ target, gradebook: gradebook(value), ledgerEntry: { columnId: 'C', created: false, cells: ledgerCell ? { 150002: ledgerCell, 150001: ledgerCell } : {} } });
++    const sent = plan.ops.filter((op) => op.type === 'importScores').flatMap((op) => op.rows.map((row) => row.grade));
++    // The two students are never treated differently.
++    assert.deepEqual(plan.cells[0].status, plan.cells[1].status);
++    return [plan.cells[0].status, sent];
++  };
++  assert.deepEqual(cells(undefined), [TEAMS_CELL_STATUS.QUEUED, [70, 70]]);
++  assert.deepEqual(cells(70, { value: 70, verifiedAt: '2026-12-02T00:00:00Z' }), [TEAMS_CELL_STATUS.VERIFIED, []], 'sent before: not sent again');
++  assert.deepEqual(cells(undefined, { value: 70, verifiedAt: '2026-12-02T00:00:00Z' }), [TEAMS_CELL_STATUS.PRESERVED, []], 'cleared by the teacher: left');
++  assert.deepEqual(cells('EX'), [TEAMS_CELL_STATUS.PRESERVED, []]);
++  assert.deepEqual(cells(85), [TEAMS_CELL_STATUS.PRESERVED, []], 'a higher number typed in TEAMS stays');
++  assert.deepEqual(cells(40), [TEAMS_CELL_STATUS.QUEUED, [70, 70]], 'a lower one is raised, as the rule does for everybody');
++});
+-- 
+2.43.0
+

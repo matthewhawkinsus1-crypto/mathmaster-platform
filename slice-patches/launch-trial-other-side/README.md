@@ -31,24 +31,44 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
 | `18-TEAMS-CARD-PART-NEVER-DONE` | `429c19798d7a330cc03f49deb95c92a5a0f2699ff2746d7ca4120da268766541` | `95ae9f0b29ae` | records lane, unchanged; Q711; audit six TAKE | nothing |
-| `19-TEST-SERVER-MARKED-ONLY` | `409363907d54385d8977119f0442252e8317ab161aa00611aeff32684ed62b9c` | `af6f2d296a2c` | built-in AI lane, unchanged; Q262; audit ten TAKE | nothing |
-| `20-WRITE-IT-AS-A-ROOT` | `790ba1a5eabbda57fda39d726688958bd32481642c4dceb673aad54badc11944` | `719bbc37555c` | built-in AI lane, unchanged; Q712; audit ten TAKE | nothing |
-| `21-CORRECTIONS-ON-HOLD` | `7c5d602c645060c1a7febe84ce04404729e7420e290c9d66c104b48dc21cedce` | `44edc5c5e724` | built-in AI lane, unchanged; Q712; audit ten TAKE (its page writes `7c5d602c645c`, a slip: this file gives the end tree it read, `695881437c57`) | nothing |
-| `22-GRADEBOOK-SAYS-WHAT-IT-FOUND` | `517581c1f4bbf6e3899f47b642f3a9a042e1a0920039bf5e8d240f96aff481a1` | `a6b8ce16a86e` | Grab the Graph lane 1a, unchanged; audit eight TAKE | nothing |
-| `23-INSPECT-A-RIGHT-ANSWER` | `f04cafcb7f0f7b30013cb7169d1883f516554ee9a61031c005d101303c22c9f0` | `c31f09d596a5` | Grab the Graph lane 1b, unchanged; audit eight TAKE | nothing |
-| `24-GRAB-THE-GRAPH` | `cfa930dbaf9b9be4cbda844cba0eeae09d55c3d1feda459921ac9b1274899645` | `57bdba7740c9` | Grab the Graph lane, its cut of 1c for this trial, switch off; Q718; audit eight TAKE on 1c `f6006b38bc59`, whose added and removed lines are the same | nothing |
-| `25-GRAB-THE-GRAPH-LEDGER-JOIN` | `b9f0f820fed8f6a98b3b70bef7e2b6a6f8cf814aec8020bd424e61ddb963fcc4` | `139103f9221c` | Grab the Graph lane 1d, records only, unchanged; audit eight TAKE | nothing |
-| `28-Row-48-settling-in` | `d6947591edab7637e2f2962e6f869edaf930bac2b00b5585fb57e7e567cdc75f` | `1571d5518863` | teacher view lane, its cut for this trial; Q347, Q720; audit nine TAKE on `7da88a0e5f42`, the same lines but for the ledger's | nothing |
-| `29-Row-33-page-fills-the-window` | `53c2cd8a630eb5148ef8f8ba9b112ec0c19e247ca129bcb616b63580ec0000e6` | `52de80ed1bfb` | teacher view lane, its cut for this trial; Q347; audit nine TAKE on `1c3842acc98d`, the same lines but for the ledger's | nothing |
-| `30-Ledger-joined-record-for-28` | `343b908d815509c257dbc05b80fa480866fd54f18bc2825d7d44485f584b1ee6` | `02221e7f2fed` | this lane's, records only | one record |
-| `31-REGRESSION-CALCULATOR-Y-COLUMN` | `3368213ac924bf213ac579040765fe90bae62dab53cb7778e7211f156370cf5e` | `7035e7465773` | demo school administrator lane 01, unchanged; the integrator's word; audit six TAKE (its page names trees, not sums: this file gives `f1df8339e5ce` on `7e54fc738`, as there) | nothing |
-| `32-SUPPORT-STATUS-LABEL` | `0811aa1ef24cde545a81de26dd38e8cdd539debf74c55e5e883ea6131a7df672` | `cf29e8ada983` | the same lane's 02, unchanged; the integrator's word; audit six TAKE (`db79e879d1e8`, as there) | nothing |
-| `33-THE-LAST-PLACES-FOLLOW-THE-DISTRICT` | `13cdbc315c31386911ef7e5a235a91db2060db645819d05e5176de6ffb7d4d33` | `88667b38bf42` | the re-cut of first day 05 to 07, unchanged; asks `SCREENS_FOLLOW_DISTRICT` only, off; Q705; audit three TAKE. Owed: that lane's ten browser jobs | nothing |
+| `18b-TEAMS-MAKE-UP-AFTER-A-RECOVERY-ONLY` | `72a6f7e6fbb3990948cc469284caeadffd6370cbcb128f83b3d4403823089a62` | `1680fe9b03ae` | records lane, unchanged; Q725; audit six TAKE; goes with 18 | nothing |
+| `19-TEST-SERVER-MARKED-ONLY` | `409363907d54385d8977119f0442252e8317ab161aa00611aeff32684ed62b9c` | `762de7cd366a` | built-in AI lane, unchanged; Q262; audit ten TAKE | nothing |
+| `20-WRITE-IT-AS-A-ROOT` | `790ba1a5eabbda57fda39d726688958bd32481642c4dceb673aad54badc11944` | `17441ba76ecb` | built-in AI lane, unchanged; Q712; audit ten TAKE | nothing |
+| `21-CORRECTIONS-ON-HOLD` | `7c5d602c645060c1a7febe84ce04404729e7420e290c9d66c104b48dc21cedce` | `8d2a1d681c12` | built-in AI lane, unchanged; Q712; audit ten TAKE (its page writes `7c5d602c645c`, a slip: this file gives the end tree it read, `695881437c57`) | nothing |
+| `22-GRADEBOOK-SAYS-WHAT-IT-FOUND` | `517581c1f4bbf6e3899f47b642f3a9a042e1a0920039bf5e8d240f96aff481a1` | `608a44ed64b6` | Grab the Graph lane 1a, unchanged; audit eight TAKE | nothing |
+| `23-INSPECT-A-RIGHT-ANSWER` | `f04cafcb7f0f7b30013cb7169d1883f516554ee9a61031c005d101303c22c9f0` | `281bb66d3f86` | Grab the Graph lane 1b, unchanged; audit eight TAKE | nothing |
+| `24-GRAB-THE-GRAPH` | `cfa930dbaf9b9be4cbda844cba0eeae09d55c3d1feda459921ac9b1274899645` | `22c1a42dbc1c` | Grab the Graph lane, its cut of 1c for this trial, switch off; Q718; audit eight TAKE on 1c `f6006b38bc59`, whose added and removed lines are the same | nothing |
+| `25-GRAB-THE-GRAPH-LEDGER-JOIN` | `b9f0f820fed8f6a98b3b70bef7e2b6a6f8cf814aec8020bd424e61ddb963fcc4` | `231efce317d3` | Grab the Graph lane 1d, records only, unchanged; audit eight TAKE | nothing |
+| `28-Row-48-settling-in` | `d6947591edab7637e2f2962e6f869edaf930bac2b00b5585fb57e7e567cdc75f` | `763aa0e1c12c` | teacher view lane, its cut for this trial; Q347, Q720; audit nine TAKE on `7da88a0e5f42`, the same lines but for the ledger's | nothing |
+| `29-Row-33-page-fills-the-window` | `53c2cd8a630eb5148ef8f8ba9b112ec0c19e247ca129bcb616b63580ec0000e6` | `956647e2a122` | teacher view lane, its cut for this trial; Q347; audit nine TAKE on `1c3842acc98d`, the same lines but for the ledger's | nothing |
+| `30-Ledger-joined-record-for-28` | `343b908d815509c257dbc05b80fa480866fd54f18bc2825d7d44485f584b1ee6` | `ba772d9fd9ea` | this lane's, records only | one record |
+| `31-REGRESSION-CALCULATOR-Y-COLUMN` | `3368213ac924bf213ac579040765fe90bae62dab53cb7778e7211f156370cf5e` | `0ffd6d03e252` | demo school administrator lane 01, unchanged; the integrator's word; audit six TAKE (its page names trees, not sums: this file gives `f1df8339e5ce` on `7e54fc738`, as there) | nothing |
+| `32-SUPPORT-STATUS-LABEL` | `0811aa1ef24cde545a81de26dd38e8cdd539debf74c55e5e883ea6131a7df672` | `9cc9d750ae03` | the same lane's 02, unchanged; the integrator's word; audit six TAKE (`db79e879d1e8`, as there) | nothing |
+| `33-THE-LAST-PLACES-FOLLOW-THE-DISTRICT` | `13cdbc315c31386911ef7e5a235a91db2060db645819d05e5176de6ffb7d4d33` | `b7f8c0199577` | the re-cut of first day 05 to 07, unchanged; asks `SCREENS_FOLLOW_DISTRICT` only, off; Q705; audit three TAKE. Owed: that lane's ten browser jobs | nothing |
+| `33b-WORDS-THE-DISTRICT-DOES-NOT-HAVE` | `f3a88a63214a2fda7cbd35184862f86dd2cf663cecf24b233de6d1bb7fe6f964` | `b679f27f6333` | demo school administrator lane 03, cut after 33, unchanged; off; the integrator's word; audit six TAKE | nothing |
 
 The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 takes off: the list goes on the line only once the owner's yes to them is in by number (Q740).
-18 does not go on the line without the records lane's second part (Q725).
 
-**A pair kept OFF the line: `pair-off-the-line/`.** They apply after 32.
+**Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
+
+**The first step ends at 33b**, tree `b679f27f6333`. **The second step is the new student view's groups 5 to 9**, off; the first does not wait for it.
+
+| # | sha256 | Tree after | From | Joined by hand |
+| --- | --- | --- | --- | --- |
+| `34-NEW-STUDENT-VIEW-GROUP-5-GRADES` | `b82518dbcb0888c38094ef0806b7781462f94b783e49e0dbcd2755bd5f49ce4d` | `a2afff8d8ee7` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `35-NEW-STUDENT-VIEW-GROUP-6-WAY-OUT-AND-LIVE` | `2ffda948bf05908deddf2b493ab74249af4002328ea12508ffe73f9e68849938` | `92a47e03588f` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `36-NEW-STUDENT-VIEW-GROUP-7-PLACES` | `8951a2062b301f8338d3a5dc3165b9ca4316fb3b34fc877d184aee19bf549762` | `60084d8342b7` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `37-NEW-STUDENT-VIEW-GROUP-8-HOME-ON-DEMAND` | `2fab8e6f0e12e4f2bdb239fefdb9c58c9a6805ef3165ff249e5f3a32dfb44c42` | `092891158a8a` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `38-NEW-STUDENT-VIEW-GROUP-9-NEW-HOME` | `211a9dd3b73e81d65773c2797f6bdda31a869d7535aed8a96796ea8e630080fb` | `28c572facb43` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `39-NEW-STUDENT-VIEW-GROUP-9-LATE-ANSWERS-ON-HOME-OWNER` | `9b239e65cf1238d8dbd824cb22ba0630101ae0cf195c0c3c35df72350c1bd173` | `b0e1b185601a` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `40-NEW-STUDENT-VIEW-WALK-FIXES` | `c24f699862d5addba23fdb02675f7ffcfd6dbaff2c84819f926743ad9743e867` | `d7f293956ab6` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `41-NEW-STUDENT-VIEW-SAVED-WORDS-WHEN-CLOSED` | `f90c897d1bd894d36ff07f6ed7875dedad24c5d105f7788bf598b1b85a13a965` | `cf0e6ae3e6d1` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `42-NEW-STUDENT-VIEW-CALCULATOR-PLACE-LATER` | `00a2a6faf38d41655f6704e3b5614ed11e2d2497a52827a07e7b5a4bbc02ffa9` | `b68f58895f2f` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `43-NEW-STUDENT-VIEW-RECORDS-IF-TAKEN-TOGETHER` | `cf0eec58a5dd49af8c401ac8b486e88769110b213982a451966da26d51afa6e8` | `77d699ca383f` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `44-NEW-STUDENT-VIEW-CALCULATOR-BEFORE-THE-FRAME` | `f252dfcfc223529432526b675f8e40dad80e6c80f608a45c372b2fe9e17f09a4` | `c9b009a4bf44` | polish fixes lane, unchanged; off; Q704, Q723; audit six TAKE | nothing |
+| `45-Ledger-joined-record-for-44` | `6f21d50e324ef764c526899c45a07bce46cb429c7c4d3a40a46141030d891fb9` | `d1714262a568` | this lane's, records only | one record |
+
+**A pair kept OFF the line: `pair-off-the-line/`.** They were cut after 32.
 
 | # | sha256 | Tree after 32 | From |
 | --- | --- | --- | --- |
@@ -63,10 +83,6 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 **Waiting for the owner's yes, not on the list:** the tool-sample lane's set (`claude/lane-tool-sample-never-graded` at `9cb900912`; audit ten TAKE). Its 1 to 8
 add bytes to the first loads, asked as Q737; its 9, 10 and two counts, Q738. Tried after 32: 1 to 8 join, with both sides kept in
 `TransformationsLab.jsx` (two imports) and its ledger record; tree `c965e90e0821`.
-
-**Ready, waiting for the integrator's word, not on the list:** the new student view's groups 5 to 9, off (`claude/lane-polish-fixes` at `85b2832933`,
-`slice-patches/new-student-view/`, 1 to 11 with 1 from `on-the-trial-line/`; audit six TAKE). Tried after 33: all eleven apply; tree `a44b416b39e3`.
-From `9c9f13f81` one joined ledger record is owed, in `StudentNextAssignment.jsx`; this lane writes it.
 
 **Left out:** first day 05 to 07 as first cut (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; 33 replaces them); track 3 (cut again after 33);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
