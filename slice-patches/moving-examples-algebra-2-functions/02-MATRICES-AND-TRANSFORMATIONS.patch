@@ -9,21 +9,21 @@ index 000000000..d08a62ace
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
 new file mode 100644
-index 000000000..252fb213e
+index 000000000..5fe79aeb0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b074a691b464f0db","at":"+1,225 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"67918a9631345f7f","at":"+1,225 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
 new file mode 100644
-index 000000000..5f9320019
+index 000000000..7ae4afe93
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"4748af439851ed37","at":"+1,309 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"607a567f36062002","at":"+1,309 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day1.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day1.js
 new file mode 100644
@@ -111,7 +111,7 @@ index 000000000..1d4e0c5a0
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js
 new file mode 100644
-index 000000000..3e823c58b
+index 000000000..94806a80f
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l2-day2.js
 @@ -0,0 +1,225 @@
@@ -135,7 +135,7 @@ index 000000000..3e823c58b
 +        { line: { from: '\\left|x - 5\\right|', doing: '\\left|x - 5\\right| \\ge 0', gives: 'x - 5 = 0' }, keeps: 'words', because: 'an absolute value is smallest when what is inside is 0', ...w('The V turns where the part in bars is smallest.', 'The bars give a distance, and no distance is less than 0.', 'La V gira donde la parte entre barras es la menor.', 'Las barras dan una distancia, y ninguna distancia es menor que 0.') },
 +        { line: { from: 'x - 5 = 0', doing: 'x - 5 + 5 = 0 + 5', gives: 'x = 5' }, keeps: 'solutions', ...w('Find the x that makes the inside 0.', 'This is how far across the turn is.', 'Halla la x que hace 0 lo de adentro.', 'Esto dice cuán a la derecha está el giro.') },
 +        { line: { from: '\\left|x - 5\\right| + 2', doing: '\\left|5 - 5\\right| + 2', gives: '2' }, keeps: 'value', with: { x: 5 }, ...w('Put 5 in to find the height.', 'The bars give 0, so only the 2 is left.', 'Pon 5 para hallar la altura.', 'Las barras dan 0, así que solo queda el 2.') },
-+        { plane: { points: [[4, 3], [5, 2], [6, 3]], on: ['y = \\left|x - 5\\right| + 2', 'y = \\left|x - 5\\right| + 2', 'y = \\left|x - 5\\right| + 2'] }, ...w('Plot it with a point on each side.', 'Both neighbors are higher, so this is the lowest point.', 'Márcalo con un punto a cada lado.', 'Los dos vecinos están más arriba, así que este es el punto más bajo.') },
++        { plane: { points: [[1, 6], [5, 2], [9, 6]], on: ['y = \\left|x - 5\\right| + 2', 'y = \\left|x - 5\\right| + 2', 'y = \\left|x - 5\\right| + 2'] }, ...w('Plot it with a point on each side.', 'The points on both sides are higher, so this is the lowest point.', 'Márcalo con un punto a cada lado.', 'Los puntos de los dos lados están más arriba, así que este es el punto más bajo.') },
 +      ],
 +      proof: 'words',
 +      because: 'the inside is 0 at x = 5, and there the output is 2',
@@ -342,7 +342,7 @@ index 000000000..3e823c58b
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
 new file mode 100644
-index 000000000..387199910
+index 000000000..6f963cf75
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-t2-l3.js
 @@ -0,0 +1,309 @@
@@ -360,8 +360,8 @@ index 000000000..387199910
 +    {
 +      id: 'money-from-one-row',
 +      covers: ['h:l3m-wu-1'],
-+      problem: 'A fair keeps tickets sold in two tables. The rows are 10 dollar and 30 dollar tickets. The columns are morning and evening. How much money came from 30 dollar evening tickets? How many were sold in the morning?',
-+      es: { problem: 'Una feria anota los boletos vendidos en dos tablas. Las filas son boletos de 10 dólares y de 30 dólares. Las columnas son mañana y noche. ¿Cuánto dinero vino de los boletos de 30 dólares de la noche? ¿Cuántos se vendieron en la mañana?', answer: '3150 dólares; en la mañana se vendieron 30' },
++      problem: 'A fair keeps tickets sold in two tables. The rows are 10 dollar and 30 dollar tickets. The columns are morning and evening. How much money came from 30 dollar evening tickets? How many 30 dollar tickets were sold in the morning?',
++      es: { problem: 'Una feria anota los boletos vendidos en dos tablas. Las filas son boletos de 10 dólares y de 30 dólares. Las columnas son mañana y noche. ¿Cuánto dinero vino de los boletos de 30 dólares de la noche? ¿Cuántos boletos de 30 dólares se vendieron en la mañana?', answer: '3150 dólares; se vendieron 30 boletos de 30 dólares en la mañana' },
 +      start: '30(60 + 45)',
 +      steps: [
 +        { line: { from: ['\\text{Friday, Saturday}'], doing: [`${m([40, 15], [12, 60])} \\quad ${m([35, 22], [18, 45])}`], gives: ['60, \\quad 45'] }, keeps: 'words', because: 'the two tables are the data; row 2 is the 30 dollar tickets and column 2 is the evening, so the cells are 60 and 45', ...w('Go to row 2, the 30 dollar tickets. Then go to column 2, evening.', 'The row says the price. The column says when.', 'Ve a la fila 2, los boletos de 30 dólares. Luego a la columna 2, la noche.', 'La fila dice el precio. La columna dice cuándo.') },
@@ -370,7 +370,7 @@ index 000000000..387199910
 +        { line: { from: ['12 + 18'], doing: ['18 + 12'], gives: ['30'] }, keeps: 'value', ...w('Now the morning ones: row 2, column 1 of each table.', 'To compare kinds of tickets, find a total like this for each kind.', 'Ahora los de la mañana: fila 2, columna 1 de cada tabla.', 'Para comparar tipos de boletos, halla un total así para cada tipo.') },
 +      ],
 +      answer: '3150',
-+      answerSays: '3150 dollars; 30 were sold in the morning',
++      answerSays: '3150 dollars; 30 of the 30 dollar tickets were sold in the morning',
 +    },
 +    {
 +      id: 'add-cell-by-cell',

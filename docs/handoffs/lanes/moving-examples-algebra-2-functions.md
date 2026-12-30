@@ -6,32 +6,35 @@
 
 | | Questions |
 | --- | --- |
-| Can have an example now | 202 |
+| Can have an example now | 200 |
 | Wait for a drawing kind: a curve | 31 |
 | Wait for a drawing kind: a number line | 11 |
 | Refused by the checker | 4 |
 | Left out by choice | 1 |
+| Wait for the first lane: the checker and the player disagree about a card | 2 |
 
 ## Patches (`slice-patches/moving-examples-algebra-2-functions/`, each NOT APPLIED)
 
-**01**, `671c6bf3efb9`, tree `6dfb800e415c` to `c31f56916af9`: 34 examples, 41 questions. **The auditor's verdict on the cut before, `c8405d944890`: TAKE WITH CHANGES, one change:** one problem gave a number its own working did not. Mended, and sent again. (`69d72a7b6502`, the first cut, had wordings that pointed at what another question of the same lesson asks.)
+| | sha256 | Tree after | Examples | Questions | Auditor |
+| --- | --- | --- | --- | --- | --- |
+| 01 | `671c6bf3efb9` | `c31f56916af9` | 34 | 41 | One change asked, made and seen. **The whole suite is owed.** |
+| 02 | `2b3e95feb405` | `7bf3531fcd0d` | 35 | 42 | TAKE WITH CHANGES: two examples, both mended. **To be seen again.** |
+| 03 | `08bbccb1c407` | `b9b982c2f80d` | 58 | 49 | Sent |
+| 04 | `5167c788fa2c` | `a83d807f2251` | 71 | 68 | Sent |
 
-- Since then every problem of all four batches is compared with its working, and every written answer with the answer checked, by a script and by reading what it found. Nothing else was wrong.
+198 examples, 200 questions. The start is the tree `6dfb800e415c`.
 
-- The checker: 0 faults, with and without the first lane's 02. Ledger 0.
-- Played on the sealed rig (`946e22f43098`, "proved") with the first lane's 02: every step of all 34, at 1366 by 768 and 360 by 740.
-- **No Spanish-speaking teacher has read the Spanish.**
-- **Still to run before READY:** the whole suite and `tests/tools`, a build with the switch off against the base, first load, and every test that names a changed file.
-
-**02**, `8be37385dd39`, not changed, only the tree under it, tree `c31f56916af9` to `8398e1475a07`: 35 examples, 42 questions. **Sent to the auditor.** The checker: 0 faults. Ledger 0. On its own tree the plan checks pass 15 of 15 and `switchLedger` 14 of 14. Every step of all 35 played as above. The same is still to run, and the Spanish is as unread.
-
-**Seen with all four batches in, before later changes to wording and numbers only:** with the switch off the built site is the base's, byte for byte (746 files), and first load is 0 / 0 / 0.
-
-Batches 3 and 4 are written and being played.
+- The checker: 0 faults in all ten files. Ledger 0 after each cut.
+- Played on the sealed rig (`946e22f43098`, "proved") with the first lane's 02: every step of every example, at 1366 by 768 and 360 by 740, and again for each one changed since.
+- By script, then by reading: every problem against its working, every written answer against the answer checked, and no checked line uses a function whose rule is not written out.
+- Every question tried with 60 made-up assignments as well as 30 made-up students. One question has no safe example for 1 assignment in 60; today's example stays there.
+- **The owner's answer ME1:** written examples wait for their audit, his own yes and a Spanish-speaking teacher's read. **No Spanish-speaking teacher has read the Spanish.**
+- **Being run on the last tree:** the whole suite and `tests/tools`, the build with the switch off against the base, and first load.
 
 ## For the first lane
 
 - The checker did not compare a problem's numbers with its working. It has my script for that, and one that varies the assignment.
+- A question can borrow the card of an earlier question on its skill. The player then shows only that card, and the checker refuses the plan that names it. Two questions wait for that.
 - A half-open interval such as `$(-2, 4]$` is drawn wrongly on the board, and no check sees it. Written `\left(-2, 4\right]` it is right.
 - Fractions in lines set one under the other touch each other. I give each its own step.
 - A matrix written after `=` is broken onto two lines by the phone rule in 02. I write `A \colon`.
