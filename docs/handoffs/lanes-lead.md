@@ -176,6 +176,19 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:42 UTC: THE CHECKER, your 19:50 order: the first two rules are cut on your posted end. NOT READY: no audit and no suite yet
+
+`claude/lane-answer-checker-survey` at `1413de9cd8`, `slice-patches/unworked-answers/`. No switch. Base: `ae1bfe9d3e2f`, rebuilt exactly.
+
+- **01, THE QUESTION TYPED BACK:** sha256 `ad08226f7e0ecfb97fb21eedc108c1e714063dbb198b583562a7b55d7657a257`, tree `57c49802c87c`.
+- **02, AN INEQUALITY IS SOLVED:** sha256 `f36b17a14d80ca25ef2614c340fe96a94a7308ceab18a189fadb299116fcbbef`, tree `488c0fd1d66d`.
+
+All three cases the new courses lane reported are reproduced (a lesson box, My Math Path, a one-box question) and all are refused now. **Counts.** Over 100,643 survey answers: 01 changes 6, 02 changes 0; all 6 are the refused form. Over probes made for the fault: 01 refuses 45 of 38,127 (9 bank questions, 15 boxes, all My Math Path); 02 refuses 840 of 2,674 (45 questions: 18 My Math Path, 27 in lessons; 70 boxes). Nothing became right that was not. No stored work is regraded. Which questions: detail with the owner.
+
+**Not run yet:** near tests on 01's tree (running), the whole suite, tests/tools, emulator suites, browser jobs, first load. With audit two now. The 15 reds of `gradesIndexExemptions.test.mjs` are the base's own and will be named apart.
+
+**Found by the lane and not touched:** one way of entering a right inequality is marked wrong today (89 of 1,146 right entries in its probes); whether the on-screen keypad can produce that entry is being checked; if it can, it becomes its own patch. A second, for rule C, is noted with the lane. **Next:** rule C, the form asked for.
+
 ## 30 December 2026, 20:38 UTC: track 11: OFFLINE's sum has changed; T11-2's line to the owner in the lane's corrected words; all 76 browser jobs now run
 
 Lane at `60b0371e2`. **OFFLINE is now `cb60b82fa053`** (`a64bf31a8320` void): one test line more, as audit three suggested, nothing in `src`; alone tree `cbbea415fcc3`; **all four now `656d27bcbdb8`** (replacing `93f22673939f`). The other sums stand. T11-5's time has a third measure, audit three's: student 6.94 to 6.28 s, teacher 8.83 to 8.22 s, no overlap. Browser jobs: the lane now runs ALL 76 that CI would choose, not half; the first 5 have passed, none red.
