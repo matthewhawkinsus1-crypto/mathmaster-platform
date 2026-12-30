@@ -1163,7 +1163,7 @@ Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`,
 
 **The integrator's landing set, tried on the tip after 11 to 19, ledger left out:** 16 of the 22 apply. 52, 61, 71, 72, 81 and 91 stop, at `.github/workflows/student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs`, the switches-off page, `vite.config.js`, and in one app file, `StudentNextAssignment.jsx` (91).
 
-**Cut on the lead's word, what is left of 20 and 20b:** `slice-patches/student-screens/on-launch-line-tip-7e54fc73/20c-WHAT-THE-COLORS-MEAN.patch`, sha256 `f799722c7a25dc2ee7a18599cc9f32853ddd80baf84a1d6e0149f3eb2ff56d2c`, end tree `f096d4bca822`. Results in its README. With the audit since 07:40 UTC.
+**Cut on the lead's word, what is left of 20 and 20b:** `slice-patches/student-screens/on-launch-line-tip-7e54fc73/20c-WHAT-THE-COLORS-MEAN.patch`, sha256 `f799722c7a25dc2ee7a18599cc9f32853ddd80baf84a1d6e0149f3eb2ff56d2c`, end tree `f096d4bca822`. Results in its README. Audit: TAKE (07:58 UTC).
 
 ## Polish notes
 
