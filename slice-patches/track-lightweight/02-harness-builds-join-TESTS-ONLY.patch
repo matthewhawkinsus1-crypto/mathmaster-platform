@@ -1,0 +1,124 @@
+diff --git a/tests/browser/harnessProduction.config.mjs b/tests/browser/harnessProduction.config.mjs
+index 01e2a96f2..90731cb7b 100644
+--- a/tests/browser/harnessProduction.config.mjs
++++ b/tests/browser/harnessProduction.config.mjs
+@@ -18,6 +18,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { defineConfig } from 'vite';
+ import react from '@vitejs/plugin-react';
++import { joinFirstLoad } from '../../scripts/lib/firstLoadChunks.mjs';
+ import { preloadOnlyWhatIsMissing } from '../../scripts/lib/modulePreload.mjs';
+ 
+ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+@@ -27,16 +28,20 @@ const pages = String(process.env.HARNESS || 'tests/browser/studentUxPlatform.htm
+ // As vite.config.js: each import()'s preload list names only the files not
+ // already loaded when it runs (scripts/lib/modulePreload.mjs).
+ const preload = preloadOnlyWhatIsMissing();
++// And its first load is joined (scripts/lib/firstLoadChunks.mjs), for a page
++// that opens the app; a page of single components holds nothing to join.
++const firstLoad = joinFirstLoad();
+ 
+ export default defineConfig({
+   root,
+-  plugins: [react(), preload.plugin],
++  plugins: [react(), preload.plugin, firstLoad.plugin],
+   build: {
+     outDir: path.resolve(root, process.env.OUT_DIR || 'dist-harness'),
+     emptyOutDir: true,
+     modulePreload: { resolveDependencies: preload.resolveDependencies },
+     rollupOptions: {
+       input: Object.fromEntries(pages.map((page) => [path.basename(page, '.html'), path.resolve(root, page)])),
++      output: { codeSplitting: firstLoad.codeSplitting },
+     },
+   },
+ });
+diff --git a/tests/browser/teacherWorkflow/vite.production.config.mjs b/tests/browser/teacherWorkflow/vite.production.config.mjs
+index 424610070..29ebc5cc5 100644
+--- a/tests/browser/teacherWorkflow/vite.production.config.mjs
++++ b/tests/browser/teacherWorkflow/vite.production.config.mjs
+@@ -24,6 +24,7 @@ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { defineConfig } from 'vite';
+ import harness from './vite.config.mjs';
++import { joinFirstLoad } from '../../../scripts/lib/firstLoadChunks.mjs';
+ import { preloadOnlyWhatIsMissing } from '../../../scripts/lib/modulePreload.mjs';
+ 
+ const here = path.dirname(fileURLToPath(import.meta.url));
+@@ -31,12 +32,20 @@ const root = path.resolve(here, '../../..');
+ // As vite.config.js: each import()'s preload list names only the files not
+ // already loaded when it runs (scripts/lib/modulePreload.mjs).
+ const preload = preloadOnlyWhatIsMissing();
++// And its first load is joined (scripts/lib/firstLoadChunks.mjs), but for one
++// file, `start`: here it would hold the stand-in for Firestore, which waits, as
++// it loads, for the lesson a page asks for (`?questions=`). That lesson would
++// import the file that waits for it: neither ends, and the page stays blank
++// without an error. No module of the app waits as it loads.
++const firstLoad = joinFirstLoad();
++const [joined] = firstLoad.codeSplitting.groups;
++const groups = [{ name: (id) => (joined.name(id) === 'start' ? null : joined.name(id)) }];
+ 
+ export default defineConfig({
+   ...harness,
+   // Production mode even when a caller's shell sets NODE_ENV for its tools.
+   mode: 'production',
+-  plugins: [...harness.plugins, preload.plugin],
++  plugins: [...harness.plugins, preload.plugin, firstLoad.plugin],
+   resolve: { ...harness.resolve, dedupe: ['mathjs'] },
+   build: {
+     outDir: path.resolve(root, process.env.OUT_DIR || 'dist-harness'),
+@@ -44,6 +53,9 @@ export default defineConfig({
+     sourcemap: process.env.SOURCEMAP === 'off' ? false : 'hidden',
+     ...(process.env.MINIFY === 'off' ? { minify: false } : {}),
+     modulePreload: { resolveDependencies: preload.resolveDependencies },
+-    rollupOptions: { input: { harness: path.join(here, 'index.html') } },
++    rollupOptions: {
++      input: { harness: path.join(here, 'index.html') },
++      output: { codeSplitting: { ...firstLoad.codeSplitting, groups } },
++    },
+   },
+ });
+diff --git a/tests/platform/firstLoadChunks.test.mjs b/tests/platform/firstLoadChunks.test.mjs
+index b2d32509f..ec4f283ed 100644
+--- a/tests/platform/firstLoadChunks.test.mjs
++++ b/tests/platform/firstLoadChunks.test.mjs
+@@ -215,13 +215,33 @@ test('a build stops when a module named as left out makes two files import each
+   }
+ });
+ 
+-test('vite.config.js asks for the join', async () => {
+-  const { default: config } = await import('../../vite.config.js');
+-  const { plugins, build: options } = config();
+-  assert.ok(plugins.flat().some((plugin) => plugin?.name === 'mathmaster:join-first-load'), 'the plan is never made');
+-  const { codeSplitting } = options.rolldownOptions.output;
+-  assert.equal(codeSplitting.groups.length, 1);
+-  assert.equal(codeSplitting.includeDependenciesRecursively, false, 'a group would take in what its modules import, whatever arrival it is for');
++test('the production build and the production-built harnesses ask for the join', async () => {
++  const at = (file) => path.join(repo, file).split(path.sep).join('/');
++  const graph = new Map(Object.entries({
++    'src/main.jsx': { importedIds: ['src/changing.js', 'src/steady.js'], dynamicallyImportedIds: ['src/App.jsx'] },
++    'src/changing.js': { dynamicallyImportedIds: ['src/later.js'] },
++    'src/App.jsx': { importedIds: ['src/home.js'] },
++  }).map(([file, { importedIds = [], dynamicallyImportedIds = [] }]) => [at(file), { importedIds: importedIds.map(at), dynamicallyImportedIds: dynamicallyImportedIds.map(at) }]));
++  const modules = [...graph.keys(), ...['src/steady.js', 'src/home.js', 'src/later.js'].map(at)];
++  const teacherHarness = 'tests/browser/teacherWorkflow/vite.production.config.mjs';
++  for (const file of ['vite.config.js', teacherHarness, 'tests/browser/harnessProduction.config.mjs']) {
++    const { default: exported } = await import(`../../${file}`);
++    const { plugins, build: options } = typeof exported === 'function' ? exported() : exported;
++    const plugin = plugins.flat().find((each) => each?.name === 'mathmaster:join-first-load');
++    assert.ok(plugin, `${file}: the plan is never made`);
++    const { codeSplitting } = (options.rolldownOptions || options.rollupOptions).output;
++    assert.equal(codeSplitting.groups.length, 1, file);
++    assert.equal(codeSplitting.includeDependenciesRecursively, false, `${file}: a group would take in what its modules import, whatever arrival it is for`);
++    // The two halves are one pair: the groups are the plan this plugin made.
++    plugin.configResolved({ root: repo });
++    plugin.buildEnd.call({ getModuleIds: () => modules, getModuleInfo: (id) => graph.get(id) || null });
++    const [{ name }] = codeSplitting.groups;
++    assert.equal(name(at('src/steady.js')), 'startSteady', file);
++    assert.equal(name(at('src/home.js')), 'homeSteady', file);
++    assert.equal(name(at('src/later.js')), null, file);
++    // Its stand-in for Firestore would be in `start`, and wait there for a file that imports `start`.
++    assert.equal(name(at('src/changing.js')), file === teacherHarness ? null : 'start', file);
++  }
+ });
+ 
+ test('the budget\'s marks stay where the join put them', () => {

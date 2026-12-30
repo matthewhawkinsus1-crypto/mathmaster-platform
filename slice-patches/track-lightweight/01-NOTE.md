@@ -112,4 +112,4 @@ The plain checks above ran on the full join. The middle form differs only in the
 
 On both forms, the chosen one at tree `d311dd4e0283`: the trees and all the numbers are its own too, the guard stops the bad build, and 62 screens walked on built files have every word and the look of every part the same as today's.
 
-Its suggestion, not a condition and not done: `tests/browser/harnessProduction.config.mjs` and `tests/browser/teacherWorkflow/vite.production.config.mjs` say they build as `vite.config.js` does, and now do not. Two lines in each would let CI's browser jobs open joined files.
+Its suggestion, not a condition; now patch 02 (`02-NOTE.md`): `tests/browser/harnessProduction.config.mjs` and `tests/browser/teacherWorkflow/vite.production.config.mjs` say they build as `vite.config.js` does, and now do not. Two lines in each would let CI's browser jobs open joined files.
