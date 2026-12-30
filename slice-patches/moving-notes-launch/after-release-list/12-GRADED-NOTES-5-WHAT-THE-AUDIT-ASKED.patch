@@ -1,34 +1,34 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json b/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
-index beffb7029..8ea37011f 100644
+index beffb7029..4cae39c21 100644
 --- a/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/gradedNotesStore.js.json
 @@ -1,3 +1,11 @@
  [
 -{"key":"c9452fdcaf442841","at":"+1,68 (added)","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"}
-+{"key":"2ac87143c61b4e47","at":"+37","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"40e2b8599f9556a9","at":"+56","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"50f9bac699baf149","at":"+61","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"585b9529094b9069","at":"+48,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"59d16d209a5a5f04","at":"+66","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"6da661510a1760cf","at":"+14,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"2ac87143c61b4e47","at":"+37","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"40e2b8599f9556a9","at":"+56","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"50f9bac699baf149","at":"+61","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"585b9529094b9069","at":"+48,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"59d16d209a5a5f04","at":"+66","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"6da661510a1760cf","at":"+14,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
 +{"key":"c9452fdcaf442841","at":"+1,68 (added)","box":"b","what":"Graded for finishing, step 3: runs only on a lesson marked for it with GRADED_NOTES on; notes/graded-notes.md"},
-+{"key":"e1917dc8dc6798c0","at":"+45","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"e4e04b3238300fcd","at":"+31","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"e1917dc8dc6798c0","at":"+45","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"e4e04b3238300fcd","at":"+31","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
-index c83468f99..4ab2922ab 100644
+index c83468f99..3eaf0add5 100644
 --- a/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/lateArrivals.mjs.json
 @@ -2,6 +2,7 @@
  {"key":"2055001fbfab8805","at":"+21,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
  {"key":"2f6a047cd8aa4032","at":"+21,2","box":"a","what":"Q450: a late answer that waits goes with its student when they change class, and to the administrator when they are in none"},
  {"key":"9160d7a04bd002af","at":"+107,24","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
-+{"key":"a64ed5bb710ef343","at":"+43,8","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"a64ed5bb710ef343","at":"+43,8","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"aba4cc893a1721fc","at":"+17,2","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
  {"key":"c5ecfc7529a15581","at":"+1,152 (added)","box":"a","what":"The teacher decides a late answer; tries they did not count are counted by number, and an answer to a new version not on the record gets its own words"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/graded-notes.md b/docs/plans/switch-ledger/notes/graded-notes.md
-index 2191afaf2..96e8fd7fe 100644
+index 2191afaf2..6b3d0e9e9 100644
 --- a/docs/plans/switch-ledger/notes/graded-notes.md
 +++ b/docs/plans/switch-ledger/notes/graded-notes.md
 @@ -33,7 +33,7 @@ Three tests hold the exact lines of the student page that work out a grade. They
@@ -36,7 +36,7 @@ index 2191afaf2..96e8fd7fe 100644
  - **No new server function.** `reconcileAssignmentActivityProjection` already lets a student's page ask for their Classwork record to be worked out again, and takes nothing from the page but the lesson's name. The page asks when it saves the student's time, at most every half minute, and when the student leaves. So the grade record changes a few times for a set of notes, not once for each blank.
  - `functions/lib/gradedNotesStore.js` (new) reads the student's own backup and counts as the card does. It writes only when more is filled in than was recorded.
 -- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. Notes saved after the lesson closed are not counted. An extension or extra time moves the close.
-+- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. Notes saved after the lesson closed are not counted, but for the few minutes of step 5. An extension or extra time moves the close.
++- **When they were filled in** is when the backup was saved, by the server's clock. Notes saved on time are on time though the page asks later. An extension or extra time moves the close.
  - **Late notes** lose what a late Classwork answer loses, and get it back the same way (`latePoints.mjs`, `studentAssignmentOverrideStore.mjs`, `latePassStore.mjs`, `latePointsReturn.mjs`). Only with `LATE_POINTS` on and a class that takes points off.
  - **The next lesson** (`assignmentProjections.mjs`): notes are one more item only where the class chose that. As shipped they are not.
  - `firestore.indexes.json`: the record is not indexed, as the other maps by lesson are not. This acts whatever the switch says.
@@ -45,81 +45,81 @@ index 2191afaf2..96e8fd7fe 100644
  
  **Not built:** a plan's filled-in notes. When that support exists, its blanks must count as full credit.
 +
-+## Step 5: filled-in notes are work, and the time they count from
++## Step 5: filled-in notes are work
 +
 +- **One rule for "has this student done anything?"** `splitHasWork` (`gradeEvidence.js`): an answer, or a graded note filled in. The Grades list and its average, the lesson page, the lists and Home, "Ways to raise your grade", the teacher's progress and its sentence all ask it (Home, which holds no grade split, asks `notesWorkOn`, `questionWeights.js`). No count of answered questions changes.
-+- **A slow connection.** Notes have the ten minutes a late answer already has (`LATE_ARRIVAL_ALLOWANCE_MS`, `lateArrivals.mjs`), at the close and at the end of a day. The time kept on the record is still when the server had them.
++- **Graded notes that arrive after a lesson has closed** follow the owner's answer (Q776).
 +- **Finished notes** are not read for again: the count stops at the grade record.
 +- **Turning it on:** teachers reload MathMaster first, so that no page from before saves a lesson without the choice.
 +
 +Off, nothing asks: the note parts fold away, and a grade with no answer is still no grade. Tests: `gradedNotesAlone`, `gradedNotesHeld`, and more in `gradedNotesRecorded`. `studentHomeHonestCards` holds two exact lines of Home's card that changed, and holds the new ones as exactly.
 diff --git a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
-index 3e16f3ad8..2063d8c2a 100644
+index 3e16f3ad8..5d01ed01d 100644
 --- a/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/StudentDashboardView.jsx.json
 @@ -7,8 +7,11 @@
  {"key":"593f6630480654c6","at":"+193,3","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"69e71a6890efb797","at":"+179,7","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"6ab2b9084701c069","at":"+337,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"6cfa01367094bcfe","at":"+326","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"6cfa01367094bcfe","at":"+326","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"78011f3b1714e32a","at":"+549,6","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"8278c5e47c506ed5","at":"+370","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"8278c5e47c506ed5","at":"+370","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"99839744bcf67668","at":"+410","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"adeb3c47780acf74","at":"+460","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"adeb3c47780acf74","at":"+460","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"b7264bc2fa81b679","at":"+42,2","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"eff979355b961292","at":"+474,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json b/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
-index 6b975f69d..91f340382 100644
+index 6b975f69d..219d95dee 100644
 --- a/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
 +++ b/docs/plans/switch-ledger/src/platform/grading/questionWeights.js.json
 @@ -1,4 +1,5 @@
  [
-+{"key":"0a94a625db57c416","at":"+20,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"0a94a625db57c416","at":"+20,3","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"18502de1e25a9c20","at":"+55","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
  {"key":"990053a96892aab3","at":"+17,3","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"},
  {"key":"a53c4ba7ed73f228","at":"+45,9","box":"b","what":"Graded for finishing, step 2: the same grade as before with GRADED_NOTES off or on a lesson not marked for it; notes/graded-notes.md"}
 diff --git a/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json b/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json
-index 50d6cb287..50154d2d4 100644
+index 50d6cb287..1c8d6d1bb 100644
 --- a/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/homeLateAnswers.js.json
 @@ -1,3 +1,4 @@
  [
 -{"key":"a178d6d1b941be1f","at":"+1,21 (added)","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
 +{"key":"a178d6d1b941be1f","at":"+1,21 (added)","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"f7ea1eacf73354e8","at":"+15","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"f7ea1eacf73354e8","at":"+15","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json
-index 8ec8baa2f..ec872d09c 100644
+index 8ec8baa2f..d10d42de5 100644
 --- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextPage.js.json
 @@ -1,3 +1,13 @@
  [
 -{"key":"62633d95b0eb9ba9","at":"+1,104 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
-+{"key":"223f75e621bcd5a5","at":"+78","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"60dc32025b960842","at":"+60","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"223f75e621bcd5a5","at":"+78","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"60dc32025b960842","at":"+60","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
 +{"key":"62633d95b0eb9ba9","at":"+1,104 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"7b8dda83272ed1d7","at":"+49","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"90839810e8bfbf01","at":"+65","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"956aa469ae582a4b","at":"+11","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"b716b0c98010f1b7","at":"+102","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"b759ea1ea2103e39","at":"+92","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"e1139ff123079fa3","at":"+99","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"e6cb50b7eb0ecdcd","at":"+51","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"e8bdf209ac78d10f","at":"+97","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"7b8dda83272ed1d7","at":"+49","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"90839810e8bfbf01","at":"+65","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"956aa469ae582a4b","at":"+11","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"b716b0c98010f1b7","at":"+102","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"b759ea1ea2103e39","at":"+92","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"e1139ff123079fa3","at":"+99","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"e6cb50b7eb0ecdcd","at":"+51","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"e8bdf209ac78d10f","at":"+97","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
-index bb5a2de41..aaa84928e 100644
+index bb5a2de41..a3d8f7b28 100644
 --- a/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/nextView/studentNextWork.js.json
 @@ -1,8 +1,10 @@
  [
-+{"key":"049722b3f526ad42","at":"+147","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"049722b3f526ad42","at":"+147","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"096fecddb63da0ee","at":"+28","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"10e3b1cc40261dcd","at":"+103,12","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"28b40df70898f7b5","at":"+30,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"43b390ddbce70226","at":"+118","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
-+{"key":"4742062e833794dd","at":"+134","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"4742062e833794dd","at":"+134","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"48c295acbac579e3","at":"+108","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"5b917f8f0e1cdfc5","at":"+208","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"8520f5772f5f7ee8","at":"+2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
@@ -127,91 +127,91 @@ index bb5a2de41..aaa84928e 100644
  {"key":"8d55c09b021b7fe4","at":"+46","box":"b","what":"What a Late Pass does in a class, behind LATE_PASS_CHOICES, which is off; notes/teacher-settings-step-5.md"},
  {"key":"920bca9ffa991cfd","at":"+218","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"a6eb5f342389ec45","at":"+255,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"baf9a4cb3a49546a","at":"+167","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"baf9a4cb3a49546a","at":"+167","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"bd7f732a3aa2ce23","at":"+127","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"c0467cf359e589fb","at":"+99","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
-+{"key":"ca20c29b90cb69aa","at":"+26","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"ca20c29b90cb69aa","at":"+26","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"cade6d1b8d3d2e6c","at":"+118,2","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"cb30fe99fca19820","at":"+146","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
  {"key":"ced6e5af1b37658b","at":"+16,3","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
 new file mode 100644
-index 000000000..6a8ce0a78
+index 000000000..47d61cb15
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentAssignmentsCenterModel.js.json
 @@ -0,0 +1,7 @@
 +[
-+{"key":"257bfc9e1be6ed9b","at":"+5","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"54aef70b35ac6d31","at":"+258","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"6c1bc15aade07a03","at":"+169","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"870625bca2daeb2e","at":"+198","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"af03f0a369580320","at":"+187","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"257bfc9e1be6ed9b","at":"+5","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"54aef70b35ac6d31","at":"+258","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"6c1bc15aade07a03","at":"+169","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"870625bca2daeb2e","at":"+198","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"af03f0a369580320","at":"+187","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
-index aaff0c508..729476062 100644
+index aaff0c508..6de7f42c8 100644
 --- a/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 +++ b/docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
 @@ -1,6 +1,16 @@
  [
-+{"key":"18c9a8cbe0692a7b","at":"+273","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"3265ac04c1280a3d","at":"+515","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"42685e9aa139bfd8","at":"+517","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"45d95339012951eb","at":"+257","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"18c9a8cbe0692a7b","at":"+273","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"3265ac04c1280a3d","at":"+515","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"42685e9aa139bfd8","at":"+517","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"45d95339012951eb","at":"+257","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"54f481237665b22f","at":"+28","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
-+{"key":"6377db8ad6170a3e","at":"+271","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"6a5c5a0af615170e","at":"+264","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"6b805b8a92705a03","at":"+511","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"6377db8ad6170a3e","at":"+271","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"6a5c5a0af615170e","at":"+264","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"6b805b8a92705a03","at":"+511","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"778fb2bc240684be","at":"+420","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
  {"key":"7c798383c47e9dcb","at":"+734,2","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
 -{"key":"e0f41b963a703538","at":"+379","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"}
-+{"key":"ac287d2a88507d2e","at":"+12","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"d49f6fe40b033d61","at":"+289","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"ac287d2a88507d2e","at":"+12","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"d49f6fe40b033d61","at":"+289","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
 +{"key":"e0f41b963a703538","at":"+379","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
-+{"key":"fb1606d5dd1d7413","at":"+268","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"fb1606d5dd1d7413","at":"+268","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/student/studentResultNextStep.js.json b/docs/plans/switch-ledger/src/platform/student/studentResultNextStep.js.json
 new file mode 100644
-index 000000000..a71585698
+index 000000000..dceb1a2b1
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/studentResultNextStep.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"97f22f5f4750cdbe","at":"+144","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"97f22f5f4750cdbe","at":"+144","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/student/waysToRaiseModel.js.json b/docs/plans/switch-ledger/src/platform/student/waysToRaiseModel.js.json
 new file mode 100644
-index 000000000..e5516ff6a
+index 000000000..778352722
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/student/waysToRaiseModel.js.json
 @@ -0,0 +1,4 @@
 +[
-+{"key":"04fb5b4aad804e40","at":"+218","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"c56ef08599239ef1","at":"+2","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"04fb5b4aad804e40","at":"+218","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"c56ef08599239ef1","at":"+2","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
-index c353c6e68..8596bf9b6 100644
+index c353c6e68..6cc6c4e50 100644
 --- a/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
 +++ b/docs/plans/switch-ledger/src/platform/teacher/gradeEvidence.js.json
 @@ -1,5 +1,8 @@
  [
-+{"key":"0a1092f72df89da1","at":"+280","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"0a1092f72df89da1","at":"+280","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"539c640d59c0d898","at":"+275,4","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"},
-+{"key":"740cd221ff60aa85","at":"+131","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"e6cbfcc0173cbe12","at":"+53,8","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
++{"key":"740cd221ff60aa85","at":"+131","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"e6cbfcc0173cbe12","at":"+53,8","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
  {"key":"f3c534f147439f36","at":"+338,0","box":"a","what":"What a student was given counts each question once, not each try; for the owner's yes (notes/given-questions-counted-once.md)"},
  {"key":"f7b67bd06e236a35","at":"+121,2","box":"b","what":"Graded for finishing, step 4: behind GRADED_NOTES, which is off; notes/graded-notes.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/studentDashboardModel.js.json b/docs/plans/switch-ledger/src/studentDashboardModel.js.json
 new file mode 100644
-index 000000000..1a3a6b856
+index 000000000..72bdfb56a
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/studentDashboardModel.js.json
 @@ -0,0 +1,6 @@
 +[
-+{"key":"64d316aa59701d9d","at":"+14","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"8f075ca7a74dce72","at":"+563","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"92151102ae60cb14","at":"+616","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"},
-+{"key":"ac7ede920a4b062a","at":"+520,2","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and a slow connection's few minutes; notes/graded-notes.md"}
++{"key":"64d316aa59701d9d","at":"+14","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"8f075ca7a74dce72","at":"+563","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"92151102ae60cb14","at":"+616","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"},
++{"key":"ac7ede920a4b062a","at":"+520,2","box":"b","what":"Graded notes, step 5 (GRADED_NOTES off): filled-in notes are work, and graded notes that arrive after a lesson has closed; notes/graded-notes.md"}
 +]
 diff --git a/functions/lib/gradedNotesStore.js b/functions/lib/gradedNotesStore.js
 index b62a5aace..8443a0548 100644

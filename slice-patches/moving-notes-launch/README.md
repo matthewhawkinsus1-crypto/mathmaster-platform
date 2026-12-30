@@ -192,7 +192,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `09-GRADED-NOTES-2-THE-GRADE.patch` | step 2: one Classwork grade in all four places, off | `12a735d2bdcb2c7a9052ef16580cd2f99e330ccad34fa8785c330ab49f074581` | `756746938f911d902e8bf357ef0bd3c52fd1aae0` |
 | `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `bb3174c6df365de71790586af67d1fbe08d90df1` |
 | `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `deb8e5c695c6b7de8154a0fa47ae37be7a5d379f` |
-| `12-GRADED-NOTES-5-WHAT-THE-AUDIT-ASKED.patch` | step 5: what audit four asked for, off | `8bb55d29e24da1203dbf396e891000c95c21496afc9dc3b2f1ecad6b9120fcce` | `21e5a7f03a3406a7e13a5c9eacde02054a6b59af` |
+| `12-GRADED-NOTES-5-WHAT-THE-AUDIT-ASKED.patch` | step 5: what audit four asked for, off | `44baf0c86d9074fa439e8c742460b46b484a07c787a4592d35858ec9729be617` | `39f47c88d4e4082098798896b0bb4668d9e44b58` |
 
 "Who finished" and finish-the-example stay off. 
 
