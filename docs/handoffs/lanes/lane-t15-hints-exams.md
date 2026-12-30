@@ -1,6 +1,6 @@
 # Track 15: hints, the exams
 
-**Base:** `3c48a26ae7e4eaf10c8701c8b6968be041b7702d` (tree `b2ba46937cc0`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. Four SAT patches are cut, owner-gated and not applied.
+**Base:** `3c48a26ae7e4eaf10c8701c8b6968be041b7702d` (tree `b2ba46937cc0`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. **Patches 1 to 5 are READY** (audit TAKE, whole suite green). Patch 6 has its TAKE and waits for its own whole suite. All six are owner-gated and not applied.
 
 ## The count
 
@@ -51,7 +51,7 @@ Run on all four patches together with the ledger record, or on each where it say
 - The switch ledger, in one step from the base: 0 after each patch.
 - The writing check, lint on the two changed tests, and the release manifest check.
 
-**In work, the one thing owed before READY:** the whole unit suite, on all five patches (tree `fcd91a4720c1`) with the files a tool writes. Three earlier runs were stopped by me because the patches had moved on. The last had passed 15,786 checks with no failure, on the trees from before patch 3's last change.
+**The whole unit suite, on patches 1 to 5** (tree `fcd91a4720c1`, with the files a tool writes): 27,746 tests, 27,744 pass, 0 fail, 2 skipped. The two that skip themselves are the "real callable" tests of the grade callables; nothing here touches them. The base was not run, so there are no counts of its own to set beside these.
 
 - The full lint and the build pass.
 - **On screen.** All 55 new hints were opened on the sealed rig (its start ended in "proved"), in the real My Math Path player at 1366 by 768 with CI's fonts, after two misses. Every one fits on one line inside its panel; nothing runs off the page and no page error was seen. I looked at ten pictures by eye. The question and hint were handed to the player directly, not through a signed-in student.
@@ -62,7 +62,7 @@ Run on all four patches together with the ledger record, or on each where it say
 
 **Every test that names a changed family, every exam bank test and the four built lessons, with all five patches:** 45 files, 593 of 593. Each moved fingerprint was found first by computing it from the old question; the tool replaced nothing it could not match.
 
-**Patch 6, one line shown after a miss:** a new part of `pathHintsExams.test.mjs` was red on it before and is green after. That file, the exam bank tests that hold fingerprints and both SAT release checks pass: 44 of 44. Every file that reads this line, and the exam bank tests: 79 files, 1,118 of 1,118. The audit says TAKE at `758c3603e`. The whole suite has not been run with patch 6.
+**Patch 6, one line shown after a miss:** a new part of `pathHintsExams.test.mjs` was red on it before and is green after. That file, the exam bank tests that hold fingerprints and both SAT release checks pass: 44 of 44. Every file that reads this line, and the exam bank tests: 79 files, 1,118 of 1,118. The audit says TAKE at `758c3603e`. The whole suite with patch 6 (tree `c2beb725c8d9`) is under way.
 
 **Seen while reading those lines, not changed:** most of the 55 families show a general sentence after a miss ("Use the algebraic structure of the expression and preserve equivalence"), which helps little. That is a piece of work of its own.
 
