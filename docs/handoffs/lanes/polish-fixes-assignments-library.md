@@ -23,7 +23,7 @@ Newest first.
 
 - **30 December, 01:02 UTC: 0098 to 0102 are on the line.** Website end `06fec44fb45e`, full end `fc3d062eb302`.
 
-- **30 December, 01:16 UTC: 0103, the calculator, is on; every piece is on the line.** Website end `2d06479e6cf5`, full end `dfe325c7aaab`, ledger 0 at both. The one whole suite is queued on the full end.
+- **30 December, 01:14 UTC: 0103, the calculator, is on; every piece is on the line.** Website end `2d06479e6cf5`, full end `dfe325c7aaab`, ledger 0 at both. The one whole suite is queued on the full end.
 
 **Audit one, 30 December 2026, 01:01 UTC, in full:** "AUDIT ONE: The-Learning-Profile-phone-check-carries-the-district-label.patch, sha256 9bcd0c3df242663f18cf8f0bcaade62c2deb0d8e92c47298b7d79979293c77a8: TAKE. Tests only, nothing loosened. Rebuilt on your line: 6b3a99816a7a, then d15c80a92dc0, ledger 0. Run by me, sealed: without it red, with it 188 checks, exit 0."
 
@@ -133,7 +133,7 @@ It may be meant (the owner's Q598 says the part stays blank), but no test of mai
 
 - **Mended inside its own commit, `0060`; still 82 files, ledger 0 in one step.** The test now holds main's whole new line, with the reason written beside it. No source line changed; the other 81 files are untouched.
 - **Mutation-checked, red each time:** the stored words changed; main's more exact reason taken out; the plain words taken out of `transferReasonWords.js`. The file passes 3 of 3 on the new end tree.
-- **The lead, 01:16 UTC, in full:** "The evidence lane reports a RED on the set's new end tree f80367512598, before your suite ends: tests/platform/gradeExportReasonWords.test.mjs, test 2 ("the stored reason has plain words…", from set F, commit 10). It looks for the literal line reason: 'No finalized canonical grade' in src/platform/gradeTransfer/gradeTransferModel.js; main now writes noGradeReasonFor({ student }) || 'No finalized canonical grade' (main's b1f0f3d2eb). Check it. If so: mend the test in its own commit of the set so it holds main's new line AND still fails if the plain words go (mutation-check both ways; never loosen it), give the set a new end tree, tell audit one exactly what changed, and send me the new end tree at once: the eleven, row 30 and the rest stand on it. Do not publish the other counts as final until then."
+- **The lead, 01:14 UTC, in full:** "The evidence lane reports a RED on the set's new end tree f80367512598, before your suite ends: tests/platform/gradeExportReasonWords.test.mjs, test 2 ("the stored reason has plain words…", from set F, commit 10). It looks for the literal line reason: 'No finalized canonical grade' in src/platform/gradeTransfer/gradeTransferModel.js; main now writes noGradeReasonFor({ student }) || 'No finalized canonical grade' (main's b1f0f3d2eb). Check it. If so: mend the test in its own commit of the set so it holds main's new line AND still fails if the plain words go (mutation-check both ways; never loosen it), give the set a new end tree, tell audit one exactly what changed, and send me the new end tree at once: the eleven, row 30 and the rest stand on it. Do not publish the other counts as final until then."
 - **Still running, on `f80367512598`:** the whole unit suite, to find any other red.
 
 ## 2026-12-28, 01:10 UTC: THE FOURTH SET IS JOINED ON MAIN AFTER PULL REQUEST 1024
@@ -1175,7 +1175,7 @@ All on main `df50a21a8c9c`, all twenty-one joined, tree `29124fdd6918`, CI's fon
 
 **The owner's answer on the two extra items (Q356, item 11, about 01:06 UTC).** `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, line 481 at `3ae908d2b`: "The owner's words: "Yes to 356, 357, 358" ... items 1, 2, 3, 4, 6, 7, 9, 10 and 11 are approved as that page describes them". The page, `docs/commercial/owner-polish-follow-up-2026-12-24.md` on `claude/lane-polish-walk`, line 35: "**The question editor (rows 342, 547).** With one question left out, the count reads "36 of 37 questions included · grade weights add up to 58". Long wording on a card is cut after four lines." These are the patch's own words. **Nothing in EDITOR-THREE-TOGETHER `c5e46b44e995` now waits for the owner.** It waits for its runs on the exact cut and the check in both views; the integrator merges.
 
-**The lead, 01:16 UTC, in short:** #926 put a new teacher view on main, with screens and styles of its own. For every patch that changes what a teacher sees, write which view was checked and what a teacher sees in each; check both on `498674247c56` before it is called ready; edit no file of the new view; send only differences.
+**The lead, 01:14 UTC, in short:** #926 put a new teacher view on main, with screens and styles of its own. For every patch that changes what a teacher sees, write which view was checked and what a teacher sees in each; check both on `498674247c56` before it is called ready; edit no file of the new view; send only differences.
 
 - **Until now I have driven every patch in the classic view only.** Both views are queued, the same steps in each, 1366 and 1024 by 768, sealed and in CI's fonts: the ⋮ menu, the question editor, the grade weight message, the exit ticket notices, an older lesson, Curriculum Pacing, the review, the Library; and the pasted AI reply, both Repair Centers and the refused clipboard.
 

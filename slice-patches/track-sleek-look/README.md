@@ -23,7 +23,7 @@ Then plain `git am slice-patches/track-sleek-look/*.patch`: the names sort into 
 
 **The order changed at 21:33 UTC, 29 December,** so that everything for the website comes before anything for the server. Every patch file is the same bytes as before; only names and trees changed.
 
-**State, 30 December 2026, 01:16 UTC: every piece is on. NOT FINAL.** Queued on the full end `dfe325c7aaab`, once: first load, lint, `tests/tools`, the whole platform suite, then `teacher-new-view`, `app-urls` and `teacher-case-review`. **What is proved below was proved on the ends before them, `6b3a99816a7a` (after 0097) and `fb27995c347f` (that, with the SERVER files and WORKFLOW-01 and 02).**
+**State, 30 December 2026, 01:14 UTC: every piece is on. NOT FINAL.** Queued on the full end `dfe325c7aaab`, once: first load, lint, `tests/tools`, the whole platform suite, then `teacher-new-view`, `app-urls` and `teacher-case-review`. **What is proved below was proved on the ends before them, `6b3a99816a7a` (after 0097) and `fb27995c347f` (that, with the SERVER files and WORKFLOW-01 and 02).**
 
 **The whole suite is green on both ends:** website end `6b3a99816a7a`, 25,553 tests, 25,551 pass, 0 fail, 2 skipped; full end `fb27995c347f`, 25,623 tests, 25,621 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165 and 2,201 of 2,201. Lint 0 on both.
 
