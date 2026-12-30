@@ -437,6 +437,7 @@ Raised only; none of these holds a patch.
 | The two joined: node-forge, then CI set patch 18 | `a56de4a44ed2`, `df4b194948d7` | tree `8d3d2cf1237d` on main `9c66336b559e` | Both TAKEs stand on this base. The part of the platform tests that is then the heaviest (the third) holds less test time than the one that was cancelled. |
 | Two middle school keys held by a test (polish fixes lane) | `7ff01b714d22` | tree `e797a88e8ed6` on main `9c66336b559e` | TAKE. Both keys on main are right, and each old record turns its test red. One tightening advised: both tests can pass with a wrong key after a later rewording of the prompt, until the prompt's sentence is matched whole (tried: every such plant is then red). |
 | The same test, recut | `932b94e29889` | tree `156cf75ef96d` on main `9c66336b559e` | TAKE. It replaces the cut above and takes the tightening; every plant is red. |
+| The switch ledger's record for node-forge 1.5.0 (CI repair lane) | `ec9594385d6b` | tree `7df50e3edc6e` on `d0691f3778bc` (pull request 1033) | TAKE. The ledger is red without it (one hunk with no box) and green with it. My two rows on node-forge above did not run the ledger, so they did not say this. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
