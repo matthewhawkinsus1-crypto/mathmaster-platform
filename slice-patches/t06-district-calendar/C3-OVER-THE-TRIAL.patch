@@ -1,0 +1,654 @@
+diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
+index 52ebbbdba7a1b55d9e469825ccb557584e6ffc22..00480ca6f86cf9e64ab94f451d37a699809d381f 100644
+--- a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"25604125b235e693","at":"+1,160 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"a60d5495d2217d78","at":"+1,169 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+index 24da091aa315fbbb4d7b738f8bb1c094f576305e..aee97507cbb2329c795a49d5b5b3a2b5f35ebbc5 100644
+--- a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
+@@ -2,7 +2,7 @@
+ {"key":"014e6e45d7356f2f","at":"+20","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"0c976f045e924be8","at":"+4,3","box":"b","what":"The rules on a lesson, behind LESSON_RULES, which is off; notes/teacher-settings-step-2.md"},
+ {"key":"22a4c5258329984e","at":"+26,15","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+-{"key":"2640933d64c2d8c9","at":"+41,21","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"},
++{"key":"3b3c8dff3ab12453","at":"+41,23","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
+ {"key":"3c0262cd2d2ca51e","at":"+82","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"49e4f0ebd1d81b1d","at":"+90,23","box":"b","what":"Late points counted again when time is given afterwards, and an answer's day by main's late-arrival rule; notes/teacher-settings-step-4.md"},
+ {"key":"baed26859837ec90","at":"+23","box":"b","what":"One class's pacing, weekly Path goal and skill choices saved through the server by its teacher, behind OWN_CLASS_CHOICES, which is off; notes/own-class-choices.md"},
+diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
+index 0331bd940aeba0556e5c76d58386a1d4e0f1d18e..131d7f17d6ec1bfeac603fb813c1dc496ad86d91 100644
+--- a/docs/plans/switch-ledger/notes/own-closed-days.md
++++ b/docs/plans/switch-ledger/notes/own-closed-days.md
+@@ -34,7 +34,12 @@ anything. Functions are released with the website or before it.
+ day of school, adds and removes closed days, adds the next school year, and ticks the courses the district offers. A closed
+ day that is past or less than 14 days off is shown and cannot be changed. The server's refusals are shown in its own words. Off,
+ the tab, its address and the page are in no built file. **The words and the page wait for the owner's yes** (CAL1, CAL6 to CAL8).
+-Not in it: each browser holding its own district's calendar from the sign-in, which must come before the switch goes on.
++
++**Piece C3, the browser** (`src/platform/calendar/`). As a person signs in, `AuthProvider.jsx` asks the callable for their own
++district's calendar (`mine`; a student may ask too) and holds it before any screen is drawn. The answer is kept on the device by
++district for an hour, then used at once and asked for again behind it, so only the first opening on a device waits, 5 seconds at
++most. With no answer and no copy the sign-in goes on: the current district on the shipped days, another on weekends only, and it
++is asked again every 30 seconds. The cost is one call and its reads for each person, at most once an hour on a device. Off, nothing of it is in a built file.
+ 
+ **Piece D2.** `saveClass` refuses such a course for a new class or a changed one. It is the one function that loads the store,
+ and only with the switch on.
+@@ -48,8 +53,7 @@ and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`
+ 
+ - every function, trigger and job loads the calendar of each district it works out a due date for;
+ - so does `scripts/lib/maintenanceMode.mjs`: its count of students' own deadlines asks by district, and is refused until then;
+-- in a run over several districts, one whose calendar cannot be read does not stop the others' students;
+-- each browser holds its own district's calendar from the sign-in.
++- in a run over several districts, one whose calendar cannot be read does not stop the others' students.
+ 
+-Held by `tests/platform/ownCalendar.test.mjs`, `tests/platform/ownCalendarStore.test.mjs`, `tests/platform/ownCourseList.test.mjs`, `tests/platform/districtCalendarScreen.test.mjs`,
++Held by `tests/platform/ownCalendar.test.mjs`, `tests/platform/ownCalendarStore.test.mjs`, `tests/platform/ownCourseList.test.mjs`, `tests/platform/districtCalendarScreen.test.mjs`, `tests/platform/signedInCalendar.test.mjs`,
+ `tests/browser/teacherWorkflow/closedDaysJourneys.mjs` and `npm run test:own-calendar:emulator`.
+diff --git a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+index 94d3e78d8fa18db1514719b9f731c1b355c63f0c..3e5fced77abe1a5b0918fcabe4fb6973d8195877 100644
+--- a/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
++++ b/docs/plans/switch-ledger/src/app/shell/AppShell.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"1b415c3b5c66d4f7","at":"+41,13","box":"d","what":"Each person signed in on a page has an App of their own, and the messages of the one before are cleared (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"5db33d1efe74da7c","at":"+23,2","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
+ {"key":"6316a8ca05c5c075","at":"+9,8","box":"d","what":"What a page or a browser remembers having said, asked or answered is one student's: the next one on a shared computer has their own (notes/shared-device-said-once.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."},
++{"key":"65e946cf1e07068e","at":"+31,3","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"bd93b34e21c780b1","at":"+87,3","box":"d","what":"Each person signed in on a page has an App of their own, and practice left behind is given back to the student whose it is (notes/shared-device-sign-out.md). Test: tests/platform/sharedDeviceSignOut.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+index 4ee0d88272fb6c772094280192c4469a46740bd3..589dbbf6bac423407d67572bc088584f93268485 100644
+--- a/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
++++ b/docs/plans/switch-ledger/src/auth/AuthProvider.jsx.json
+@@ -18,6 +18,7 @@
+ {"key":"ab83c491062126d4#3","at":"+165","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"c1dee0647cd3021a","at":"+63,2","box":"b","what":"A district administrator's two tabs, behind DISTRICT_ADMIN_SCREENS (off: folds to the code before it; notes/new-district-setup.md, part 1)"},
+ {"key":"ede5624ac21e9655","at":"+162,16","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
++{"key":"f22cca394ae99b0a","at":"+190,6","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"},
+ {"key":"f62a607d1e0805e5","at":"+23","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"f664eb43088adfc1","at":"+126","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+ {"key":"f664eb43088adfc1#2","at":"+173","box":"d","what":"A late answer to an earlier sign-in changes nothing on the page of whoever is there now (notes/late-sign-in-answer.md). Test: tests/platform/lateSignInAnswer.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json b/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
+index 10ad7f0295a1bda6cbbae7b42fe7e5013520b1d5..736431779b759d09480c4d214ba9c52b86d91c45 100644
+--- a/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"de33d90a703e8f10","at":"+1,180 (added)","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
++{"key":"72a7d30e4851aa8d","at":"+1,188 (added)","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json b/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb26880834418558fa82ba0b6850462db52452c4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/calendar/signInCalendar.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0287793e939f2e11","at":"+1,9 (added)","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/calendar/signedInCalendar.js.json b/docs/plans/switch-ledger/src/platform/calendar/signedInCalendar.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..787abb7896606b28cd25950c8e3d833d44413cfe
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/calendar/signedInCalendar.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0c38a1d93dda33c7","at":"+1,71 (added)","box":"b","what":"OWN_CALENDAR, off: nothing is asked at the sign-in and nothing of it is in a built file (notes/own-closed-days.md); signedInCalendar.test.mjs"}
++]
+diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
+index 2f324e494563a88e1fe421c11d858b735e8abcf2..13d4e3a824e7b0d33598ac3267400f75dd3b7d17 100644
+--- a/functions/lib/ownCalendarStore.js
++++ b/functions/lib/ownCalendarStore.js
+@@ -6,6 +6,7 @@
+  * Who saved it is in the audit log alone: a district's own people may come to read this document.
+  *
+  *   readOwnCalendar(db, { auth })                            the caller's own district's, for its teachers
++ *   readCalendarAtSignIn(db, { auth })                       the same district's, for its students too: what a browser holds
+  *   saveOwnCalendar(db, { auth, calendar, courses, baseRevision })    one school year, and its course list when one is
+  *                                                            given (null: every course), by its own administrator
+  *   loadOwnCalendar(db, district)                            hold it for this instance's look-ups (closedDays.mjs)
+@@ -43,7 +44,7 @@ const modules = async () => {
+ };
+ const calendarRef = (db, district) => db.doc(`districts/${district}/settings/calendar`);
+ 
+-async function callerOf(auth, { toSave }) {
++async function callerOf(auth, { toSave, students = false }) {
+   const loaded = await modules();
+   if (!loaded.ownCalendarOn()) throw new HttpsError("failed-precondition", "A district's own calendar is not on yet.");
+   if (!auth?.uid) throw new HttpsError("unauthenticated", "Sign in first.");
+@@ -55,7 +56,8 @@ async function callerOf(auth, { toSave }) {
+     throw error;
+   }
+   const administers = loaded.isDistrictAdmin(auth, district) || loaded.isRootAdmin(auth);
+-  if (!administers && (toSave || auth.token?.role !== "teacher")) {
++  const mayRead = auth.token?.role === "teacher" || (students && auth.token?.role === "student");
++  if (!administers && (toSave || !mayRead)) {
+     throw new HttpsError("permission-denied", toSave ? "Only your district's administrator can change its calendar." : "Only a teacher or an administrator can see this.");
+   }
+   return { loaded, district, administers };
+@@ -87,6 +89,13 @@ async function readOwnCalendar(db, { auth, now = Date.now } = {}) {
+   return { years: years ?? loaded.yearsWithoutOwn(district), own: years !== null, courses, revision, maySave: administers, ...daysOf(loaded, district, now()) };
+ }
+ 
++/** The caller's own district's calendar and course list as they are kept, years null when it has none of its own: the browser then answers as the server does. */
++async function readCalendarAtSignIn(db, { auth } = {}) {
++  const { loaded, district } = await callerOf(auth, { toSave: false, students: true });
++  const { years, courses } = stored(await calendarRef(db, district).get(), loaded);
++  return { years, courses };
++}
++
+ const inWords = (dateKey) => new Date(`${dateKey}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+ 
+ /** One school year for the caller's own district: the record and one audit line, in one transaction. */
+@@ -159,4 +168,4 @@ async function loadOwnCalendar(db, named, { now = Date.now } = {}) {
+ /** TESTS ONLY. */
+ const clearCalendarCache = () => kept.clear();
+ 
+-module.exports = { clearCalendarCache, loadOwnCalendar, readOwnCalendar, saveOwnCalendar };
++module.exports = { clearCalendarCache, loadOwnCalendar, readCalendarAtSignIn, readOwnCalendar, saveOwnCalendar };
+diff --git a/functions/teachingSettingsFunctions.js b/functions/teachingSettingsFunctions.js
+index 9b7360e84b0ba76826149858d60804dc72ad3c61..6c318130a15c7ca553340150b71a48b2da5fdacf 100644
+--- a/functions/teachingSettingsFunctions.js
++++ b/functions/teachingSettingsFunctions.js
+@@ -43,6 +43,7 @@ async function saveClassChoice(request) {
+  * A DISTRICT'S OWN CALENDAR AND COURSE LIST (lib/ownCalendarStore.js; the switch OWN_CALENDAR, shared/closedDays.mjs).
+  *
+  *   open   the caller's own district's school years, for its teachers and its administrators
++ *   mine   the same district's calendar and course list, for its students too: what a browser holds from the sign-in
+  *   save   one school year, and the course list when one is given, by its own administrator
+  *
+  * There is no argument for a district: it is the sign-in's. Switched off, it refuses before it reads anything.
+@@ -56,6 +57,7 @@ exports.districtCalendar = onCall(withCallerDistrict("districtCalendar", async (
+   const { action, calendar, courses, baseRevision } = request.data || {};
+   const store = require("./lib/ownCalendarStore");
+   if (action === "open") return store.readOwnCalendar(getFirestore(), { auth });
++  if (action === "mine") return store.readCalendarAtSignIn(getFirestore(), { auth });
+   if (action === "save") return store.saveOwnCalendar(getFirestore(), { auth, calendar, courses, baseRevision });
+   throw new HttpsError("invalid-argument", "Say what to do.");
+ }));
+diff --git a/src/app/shell/AppShell.jsx b/src/app/shell/AppShell.jsx
+index 926e3548c73b23ca96478a328ce0b813028ece52..897aff7aa042f91743527ae01ef071acf43b3b50 100644
+--- a/src/app/shell/AppShell.jsx
++++ b/src/app/shell/AppShell.jsx
+@@ -28,6 +28,9 @@ import { pageTitleFor, useDocumentTitle } from '../../components/common/pageChro
+ import { useClassroomLaunchPreview } from './useClassroomLaunchPreview.js';
+ 
+ export const loadApp = () => import('../../App.jsx');
++// The sign-in's question about its district's closed days (OWN_CALENDAR, off: folded away), here beside the other chunk the
++// first load names: an import() in AuthProvider.jsx itself changes the order of the built files even when it is folded away.
++if (globalThis.__OWN_CALENDAR__) globalThis.mathmasterSignInCalendar = (district) => import('../../platform/calendar/signInCalendar.js').then(({ signInCalendar }) => signInCalendar(district));
+ const App = lazy(loadApp);
+ 
+ const accountPresent = (status) => status === 'ready';
+diff --git a/src/auth/AuthProvider.jsx b/src/auth/AuthProvider.jsx
+index 96058e0d55f79c922702ae4a29faa75d51322cf8..efcacb7311c93c078ef9e0d819a89af2d4717f9c 100644
+--- a/src/auth/AuthProvider.jsx
++++ b/src/auth/AuthProvider.jsx
+@@ -187,6 +187,12 @@ export function AuthProvider({ children }) {
+         globalThis.mathmasterDistrict = screens;
+       }
+ 
++      // Their own district's closed days, held before any screen asks for them (OWN_CALENDAR, off: folded away).
++      if (globalThis.__OWN_CALENDAR__) {
++        await globalThis.mathmasterSignInCalendar(toSession(firebaseUser, claims, resolution).district);
++        if (hasLeft()) return;
++      }
++
+       writeLoginHints({ role: claims.role });
+       markStartupStage('session', claims.role);
+       // The set of teaching calendars this person's district paces by, held before any screen draws
+diff --git a/src/components/admin/DistrictCalendar.jsx b/src/components/admin/DistrictCalendar.jsx
+index 8d719b569544fd50b9fe85cae7a223038aaeb7c3..6f234fea11c86870e9442e94c02702d5aac18daa 100644
+--- a/src/components/admin/DistrictCalendar.jsx
++++ b/src/components/admin/DistrictCalendar.jsx
+@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
+ import { describeAuthError } from '../../auth/authErrorText.js';
+ import { COURSES } from '../../../functions/shared/classModel.mjs';
+ import { districtCalendar } from '../../platform/admin/districtCalendarStore.js';
++import { keepSignedInCalendar } from '../../platform/calendar/signedInCalendar.js';
+ import {
+   KINDS, calendarOf, closedDayWords, coursesToSave, draftOf, newClosedDay, tickedCourses, toPutRight, yearName, yearToOpen,
+ } from '../../platform/admin/districtCalendarModel.js';
+@@ -25,6 +26,13 @@ const narrow = { ...label, flex: '1 1 165px' };
+ const NO_ANSWER = /^functions\/(internal|unavailable|deadline-exceeded|unknown|cancelled)$/;
+ const row = { padding: '12px 0', fontSize: 'calc(15 * var(--mm-px))', borderTop: '1px solid var(--mm-border-soft)' };
+ 
++/** What the server holds now; this browser's own menus and dates follow it at once. */
++const fromServer = async () => {
++  const held = await districtCalendar.open();
++  keepSignedInCalendar({ years: held.own ? held.years : null, courses: held.courses });
++  return held;
++};
++
+ export default function DistrictCalendar() {
+   const [stored, setStored] = useState(null);
+   const [at, setAt] = useState(0);
+@@ -49,7 +57,7 @@ export default function DistrictCalendar() {
+     setBusy(true);
+     setError('');
+     try {
+-      const held = await districtCalendar.open();
++      const held = await fromServer();
+       show(held, held.years.length ? yearToOpen(held.years, held.today) : 0);
+     } catch (caught) {
+       setError(describeAuthError(caught));
+@@ -78,7 +86,7 @@ export default function DistrictCalendar() {
+       return;
+     }
+     try {
+-      const held = await districtCalendar.open();
++      const held = await fromServer();
+       show(held, Math.max(0, held.years.findIndex((year) => year.firstDay === calendar.firstDay)));
+       setStatus('Saved.');
+     } catch {
+diff --git a/src/platform/calendar/signInCalendar.js b/src/platform/calendar/signInCalendar.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..28f2b7747e4cb1887fec21e123ac2c1a785b6545
+--- /dev/null
++++ b/src/platform/calendar/signInCalendar.js
+@@ -0,0 +1,9 @@
++/* The sign-in's one question about its district's closed days (functions/teachingSettingsFunctions.js districtCalendar). */
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../firebaseApp.js';
++import { holdSignedInCalendar } from './signedInCalendar.js';
++
++export const signInCalendar = (district) => holdSignedInCalendar({
++  district,
++  ask: () => httpsCallable(functions, 'districtCalendar')({ action: 'mine' }).then((result) => result.data),
++});
+diff --git a/src/platform/calendar/signedInCalendar.js b/src/platform/calendar/signedInCalendar.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6a64b2cbba2b5be930a38904f2483ca9cd2c2d6
+--- /dev/null
++++ b/src/platform/calendar/signedInCalendar.js
+@@ -0,0 +1,71 @@
++/*
++ * THE SIGNED-IN PERSON'S OWN DISTRICT'S CLOSED DAYS, held in their browser as they sign in (OWN_CALENDAR, off:
++ * functions/shared/closedDays.mjs). Every look-up in the browser is then answered by their district's calendar.
++ *
++ * NOBODY WAITS TWICE. The answer is kept on the device, by district: closed days are no secret, and hold nothing of a
++ * person. The next opening uses the copy at once, and asks again behind it when it is over an hour old. Only the first
++ * opening on a device waits, WAIT_MS at most.
++ *
++ * WITH NO COPY AND NO ANSWER the sign-in goes on: the current district on the shipped days, another on weekends only
++ * (never another district's days), and it is asked again until there is an answer. The server works out every date that
++ * counts from its own copy, whatever a screen shows.
++ */
++import { districtNamed, holdDistrictCalendar } from '../../../functions/shared/ownCalendar.mjs';
++
++export const WAIT_MS = 5000;
++export const COPY_MS = 60 * 60 * 1000;
++const AGAIN_MS = 30 * 1000;
++// Naming the storage throws in a browser that blocks it; without it every opening asks.
++const deviceStorage = () => { try { return globalThis.localStorage; } catch { return null; } };
++const placeOf = (district) => `mathmaster:closed-days:${district}`;
++
++/** Hold an answer or a copy, { years (null: none of its own), courses }. False, holding nothing, when it is not right. */
++const hold = (district, answer) => {
++  try {
++    holdDistrictCalendar(district, answer.years, answer.courses ?? null);
++    return true;
++  } catch {
++    return false;
++  }
++};
++const copyOf = (storage, district) => {
++  try { return JSON.parse(storage.getItem(placeOf(district))); } catch { return null; }
++};
++const keep = (storage, district, { years, courses }, at) => {
++  // A device that keeps nothing, or is full: the next opening asks again.
++  try { storage.setItem(placeOf(district), JSON.stringify({ at, years, courses: courses ?? null })); } catch { /* as above */ }
++};
++
++/** Resolves once every look-up has an answer. `ask` is the question to the server. Never throws. */
++export const holdSignedInCalendar = async ({ district: named, ask, storage = deviceStorage(), now = Date.now, waitMs = WAIT_MS, againMs = AGAIN_MS }) => {
++  const district = districtNamed(named);
++  globalThis.__CALENDAR_DISTRICT__ = district;
++  const copy = copyOf(storage, district);
++  const held = hold(district, copy);
++  const age = now() - copy?.at;
++  if (held && age >= 0 && age < COPY_MS) return;
++
++  let answered = false;
++  const asking = async () => {
++    const answer = await Promise.resolve().then(ask).catch(() => null);
++    if (hold(district, answer)) {
++      answered = true;
++      keep(storage, district, answer, now());
++    } else {
++      // Not for somebody of another district who has signed in since.
++      setTimeout(() => { if (globalThis.__CALENDAR_DISTRICT__ === district) asking(); }, againMs);
++    }
++  };
++  const first = asking();
++  if (held) return;
++  let timer;
++  await Promise.race([first, new Promise((resolve) => { timer = setTimeout(resolve, waitMs); })]);
++  clearTimeout(timer);
++  if (!answered) hold(district, { years: null });
++};
++
++/** What the administrator's own page was just told of their district (components/admin/DistrictCalendar.jsx). */
++export const keepSignedInCalendar = (answer, { storage = deviceStorage(), now = Date.now } = {}) => {
++  const district = globalThis.__CALENDAR_DISTRICT__;
++  if (district && hold(district, answer)) keep(storage, district, answer, now());
++};
+diff --git a/tests/browser/teacherWorkflow/closedDaysJourneys.mjs b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
+index c75475a5893a39e6a1b931acde2969a72fbbc0de..44e5d27c774b40c10f87375c8d30dd5e0dc1e391 100644
+--- a/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
++++ b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
+@@ -85,6 +85,21 @@ for (const device of [
+     await toPage();
+     check(await panel.getByRole('button', { name: 'Remove Founders Day' }).count() === 1 && !(await panel.getByLabel('Algebra II', { exact: true }).isChecked()), say('both are there after a reload'));
+ 
++    // The sign-in alone tells this browser: no copy on the device, and this page is not opened first.
++    const copies = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('mathmaster:closed-days:')).length);
++    const coursesOffered = async () => {
++      await page.goto(`${ORIGIN}/teacher/admin/classes?rootAdmin=1`, { waitUntil: 'domcontentloaded' });
++      const menu = panel.locator('select').filter({ has: page.locator('option', { hasText: 'Algebra I' }) }).first();
++      await menu.waitFor();
++      return menu.locator('option').allInnerTexts();
++    };
++    await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('mathmaster:closed-days:')).forEach((key) => localStorage.removeItem(key)));
++    await record({ courses: ['algebra1'], revision: 9, years: [{ version: 1, firstDay: '2026-08-10', lastDay: '2027-05-21', closedDays: [] }] });
++    const offered = await coursesOffered();
++    check(offered.some((name) => /Algebra I$/.test(name)) && !offered.some((name) => /Algebra II|Grade/.test(name)) && await copies() === 1, say('from the sign-in alone, a new class is offered the district\'s own courses'), offered.join(' | '));
++    await record({ courses: null, revision: 10, years: [{ version: 1, firstDay: '2026-08-10', lastDay: '2027-05-21', closedDays: [] }] });
++    check(!(await coursesOffered()).some((name) => /Algebra II/.test(name)), say('the next opening goes by the copy on the device'));
++
+     await record({ none: true });
+     await toPage();
+     check(/Your district has no calendar yet, so only weekends are closed\./.test(await panel.innerText()), say('a district with no calendar is told so'));
+diff --git a/tests/browser/teacherWorkflow/fakeDistrictCalendar.js b/tests/browser/teacherWorkflow/fakeDistrictCalendar.js
+index 7dc84c1fb5756fb5acc1f7a3113c957083366fda..a1bf2b413a311c880cb5eb36c2cb327ff024bef8 100644
+--- a/tests/browser/teacherWorkflow/fakeDistrictCalendar.js
++++ b/tests/browser/teacherWorkflow/fakeDistrictCalendar.js
+@@ -3,12 +3,10 @@
+  * (functions/shared/ownCalendar.mjs). The store itself (functions/lib/ownCalendarStore.js) is a server file and is held
+  * by tests/integration/ownCalendar. The record is one harness document, so a journey can set it.
+  */
+-import { closedDatesOfYears, coursesProblems, holdDistrictCalendar, calendarProblems, withSchoolYear, yearsWithoutOwn } from '../../../functions/shared/ownCalendar.mjs';
++import { closedDatesOfYears, coursesProblems, calendarProblems, withSchoolYear, yearsWithoutOwn } from '../../../functions/shared/ownCalendar.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ import { harnessStore } from './fakeFirestore.js';
+ 
+-// What the sign-in holds in the app itself, once it does (the page's own district, with the shipped year).
+-if (globalThis.__OWN_CALENDAR__) holdDistrictCalendar(CURRENT_DISTRICT_ID, null);
+ const PLACE = 'harness/districtCalendar';
+ const refuse = (code, message) => { throw Object.assign(new Error(message), { code: `functions/${code}` }); };
+ const daysOn = (dateKey, days) => new Date(Date.parse(`${dateKey}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+@@ -19,6 +17,7 @@ export const districtCalendar = (data) => {
+   const today = new Date().toISOString().slice(0, 10);
+   const firstToTakeAway = daysOn(today, 14);
+   if (data.action === 'open') return { years, own: Boolean(record.years), courses: record.courses ?? null, revision: record.revision ?? 0, maySave: true, today, firstToTakeAway };
++  if (data.action === 'mine') return { years: record.years ?? null, courses: record.courses ?? null };
+   const problems = [...calendarProblems(data.calendar), ...coursesProblems(data.courses ?? null)];
+   if (problems.length) refuse('invalid-argument', problems.join(' '));
+   if (data.baseRevision !== (record.revision ?? 0)) refuse('aborted', 'Someone else changed the calendar. Open it again, then make your change.');
+diff --git a/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs b/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs
+index 8fe49df2ef5a55480bcbb3654c9f8e45c705baef..ee47c7d579b51aecf72a8cc4daeb2f24493f4713 100644
+--- a/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs
++++ b/tests/browser/teacherWorkflow/ownCalendar.vite.config.mjs
+@@ -7,8 +7,22 @@
+  */
+ import base from './vite.config.mjs';
+ 
++// The app's build takes its constant from the switch itself (vite.config.js). Here both are turned on: with the constant
++// alone, the menus and the due dates would still go by the switch, which is off.
++const OFF = 'export const OWN_CALENDAR = false;';
++const switchOn = {
++  name: 'own-calendar-on',
++  enforce: 'pre',
++  transform(code, id) {
++    if (!/\/functions\/shared\/closedDays\.mjs(?:\?|$)/.test(id)) return null;
++    if (!code.includes(OFF)) throw new Error(`${OFF} is not in closedDays.mjs: this harness would not switch it on.`);
++    return code.replace(OFF, 'export const OWN_CALENDAR = true;');
++  },
++};
++
+ export default {
+   ...base,
++  plugins: [switchOn, ...(base.plugins || [])],
+   define: { ...base.define, 'globalThis.__OWN_CALENDAR__': 'true' },
+   cacheDir: `${base.cacheDir}-own-calendar`,
+ };
+diff --git a/tests/integration/ownCalendar/callable.test.mjs b/tests/integration/ownCalendar/callable.test.mjs
+index e114c8ebf2d2e58d09573f9a0a9e37e6a5a99feb..14ac4807cd59c3d2b268ea2d93b6ad13333d2750 100644
+--- a/tests/integration/ownCalendar/callable.test.mjs
++++ b/tests/integration/ownCalendar/callable.test.mjs
+@@ -46,7 +46,7 @@ let restore = () => {};
+ after(() => restore());
+ 
+ test('off, as shipped: refused to everybody', async () => {
+-  for (const auth of [admin(B), teacher(B), root(), null]) for (const data of [{ action: 'open' }, saving()]) await assert.rejects(call(auth, data), refused('failed-precondition'));
++  for (const auth of [admin(B), teacher(B), student(B), root(), null]) for (const data of [{ action: 'open' }, { action: 'mine' }, saving()]) await assert.rejects(call(auth, data), refused('failed-precondition'));
+ });
+ 
+ test('on: each administrator opens and saves its own, and never another\'s', async () => {
+@@ -71,6 +71,15 @@ test('on: a teacher opens and may not save; a student, a stranger and an unverif
+   await assert.rejects(call(admin(B), {}), refused('invalid-argument'));
+ });
+ 
++test('on: a sign-in is told its own district\'s calendar, a student\'s too, and never another\'s', async () => {
++  const mine = (auth, more = {}) => call(auth, { action: 'mine', ...more });
++  for (const auth of [student(B), teacher(B), admin(B)]) assert.deepEqual(await mine(auth, { district: C, districtId: C }), { years: [YEAR], courses: ['algebra2'] });
++  for (const auth of [student(C), teacher(C), root()]) assert.deepEqual(await mine(auth, { district: B }), { years: null, courses: null }, 'none of its own is said, not made up');
++  for (const auth of [{ uid: 'x', token: { district: B } }, null]) await assert.rejects(mine(auth), (error) => ['permission-denied', 'unauthenticated'].includes(error.code));
++  await db.doc(`districts/${C}/settings/calendar`).set({ years: 'x', revision: 1 });
++  try { await assert.rejects(mine(student(C)), refused('failed-precondition')); } finally { await db.doc(`districts/${C}/settings/calendar`).delete(); }
++});
++
+ test('on: today\'s administrator sees the shipped year until it saves, and saves its own district\'s', async () => {
+   const seen = await call(root(), { action: 'open' });
+   assert.deepEqual([seen.own, seen.maySave, seen.years.length, seen.years[0].firstDay], [false, true, 1, '2026-08-10']);
+diff --git a/tests/platform/districtCalendarScreen.test.mjs b/tests/platform/districtCalendarScreen.test.mjs
+index 535e38f6bf97208f474279454bb34b035333f5fd..658adb7b0e3012dc8818de78c973e8ab9d3ace1e 100644
+--- a/tests/platform/districtCalendarScreen.test.mjs
++++ b/tests/platform/districtCalendarScreen.test.mjs
+@@ -155,6 +155,24 @@ test('a save that got no answer is not called "Not saved": nobody can say', asyn
+   }
+ });
+ 
++test('what was saved is what this browser goes by, at once; a district with none of its own is kept as having none', async () => {
++  const kept = new Map();
++  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
++  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, value); } } });
++  globalThis.__CALENDAR_DISTRICT__ = 'zz-second-district';
++  try {
++    const screen = await page({ own: false });
++    const copy = () => { const { years, courses } = JSON.parse([...kept.values()][0]); return { years, courses }; };
++    assert.deepEqual(copy(), { years: null, courses: null });
++    screen.tick('Algebra II', false);
++    await screen.press('Save');
++    assert.deepEqual(copy(), { years: [calendarOf(draftOf(YEAR, '2026-10-15'))], courses: EVERY.filter((id) => id !== 'algebra2') });
++  } finally {
++    delete globalThis.__CALENDAR_DISTRICT__;
++    if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete globalThis.localStorage;
++  }
++});
++
+ test('the page opens on the school year today is in', async () => {
+   const screen = await page({ years: [YEAR, NEXT], today: '2027-09-01', firstToTakeAway: '2027-09-15' });
+   assert.equal(screen.find('input', 'First day of school').props.value, NEXT.firstDay);
+diff --git a/tests/platform/signedInCalendar.test.mjs b/tests/platform/signedInCalendar.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f5ac2e607503c5d554d5d43e5d765fc84f242d5c
+--- /dev/null
++++ b/tests/platform/signedInCalendar.test.mjs
+@@ -0,0 +1,172 @@
++// EACH BROWSER HOLDS ITS OWN DISTRICT'S CLOSED DAYS FROM THE SIGN-IN (src/platform/calendar/signedInCalendar.js;
++// OWN_CALENDAR, off). The module is run with the server's answer, the device's storage and the clock stood in.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++
++import { closedDateKeysFor, courseChoices, schoolYearFor } from '../../functions/shared/closedDays.mjs';
++import { standInOwnCalendarForTest } from '../../functions/shared/ownCalendar.mjs';
++import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
++import { SCHOOL_YEAR_2026_27 } from '../../functions/shared/schoolYearCalendar.mjs';
++import { COPY_MS, WAIT_MS, holdSignedInCalendar, keepSignedInCalendar } from '../../src/platform/calendar/signedInCalendar.js';
++
++const OTHER = 'zz-second-district';
++const day = (date) => [{ start: date, end: date, kind: 'holiday', label: 'A day off' }];
++const YEAR = { version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: day('2026-11-11') };
++const LATER = { ...YEAR, closedDays: day('2026-11-12') };
++const theirs = (years = [YEAR], courses = null) => ({ years, courses });
++const settle = async () => { for (let index = 0; index < 6; index += 1) await new Promise((resolve) => { setImmediate(resolve); }); };
++
++const device = (kept = {}) => {
++  const map = new Map(Object.entries(kept));
++  return { map, getItem: (key) => map.get(key) ?? null, setItem: (key, value) => { map.set(key, value); }, removeItem: (key) => { map.delete(key); } };
++};
++/** As the browser with the switch on: every look-up is the signed-in person's district's. */
++const inTheBrowser = (t) => {
++  const restore = standInOwnCalendarForTest();
++  globalThis.__OWN_CALENDAR__ = true;
++  t.after(() => { restore(); delete globalThis.__OWN_CALENDAR__; delete globalThis.__CALENDAR_DISTRICT__; });
++};
++const closed = (date) => closedDateKeysFor('whatever a caller names').has(date);
++
++test('a person of another district is answered their own closed days and courses, never the shipped ones', async (t) => {
++  inTheBrowser(t);
++  await holdSignedInCalendar({ district: OTHER, ask: async () => theirs([YEAR], ['algebra2']), storage: device() });
++  assert.deepEqual([closed('2026-11-11'), closed('2026-09-07')], [true, false]);
++  assert.equal(schoolYearFor(null, '2026-10-01').startDate, '2026-08-17');
++  assert.deepEqual(courseChoices([{ id: 'algebra1' }, { id: 'algebra2' }]), [{ id: 'algebra2' }]);
++});
++
++test('no district on the sign-in is the current one: the shipped days until it has its own', async (t) => {
++  inTheBrowser(t);
++  await holdSignedInCalendar({ district: null, ask: async () => theirs(null), storage: device() });
++  assert.equal(schoolYearFor(null), SCHOOL_YEAR_2026_27);
++  for (const district of [null, CURRENT_DISTRICT_ID]) {
++    await holdSignedInCalendar({ district: null, ask: async () => theirs(null), storage: device() });
++    await holdSignedInCalendar({ district, ask: async () => theirs([LATER]), storage: device() });
++    assert.equal(closed('2026-11-12'), true, String(district));
++  }
++});
++
++test('a second opening waits for nothing: the device\'s copy answers, and is asked for again once it is old', async (t) => {
++  inTheBrowser(t);
++  const storage = device();
++  let asked = 0;
++  let at = 1_000_000;
++  const open = (ask) => holdSignedInCalendar({ district: OTHER, ask: () => { asked += 1; return ask(); }, storage, now: () => at });
++  await open(async () => theirs());
++  at += COPY_MS - 1;
++  await open(() => new Promise(() => {}));
++  assert.deepEqual([asked, closed('2026-11-11')], [1, true], 'a fresh copy asks nothing');
++  at += 1;
++  let answer;
++  await open(() => new Promise((resolve) => { answer = resolve; }));
++  assert.deepEqual([asked, closed('2026-11-11')], [2, true], 'an old one answers at once, and is asked for again');
++  answer(theirs([LATER]));
++  await settle();
++  assert.deepEqual([closed('2026-11-11'), closed('2026-11-12')], [false, true], 'and what comes back takes its place');
++  await open(() => new Promise(() => {}));
++  assert.equal(asked, 2, 'on the device too');
++});
++
++test('one district\'s copy is never another\'s, on a device they share', async (t) => {
++  inTheBrowser(t);
++  const storage = device();
++  await holdSignedInCalendar({ district: OTHER, ask: async () => theirs(), storage });
++  await holdSignedInCalendar({ district: 'zz-third', ask: async () => theirs(null), storage });
++  assert.deepEqual([closed('2026-11-11'), schoolYearFor(null)], [false, null]);
++  await holdSignedInCalendar({ district: null, ask: async () => theirs(null), storage });
++  assert.equal(schoolYearFor(null), SCHOOL_YEAR_2026_27);
++});
++
++test('no copy and no answer: a few seconds at most, then the sign-in goes on, and the answer is taken when it comes', { timeout: 10_000 }, async (t) => {
++  inTheBrowser(t);
++  assert.ok(WAIT_MS >= 3000 && WAIT_MS <= 5000);
++  let answer;
++  await holdSignedInCalendar({ district: OTHER, ask: () => new Promise((resolve) => { answer = resolve; }), storage: device(), waitMs: 20 });
++  assert.deepEqual([closed('2026-11-11'), schoolYearFor(null)], [false, null], 'only weekends: never the shipped days, and no screen is stopped');
++  answer(theirs());
++  await settle();
++  assert.equal(closed('2026-11-11'), true);
++});
++
++test('a question that failed is asked again, and nothing is written of a failure', async (t) => {
++  inTheBrowser(t);
++  const storage = device();
++  let asked = 0;
++  await holdSignedInCalendar({ district: OTHER, storage, againMs: 5, waitMs: 5, ask: async () => { asked += 1; if (asked < 3) throw new Error('no answer'); return theirs(); } });
++  assert.equal(storage.map.size, 0);
++  while (asked < 3) await new Promise((resolve) => { setTimeout(resolve, 5); });
++  await settle();
++  assert.deepEqual([asked, closed('2026-11-11'), storage.map.size], [3, true, 1]);
++});
++
++test('asking again stops when somebody of another district has signed in', async (t) => {
++  inTheBrowser(t);
++  let asked = 0;
++  await holdSignedInCalendar({ district: OTHER, storage: device(), againMs: 5, waitMs: 1, ask: async () => { asked += 1; throw new Error('no answer'); } });
++  await holdSignedInCalendar({ district: 'zz-third', storage: device(), ask: async () => theirs() });
++  const before = asked;
++  await new Promise((resolve) => { setTimeout(resolve, 40); });
++  assert.ok(asked <= before, `asked ${asked - before} times more`);
++});
++
++test('a copy or an answer that is not right is not used; a device that keeps nothing still works', async (t) => {
++  inTheBrowser(t);
++  const storage = device();
++  await holdSignedInCalendar({ district: OTHER, ask: async () => theirs(), storage });
++  const [place] = storage.map.keys();
++  for (const bad of ['{', 'null', '{"at":1}', JSON.stringify({ at: Date.now(), years: [{ firstDay: 'x' }], courses: null })]) {
++    storage.map.set(place, bad);
++    let asked = 0;
++    await holdSignedInCalendar({ district: OTHER, ask: async () => { asked += 1; return theirs([LATER]); }, storage });
++    assert.deepEqual([asked, closed('2026-11-12')], [1, true], bad);
++  }
++  for (const wrong of [undefined, {}, { years: 'x' }, { years: [{ firstDay: 'x' }] }]) {
++    await holdSignedInCalendar({ district: 'zz-third', ask: async () => wrong, storage: device(), waitMs: 5, againMs: 5 });
++    assert.equal(schoolYearFor(null), null);
++  }
++  const own = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
++  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { throw new Error('storage is blocked'); } });
++  try {
++    await holdSignedInCalendar({ district: OTHER, ask: async () => theirs() });
++    keepSignedInCalendar(theirs([LATER]));
++    assert.equal(closed('2026-11-12'), true, 'the browser that refuses to name its storage');
++  } finally {
++    if (own) Object.defineProperty(globalThis, 'localStorage', own); else delete globalThis.localStorage;
++  }
++  const refuses = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('full'); } };
++  await holdSignedInCalendar({ district: OTHER, ask: async () => theirs(), storage: refuses });
++  assert.equal(closed('2026-11-11'), true);
++});
++
++test('a clock set back does not make a copy fresh for ever', async (t) => {
++  inTheBrowser(t);
++  const storage = device();
++  await holdSignedInCalendar({ district: OTHER, ask: async () => theirs(), storage, now: () => 9_000_000_000 });
++  let asked = 0;
++  await holdSignedInCalendar({ district: OTHER, ask: async () => { asked += 1; return theirs(); }, storage, now: () => 1_000_000 });
++  assert.equal(asked, 1);
++});
++
++test('what the administrator just saved is held in their own browser at once', async (t) => {
++  inTheBrowser(t);
++  const storage = device();
++  await holdSignedInCalendar({ district: OTHER, ask: async () => theirs(), storage });
++  keepSignedInCalendar(theirs([LATER], ['algebra2']), { storage });
++  assert.deepEqual([closed('2026-11-12'), courseChoices([{ id: 'algebra1' }, { id: 'algebra2' }]).length], [true, 1]);
++  let asked = 0;
++  await holdSignedInCalendar({ district: OTHER, ask: async () => { asked += 1; }, storage });
++  assert.deepEqual([asked, closed('2026-11-12')], [0, true]);
++});
++
++test('the sign-in holds it before the session is ready, only with the switch on, and drops it for somebody who has left', () => {
++  const provider = readFileSync(new URL('../../src/auth/AuthProvider.jsx', import.meta.url), 'utf8');
++  const at = provider.indexOf('if (globalThis.__OWN_CALENDAR__) {');
++  assert.ok(at > 0 && at < provider.indexOf("setState({ status: 'ready'"));
++  const block = provider.slice(at, provider.indexOf('writeLoginHints(', at));
++  assert.match(block, /await globalThis\.mathmasterSignInCalendar\(toSession\(firebaseUser, claims, resolution\)\.district\);\n\s*if \(hasLeft\(\)\) return;/);
++  const shell = readFileSync(new URL('../../src/app/shell/AppShell.jsx', import.meta.url), 'utf8');
++  assert.match(shell, /\nif \(globalThis\.__OWN_CALENDAR__\) globalThis\.mathmasterSignInCalendar = \(district\) => import\('\.\.\/\.\.\/platform\/calendar\/signInCalendar\.js'\)\.then\(\(\{ signInCalendar \}\) => signInCalendar\(district\)\);\n/);
++  for (const source of [provider, shell]) assert.doesNotMatch(source, /from '[^']*sign(?:edIn|In)Calendar/, 'nothing of it is in the first load');
++});

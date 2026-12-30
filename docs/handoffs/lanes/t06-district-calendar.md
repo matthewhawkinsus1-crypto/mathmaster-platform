@@ -4,7 +4,7 @@
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
 
 **State, 30 December 2026.** **The auditor says TAKE for A, B, the workflow file, D1, C1, C2 and D2-AFTER-C, nothing owed.** Ready to land: A, B with the workflow file, D1, C1. C2 waits for the owner's yes to its words, D2 for the integrator. The whole unit suite is green on A alone and on the end tree, on this lane's machine and, on the end tree, on the auditor's.
-In work: C3, each browser holding its own district's calendar from the sign-in.
+**C3**, each browser holding its own district's calendar from the sign-in, is cut and sent to the auditor. Not READY until it says so.
 
 - **A:** also mends the script that copies the weekly planner to the server at deploy, which missed A's new file. **C2:** a save that worked is never called "Not saved"; one with no answer says "This may not have been saved."; the kinds of closed day are no longer cut off; its tab leaves the reset tab's line as it was. The other files are the same bytes.
 - **B and the workflow file land in one step.** A unit test is red with B alone.
@@ -19,6 +19,7 @@ In work: C3, each browser holding its own district's calendar from the sign-in.
 | `C1-CALENDAR-CALLABLE.patch` | `906de80a4bd1855a8f5e20e0e2004aebfa565c09d0dae19d8b2709dc7e296d54` | D1 | `c8bb7049c0c8` | `45e5906b0520` |
 | `C2-CLOSED-DAYS-PAGE.patch` | `4223f4e86e1f49658740958a2a2498d4cab6c51680caa6b010842cfc8bcf104a` | C1 | `45e5906b0520` | `0f33d6431c4b` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `0f33d6431c4b` | `0ab49328edc7` |
+| `C3-EACH-BROWSER-FROM-THE-SIGN-IN.patch` | `e0cf08e14cc20c25017b87aa5d29492efa16c87409a11e4439dd2b00fc18a41f` | D2-AFTER-C | `0ab49328edc7` | `5e37b169633c` |
 | `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1, if D2 lands before C1 | `c8bb7049c0c8` | `1755a38d1e4b` |
 | `A-OVER-THE-TRIAL.patch` | `3fa0bd0ce105695d7c53e1f89f391e55c981b4a0b34f70440385db93934837a7` | the trial, 02 to 60 | `49ded93b210f` | `d0c7a6f2edf7` |
 | `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A over the trial | `d0c7a6f2edf7` | `d72f227ef0fd` |
@@ -27,6 +28,7 @@ In work: C3, each browser holding its own district's calendar from the sign-in.
 | `C1-OVER-THE-TRIAL.patch` | `417bef817624fa2db1d840cd0b1ef5b4437ddbd5c0be390223cc7b7a6f5c05f3` | D1 over the trial | `74c3f9406d84` | `6ddd95c94830` |
 | `C2-OVER-THE-TRIAL.patch` | `c0246194ea7fd952b9ade10ee052e46b7c9bd2952bec9d855242392e7d12b2b6` | C1 over the trial | `6ddd95c94830` | `9fd742860c06` |
 | `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 over the trial | `9fd742860c06` | `a8bbb4160161` |
+| `C3-OVER-THE-TRIAL.patch` | `945887513a24e7e394e6b7caf280e94919ab5d354e11e135f1a69c09a685f83a` | D2 over the trial | `a8bbb4160161` | `8b3c3f62d213` |
 
 **Withdrawn, do not use:** A `3c295d7604f4`, over the trial `6a3a452ae957` (with the switch off, the weekly planner's copy lacked a file); C2 `dd4fd00bc17b`, over the trial `6541b2c10f61`. The other files are the same bytes as before, on new trees.
 
@@ -39,6 +41,12 @@ In work: C3, each browser holding its own district's calendar from the sign-in.
 - Lint 0. Switch ledger 0 at the end of both orders. The built site is the base's, and the trial's, file for file, so the first load is unchanged (138,273 / 663,035 / 789,202 bytes).
 
 - The other 39 emulator suites the planner names, on the end tree: all green (callable isolation among them).
+
+**C3, run on its own tree `5e37b169633c`:**
+- The whole unit suite, 25,614 tests, none red, 2 skipped. This track's emulator suite 21 of 21. Breaks 20 of 20 red. Lint 0, switch ledger 0. Near tests over the trial, 356.
+- The page and the sign-in in Chromium on the shared sealed rig ("proved"), at both sizes, light and dark: 68 of 68.
+- Off, the built site is the base's and the trial's, file for file. First load, sign-in / student Home / teacher Home: base 138,273 / 663,035 / 789,202; off, the same;
+  on without C3 138,272 / 663,491 / 789,707; on with C3 138,406 / 663,681 / 789,896.
 
 **Not run:** the rules suite on the end tree by this lane (no rules file changes in these pieces); CI's browser jobs; Firefox and WebKit; the whole unit suite over the trial; the district administrator's own tab over the trial, in a browser.
 
