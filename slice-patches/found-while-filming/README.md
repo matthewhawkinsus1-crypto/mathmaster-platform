@@ -4,7 +4,7 @@ Made on `claude/lane-after-release-set` at 7e54fc738. Apply in order with `git a
 
 **03 was cut again after audit six** (first cut `e49ab5b6f9d4`, tree `ea25b0dd345e`; 01 and 02 are unchanged). See "What the audit found" below.
 
-**For the launch trial use `03-after-33`** in place of 03. 01 and 02 are already in that trial, as 31 and 32. It was cut on tip d84b42b9a with 02 to 32 and then number 33, THE-LAST-PLACES-FOLLOW-THE-DISTRICT (`13cdbc315c31`): tree `79959a0c3973` before, `d7f7d834e4a6` after. 33 already mends a student's closed assignment and the count of missing work, in the same words as mine. Those two are left out here, so no sentence is changed twice. The rest is as audit six is reading it in 03. It replaces `03-joined-on-the-launch-trial` (`c2102fa2ab15`). Checked on it: 1,415 tests in the suites that read its files, the ledger, lint and the writing standard. The full platform suite is running.
+**For the launch trial use `03-after-33`** in place of 03. 01 and 02 are already in that trial, as 31 and 32. It was cut on tip d84b42b9a with 02 to 32 and then number 33, THE-LAST-PLACES-FOLLOW-THE-DISTRICT (`13cdbc315c31`): tree `79959a0c3973` before, `d7f7d834e4a6` after. 33 already mends a student's closed assignment and the count of missing work, in the same words as mine. Those two are left out here, so no sentence is changed twice. The rest is as in 03. **Audit six: TAKE** on both; use one or the other, never both. It replaces `03-joined-on-the-launch-trial` (`c2102fa2ab15`). Checked on it: 1,415 tests in the suites that read its files, the ledger, lint and the writing standard. The full platform suite on tree d7f7d834e4a6: 25,693 passed, 0 failed, 2 skipped by the suite itself.
 
 | Patch | Mends | A real user sees |
 | --- | --- | --- |
