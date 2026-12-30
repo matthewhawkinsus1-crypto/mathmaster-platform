@@ -4,6 +4,8 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On step 2's end of the launch line** (tree `3626f2f704b2`)**:** question screen lane, `slice-patches/on-track-3-launch-line/`, in this order**:** row 71 ONE-TRY-SAID-ONCE `4d40862a4e17…`, tree `3b556e73dd97`; N1 `b6983763f060…`, tree `2a54613b0e61`; row 70 DRAFT-SAVED-ONLY-WHEN-TYPED-ADDS-NO-BYTES `fee2977d5754…`, tree `0830d8f191a9`; branch `claude/lane-polish-fixes-question-screen` at `2433706bcc` | **Row 71 CONFIRMED,** records only. **N1 as before:** once the owner says yes. **Row 70 TAKE,** once the lane's jobs are green; replaces `ced062a11c09` and the withdrawn `99804c823e0b` |
+| **On the launch line,** both bases, `ef6131163379` and `b094128cc`**:** track 3's re-cut, row 39's part, files 0060 to 0081 of `slice-patches/track-sleek-look-on-launch-line/`, trees `80f37357a33b` and `62c1d3e4ce2e`, branch `claude/lane-polish-fixes-assignments-library` at `e0056f813d` | **CONFIRMED.** No source, test or note line differs from the cut I took |
 | **On the after-release line `7e54fc738c6c`,** goal lane, branch `claude/lane-goal-setting-build` at `52353f70c`, in this order**:** row 437 `55af4147c7e5…`, tree `21c73fdc8c4a`; row 417 `4c59a409d79b…`, tree `186f24b5a81b`; O44, no count, `c48ee4cde506…`, tree `c314d3cf64dc` | **TAKE, all three.** 437 is a new fix since the one I took (`60d4868a6cd9`) and was read whole; 417 changed in one test; O44 in records only. The owner's yes: Q347, Q388, O44, by the lane's page |
 | **On the after-release line `7e54fc738c6c`,** top twenty, branch `claude/lane-polish-top-twenty` at `b7f0d7f7e`**:** contacts and follow-ups `4b257c42c3ba…`, tree `b3b212f8e73d`; rows 34 to 36, projector and medal `02546d80aa50…`, tree `223b130f040a`; row 330, the progress brief `422f993be340…`, tree `7d5c936f27d8` | **CONFIRMED: TAKE, all three,** once their browser jobs are green; row 330 also once the owner says yes. Replace `b4cd2cf86389`, `c384ed976a26`, `6a176efab6a8` |
 | **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2 `b6983763f060…`, tree `4a748397529b`, branch `claude/lane-polish-fixes-question-screen` at `d80d6bdb38` | **CONFIRMED: TAKE once the owner says yes** and the lane's suite is green; after track 3's line. Replaces `266c0c451d96` |
@@ -367,6 +369,38 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+### Question screen lane on the launch line: row 71 CONFIRMED, N1 unchanged, row 70 TAKE
+
+**COVERS** branch `claude/lane-polish-fixes-question-screen` at `2433706bcc`, `slice-patches/on-track-3-launch-line/`, in order: `4d40862a4e176690d1ec187c4fa9d41991cd1615ffda36f0295e9bbd05542647`, `b6983763f060eba0e796284cc7305a5d1d402bcc26be698055f8d1cef50580fc`, `fee2977d5754bf8caa4d19608abfa14584ab0dc13a41925b9d61627dd3b95e58`. Base: `b094128cc` with track 3's line to the end of step 2, tree `3626f2f704b2`. Applied from scratch: `3b556e73dd97`, `2a54613b0e61`, `0830d8f191a9`. On the line's full end `828eee887aad` the three end at `3a5159e27fd5`. All are the lane's trees. Ledger 0 after each, and 0 on the full end.
+
+**Row 71.** Against `5cdbed2b54bc`, which I took: one line stands in another place, and nothing else outside the ledger's records differs.
+
+**N1.** The same bytes as I confirmed before. It still waits for the owner's yes, unless the lead has it already.
+
+**Row 70, read again.** Against `ced062a11c09`: one word of a note, and two places in `src/platform/student/saveStatusModel.js` written more shortly. They mean the same. I ran the old and the new functions side by side, 36,120 inputs for `saveLineIsAboutDrafts` and 101,136 for `nextSaveSubject`, with odd and missing values among them: no answer differs.
+
+- The tests that name what it touches, and N1's: 325 pass, 0 fail.
+- My five faults, each red: "blank" no longer clears a waiting answer; "held" no longer does; a grade still owed is ignored; the question the draft belongs to is forgotten; the line shows under any question.
+- First load by content, against the step before row 71: 0 / −2 / −2 for the three together.
+
+**Not run by me on this base:** a browser, the whole suite, emulators, tests/tools. The lane's whole suite and browser jobs must be green here. The lane says the owner's yes for rows 70 and 71 is in; the lead holds that record.
+
+### Track 3's re-cut on the launch line, row 39's part (0060 to 0081): CONFIRMED
+
+**COVERS** branch `claude/lane-polish-fixes-assignments-library` at `e0056f813d`, `slice-patches/track-sleek-look-on-launch-line/`, files 0060 to 0081; every sha256 in the folder's list checks. Both lines applied from scratch, every tree the lane's:
+
+| base | after 0059 | after 0081 | full end |
+| --- | --- | --- | --- |
+| `ef6131163379` | `ca42ed692567` | `80f37357a33b` | `03906f8da25b` |
+| `b094128cc` | `4ee3243cff2d` | `62c1d3e4ce2e` | `828eee887aad` |
+
+- Against the cut I took: the same 59 files, and no source, test or note line differs on either base. The ledger's record for the question page keeps its key, box and words. One record for the STAAR styles, row 59's, is not in this part; the ledger is still 0. File 0082 is gone: it held records only.
+- Ledger measured from `9c9f13f819e7`, as the launch line measures it: 0 after 0081 and 0 at the full end, on both bases.
+- What moved around it: of the source files row 39 touches, only `src/components/QuestionEngine.jsx` changed on the newer base, for the late-points words behind their own switch. None of it meets row 39's lines.
+- Tests near its files on `62c1d3e4ce2e`: 331 files, 3,197 pass, 0 fail.
+
+**Not run by me on this base:** a browser, first load, the whole suite, emulators, tests/tools. Those are the lane's. The new lines in other files of the line (0026, 0052, 0053, 0056, the workflow file) are audit one's to read.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
