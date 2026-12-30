@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 08:56 UTC: one whole suite on the new end too; rows 71, N1 and 70 fit
+
+**The lead, 08:55 UTC:** the correction is taken; YES to one whole suite on `828eee887aad` after the seven browser jobs (queued). The student-side jobs are not this lane's: rows 30 and 39's lanes are asked, on top of `3626f2f704b2`; a job left over is run here last.
+
+**The question screen lane, 08:55 UTC, not final yet:** on `claude/lane-polish-fixes-question-screen` at `fbd4cedf06`, on the full end `03906f8da25b`, in this order: row 71 cut again `4d40862a4e17` (tree `b75f77bbf186`), N1 unchanged `b6983763f060` (`f4b9b03baf20`), row 70 cut again `99804c823e0b` (`3eb713be17ee`). Only ledger records moved in the two; own tests 118 of 118; its whole suite and browser jobs are running.
+
 ## 2026-12-30, 08:55 UTC: rulings on the two ends, and a correction sent to the lead
 
 **The lead, 08:54 UTC, two messages, what binds:** browser jobs and the line's own test files on `828eee887aad`: yes. No second whole suite there; "the suite on 03906f8da25b stands, since the two differ by ledger records only". Give the audits both sets of trees; the integrator is asked to hold the line to the new-tip trees. Audit one is asked for SERVER-06 to 21, audit three for step 2's four after piece 3's re-cut, each a short confirm by its own diff. **Both are asked.**
