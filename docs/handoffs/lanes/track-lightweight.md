@@ -34,6 +34,22 @@ Row 55 is not in the trial. Audit three measured 134,271 / 630,266 / 759,626 wit
 
 **Audit three: CONFIRMED** 09 (`4d5e3fcdbd29`), 30 December 2026, with the same figures from its own build of 01 to 10. File 10 is audit four's to read.
 
+## Row 55 on top of the join: nothing goes red
+
+Built 30 December 2026: the launch line's tip `b094128cc`, the trial's 02 to 32 (26 and 27 are kept off that line, so not in), then row 55's fifteen (`0fa315f31`). End tree `6274c08e3af8`. Row 55's 12 and 13 each stop on one switch-ledger record, as its README says; those two records were left out here, so they must still be joined by hand.
+
+| `measure.mjs` | Sign-in | Student Home | Teacher Home |
+|---|---|---|---|
+| The tip | 138,273 | 663,035 | 789,202 |
+| The tip with row 55 alone, no join | 137,529 | 662,253 | 788,481 |
+| The tip with the trial | 133,820 | 628,908 | 758,421 |
+| The same with row 55 | **134,203** | **629,291** | **758,926** |
+
+- **Red: none.** The two test files of 01c and 03: 15 of 15. 93 test files near the first load or changed by row 55: 1,000 tests, 0 fail. The budget check: exit 0. The whole suite was not run here.
+- **The 134,200 in `firstLoadChunks.test.mjs` is not passed.** It is compared with the mark written in `scripts/first-load-baseline.json` (133,900), not with a build. The build is held by the budget: sign-in weighs 134,220 by CI's count, 320 over its mark, where 8,192 are allowed. Both Homes are under theirs. Leave the marks and the limit as they are.
+- **Where row 55's 383 bytes of sign-in come from:** 09 storage refused 220, 08 slow sign-in 120, 07 password reset 25, 06 teacher form 10, 04 library text 6, 05 error code 2. All are its new words and code on the sign-in screen. Teacher Home has 122 more, nearly all from 11 (bell times) and 12 (no class says why).
+- **Why row 55 alone makes sign-in smaller:** without the join it happens to bring three small files (`authService`, `authErrorText`, `accountTabStorage`) into the first one, 19 files to 16. The join has that saving already.
+
 ## Next
 
 Nothing owed. 01, 02, 03 and the offered `02w` each have audit three's TAKE and a whole suite without a failure. At rest.
