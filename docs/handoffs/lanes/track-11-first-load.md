@@ -89,3 +89,17 @@ On the slow line both Homes are drawn sooner: about 0.37 and 0.21 seconds. On th
 ## If the owner says yes to T11-5: what the patch owes (the lanes lead, 30 December 2026)
 
 Nothing of it is built until then. Written first: a test that a student can never reach a box to type in before the code that keeps an answer is there, in four cases: a slow line; offline; a question opened straight from a link; a restored draft. The three tests that keep the code in the first load change only to say what the owner decided, with the number of the answer.
+
+## Cut, 30 December 2026: three owner-gated patches, NOT APPLIED
+
+`slice-patches/track-11-first-load/`, with every figure in its README. **Where it differs from the table above, the README is right: these are counted, the table was an estimate.**
+
+| Patch | sha256 | Kind | What it gives | What a person may notice |
+|---|---|---|---|---|
+| T11-5 | `1d78db5434d2` | MOVE | Home drawn sooner on a slow line: student 0.34 s, teacher about 0.28 s; 24,508 / 22,986 bytes | nothing |
+| T11-2 | `d89cbb1c6a32` | SAVING | 1,036,377 bytes fewer at every visit to teacher Home | the first opening of Assignments in a visit takes about 1 s longer at 10 Mbit/s, 3.5 s longer on a slow line |
+| T11-1 | `8441bbf00ff3` | SAVING | 227,530 bytes fewer at every visit to teacher Home | on a slow line the first question sent to Ask my teacher shows about 2 s later; a Spotlight does not wait |
+
+Two estimates were wrong and are corrected there: leaving out Spotlight alone would have saved almost nothing (Ask my teacher draws with the same code), and T11-4 saves 3,496 bytes and no time, so it is **withdrawn**.
+
+**The 30 KB:** with T11-5, student Home is 24,508 lighter and teacher Home 22,986. Nothing else found lowers student Home's figure without something appearing later on screen for no measured gain.

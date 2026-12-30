@@ -8,6 +8,14 @@ Base of each: `claude/lane-after-release-set` at `225bf1b91d64fed41e08fc6e86eca7
 |---|---|---|
 | `T11-5-OWNER-GATED-answer-keeping-comes-with-the-question` | MOVE | `241c1e9b33f8c49676544608107ff816e0637df6` |
 | `T11-1-OWNER-GATED-math-comes-when-a-teacher-asks` | SAVING | `e5b3abd98e53be83515fe38fade62c49f11af427` |
+| `T11-2-OWNER-GATED-authoring-code-comes-with-its-screens` | SAVING | `b473c8d88fde951ec376d1835e7037b1c5442e64` |
+
+**All three together,** in the order T11-5, T11-1, T11-2 (each needs `--3way` only for lines beside another's; no conflict): `241c1e9b33f8`, `bd8ea9e32f7b`, **`685b8790acb51346304d9d0ed2aa9a0799d6b34b`**; ledger 0.
+
+| With all three | Sign-in | Student Home | Teacher Home |
+|---|---|---|---|
+| `measure.mjs` | 133,820 to 133,305 | 629,042 to **604,542** | 758,580 to **735,800** |
+| Fetched in 30 seconds | 629,683 to 605,173 | 2,361,418 to 2,363,602 | 2,363,884 to **1,084,302** |
 
 ## T11-5: the code that keeps an answer comes with the question screen
 
@@ -27,6 +35,27 @@ Base of each: `claude/lane-after-release-set` at `225bf1b91d64fed41e08fc6e86eca7
 - **Offline:** reaching for "Ask to Present" asks for nothing; back online it works.
 - `tests/platform/mathComesWhenATeacherAsks.test.mjs`, written first; six breaks, each red. One existing list in `firstLoadTeacherHome` changes to name the two left out. In the built app: `tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs`.
 
-## Not run yet, on either
+## T11-2: the code that makes assignments comes as a teacher nears it
 
-The whole unit suite, `tests/tools`, and CI's browser jobs. The switch ledger is at 0 in one step from `9c9f13f819e7` on each.
+- **Fetched in 30 seconds, teacher Home: 2,363,884 to 1,327,507, 1,036,377 less.**
+- **`measure.mjs`:** 0 / 11 more / 144 more (the lines that ask for it).
+- **When it is asked for:** the pointer or the keyboard reaches Assignments or the Library in either navigation; one of those screens is open; an assignment's details are open. Never on a device that saves data until it is needed, and never while offline.
+- **The wait, the first time in a visit that Assignments opens** (built app, processor slowed four times on the two lines; one run each):
+
+  | Line | Today | Pressed at once | After a second's reach | Again in the same visit |
+  |---|---|---|---|---|
+  | Open line | 0.11 s | 0.27 s | 0.09 s | 0.08 s |
+  | 10 Mbit/s | 0.45 s | **1.5 s** | 0.39 s | 0.23 s |
+  | 1.6 Mbit/s | 1.0 s | **4.6 s** | 3.5 s | 0.28 s |
+
+  The screen itself waits, not only an action on it: its list reads two checks from this code. The navigation stays while it loads, as for any screen.
+- **Offline from Home:** Assignments says "Check that this device is connected to the internet", as today.
+- `tests/platform/authoringCodeComesWithItsScreens.test.mjs`, written first; eight breaks, each red. Three existing tests (`appShellSplit`, `firstLoadTeacherHome`, `firstLoadTeacherWorkspace`) change the one line that said the code is fetched on every visit. In the built app: `tests/browser/teacherWorkflow/authoringCodeComesWithItsScreens.mjs`.
+
+## T11-4, "Recommended skills" a moment later: timed, and not worth asking
+
+A trial build saved 3,496 bytes of student Home, not the 12,650 estimated: other code Home needs brings the rest. Home drawn on the 1.6 Mbit/s line, fifteen loads each: 6.29 s before and 6.29 s after. No patch.
+
+## Not run yet, on any
+
+The whole unit suite and `tests/tools` are RUNNING on the three together (`685b8790acb5`), no result yet. CI's browser jobs: not run. The three new browser drivers are in no CI job; that would be a workflow change. The switch ledger is at 0 in one step from `9c9f13f819e7` on each and on the three together.
