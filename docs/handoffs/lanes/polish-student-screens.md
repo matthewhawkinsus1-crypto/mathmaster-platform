@@ -1143,6 +1143,26 @@ Read for this: the answers in `lanes-lead.md` and `owner-decisions.md`. **He sai
 - **25 goes after the held-Enter patch** (board row 50, the owner's N54), with 25a.
 - **On track 3's full end `fc3d062eb302` (checked by `git apply --check`, one at a time, nothing run):** 21, 22, 23 and 26 apply as they are. 24, 25, 27 and 28 stop on one ledger record each and need a new cut of that record; no code, test or note line stops.
 
+## Fit on the launch line's tip (30 December, 06:50 UTC). READ ONLY, NOTHING CUT
+
+**The owner said yes to 21 to 28 and to N54** (Q710, about 06:40 UTC, `owner-decisions.md` on `claude/district-platform-phase2`): words, behaviour and building; no merge, release or switch. Tables above that say they wait are out of date.
+
+Tip: `claude/lane-after-release-set` `7e54fc738c6c4fc6cf15fce44d57395a3db03af1`, tree `6ccfa2fb7f2f`. Checked with `git apply` only; no test, build or browser. "Alone" is on the bare tip. "In order" is 11 to 19, 31 to 33, 21 to 24, 26 to 28, held-Enter, 25, with ledger records left out: **there every code and test hunk applies.**
+
+| Patch | Alone on the tip | What stops |
+| --- | --- | --- |
+| 23, 31 (SP1) | applies as it is | |
+| 21, 22, 24, 25 (and 25a), 27, 28, 32 (SP2), 33 (SP3), held-Enter | stops | one ledger record each |
+| 26 | stops | one ledger record, and code and one test that 16 writes first; after 16 they apply |
+| Row 30's 11, 12, 13, 14, 16, 19 | applies as it is | |
+| 15, 17 | stops | one ledger record each |
+| 18 | stops | one ledger record, and code and one check that 17 writes first; after 17 they apply |
+| **20, 20b** | **stops, code and tests** | **the "Practice" spelling already did nearly all of it: not to be taken as they are** |
+
+**What is left of 20 and 20b:** one sentence, My Math Path's "What the colours mean" to "What the colors mean" (the owner's S6), with the tests that name it, and 20b's new test `studentWordsAmericanSpelling.test.mjs`. Run on the tip, that test finds this one sentence and nothing else. 20's expected value is already the tip's (`aa0321fe07a1`) or is made again after row 59. The spelling also meets 21 (`WeeklyPathGoalPanel.jsx`), 32 (`CCMRHub.jsx`) and 19 (`myMathPathProgress.mjs`): same files, no line shared.
+
+**The integrator's landing set, tried on the tip after 11 to 19, ledger left out:** 16 of the 22 apply. 52, 61, 71, 72, 81 and 91 stop, at `.github/workflows/student-runtime-browser-gates.yml`, `scripts/lib/ciAreas.mjs`, the switches-off page, `vite.config.js`, and in one app file, `StudentNextAssignment.jsx` (91).
+
 ## Polish notes
 
 | where (screen and how to reach it) | what a visitor sees | embarrassing in a demo: yes or no | who sees it: student, teacher, administrator, visitor | file and line if known | made-up data used |
