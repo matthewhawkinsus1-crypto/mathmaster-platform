@@ -11,70 +11,51 @@ index e903d3e5dfbf26592fe976cfb7f7a9124d0072b8..264b59516b7625dd7e365093709852b6
  | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
  | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
-diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-index a61482dd435c7c83b579a0520f4843f9709ac5ff..61f5152a5115595cb2892a757f1c743481213d6c 100644
---- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-+++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
-@@ -94,6 +94,7 @@
- {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
- {"key":"9107c73c78b3fe4a","at":"+2318,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
- {"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
-+{"key":"9538ae50b8f381ac","at":"+1460,9","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
- {"key":"9922c52a9222d4d1","at":"+267,22","box":"a","what":"the scheduled job finishAccessMoves and the shared passes it and the callables use (tests/integration/accessMoves.test.mjs)"},
- {"key":"99df6630ace1900f","at":"+822","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
- {"key":"9ae25511258db530","at":"+834,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-@@ -123,6 +124,7 @@
- {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
- {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
- {"key":"ce4628cbab802aca","at":"+990","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
-+{"key":"d41a0b581b9879d2","at":"+1487","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
- {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
- {"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
- {"key":"d6a9d3ceabe7bd9a","at":"+572,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
+index 57e75339cd800322d3f230c9afa9778f50a5a9e4..6f701e942ca74a19860cc42cdb8a62ee847a0980 100644
+--- a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
++++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"ed4b8269cb7c6100","at":"+1,143 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"89bdeea2e25862ba","at":"+1,147 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
-index b8e2af629d23eedb02a3d338dfe617ffeb9c47bc..af5062e8d9ddbd624a944370742bf2a6a39f0e3a 100644
+index 50b0315f6bf8cd5e452ad22df90e587568904873..46e0cad4530993ef505a7ca9797e0805f2887df8 100644
 --- a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 @@ -1,3 +1,3 @@
  [
--{"key":"29130752cb428c80","at":"+1,52 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
-+{"key":"3cd82109653f69df","at":"+1,70 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
+-{"key":"4d53e70ab7e66b96","at":"+1,52 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"d99591123ac2f9f4","at":"+1,70 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
-index fa5ccdef08eb090f0280c6d156da15d50f2c07fe..6c76228398878670d204c230b7ec574dc545ed3c 100644
+index 1e0746b0a7f68df1f0d9f2f83b2ba69d6b70f07e..3ded071f353e37ed75669f1895ba5b1c2db955b8 100644
 --- a/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/ownCalendar.mjs.json
 @@ -1,3 +1,3 @@
  [
--{"key":"58cc1197d5f2b6ac","at":"+1,116 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
-+{"key":"7fa3ac7b1abc0020","at":"+1,122 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
+-{"key":"8e454afa4bece06a","at":"+1,161 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
++{"key":"ee97a57c25921efa","at":"+1,170 (added)","box":"b","what":"OWN_CALENDAR, off: the closed days are the shipped ones for everybody, as before (notes/own-closed-days.md); ownCalendar.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
-index 0ba576b2b55cf6d1a298b0ba8c8803ea359f010a..6d34b5ebba99fe068382d43c56451b7fe3f27207 100644
+index 81fe46d930c4636131d13c188d4f2cc26d820ddd..e260be859a6fa401625404b4851aeb75f89758d5 100644
 --- a/docs/plans/switch-ledger/notes/own-closed-days.md
 +++ b/docs/plans/switch-ledger/notes/own-closed-days.md
-@@ -12,13 +12,19 @@ Lane `claude/lane-t06-district-calendar`, piece A. All boxes are **(b)**. The sw
- - `closedDays.mjs` does not import the module that knows the districts (`ownCalendar.mjs`): that one names them, and
-   would come into the first load and a worker.
- 
--**Piece B, the server's store** (`functions/lib/ownCalendarStore.js`), loaded by nothing. A district's calendar is at
-+**Piece B, the server's store** (`functions/lib/ownCalendarStore.js`), loaded by nothing until piece D's one use. A district's calendar is at
- `districts/{id}/settings/calendar`, which the rules refuse to every browser. Its own administrator saves it and its
- teachers read it. Whose it is comes from the sign-in: there is no argument for another district. A closed day may be
- taken away only while it is 14 days off, so that no student loses time already promised; two saves over the same
- calendar are told apart by its revision; each save leaves one audit line. Who may save, and the 14 days, are questions
+@@ -21,6 +21,12 @@ is added beside this one, the shipped year included, so that old work's dates do
+ means "has none"; one that is not right is refused. Who may save, and the 14 days, are questions
  CAL1 and CAL6, not yet answered.
  
-+**Piece D, the course list.** A district's calendar record may name the courses it offers. What it leaves off is not
-+offered for a new class, a period's course or a new assignment, and `saveClass` refuses it for a new class or a changed
-+course. A class or period that already has the course keeps it, in its own menu too. No list means every course. The Path
-+and standards screens, the question banks and lesson import are the platform's own lists and are left alone (CAL7, not
-+yet answered).
++**Piece D1, the course list.** A district's record may name the courses it offers. What it leaves off is not offered for a
++new class, a period's course or a new assignment. A class or period saved with such a course keeps it in its own menu, also
++while another is tried. No list means every course. **Until D2 lands the server still takes a course the list leaves off:** only
++the menus know. The Path and standards screens, the question banks and lesson import are the platform's own lists and
++are left alone (CAL7, not yet answered).
 +
  **Not in A:** where a district's calendar is stored, who may change it, the sign-in that holds it, the bell times, the
  course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
  current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
-@@ -31,4 +37,4 @@ and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`
+@@ -33,4 +39,4 @@ and the pacing calendars, which have a switch of their own (`PACING_BY_DISTRICT`
  - in a run over several districts, one whose calendar cannot be read does not stop the others' students;
  - each browser holds its own district's calendar from the sign-in.
  
@@ -102,7 +83,7 @@ index 95171bccbf06eaae0de11043b512ed1c7b1ee62c..a6c60fb3c0fa94fa3856473540c3cd65
  {"key":"e01beb4218133eaf","at":"+678","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
  {"key":"e73b30bce9944782","at":"+682,4","box":"a","what":"Create and Assign speaks to a teacher, for the owner's yes (notes/create-and-assign-plain-words.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
-index f46584ede097f2311e58c31ba1d5df3eec57db5c..a390efd770a5cd41ae568f9e2f0db6c72e264566 100644
+index f46584ede097f2311e58c31ba1d5df3eec57db5c..59b224e147627c6df6eb5902a2400c1b751408c9 100644
 --- a/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/admin/ClassesAdmin.jsx.json
 @@ -2,20 +2,26 @@
@@ -116,6 +97,7 @@ index f46584ede097f2311e58c31ba1d5df3eec57db5c..a390efd770a5cd41ae568f9e2f0db6c7
  {"key":"39d02beab859cbc5","at":"+1","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"},
  {"key":"49942c0d11732813","at":"+383","box":"a","what":"Classes & rosters names the right tab, for the owner's yes (notes/accounts-tab-named.md)"},
  {"key":"4bdfb3eefbfe2639","at":"+79","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
++{"key":"5848a42418078675","at":"+184","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
 +{"key":"63851df7ff9c264b","at":"+57","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
  {"key":"66eb7cfbdce31c3b","at":"+154,0","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"67725dd78f8f9bdc","at":"+13","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
@@ -129,66 +111,128 @@ index f46584ede097f2311e58c31ba1d5df3eec57db5c..a390efd770a5cd41ae568f9e2f0db6c7
  {"key":"bee4c034d6c42ae8","at":"+147,6","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
  {"key":"c97e7b0e2fc66c81","at":"+536,2","box":"a","what":"The four repair boxes are in one closed box, Maintenance; the owner's yes: Q608 (notes/maintenance-box.md)"},
 +{"key":"cdb5f3f7550ca0be","at":"+157","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
-+{"key":"e4972673d1bae956","at":"+184","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
  {"key":"f203c06c86b37078","at":"+147,2","box":"a","what":"An administration answer whose box is out of sight also comes in the corner notice, for the owner's yes (notes/admin-answer-in-sight.md)"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..5d165c5fd9c08e77fb3c4454ea036f83e5077bb4
+index 0000000000000000000000000000000000000000..5f10a7e7df5bff5e5d0de6d2c8d9c69c6f8c823f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassCourseSettings.jsx.json
-@@ -0,0 +1,4 @@
+@@ -0,0 +1,5 @@
 +[
 +{"key":"0a961433d5abddd9","at":"+1","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
-+{"key":"15993aa0e44b79dc","at":"+26","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"}
++{"key":"8fa4f9e5cdd2f612","at":"+4,5","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
++{"key":"aea8c05f198d14a0","at":"+31","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"}
 +]
-diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
-index eec34462a885281880cbfbc461eb54cbb71e2862..fd38a6bcc83960feb7af8a05163d6ba93a738639 100644
---- a/functions/accountsFunctions.js
-+++ b/functions/accountsFunctions.js
-@@ -1468,6 +1468,15 @@ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) =
-   };
- }));
+diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
+index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb11891e24 100644
+--- a/functions/lib/ownCalendarStore.js
++++ b/functions/lib/ownCalendarStore.js
+@@ -2,10 +2,12 @@
  
-+/** A class is not given a course its district leaves off its list (shared/closedDays.mjs). Off: nothing is read. */
-+async function refuseCourseNotOffered(db, course, courses) {
-+  const { ownCalendarOn, courseChoices } = await import("./shared/closedDays.mjs");
-+  if (!ownCalendarOn()) return;
-+  const district = (await import("./shared/districtTenancy.mjs")).requestDistrict();
-+  await require("./lib/ownCalendarStore").loadOwnCalendar(db, district);
-+  if (!courseChoices(courses, null, district).some(({ id }) => id === course)) throw new HttpsError("failed-precondition", "Your district does not offer that course. Choose one from the list.");
-+}
-+
- /** Root-admin action: create a class, or edit one. */
- exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
-   const actor = await requireRootAdmin(request);
-@@ -1486,6 +1495,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
-   } catch (error) {
-     throw translateClassError(error);
-   }
-+  if (record.course !== existing?.course) await refuseCourseNotOffered(db, record.course, model.COURSES);
+ /**
+  * A DISTRICT'S OWN CALENDAR, IN THE DATABASE: the one module that reads or writes districts/{id}/settings/calendar,
+- * { years, revision, savedAt, savedBy } (what a school year is: functions/shared/ownCalendar.mjs).
++ * { years, courses, revision, savedAt, savedBy } (what a school year and a course list are: functions/shared/
++ * ownCalendar.mjs).
+  *
+  *   readOwnCalendar(db, { auth })                            the caller's own district's, for its teachers
+- *   saveOwnCalendar(db, { auth, calendar, baseRevision })    one school year, by its own administrator
++ *   saveOwnCalendar(db, { auth, calendar, courses, baseRevision })    one school year, and its course list when one is
++ *                                                            given (null: every course), by its own administrator
+  *   loadOwnCalendar(db, district)                            hold it for this instance's look-ups (closedDays.mjs)
+  *
+  * WHOSE IT IS comes from the sign-in, never from the request: there is no argument for another district.
+@@ -61,12 +63,12 @@ async function callerOf(auth, { toSave }) {
  
-   // A class may only be handed to a teacher who can actually sign in, or the
-   // roster it owns becomes invisible to everyone.
+ /** What is stored: { years, revision }, years null and revision 0 with no document. Throws when a document is not right. */
+ const stored = (snapshot, loaded) => {
+-  if (!snapshot.exists) return { years: null, revision: 0 };
+-  const { years, revision } = snapshot.data();
+-  const problems = loaded.yearsProblems(years);
++  if (!snapshot.exists) return { years: null, courses: null, revision: 0 };
++  const { years, courses = null, revision } = snapshot.data();
++  const problems = [...loaded.yearsProblems(years), ...loaded.coursesProblems(courses)];
+   if (!Number.isInteger(revision) || revision < 1) problems.push("Its revision is not a number from 1.");
+   if (problems.length) throw new HttpsError("failed-precondition", "Your district's saved calendar is not right, so nothing was changed. Ask the MathMaster administrator to look at it.", { problems: problems.slice(0, 5) });
+-  return { years, revision };
++  return { years, courses, revision };
+ };
+ 
+ /** The caller's own district's school years, or null, and their revision (0 for none), which a save names. */
+@@ -78,9 +80,9 @@ async function readOwnCalendar(db, { auth } = {}) {
+ const inWords = (dateKey) => new Date(`${dateKey}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+ 
+ /** One school year for the caller's own district: the record and one audit line, in one transaction. */
+-async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.now } = {}) {
++async function saveOwnCalendar(db, { auth, calendar, courses, baseRevision, now = Date.now } = {}) {
+   const { loaded, district } = await callerOf(auth, { toSave: true });
+-  const problems = loaded.calendarProblems(calendar);
++  const problems = [...loaded.calendarProblems(calendar), ...loaded.coursesProblems(courses ?? null)];
+   if (problems.length) throw new HttpsError("invalid-argument", problems.join(" "));
+   if (!Number.isInteger(baseRevision) || baseRevision < 0) throw new HttpsError("invalid-argument", "Say which calendar this changes.");
+   const at = now();
+@@ -91,6 +93,7 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
+   const stamp = await districtStampFor(auth);
+   const revision = baseRevision + 1;
+   let years;
++  let offered;
+   await db.runTransaction(async (transaction) => {
+     const snapshot = await transaction.get(ref);
+     const before = stored(snapshot, loaded);
+@@ -98,26 +101,27 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
+     const had = before.years ?? loaded.yearsWithoutOwn(district);
+     years = loaded.withSchoolYear(had, calendar);
+     if (!years) throw new HttpsError("failed-precondition", "This school year runs into two others. Check its first and last day.");
++    offered = courses === undefined ? before.courses : courses;
+     const next = loaded.closedDatesOfYears(years);
+     const tooLate = [...loaded.closedDatesOfYears(had)].filter((dateKey) => dateKey < firstToTakeAway && !next.has(dateKey)).sort();
+     if (tooLate.length) {
+       throw new HttpsError("failed-precondition", `A closed day can be taken away only while it is ${DAYS_TO_TAKE_AWAY} days off or more. Keep ${tooLate.map(inWords).join(", ")}.`);
+     }
+-    transaction.set(ref, stamp(ref, { years, revision, savedAt: new Date(at).toISOString(), savedBy: auth.uid }, { stored: snapshot }));
++    transaction.set(ref, stamp(ref, { years, courses: offered, revision, savedAt: new Date(at).toISOString(), savedBy: auth.uid }, { stored: snapshot }));
+     transaction.create(auditRef, stamp(auditRef, {
+-      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, at: new Date(at).toISOString(),
++      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, courses: offered, at: new Date(at).toISOString(),
+     }));
+   });
+-  hold(loaded, district, { years, revision }, now);
+-  return { years, revision };
++  hold(loaded, district, { years, courses: offered, revision }, now);
++  return { years, courses: offered, revision };
+ }
+ 
+ /** District -> { revision, until }: what is held, and when to read it again. The years are held by ownCalendar.mjs. */
+ const kept = new Map();
+ /** Hold what was read or saved, unless a later one is held already: a read that began before a save may end after it. */
+-const hold = (loaded, district, { years, revision }, now) => {
++const hold = (loaded, district, { years, courses, revision }, now) => {
+   if (kept.get(district)?.revision > revision) return;
+-  loaded.holdDistrictCalendar(district, years);
++  loaded.holdDistrictCalendar(district, years, courses);
+   kept.set(district, { revision, until: now() + KEPT_MS });
+ };
+ 
 diff --git a/functions/shared/closedDays.mjs b/functions/shared/closedDays.mjs
-index 76e23b7d204614db590b4eceab3cfcf09fdcbb77..953359ec493827f489668d5bba292932031be8c6 100644
+index 0e14261fadaf2618a13f3ee0121ab240b0579437..0e88bafb014b2fc29523edbd2d1045992bbe3abe 100644
 --- a/functions/shared/closedDays.mjs
 +++ b/functions/shared/closedDays.mjs
 @@ -50,3 +50,21 @@ export const closedDateKeysFor = (district) => calendarFor(district).closed;
  
- /** Its first and last day of school, { startDate, endDate }; null for a district with no calendar. */
- export const schoolYearFor = (district) => calendarFor(district).year;
+ /** The first and last day, { startDate, endDate }, of the school year a date is in or next comes to (no date: its last one); null for a district with no calendar. */
+ export const schoolYearFor = (district, dateKey) => calendarFor(district).yearOn(dateKey);
 +
 +/**
 + * THE COURSES A MENU OFFERS, for something new: `courses` ([{ id }]) without the ones the district leaves off its list.
-+ * `keep` is the course a class or lesson already has: it stays in its own menu, so what uses it stays as it is. A
-+ * district with no list offers every course, and a menu that would be left empty is left whole.
++ * `keep` is the course, or courses, the class or lesson already has: each stays in its own menu, so what uses it stays
++ * as it is. A district with no list offers every course, and a menu that would be left empty is left whole.
 + */
 +export const courseChoices = (courses, keep = null, district = undefined) => {
 +  const list = calendarFor(district).courses;
 +  if (!list) return courses;
 +  const offered = courses.filter(({ id }) => list.includes(id));
-+  return offered.length ? courses.filter(({ id }) => list.includes(id) || id === keep) : courses;
++  return offered.length ? courses.filter(({ id }) => list.includes(id) || [].concat(keep).includes(id)) : courses;
 +};
 +
 +/** The course a new class or lesson starts on: `usual` when the district offers it, else the first it offers. */
@@ -197,7 +241,7 @@ index 76e23b7d204614db590b4eceab3cfcf09fdcbb77..953359ec493827f489668d5bba292932
 +  return offered.some(({ id }) => id === usual) ? usual : offered[0].id;
 +};
 diff --git a/functions/shared/ownCalendar.mjs b/functions/shared/ownCalendar.mjs
-index d01ab04219852dcd744b96c9c7a242bfe1942a68..924af2f7951fd6146aa8cb81eca9795c166bbe11 100644
+index 19e5a11d2056f098e33693c40881fc0e0b3172b0..1e3e7d4005940b60c598d2af1516efd383283092 100644
 --- a/functions/shared/ownCalendar.mjs
 +++ b/functions/shared/ownCalendar.mjs
 @@ -20,6 +20,7 @@
@@ -207,34 +251,53 @@ index d01ab04219852dcd744b96c9c7a242bfe1942a68..924af2f7951fd6146aa8cb81eca9795c
 +import { COURSES } from './classModel.mjs';
  import { answerClosedDays, setOwnCalendarForTest, shippedCalendar, unchanging } from './closedDays.mjs';
  import { resolveDistrictProfile } from './districtProfile.mjs';
+ import { SCHOOL_YEAR_2026_27 } from './schoolYearCalendar.mjs';
+@@ -118,6 +119,13 @@ export const yearsWithoutOwn = (district) => (district === CURRENT_DISTRICT_ID ?
+ /** The district a record or a sign-in that names none is taken to be, here and by every look-up. */
+ export const districtNamed = (named) => (typeof named === 'string' && named !== '' ? named : CURRENT_DISTRICT_ID);
  
-@@ -44,13 +45,18 @@ const unknownKeys = (value, known) => Object.keys(value).filter((key) => !known.
- /** Everything wrong with a district's calendar, as sentences; [] when it is right. An unknown key is a problem, not something to pass over. */
- export const calendarProblems = (calendar) => {
-   if (!isRecord(calendar)) return ['A calendar is an object.'];
--  const problems = unknownKeys(calendar, ['version', 'firstDay', 'lastDay', 'closedDays']).map((key) => `Unknown calendar key "${key}".`);
-+  const problems = unknownKeys(calendar, ['version', 'firstDay', 'lastDay', 'closedDays', 'courses']).map((key) => `Unknown calendar key "${key}".`);
-   if (calendar.version !== 1) problems.push('The calendar version must be 1.');
-   const first = dayOf(calendar.firstDay);
-   const last = dayOf(calendar.lastDay);
-   if (first === null || last === null) problems.push('The first and last day of school must each be a date.');
-   else if (last <= first) problems.push('The last day of school must come after the first.');
-   else if (last - first > MOST_DAYS_IN_YEAR * DAY_MS) problems.push('A school year is at most 400 days.');
-+  if (calendar.courses !== undefined && calendar.courses !== null) {
-+    const known = COURSES.map(({ id }) => id);
-+    const given = calendar.courses;
-+    if (!Array.isArray(given) || !given.length || new Set(given).size !== given.length || given.some((id) => !known.includes(id))) problems.push(`The courses must be a list with at least one of: ${known.join(', ')}, each once.`);
-+  }
-   if (!Array.isArray(calendar.closedDays) || calendar.closedDays.length > MOST_CLOSED_ENTRIES) return [...problems, `The closed days must be a list of at most ${MOST_CLOSED_ENTRIES}.`];
-   calendar.closedDays.forEach((entry, index) => {
-     const say = (what) => problems.push(`Closed day ${index + 1} ${what}.`);
-@@ -95,7 +101,7 @@ export const holdDistrictCalendar = (district, calendar) => {
++/** Everything wrong with a district's course list, as sentences; [] when it is right. Null: it has none, and offers every course. */
++export const coursesProblems = (courses) => {
++  const known = COURSES.map(({ id }) => id);
++  const right = courses === null || (Array.isArray(courses) && courses.length > 0 && new Set(courses).size === courses.length && courses.every((id) => known.includes(id)));
++  return right ? [] : [`The courses must be a list with at least one of: ${known.join(', ')}, each once.`];
++};
++
+ // The school year a day is in, or the next one to come; its twelve months start on 1 July (classTimeFact.js).
+ const yearOn = (years, dateKey) => years.filter(({ startDate }) => !dateKey || `${startDate.slice(0, 4)}-07-01` <= dateKey).at(-1) || years[0];
+ 
+@@ -131,26 +139,27 @@ const keep = (district, answer) => {
+ const noneOwn = (district) => (district === CURRENT_DISTRICT_ID ? shippedCalendar() : NO_CALENDAR);
+ 
+ /**
+- * Hold a district's own calendar for every later look-up: its school years (or one), or null when it has none.
++ * Hold a district's own calendar for every later look-up: its school years (or one), or null when it has none,
++ * and its course list, or null.
+  * Throws, holding nothing, when it is not right. The answer lets it go again.
+  */
+-export const holdDistrictCalendar = (district, calendar) => {
++export const holdDistrictCalendar = (district, calendar, courses = null) => {
+   if (typeof district !== 'string' || district === '') throw new Error('A calendar is held for a district, named by its id.');
    if (calendar === null) return keep(district, noneOwn);
-   const problems = calendarProblems(calendar);
+   const years = Array.isArray(calendar) ? calendar : [calendar];
+-  const problems = yearsProblems(years);
++  const problems = [...yearsProblems(years), ...coursesProblems(courses)];
    if (problems.length) throw new Error(`The calendar is not right: ${problems.join(' ')}`);
--  const kept = Object.freeze({ closed: unchanging(closedDatesOf(calendar)), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
-+  const kept = Object.freeze({ courses: calendar.courses ? Object.freeze([...calendar.courses]) : null, closed: unchanging(closedDatesOf(calendar)), year: Object.freeze({ startDate: calendar.firstDay, endDate: calendar.lastDay }) });
+   const each = years.map(({ firstDay, lastDay }) => Object.freeze({ startDate: firstDay, endDate: lastDay }));
+-  const kept = Object.freeze({ closed: unchanging(closedDatesOfYears(years)), yearOn: (dateKey) => yearOn(each, dateKey) });
++  const kept = Object.freeze({ courses: courses && Object.freeze([...courses]), closed: unchanging(closedDatesOfYears(years)), yearOn: (dateKey) => yearOn(each, dateKey) });
    return keep(district, () => kept);
+ };
+ 
+ /** TESTS ONLY: as if the switch were on and these districts' calendars held (null: it has none; the current district has none unless given), until the returned function is called. */
+-export const standInOwnCalendarForTest = (calendars = {}) => {
++export const standInOwnCalendarForTest = (calendars = {}, courses = {}) => {
+   const before = held;
+   held = new Map();
+   setOwnCalendarForTest(true);
+-  Object.entries({ [CURRENT_DISTRICT_ID]: null, ...calendars }).forEach(([district, calendar]) => holdDistrictCalendar(district, calendar));
++  Object.entries({ [CURRENT_DISTRICT_ID]: null, ...calendars }).forEach(([district, calendar]) => holdDistrictCalendar(district, calendar, courses[district] ?? null));
+   return () => { held = before; setOwnCalendarForTest(false); };
  };
  
 diff --git a/src/AssignmentIntakeBase.jsx b/src/AssignmentIntakeBase.jsx
@@ -274,7 +337,7 @@ index 740ce0e6f8be37561c35882a4dc66dba80f7d33d..5b05e6c4ca1bfe4c417c0f93f46bf002
                </label>
  
 diff --git a/src/components/admin/ClassesAdmin.jsx b/src/components/admin/ClassesAdmin.jsx
-index 8bb77d58fa6a2c87de9118aec5e31dd0e7deaece..660c6112af2c4bb291f676e2fa53599ff9ee82e4 100644
+index 8bb77d58fa6a2c87de9118aec5e31dd0e7deaece..728d6d06193a6ffde31bf055421643f7d743d1fa 100644
 --- a/src/components/admin/ClassesAdmin.jsx
 +++ b/src/components/admin/ClassesAdmin.jsx
 @@ -7,6 +7,7 @@ import {
@@ -316,7 +379,7 @@ index 8bb77d58fa6a2c87de9118aec5e31dd0e7deaece..660c6112af2c4bb291f676e2fa53599f
            <label style={field}>COURSE
              <select style={{ ...input, width: '100%', marginTop: 4 }} value={draft.course} onChange={(event) => setDraft({ ...draft, course: event.target.value })}>
 -              {COURSES.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
-+              {(globalThis.__OWN_CALENDAR__ === false ? COURSES : courseChoices(COURSES, draft.course)).map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
++              {(globalThis.__OWN_CALENDAR__ === false ? COURSES : courseChoices(COURSES, [draft.course, classes.find((entry) => entry.classId === draft.classId)?.course])).map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}
              </select>
            </label>
            <label style={field}>COURSE LEVEL
@@ -330,120 +393,91 @@ index 8bb77d58fa6a2c87de9118aec5e31dd0e7deaece..660c6112af2c4bb291f676e2fa53599f
          </div>
        </section>
 diff --git a/src/components/teacher/ClassCourseSettings.jsx b/src/components/teacher/ClassCourseSettings.jsx
-index 49d3db70d05b8d4acec0ce2846c0774fff276e47..5f3eab4864e0a6f3972941f3a305011f9ed7886a 100644
+index 49d3db70d05b8d4acec0ce2846c0774fff276e47..4f6153e11d85bcc7b4cf87fc92ae7e0d2141fc4f 100644
 --- a/src/components/teacher/ClassCourseSettings.jsx
 +++ b/src/components/teacher/ClassCourseSettings.jsx
-@@ -1,3 +1,4 @@
+@@ -1,5 +1,11 @@
 +import { courseChoices } from '../../../functions/shared/closedDays.mjs';
  import { COURSE_OPTIONS, summarizeRigorSequence } from '../../platform/rigor/courseRigor.js';
  
++// Every course each period has had on this page: the saved one stays in its menu while another is tried. Not a hook:
++// React would come into this file with the switch off.
++const HAD = {};
++const had = (period, course) => (HAD[period] = [...new Set([...(HAD[period] || []), course])]);
++
  export default function ClassCourseSettings({ classPeriods = [], courseProfiles = {}, assignments = [], onChange, onSave, saving = false }) {
-@@ -22,7 +23,7 @@ export default function ClassCourseSettings({ classPeriods = [], courseProfiles
+   return (
+     <section style={{ marginBottom: 24, padding: 18, border: '1px solid var(--mm-border)', borderRadius: 11, background: 'var(--mm-surface)', textAlign: 'left' }}>
+@@ -22,7 +28,7 @@ export default function ClassCourseSettings({ classPeriods = [], courseProfiles
                return (
                  <tr key={period} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}>
                    <td style={{ padding: 10, fontWeight: 900 }}>{period}</td>
 -                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ minWidth: 145, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{COURSE_OPTIONS.map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
-+                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ minWidth: 145, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{(globalThis.__OWN_CALENDAR__ === false ? COURSE_OPTIONS : courseChoices(COURSE_OPTIONS, profile.course || 'algebra1')).map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
++                  <td><select value={profile.course || 'algebra1'} onChange={(event) => onChange(period, { course: event.target.value })} aria-label={`${period} course`} style={{ minWidth: 145, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}>{(globalThis.__OWN_CALENDAR__ === false ? COURSE_OPTIONS : courseChoices(COURSE_OPTIONS, had(period, profile.course || 'algebra1'))).map((course) => <option key={course.id} value={course.id}>{course.label}</option>)}</select></td>
                    <td><select value={profile.courseLevel || 'standard'} onChange={(event) => onChange(period, { courseLevel: event.target.value })} aria-label={`${period} course level`} style={{ minWidth: 130, padding: 8, border: '1px solid var(--mm-border)', borderRadius: 7 }}><option value="standard">Standard</option><option value="honors">Honors</option></select></td>
                    <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : 'Students can still receive individual enrichment when evidence shows advanced readiness.'}</td>
                  </tr>
-diff --git a/tests/integration/ownCalendar/courseList.test.mjs b/tests/integration/ownCalendar/courseList.test.mjs
-new file mode 100644
-index 0000000000000000000000000000000000000000..2d7234367b51a2dc33e2dbee01daf426d3e77334
---- /dev/null
-+++ b/tests/integration/ownCalendar/courseList.test.mjs
-@@ -0,0 +1,46 @@
-+// A CLASS IS NOT GIVEN A COURSE ITS DISTRICT LEAVES OFF ITS LIST, IN THE EMULATOR: the real saveClass
-+// (functions/accountsFunctions.js) as an administrator of each of two districts, with OWN_CALENDAR stood in on. Off, as
-+// shipped, every course is saved as before. A class that already has the course keeps it.
-+//
-+//   npm run test:own-calendar:emulator
-+import test from 'node:test';
-+import assert from 'node:assert/strict';
-+import { createRequire } from 'node:module';
-+
-+import { standInOwnCalendarForTest } from '../../../functions/shared/ownCalendar.mjs';
-+import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
-+import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
-+import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
-+import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
-+
-+const PROJECT = process.env.GCLOUD_PROJECT || 'demo-own-calendar';
-+assert.ok(process.env.FIRESTORE_EMULATOR_HOST && isEmulatorOnlyProject(PROJECT), 'The emulator only (npm run test:own-calendar:emulator).');
-+const functionsRequire = createRequire(new URL('../../../functions/index.js', import.meta.url));
-+const { initializeApp } = functionsRequire('firebase-admin/app');
-+const { getFirestore } = functionsRequire('firebase-admin/firestore');
-+initializeApp({ projectId: PROJECT });
-+const db = getFirestore();
-+const { saveClass } = functionsRequire('./accountsFunctions.js');
-+const { clearCalendarCache } = functionsRequire('./lib/ownCalendarStore.js');
-+
-+const A = CURRENT_DISTRICT_ID;
-+const B = 'zz-second-district';
-+standInDistrictProfilesForTest(Object.fromEntries([A, B].map((id) => [id, { name: id, shortName: id.slice(0, 8), state: 'TX' }])));
-+const save = (district, data) => saveClass.run({ auth: { uid: `root-${district}`, token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district } }, data: { name: 'A class', period: 'Period 1', ...data }, rawRequest: { headers: {} } });
-+
-+test('saveClass: a district\'s list holds for a new class and a changed course, for that district alone', async () => {
-+  const list = (courses) => ({ calendar: { version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: [], courses }, revision: 1 });
-+  await db.doc(`districts/${B}/settings/calendar`).set(list(['algebra2']));
-+  const { classId } = await save(B, { course: 'algebra1' });
-+  assert.ok(classId, 'off: saved as before');
-+  const restore = standInOwnCalendarForTest();
-+  clearCalendarCache();
-+  try {
-+    await assert.rejects(save(B, { course: 'algebra1' }), (error) => error.code === 'failed-precondition' && /does not offer/.test(error.message));
-+    await assert.rejects(save(B, { classId, course: 'grade8' }), /does not offer/);
-+    assert.equal((await db.doc(`classes/${classId}`).get()).data().course, 'algebra1');
-+    assert.equal((await save(B, { classId, course: 'algebra1', name: 'Renamed' })).name, 'Renamed');
-+    assert.equal((await save(B, { course: 'algebra2' })).course, 'algebra2');
-+    assert.equal((await save(A, { course: 'algebra1' })).course, 'algebra1', 'the first district has no list');
-+  } finally { restore(); }
-+});
-diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
-index 6b571c7a57b46516c5fb99aab1b3307ad0a41941..3ae870197df87a4635976f95ebbd83a05aa01476 100644
---- a/tests/platform/helpers/serverCallableHarness.mjs
-+++ b/tests/platform/helpers/serverCallableHarness.mjs
-@@ -422,6 +422,9 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
-     studentDeletionMark: async () => import('../../../functions/shared/studentDeletionMark.mjs'),
-     studentDistrictIds: async () => import('../../../functions/shared/studentDistrictId.mjs'),
-     classModel: async () => import('../../../functions/shared/classModel.mjs'),
-+    // A district's own course list (OWN_CALENDAR, off as shipped: the real one then does nothing). On, it is run by
-+    // tests/integration/ownCalendar/courseList.test.mjs against the emulator.
-+    refuseCourseNotOffered: async () => {},
-     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),
-     platformRoles: async () => import('../../../functions/shared/platformRoles.mjs'),
-     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
-diff --git a/tests/platform/ownCalendarStore.test.mjs b/tests/platform/ownCalendarStore.test.mjs
-index ab0f7e34b4b5665078a2e04f63af9d6511d601dc..a755bf5323307b641c9e5076b7f2a96330181824 100644
---- a/tests/platform/ownCalendarStore.test.mjs
-+++ b/tests/platform/ownCalendarStore.test.mjs
-@@ -1,4 +1,4 @@
--// Nothing the backend deploys loads the store of a district's own calendar yet (functions/lib/ownCalendarStore.js). What
-+// One function loads the store of a district's own calendar, and only with the switch on: saveClass, for the course list (functions/lib/ownCalendarStore.js). What
- // it does is held against a real Firestore: tests/integration/ownCalendar/ (npm run test:own-calendar:emulator).
- import test from 'node:test';
+diff --git a/tests/integration/ownCalendar/ownCalendar.test.mjs b/tests/integration/ownCalendar/ownCalendar.test.mjs
+index e7eed3308b863d3196077654cea55a5d0a766643..06ae904f8ff7bd2970821941963741ce87c1ea67 100644
+--- a/tests/integration/ownCalendar/ownCalendar.test.mjs
++++ b/tests/integration/ownCalendar/ownCalendar.test.mjs
+@@ -19,7 +19,8 @@ import test from 'node:test';
  import assert from 'node:assert/strict';
-@@ -8,10 +8,12 @@ import { createRequire } from 'node:module';
- const functions = new URL('../../functions/', import.meta.url);
- const store = createRequire(import.meta.url)('../../functions/lib/ownCalendarStore.js');
+ import { createRequire } from 'node:module';
  
--test('no function, trigger or job loads it', () => {
-+test('nothing loads it but saveClass, which asks the switch first', () => {
-   const files = ['', 'lib/', 'shared/'].flatMap((folder) => readdirSync(new URL(folder, functions)).filter((name) => /\.(?:js|mjs|cjs)$/.test(name)).map((name) => folder + name));
-   assert.ok(files.length > 100);
--  assert.deepEqual(files.filter((file) => file !== 'lib/ownCalendarStore.js' && /ownCalendarStore/.test(readFileSync(new URL(file, functions), 'utf8'))), []);
-+  assert.deepEqual(files.filter((file) => file !== 'lib/ownCalendarStore.js' && /ownCalendarStore/.test(readFileSync(new URL(file, functions), 'utf8'))), ['accountsFunctions.js']);
-+  const asks = readFileSync(new URL('accountsFunctions.js', functions), 'utf8').match(/async function refuseCourseNotOffered[\s\S]*?\n\}/)[0];
-+  assert.ok(asks.indexOf('if (!ownCalendarOn()) return;') > 0 && asks.indexOf('if (!ownCalendarOn()) return;') < asks.indexOf('ownCalendarStore'));
+-import { closedDateKeysFor, schoolYearFor } from '../../../functions/shared/closedDays.mjs';
++import { COURSES } from '../../../functions/shared/classModel.mjs';
++import { closedDateKeysFor, courseChoices, schoolYearFor } from '../../../functions/shared/closedDays.mjs';
+ import { holdDistrictCalendar, standInOwnCalendarForTest } from '../../../functions/shared/ownCalendar.mjs';
+ import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
+ import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
+@@ -86,7 +87,7 @@ on('two districts: each administrator has its own, and neither reaches the other
+   const before = (await place(C).get()).data();
+   const answer = await store.saveOwnCalendar(db, { auth: adminOf(B), district: C, districtId: C, calendar: calendar([day('2026-11-11', 'Second only'), day('2026-11-13')]), baseRevision: 1, now });
+   assert.equal(answer.revision, 2);
+-  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['revision', 'savedAt', 'savedBy', 'years']);
++  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['courses', 'revision', 'savedAt', 'savedBy', 'years']);
+   assert.deepEqual((await place(C).get()).data(), before);
+   assert.deepEqual((await store.readOwnCalendar(db, { auth: adminOf(B), district: C })).years[0].closedDays.length, 2);
+   assert.equal((await place(A).get()).exists, false);
+@@ -177,6 +178,22 @@ on('next school year is added, this one stays, and old work keeps its dates', as
+   assert.equal(ownDue(A, '2026-10-08T22:00:00.000Z'), shipped);
  });
  
- test('off, as shipped: read, save and load do nothing, before the database is touched', async () => {
++on('a course list is saved with a calendar, is kept when none is named, and is that district\'s alone', async () => {
++  const save = (more, baseRevision) => store.saveOwnCalendar(db, { auth: adminOf(B), calendar: calendar([]), baseRevision, now, ...more });
++  const offered = (district) => courseChoices(COURSES, null, district).map(({ id }) => id);
++  const every = COURSES.map(({ id }) => id);
++  await save({ courses: ['algebra2'] }, 0);
++  await Promise.all([A, C].map((district) => store.loadOwnCalendar(db, district)));
++  assert.deepEqual([offered(B), offered(A), offered(C)], [['algebra2'], every, every]);
++  assert.deepEqual((await save({}, 1)).courses, ['algebra2']);
++  store.clearCalendarCache();
++  await store.loadOwnCalendar(db, B);
++  assert.deepEqual(offered(B), ['algebra2'], 'as stored');
++  await assert.rejects(save({ courses: ['geometry'] }, 2), refused('invalid-argument'));
++  assert.equal((await save({ courses: null }, 2)).courses, null);
++  assert.deepEqual(offered(B), every);
++});
++
+ on('the 14 days are counted on the district\'s own clock', async () => {
+   await store.saveOwnCalendar(db, { auth: adminOf(B), calendar: calendar([day('2026-10-15')]), baseRevision: 0, now });
+   // Ten at night on 1 October there, already the 2nd in UTC: the 15th is still 14 days off.
+@@ -185,7 +202,7 @@ on('the 14 days are counted on the district\'s own clock', async () => {
+ 
+ on('a document that is not right is refused: to read, to load, and to save over', async () => {
+   const good = calendar([day('2026-11-11')]);
+-  for (const wrong of [{ revision: 3 }, { years: null, revision: 3 }, { years: [], revision: 1 }, { years: [{ version: 1 }], revision: 2 }, { calendar: good, revision: 1 }, { years: [good] }, { years: [good], revision: 0 }, { years: [good, good], revision: 1 }, {}]) {
++  for (const wrong of [{ revision: 3 }, { years: null, revision: 3 }, { years: [], revision: 1 }, { years: [{ version: 1 }], revision: 2 }, { calendar: good, revision: 1 }, { years: [good] }, { years: [good], revision: 0 }, { years: [good, good], revision: 1 }, { years: [good], courses: [], revision: 1 }, {}]) {
+     await place(B).set(wrong);
+     store.clearCalendarCache();
+     const said = (error) => error.code === 'failed-precondition' && /saved calendar is not right/.test(error.message);
 diff --git a/tests/platform/ownCourseList.test.mjs b/tests/platform/ownCourseList.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..6484f6d6904313e52a4f6b83b9237884211b7331
+index 0000000000000000000000000000000000000000..7aac28e4d84db4b28b8c3dc270c0e0d63f3cb86b
 --- /dev/null
 +++ b/tests/platform/ownCourseList.test.mjs
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,119 @@
 +// A DISTRICT'S OWN COURSE LIST (functions/shared/closedDays.mjs courseChoices), behind OWN_CALENDAR, OFF as shipped. What
 +// it leaves off is not offered for a NEW class or lesson; what already has that course keeps it.
 +import test from 'node:test';
@@ -452,16 +486,16 @@ index 0000000000000000000000000000000000000000..6484f6d6904313e52a4f6b83b9237884
 +
 +import { COURSES } from '../../functions/shared/classModel.mjs';
 +import { courseChoices, startingCourse } from '../../functions/shared/closedDays.mjs';
-+import { calendarProblems, standInOwnCalendarForTest } from '../../functions/shared/ownCalendar.mjs';
++import { coursesProblems, holdDistrictCalendar, standInOwnCalendarForTest } from '../../functions/shared/ownCalendar.mjs';
 +import { CURRENT_DISTRICT_ID } from '../../functions/shared/districtProfileData.mjs';
 +import { startAppModuleLoader } from './helpers/appModuleLoader.mjs';
++import { AUTH_STUB, startPastedRosterLoader } from './helpers/pastedRosterLoader.mjs';
 +import { RERENDERING_SHIM } from './helpers/rerenderingComponent.mjs';
 +
 +const SECOND = 'zz-second-district';
 +const THIRD = 'zz-third-district';
-+const calendar = (courses) => ({ version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: [], ...(courses === undefined ? {} : { courses }) });
-+const LISTS = { [SECOND]: calendar(['grade8', 'algebra2']), [THIRD]: calendar() };
-+const on = async (run) => { const restore = standInOwnCalendarForTest(LISTS); try { return await run(); } finally { restore(); } };
++const CALENDAR = { version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: [] };
++const on = async (run) => { const restore = standInOwnCalendarForTest({ [SECOND]: CALENDAR, [THIRD]: CALENDAR }, { [SECOND]: ['grade8', 'algebra2'] }); try { return await run(); } finally { restore(); } };
 +const as = (district, run) => on(async () => {
 +  globalThis.__OWN_CALENDAR__ = true;
 +  globalThis.__CALENDAR_DISTRICT__ = district;
@@ -478,6 +512,7 @@ index 0000000000000000000000000000000000000000..6484f6d6904313e52a4f6b83b9237884
 +test('on, the district\'s own list, in the menu\'s order; the course already chosen stays; a menu is never empty', () => on(() => {
 +  assert.deepEqual(ids(courseChoices(COURSES, null, SECOND)), ['grade8', 'algebra2']);
 +  assert.deepEqual(ids(courseChoices(COURSES, 'algebra1', SECOND)), ['grade8', 'algebra1', 'algebra2']);
++  assert.deepEqual(ids(courseChoices(COURSES, ['algebra2', 'algebra1'], SECOND)), ['grade8', 'algebra1', 'algebra2']);
 +  const two = [{ id: 'grade6' }, { id: 'grade7' }];
 +  assert.equal(courseChoices(two, null, SECOND), two);
 +}));
@@ -488,9 +523,10 @@ index 0000000000000000000000000000000000000000..6484f6d6904313e52a4f6b83b9237884
 +  await as(THIRD, () => assert.equal(startingCourse(COURSES, 'algebra1'), 'algebra1'));
 +});
 +
-+test('a list that is not right is said so', () => {
-+  for (const courses of [undefined, null, ['algebra1'], ALL]) assert.deepEqual(calendarProblems(calendar(courses)), []);
-+  for (const courses of [[], ['geometry'], ['algebra1', 'algebra1'], 'algebra1', [7]]) assert.equal(calendarProblems(calendar(courses)).length, 1, JSON.stringify(courses));
++test('a list that is not right is said so, and not held', () => {
++  for (const courses of [null, ['algebra1'], ALL]) assert.deepEqual(coursesProblems(courses), []);
++  for (const courses of [undefined, [], ['geometry'], ['algebra1', 'algebra1'], 'algebra1', [7]]) assert.equal(coursesProblems(courses).length, 1, JSON.stringify(courses));
++  assert.throws(() => holdDistrictCalendar(SECOND, CALENDAR, []), /at least one/);
 +});
 +
 +const all = (node, want, found = []) => {
@@ -516,14 +552,48 @@ index 0000000000000000000000000000000000000000..6484f6d6904313e52a4f6b83b9237884
 +  const props = { access: { classes: [], students: [], teachers: [] }, classes: [], students: [], teachers: [] };
 +  const periods = { classPeriods: ['Period 1'], courseProfiles: { 'Period 1': { course: 'algebra1' } } };
 +  assert.deepEqual(drawn(ClassesAdmin, props), [{ value: 'algebra1', options: ALL }]);
-+  assert.deepEqual(drawn(ClassCourseSettings, periods), [{ value: 'algebra1', options: ['algebra1', 'algebra2'] }]);
++  const periodsDrawn = (given) => drawn(ClassCourseSettings, given);
++  assert.deepEqual(periodsDrawn(periods), [{ value: 'algebra1', options: ['algebra1', 'algebra2'] }]);
 +  assert.deepEqual(drawn(AssignmentIntake, {}), [{ value: 'algebra1', options: ['algebra1', 'algebra2'] }]);
-+  const restore = shared.standInOwnCalendarForTest({ [SECOND]: calendar(['algebra2']) });
++  const restore = shared.standInOwnCalendarForTest({ [SECOND]: CALENDAR }, { [SECOND]: ['algebra2'] });
 +  globalThis.__OWN_CALENDAR__ = true;
 +  globalThis.__CALENDAR_DISTRICT__ = SECOND;
 +  t.after(() => { restore(); delete globalThis.__OWN_CALENDAR__; delete globalThis.__CALENDAR_DISTRICT__; });
 +  assert.deepEqual(drawn(ClassesAdmin, props), [{ value: 'algebra2', options: ['algebra2'] }]);
-+  assert.deepEqual(drawn(ClassCourseSettings, periods), [{ value: 'algebra1', options: ['algebra1', 'algebra2'] }], 'the period that has it keeps it');
-+  assert.deepEqual(drawn(ClassCourseSettings, { ...periods, courseProfiles: { 'Period 1': { course: 'algebra2' } } }), [{ value: 'algebra2', options: ['algebra2'] }]);
++  assert.deepEqual(periodsDrawn(periods), [{ value: 'algebra1', options: ['algebra1', 'algebra2'] }], 'the period that has it keeps it');
++  assert.deepEqual(periodsDrawn({ classPeriods: ['Period 2'], courseProfiles: { 'Period 2': { course: 'algebra2' } } }), [{ value: 'algebra2', options: ['algebra2'] }]);
 +  assert.deepEqual(drawn(AssignmentIntake, {}), [{ value: 'algebra2', options: ['algebra2'] }]);
++});
++
++test('a course left off the list stays in the menu of what is saved with it, while another is tried', async (t) => {
++  const loader = await startPastedRosterLoader();
++  t.after(() => loader.close());
++  const { mount } = await loader.ssrLoadModule(RERENDERING_SHIM);
++  const auth = await loader.ssrLoadModule(AUTH_STUB);
++  const ClassesAdmin = (await loader.ssrLoadModule('/src/components/admin/ClassesAdmin.jsx')).default;
++  const ClassCourseSettings = (await loader.ssrLoadModule('/src/components/teacher/ClassCourseSettings.jsx')).default;
++  const shared = await loader.ssrLoadModule('/functions/shared/ownCalendar.mjs');
++  const restore = shared.standInOwnCalendarForTest({ [SECOND]: CALENDAR }, { [SECOND]: ['grade8', 'algebra2'] });
++  globalThis.__OWN_CALENDAR__ = true;
++  globalThis.__CALENDAR_DISTRICT__ = SECOND;
++  t.after(() => { restore(); delete globalThis.__OWN_CALENDAR__; delete globalThis.__CALENDAR_DISTRICT__; });
++  const pick = (view, value) => all(view.output, (node) => node.type === 'select' && all(node, (option) => ALL.includes(option.props?.value)).length > 0)[0].props.onChange({ target: { value } });
++  const press = (view, words) => all(view.output, (node) => node.type === 'button' && node.props.children === words)[0].props.onClick();
++
++  auth.setAccess({ students: [], classes: [{ classId: 'c1', name: 'Algebra', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: '', status: 'active' }], teachers: [], authority: { isRootAdmin: true } });
++  const form = mount(ClassesAdmin, {});
++  for (let index = 0; index < 5; index += 1) await new Promise((resolve) => { setImmediate(resolve); });
++  assert.deepEqual(courseMenus(form.output), [{ value: 'grade8', options: ['grade8', 'algebra2'] }], 'a new class');
++  press(form, 'Edit');
++  assert.deepEqual(courseMenus(form.output), [{ value: 'algebra1', options: ['grade8', 'algebra1', 'algebra2'] }]);
++  pick(form, 'algebra2');
++  assert.deepEqual(courseMenus(form.output), [{ value: 'algebra2', options: ['grade8', 'algebra1', 'algebra2'] }], 'tried, not saved: the way back is there');
++  press(form, 'Cancel');
++  assert.deepEqual(courseMenus(form.output), [{ value: 'grade8', options: ['grade8', 'algebra2'] }]);
++
++  const props = { classPeriods: ['Period 1'], courseProfiles: { 'Period 1': { course: 'algebra1' } } };
++  const periods = mount(ClassCourseSettings, props);
++  assert.deepEqual(courseMenus(periods.output), [{ value: 'algebra1', options: ['algebra1', 'algebra2'] }]);
++  periods.update({ ...props, courseProfiles: { 'Period 1': { course: 'algebra2' } } });
++  assert.deepEqual(courseMenus(periods.output), [{ value: 'algebra2', options: ['algebra1', 'algebra2'] }]);
 +});

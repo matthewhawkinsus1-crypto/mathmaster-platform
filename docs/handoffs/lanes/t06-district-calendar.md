@@ -2,31 +2,37 @@
 
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` when this lane started (30 December 2026).
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
-**State, 30 December 2026:** This is the third cut of A. The first (`b829fc03aaad`, `a7a546e0505e`) read the district data file directly, which the whole suite refused; the second (`6bc222cfcd3f`, `5def0903ac3e`) lacked a test the auditor asked for. Both are withdrawn, with the B and D cut on them. B, D and the workflow file are cut. All with the auditor. **None is READY:** the whole unit suite has not ended on any of these trees.
+**State, 30 December 2026.** None is READY: the whole unit suite is running on the last tree (`284c9f0adfc0`), and the auditor has not given its last word.
+
+- **A:** unchanged since its third cut. The auditor owes only its own whole suite.
+- **B:** cut again for the auditor's six points. The first was the great one: a second school year could not be saved.
+- **D** is now D1 (the menus) and D2 (`saveClass`), split on the auditor's word. D2 waits for the integrator.
+- Every earlier sum of A, B and D is withdrawn.
 
 | File | sha256 | Applies on | Tree before | Tree after |
 | --- | --- | --- | --- | --- |
 | `A-CLOSED-DAYS-BY-DISTRICT.patch` | `3c295d7604f44ea06acf8c16924fd4c1a133955c2d2180f4555767248d4fb252` | the base | `e0e6a530627c` | `d7c637e68509` |
 | `A-OVER-THE-TRIAL.patch` | `6a3a452ae9570bc3092e811ea5020bde9a90aa31881da1828194bfc4c79256d7` | the trial, 02 to 60 | `49ded93b210f` | `9776220cf66d` |
-| `B-THE-CALENDAR-STORE.patch` | `b272307df6def9ff14c27d875db82290faad9066eb43520ad223d0f6ae5e0801` | A | `d7c637e68509` | `8ef29b58cf17` |
-| `B-THE-CALENDAR-STORE.patch` | `b272307df6def9ff14c27d875db82290faad9066eb43520ad223d0f6ae5e0801` | A over the trial | `9776220cf66d` | `c31db921dd6f` |
-| `D-COURSE-LIST.patch` | `790cec182f5dd620c2a3977f7af0db8c4226c6d32990d4d83fdce114a343382e` | B | `8ef29b58cf17` | `4edb637849a0` |
-| `D-OVER-THE-TRIAL.patch` | `2b7c090fc55bf8750c8c7dd7a1e2e7ea3fc8c5a9929f155042929cdfdad4004f` | B over the trial | `c31db921dd6f` | `a3867a04db19` |
-| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, or B and D | `8ef29b58cf17` | `b409c4eb90cb` |
+| `B-THE-CALENDAR-STORE.patch` | `dda44f38649047fd3a550c266aee4b01795fd98c396cb47683b285719913cac3` | A | `d7c637e68509` | `44332dc45845` |
+| `B-THE-CALENDAR-STORE.patch` | `dda44f38649047fd3a550c266aee4b01795fd98c396cb47683b285719913cac3` | A over the trial | `9776220cf66d` | `17bc6ce91472` |
+| `D1-COURSE-LIST.patch` | `2340a7bacf1d755652f76a9ef5707f33bd1eefc4d0b03cc9a2e84ef3ed6b832c` | B | `44332dc45845` | `3dac0170dea2` |
+| `D1-OVER-THE-TRIAL.patch` | `cc845664fde2f1c3247d05ff22a12bb88a1974947178d58b9da9e236fef63391` | B over the trial | `17bc6ce91472` | `0eca5ace87f6` |
+| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1 | `3dac0170dea2` | `284c9f0adfc0` |
+| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1 over the trial | `0eca5ace87f6` | `01ec4c531f22` |
+| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, or later | `44332dc45845` | `898e4ad0a475` |
 
-**Run:**
-- Own tests: A 15, B 2 and 8 on the emulator, D 5 and 1 on the emulator. All pass.
-- Breaks, all red but one: A 30 of 30, B 19 of 19 (before the last re-cut), D 15 of 16 and 5 of 5 on the emulator (before the last re-cut). The one left of D changed nothing a user could reach, and that code was made simpler.
-- Lint 0. Switch ledger 0 from the base after A, B and D, and from the trial after D.
-- The built site is the base's file for file after A, after B and after D, and the trial's after A, B and D over it. First load 138,273 / 663,035 / 789,202 bytes, change 0 / 0 / 0.
-- Tests near D: 964 of 964. Tests near B: 68 of 68. Both before the last re-cut; the whole suite now running covers them.
+**Run, on these trees:**
+- Own tests: A 15; B 2, and 13 on the emulator; D1 6, and 1 on the emulator; D2 1 on the emulator. All pass.
+- Breaks: A 30 of 30 red; B 31 of 32, and the one left was then caught by a sharper test; D1 and D2 28 of 28.
+- Lint 0. Switch ledger 0 from the base after each piece, and from the trial after D2.
+- The built site is the base's file for file after A, B, D1 and D2, and the trial's after all of them over it. First load 138,273 / 663,035 / 789,202 bytes, change 0 / 0 / 0.
 
 **Not run:** the whole unit suite to its end; the other emulator suites the planner names; any browser job; the sealed rig.
 
 ### The rules file, apart from the rest. NOT APPLIED
 
 `RULES-ONLY-NOT-APPLIED-A-DISTRICT-READS-ITS-CALENDAR.patch`, sha256 `7495942455bb0de8a48f0db2be7603431073b4d0acd96eac63dc6d338d99862b`.
-On the base: `e0e6a530627c` -> `63b84a481c49`. It applies unchanged over the trial's 02 to 60 and after A, B and D.
+On the base: `e0e6a530627c` -> `63b84a481c49`. It applies unchanged over the trial's 02 to 60 and after A, B, D1 and D2.
 
 - One line of `firestore.rules`: a district's own people may read `districts/{id}/settings/calendar`, one document at a time, as they read
   its bell schedule. Another district's people, a sign-in with no district and somebody signed out are refused. Nobody writes it from a
@@ -36,7 +42,7 @@ On the base: `e0e6a530627c` -> `63b84a481c49`. It applies unchanged over the tri
   document read. A student's does not, so it costs one more call to the server each time a student's page opens, with two document reads,
   and a short wait. With the rule it is one document read for each person and no call.
 - Held by `tests/rules/districtCalendarRules.test.mjs`: 9 tests, 3 of them failing before the line; 6 of 6 breaks red. The 1,310 unit tests in
-  files that read the rules pass. The whole rules suite is still running.
+  files that read the rules pass. The whole rules suite passes, 625 of 625.
 
 ## What is one district's today, and what reads it
 
@@ -98,7 +104,7 @@ The time zone is written into 43 files under `src` and `functions` as one zone. 
 | --- | --- | --- |
 | A | One pure module: a district's calendar, a school's over it, and every reader in 1 asking it by district and school. Off: the shipped constant, byte for byte. On: a district with no calendar has weekends only, never another district's days | nothing |
 | B | The server's store and two callables (read, save) for a district's own administrator, with an audit line. Emulator tests: one district's administrator can never read or set another's | the yes to 1 decides who; built as recommended |
-| D | Cut. The course list, per district | 7 |
+| D1, D2 | Cut. The course list, per district; then `saveClass` asks it | 7; D2 also the integrator's word on `accountsFunctions.js` |
 | C | The browser is told its calendar with the sign-in's answer, and the administrator's screen | 1, 5, 6; trial 11 on the line |
 | E | A class names its school; closed days, bell times and courses per school | 3, 4, and the integrator's word on who owns school records; held |
 

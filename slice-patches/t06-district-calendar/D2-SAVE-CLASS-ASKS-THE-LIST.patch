@@ -1,0 +1,158 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index a61482dd435c7c83b579a0520f4843f9709ac5ff..61f5152a5115595cb2892a757f1c743481213d6c 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -94,6 +94,7 @@
+ {"key":"8d12c7ce261feb3a","at":"+3918,2","box":"b","what":"the dry run's list of what stays names the goal collections only when studentGoals is on for the caller's district: off, the same list object as before (studentGoalsMergeReset.test.mjs; studentGoalsMerge.test.mjs, byte for byte)"},
+ {"key":"9107c73c78b3fe4a","at":"+2318,3","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
+ {"key":"912ce951a79fec4d","at":"+128","box":"a","what":"a question to a teacher moves with the student, answered or not, and to nobody when they have no teacher (tests/integration/accessMoves.test.mjs)"},
++{"key":"9538ae50b8f381ac","at":"+1460,9","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+ {"key":"9922c52a9222d4d1","at":"+267,22","box":"a","what":"the scheduled job finishAccessMoves and the shared passes it and the callables use (tests/integration/accessMoves.test.mjs)"},
+ {"key":"99df6630ace1900f","at":"+822","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"9ae25511258db530","at":"+834,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -123,6 +124,7 @@
+ {"key":"cb493750d8f8f321","at":"+3028","box":"d","what":"Fix: the audit log is cleaned with the student's own details and the roster's ids; the answer says how many entries still hold the id in a text."},
+ {"key":"cbad756ae6af47d7","at":"+4020,2","box":"a","what":"a merge writes a move job for the retired account in its own commit (combineStudentAccounts.test.mjs)"},
+ {"key":"ce4628cbab802aca","at":"+990","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"d41a0b581b9879d2","at":"+1487","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"},
+ {"key":"d5143fd788677823","at":"+164,13","box":"a","what":"the rewrite covers more of the student's records, any class's points among them, and never writes back a deleted one (tests/integration/accessMoves.test.mjs)"},
+ {"key":"d538d901fa98b22c","at":"+10","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"d6a9d3ceabe7bd9a","at":"+572,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+diff --git a/docs/plans/switch-ledger/notes/own-closed-days.md b/docs/plans/switch-ledger/notes/own-closed-days.md
+index e260be859a6fa401625404b4851aeb75f89758d5..30828ed5a25393c9c1c19b85a341f5a5a5c6e249 100644
+--- a/docs/plans/switch-ledger/notes/own-closed-days.md
++++ b/docs/plans/switch-ledger/notes/own-closed-days.md
+@@ -23,10 +23,12 @@ CAL1 and CAL6, not yet answered.
+ 
+ **Piece D1, the course list.** A district's record may name the courses it offers. What it leaves off is not offered for a
+ new class, a period's course or a new assignment. A class or period saved with such a course keeps it in its own menu, also
+-while another is tried. No list means every course. **Until D2 lands the server still takes a course the list leaves off:** only
+-the menus know. The Path and standards screens, the question banks and lesson import are the platform's own lists and
++while another is tried. No list means every course. The Path and standards screens, the question banks and lesson import are the platform's own lists and
+ are left alone (CAL7, not yet answered).
+ 
++**Piece D2.** `saveClass` refuses such a course for a new class or a changed one. It is the one function that loads the store,
++and only with the switch on.
++
+ **Not in A:** where a district's calendar is stored, who may change it, the sign-in that holds it, the bell times, the
+ course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
+ current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index eec34462a885281880cbfbc461eb54cbb71e2862..fd38a6bcc83960feb7af8a05163d6ba93a738639 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -1468,6 +1468,15 @@ exports.listClasses = onCall(withCallerDistrict("listClasses", async (request) =
+   };
+ }));
+ 
++/** A class is not given a course its district leaves off its list (shared/closedDays.mjs). Off: nothing is read. */
++async function refuseCourseNotOffered(db, course, courses) {
++  const { ownCalendarOn, courseChoices } = await import("./shared/closedDays.mjs");
++  if (!ownCalendarOn()) return;
++  const district = (await import("./shared/districtTenancy.mjs")).requestDistrict();
++  await require("./lib/ownCalendarStore").loadOwnCalendar(db, district);
++  if (!courseChoices(courses, null, district).some(({ id }) => id === course)) throw new HttpsError("failed-precondition", "Your district does not offer that course. Choose one from the list.");
++}
++
+ /** Root-admin action: create a class, or edit one. */
+ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+   const actor = await requireRootAdmin(request);
+@@ -1486,6 +1495,7 @@ exports.saveClass = onCall(withCallerDistrict("saveClass", async (request) => {
+   } catch (error) {
+     throw translateClassError(error);
+   }
++  if (record.course !== existing?.course) await refuseCourseNotOffered(db, record.course, model.COURSES);
+ 
+   // A class may only be handed to a teacher who can actually sign in, or the
+   // roster it owns becomes invisible to everyone.
+diff --git a/tests/integration/ownCalendar/courseList.test.mjs b/tests/integration/ownCalendar/courseList.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..5047ae2333a34d3b534be302b7a35eaa133970d5
+--- /dev/null
++++ b/tests/integration/ownCalendar/courseList.test.mjs
+@@ -0,0 +1,46 @@
++// A CLASS IS NOT GIVEN A COURSE ITS DISTRICT LEAVES OFF ITS LIST, IN THE EMULATOR: the real saveClass
++// (functions/accountsFunctions.js) as an administrator of each of two districts, with OWN_CALENDAR stood in on. Off, as
++// shipped, every course is saved as before. A class that already has the course keeps it.
++//
++//   npm run test:own-calendar:emulator
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++
++import { standInOwnCalendarForTest } from '../../../functions/shared/ownCalendar.mjs';
++import { CURRENT_DISTRICT_ID } from '../../../functions/shared/districtProfileData.mjs';
++import { standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
++import { isEmulatorOnlyProject } from '../../../scripts/lib/districtTestFixture.mjs';
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++
++const PROJECT = process.env.GCLOUD_PROJECT || 'demo-own-calendar';
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && isEmulatorOnlyProject(PROJECT), 'The emulator only (npm run test:own-calendar:emulator).');
++const functionsRequire = createRequire(new URL('../../../functions/index.js', import.meta.url));
++const { initializeApp } = functionsRequire('firebase-admin/app');
++const { getFirestore } = functionsRequire('firebase-admin/firestore');
++initializeApp({ projectId: PROJECT });
++const db = getFirestore();
++const { saveClass } = functionsRequire('./accountsFunctions.js');
++const { clearCalendarCache } = functionsRequire('./lib/ownCalendarStore.js');
++
++const A = CURRENT_DISTRICT_ID;
++const B = 'zz-second-district';
++standInDistrictProfilesForTest(Object.fromEntries([A, B].map((id) => [id, { name: id, shortName: id.slice(0, 8), state: 'TX' }])));
++const save = (district, data) => saveClass.run({ auth: { uid: `root-${district}`, token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district } }, data: { name: 'A class', period: 'Period 1', ...data }, rawRequest: { headers: {} } });
++
++test('saveClass: a district\'s list holds for a new class and a changed course, for that district alone', async () => {
++  const list = (courses) => ({ years: [{ version: 1, firstDay: '2026-08-17', lastDay: '2027-06-04', closedDays: [] }], courses, revision: 1 });
++  await db.doc(`districts/${B}/settings/calendar`).set(list(['algebra2']));
++  const { classId } = await save(B, { course: 'algebra1' });
++  assert.ok(classId, 'off: saved as before');
++  const restore = standInOwnCalendarForTest();
++  clearCalendarCache();
++  try {
++    await assert.rejects(save(B, { course: 'algebra1' }), (error) => error.code === 'failed-precondition' && /does not offer/.test(error.message));
++    await assert.rejects(save(B, { classId, course: 'grade8' }), /does not offer/);
++    assert.equal((await db.doc(`classes/${classId}`).get()).data().course, 'algebra1');
++    assert.equal((await save(B, { classId, course: 'algebra1', name: 'Renamed' })).name, 'Renamed');
++    assert.equal((await save(B, { course: 'algebra2' })).course, 'algebra2');
++    assert.equal((await save(A, { course: 'algebra1' })).course, 'algebra1', 'the first district has no list');
++  } finally { restore(); }
++});
+diff --git a/tests/platform/helpers/serverCallableHarness.mjs b/tests/platform/helpers/serverCallableHarness.mjs
+index 6b571c7a57b46516c5fb99aab1b3307ad0a41941..3ae870197df87a4635976f95ebbd83a05aa01476 100644
+--- a/tests/platform/helpers/serverCallableHarness.mjs
++++ b/tests/platform/helpers/serverCallableHarness.mjs
+@@ -422,6 +422,9 @@ export const runServerCallable = async (name, { db, request, auth = fakeAdminAut
+     studentDeletionMark: async () => import('../../../functions/shared/studentDeletionMark.mjs'),
+     studentDistrictIds: async () => import('../../../functions/shared/studentDistrictId.mjs'),
+     classModel: async () => import('../../../functions/shared/classModel.mjs'),
++    // A district's own course list (OWN_CALENDAR, off as shipped: the real one then does nothing). On, it is run by
++    // tests/integration/ownCalendar/courseList.test.mjs against the emulator.
++    refuseCourseNotOffered: async () => {},
+     rolePolicy: async () => import('../../../functions/shared/rolePolicy.mjs'),
+     platformRoles: async () => import('../../../functions/shared/platformRoles.mjs'),
+     CLASS_COLLECTION: constant('CLASS_COLLECTION'),
+diff --git a/tests/platform/ownCalendarStore.test.mjs b/tests/platform/ownCalendarStore.test.mjs
+index ab0f7e34b4b5665078a2e04f63af9d6511d601dc..a755bf5323307b641c9e5076b7f2a96330181824 100644
+--- a/tests/platform/ownCalendarStore.test.mjs
++++ b/tests/platform/ownCalendarStore.test.mjs
+@@ -1,4 +1,4 @@
+-// Nothing the backend deploys loads the store of a district's own calendar yet (functions/lib/ownCalendarStore.js). What
++// One function loads the store of a district's own calendar, and only with the switch on: saveClass, for the course list (functions/lib/ownCalendarStore.js). What
+ // it does is held against a real Firestore: tests/integration/ownCalendar/ (npm run test:own-calendar:emulator).
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+@@ -8,10 +8,12 @@ import { createRequire } from 'node:module';
+ const functions = new URL('../../functions/', import.meta.url);
+ const store = createRequire(import.meta.url)('../../functions/lib/ownCalendarStore.js');
+ 
+-test('no function, trigger or job loads it', () => {
++test('nothing loads it but saveClass, which asks the switch first', () => {
+   const files = ['', 'lib/', 'shared/'].flatMap((folder) => readdirSync(new URL(folder, functions)).filter((name) => /\.(?:js|mjs|cjs)$/.test(name)).map((name) => folder + name));
+   assert.ok(files.length > 100);
+-  assert.deepEqual(files.filter((file) => file !== 'lib/ownCalendarStore.js' && /ownCalendarStore/.test(readFileSync(new URL(file, functions), 'utf8'))), []);
++  assert.deepEqual(files.filter((file) => file !== 'lib/ownCalendarStore.js' && /ownCalendarStore/.test(readFileSync(new URL(file, functions), 'utf8'))), ['accountsFunctions.js']);
++  const asks = readFileSync(new URL('accountsFunctions.js', functions), 'utf8').match(/async function refuseCourseNotOffered[\s\S]*?\n\}/)[0];
++  assert.ok(asks.indexOf('if (!ownCalendarOn()) return;') > 0 && asks.indexOf('if (!ownCalendarOn()) return;') < asks.indexOf('ownCalendarStore'));
+ });
+ 
+ test('off, as shipped: read, save and load do nothing, before the database is touched', async () => {
