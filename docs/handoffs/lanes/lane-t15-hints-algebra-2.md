@@ -11,6 +11,8 @@
 | `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `b22caa837942ed71177d2c5ab2c63ad6f5107d2490c8c28a54b70de03e65997f` | `c785d5fd185d` | `6a1798475916` | with the auditor |
 | `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `a98df8152217` | `6e2f0f974fa9` | with the auditor again |
 
+**Withdrawn sums, not to be used:** patch 1 `a75bb2fce811`; patch 2 `7836f377b8e1` and `522f42b7244f`; patch 3 `5a83f3bda312`, `01765d1dff17`, `67b89b9f0054` and `0ac90342712c`; patch 4 `d33f796dbb1e`.
+
 Patch 4's tree before is patches 1 to 3 with the Algebra I lesson patch (`299b1f388243`) on top.
 
 **Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. A later cut made the auditor's four changes and two more like the first of them (below), and the auditor said TAKE to all four patches.
@@ -45,7 +47,7 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 
 - Patch 4's new lesson test: 4 breaks of 4 turn it red.
 
-- **The switch ledger is not proved.** I ran the first lane's `rebuild.mjs` and it ended at 0, but that script has since been put on hold, so its result does not count. The release id comes from the repository's own `release:path:build` and stands. The suite's tree holds the ledger records that script wrote.
+- **Switch ledger: 0, UNCONFIRMED.** Run with the first lane's mended `rebuild.mjs` (sha256 `1d471c27b1be`), which its auditor has not passed yet. The count is made again after that. The release id is `course-path-v2-653fd71d0f7b7182`, also from the repository's own release build. The suite's tree does not hold the ledger records.
 
 - The 26 older tests that name a changed family, or record a version: all pass on this cut.
 
