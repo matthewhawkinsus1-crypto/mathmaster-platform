@@ -71,3 +71,5 @@ Each alone on the trial list `0dfd339e0660`, ledger 0. Both seen in real Firefox
 | main, with a saved question that no longer matches let through | | red, 5 findings |
 
 CI's own student job counted 3 blocked calls before, on patches 1 to 6; the same job with 8 on is running on both trees.
+
+**The audit: TAKE** on main, 3 breaks more, all red. It logged what the app asks: the one read, three times. The answer for a transaction's end is not used today and does no harm; a write is still a finding. The integrator's end it has not rebuilt yet.
