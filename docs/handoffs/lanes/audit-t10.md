@@ -2,6 +2,34 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 19:00 UTC: batch 1, five patches, read and driven. The whole unit suite is still running
+
+The lane's `7449dd1968fd`, `slice-patches/safari-firefox-new-views/`. All five sha256 match its SHA256SUMS. Base rebuilt from the files: `225bf1b91d64` and trial files 02 to 60 (84, without 26 and 27), tree `0dfd339e0660`.
+
+| Patch | Tree, rebuilt | Verdict |
+|---|---|---|
+| 1 SUBMIT-FIRST-IN-THE-PAGE `2138f62aee7e` | `aa76e6c3002d` | Nothing to change. **The Firefox fault and its cure: NOT REPRODUCED here** (no Firefox). The Firefox half reports both in real Firefox 155 |
+| 2 SAFARI-KEEPS-THE-DOWNLOAD `a4bee9b44722` | `df3c4e55d60f` | Nothing to change. **The Safari fault: NOT REPRODUCED** |
+| 3 SAFARI-DRAG-SELECTS-NO-WORDS `b55e80fc4139` | `95bf97c9fdcc` | Nothing to change. **The Safari fault: NOT REPRODUCED** |
+| 4 MONITOR-WORDS-IN-SIGHT `ab5485d9eaa2` | `d07aa4545d69` | **TAKE on the owner's yes**, once the runs still owed are green |
+| 5 CONTACT-BUTTONS-APART `8e6ae5708368` | `a7ed5bcf1e9b` on 2 | **TAKE WITH CHANGES** (below), then the owner's yes |
+
+All five in order: `69218a40c5cb`, as the lane says. On it: ledger 0 against the base, lint 0, first load 133,820 / 629,041 / 758,579 against 133,820 / 629,042 / 758,580 (0 / -1 / -1).
+
+**Patch 5's change.** The export button is on a line of its own, 0 px above the buttons, not only under 640 px. Seen before AND after the patch: classic view at windows of 641 to 786 and 870 to 1084, new view at 641 to 738 and 762 to 846. That is an upright iPad in both views. The comment and the note say otherwise, and the test asserts 0 at 768 and 1024. The part's own width tells the cases apart, the window's does not: `(730px - 100%)` in place of `(640px - 100vw)`. That number is worked out from the widths measured; a 700 form was run, the 730 one was not.
+
+**What was seen, Chromium 159, CI's fonts, sealed rig "proved", no page error:**
+
+- **1:** in columns Submit is before the tools in the page; out of columns after them. With Chrome's own Tab rule taken away (another browser imitated), a choice question reaches Submit in 2 presses, 7 before. Across 1366 to 900 and back twice: the answer, the open calculator and the focus stay, and the tools are the same ones. With Chrome's rule the presses do not change (6 and 3). Today's view with the switch on, and the phone, are as they were. **Switch off: the built site is the base's, 746 files, byte for byte.**
+- **2:** on Contacts, the same file is saved (110 bytes). An address read again after 2 seconds: lost before, whole after; released at 40 seconds. The other seven screens were read, not pressed. The pasted-list screen still lets go at once, as the test's list says; its pull request #885 is still open.
+- **3:** nothing that takes typing stands inside the eight places, by reading.
+- **4:** 320 to 1366 wide, both views: cut at 430 and under before, whole after, also with the table slid to its end. From 768 up in the same place.
+- **Laptop pictures, 1366x768, base against all five:** some loads differ, and two loads of the base differ from each other as much. For every one of the 14 pictures taken, a load of each is the same pixel for pixel. The moving parts were stilled where they differ.
+
+**Breaks by hand: 15, all red.** 2: four; 3: three; 4: two; 5: two (node). 1: four in the browser (never turned, always turned, not keyed, not watching). `newStudentViewQuestion.mjs --part=frame`: 170 of 170. The new tests, the ledger's and the frame's: 35 of 35. No test skipped or loosened, nothing private in the five files.
+
+**Owed:** the whole unit suite on `69218a40c5cb` (a first run was stopped by its time limit after 17,360 passes and no red; started again); CI's browser jobs, by the lane, not run by me; the emulator suites, not run. Nobody has seen 2 or 3 in a real Safari.
+
 ## 2026-12-30, 15:20 UTC: ready, waiting for the lane's first piece. No verdict yet
 
 - **Base:** `origin/claude/lane-after-release-set` at `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627ce74d8b6dc4fb6a40b2bc006f3957`. `npm ci` done at the root and in `functions/`.
