@@ -46,7 +46,7 @@ On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `896ac2d
 
 **The full run on tree `5ebb3420c8e0` is clean:** 25,763 platform tests, 25,761 passed, 0 failed, 2 skipped; tool tests 2,170 of 2,170; emulator 901 of 901; the ledger, the gates, lint and both builds.
 
-**Then 7 was made smaller** (7 and 7b only; the end tree is now `721a35f35e53`). `ToolDataNotReady.jsx` loaded the settings file on demand, though Home has it already, and that alone cost 143 bytes. It is a plain import now; what it does is the same. The platform tests are being run again on that tree.
+**Then 7 was made smaller** (7 and 7b only; the end tree is now `721a35f35e53`). `ToolDataNotReady.jsx` loaded the settings file on demand, though Home has it already, and that alone cost 143 bytes. It is a plain import now; what it does is the same. The platform tests, run again on that tree, are clean: 25,763 tests, 25,761 passed, 0 failed, 2 skipped; lint, theme colours and the build too. The tool and emulator tests were not run again. Audit ten: TAKE on 7 and 7b.
 
 **First load,** exact bytes against the tip: sign-in 138,273 (no change); a student's Home 663,109 (+74, was +225); a teacher's Home 789,294 (+92, was +242). Patches 1 to 8 alone cost the same.
 
@@ -61,3 +61,4 @@ Cut on `d84b42b9a` with the after-release list 02 to 32 (without 26 and 27) and 
 - **How:** the boxes take fractions, and the model reads 1/2 as a half, so graph, handles and equation follow. A handle rewrites only a box whose number it changed: 1/2 typed for h stays through a drag straight up. A drag that changes it writes a decimal, as before.
 - **Checked:** its tests, `toolNumberBoxFractions.test.mjs` green with no new exception, the whole Grab the Graph browser check, lint, its own ledger. With the switch off, two exact builds with and without it have no difference.
 - **For the join:** counted from the whole list's base, its two source files need joined ledger records, as 24's do.
+- **Audit ten: TAKE,** nothing owed; the Grab the Graph lane read and ran it, nothing to change. The whole suite has not run on it: the release that takes it needs one. On this list, 5 (`src/App.css`) needs joined ledger records besides 4.
