@@ -1,0 +1,408 @@
+diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
+index 92a1766b7..57c058c92 100644
+--- a/docs/commercial/data-map.md
++++ b/docs/commercial/data-map.md
+@@ -149,9 +149,9 @@ This page lists every collection (a kind of record) in the MathMaster database.
+ | `studentCredentials` | One student's sign-in secret: the PIN hash and salt, whether a reset is required, and the hash and dates of a set-up code not used yet. Record id: student id (uppercased). | ID | PIN hash and salt; set-up code hash and salt | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDevicePersistenceReports` | A snapshot from one of a student's devices saying how many answers are still waiting to be sent, by assignment. Record id: studentId__deviceId. | ID | device id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentDirectory` | A link from a student's Google sign-in email to their MathMaster account id. Record id: student Google email. | name, ID | student email address | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+-| `studentGoalCheckIns` | Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoalCheckIns` | Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week's tries and right answers on the goal's skill, on their own and with help, as the server counted them; the teacher's acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (on for the current district). Record id: derived from the goal id + the week. | ID, work, messages | teacher emails of who may see it; the acknowledging teacher | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentGoalWords` | A student's own words on one goal ("why this matters to me", at most 140 characters), only where the district has turned typed words on (off as shipped), and whether the teacher hid them. Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end) even if the goal is never read again; Google states such documents are typically deleted within 24 hours of that time. Record id: the goal id. | ID, messages | teacher emails of who may see it; the hiding teacher | Deleted when the goal ends: by the server when the goal is ended, settled or listed, and by a time-to-live policy on expireAt (the goal's end), which Google states typically deletes within 24 hours of that time. Typed words may not be turned on for any district until that policy is active (readiness line 14). |
+-| `studentGoals` | One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class's teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator. Record id: random goal id. | ID, work | the class's and the student's teacher emails on the day it was set | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `studentGoals` | One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (on for the current district). Shown to the student, and to the class's teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator. Record id: random goal id. | ID, work | the class's and the student's teacher emails on the day it was set | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryHistory` | Weekly snapshots of one student's mastery profile, showing growth over time. Record id: student id. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentMasteryProfiles` | One student's mastery level on each skill, derived from their evidence. Record id: student id. | ID, grades | authorised teacher emails (including former teachers) | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+ | `studentPathInterventionAudit` | A log line that a teacher set or cleared a My Math Path recommendation for a student. Record id: random id. | ID | teacher uid and email | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 604fa2b89..2ee218663 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -198,8 +198,8 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `DISTRICT_FEATURES.aiAssist` | same | on | same | `districtLaterScreens.test.mjs`, `districtFeatureGate.test.mjs` |
+ | `DISTRICT_FEATURES.recommendations` | same (no district profile sets it) | off | the secure Test item analysis (recommendations from student data, the first slice: `docs/plans/2026-12-17-recommendations-from-student-data.md` 8.1 item 7 and section 10): the callable `getTestItemAnalysis` answers a released Test's counts by item and by TEKS to the teacher of record of the classes that sat it, and the Test's controls draw an "item analysis" button for each released stage; no write, no AI, no new capture | `testItemAnalysisCallable.test.mjs` ("as shipped (recommendations off), every caller is refused before the database is read"), `districtFeatureGate.test.mjs`, `districtProfile.test.mjs` (pinned off); off, the Test listing answers exactly as before and no button is drawn (`testItemAnalysisScreen.test.mjs`) |
+ | `SERVER_ONLY_FEATURES.aiLessonImport` | `functions/shared/districtServerFeatures.mjs` (a switch only the server reads: nothing in `src/` imports it, so the browser's first load is unchanged) | off for every district, today's included | on only where the owner turns it on in that district's record | Create from my lesson (patch A): off, `startLessonImport` refuses before it reads anything, `discardLessonImport` finds nothing, the daily purge reads an empty collection and writes nothing. `districtFeatureGate.test.mjs` (tx-desoto is off), `lessonImportFunctions.test.mjs` |
+-| `DISTRICT_FEATURES.studentGoals` | same (no district profile sets it) | off | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. It guards `suggestMyGoals`, `setMyGoal`, `getMyGoal` (S1) and the teacher's `getGoalEvidenceReport` (E1), and draws the student's My goal panel on My Math Path's My Progress (E2): the build reads it as `globalThis.__STUDENT_GOALS__` (`vite.config.js`), so off, the panel is in no built file and every built file is byte for byte what it was. The same constant holds the teacher's goal evidence page, reached from the Standards dashboard by a class's own teacher (E3). The setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned off; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens off), `districtFeatureGate.test.mjs` (its list), `studentGoalPanelFold.test.mjs` (the build constant equal to the profile; both screens built both ways), `studentGoalPanelFirstLoad.test.mjs` (no first-load file changes with it on), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
+-| `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, off for every district, so on changes nothing a district can reach | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
++| `DISTRICT_FEATURES.studentGoals` | same | on | student goal setting and tracking (`docs/plans/2026-12-20-student-goal-setting-design.md` on `claude/lane-goal-setting-design`; the owner's Q48: built switched off, one audited slice at a time): a student picks one skill, a plan and a weekly look-back; the teacher sees the class's goals; nothing reaches a grade. It guards `suggestMyGoals`, `setMyGoal`, `getMyGoal` (S1) and the teacher's `getGoalEvidenceReport` (E1), and draws the student's My goal panel on My Math Path's My Progress (E2): the build reads it as `globalThis.__STUDENT_GOALS__` (`vite.config.js`), so off, the panel is in no built file and every built file is byte for byte what it was. The same constant holds the teacher's goal evidence page, reached from the Standards dashboard by a class's own teacher (E3). The setting `studentGoalOwnWords` (off) follows it, the later-loaded screens `student.goals` and `teacher.goals` follow it (two existing tests require a switch in that copy to be asked by a listed screen), and the three collections it will use are refused to every browser | `districtProfile.test.mjs` (pinned on for the current district; the setting off and needing it), `districtLaterScreens.test.mjs` (both screens there, and in no other district), `districtFeatureGate.test.mjs` (its list), `studentGoalPanelFold.test.mjs` (the build constant equal to the profile; both screens built both ways), `studentGoalPanelFirstLoad.test.mjs` (no first-load file changes with it on), `studentGoalsRulesBlocks.test.mjs` and `tests/rules/studentGoalsRules.test.mjs` (every browser refused, both rules files) |
++| `GOAL_WRITES_UNLOCKED` | `functions/shared/studentGoals.mjs` (the goal-setting build: S1 shipped it off, S1b turned it on) | on | let `setMyGoal` write a goal once the district checks pass. It was off until account merges and the pre-production reset handled the three goal collections; S1b made them (a merge ends the retired account's running goals as switched and deletes its typed words in its own transaction; the reset lists all three) and turned it on. Every goal function is still behind `DISTRICT_FEATURES.studentGoals`, on for the current district only | `studentGoalsMergeReset.test.mjs` ("goals may be set only once merges and resets handle the three goal collections, and must be then"), `studentGoalsCallables.test.mjs` ("setMyGoal goes past the write lock …": off, refused before anything is read) |
+ | `LIVE_CHALLENGE_HOST_EFFECTS` | `src/platform/liveChallenge/liveChallengeAudio.js` (the owner, 22 December 2026, Q157: music and the announcer from the teacher's computer, effects from students') | off | have the teacher's Live Challenge screen and projector play the sound effects and every announcer line again (its repeating "tie" sound would need fixing first) | off is the change asked for, not today's behaviour: music and two announcer lines only (`liveChallengeSoundScreens.test.mjs`) |
+ | `SCHEDULED_RUN_SWITCHES.recordScheduledRuns` | `functions/lib/scheduledRunRecord.js` | off | nothing while off: every scheduled job runs as before, and no record is read or written (`tests/platform/scheduledRunRecord.test.mjs`) |
+ 
+diff --git a/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+new file mode 100644
+index 000000000..bc61bf427
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/districtProfileData.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"b3a210e733097eab","at":"+160","box":"a","what":"GOALS-ON (Q693, applied only on the owner's yes): student goals on for the current district; districtProfile.test.mjs holds every other district off"}
++]
+diff --git a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
+index aa9894102..acfcff55c 100644
+--- a/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/studentGoals.mjs.json
+@@ -2,6 +2,7 @@
+ {"key":"0e979f2fbfab9282","at":"+27,5","box":"c","what":"a comment: why GOAL_WRITES_UNLOCKED is now on (merges and resets handle the goal collections)"},
+ {"key":"1a5b8922b7ac0ee1","at":"+200","box":"c","what":"a comment: a goal's end is from 21 days up to 28 (the S1 audit's note)"},
+ {"key":"251a2f6b753eb7b7","at":"+279,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the verdict"},
++{"key":"6d6870e605ed1133","at":"+30","box":"c","what":"GOALS-ON: a comment says which districts the switch is on for"},
+ {"key":"8063c25f51f1eef2","at":"+120,2","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the suggestions"},
+ {"key":"86e65a3703e335f9","at":"+175,3","box":"b","what":"S1-GOAL-NEEDS-EVIDENCE: comment on the choice"},
+ {"key":"8732eb27bfc897f3","at":"+33","box":"b","what":"GOAL_WRITES_UNLOCKED on (S1b): every goal function stays behind studentGoals, off for every district (studentGoalsCallables.test.mjs: off, setMyGoal refused before anything is read; studentGoalsMergeReset.test.mjs holds it equal to whether merges and resets handle goals)"},
+diff --git a/docs/plans/switch-ledger/notes/goal-setting-build.md b/docs/plans/switch-ledger/notes/goal-setting-build.md
+index ba408e656..807f8b6df 100644
+--- a/docs/plans/switch-ledger/notes/goal-setting-build.md
++++ b/docs/plans/switch-ledger/notes/goal-setting-build.md
+@@ -568,3 +568,22 @@ The owner decided on 22 December that a printed copy ends "I may use this page a
+ named T-TESS (Q140, item 5). It names no system. The checks that looked for "T-TESS" would have passed without checking anything, so they look for
+ the new line, and for "appraisal" where nothing about it may be. One is stricter: the line is on the whole page once, on the copy.
+ Turned red by: the old line; the line on the screen as well; the line off the copy.
++
++## GOALS-ON: the switch, as its own last patch (the owner's Q693)
++
++**Not applied anywhere. It is for the owner's yes only.** It sets `studentGoals` to true for the current district in `districtProfileData.mjs` and in
++the later screens' copy. Every other district stays off. Typed words (`studentGoalOwnWords`) stay off for all.
++
++The ledger's other rows for goal setting are boxed (b), "behind a switch that is off". With this patch in they are what the owner turned on.
++
++Eleven tests pinned the switch as off. None is loosened:
++
++| Test | What changed |
++| --- | --- |
++| `districtProfile`, `districtConnectors`, `gradebookContract`, `districtWithoutTeamsWalkthrough`, `districtRecord`, `districtLaterScreens` | the list of switches that are off for the current district loses `studentGoals`; it is now pinned **on**, and a district with nothing is still asked and still has none |
++| `studentGoalPanelFold`, "one true/false" | the last line pins on, not off; the three copies must still be equal |
++| `studentGoalsCallables` (two tests), `goalEvidenceCallable` (one) | "as shipped" was how they got the switch off; they now stand it off by name, and refuse in the same words before anything is read |
++| `switchLedger` | unchanged; the ledger's row now says on |
++
++The callable isolation harness measures with district stamping off, and goals are served only with it on. So `getGoalEvidenceReport` cannot be
++driven there: with the switch on, the class's own teacher is refused too (run and seen). It stays in the list of callables not driven, with that reason.
+diff --git a/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+new file mode 100644
+index 000000000..0242132a4
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/district/districtLaterScreens.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"38b12ab9b632c3e9","at":"+31,2","box":"a","what":"GOALS-ON (Q693, applied only on the owner's yes): the later screens' copy of the same switch; districtLaterScreens.test.mjs holds the two equal"}
++]
+diff --git a/functions/shared/districtProfileData.mjs b/functions/shared/districtProfileData.mjs
+index 7a9943599..b25b69028 100644
+--- a/functions/shared/districtProfileData.mjs
++++ b/functions/shared/districtProfileData.mjs
+@@ -157,6 +157,7 @@ export const DISTRICT_PROFILE_DATA = Object.freeze({
+       disciplineTracker: true,
+       lmsSync: true,
+       aiAssist: true,
++      studentGoals: true,
+     },
+   },
+ });
+diff --git a/functions/shared/studentGoals.mjs b/functions/shared/studentGoals.mjs
+index 4d3cc51c7..1a7e6f741 100644
+--- a/functions/shared/studentGoals.mjs
++++ b/functions/shared/studentGoals.mjs
+@@ -27,7 +27,7 @@ export const STUDENT_GOAL_SCHEMA_VERSION = 1;
+  * Whether a goal may be SET. It was false until combineStudentAccounts and resetPreproductionTestData handled the three
+  * goal collections; slice S1b made them do so (a merge ends the retired account's running goals as switched and deletes
+  * its typed words in its own transaction; the reset clears all three), and turned this on. The studentGoals switch,
+- * off for every district, still guards every goal function. tests/platform/studentGoalsMergeReset.test.mjs holds this
++ * on for the current district, still guards every goal function. tests/platform/studentGoalsMergeReset.test.mjs holds this
+  * equal to whether both functions handle the collections.
+  */
+ export const GOAL_WRITES_UNLOCKED = true;
+diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
+index df6094895..39d3855e6 100644
+--- a/scripts/lib/districtDataMapNotes.mjs
++++ b/scripts/lib/districtDataMapNotes.mjs
+@@ -1169,7 +1169,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentGoalCheckIns: {
+-    holds: 'Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (off as shipped).',
++    holds: 'Not written by any function yet. When built: one weekly look-back on one student goal: what helped, what got in the way (including "I want help from my teacher") and what next, each chosen from a fixed list; that week\'s tries and right answers on the goal\'s skill, on their own and with help, as the server counted them; the teacher\'s acknowledgement and optional short note. Written only by the server, only while the studentGoals switch is on (on for the current district).',
+     keyedBy: 'derived from the goal id + the week',
+     studentData: ['ids', 'work', 'messages'],
+     other: 'teacher emails of who may see it; the acknowledging teacher',
+@@ -1185,7 +1185,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
+     confirmed: true,
+   },
+   studentGoals: {
+-    holds: 'One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (off as shipped). Shown to the student, and to the class\'s teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator.',
++    holds: 'One student goal: the class, one TEKS skill, the level and estimate it started at and the target (one level up, or Mastered), a plan chosen from fixed lists, the start and end dates, and how it ended (reached, moved up, not yet, or ended because two accounts were combined). Progress is not stored: it is read from the mastery record. Never a grade, never sent to a gradebook. Written only by the server, only while the studentGoals switch is on (on for the current district). Shown to the student, and to the class\'s teacher of record in a report that reads it and stores nothing (getGoalEvidenceReport); never to an administrator.',
+     keyedBy: 'random goal id',
+     studentData: ['ids', 'work'],
+     other: 'the class\'s and the student\'s teacher emails on the day it was set',
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index dfb33fe12..8ea9932ee 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -28,8 +28,8 @@ export const LATER_DISTRICT_SWITCHES = Object.freeze({
+   aiAssist: true,
+   // Off, for every district (the recommendations design, 8.3).
+   recommendations: false,
+-  // Off, for every district (the goal-setting design; the owner's Q48).
+-  studentGoals: false,
++  // On for the current district (the goal-setting design; the owner's Q48 and Q693).
++  studentGoals: true,
+ });
+ 
+ /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index 268f15e95..e832ac2ee 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9289,7 +9289,7 @@
+     "getDisciplineSettings": "Reads the caller's own settings (disciplineSettings/{the caller's email}); takes no record id.",
+     "getGoogleAuthUrl": "Starts the caller's own Google sign-in; takes nothing.",
+     "getGoogleClassroomDiagnostics": "The caller's own Google connection and the platform's configuration; takes nothing.",
+-    "getMyGoal": "The caller's own goals; takes no record id (behind studentGoals, off).",
++    "getMyGoal": "The caller's own goals; takes no record id (behind studentGoals).",
+     "getMyMathPathSkillProgress": "The caller's own sessions; takes nothing.",
+     "getMyTeamsGrades": "The caller's own TEAMS grades (the student is the caller; another class named in a what-if is ignored).",
+     "getMyWeeklyPathCompletions": "The caller's own sessions of a week they name; takes no record id.",
+@@ -9340,12 +9340,12 @@
+     "setAssignmentReadScope": "A platform switch for how students read assignments (the root administrator); takes no record id.",
+     "setFamilyMessagingMode": "The platform administrator's switch for the whole feature (off, test, live, with test students' district ids); takes no record's id.",
+     "setMyCcmrPlan": "The caller's own college-and-career test plan; takes no record id.",
+-    "setMyGoal": "Sets the caller's own goal, a skill they name; takes no record id (behind studentGoals, off).",
++    "setMyGoal": "Sets the caller's own goal, a skill they name; takes no record id (behind studentGoals).",
+     "setStudentDataCaptureSwitch": "The platform's student data capture switches (one capture, on or off); root administrator only; takes no record id.",
+     "setStudentSetupCodesSwitch": "A platform switch for how students first sign in (the root administrator); takes no record id.",
+     "setTeamsNoticeSwitch": "The platform administrator's switch for the whole feature; takes no record id.",
+     "startMyMathPathSession": "A student's own session, for a skill they name; the student is the caller (the id comes from the sign-in).",
+-    "suggestMyGoals": "Suggests skills from the caller's own record; takes no record id (behind studentGoals, off).",
++    "suggestMyGoals": "Suggests skills from the caller's own record; takes no record id (behind studentGoals).",
+     "syncStudentGrowthRewards": "Takes nothing: the student is the caller (a different studentId is refused), and only their own records are read.",
+     "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; the root administrator's since the owner approved it (2026-12-11; it was open to any teacher)."
+   },
+@@ -9355,7 +9355,7 @@
+     "discardLessonImport": "Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes. Its isolation (another teacher's, another district's and a missing import all answer not-found, and nothing is deleted) is held in tests/integration/lessonImport (emulator).",
+     "draftAssignmentFromLesson": "Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes; every caller is refused (failed-precondition) before anything is read, so no owner can be the control. Its isolation (another teacher's, another district's and a missing import all answer not-found, before the file or the model is touched) is held in tests/platform/lessonDraftFunction.test.mjs.",
+     "finishLatePass": "Takes assignmentId (the caller's own Late Pass use; the student comes from the token). LP2, behind LATE_PASS_FINISH, off as shipped: every caller, district A's own student included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as useLatePass, after A's student uses a pass. The store's own checks (another student's use is not found) are in tests/platform/latePassFinish.test.mjs.",
+-    "getGoalEvidenceReport": "Takes classId. Behind studentGoals, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping on), drive it with A.class. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.",
++    "getGoalEvidenceReport": "Takes classId. Behind studentGoals, on for the current district, and served only while new records are stamped with their district: this harness measures with stamping off, so district A's own teacher is refused too (failed-precondition, having read the class only) and no owner can be the control. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.",
+     "getTestItemAnalysis": "Takes assignmentId (and a classId of the caller's own). Behind recommendations, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as listTeacherTestCycleRecords, after A's course test is released. Its own scoping (own classes, own district, released only) is in tests/platform/testItemAnalysisCallable.test.mjs.",
+     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index 302a6591d..a63d79d52 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -401,12 +401,12 @@ export const CALLABLES = Object.freeze({
+   getMyWeeklyPathHistory: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own weekly goals and sessions; takes nothing.') },
+   getMyWeeklyPathCompletions: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own sessions of a week they name; takes no record id.') },
+   setMyCcmrPlan: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own college-and-career test plan; takes no record id.') },
+-  // Student goals (S1 of the goal-setting build): behind studentGoals, off for every district, and only where the
++  // Student goals (S1 of the goal-setting build): behind studentGoals, on for the current district, and only where the
+   // caller's district is known; the student is the caller (the id comes from the sign-in) and none takes a record id.
+-  getMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own goals; takes no record id (behind studentGoals, off).') },
+-  setMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal, a skill they name; takes no record id (behind studentGoals, off).') },
+-  suggestMyGoals: { module: 'mathPathFunctions.js', ...noRecordId('Suggests skills from the caller\'s own record; takes no record id (behind studentGoals, off).') },
+-  getGoalEvidenceReport: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId. Behind studentGoals, off for every district: every caller, district A\'s own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on (with stamping on), drive it with A.class. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.') },
++  getMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('The caller\'s own goals; takes no record id (behind studentGoals).') },
++  setMyGoal: { module: 'mathPathFunctions.js', ...noRecordId('Sets the caller\'s own goal, a skill they name; takes no record id (behind studentGoals).') },
++  suggestMyGoals: { module: 'mathPathFunctions.js', ...noRecordId('Suggests skills from the caller\'s own record; takes no record id (behind studentGoals).') },
++  getGoalEvidenceReport: { module: 'mathPathFunctions.js', ...notYetDriven('Takes classId. Behind studentGoals, on for the current district, and served only while new records are stamped with their district: this harness measures with stamping off, so district A\'s own teacher is refused too (failed-precondition, having read the class only) and no owner can be the control. Its own refusals (another district, another teacher, root, no teacher of record) are in tests/platform/goalEvidenceCallable.test.mjs.') },
+   resolveWeeklyPathGoalSnapshot: { module: 'mathPathFunctions.js', ...noRecordId('Freezes the caller\'s own weekly goal; takes no record id.') },
+   getPathRuntimeStatus: { module: 'mathPathFunctions.js', ...noRecordId('The platform\'s Math Path release and bank counts (the root administrator); takes nothing.') },
+   seedPathQuestionBank: { module: 'mathPathFunctions.js', ...noRecordId('Writes the platform\'s question bank (the root administrator); takes no district record.') },
+diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
+index a5f83d82f..84ab8e59c 100644
+--- a/tests/platform/districtConnectors.test.mjs
++++ b/tests/platform/districtConnectors.test.mjs
+@@ -163,8 +163,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s
+   assert.match(registry.districtProblems(madeUp).join(' '), /features\.attendanceMirror is on, but the gradebook connector "made-up-sis" does not support it/);
+   for (const feature of DISTRICT_FEATURE_IDS) {
+     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
+-    // recommendations and studentGoals are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
+-    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals'].includes(feature), `${feature} stays for the current district`);
++    // recommendations is off for every district until the owner turns it on (districtProfile.test.mjs pins it).
++    assert.equal(registry.featureAvailable(feature, teams), feature !== 'recommendations', `${feature} stays for the current district`);
+   }
+   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
+ });
+diff --git a/tests/platform/districtLaterScreens.test.mjs b/tests/platform/districtLaterScreens.test.mjs
+index 59da07aae..fd682ae71 100644
+--- a/tests/platform/districtLaterScreens.test.mjs
++++ b/tests/platform/districtLaterScreens.test.mjs
+@@ -39,10 +39,9 @@ test('a later-loaded screen follows its switch, for the current district it is t
+   }
+   assert.equal(laterScreenOn('teacher.authoring.aiBuild'), true, 'the AI screens the current district has stay');
+   assert.equal(laterScreenOn('teacher.testItemAnalysis'), false, 'the item analysis is off for the current district too');
+-  // Student goals (the owner's Q48): built switched off, so neither the student's card nor the teacher's view is
+-  // offered, fetched or asked of the server for any district until he turns it on.
+-  assert.equal(laterScreenOn('student.goals'), false, 'the goal card is off for the current district too');
+-  assert.equal(laterScreenOn('teacher.goals'), false, 'the teacher\'s Goals view is off for the current district too');
++  // Student goals: on for the current district, and still offered to no other (the loop above asks a plain one).
++  assert.equal(laterScreenOn('student.goals'), true, 'the goal card is there for the current district');
++  assert.equal(laterScreenOn('teacher.goals'), true, 'the teacher\'s Goals view is there for the current district');
+   assert.throws(() => laterScreenOn('teacher.authoring.aiBiuld'), /Unknown district screen/);
+   assert.throws(() => laterScreenOn('teacher.discipline'), /Unknown district screen/, 'a first-load screen is not asked here');
+ });
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index 40931348e..e3bedfc10 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -232,8 +232,7 @@ test('every checked-in district profile is valid, and stores only overrides', ()
+ 
+ // Off for the current district too, until the owner turns it on (the
+ // recommendations design, 8.3: and only once stamping is on).
+-// Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
+-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
++const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations']);
+ 
+ test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+   const profile = resolveDistrictProfile();
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index 6427882d7..470b783f2 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -151,12 +151,11 @@ test('a feature a record does not store reads as off, and the record stays valid
+     assert.ok(off.length + validWithoutOne >= 1, `${profile.id}: some feature can be left out and the record stays valid`);
+   }
+   // The case the audit measured: a record written before the newest feature that is on existed (here aiAssist,
+-  // on for today's district: left out of the record, it reads as off). The two newest, recommendations and
+-  // studentGoals (added after it, the goal-setting build), are off for every district, so the loop above already
+-  // drops them.
++  // on for today's district: left out of the record, it reads as off). Of the two newer, recommendations is off for
++  // every district, so the loop above already drops it; studentGoals is on for today's district, so it is a case too.
+   assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-3), ['aiAssist', 'recommendations', 'studentGoals']);
+   assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
+-  assert.equal(districtRecordFromProfile(current).record.features.studentGoals, false);
++  assert.equal(districtRecordFromProfile(current).record.features.studentGoals, true);
+   const beforeNewest = copy(districtRecordFromProfile(current));
+   assert.equal(beforeNewest.record.features.aiAssist, true);
+   delete beforeNewest.record.features.aiAssist;
+diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+index 428790860..f9236400d 100644
+--- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
++++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+@@ -196,6 +196,6 @@ test('the current district is not this district: it keeps every place and every
+   const current = resolveDistrictProfile();
+   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
+   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
+-  // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
++  // Every switch, but recommendations: off for every district until the owner turns it on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], feature !== 'recommendations', feature);
+ });
+diff --git a/tests/platform/goalEvidenceCallable.test.mjs b/tests/platform/goalEvidenceCallable.test.mjs
+index c4a3a466e..701f73dff 100644
+--- a/tests/platform/goalEvidenceCallable.test.mjs
++++ b/tests/platform/goalEvidenceCallable.test.mjs
+@@ -113,6 +113,8 @@ const auth = ({ email = TEACHER, verified = true, role = 'teacher', district = C
+   uid: 'uid-t', token: { role, ...(email === null ? {} : { email }), ...(verified === null ? {} : { email_verified: verified }), ...(district ? { [DISTRICT_FIELD]: district } : {}) },
+ });
+ const GOALS_ON = { ...currentDistrictFeatures(), studentGoals: true };
++// A district without goals: named, as the current district has them.
++const GOALS_OFF = { ...currentDistrictFeatures(), studentGoals: false };
+ const KNOWN = { ...DISTRICT_TENANCY, stampNewWrites: true };
+ const call = async (caller, { data = { classId: 'c1' }, switches = GOALS_ON, tenancy = KNOWN } = {}) => {
+   const restoreSwitches = standInDistrictFeaturesForTest(switches);
+@@ -137,9 +139,9 @@ const seedMany = (name, count, record) => { for (let i = 0; i < count; i += 1) s
+ 
+ test.beforeEach(() => seed());
+ 
+-test('as shipped (studentGoals off) the class\'s own teacher and root are refused before anything is read', async () => {
++test('with studentGoals off, the class\'s own teacher and root are refused before anything is read', async () => {
+   for (const caller of [auth(), auth({ email: ROOT_ADMIN_EMAIL })]) {
+-    const off = await call(caller, { switches: null });
++    const off = await call(caller, { switches: GOALS_OFF });
+     assert.deepEqual([off.code, off.message, off.reads, off.writes], ['failed-precondition', DISTRICT_FEATURE_OFF_MESSAGE, [], 0]);
+   }
+   assert.ok(DISTRICT_FEATURE_FUNCTIONS.studentGoals.includes('getGoalEvidenceReport'), 'and it is on the switch\'s own list');
+diff --git a/tests/platform/gradebookContract.test.mjs b/tests/platform/gradebookContract.test.mjs
+index aa1db4cd7..0200b1e62 100644
+--- a/tests/platform/gradebookContract.test.mjs
++++ b/tests/platform/gradebookContract.test.mjs
+@@ -153,8 +153,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
+   assert.equal(teams.id, 'frontline-teams');
+   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
+   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
+-  // recommendations and studentGoals are new and off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals'].includes(feature), `${feature} is still there`);
++  // recommendations is new and off for every district until the owner turns it on (districtProfile.test.mjs).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), feature !== 'recommendations', `${feature} is still there`);
+   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
+   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
+   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');
+diff --git a/tests/platform/studentGoalPanelFold.test.mjs b/tests/platform/studentGoalPanelFold.test.mjs
+index 8adc6b28f..54aaf8735 100644
+--- a/tests/platform/studentGoalPanelFold.test.mjs
++++ b/tests/platform/studentGoalPanelFold.test.mjs
+@@ -42,14 +42,14 @@ const guardsOf = (parents, node) => parents.flatMap((parent, index) => (
+   parent.type === 'ConditionalExpression' && (parents[index + 1] ?? node) === parent.consequent ? [conditions(parent.test)] : []));
+ const folded = (parents, node) => guardsOf(parents, node).some(([first]) => isSwitch(first));
+ 
+-test('one true/false: the build constant, the later screens\' copy and the district profile are equal, and off as shipped', async () => {
++test('one true/false: the build constant, the later screens\' copy and the district profile are equal, and on as shipped', async () => {
+   const { default: config } = await import('../../vite.config.js');
+   const { define } = await config({ command: 'build', mode: 'production' });
+   const inProfile = resolveDistrictProfile().features.studentGoals === true;
+   assert.equal(define['globalThis.__STUDENT_GOALS__'], JSON.stringify(inProfile));
+   assert.equal(LATER_DISTRICT_SWITCHES.studentGoals, inProfile);
+   assert.match(read('vite.config.js'), /'globalThis\.__STUDENT_GOALS__': JSON\.stringify\(currentDistrictFeatures\(\)\.studentGoals === true\),/, 'read from the profile, never typed');
+-  assert.equal(inProfile, false, 'turning student goals on is the owner\'s decision, by number');
++  assert.equal(inProfile, true, 'on for the current district; turning student goals on or off is the owner\'s decision, by number');
+ });
+ 
+ /** One screen built with the app's own settings, goals on or off: its code. */
+diff --git a/tests/platform/studentGoalsCallables.test.mjs b/tests/platform/studentGoalsCallables.test.mjs
+index 9042c8b4e..0c11fc36b 100644
+--- a/tests/platform/studentGoalsCallables.test.mjs
++++ b/tests/platform/studentGoalsCallables.test.mjs
+@@ -104,6 +104,8 @@ const seed = ({ classDistrict = CURRENT } = {}) => {
+ };
+ 
+ const GOALS_ON = { ...currentDistrictFeatures(), studentGoals: true };
++// A district without goals: named, as the current district has them.
++const GOALS_OFF = { ...currentDistrictFeatures(), studentGoals: false };
+ const KNOWN = { ...DISTRICT_TENANCY, stampNewWrites: true };
+ const call = async (name, auth, data = {}, { switches = null, tenancy = null } = {}) => {
+   const restoreSwitches = standInDistrictFeaturesForTest(switches);
+@@ -126,11 +128,11 @@ const GOAL = { standard: '8.5I', kind: 'skill', target: 'oneLevel', plan: { when
+ 
+ test.beforeEach(() => seed());
+ 
+-test('as shipped (studentGoals off), every caller is refused before the database is read, and nothing is written', async () => {
+-  assert.notEqual(currentDistrictFeatures().studentGoals, true, 'off for the current district');
++test('with studentGoals off, every caller is refused before the database is read, and nothing is written', async () => {
++  assert.equal(currentDistrictFeatures().studentGoals, true, 'on for the current district, so off is stood in by name');
+   for (const name of NAMES) {
+     for (const tenancy of [null, KNOWN]) {
+-      const off = await call(name, student(), GOAL, { switches: null, tenancy });
++      const off = await call(name, student(), GOAL, { switches: GOALS_OFF, tenancy });
+       assert.equal(off.error?.code, 'failed-precondition', name);
+       assert.equal(off.error?.message, DISTRICT_FEATURE_OFF_MESSAGE, name);
+       assert.deepEqual([off.reads, off.writes], [[], 0], `${name} read or wrote with its switch off`);
+@@ -140,7 +142,7 @@ test('as shipped (studentGoals off), every caller is refused before the database
+ 
+ test('a teacher is refused as the wrong role, with the switch on or off', async () => {
+   for (const name of NAMES) {
+-    for (const switches of [null, GOALS_ON]) {
++    for (const switches of [GOALS_OFF, GOALS_ON]) {
+       const refused = await call(name, teacher, GOAL, { switches, tenancy: KNOWN });
+       assert.equal(refused.error?.code, 'permission-denied', name);
+       assert.equal(refused.writes, 0);
+@@ -208,6 +210,6 @@ test('setMyGoal goes past the write lock now that merges and resets handle goal
+   assert.notEqual(reached.error?.message, 'Goals are not available for your class yet.');
+   assert.equal(reached.writes, 1, 'the transaction was reached');
+   // Off, it is still refused before anything is read (the switch guards it, whatever the lock).
+-  const off = await call('setMyGoal', student(), GOAL, { tenancy: KNOWN });
++  const off = await call('setMyGoal', student(), GOAL, { switches: GOALS_OFF, tenancy: KNOWN });
+   assert.deepEqual([off.error?.code, off.reads.length, off.writes], ['failed-precondition', 0, 0]);
+ });
+diff --git a/vite.config.js b/vite.config.js
+index 17e8851a3..1c7ca24d6 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -105,7 +105,7 @@ export default defineConfig(() => {
+       // Held Quiz and Test results wait for the release (the same module), OFF as shipped: folded out.
+       'globalThis.__HELD_RESULTS_WAIT__': JSON.stringify(HELD_RESULTS_WAIT),
+       // Student goals, read from the checked-in district profile so there is one
+-      // true/false to change (studentGoals, OFF for every district as shipped):
++      // true/false to change (studentGoals, on for the current district):
+       // off, the student's My goal panel is in no built file
+       // (tests/platform/studentGoalPanelFold.test.mjs).
+       'globalThis.__STUDENT_GOALS__': JSON.stringify(currentDistrictFeatures().studentGoals === true),
