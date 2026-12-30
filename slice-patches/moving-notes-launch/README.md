@@ -220,12 +220,16 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 
 - **It is off,** and it is not on any release list. No switch-on patch is cut.
 - **The switch adds a teacher setting, "Help after two misses".** It shows only when `TEACHING_SETTINGS` and `LESSON_RULES` are on too. Turned on without them, no teacher could turn it off.
-- **To turn it on:** the server's release first, then the website's. To turn it off, the website first. No rules or index change.
+- **To turn it on:** the server's release first, then the website's. To turn it off, the website first, then wait some days before the server: a tab still open, or a device that was offline, would otherwise be refused, and its answers held for a teacher. No rules or index change.
 - **A lesson with unlimited tries gets the offer too,** after two misses.
 - **Bytes at first load:** off, 0.1 KB more for a student and for a teacher. On, 0.6 KB more for each. Sign-in does not change. All within the limit.
 - **Checked:** 11 new tests, 9 deliberate breaks that each go red, and a browser check of the real question screen on a laptop and a phone size. The switch ledger is clean on top of 12.
-- **Not done yet:** its whole run (under way) and audit four's reading.
-- **Not tried:** a real server, the whole lesson page (the browser check uses the real question screen in a small test page), a real class, a real phone, a screen reader.
+- **Audit four: take it, nothing owed, once its whole run is clean.** It also ran the real server code on the emulator with the switch on, and found no way to gain credit.
+- **One test is still to be added** with the next patch here: that an ordinary "Request New Question", after the last miss, is not marked as with help. The code is right today.
+- **In a lesson with unlimited tries** the card comes back after every later miss, also after "Keep trying mine".
+- **The bytes:** yes from the owner (Q822).
+- **Not done yet:** its whole run (under way).
+- **Not tried:** a live server, the whole lesson page (the browser check uses the real question screen in a small test page), a real class, a real phone, a screen reader.
 - **My Math Path is not touched.** That is a later step.
 
 Turning graded notes on needs `firestore.rules` and the indexes first, then the server's release, then the website's. No switch-on patch is cut.
