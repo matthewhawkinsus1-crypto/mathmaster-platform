@@ -71,5 +71,23 @@ Cut on the third step's end, tree `1e519f6047f2`; after it `591ef27f6721`. (An e
 - **The fault:** 7 read `settings/serverGrading` in `advanceSectionRecovery` before the call refuses a student whose class does not have the assignment: 10 reads where `touchedBeforeRefusing.expected.json` allows 9. `test:callable-isolation:emulator` was red: 4 of 5.
 - **The mend:** the read moves inside the transaction, after the refusal for the class and before any write (Recovery can still refuse later, on its own rules). The table is not changed. A test holds the order. A call that is not refused reads and does what it did.
 - **Seen:** that suite is 4 of 5 without the mend and 5 of 5 with it. Lint and its own ledger are clean. Audit ten: TAKE, on the runs being clean.
-- **A correction:** "emulator 901 of 901" above was `test:challenge-finish` alone. CI runs about 40 more emulator suites, and this one was not run for the set. All the ones without a browser, but the storage rules, are being run on this tree.
+- **A correction:** "emulator 901 of 901" above was `test:challenge-finish` alone. CI runs about 40 more emulator suites. Now run on 12's tree: every CI emulator suite without a browser, but the storage rules: 37 suites, none failed. Platform tests that name Recovery or this code: 4,789, none failed.
 - **`12b-Ledger-joined-record-for-12.patch`**, sha256 `76a2c4cdf6258428b08faff6d0993ff2dfae2312d8fc092ab2a7a427a9bce139`, straight after 12, records only. CI counts the ledger from main (`23f5bdcca`): with 12 alone two records are left over, with 12b it exits 0. Tried on the line's tip `694dccb80` with 34 to 57w.
+
+## 13, browser checks that looked for the old number boxes
+
+`13-BROWSER-CHECKS-FIND-THE-TEXT-BOXES.patch`, sha256 `d16bb68262108e4e3338ab82332e8dd1560cae663662954e0383d08c63e8117f`. Tests only: seven browser scripts, 47 lines, each a changed lookup and nothing else. Cut on the third step's end, tree `95651a536786`.
+
+Row 556 (4) made the tools' number boxes text boxes, so `getByRole('spinbutton')` no longer finds them. Found by audit four.
+
+- Now `'textbox'`: `assessmentLeakGates` (2), `unansweredChoiceGates` (21), `captureToolResponses` (8), `graphKeyboardRoute` (11), `figureDescriptions` (2), `readAloudTranslate` (2). `blankSubmit` looked for `input[type=number]`; it looks for the fraction box now.
+- Left as they are: Data Modeling's "Correlation coefficient r" and "Predicted y", still number boxes.
+- **Two checks would have stayed green while checking nothing,** both in `unansweredChoiceGates`, scene `systems-linear`: "x and y wait for the classification" (line 194) and "Undo takes the classification back to unanswered" (line 203). Both want no x box.
+
+| Planted in `SystemsWorkspace.jsx` | Old lookup | New lookup |
+| --- | --- | --- |
+| nothing | 12 of 12 | 12 of 12 |
+| the boxes show before a choice | 12 of 12, green | 2 red: lines 194 and 203 |
+| the boxes stay after Undo | 12 of 12, green | 1 red: line 203 |
+
+**Run with it:** `unansweredChoiceGates` 79 checks, `assessmentLeakGates` 273, `graphKeyboardRoute` 124, `figureDescriptions`, `readAloudTranslate` and `blankSubmit`: all pass. `captureToolResponses` ends red: it cannot drive `relationMapping`, `intervalNumberLine`, `intervalNumberLineRays` and `functionInvestigation`. It fails on the same four without any of this set, and CI runs it for two other tools only. The tools changed here are captured, and the stored captures do not change.
