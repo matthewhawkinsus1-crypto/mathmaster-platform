@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `7c6c85c76fec…`, tree `64ebccec19f1`, branch `claude/lane-new-teacher-first-day` at `b925db779` | **TAKE WITH CHANGES,** one line and its test: question 8 lost half its hints |
+| **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `31bc8e02a023…`, tree `90162b98cc7e`, branch `claude/lane-new-teacher-first-day` at `2746f547b` | **CONFIRMED: TAKE.** Replaces `7c6c85c76fec` |
 | **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 06 and `07-ACTION-CENTER-WAITS` `c86e4c1a191b…`, tree `a3f55fdd6a25`, branch `claude/lane-demo-school-filled` at `9bc9502b7` | **CONFIRMED: TAKE**, once the lane's whole suite and browser jobs are green |
 | **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `cd27235803d7` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
@@ -364,6 +364,16 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 01:23 UTC: track 2's line, 10 with the line in: CONFIRMED, TAKE
+
+**Covers.** Branch `claude/lane-new-teacher-first-day` at `2746f547b`, base `c7d76ab2144f`; 01 to 09 are the bytes I took. `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `31bc8e02a02358bf4d012e360c79f39b019c1c2bfb0f51bad7ae2b80487f2ce9` on `e5b67bb346d0` gives `90162b98cc7e0fbd97538411ab499d2b88759e51`: rebuilt here, equal; ledger from the base in one step 0. `7c6c85c76fec` is not to be used.
+
+Against the cut I read, three things differ and no other: my line in question 8 with a comment, my test, and one ledger record. All 470 versions of the question have their help again. 33 of 33 near tests and ledger tests pass, and the new test is red at question 8 with the line out.
+
+**The lane's, not repeated here:** the whole suite 25,372 pass, 0 fail, 2 skipped; tools, plain checks and `submit-and-finish` green; first load as after 09; question 8 driven on laptop, phone and with the support, to the last hint and closed; one whole hand-in through the emulated functions, stored correct. The three wrong tries of the closed question were put in by the app's own recorder, because the solver refuses a wrong step without spending a try. **Not run here:** a browser on this tree.
+
+By the lanes lead's board the owner has said yes to the lesson (FD3) and to the order of its standards (FD3a), to the words and to building, not to a merge or a switch.
 
 ## 30 December, 00:27 UTC: track 2's line, 10, the starter lesson's standards and signs: TAKE WITH CHANGES
 
