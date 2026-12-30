@@ -1,0 +1,68 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+index c3f1321677ea25c6a00691469faee8e6e0c33da3..9a98c8b308578c2555f35d0fb45c6cc72e0fc2a3 100644
+--- a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"abd83de88d3fbdbf","at":"+1,732 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
++{"key":"60c281e6ebb2a9b8","at":"+1,733 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
+ ]
+diff --git a/functions/shared/shownQuestionVersion.mjs b/functions/shared/shownQuestionVersion.mjs
+index 32e5d2210d8310d90c50576b021c74be87552b3f..6a52a302c358c82a609193546592cc22719adadb 100644
+--- a/functions/shared/shownQuestionVersion.mjs
++++ b/functions/shared/shownQuestionVersion.mjs
+@@ -640,6 +640,7 @@ export const SHOWN_VERSION_KINDS = Object.freeze([
+   'lineGraph',
+   'orderedPair',
+   'literalLinear',
++  'graphFeatureAnalysis',
+ ]);
+ 
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
+index 0928d02640465483fb816489a1a7c6888243f102..dc87cd82a56e405722aede834be2a38ceea2b68f 100644
+--- a/tests/platform/shownQuestionVersion.test.mjs
++++ b/tests/platform/shownQuestionVersion.test.mjs
+@@ -152,7 +152,7 @@ test('a kind not on the list gives no version, on its own or in a pool', () => {
+       assert.equal(shownVersionFor({ question: asked, assignmentId: 'a', studentId: 's' }).reason, 'kind-not-listed');
+     }
+   }
+-  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable', 'linearSystem', 'lineFeatures', 'lineGraph', 'orderedPair', 'literalLinear']);
++  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable', 'linearSystem', 'lineFeatures', 'lineGraph', 'orderedPair', 'literalLinear', 'graphFeatureAnalysis']);
+ });
+ 
+ test('every other kind draws the screen\'s numbers from the same key', () => {
+diff --git a/tests/platform/shownVersionTypedVerdicts.test.mjs b/tests/platform/shownVersionTypedVerdicts.test.mjs
+index 07591e00f1e43a48921ba209dbcbb657ba757319..a43e36e0c43cec3e7511318e1a1c466b6c9b5449 100644
+--- a/tests/platform/shownVersionTypedVerdicts.test.mjs
++++ b/tests/platform/shownVersionTypedVerdicts.test.mjs
+@@ -20,6 +20,8 @@ import {
+ } from '../../functions/shared/ordinaryResponseGrading.mjs';
+ import { normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponse.mjs';
+ import graphingGrader from '../../functions/shared/serverGrading/tools/graphing.mjs';
++import graphWorkspaceGrader from '../../functions/shared/serverGrading/tools/graphWorkspace.mjs';
++import { graphWorkspaceModelFor } from '../../functions/shared/toolMath/graphWorkspace/graphWorkspaceModel.mjs';
+ import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
+ import { gradeToolCheck } from '../../src/tools/shared/sharedToolGrading.js';
+ 
+@@ -102,6 +104,20 @@ const ROWS = {
+       ];
+     },
+   },
++  graphFeatureAnalysis: {
++    question: { type: 'graphAnalysis', generator: { kind: 'graphFeatureAnalysis' }, analysisRequests: [{ id: 'domain', kind: 'domain' }, { id: 'vertex', kind: 'point', feature: 'vertex', responseMode: 'input' }] },
++    screen: doneInATool(graphWorkspaceGrader),
++    answers: (question) => {
++      const { analysisParts } = graphWorkspaceModelFor(question, { analysisMode: true });
++      const [[x, y]] = analysisParts.find((part) => part.id === 'vertex').expected;
++      const domain = analysisParts.find((part) => part.id === 'domain').acceptedAnswers[0];
++      const work = (domainAnswer, vertex) => ({ construction: {}, analysis: { answers: { domain: domainAnswer }, typedPoints: { vertex }, selections: {}, noneSelections: {} } });
++      return [
++        [work(domain, `(${x}, ${y})`), true], [work(domain, `(${x},${y})`), true], [work(domain, `(${x}.0, ${y})`), true], [work('\\text{All Real Numbers}', `(${x}, ${y})`), null],
++        [work(domain, `(${x + 2}, ${y})`), false], [work('(91, 92)', `(${x}, ${y})`), false], [work('', `(${x}, ${y})`), false], [work(domain, ''), false],
++      ];
++    },
++  },
+ };
+ 
+ for (const [kind, row] of Object.entries(ROWS)) {

@@ -1,0 +1,28 @@
+diff --git a/.github/workflows/full-platform-suite.yml b/.github/workflows/full-platform-suite.yml
+index 887e8386abe278076e8c80bc9dd1b39200d61abf..c606a16ca56d99e8373f1c4049b4f2aa4fdcd390 100644
+--- a/.github/workflows/full-platform-suite.yml
++++ b/.github/workflows/full-platform-suite.yml
+@@ -244,6 +244,10 @@ jobs:
+         if: ${{ !cancelled() }}
+         timeout-minutes: 10
+         run: npm run test:blank-attempts-count:emulator
++      - name: Certify the count of stored attempts by kind against Firestore
++        if: ${{ !cancelled() }}
++        timeout-minutes: 10
++        run: npm run test:attempts-by-kind-count:emulator
+ 
+   # About 7.5 minutes: one suite, the longest (main's run of 2026-12-19).
+   firestore-certifications-isolation:
+diff --git a/tests/platform/ciFirestoreSplit.test.mjs b/tests/platform/ciFirestoreSplit.test.mjs
+index cd8e2e170ddfb741159f4581df3711deebcd2a3f..a451a9c4c2cb22aab884d79fa7c58420e0798dd5 100644
+--- a/tests/platform/ciFirestoreSplit.test.mjs
++++ b/tests/platform/ciFirestoreSplit.test.mjs
+@@ -72,6 +72,8 @@ const ADDED_SINCE = [
+   ['test:storage-rules:emulator', 10],
+   // The read-only count of stored empty attempts (scripts/count-blank-attempts.mjs).
+   ['test:blank-attempts-count:emulator', 10],
++  // The read-only count of stored attempts by kind (scripts/count-attempts-by-kind.mjs).
++  ['test:attempts-by-kind-count:emulator', 10],
+ ];
+ const PINNED = [...BEFORE, ...ADDED_SINCE];
+ 

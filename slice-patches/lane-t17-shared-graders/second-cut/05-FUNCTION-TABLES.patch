@@ -1,0 +1,119 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+index cf4db2a984c2eb67d4f1b65290a2f38fd951e6b6..07841603e1a7560927aad175e09034fa3206325c 100644
+--- a/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/shownQuestionVersion.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"02b1bd5248b7c102","at":"+1,726 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
++{"key":"c91eaed1aaefbb7b","at":"+1,727 (added)","box":"b","what":"the version a student is shown, as a shared module; loaded by nothing"}
+ ]
+diff --git a/functions/shared/shownQuestionVersion.mjs b/functions/shared/shownQuestionVersion.mjs
+index 9c5ab568fc2a73762e2f641d49bc3cd58fb7ef13..7123ff5ee7ae6ea805d8a75201a1a5f290316a7d 100644
+--- a/functions/shared/shownQuestionVersion.mjs
++++ b/functions/shared/shownQuestionVersion.mjs
+@@ -634,6 +634,7 @@ export const SHOWN_VERSION_KINDS = Object.freeze([
+   'variants',
+   'parentFunctionGraph',
+   'stepLinearEquation',
++  'functionTable',
+ ]);
+ 
+ const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+diff --git a/tests/platform/shownQuestionVersion.test.mjs b/tests/platform/shownQuestionVersion.test.mjs
+index b860c32031d8a37e3ea1076cfabd237b9d40a00b..f878eec75e940fa665b17eae4dd0fcec785b7cdb 100644
+--- a/tests/platform/shownQuestionVersion.test.mjs
++++ b/tests/platform/shownQuestionVersion.test.mjs
+@@ -152,7 +152,7 @@ test('a kind not on the list gives no version, on its own or in a pool', () => {
+       assert.equal(shownVersionFor({ question: asked, assignmentId: 'a', studentId: 's' }).reason, 'kind-not-listed');
+     }
+   }
+-  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation']);
++  assert.deepEqual([...SHOWN_VERSION_KINDS], ['variants', 'parentFunctionGraph', 'stepLinearEquation', 'functionTable']);
+ });
+ 
+ test('every other kind draws the screen\'s numbers from the same key', () => {
+diff --git a/tests/platform/shownVersionTypedVerdicts.test.mjs b/tests/platform/shownVersionTypedVerdicts.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..59690cbb2e6a8877607f3b932ef58a21e21aeaed
+--- /dev/null
++++ b/tests/platform/shownVersionTypedVerdicts.test.mjs
+@@ -0,0 +1,79 @@
++/*
++ * TYPED QUESTIONS WITH DRAWN NUMBERS: THE SCREEN AND THE SERVER GIVE ONE VERDICT.
++ *
++ * One row for each kind. Made-up students each get their own question, as the
++ * screen draws it, and type right answers in several forms and wrong ones. The
++ * screen marks the question it shows; both sides use functions/shared: one
++ * module for the version (shownQuestionVersion.mjs) and one grader.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { generateQuestion } from '../../src/problemGenerator.js';
++import { SHOWN_VERSION_KINDS, shownVersionFor } from '../../functions/shared/shownQuestionVersion.mjs';
++import {
++  gradeTableResponse,
++} from '../../functions/shared/ordinaryResponseGrading.mjs';
++import { normalizeOrdinaryResponse } from '../../functions/shared/ordinaryResponse.mjs';
++import { gradeServerResponse } from '../../functions/shared/serverGrading/serverResponseGrading.mjs';
++
++const LESSON = 'typed-lesson';
++const STUDENTS = 250;
++const copy = (value) => JSON.parse(JSON.stringify(value));
++
++// The screen's own marking, and the response it sends.
++const typedInBoxes = (grade) => (question, answers) => {
++  const graded = grade(question, answers);
++  return { graded, response: normalizeOrdinaryResponse({ question, answerState: { parts: graded.parts } }) };
++};
++
++/*
++ * Each row: the question, the screen's marking, and [answer, right?] pairs made
++ * from the question the student was shown.
++ */
++const ROWS = {
++  functionTable: {
++    question: { type: 'table', generator: { kind: 'functionTable', ruleType: 'quadratic', rowCount: 6, blankCount: 3 } },
++    screen: typedInBoxes(gradeTableResponse),
++    answers: ({ table: { answers } }) => {
++      const all = (change) => Object.fromEntries(Object.entries(answers).map(([key, value]) => [key, change(value)]));
++      const [first] = Object.keys(answers);
++      return [
++        [all(String), true], [all((value) => `${value}.0`), true], [all((value) => `${value * 2}/2`), null], [all((value) => ` ${value} `), true],
++        [{ ...all(String), [first]: String(answers[first] + 1) }, false], [{ ...all(String), [first]: '' }, false], [all((value) => String(value + 3)), false], [all(() => 'x'), false],
++      ];
++    },
++  },
++};
++
++for (const [kind, row] of Object.entries(ROWS)) {
++  test(`${kind}: 2,000 answers of ${STUDENTS} students, one verdict each`, () => {
++    assert.ok(SHOWN_VERSION_KINDS.includes(kind));
++    const count = { right: 0, wrong: 0 };
++    const versions = new Set();
++    for (let index = 0; index < STUDENTS; index += 1) {
++      const question = { id: `drawn-${kind}`, activityRole: 'practice', prompt: 'Answer it.', ...row.question };
++      const reducedComplexity = row.smallerNumbers === true && index % 2 === 1;
++      const student = { assignmentId: LESSON, studentId: `student-${index}`, questionIndex: 4, variantIndex: index % 3 };
++      const shown = generateQuestion(question, `${LESSON}|student-${index}|4|variant:${index % 3}`, reducedComplexity ? { modifications: ['reduce-complexity'] } : null);
++      const worked = shownVersionFor({ question, ...student, reducedComplexity }).question;
++      const answers = row.answers(shown);
++      assert.equal(answers.length, 8);
++      versions.add(JSON.stringify(answers[0][0]));
++      for (const [answer, right] of answers) {
++        const { graded: screen, response } = row.screen(shown, answer);
++        const server = gradeServerResponse({ question: worked, response: copy(response) });
++        const said = `${kind}, student ${index}: ${JSON.stringify(answer)}`;
++        // Work the server will not mark at all (an empty box) is never right on the screen.
++        if (!server.graded) assert.equal(screen.isCorrect, false, `${said} (${server.reason})`);
++        assert.equal(server.isCorrect, screen.isCorrect, said);
++        // null: the grader's own rule for that form; only that both sides agree is asked.
++        if (right !== null) assert.equal(server.isCorrect, right, `${said} (${server.reason || 'marked'})`);
++        count[server.isCorrect ? 'right' : 'wrong'] += 1;
++      }
++    }
++    assert.equal(count.right + count.wrong, STUDENTS * 8);
++    assert.ok(count.right >= STUDENTS * 2 && count.wrong >= STUDENTS * 3, JSON.stringify(count));
++    assert.ok(versions.size >= 10, `${versions.size} different versions`);
++  });
++}
