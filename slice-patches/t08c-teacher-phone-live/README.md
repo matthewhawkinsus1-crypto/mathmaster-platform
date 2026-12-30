@@ -16,7 +16,7 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`) plus lane A's `on-the-line-afc3f8d44/
 
 ## The separate fix, NOT APPLIED
 
-`LC5-TWO-FAULTS-NOT-APPLIED.patch`, sha256 `1f00bab474c1`. **No switch: it acts for every teacher in the new view, so it waits for the owner (LC5).** It is on its own: on `afc3f8d44` alone its tree is `d13fd5257e6d`. It applies before or after C1 to C8 (after C8: `7c72b20d575b`), and also on the launch line at `166a12379`, where nothing was run.
+`LC5-TWO-FAULTS-NOT-APPLIED.patch`, sha256 `1f00bab474c1`. **No switch: it acts for every teacher in the new view, so it waits for the owner (LC5).** It is on its own: on `afc3f8d44` alone its tree is `d13fd5257e6d`. It applies before or after C1 to C8 (after C8: `7c72b20d575b`), and also on the launch line at `166a12379`, where nothing was run. **On the fourth step's end, tree `d2941fbe7e47`** (rebuilt here from the integrator's files 34 to 61, equal): it applies unchanged, tree after `547c9fe29bd0`.
 
 ## Withdrawn
 
