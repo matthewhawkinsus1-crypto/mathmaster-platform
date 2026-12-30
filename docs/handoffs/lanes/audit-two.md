@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On the launch line `af75ff2df5c7` with its trial folder:** track 1, the demo, 7 to 14, 17 and 18 of `slice-patches/track-demo-on-launch-line/` (track 1b's ten), branch `claude/track-demo` at `115431802`; both steps, tree `65ccb558d583`; the first step alone, tree `bdfa8dcedba4`. New bytes: 7 `7264706dccf9…` and 10 `2ee44d5fa138…` | **CONFIRMED: TAKE,** once the whole suite and browser jobs are green on this end. No added or removed line of 7 or 10 differs from the cuts I took; the other eight are the same bytes. 7 to 17 not without 18 |
 | **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, new cut of `1b-contacts-first-load-kept.patch` `b0ef3841748b…`, tree `bdc5e5ce8520`, branch `claude/lane-polish-top-twenty` at `abbd7c6e30` | **TAKE,** once the lane's whole suite and browser jobs are green on it. Replaces `0e28786c3796` and the withdrawn `b478eb715a13`, on which I said NOT YET |
 | **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, `1b-contacts-first-load-kept.patch` `b478eb715a13…`, tree `2b04722a5ba7`, branch `claude/lane-polish-top-twenty` at `5f4c9c3758` | **NOT YET.** The code does the same as before, but one of the platform's own tests goes red. A shape that keeps the test and still adds nothing is in the section |
 | **On the launch line `d84b42b9a5` with its whole trial folder** (tree `57992107ffcf`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `5a36d34c37`**:** contacts and follow-ups `0e28786c3796…`, tree `5ddfb51f50fc`; then the same bytes as before, rows 34 to 36 `02546d80aa50…`, tree `87bda281b7d3`, and row 330 `422f993be340…`, tree `1735569a69d0` | **CONFIRMED: records only.** The two others stand as before; row 330 still waits for the owner's yes |
@@ -471,6 +472,26 @@ The lane reports, on the end tree: the whole suite at the normal clock 25,366 pa
 **Still open, and not part of my condition:** the 16 other jobs of CI, being run on the final tree; the lane's evening-clock run, where one file ran out of memory on the base too and has no result; the whole track written again for the launch line, which I will read for what moves. CI on the merge must be green.
 
 **08 is TAKE too.** It is DM3: Demo Experience shows whole classes of 9 to 15 made-up students with invented surnames, with no switch. The lead's board records the owner's yes on 29 December at 23:26 UTC, in the words of the patch. DM3b, no, is about the names in the demo script, not this screen's. The yes is to the words and to building; the merge is asked by number.
+
+### Track 1b's ten on the launch line: CONFIRMED
+
+**COVERS** branch `claude/track-demo` at `115431802`, `slice-patches/track-demo-on-launch-line/`: 7 `7264706dccf9bec06eb48307dcaa368d2dc6f242403d1d29584dc2fa25b973e5`, 10 `2ee44d5fa138a8c9d321a84731906b261ad9553ab2d4baae70023125a0254a8a`, and 8, 9, 11 to 14, 17 and 18, which are the bytes I took. Base: `af75ff2df5c7` with `slice-patches/launch-trial-other-side/`, without 26 and 27. All eighteen applied from scratch, on both bases, every tree the lane's:
+
+| Base | Tree | after 7 | after 10 | after 14 | after 18 |
+| --- | --- | --- | --- | --- | --- |
+| both steps, 02 to 45 | `6b749e4c8a91` | `b555cc8c2062` | `df20403b07cc` | `1cf51fcf0126` | `65ccb558d583` |
+| the first step alone, 02 to 33b | `eb7a89040faf` | `9401c5ee79ce` | `9c066ab1f474` | `560a0d95965d` | `bdfa8dcedba4` |
+
+Ledger 0 after each patch on both, and 0 in one step from `9c9f13f819e7`.
+
+- **7 and 10.** Compared line by line with `b2677f2ea042` and `08349fa5c48a`: no added or removed line differs. What moved is the lines around them.
+- **The join in `fakeFunctions.js`, the browser checks' stand-in server.** The line's `districtSetupCallables` go in first, then ours. The line's are empty except on the page of a new district with nobody in it, and ours go in only on the demo school's administrator page, so neither can take the other's place. I walked both sides of it, below.
+- **14 is DM3,** and the owner's yes is in.
+- Tests: those the eighteen touch, and every one that names the harness, the made-up school, Demo Experience, the ledger or the first load: 190 files, 1,916 pass, 0 fail, none skipped.
+- First load, the eighteen with both switches off: 0 / 0 / 0.
+- **In the browser,** sealed, nothing reached a real host, on `65ccb558d583`: the demo school's walk; its administrator, teacher and student walk; and the line's own walk of a new district being set up. All three pass.
+
+**Not run by me here:** the whole suite, tests/tools, CI's other browser jobs, emulators, and a browser on the first step's end. The other patches, 1 to 6, 15 and 16, are for their own audits; I applied them and did not read them.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
