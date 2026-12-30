@@ -205,10 +205,11 @@ const linesIn = (text, scope, told = {}) => {
   for (const piece of plain(blanksAsNames(text)).replace(WORD, '\n').split(/[\n,;:?!—→⇒]|\.(?!\d)/)) {
     const sides = piece.split(/[=<>≤≥]/).map((side) => side.trim());
     if (sides.length < 2 || sides.some((side) => !/[\w]/.test(side))) continue;
-    // No number in it: a form ("y = mx + b"), which states no line.
-    if (CURVED.test(piece) || !/[\d@]/.test(piece)) continue;
+    if (CURVED.test(piece)) continue;
     const used = [...new Set(piece.replace(/@\w+@/g, '').match(/[a-z]/gi) || [])];
     if (!used.length) continue;
+    // No number, and more letters than two: a form ("y = mx + b"), which states no line. "y = x" is a line.
+    if (!/[\d@]/.test(piece) && used.length !== 2) continue;
     if (used.length > 2) {
       // "a", "I" or a name beside the statement; three letters that are all in it are not a line on a plane.
       if (used.includes('x') || used.includes('y')) used.splice(0, used.length, 'x', 'y');

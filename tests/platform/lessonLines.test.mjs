@@ -56,6 +56,7 @@ test('a line is the same line however it is written', () => {
   assert.ok(states('The solution of the system kx + 3y = 9 is (1, 2).', { a: 5, b: 3, c: -9 }) && !states('Take kx + 3y = 9.', { a: 2, b: -1, c: 4 }), 'a number not told');
   const asks = (answer) => states('The point (1, 5) is on y = kx + 3. What is the value of k?', line, { answerFields: [{ id: 'k', label: 'k', answer }] });
   assert.ok(asks('2') && !asks('4'), 'the number asked for is the answer');
+  for (const prompt of ['Graph y = −x.', 'Graph $y \\le -x$.', 'Here f(x) = −x.', 'Is x + y = 0 a line?']) assert.ok(states(prompt, { a: 1, b: 1, c: 0 }), prompt);
   const point = (question) => pointIsAnswer(lessonFacts([{ questionId: 'q', type: 'multiAnswer', prompt: 'Solve.', ...question }]), [4, -1]);
   assert.ok(point({ answerFields: [{ id: 'p', label: 'Solution', answer: '(4, -1)' }] }));
   assert.ok(point({ answerFields: [{ id: 'x', label: 'x', answer: '4' }, { id: 'y', label: 'y', answer: '-1' }] }));
