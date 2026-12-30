@@ -1,7 +1,7 @@
 # Track 6: closed days, bell times and the course list, per district and per school
 
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` when this lane started (30 December 2026).
-**This branch** was made on the lanes lead's tip, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
+**This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
 **State:** plan and inventory. No patch cut yet. Nothing run yet.
 
 ## What is one district's today, and what reads it
@@ -50,7 +50,7 @@ Source: `functions/shared/schoolYearCalendar.mjs` (`SCHOOL_YEAR_2026_27`); the b
 
 ### Seen, not in this track's brief
 
-The time zone is written into about thirty files as one zone. A district in another zone would have its closing times wrong.
+The time zone is written into 43 files under `src` and `functions` as one zone. A district in another zone would have its closing times wrong.
 
 ## Overlap with the integrator's trial
 
