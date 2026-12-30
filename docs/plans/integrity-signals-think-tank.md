@@ -474,24 +474,24 @@ Slices 1, 3, 4 and 9 touch the secure Test server code; slice 5 onward reads gra
 
 Each has a recommendation. None is a yes to a merge, a release or a switch. Two were asked already by the integrator: **Q789**, a Test the platform pauses stops its clock and is never turned in by the platform while it waits; **Q790**, the mark on a tile never shows while projecting. Recommend yes to both.
 
-- **Q791. Should a window losing focus, full screen ending, a right-click and the developer keys stop counting toward the Test pause, and be shown to the teacher as context?** Recommend yes. The tab being hidden, and copy or paste from outside, still count.
-- **Q792. Should a student whose plan uses an outside tool never be auto-paused, with events going to the teacher as context?** Recommend yes.
-- **Q793. Should the teacher be able to read each Test event (kind, time, how long, which question)?** Recommend yes. It adds two numbers per event.
-- **Q794. Should the tile mark read "Noticed" (today "Integrity review") until a teacher opens a review?** Recommend yes; see the one vocabulary in section 10.
-- **Q795. Should the family Progress Brief include only entries a teacher decided?** Recommend yes.
-- **Q796. Do you approve the evidence card as drawn in section 5, built from data already held?** Recommend yes, read-only first.
-- **Q797. May the platform start a hold by itself?** Recommend no. It may suggest one and remind; the teacher's tap starts it, as today.
-- **Q798. How long are integrity records kept?** Recommend: facts, Test events and re-check results to the end of the school year after the one they were made in; a teacher-decided incident for as long as the grade it changed; each subject to the district's written agreement. A lawyer's question too.
-- **Q799. Coarse "how the answer was built" counts (no keys, no content): build, or leave your 20 November rule as it stands?** Recommend leave it.
-- **Q800. Should the reason shown to the student for a zero still carry the word "cheating"?** Recommend the student-facing words become "Unauthorized assistance", with the teacher's list unchanged.
-- **Q801. The watched re-check (section 8): do you approve it as designed** — a class setting, off by default, class time only, the question appears only when the teacher presses Start, "Showed it" or "Could not show it", never an automatic grade? Recommend yes.
-- **Q802. Should a random few students also get a watched re-check, so being asked accuses nobody?** Recommend yes: one per class meeting by default, the teacher may set 0 to 3. It costs the teacher about a minute each.
-- **Q803. Is a spoken explanation enough for "Showed it" when a student's plan calls for it?** Recommend yes; the teacher judges.
-- **Q804. "Done outside class, not yet shown in class" as a fact on the card (section 9), with no effect on a grade:** build it? Recommend yes, after the pilots start.
-- **Q805. The setting "counts once shown in class" (section 9):** build it? Recommend not before the pilots, and only if pilot teachers ask for it. It touches how grades are sent, and it must be allowed by the district's grading policy.
-- **Q806. One place and one vocabulary, "Noticed, Checking, Decided" (section 10):** approve the words and the picture? Recommend yes to the words now, so every later slice uses them.
-- **Q807. May the district sheet and the site carry the three sentences in section 11, and only once each named tool is released?** Recommend yes, after a lawyer and the claims ledger have them.
-- **Q808. When (section 12):** fixes and the teacher-started watched re-check before the 22 February pilots; everything automatic after them. Recommend yes.
+- **Q795. Should a window losing focus, full screen ending, a right-click and the developer keys stop counting toward the Test pause, and be shown to the teacher as context?** Recommend yes. The tab being hidden, and copy or paste from outside, still count.
+- **Q796. Should a student whose plan uses an outside tool never be auto-paused, with events going to the teacher as context?** Recommend yes.
+- **Q797. Should the teacher be able to read each Test event (kind, time, how long, which question)?** Recommend yes. It adds two numbers per event.
+- **Q798. Should the tile mark read "Noticed" (today "Integrity review") until a teacher opens a review?** Recommend yes; see the one vocabulary in section 10.
+- **Q799. Should the family Progress Brief include only entries a teacher decided?** Recommend yes.
+- **Q800. Do you approve the evidence card as drawn in section 5, built from data already held?** Recommend yes, read-only first.
+- **Q801. May the platform start a hold by itself?** Recommend no. It may suggest one and remind; the teacher's tap starts it, as today.
+- **Q802. How long are integrity records kept?** Recommend: facts, Test events and re-check results to the end of the school year after the one they were made in; a teacher-decided incident for as long as the grade it changed; each subject to the district's written agreement. A lawyer's question too.
+- **Q803. Coarse "how the answer was built" counts (no keys, no content): build, or leave your 20 November rule as it stands?** Recommend leave it.
+- **Q804. Should the reason shown to the student for a zero still carry the word "cheating"?** Recommend the student-facing words become "Unauthorized assistance", with the teacher's list unchanged.
+- **Q805. The watched re-check (section 8): do you approve it as designed** — a class setting, off by default, class time only, the question appears only when the teacher presses Start, "Showed it" or "Could not show it", never an automatic grade? Recommend yes.
+- **Q806. Should a random few students also get a watched re-check, so being asked accuses nobody?** Recommend yes: one per class meeting by default, the teacher may set 0 to 3. It costs the teacher about a minute each.
+- **Q807. Is a spoken explanation enough for "Showed it" when a student's plan calls for it?** Recommend yes; the teacher judges.
+- **Q808. "Done outside class, not yet shown in class" as a fact on the card (section 9), with no effect on a grade:** build it? Recommend yes, after the pilots start.
+- **Q809. The setting "counts once shown in class" (section 9):** build it? Recommend not before the pilots, and only if pilot teachers ask for it. It touches how grades are sent, and it must be allowed by the district's grading policy.
+- **Q810. One place and one vocabulary, "Noticed, Checking, Decided" (section 10):** approve the words and the picture? Recommend yes to the words now, so every later slice uses them.
+- **Q811. May the district sheet and the site carry the three sentences in section 11, and only once each named tool is released?** Recommend yes, after a lawyer and the claims ledger have them.
+- **Q812. When (section 12):** fixes and the teacher-started watched re-check before the 22 February pilots; everything automatic after them. Recommend yes.
 
 Also for the owner's hands: adding the row to the agreement's data exhibit and the sentence to the family page; asking the lawyer the four unresearched points in section 6; and one real Chromebook, for an hour, to try what this page marks NOT VERIFIED.
 
@@ -556,7 +556,7 @@ One student per class meeting by default, chosen by the platform, gets the same 
 - One record per re-check in the teacher's support log (`studentSupportEvents`: append-only, no student can read it, it carries `district`, and its rules exist). Two new kinds: "re-check asked" and "re-check result".
 - Fields: student, class, assignment, standard, which generated question, why it was dealt, the time it started, the result, the teacher, the note, the supports in effect.
 - **No picture of the paper. No camera.** The paper stays with the teacher and the student.
-- Kept as long as other integrity records (Q798): to the end of the following school year, with the district's agreement.
+- Kept as long as other integrity records (Q802): to the end of the following school year, with the district's agreement.
 - New server functions the build would need, named here so both leads can check them: one that makes a re-check ready, one that starts it and deals the question, one that records the result. Each refuses anyone but the student's current teacher.
 
 ### What a family may be told
@@ -631,7 +631,7 @@ It is a fact with a next step. It joins the watched re-check: the re-check is de
 - It adds work for the teacher. One re-check per assignment, not per question, keeps it small.
 - Although the teacher chose the rule in advance, it is the nearest thing on this page to the platform withholding credit. It must never lower a score and never run without the student being told first.
 
-**Recommendation.** Build the fact first (Q804). Hold the setting until pilot teachers ask for it (Q805).
+**Recommendation.** Build the fact first (Q808). Hold the setting until pilot teachers ask for it (Q809).
 
 ---
 
@@ -756,9 +756,9 @@ A lawyer reads it before a district does, and each sentence goes in the claims l
 **Plainly: yes, in two parts, and not all of it.**
 
 **Before the 22 February pilots:**
-- **The fixes** (Q789, Q790, Q791, Q792, Q795). A pilot teacher wrongly locking out a student on extended time, or a mark beside a child's name on the projector, would cost more trust than any new tool would earn. These are small and record nothing new.
+- **The fixes** (Q789, Q790, Q795, Q796, Q799). A pilot teacher wrongly locking out a student on extended time, or a mark beside a child's name on the projector, would cost more trust than any new tool would earn. These are small and record nothing new.
 - **The watched re-check, started by the teacher only.** The button "Ask a watched re-check", the generated question, the three answers, the record. No automatic noticing, no random few yet. It is the owner's own classroom need, it reuses the question families and the support log, it touches no grading code, and it is the one tool here that works against a phone. Pilots are where we learn whether teachers use it.
-- **The three words** (Q806), on whatever is touched anyway.
+- **The three words** (Q810), on whatever is touched anyway.
 
 **After the pilots start, in this order:** the one place and the evidence card; the platform dealing re-checks for noticed work and for the random few; "done outside class, not yet shown in class" as a fact; Test events readable by the teacher.
 
