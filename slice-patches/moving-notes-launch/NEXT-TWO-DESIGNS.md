@@ -26,4 +26,4 @@ The first is built, off: `04-FINISH-THE-EXAMPLE.patch`, described in the README.
 7. **An unfinished set counts as unfinished work does today**, with the same due date, late rules, Late Pass, Practice Pass and teacher override as the rest of Classwork.
 8. **It never touches mastery, My Math Path or question difficulty.** Tests must prove that.
 9. **The risk is here.** Grades are added up in the browser and on the server, and go on to Google Classroom and TEAMS. 21 files use question values. Before code I list every one, and one test must show the same Classwork grade in all four places.
-10. **Order:** after finish-the-example cards, so the blanks are settled first. Server first, then website. **One choice:** does a student whose plan gives them the notes already filled in get full credit? Recommended: yes, but that support does not exist yet.
+10. **Order:** after finish-the-example cards, so the blanks are settled first. Server first, then website. A student whose plan gives them the notes already filled in always gets full credit (Q734, Q764). That support does not exist yet.
