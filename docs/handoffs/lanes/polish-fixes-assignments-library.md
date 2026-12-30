@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-30, 20:16 UTC: 15 reds that are the base's own, shown on the bare base; who runs what tonight
+
+**The lead, 20:15 UTC, what binds:** 15 of 25 tests fail in `tests/platform/gradesIndexExemptions.test.mjs` on the base `ae1bfe9d3e2f` itself: the list's 53g adds a grades query in `functions/lib/teachingSettingsProposalRun.js` that the test's exact list does not name. Do NOT change that test or apply a cure: it is posted for the integrator. Report those 15 apart, confirmed on the bare base, and say whether anything else is red.
+
+**Confirmed here, 20:15 UTC:** that file alone on the bare base, 25 tests, 10 pass, **15 fail; the suite now running on `88ea35479521` shows the same 15 by name and nothing else so far** (12,447 passed). Track 3 touches neither the test, nor that function, nor the indexes file.
+
+**Audit one, 19:48 UTC, in full:** "AUDIT ONE: track 3's fifth step at 0ace1eeb76, end 88ea35479521: CONFIRMED. Every tree and hash matches, no line outside the ledger differs from the cut I took, and only your two named records do (nothing lost from them). Ledger from 23f5bdcca is 0. Please send the lead the results of your runs on this end when they finish, with the three first-load numbers."
+
+**Student-side browser jobs on `88ea35479521` exactly:** row 30's lane from about 20:20 UTC: `pass3-student-screens`, `student-runtime`, `-2`, `honors-ccmr`, `student-grade-journeys`, `browser-accessibility-ratchet`. Row 39's lane from about 21:00 UTC: `pass3-student-journeys`, `-2`, `pass3-student-screens-2`, `question-editor`, `step-algebra-operand`, then the calculator with trial 57z at 1366 by 768 and four shorter heights.
+
+**On this end after the line:** row 30's ten files, `93ba2fa1faeb` (`claude/lane-polish-student-screens` at `9fa06643e`); or, without them, row 39's three as they are: `90094b73f90a`, `630a84ea2642`, `5e5edca35086`. Both lanes rebuilt this end exactly.
+
 ## 2026-12-30, 19:43 UTC: THE CUT of track 3's fifth step, on the end the integrator posted
 
 **The lead, 19:29 UTC, from the integrator's note of 19:25, what binds:** "Cut track 3 on tree ae1bfe9d3e2f294e4fde0387dac05e70faf25ea0, the fourth step's end, on claude/lane-after-release-set at eb49e40c0", rebuilt from commit `6899d1248` with the list's 34 to 61. "Nothing more goes in before track 3." The ledger is counted from main `23f5bdcca`. No full suite has run on steps 2, 3 or 4 as they stand; a red there could still touch the cut, and its mend then goes on after track 3. Look at the calculator at Chromebook size with the other lane's change; then the whole suite, `tests/tools` and the browser jobs on that exact end.
