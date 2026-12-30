@@ -195,6 +195,16 @@ Expect: Hosting and Functions both the new commit, `= local HEAD`; `Functions ve
 
 Then step 2's three commands once more, with `ready-after.json` in the place of `ready.json`. The same answers.
 
+**Still owed from R6's page: the check of the first class day.** It belongs to the evening of the first day on which a class has used MathMaster. Neither this release nor the next one waits for it. It is run with this page's folder, and it takes the place of R6's command:
+
+```
+. ~/mathmaster-r7/names.sh && node scripts/district-readiness.mjs --project "$LIVE" --district "$DISTRICT" --expect stampNewWrites=true --expect dualWriteDistrictSettings=true --expect issueDistrictClaim=true --expect requestDistrictFromAccount=true --expect enforced=true --expect scopeJobWalks=true --expect claimRequired=true --expect knownDistrictsFromRecords=true > "$NOTES/ready-class-day.txt" ; grep -E '^[A-Z ]+ +11[.]|^(NOT READY|NOTED) +3[.]' "$NOTES/ready-class-day.txt" ; grep -cE '^READY +3[.]' "$NOTES/ready-class-day.txt"
+```
+
+Expect two lines: line 11 READY, then a number that is not 0. **NOT READY, or any line 3 above the number: STOP and tell the integrator, before the next class day.** A record was saved without a label, and its job does not find it.
+
+**Since R5 the tool that pays late-pass bonuses needs `--district tx-desoto`.** Without it, it refuses. That stays so.
+
 **The way back:** on a new yes, a release of `7ee7fe4b1eadfd8e52806f0e8027277406610ac8` through the integrator. The program then knows only its fixed list again. **R7 comes off before R5, and R5 before R6.** No record was changed, so there is nothing to undo in the records. The rules' switch stays on; its own way back is `back.sh`, on its own page.
 
 ## When may the next step start?
