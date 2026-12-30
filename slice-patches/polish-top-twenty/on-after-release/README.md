@@ -27,4 +27,9 @@ The same lines did stand on the fourth set before (`../on-fourth-set/`), with se
 - Whole unit suite on the tree after 3, own and near tests in it: 25,631 platform tests, 25,629 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165.
 - With this set's changes to existing source taken out, all twelve of its test files go red.
 - First load, by content, names still: sign-in 0, student Home 0, teacher Home -10 bytes, after each patch.
-- **Not run:** browser jobs (they wait for the lead), emulator suites, and the suite on `6d31bab280fc`.
+- **Browser jobs, 07:51 to 09:11 UTC,** all three patches on `6fcc301dc36a`, tree `a530048c4bd1`, CI's fonts: 10 asked, 10 ran, 9 passed, 1 failed. CI would run 75; 65 are left to it.
+  - Passed: live-challenge-option-b/browser, pass3-live-challenge-shell, teacher, teacher-case-review, polish-screens, polish-screens-2, app-urls, teacher-new-view, pass3-student-journeys.
+  - Failed: real-rules-browser, one of its eight commands. The new-class journey waits for a student ID box by a pattern that is in no source file of that base. The mend is on the line since `430f229e60`.
+- **Not run:** emulator suites, and the suite on `6d31bab280fc` or later.
+
+**On the whole trial folder:** `../on-trial-folder/README.md`.
