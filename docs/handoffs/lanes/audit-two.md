@@ -4,7 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
-| **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT `266c0c451d96…`, tree `8e9ff5e8ed42`, branch `claude/lane-polish-fixes-question-screen` at `ef38d83c9` | **TAKE WITH CHANGES,** one assertion; then the owner's yes. Replaces `021fbf306acb` |
+| **On track 3's full end with the calculator patch** (tree `998f821ecd60`)**:** question screen lane, N1, QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2 `b6983763f060…`, tree `4a748397529b`, branch `claude/lane-polish-fixes-question-screen` at `d80d6bdb38` | **CONFIRMED: TAKE once the owner says yes** and the lane's suite is green; after track 3's line. Replaces `266c0c451d96` |
 | **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE,** once the lane's whole suite and browser jobs are green on the new end. Take 07B and 07C with it: 01 to 07 alone turn a check red |
 | **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `6a5a6604a05f` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `31bc8e02a023…`, tree `90162b98cc7e`, branch `claude/lane-new-teacher-first-day` at `2746f547b` | **CONFIRMED: TAKE.** Replaces `7c6c85c76fec` |
@@ -365,6 +365,12 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 02:51 UTC: N1, the question headings, my assertion in: CONFIRMED, TAKE once the owner says yes
+
+**Covers.** Branch `claude/lane-polish-fixes-question-screen` at `d80d6bdb38`, `QUESTION-HEADING-NOT-TOOL-NAME-STRIP-KEEPS-ITS-HEIGHT-2.patch` `b6983763f060eba0e796284cc7305a5d1d402bcc26be698055f8d1cef50580fc`. On `998f821ecd60`: tree `4a748397529b75afe1efd5f830b19cd2c717400a`; on `c7d76ab2144f`: `d752b746ed201c9ded70d594bf102532b06be1a5`. Rebuilt here, equal; ledger 0 on both.
+
+Against the cut below, my assertion and one comment in `questionHeadingNotToolName.test.mjs` differ and nothing else. 3 of 3 pass; red with the box drawn beside a tag that stays. It lands after track 3's line, never on the bare base. **Owed by the lane:** the whole suite on `4a748397529b`.
 
 ## 30 December, 02:49 UTC: N1, the question headings, with the strip's height kept: TAKE WITH CHANGES, one assertion
 
