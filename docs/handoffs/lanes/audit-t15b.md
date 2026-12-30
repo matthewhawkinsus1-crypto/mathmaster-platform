@@ -63,7 +63,7 @@ The build, the first-load figures, the browser jobs, the emulator suites, and th
 
 ## The bar for the lane: the first audit's five changes
 
-1. By the first audit's count every Algebra II family allows three tries, so its hint can be seen. (Not counted again here.)
+1. By the first audit's count every Algebra II family allows three tries, so its hint can be seen. (Not counted again here.) **Wrong for 35 of the 240:** see "Hints that are sent and never drawn".
 2. The reason for one hint is not "a second is never seen". Nothing unsafe goes second.
 3. The check and the course's test ask both leak guards, and compare with the spaces taken out.
 4. The sheet shows the whole stimulus, and the keys in a list at the end.
@@ -93,6 +93,14 @@ One hint does not fit its question: `8A_v2_quadratic-choice-error-full-repair`, 
 Weaker cases, to be reworded if they are touched: `5A_v2_logarithmic-reflection-combined-effects` (names the asymptote as x=h), `5E_v2_two-log-original-check` ("each argument is a power of 2" also says both are positive), `6K_v2_notation-error-full-repair` version 1 (half of the diagnosis).
 
 Many flags are chance only, such as the 2 in $R_2$ or the 1 in "1 and i". Those hints may stay if they are otherwise good, with the reason written in the test.
+
+## Hints that are sent and never drawn: a correction
+
+Found by the Algebra II lane on the sealed rig, and confirmed here by reading. **On a tool question in My Math Path (a graph, a regression, a matrix) the server sends the hint after the second miss, and the screen never shows it.** In `PathSessionPlayer.jsx` a tool question has a screen of its own, which does not use `lastSupport`; only the typed-answer screen draws it. `QuestionEngine.jsx` turns its own hints off when the server grades. `main` (`69f365799`) has the same code, so this is an older fault of the app and not of any hint patch.
+
+By the server's own issue function, on the first version of each family: Algebra II 35 of 240 families, 25 of them changed by these patches; Algebra I 66 of 245; SAT none of 664.
+
+So my answer below was wrong for one of the twelve: `3F_v2_three-constraint-region` is a graph question, and its hint is not shown. The other eleven are. The new hints on these families do no harm, and they will be right when the screen is mended.
 
 ## Can students see those 12 today?
 
