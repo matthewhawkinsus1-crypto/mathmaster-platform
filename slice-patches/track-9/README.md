@@ -14,6 +14,10 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 
 `5415ad7f1c80` with `821467c66b5b` (end `b80007868400`): the auditor found those three cures good, and that a laptop fetched the choices' file too, for nothing. Now the top bar asks whether this is a phone before it fetches (`phoneGlass.js`).
 
+**For the integrator to place, not part of the audited piece:** `WORKFLOW-01-PHONE-VIEW-WALK.patch`, `a062630321774052be7b31beed505fbf2e85f298a4936f98578a705ab90f69f2`, tree `f2b78c1975a0990cee65099ee65b5ede5a4d3f98`: the walk as a step of the job `teacher-new-view`, and its row in `pass3BrowserDriversInCi.test.mjs`. The tests that read the workflows: 407 of 407. The job with the step: running.
+
+**On the newer tip `afc3f8d44` all three apply unchanged:** `1443cf1f79cf`, `151c926ffbfc`, `7d0ac59fb711`. Not run there.
+
 **The switch:** `PHONE_VIEW_CHOICES`, `src/platform/teacher/phoneView/phoneViewSwitch.js`, off. **OWNER-GATED:** FS1, FS2, DV1 to DV5 and BOTH on `docs/handoffs/lanes/track-9-full-screen.md`. Built on the recommendations.
 
 **What it does when on:** in the new teacher view, on a phone, two rows in the account menu, "Full screen" and "Desktop view", each only by a press and remembered on that phone. Desktop view gives the page's own viewport line a small laptop's width. "Phone view" stands at the foot of what is seen, a finger's size at any zoom. An iPhone is told to use the Home Screen.
@@ -33,13 +37,13 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 - `tests/browser/teacherWorkflow/phoneViewChoices.mjs`, sealed rig, proved: 51 of 51, at 390, 360 and 844 by 390, with text at 200%, at the end of a long Gradebook, an iPhone by its name, another phone, a tablet, a laptop. With the question "is this a phone?" taken out, five checks go red, and the unit test.
 - `phoneViewChoices.test.mjs`: 7 of 7. Switch ledger from the base: 0 after each file. Both builds, off and on, as above.
 - **The whole unit suite, once: platform 25,572 run, 25,570 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165.**
-- The auditor, 17:44 UTC: every line read, all trees equal, nothing owed on the code; its verdict waits for its own whole suite.
+- **The auditor, 19:19 UTC, 30 December: TAKE, nothing owed, switched off.** With track 8's 01 to 04 on top: platform 25,577, 0 fail, 2 skipped; tools 2,165 of 2,165; CI's plain checks all 0; `teacher-new-view` 3 of 3; the walk 51 of 51.
 
 **Run on the withdrawn cuts, and why it still holds**
 - Breaks made on purpose: nine in the unit test, five in the browser check, and the auditor's three cures each taken out, all red.
 - The whole platform suite on `a1908e55cea6`: 25,571 run, 25,567 pass, 2 skipped (they need an emulator), and the 2 fails cured here. `tests/tools`: 2,165 of 2,165.
 - The job `teacher-new-view` on `06684b7f2be9`: 3 of 3 commands. With the switch off no built file has changed since.
 
-**Not run:** WebKit, Firefox and any real phone: neither engine is in this container. The check is not in CI yet; its step will come as a WORKFLOW file. The auditor laid track 8's layout on the cut before this one: desktop view turned it off and back, with the chosen lesson kept. When both land, the page of switches meets on one line: both rows stay.
+**Not run:** WebKit, Firefox and any real phone: neither engine is in this container. Nor the emulator suites, nor CI's other browser jobs: with the switch off the built site is the base's. The auditor laid track 8's layout on the cut before this one: desktop view turned it off and back, with the chosen lesson kept. When both land, the page of switches meets on one line: both rows stay.
 
 **Files shared with track 8:** `src/components/teacher/next/TeacherTopBar.jsx` (that lane gave it to me for these rows) and `vite.config.js` (one import and one define each).

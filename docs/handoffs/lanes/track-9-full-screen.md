@@ -1,6 +1,6 @@
 # Track 9: full screen, and a desktop view, on a phone
 
-**State, 30 December 2026: step 1 done; piece 1 is cut, switched off, and with the auditor.** [Its page](../../../slice-patches/track-9/README.md): files, hashes, trees, what ran. The questions below are with the lanes lead for the owner. Base: `225bf1b91d64` (tree `73912a073639`) on `claude/lane-after-release-set`. Auditor's page: `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`.
+**State, 30 December 2026, 19:20 UTC: piece 1 is READY, switched off: the auditor says TAKE, nothing owed.** It waits for the owner's nine answers, and for a person to try it on a real iPhone and a real Android phone. [Its page](../../../slice-patches/track-9/README.md): files, hashes, trees, what ran. The questions below are with the lanes lead for the owner. Base: `225bf1b91d64` (tree `73912a073639`) on `claude/lane-after-release-set`. Auditor's page: `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`.
 
 ## What each browser allows
 
