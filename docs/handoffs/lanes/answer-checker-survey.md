@@ -101,6 +101,9 @@ Where they are: Algebra I bank 103, Algebra II bank 209, the district DOL 2 test
 
 ## Latest, newest first (UTC from the clock)
 
+- **2026-12-30 21:46 UTC. Track 16, unworked answers: 00, 01 and 02 cut again on audit two's findings.** It took 00 and 02 with changes and said "not yet" to 01: right answers were refused in a few cases. All its points are in, each with a test, and no existing test had to be loosened for them.
+  - **Counts now:** of 100,643 answers none change under either rule. 01 changes 8 questions, 02 changes 44. 00 no longer changes the file that audit two measured in the first load; the measure is to be run again.
+  - **Running:** the whole suite on 00 to 02 over the integrator's new end. **Next:** the decimal and simplest-form settings.
 - **2026-12-30 21:26 UTC. Track 16: the whole suite is green on answer-forms 1 to 3 together; 01 of the unworked answers cut again; 03 cut.**
   - **Answer forms 1 to 3,** tree `d66d2ee672af`: 25,640 tests, 25,638 pass, 0 fail, 2 skipped; tools 2,165, 0 fail. Patch 1 on its own tree is still owed.
   - **Unworked answers:** 01 is now `ca1010843625`; its old cut turned one test red that pinned the fault itself. 03 is content: the owner's fraction setting on ten boxes that lack it. Not applied; it needs his yes and a bank publish.
