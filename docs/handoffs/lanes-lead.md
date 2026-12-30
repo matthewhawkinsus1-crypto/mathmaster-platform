@@ -143,6 +143,17 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 04:37 UTC, 30 December 2026: track 1b, the shifted-clock comparison is in: no red comes from 07B or 07C
+
+- Lane 1b, whole suite on `6a5a6604a05f` with the clock shifted to 23:50 UTC 29 Dec: 27,506 pass, 20 fail, 2 skipped, in SEVEN files (not five as first said), none a file the lane changes. The tests that failed for lane 1c at that hour pass in it.
+- Each of the seven re-run with the lane's mended clock tool, on its tree and on the untouched base `c7d76ab2144f`:
+  - five are green on both (`classroomCheckpointScans`, `teamsExtensionAdapter`, `canonicalRecordReconciliation`, `stepAlgebraOperationEdit`, `toolDraftPersistence`): the reds were the tool overriding tests that set their own clock;
+  - `ciPlan`: the same one red on both; it starts a child process the shift does not reach;
+  - `districtWrappedTestCycle`: runs out of memory at about 96 seconds on both, only under the shifted clock; cause not found; green on the normal clock. THE ONE GAP: that file has no shifted-clock result.
+- At the normal clock the whole suite is green, 0 fail (my 04:08 entry). So on the suites, 07B and 07C (17 and 18 on the joined line) are settled, with that gap named.
+- Browser jobs on `6a5a6604a05f`: 2 of 60 pass (work-view-matrix, work-view-opener-cover); the other 58 started only now, two at a time. Five extras follow at the end: three jobs CI does not run for this change (path-tool-browser-contract, question-family-cases-browser, systems-substitution-browser), live-challenge-option-b and work-view-stage-4.
+- Track 1 is READY when those browser jobs are in.
+
 ## 04:06 UTC, 30 December 2026: track 1b, the whole suite is green on its new end at the normal clock; the shifted-clock run is pending
 
 - Lane 1b, on `6a5a6604a05f`, normal clock: platform 25,366 pass, 0 fail, 2 skipped; tests/tools 2,165 pass, 0 fail; the access rules suite green; 18 routine checks exit 0, the ledger among them; first load 0 / 0 / 0 against the base; its demo walk 36 of 36 steps. On the joined tree `6f754c38ba3a` the demo tests are 45 of 45 at all six clock times.
