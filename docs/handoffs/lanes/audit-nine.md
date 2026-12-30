@@ -31,6 +31,25 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Live Challenge, three switches on, on `4be36a3b6`: TAKE WITH CHANGES, and it waits for the owner's yes
+
+`d42c33d657d5`, end tree `950ad863bd28`. The careful clock, fair guessing and the pace go on. Only three constants change in the product.
+
+- **Owed, one of two:** the README and the ledger note say that a game already made keeps its rules. That is true of the pace and of fair guessing. It is not true of the clock, which the server works out as each round opens.
+  - **What I saw, on the real server code:** a Solver Race made at 20 seconds, with the release landing after its first round. That round ran 22 seconds and the next 80. At 45 seconds it went from 50 to 80. Going back has the same fault: a "More time" game ran 100 seconds where its own pace gives 115.
+  - **Either mend it:** in `prepareLiveChallengeRoundOpening`, use the careful clock when the room has a pace, or when that switch is on and the pace switch is off. I tried this one line. Both cases then keep their clock, and the 40 tests I ran on the three switches pass. It needs a test each way.
+  - **Or say so** in both places, and release when no class is playing.
+- **The restated tests are sound.** I emptied the helper that holds the switches off and ran five of the server files about the old rules with the switches on: 22 of 59 tests fail. I read each one. Twelve state an old rule (three tries, eight taps, points per item, what an item carries). The other ten only stop because an earlier game was left unfinished. I ran seven of those on their own:
+  - Extra time after the buzzer, and no extra time in a Rush, pass with the switches on.
+  - Three stop on an old rule: double points, and a skipped graph.
+  - Two gave no answer, because my set-up did not suit them. They are a whole Graph the Line Classic game, and the first tries written for the skill record.
+- **Suggested, not holding it:** give those last two a server test with the switches on. As shipped, no server test plays either.
+- **What a teacher who never chose sees:** Pace in place of seconds, longer rounds, and the closing threshold starting at Off. Rush games give two tries, the points double, and nothing is taken off.
+- **Grades:** no gradebook grade is touched. Graph the Line writes to the skill record only with its own switch, which is off unless someone sets it. In a Sprint or a Rush, "name it" would then be built instead of chosen, which is harder.
+- **Ran:** the ledger; lint; 2,115 related unit tests; the three server files about the switches; three Graph the Line games and the Graph Feature Rush Grand Prix in a browser, all clean. First load, compressed: 5 bytes less on sign-in and student Home, 2 more on teacher Home. The lane measured 42 and 48 more on the two Homes.
+- **Not run:** a full suite, the rest of the lane's browser games, Firefox, Safari. Nor a student whose page was opened before the release and who then joins a game made after it. That page still holds the old rules.
+- **For the owner:** I recommend mending the lane's points 1, 3, 4, 5 and 6 (REPORT.md) before saying yes. "10 at most" is not true, and "Answer fast" in a game with no clock will puzzle a visitor. On point 2, I would pay nothing for speed in a No clock game.
+
 ## Four teacher view patches on the launch line (`4be36a3b6`): TAKE all five, the last one still held
 
 Folder `slice-patches/on-the-launch-line/` at `bd05a3883`. All five files match their sums and trees. The switch ledger is clean for each and in one step. On the later tip `7e54fc738`, 1b, 1, 2 and 3 end at `47bfd4d89b2c`, ledger clean.
