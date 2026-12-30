@@ -2,6 +2,18 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 17:45 UTC: track 3, the launch list's fifth step: the three joins and row 76, TAKE
+
+slice-patches/track-3-fifth-step/ on claude/lane-polish-fixes-assignments-library. 133 hashes right. In place of slice-patches/track-sleek-look-on-launch-line/.
+
+- Trees rebuilt by me: base c6e8e9b791d1; website end 856c258a5353; step 2 0d255d0ea0c8; after SERVER 69a725c721c2; the end af1c704c6df7. Ledger from 9c9f13f819e7: 0.
+- 0052, SERVER-01 and SERVER-08 are the only files that differ outside the ledger from the form taken. Each is right; SERVER-08's test is stricter than before. My earlier word on the rest carries.
+- T-ROW-76-20c, one word on My Math Path ("colors"), read now: TAKE, on the owner's yes it names. Two breaks of mine, both red.
+- Run by me: 189 of 189 in the 23 files that name the joined lines, and row 76's four test files. The lane's whole suite on this tree: 26,405 of 26,407, 0 failed.
+- Not run by me: emulator suites and browser jobs.
+
+**Track 17's second cut** (4b1e0ceba): read by another auditor, who has the word on it. My own runs before I knew: trees and ledger right, 45,000 of 45,000 the same for nine kinds of question and pools; one more change for 12, sent to the lane and the lead.
+
 ## 2026-12-30 15:42 UTC: track 17, first read: two TAKE WITH CHANGES
 
 The server keeps a device's verdict: detail with the owner. claude/lane-t17-shared-graders at 597a82f95, base ad2e1ba374aa.
