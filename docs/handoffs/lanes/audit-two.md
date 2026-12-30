@@ -4,9 +4,9 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 07, `07B-NO-TWO-CLASSES-ALIKE` `42034330f789…`, `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d…`, tree `2810da228b3b`, branch `claude/lane-demo-school-filled` at `a55736a08` | **TAKE,** once the lane's whole suite and browser jobs are green on the new end. Take 07B and 07C with it: 01 to 07 alone turn a check red |
+| **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `6a5a6604a05f` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `10-STARTER-LESSON-STANDARDS-AND-SIGNS` `31bc8e02a023…`, tree `90162b98cc7e`, branch `claude/lane-new-teacher-first-day` at `2746f547b` | **CONFIRMED: TAKE.** Replaces `7c6c85c76fec` |
-| **On `c7d76ab2144f`, track 1b (Q691):** the made-up school filled, 01 to 06 and `07-ACTION-CENTER-WAITS` `c86e4c1a191b…`, tree `a3f55fdd6a25`, branch `claude/lane-demo-school-filled` at `9bc9502b7` | **CONFIRMED: TAKE**, once the lane's whole suite and browser jobs are green |
-| **The same branch:** `08-OWNER-GATED-DEMO-EXPERIENCE` `d605d4231f3f…`, tree `cd27235803d7` | **TAKE once the owner says yes**, and on the same runs |
 | **On `c7d76ab2144f`, track 3's line (Q691):** row 39, the eleven, files 0060 to 0082 of `slice-patches/track-sleek-look/`, tree `ca951fc7cd5f`, branch `claude/lane-polish-fixes-assignments-library` at `bb9a4e875` | **CONFIRMED: my word on `c8f34c47dd21` stands.** No added or removed line differs |
 | **On `c7d76ab2144f`, track 2's line (Q691), second cuts:** 03 `afc90ec31027…`, 04 `4f020f7ca818…`, 08 `5fa1d371d0e9…`, 09 `09-OPENED-THEN-LEFT` `b2b48c0db59b…`; line's end `e5b67bb346d0` | **TAKE, each, once the owner says yes** and the lane's whole suite and browser jobs are green. My changes are in. Replace `709dcf5966a1`, `18360009c880`, `eec0817af7bd`, `485f12447719` |
 | **On `c7d76ab2144f`, track 2's line (Q691):** `01-NEW-TEACHER-FIRST-DAY` `b7df0209a70b…` and `02-VITE-SWITCH-LINE` `32743edb2f54…`, tree `b2730caa2174` | **CONFIRMED: TAKE once the owner says yes.** Replaces `dcb967fc9e67` |
@@ -364,6 +364,27 @@ Seen in local builds with made-up data, at 1366x768, drawn in Inter. Newest firs
 - 958 platform tests in the files that name what it touches, 0 fail.
 - Small: the note says a drawing is lost on opening the scratchpad again. On this base that part is already mended.
 - **Not run:** the lane's six jobs.
+
+## 30 December, 02:21 UTC: track 1b, 07B and 07C: TAKE, both, on the lane's runs
+
+**Covers.** Branch `claude/lane-demo-school-filled` at `a55736a08`, base `c7d76ab2144f`. 01 to 07 and 08 are the bytes I took. After 07: `07B-NO-TWO-CLASSES-ALIKE` `42034330f78931980dacd06b9f523466e2627c0697eb5f0f36f4d85285bd4202`, tree `c58b02ca4d8e`; `07C-FOUND-BY-EVERY-SERVER` `c316699f9e5d681bfbd5542f667607b62350d4edb329ce37c1993363b60d1954`, tree `2810da228b3b`; then 08, the new end `6a5a6604a05f`. Every tree rebuilt here, equal; ledger from the base in one step 0.
+
+**I missed both faults.** I took 01 to 07 on the hour I happened to run them, and I did not run the Work View job. The lane and its neighbour found them. 01 to 07 are not to land without 07B and 07C.
+
+**07B.** Scores weigh an answer by its age on the computer's clock, so "no two classes do alike" was red at some hours. Two parts, both right:
+
+- Seven classes do a little better or worse. The records of the other six classes' students are the same, hash for hash.
+- The tests hold the clock at the date they build the school for. That hides nothing: in the browser the school is built at the moment it is opened, so its date and the clock always agree. The strict check is unchanged, and a new one tries nine moments and wants half a point between any two classes.
+
+Mine: the two test files with the computer's clock moved by five different amounts, all green (one of three was red before 07B); the thirteen classes at 30 moments the lane did not name, from September to August, none alike, smallest gap 1 point; one class put back, two tests red.
+
+**07C.** The app's own server reads every page under `tests/` as it starts. One import that only the made-up school's server knew stopped that, and pages reloaded while a check was opening them. The lessons are now put into the page by the school's own server. I started the app's server on both trees: the opening read fails with 07B and is clean with 07C. The two steps of the job that use that server pass here on the new end: the reload recovery, and the whole Work View matrix, with the stored findings unchanged.
+
+**The edited check** ("only the administrator's address is the administrator's page") is stronger than it was: an ordinary build leaves the page empty, the school's server fills it, no other file is touched. Three breaks of mine, each red, one of them in the new check on imports too.
+
+**Also on the new end:** the demo's and the ledger's tests, 95, 0 fail; the walk of administrator, teacher and student, every step, sealed; first load 138,273 / 663,040 / 789,205, as on the base.
+
+**Owed by the lane:** the whole suite and its browser jobs on `6a5a6604a05f`.
 
 ## 30 December, 01:23 UTC: track 2's line, 10 with the line in: CONFIRMED, TAKE
 
