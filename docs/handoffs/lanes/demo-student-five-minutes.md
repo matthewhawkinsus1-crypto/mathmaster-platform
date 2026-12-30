@@ -2,11 +2,17 @@
 
 Lane of the lanes lead. Branch `claude/lane-demo-student-five-minutes`. Audit: the student polish audit. Finisher: lane 1a, line `claude/track-demo`.
 
-## Newest (29 December 2026, 23:50 UTC): one small patch more, its suite running
+## Newest (30 December 2026, 01:00 UTC): one small patch more, its suite read to the end
 
 - **The owner said yes to the words (DS1)** and asked for one point first: the teacher and class on the sign-in card. Patches 1 and 2 below are on the demo's joined line as its 4 and 5, with the audit's TAKE. They do not move.
-- **The small patch** goes after the line's 15 (tree `2a98bc1cfdc7`). The card's student, class and teacher are read from Demo Experience's own data; two checks go red if they differ; "Period 2" leaves the student's account menu. No word of the guide changes. The whole platform suite is running on its tree. **No checksum is given before that run has passed.**
-- **The suite on patches 1 and 2 alone was not finished.** It was stopped at 12,801 passed, none failed, for the run on the newer tree, which holds them.
+- **The small patch: `4-SIGN-IN-NAMES-FROM-THE-DEMO.patch`**, sha256 `a4b43298af73b21ab01f990c0f3bb13be3349c28a18738ac4479ff7f824e38fa`. It goes after the line's 15: from tree `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1` to tree `662a749522501e3a3ed89bbbe9cc8fb4a595252b`. Six files, all of them this lane's own. **Owed: the audit's word.**
+- **What it does:** the card's student, class and teacher are read from Demo Experience's own data; two checks go red if they differ; "Period 2" leaves the student's account menu. No word of the guide changes.
+- **Whole platform suite on that tree: 25,433 passed, 1 failed, 2 skipped, of 25,436.** `tests/tools` 2,165 of 2,165. Lint and the six other plain checks: exit 0.
+- **The one red is not this patch's, and it comes and goes with the hour.** `demoSchoolAdministrator.test.mjs`, "no two classes do alike": 12 different middle scores, not 13. The test fixes its own time, but `src/masteryEngine.js:28` weighs a score's age by the real clock. With the clock set to 23:50 UTC on 29 December it is red on the line's end without this patch too; at 23:42 and at 00:20 it is green. It is for the test's own lane to mend. Nothing was edited here.
+- **Browser check on the sealed rig:** 117 of 117, laptop and phone.
+- **First load, bytes (sign-in / student Home / teacher Home), against the joined end:** switch off 0 / 0 / 0, the build byte for byte the same; on +113 / +2,017 / +2,017.
+- **It also applies on the other ends**, own tests and the ledger's 27 of 27 on each: neither owner-gated patch, tree `24c1868f9dee8c72ed437556d321be8481152837`; DM3 only, `51d4f51dc7b8550b8099f4ae739ec3e35659194a`; DM4 only, `3fc4b2062e7ff1c3a4b1c70dc0bc94bcf139270f`. Without DM3 the card says "Alex Rivera", because that end's own data does.
+- **The suite on patches 1 and 2 alone was not finished.** It was stopped at 12,801 passed, none failed, for the run above, whose tree holds them.
 
 ## Now (29 December 2026, 23:00 UTC): cut once more, not ready yet
 
