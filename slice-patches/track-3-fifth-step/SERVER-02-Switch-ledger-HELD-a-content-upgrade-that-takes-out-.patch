@@ -1,4 +1,4 @@
-From b927902fe441ca0bcecf4c5cb29896fdf5d93381 Mon Sep 17 00:00:00 2001
+From 04d547825112c513e673149401df59111b2ac60d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 03:53:49 +0000
 Subject: [PATCH] Switch ledger: HELD: a content upgrade that takes out the

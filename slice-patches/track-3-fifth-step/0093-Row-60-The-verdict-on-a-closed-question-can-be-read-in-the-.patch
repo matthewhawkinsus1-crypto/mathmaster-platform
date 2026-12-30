@@ -1,4 +1,4 @@
-From 8f1275f6cda91600c6f9e24de1012b9e97b4d195 Mon Sep 17 00:00:00 2001
+From d9f78a7bd54e140fbfec48ded2d3176ec3b618d9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:54:03 +0000
 Subject: [PATCH] The verdict on a closed question can be read in the dark

@@ -1,4 +1,4 @@
-From 5fbabb9e9efb6385997e6a23e5881b8a395422b4 Mon Sep 17 00:00:00 2001
+From edc4365278e21d5e2095be54bafd2d606cb832e5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH] In dark mode the sample in a math box is paler than an answer

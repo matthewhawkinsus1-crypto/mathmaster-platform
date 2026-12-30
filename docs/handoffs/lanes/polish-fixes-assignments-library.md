@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 19:43 UTC: THE CUT of track 3's fifth step, on the end the integrator posted
+
+**The lead, 19:29 UTC, from the integrator's note of 19:25, what binds:** "Cut track 3 on tree ae1bfe9d3e2f294e4fde0387dac05e70faf25ea0, the fourth step's end, on claude/lane-after-release-set at eb49e40c0", rebuilt from commit `6899d1248` with the list's 34 to 61. "Nothing more goes in before track 3." The ledger is counted from main `23f5bdcca`. No full suite has run on steps 2, 3 or 4 as they stand; a red there could still touch the cut, and its mend then goes on after track 3. Look at the calculator at Chromebook size with the other lane's change; then the whole suite, `tests/tools` and the browser jobs on that exact end.
+
+**Cut at 19:42 UTC, `slice-patches/track-3-fifth-step/`:** the base rebuilt exactly, `ae1bfe9d3e2f`; website end `aaa3f6f3f9c6`; step 2's end `4877de328a7a`; **THE END `88ea35479521`**, row 76 in it, the workflow files apart. Ledger 0 throughout. All 133 files hold the lines the audits read; two ledger records joined (0103, SERVER-08). The runs are under way.
+
 ## 2026-12-30, 18:42 UTC: rehearsed on the end the integrator says to read: one ledger record stops
 
 **The integrator, 18:35 UTC, on its priority list, what binds:** track 3 is cut on the fourth step's end, and the new teacher view as the standard now goes on AFTER track 3. The fourth step's end today is `87e0dc717b2a` on `0de022c30`: "read it now, but do not cut on it". One tests-only patch still goes into the third step; the end to cut on is posted when it is pushed. Main `23f5bdcca7c9` is in that line.

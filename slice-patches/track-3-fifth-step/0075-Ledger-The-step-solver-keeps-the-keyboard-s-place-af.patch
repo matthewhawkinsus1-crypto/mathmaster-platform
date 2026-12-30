@@ -1,4 +1,4 @@
-From 7b7dc75981012550a0c95594baefece38134843d Mon Sep 17 00:00:00 2001
+From 11ef213c7898d01b069d4115d0486989346ad17f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:01 +0000
 Subject: [PATCH] Ledger: The step solver keeps the keyboard's place after a

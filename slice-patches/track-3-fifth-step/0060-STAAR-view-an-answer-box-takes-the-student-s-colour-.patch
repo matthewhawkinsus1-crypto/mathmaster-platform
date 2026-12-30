@@ -1,4 +1,4 @@
-From 053c8f6117d55d57eebf5ce0518b9653f7f12198 Mon Sep 17 00:00:00 2001
+From fccf4e5134c5edf8571fe64a9ea8410dd9f8ace4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:32 +0000
 Subject: [PATCH] STAAR view: an answer box takes the student's colour choice

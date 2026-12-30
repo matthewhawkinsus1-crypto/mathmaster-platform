@@ -1,4 +1,4 @@
-From b2c3b5d3a3dd101e99a156e8d344898fb4c38a94 Mon Sep 17 00:00:00 2001
+From 4b3d273252f24b5f1736b2b2a1855f12c5eaa046 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 08:42:09 +0000
 Subject: [PATCH] The verdict stays in sight when a question closes, and a

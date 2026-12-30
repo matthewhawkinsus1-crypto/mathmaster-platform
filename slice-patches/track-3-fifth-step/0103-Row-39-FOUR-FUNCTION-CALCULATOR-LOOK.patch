@@ -1,4 +1,4 @@
-From 99b77ecc296e5d4a8ee61d23dd3bdf177607fc91 Mon Sep 17 00:00:00 2001
+From 2ec8657ceda223992d864767dd39ca75a3cd0650 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 21:08:24 +0000
 Subject: [PATCH 1/2] The four-function calculator: "=" fills its row, and Move
@@ -28,7 +28,7 @@ index 0000000000000000000000000000000000000000..44ad997e1fcb72b39e7f2eff67e8c852
 +- The handle that moves the calculator is the move icon of the graphing calculator, in place of a small arrow. Its name, its keys and dragging are as they were.
 +- No size of the panel changes. No key moves.
 diff --git a/src/components/CalculatorPanel.jsx b/src/components/CalculatorPanel.jsx
-index 3b49ae0811918ee55b6dfa9ce006deb87d26a234..76c2fd4db92a5247c2545e580d6d34caf02cf862 100644
+index a765820d0a173829a65c2a623921103cd4adcce8..8054045bbf97d350f83fa4c25f88846417c0a06c 100644
 --- a/src/components/CalculatorPanel.jsx
 +++ b/src/components/CalculatorPanel.jsx
 @@ -1,4 +1,5 @@
@@ -37,7 +37,7 @@ index 3b49ae0811918ee55b6dfa9ce006deb87d26a234..76c2fd4db92a5247c2545e580d6d34ca
  import { bindMathFieldFocusHandoff } from '../platform/interaction/mathFieldFocusHandoff.js';
  import '../platform/math/mathliveRuntime.js';
  import { dropTypingTraps } from '../platform/math/mathInlineShortcuts.js';
-@@ -30,6 +31,14 @@ const expressionFromMathField = (mathField, fallback = '') => {
+@@ -31,6 +32,14 @@ const expressionFromMathField = (mathField, fallback = '') => {
    return String(fallback ?? '').trim();
  };
  
@@ -52,7 +52,7 @@ index 3b49ae0811918ee55b6dfa9ce006deb87d26a234..76c2fd4db92a5247c2545e580d6d34ca
  export const CalculatorPanel = ({
    policy,
    onCalculatorOpened,
-@@ -469,7 +478,7 @@ export const CalculatorPanel = ({
+@@ -473,7 +482,7 @@ export const CalculatorPanel = ({
    }, [announceResult, display, insertCalculatorCommand, insertStackedDivision, policy.mode, repairPlaceholder, setCalculatorValue]);
  
    const startDrag = (event) => {
@@ -61,7 +61,7 @@ index 3b49ae0811918ee55b6dfa9ce006deb87d26a234..76c2fd4db92a5247c2545e580d6d34ca
      // capture below sends the press's click to the header, so only a keyboard
      // (or assistive-tech) activation reaches the button's onClick.
      if (event.target?.closest?.('button:not([data-calculator-move])')) return;
-@@ -617,13 +626,14 @@ export const CalculatorPanel = ({
+@@ -622,13 +631,14 @@ export const CalculatorPanel = ({
                  onClick={moveToNextCorner}
                  onKeyDown={handleMoveKeyDown}
                  style={{ background: 'none', border: 'none', cursor: 'pointer', fontWeight: 'bold', minWidth: 44, minHeight: 44, color: 'inherit', fontSize: 'inherit' }}
@@ -140,7 +140,7 @@ index 0000000000000000000000000000000000000000..2d4980726da983b78764d66ae2e33993
 +  assert.match(read('src/components/assessment/GraphingCalculatorPanel.jsx'), /<MoveIcon \/>/);
 +});
 
-From ebbae834b81132bf36d1848cdd2fccf712d79f5b Mon Sep 17 00:00:00 2001
+From 9d663bf33e98678a78ec83dfccba574c2bb82bd0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 21:08:30 +0000
 Subject: [PATCH 2/2] Ledger: the four-function calculator's look, box a
@@ -151,17 +151,23 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
  1 file changed, 5 insertions(+)
 
 diff --git a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
-index c8fc3e96b49e5e54d2c76d9accc15aa3bcd3edc3..98a8059e1d4ed3bc64c794a9a37a9b25c06aac36 100644
+index d74cac85a7f69d0b5b272bd4e59a48ed0434a630..30b21b7a20f34b83b99688506d4d7f8791a633dc 100644
 --- a/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/CalculatorPanel.jsx.json
-@@ -1,5 +1,10 @@
- [
-+{"key":"3a773ffa4be09018","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
-+{"key":"549091b248b1ae6c","at":"+629","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
-+{"key":"8b3ab9a2e37b0506","at":"+636","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
+@@ -2,11 +2,16 @@
+ {"key":"04cffbb5098460e5","at":"+15","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"209494987d3532e2","at":"+278","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"227a02343adce5b9","at":"+664","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"3a773ffa4be09018","at":"+485","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
+ {"key":"4a90ca877292352b","at":"+672,2","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"549091b248b1ae6c","at":"+634","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
++{"key":"8b3ab9a2e37b0506","at":"+641","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
+ {"key":"8e90e5dffc96ce2a","at":"+348","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
+ {"key":"8e90e5dffc96ce2a#2","at":"+505","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
  {"key":"966069165b1a635a","at":"+264,2","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
 +{"key":"9f6a15c1dc103ba7","at":"+2","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
-+{"key":"b5f1355b6c2a939e","at":"+34,8","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
+ {"key":"a39dbcd2d1b2ef08","at":"+595","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
++{"key":"b5f1355b6c2a939e","at":"+35,8","box":"a","what":"NEEDS THE OWNER'S YES. Polish row 66: the four-function calculator's \"=\" fills its row, and its move handle is the graphing calculator's icon (notes/four-function-calculator-look.md)"},
  {"key":"bfbcd43e8f649057","at":"+70","box":"b","what":"Slice 5, where a calculator opens in the question frame: asked of the frame on globalThis (questionCalculatorPlace.js), only inside a globalThis.__NEW_STUDENT_VIEW__ fold. NEW_STUDENT_VIEW is false: the build drops it and the calculator is as before (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"e33e4cf02529b9b0","at":"+297","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
  {"key":"fcaf3981486ece34","at":"+321,14","box":"a","what":"NEEDS THE OWNER'S YES. While the keypad calculator is open, Escape pressed on the button that opened it closes the calculator; before, that Escape did nothing until focus had moved into it (WCAG 2.1.1). No switch."}
- ]

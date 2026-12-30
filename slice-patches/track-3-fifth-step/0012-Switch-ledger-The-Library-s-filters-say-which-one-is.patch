@@ -1,4 +1,4 @@
-From a98638c4cd08989ea97552a779fed16e9c52bdb0 Mon Sep 17 00:00:00 2001
+From 6c3599621ed9944edf66979ad9282ec8ba45caac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:00:29 +0000
 Subject: [PATCH] Switch ledger: The Library's filters say which one is on

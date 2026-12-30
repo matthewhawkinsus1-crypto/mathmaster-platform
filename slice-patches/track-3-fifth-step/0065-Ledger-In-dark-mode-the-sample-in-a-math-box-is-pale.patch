@@ -1,4 +1,4 @@
-From 489186961c717d87f402635dac02cf19f6780f66 Mon Sep 17 00:00:00 2001
+From 4c8532b9e6bb67cfb8ca6be31a48fa218f3f34d7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH] Ledger: In dark mode the sample in a math box is paler than

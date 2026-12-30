@@ -1,4 +1,4 @@
-From 0908cb3faa48b525765991db262e454a5748d778 Mon Sep 17 00:00:00 2001
+From ee2da4b2a88e5e886e0d51b25e7132f4a1d8afdc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 22:39:38 +0000
 Subject: [PATCH] CI runs the check that a Learning Profile fits a phone
@@ -26,10 +26,10 @@ index 84a505066ac7c44dd58913cf1ab0cbd13ac0cf0e..03d93b6619474ecb51605c31b6920a7c
 +          TEACHER_HARNESS_ORIGIN: "http://127.0.0.1:5188"
 +        run: node tests/browser/learningProfileFitsPhone.mjs
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 6e2dce232327def4e718dfc4ecd0f4898c252c32..5e9c11c15deba21a195610c32d0142960871d83f 100644
+index 5f15945bb8293447e245e167a2273840725a5f18..19b112458828aef7a655dd49c956cc7b28edae50 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
-@@ -497,6 +497,8 @@ export const CI_AREAS = {
+@@ -499,6 +499,8 @@ export const CI_AREAS = {
      'tests/browser/familyPinContainment*',
      // Polish row 665: its own page, served by the teacher harness (job polish-screens).
      'tests/browser/matrixStudentPanel*',

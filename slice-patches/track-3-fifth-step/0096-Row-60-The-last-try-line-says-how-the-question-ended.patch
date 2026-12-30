@@ -1,4 +1,4 @@
-From be9089902f16b6265250b0616a58c8e1e8909539 Mon Sep 17 00:00:00 2001
+From ef564030f8affc0eb5694de8e1e08a083ed897b7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 13:21:19 +0000
 Subject: [PATCH] The last-try line says how the question ended
@@ -98,7 +98,7 @@ index 69e405f08c30a0ee29f4c760bb8a62112fd404d0..df62239ddcda84d12a26d10a2ed7d8fe
  {"key":"e5a0a66d2eeb8d69","at":"+4248","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
  {"key":"ed79e593ddde1295","at":"+3283","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
 diff --git a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
-index 21502a208431a49884ef6fb9f44f667a15702961..e5d998dbfdadbce96b845e78b77252006e6ed4e9 100644
+index 31a968574460aa8a3877b740912240bede710627..93c9dc726162f4694bdcd0916240b0bd594ccf92 100644
 --- a/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
 +++ b/docs/plans/switch-ledger/src/platform/language/packs/esSupport.js.json
 @@ -15,6 +15,7 @@
@@ -156,10 +156,10 @@ index 0fe0b966f7aac7adda63c1b3bf3bd94c0d8114d8..e2d9123143a2379695e8734f4f3bddf7
    const heldFeedbackMessage = resolvedActivityPolicy?.feedback === 'teacherRelease'
      ? 'Your answer is saved. You will see whether it is right when your teacher shares the results.'
 diff --git a/src/platform/language/packs/esSupport.js b/src/platform/language/packs/esSupport.js
-index 1f7767c4157469ff38d0b8a7f03af2cbe0c582aa..0bd1fcf2a246312c4d3354cdf129e1c72f40a73b 100644
+index 346a9ea5910e71084d18ee48c4c9190267a291d7..f67d77b11918aaaf1edbf9011d5fb1572c50627e 100644
 --- a/src/platform/language/packs/esSupport.js
 +++ b/src/platform/language/packs/esSupport.js
-@@ -136,6 +136,9 @@ const attemptOutcome = [
+@@ -138,6 +138,9 @@ const attemptOutcome = [
    ['You have {1} try left — your last one.', 'Te queda {1} intento: el último.'],
    // An assignment with unlimited attempts (submitCost.js UNLIMITED_TRIES_MISS).
    ['You can try again — tries are unlimited on this question.', 'Puedes intentarlo de nuevo: los intentos son ilimitados en esta pregunta.'],

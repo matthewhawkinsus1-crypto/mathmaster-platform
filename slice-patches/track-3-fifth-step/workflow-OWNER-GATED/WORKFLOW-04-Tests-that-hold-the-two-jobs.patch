@@ -1,4 +1,4 @@
-From 9e1a8b1f3cb852a99820fcf4aee01d51f157d0c0 Mon Sep 17 00:00:00 2001
+From 9042b3d5d999d25194e1c85e1760937bc6c2bb8d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 23:03:03 +0000
 Subject: [PATCH] Tests: the student screens' second job is held as two

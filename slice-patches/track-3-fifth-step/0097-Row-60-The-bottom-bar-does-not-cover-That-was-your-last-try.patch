@@ -1,4 +1,4 @@
-From 116a4e52f97de42af6bef19bb6887f577fc22253 Mon Sep 17 00:00:00 2001
+From d43ff02f49531a1c9eae1fdf657ddf2273bfd1b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:43:42 +0000
 Subject: [PATCH] The bottom bar does not cover "That was your last try"

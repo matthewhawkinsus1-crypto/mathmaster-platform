@@ -1,4 +1,4 @@
-From 9902893b358b76b9ecacd8602222c41c9cfb3a56 Mon Sep 17 00:00:00 2001
+From 03568e6d84261733f9dbcb90ec84ec457ab62f39 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:36:45 +0000
 Subject: [PATCH] The equation box says "Your answer", not the tool's name

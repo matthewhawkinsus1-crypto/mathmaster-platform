@@ -1,4 +1,4 @@
-From 753d818304d3da848bd15c0a45272e049d50846a Mon Sep 17 00:00:00 2001
+From dfaa93c2305222b5d7c4d342b0a062be90de9dac Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:08:12 +0000
 Subject: [PATCH] Switch ledger: The Repair Center's import refuses a reply

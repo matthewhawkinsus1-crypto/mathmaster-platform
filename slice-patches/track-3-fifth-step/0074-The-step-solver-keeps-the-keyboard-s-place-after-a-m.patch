@@ -1,4 +1,4 @@
-From 77d6b94cfb9a498d12606e5b664ee29e6f9ac28a Mon Sep 17 00:00:00 2001
+From 65d6a84dcd13b316477585c30432797b5b216285 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:19:00 +0000
 Subject: [PATCH] The step solver keeps the keyboard's place after a move

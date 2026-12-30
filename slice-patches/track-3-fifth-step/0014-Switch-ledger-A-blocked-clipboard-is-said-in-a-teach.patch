@@ -1,4 +1,4 @@
-From 77ab29fbbb567415dd2cb922c2b1466a2db7b819 Mon Sep 17 00:00:00 2001
+From fdd0f9ac629725284ffe6706b80ae9011ee83a75 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 07:27:37 +0000
 Subject: [PATCH] Switch ledger: A blocked clipboard is said in a teacher's

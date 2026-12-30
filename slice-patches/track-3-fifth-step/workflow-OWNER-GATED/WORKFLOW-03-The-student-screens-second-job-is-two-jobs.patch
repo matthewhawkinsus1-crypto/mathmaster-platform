@@ -1,4 +1,4 @@
-From 613ef72770d8f35a09c0257eacaa3223628542f1 Mon Sep 17 00:00:00 2001
+From 5f154c38f42b2e68da1d4aff54ca023f232b0220 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 22:59:31 +0000
 Subject: [PATCH] WORKFLOW: the student screens' second job is two jobs, every
@@ -15,7 +15,7 @@ Claude-Session: https://claude.ai/code/session_01L3q7PRCVi2hRowp5gUZZEt
  1 file changed, 23 insertions(+), 7 deletions(-)
 
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index 354f04d1839207fa32903457ea933415a0cebb00..b14df7509c5cdc1128d421e3df270f8792c85d16 100644
+index f1208b4ebc1bb726d0a300bc6f3b112f625ccf37..198d15e37456146146a5f4117b1401a00873ee59 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
 @@ -148,7 +148,9 @@ name: Student Runtime Browser Gates
@@ -29,7 +29,7 @@ index 354f04d1839207fa32903457ea933415a0cebb00..b14df7509c5cdc1128d421e3df270f87
  #     submitNotQueued, toolDraftSyncSweep, matrixLabFeedback, afterLastMiss,
  #     day1SystemsJourney, day2NonuniqueJourneys, assignmentMobile,
  #     studentHomeToday, studentGradesRaise, studentResultUpNext,
-@@ -685,18 +687,33 @@ jobs:
+@@ -690,18 +692,33 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
            AUDIT_ORIGIN: "http://127.0.0.1:5199"
          run: node tests/browser/toolOutcomeReach.mjs
@@ -68,7 +68,7 @@ index 354f04d1839207fa32903457ea933415a0cebb00..b14df7509c5cdc1128d421e3df270f87
        - name: The new student view's phone bar at 100 to 200 percent text (the build switch forced on for this test only)
          if: ${{ !cancelled() }}
          env:
-@@ -718,7 +735,6 @@ jobs:
+@@ -723,7 +740,6 @@ jobs:
          env:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/gateRider.mjs

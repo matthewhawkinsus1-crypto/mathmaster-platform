@@ -1,4 +1,4 @@
-From c5f336ecccccc48f1258a3c133808affede3d827 Mon Sep 17 00:00:00 2001
+From 13513796f5461f06d2ffc62d04cb0ac7d7c1eee0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:34 +0000
 Subject: [PATCH] Ledger: The regression table has the page's own boxes and

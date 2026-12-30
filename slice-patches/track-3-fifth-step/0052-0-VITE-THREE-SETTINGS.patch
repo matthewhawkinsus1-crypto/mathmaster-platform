@@ -1,4 +1,4 @@
-From c01fd0455ba042408c53f450f9479e15217d5315 Mon Sep 17 00:00:00 2001
+From 758b425a75a3a2dc9c1c312765b7442c8ca841df Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 08:30:13 +0000
 Subject: [PATCH] Vite: the name link's file and the first load's joined files
@@ -32,10 +32,10 @@ index ec4f283ed75ee8c35ba67e82c57ecfef93dcf548..d0c6a9f0cf313bd9844ea17fa263baae
      // The two halves are one pair: the groups are the plan this plugin made.
      plugin.configResolved({ root: repo });
 diff --git a/vite.config.js b/vite.config.js
-index bbe6153112bc5009605cc1f65e63c68d491903cd..3fd72710ba92c7902897efb8d10303a6416ba99e 100644
+index 8b68dede595d59c9a1efd5fcced500f811f2ee4b..fa01aa13fc8b4f285c16ab3be1c3b3f9d708d3b3 100644
 --- a/vite.config.js
 +++ b/vite.config.js
-@@ -60,6 +60,17 @@ const fillBuildIdentity = () => {
+@@ -61,6 +61,17 @@ const fillBuildIdentity = () => {
    }
  }
  
@@ -53,7 +53,7 @@ index bbe6153112bc5009605cc1f65e63c68d491903cd..3fd72710ba92c7902897efb8d10303a6
  // https://vite.dev/config/
  export default defineConfig(() => {
    fillBuildIdentity()
-@@ -163,7 +174,7 @@ export default defineConfig(() => {
+@@ -166,7 +177,7 @@ export default defineConfig(() => {
        // top-level constants stay in the Path screen's file and every file name
        // that follows from it moves. Read by the build only; with the switch on it
        // changes nothing, as all of them are used.

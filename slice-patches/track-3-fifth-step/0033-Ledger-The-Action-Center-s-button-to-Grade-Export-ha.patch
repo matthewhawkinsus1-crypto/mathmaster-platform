@@ -1,4 +1,4 @@
-From 63c7a9c42d1bcef56c1d62aa37ca22e5087bd532 Mon Sep 17 00:00:00 2001
+From be1092f699dd8522d723cdc0d722f32f68103b2b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:26:52 +0000
 Subject: [PATCH] Ledger: The Action Center's button to Grade Export has the

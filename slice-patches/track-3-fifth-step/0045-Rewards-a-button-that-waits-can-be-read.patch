@@ -1,4 +1,4 @@
-From 9618edb6a5c219c3af7471a96d907e9a6dbcdc18 Mon Sep 17 00:00:00 2001
+From 6629eae3d263fd778b48717f7ed463242ccc7015 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:38:36 +0000
 Subject: [PATCH] Rewards: a button that waits can be read

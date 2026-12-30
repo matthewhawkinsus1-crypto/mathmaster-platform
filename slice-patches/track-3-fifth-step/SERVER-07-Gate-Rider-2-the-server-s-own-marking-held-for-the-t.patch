@@ -1,4 +1,4 @@
-From 2bd240b83e1f631bd7b7c669f52f733a8d031e99 Mon Sep 17 00:00:00 2001
+From d559198d4822d2227ef159f0538e980612899c0f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:59:03 +0000
 Subject: [PATCH] Gate Rider 2: the server's own marking, held for the teacher

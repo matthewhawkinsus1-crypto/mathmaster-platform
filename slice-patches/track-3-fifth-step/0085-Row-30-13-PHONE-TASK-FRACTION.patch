@@ -1,4 +1,4 @@
-From a72c3fa77f4d75017913a4f0040a7ef4183df00e Mon Sep 17 00:00:00 2001
+From 0d60cd5c498e649ddd8107a0f4dcb3f9f4fd5564 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:31:14 +0000
 Subject: [PATCH] A fraction in a phone's task keeps its foot
@@ -33,11 +33,11 @@ index 0000000000000000000000000000000000000000..87283ac445b03d8d7c71da0f0416d501
 +
 +Held by `tests/platform/taskCardRoom.test.mjs` and `tests/browser/teacherWorkflow/keyboardPhoneJourneys.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
-index 9f5e5533e332c57365316dd1334df17a4659b403..c1b9466378728193440c98e376bed429ff81541c 100644
+index 2f7cf3417fba2d0493fb6498f1b49cfc7127ae9d..b9a82a3f50c5a102280bec82c57f5a10b6c75bf0 100644
 --- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
 +++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
-@@ -1,6 +1,7 @@
- [
+@@ -2,6 +2,7 @@
+ {"key":"0932d933158ef9ad","at":"+1157,14","box":"a","what":"Visible in today's student view: waits for the owner's own yes (N20)."},
  {"key":"33ce9a0c2dffc005","at":"+1112,8","box":"a","what":"PROPOSED, needs the owner's yes: on a phone the Language tools sit 6 px below a task that has mathematics in it, not hard against its fraction (notes/tools-clear-of-a-fraction.md)"},
  {"key":"7a59a1f5d89e5a59","at":"+1072,9","box":"a","what":"the fraction keypad's last row has room for a space key"},
 +{"key":"8a48deeca8d35660","at":"+108,6","box":"a","what":"NEEDS THE OWNER'S YES: phone lesson: 8px under a task with mathematics, so 6/8 is not cut by the button below"},
@@ -45,7 +45,7 @@ index 9f5e5533e332c57365316dd1334df17a4659b403..c1b9466378728193440c98e376bed429
  {"key":"b6634f8dcc5c63e4","at":"+1055","box":"a","what":"the fraction keypad's last row has room for a space key"},
  {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
 diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
-index 013df0b9cbc0cc514ebba1640f60f5f00276e05c..433d4e70a62eecd433aa0149e53c9cdf71deb1e9 100644
+index 1559d1adddd0035b07e6d97f8d4a3e2cd953e882..02f7324be380c0fc59dafdf0b2f17d5ba90a0ba3 100644
 --- a/src/components/student/MathToolMobileLayout.css
 +++ b/src/components/student/MathToolMobileLayout.css
 @@ -105,6 +105,12 @@

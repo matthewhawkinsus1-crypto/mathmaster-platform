@@ -1,4 +1,4 @@
-From 8edecd8032bbf49f1c78e02f32949634182079bb Mon Sep 17 00:00:00 2001
+From beb39236add0516c234d8c86b1be1cb7a4e6cf30 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:07 +0000
 Subject: [PATCH] Ledger: A STAAR question's task card is pinned right under

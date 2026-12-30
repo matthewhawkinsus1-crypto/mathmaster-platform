@@ -1,4 +1,4 @@
-From 72602d381fc3f9cbe15ffa55d7eb01d784ed0dd7 Mon Sep 17 00:00:00 2001
+From c31c550d9982487a009d0889f268cb509c2f1721 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 21:13:13 +0000
 Subject: [PATCH] Gate Rider: its switch-ledger records joined for one pull

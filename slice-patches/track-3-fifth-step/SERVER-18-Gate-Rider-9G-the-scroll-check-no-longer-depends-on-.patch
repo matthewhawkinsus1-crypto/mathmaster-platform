@@ -1,4 +1,4 @@
-From 860d309dcb198e6b1d540fef01a2462ec896cd3c Mon Sep 17 00:00:00 2001
+From f1ac54c3cb1f0ac0cfbb945113ce0599a8304359 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 18:56:41 +0000
 Subject: [PATCH] Gate Rider 9G: the scroll check no longer depends on a quick

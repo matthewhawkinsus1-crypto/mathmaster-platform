@@ -1,4 +1,4 @@
-From 5dc1c49db4ada5baf9c1b952c7aca8bdd5f77cd1 Mon Sep 17 00:00:00 2001
+From 4b4012d1dee3e045d0772efe4ceb1ba1bd59c4f5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 29 Dec 2026 21:36:38 +0000
 Subject: [PATCH] The verdict's step aside for Gate Rider is held to the tool's

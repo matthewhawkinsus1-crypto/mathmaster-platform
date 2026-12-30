@@ -1,4 +1,4 @@
-From 2f8494f6a3db3f6cdd13e8e771b3dbc95dd00014 Mon Sep 17 00:00:00 2001
+From 3cc1e338126df1793ee4cb6e98975d7030504bbc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:36:31 +0000
 Subject: [PATCH] Switch ledger: HELD: the case review names each kind of

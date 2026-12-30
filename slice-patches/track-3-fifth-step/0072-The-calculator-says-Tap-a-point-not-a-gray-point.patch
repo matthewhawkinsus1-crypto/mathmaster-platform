@@ -1,4 +1,4 @@
-From c59932ed564db658e8b21e83a100590ad93efdde Mon Sep 17 00:00:00 2001
+From 3d474075c0c310e3268f2bb3ee96420552d0a4e3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH] The calculator says "Tap a point", not "a gray point"

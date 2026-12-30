@@ -1,4 +1,4 @@
-From 1b1c73c1020158f17f0c4ad0e1f42beed2651670 Mon Sep 17 00:00:00 2001
+From a1bc3fda2918872822bb3ccc117176486170ee6b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:46:12 +0000
 Subject: [PATCH] An interval is drawn with both its ends

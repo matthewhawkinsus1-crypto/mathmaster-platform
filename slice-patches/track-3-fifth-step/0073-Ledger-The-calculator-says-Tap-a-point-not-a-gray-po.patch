@@ -1,4 +1,4 @@
-From ee27553daf205504cd9757b1479742ba2501807a Mon Sep 17 00:00:00 2001
+From 84549b4be5c6985fea5a42928e1e1a2bef1c6c56 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:44:45 +0000
 Subject: [PATCH] Ledger: The calculator says "Tap a point", not "a gray

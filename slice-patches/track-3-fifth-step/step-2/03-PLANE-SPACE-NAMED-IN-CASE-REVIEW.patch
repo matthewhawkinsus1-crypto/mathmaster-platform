@@ -1,4 +1,4 @@
-From 255c9e228cdd2c75ceece6ff23251b674d3d084f Mon Sep 17 00:00:00 2001
+From 2366edfef5ce268f8ba0f4ba1c37f65fb43fbcb6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 03:41:36 +0000
 Subject: [PATCH 1/2] The case review knows Plane Space by name
@@ -37,7 +37,7 @@ index 70556fe1059ad2b0f031b7d243416eacb9ff476d..675d4923834f7d954b385e78c215946c
  
  test('every kind the app can store has a name, and none is its code', () => {
 
-From 2c7d65ab8014dc5306f8279c175a29157a06344c Mon Sep 17 00:00:00 2001
+From b39819ceb7af61dda52d701046ec2e44f15dc161 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 30 Dec 2026 03:41:43 +0000
 Subject: [PATCH 2/2] Switch ledger: The case review knows Plane Space by name

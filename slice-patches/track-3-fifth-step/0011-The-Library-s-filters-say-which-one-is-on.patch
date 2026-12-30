@@ -1,4 +1,4 @@
-From cc433d3bbd309a2c18d1c4dc6632a149b78f0653 Mon Sep 17 00:00:00 2001
+From a22aec48a9201c630e1228e72fc3cd446c0ca2e2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 06:00:28 +0000
 Subject: [PATCH] The Library's filters say which one is on

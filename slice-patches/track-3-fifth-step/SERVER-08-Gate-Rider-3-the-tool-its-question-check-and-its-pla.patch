@@ -1,4 +1,4 @@
-From 8eb2ad125e0c28d6f251d6743e3a7a475d7fed99 Mon Sep 17 00:00:00 2001
+From df036e6b3ee39c8af3fd66bafe2a4d67264b1758 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:59:08 +0000
 Subject: [PATCH] Gate Rider 3: the tool, its question check and its place in
@@ -277,13 +277,14 @@ index 0000000000000000000000000000000000000000..dd59861f8f3df293f4e34fdcbf548982
 +{"key":"7ed01650b0cfb907","at":"+1,23 (added)","box":"b","what":"New file of the tool itself, reached only through the switched loader or the switched registration. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."}
 +]
 diff --git a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
-index 10ce415124a2d8c2d1a95e2ff14edbb7049ad9f8..d234d94a8953e3c6badd3ca1c2269a8fb2e4f24a 100644
+index 437416f1d7522ce595e3eab13261ed956f64d6f0..d77222d4b7c5223d54f4e45eb0048aaf66ac172c 100644
 --- a/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
 +++ b/docs/plans/switch-ledger/src/tools/toolCapabilities.js.json
-@@ -1,4 +1,6 @@
+@@ -1,5 +1,7 @@
  [
-+{"key":"4e1b9ba7505743f1","at":"+15","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
++{"key":"4e1b9ba7505743f1","at":"+16","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"9527cfea6e35365c","at":"+54,3","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: +if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"ae443303896c6d7d","at":"+55,2","box":"b","what":"PLANE-SPACE-16-FIT-FOR-ONE-TRY: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The flip of PLANE_SPACE_FIT_FOR_GRADED_CHECKS and the declared supportsAssessmentMode together, with the comment above it: Pre-Flight passes the tool in an Exit Ticket or a Quiz and still refuses a Test. Read only when PLANE_SPACE is on. This hunk: -if ((globalThis.__PLANE_SPACE__ ?? PLANE_SPACE)) TOOL_CAPABILITIES.planeSpace = { supportsAttempts: true, sup Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
 +{"key":"c977c32db6886202","at":"+52,3","box":"b","what":"A line that registers the tool, or imports what the switched line uses, only with the switch on; the build folds it away. Behind GATE_RIDER, off as shipped: tests/platform/gateRiderSwitch.test.mjs, and the off build is byte for byte main's (notes/gate-rider.md)."},
  {"key":"e162cdd5ec12cc24","at":"+15","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). A line that registers the planeSpace tool only when the switch is on; the build folds it away. This hunk: -import { CALCULATOR_TECHNIQUES } from '../../functions/shared/learningDesignSwitches.mjs'; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
  ]
@@ -1466,7 +1467,7 @@ index 0000000000000000000000000000000000000000..cc5f20912b93f695babac20916aa5d0e
 +  startTrack: { roots: [-3, 1, 4], halves: 2 },
 +});
 diff --git a/src/tools/toolCapabilities.js b/src/tools/toolCapabilities.js
-index dc7be2b6f4db3ff06ad28f4b0130d029a585302f..54b0d8559de6500acfddedf8c1a9ff8d19897596 100644
+index dcfdde606d326bec28b6a7109c84415a94465999..4d0efe6e0e7d1be5efab5915a3b5cc54d3743bc4 100644
 --- a/src/tools/toolCapabilities.js
 +++ b/src/tools/toolCapabilities.js
 @@ -13,6 +13,7 @@

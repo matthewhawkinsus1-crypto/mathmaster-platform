@@ -1,4 +1,4 @@
-From 1db8f572671397e7c61193a8895b69f7853ca5e8 Mon Sep 17 00:00:00 2001
+From 2f0b4cffde37e82c4c658863cc6c30311ee4bf5c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 27 Dec 2026 09:00:10 +0000
 Subject: [PATCH] No "Focus on" under a question with one box

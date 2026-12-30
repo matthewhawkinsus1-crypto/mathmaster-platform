@@ -1,4 +1,4 @@
-From e06cbf4c7517743e9a31c460eb6568e80159a313 Mon Sep 17 00:00:00 2001
+From 21b9572ea86db5d768b53275a3a217b8ec295921 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 19:01:39 +0000
 Subject: [PATCH] The question editor shows each question as a teacher can read

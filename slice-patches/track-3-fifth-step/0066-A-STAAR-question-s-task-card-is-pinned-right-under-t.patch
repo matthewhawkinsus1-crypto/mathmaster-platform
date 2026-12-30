@@ -1,4 +1,4 @@
-From d2bf792df11c9ced9457ddb1d4c6a6c0eb8bf3cb Mon Sep 17 00:00:00 2001
+From 9144ef1decf0bf6c1739beecdc0ceaf0ee72c5e8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:39:06 +0000
 Subject: [PATCH] A STAAR question's task card is pinned right under the

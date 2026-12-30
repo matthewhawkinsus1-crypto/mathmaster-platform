@@ -1,4 +1,4 @@
-From 102c29babab4e257303926c3c0636fb3ed4152a6 Mon Sep 17 00:00:00 2001
+From cede2a1813f91e060d24e8c1d0690fb558da2df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 19:59:14 +0000
 Subject: [PATCH] Gate Rider 4: its browser checks run in CI
@@ -12,10 +12,10 @@ Claude-Session: https://claude.ai/code/session_01L3q7PQyoEHkHyTVvSRPPcQ
  2 files changed, 8 insertions(+)
 
 diff --git a/.github/workflows/student-runtime-browser-gates.yml b/.github/workflows/student-runtime-browser-gates.yml
-index e5544a5ce88c8e1e9acbc66cf79db70d2904ebc2..354f04d1839207fa32903457ea933415a0cebb00 100644
+index 8d4556852f58b120f80fa778270338e494467bb6..f1208b4ebc1bb726d0a300bc6f3b112f625ccf37 100644
 --- a/.github/workflows/student-runtime-browser-gates.yml
 +++ b/.github/workflows/student-runtime-browser-gates.yml
-@@ -713,6 +713,12 @@ jobs:
+@@ -718,6 +718,12 @@ jobs:
            PLAYWRIGHT_MODULE: playwright
          run: node tests/browser/grabTheGraph.mjs
  
@@ -29,7 +29,7 @@ index e5544a5ce88c8e1e9acbc66cf79db70d2904ebc2..354f04d1839207fa32903457ea933415
          if: ${{ !cancelled() }}
          env:
 diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
-index 5e9c11c15deba21a195610c32d0142960871d83f..1179f307d71a3f10858351e0d20f36767c5c594f 100644
+index 19b112458828aef7a655dd49c956cc7b28edae50..a2a6a63658d727af7582ecdc1479f37564cb666e 100644
 --- a/scripts/lib/ciAreas.mjs
 +++ b/scripts/lib/ciAreas.mjs
 @@ -343,6 +343,8 @@ export const CI_AREAS = {

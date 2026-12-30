@@ -1,4 +1,4 @@
-From b6b1b356330c9afba0294c9321adaa2a121c0030 Mon Sep 17 00:00:00 2001
+From ac0aad50c402aabbd913006a85b9ca42933d2b2b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 02:44:07 +0000
 Subject: [PATCH] Ledger: STAAR view: an answer box takes the student's colour
