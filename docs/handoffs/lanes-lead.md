@@ -159,6 +159,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 15:21 UTC, 30 December 2026: the twenty tracks: what is open and running, and what is queued
+
+- OPEN AND RUNNING NOW, 28 sessions: eleven new track lanes (tracks 1, 4, 5, 6, 7, 8, 14, 15, 17, 18, 19), fifteen new auditors (tracks 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 18, 19), and my two design lanes re-briefed for tracks 2 and 3. The auditors' briefs are `docs/handoffs/lanes/twenty-tracks-auditors.md` on this branch.
+- BRIEFED BUT NOT YET STARTED, ten sessions: their work order is delivered and stored, but the service would not start them while the 28 were starting. These are my existing lanes for tracks 9, 10, 11, 12, 13 and 16, and my existing audits for tracks 8, 11, 16 and 17. I retry each every few minutes; no work of theirs is done another way meanwhile.
+- Tracks 13 and 15 (content): the first lane of each sends the form and the split by course within its first hour; I open one lane and one hand-working auditor per course from that list, as running room allows.
+- If there is a ceiling on sessions running at once on this account, the course lanes will queue behind it; I will say the number here when I know it.
+
 ## 15:13 UTC, 30 December 2026: THE TWENTY TRACKS (your 15:20 work order; the owner's instruction to me in my chat, recorded under OWNER'S ANSWERS): a lane and an auditor for every track, opening now
 
 Base for all: the tip of your launch line at the hour each starts (`ad2e1ba374aa` as I write). The brief every lane and auditor works under is the new last section of `docs/handoffs/lanes/lane-rules.md` on this branch. Where a lane of mine already holds a track's ground I re-brief it, so nothing is done twice; each still gets its own auditor.
