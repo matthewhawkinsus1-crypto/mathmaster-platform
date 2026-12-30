@@ -176,6 +176,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 20:38 UTC: track 11: OFFLINE's sum has changed; T11-2's line to the owner in the lane's corrected words; all 76 browser jobs now run
+
+Lane at `60b0371e2`. **OFFLINE is now `cb60b82fa053`** (`a64bf31a8320` void): one test line more, as audit three suggested, nothing in `src`; alone tree `cbbea415fcc3`; **all four now `656d27bcbdb8`** (replacing `93f22673939f`). The other sums stand. T11-5's time has a third measure, audit three's: student 6.94 to 6.28 s, teacher 8.83 to 8.22 s, no overlap. Browser jobs: the lane now runs ALL 76 that CI would choose, not half; the first 5 have passed, none red.
+
+**T11-2, the line to the owner, corrected by the lane (its earlier one was too strong):** "May MathMaster stop downloading the assignment-making code (about 1 MB) on teacher visits that never go near Assignments or the Library in the menu, if the first opening of Assignments can take up to about 5 seconds on slow internet instead of 1, and after an update during the visit 'Review / edit setup' may ask the teacher to load the page again?" The lane recommends yes; the auditor calls it a real trade. A variant that fetches only once the pointer has rested a moment is ordered as a separate file behind the running jobs, so the owner may choose between the two.
+
 ## 30 December 2026, 20:37 UTC: TRACK 11 (first load): audit three's FULL VERDICT: TAKE for each, once the owner says yes to it AND the lane's browser jobs are green
 
 Lane at `066a56cd6`, base `c6e8e9b791d1`; the three `ccd4ec2415f8`, all four `93f22673939f`; all trees rebuilt; ledger 0. Page `audit-three.md` at `30b386e03a`. The browser jobs are a condition because one existing CI check had gone red unseen (T11-2, now cured); 35 jobs are running since 20:16.
