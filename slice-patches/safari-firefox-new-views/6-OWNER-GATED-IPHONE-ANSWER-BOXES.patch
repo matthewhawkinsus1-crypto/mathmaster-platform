@@ -133,10 +133,10 @@ index 000000000..ab121a4b9
 +process.exit(findings.length ? 1 : 0);
 diff --git a/tests/platform/iphoneBoxSize.test.mjs b/tests/platform/iphoneBoxSize.test.mjs
 new file mode 100644
-index 000000000..cb63546dc
+index 000000000..73bbb3433
 --- /dev/null
 +++ b/tests/platform/iphoneBoxSize.test.mjs
-@@ -0,0 +1,69 @@
+@@ -0,0 +1,70 @@
 +// AN IPHONE DOES NOT ZOOM THE PAGE WHEN A TOOL'S ANSWER BOX IS TAPPED. In a browser: tests/browser/teacherWorkflow/studentPhoneBoxes.mjs.
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
@@ -153,10 +153,11 @@ index 000000000..cb63546dc
 +    removeEventListener: (name, listener, capture) => { const was = heard.get(name); if (was?.listener === listener && was.capture === capture) heard.delete(name); },
 +  };
 +};
++const tagOf = (type) => ({ textarea: 'textarea', 'select-one': 'select' }[type] || 'input');
 +const box = (size, type = 'text') => {
 +  const set = [];
 +  const one = { type, set, style: { setProperty: (...args) => set.push(args) }, ownerDocument: { defaultView: { getComputedStyle: () => ({ fontSize: `${size}px` }) } } };
-+  one.closest = () => one;
++  one.closest = (selector) => (selector.split(',').some((name) => name.trim() === tagOf(type)) ? one : null);
 +  return one;
 +};
 +

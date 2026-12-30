@@ -2,6 +2,10 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 19:25 UTC: the audit's word on 1 to 5; 6 cut again, test only; 2, 4 and 5 in real Firefox
+
+1, 2, 3: TAKE. 4, 5: TAKE after the owner's yes; no yes yet. 6 is now `7b7b5f0b786c347634163dd38f101e4cdb7c336a95af6346b8d029eb949182be`, tree `9816ea3884c5` alone, `cf952325685c` after the five: its test's made-up box now answers by the selector, as the reader asked; the code is unchanged. In Firefox 155 the other half saw 4 and 5 cured and 2 still saving. Owed before READY: the whole unit suite, CI's browser jobs and the emulator suites, now on all six.
+
 ## 2026-12-30, 18:58 UTC: 96 questions walked on a phone; fault 6 and its patch
 
 **Walked at 390x844 in Chromium, old and new student view:** seven lessons, 96 questions, every answer format, matrices, polynomial division, radicals, STAAR mode, the moving example. As each opened: no page error, nothing sideways, nothing off the edge. The same in the new student view, all 96. Nothing was answered yet, only opened.
