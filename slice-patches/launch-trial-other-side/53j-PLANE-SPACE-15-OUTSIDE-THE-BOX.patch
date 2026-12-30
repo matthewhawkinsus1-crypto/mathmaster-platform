@@ -1,0 +1,105 @@
+From e8a64e9bdf33d4a66fa8622936aa5b4d94bf76f8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 16:17:35 +0000
+Subject: [PATCH] Plane Space: "outside the box" is a sentence of its own (the
+ owner, Q767)
+
+Where a plane's axis crossings lie past the edge of the box, the words
+under the plane no longer carry ", outside the box" inside the list of
+crossings. A second sentence names the axes: one crossing, two, or all
+three. Heard by ear, the old form ran together.
+
+https://claude.ai/code/session_01CM3eFjyfmfcH923MdRpnWL
+---
+ .../toolMath/planeSpace/planeSpaceMath.mjs.json   |  2 +-
+ .../switch-ledger/notes/build-plane-space.md      |  4 ++++
+ .../shared/toolMath/planeSpace/planeSpaceMath.mjs |  9 +++++----
+ tests/browser/planeSpaceTurn.mjs                  |  2 +-
+ tests/tools/planeSpaceMath.test.mjs               | 15 ++++++++++++++-
+ 5 files changed, 25 insertions(+), 7 deletions(-)
+
+diff --git a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+index 0a42d8acae..aff617cfc9 100644
+--- a/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs.json
+@@ -1,5 +1,5 @@
+ [
+ {"key":"17bde6849e866077","at":"+46,3","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). planeSitsWords and its helpers: where one plane sits in the box, in words. Read only by the tool's component, which only a build with the switch on loads; no top-level effect, so an off build drops it. The constant that keeps the tool out of one-try checks is unchanged (false); only its note is reworded. This hunk: - * Not yet: as the student works it says how the planes meet (the owner, Q226). Pre-Flight reads this, and a Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"7e13fb5ab2fbade0","at":"+1,562 (added)","box":"b","what":"PLANE-SPACE, patches 1 to 7 landed as one branch: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). New file: the exact whole-number arithmetic of three planes. Imported by the tool schema's switched check and by the tool; no top-level effect, so an off build drops it whole. Tests: tests/tools/planeSpaceMath.test.mjs. Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"bd7d1b0412ff6266","at":"+258,47","box":"b","what":"PLANE-SPACE-10-WORDS: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). planeSitsWords and its helpers: where one plane sits in the box, in words. Read only by the tool's component, which only a build with the switch on loads; no top-level effect, so an off build drops it. The constant that keeps the tool out of one-try checks is unchanged (false); only its note is reworded. This hunk: +const listed = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${i Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
++{"key":"81e649a582910757","at":"+258,48","box":"b","what":"PLANE-SPACE-15-OUTSIDE-THE-BOX: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). Where a plane sits, in words: the crossings that lie outside the box are named in a sentence of their own (the owner, Q767); in a file the tool already owned. This hunk: +const listed = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${i Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/build-plane-space.md b/docs/plans/switch-ledger/notes/build-plane-space.md
+index 837209088d..f1ae1b5202 100644
+--- a/docs/plans/switch-ledger/notes/build-plane-space.md
++++ b/docs/plans/switch-ledger/notes/build-plane-space.md
+@@ -83,3 +83,7 @@ The records are keyed to the set measured from the base (patches 9 to 13 in one
+ ## PLANE-SPACE-14-HEADING-SPACE (from the second listening)
+ 
+ Two lines of `src/tools/planeSpace/PlaneSpace.jsx`, box b: the space after the status box's heading moves outside the `<strong>`. The tool's own chunk only; the off build is again the base's, byte for byte.
++
++## PLANE-SPACE-15-OUTSIDE-THE-BOX (the owner, Q767)
++
++One hunk of `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs`, box b: in `planeSitsWords`, "outside the box" leaves the middle of the crossings sentence and becomes a sentence of its own that names the axes. The words are said only by the tool, which is behind `PLANE_SPACE`; the off build is again the base's, byte for byte.
+diff --git a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+index 1c0c312fc5..51efd75a4a 100644
+--- a/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
++++ b/functions/shared/toolMath/planeSpace/planeSpaceMath.mjs
+@@ -285,10 +285,11 @@ export const planeSitsWords = (plane) => {
+   const absent = [0, 1, 2].filter((index) => normal[index] === 0);
+   if (!present.length) return '';
+   if (constant !== 0) {
+-    const crossings = present.map((index) => (
+-      `the ${PLANE_VARIABLES[index]}-axis at ${placeText(constant, normal[index])}${Math.abs(constant / normal[index]) > PLANE_SPACE_BOX ? ', outside the box' : ''}`
+-    ));
+-    return `It crosses ${listed(crossings)}.${absent.length ? ` It does not cross ${axesText(absent).replace(' and ', ' or the ')}.` : ''}`;
++    const crossings = present.map((index) => `the ${PLANE_VARIABLES[index]}-axis at ${placeText(constant, normal[index])}`);
++    // Which crossings lie past the edge of the box is a sentence of its own, so it is heard as one (the owner, Q767).
++    const outside = present.filter((index) => Math.abs(constant / normal[index]) > PLANE_SPACE_BOX);
++    const outsideWords = outside.length ? ` The ${listed(outside.map((index) => `${PLANE_VARIABLES[index]}-axis`))} ${outside.length === 1 ? 'crossing is' : 'crossings are'} outside the box.` : '';
++    return `It crosses ${listed(crossings)}.${outsideWords}${absent.length ? ` It does not cross ${axesText(absent).replace(' and ', ' or the ')}.` : ''}`;
+   }
+   const [a, b, c] = normal;
+   if (absent.length === 2) return `It passes through the centre of the box and holds the whole of ${axesText(absent)}.`;
+diff --git a/tests/browser/planeSpaceTurn.mjs b/tests/browser/planeSpaceTurn.mjs
+index 6029255be2..82fe3d9cbe 100644
+--- a/tests/browser/planeSpaceTurn.mjs
++++ b/tests/browser/planeSpaceTurn.mjs
+@@ -117,7 +117,7 @@ const keyPress = async (page, selector, times = 1, key = 'Enter') => {
+ 
+   await addMove('B', 'A', -2);
+   assert.equal(await equation(page, 'B'), '\u22123y \u2212 z = \u22129');
+-  assert.match(await said(page), /Move 1: B \u2192 B \u2212 2\u00b7A\. Plane B is now \u22123y \u2212 z = \u22129\. It crosses the y-axis at 3 and the z-axis at 9, outside the box\. It does not cross the x-axis\. 0 of 3 equations name one letter alone\./);
++  assert.match(await said(page), /Move 1: B \u2192 B \u2212 2\u00b7A\. Plane B is now \u22123y \u2212 z = \u22129\. It crosses the y-axis at 3 and the z-axis at 9\. The z-axis crossing is outside the box\. It does not cross the x-axis\. 0 of 3 equations name one letter alone\./);
+   await addMove('C', 'A', -1);
+   assert.equal(await equation(page, 'C'), 'y \u2212 2z = \u22124');
+   await addMove('B', 'C', 3);
+diff --git a/tests/tools/planeSpaceMath.test.mjs b/tests/tools/planeSpaceMath.test.mjs
+index 04f093adf2..b859072cf3 100644
+--- a/tests/tools/planeSpaceMath.test.mjs
++++ b/tests/tools/planeSpaceMath.test.mjs
+@@ -350,7 +350,20 @@ test('where a plane sits: the axes it crosses and where, and the axes it does no
+   assert.equal(planeSitsWords([0, 0, 1, 3]), 'It crosses the z-axis at 3. It does not cross the x-axis or the y-axis.');
+   assert.equal(planeSitsWords([2, -1, 1, 3]), 'It crosses the x-axis at 1.5, the y-axis at \u22123 and the z-axis at 3.');
+   assert.equal(planeSitsWords([3, 3, 3, 1]), 'It crosses the x-axis at about 0.33, the y-axis at about 0.33 and the z-axis at about 0.33.');
+-  assert.equal(planeSitsWords([1, 0, 0, 15]), 'It crosses the x-axis at 15, outside the box. It does not cross the y-axis or the z-axis.');
++});
++
++test('where a plane sits: crossings past the edge of the box are named in a sentence of their own, one, two or three (the owner, Q767)', () => {
++  assert.equal(planeSitsWords([1, 0, 0, 15]), 'It crosses the x-axis at 15. The x-axis crossing is outside the box. It does not cross the y-axis or the z-axis.');
++  assert.equal(planeSitsWords([1, -1, 2, 7]), 'It crosses the x-axis at 7, the y-axis at \u22127 and the z-axis at 3.5. The x-axis and y-axis crossings are outside the box.');
++  assert.equal(planeSitsWords([1, 1, 1, 40]), 'It crosses the x-axis at 40, the y-axis at 40 and the z-axis at 40. The x-axis, y-axis and z-axis crossings are outside the box.');
++  assert.equal(planeSitsWords([0, 3, 1, -9]), 'It crosses the y-axis at \u22123 and the z-axis at \u22129. The z-axis crossing is outside the box. It does not cross the x-axis.');
++  // At the edge is inside; and no sentence carries the words in its middle any more.
++  assert.equal(planeSitsWords([1, 1, 1, 6]), 'It crosses the x-axis at 6, the y-axis at 6 and the z-axis at 6.');
++  for (const plane of [[1, 0, 0, 15], [1, -1, 2, 7], [1, 1, 1, 40], [2, 5, -3, 31], [1, 2, 0, 12]]) {
++    const words = planeSitsWords(plane);
++    assert.doesNotMatch(words, /, outside the box/, words);
++    assert.equal((words.match(/outside the box/g) || []).length, 1, words);
++  }
+ });
+ 
+ test('where a plane sits: a plane through the centre names the axes it holds and a point or two more', () => {
+-- 
+2.43.0
+
