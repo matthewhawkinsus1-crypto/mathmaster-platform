@@ -12,4 +12,4 @@ It takes the place of row 30's 20 and 20b on this line: the "Practice" spelling 
 - **First load** 0 / 0 / 0 bytes (sign-in, student Home, teacher Home).
 - **Near tests** 4,107 of 4,107.
 - **Whole unit suite on the end tree:** 27,732 run (platform 25,567, tools 2,165), 2 skipped, 1 failed: `deploymentVouches.test.mjs`, because two emulator logs of 26 December lay in this lane's own worktree. With the two logs deleted, that file passes, 13 of 13. The suite was not run a second time.
-- **Browser job** `browser-accessibility-keyboard-and-names` (it runs `pathTopicBrowser.mjs`): running.
+- **Browser job** `browser-accessibility-keyboard-and-names` (it runs `pathTopicBrowser.mjs`), sealed rig, proved, 07:53 UTC: 1 asked, 1 ran, 25 steps, 0 failed.
