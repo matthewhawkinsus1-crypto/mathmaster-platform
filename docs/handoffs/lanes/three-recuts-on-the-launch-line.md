@@ -6,7 +6,7 @@ For the integrator, 30 December 2026. Cut on `claude/lane-after-release-set` at 
 | --- | --- | --- | --- |
 | `1a-GRADEBOOK-SAYS-WHAT-IT-FOUND` | `517581c1f4bbf6e3899f47b642f3a9a042e1a0920039bf5e8d240f96aff481a1` | `7fff9edd030ac17b713b08be11a5e08b5e9ded0d` | Yes, Q501 |
 | `1b-INSPECT-A-RIGHT-ANSWER` | `f04cafcb7f0f7b30013cb7169d1883f516554ee9a61031c005d101303c22c9f0` | `e94010e7648433dffd9c49fe362d6f9a4f013fe9` | Yes, Q270 |
-| `1c-GRAB-THE-GRAPH` | `f6006b38bc592584fce851626ca2f793925df1d286ecc8d675264c92eeb4a031` | `12de42ae1e7de68c3df1b30267c442ca448d4e1e` | Asked when audited |
+| `1c-GRAB-THE-GRAPH` | `f6006b38bc592584fce851626ca2f793925df1d286ecc8d675264c92eeb4a031` | `12de42ae1e7de68c3df1b30267c442ca448d4e1e` | Yes, Q718, switch off |
 
 The launch line has since moved to `4be36a3b6949`, which changes one lesson test. All three apply there unchanged. Trees: `e9f59f9cfc1a`, `4451633eca20`, `5e76c93c21af`.
 
@@ -51,6 +51,13 @@ All three together, tree `12de42ae1e7d`.
 
 ## For the after-release lane
 
-**One platform test fails on your tip without my patches.** `recordsWithoutDistrict.test.mjs`, "every kind the server writes without a district is on the list, and the list names no other": it cannot see the kind of two counters, `setupKey` in `functions/accountsFunctions.js` and `pinKey` in `functions/classroomFunctions.js`. I ran that file on `c24eba13a39c` alone: the same failure.
+**The failing test** (`recordsWithoutDistrict.test.mjs`) was the line's own, and that lane mended it in `5e8730b0c`. The full run above is from before the mend; the whole suite has not been run again with these patches on it.
 
-**Ledger.** Read against main `7ee7fe4b1ead`, the ledger exits 1 on your own tip `c24eba13a39c`, before my patches: 4 hunks have no box and 8 records are gone. 1b adds one more to join: in `StudentResponseInspector.jsx`, the summary line is changed by your late points (box b) and by 1b (box a), so against main it is one hunk, `e953c388660504e6`, which replaces `4500bda53cdc4f48` and `b826058fdbe58443`.
+**The ledger is counted from `9c9f13f81`.** 1b and the late points change the same line of `StudentResponseInspector.jsx`, so from there they are one hunk. `1d-LEDGER-JOIN.patch` gives it one record: records only, no code. sha256 `b9f0f820fed8f6a98b3b70bef7e2b6a6f8cf814aec8020bd424e61ddb963fcc4`. Take it last; the ledger then exits 0.
+
+| On | 1a | 1b | 1c | 1d |
+| --- | --- | --- | --- | --- |
+| The tip, `7e54fc738` | `41d5808dc6d4` | `c9a0425bbd9f` | `0a49a55e973f` | `a56d70b3816e` |
+| The trial, tree `f8b8b1179028` | `ff502390e010` | `e3f63bc2f138` | `1ec68c9c1512`, from the file below | `84413db6bc67` |
+
+**On the trial only 1c clashes**, on one import line in `vite.config.js`, where patch 11 adds two of its own. Use `on-the-trial/1c-GRAB-THE-GRAPH.patch` there (sha256 `cfa930dbaf9b9be4cbda844cba0eeae09d55c3d1feda459921ac9b1274899645`). It is the same change, placed beside those lines. On that tree: 83 of 83 tests in the files for these patches, the ledger tests included; ledger and lint exit 0; with the switch off, the build is the same with and without 1c. No full suite on the trial.
