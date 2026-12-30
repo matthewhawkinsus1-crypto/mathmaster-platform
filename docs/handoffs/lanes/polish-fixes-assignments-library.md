@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-30, 11:50 UTC: seven browser jobs green on `04834baf7cde`; the new build patch has its audit
+
+**Browser jobs, 7 of 7, 131 of 131 steps,** the alarm proved first and silent in each log: `browser-accessibility-keyboard-and-names`, `teacher`, `teacher-case-review`, `polish-screens`, `polish-screens-2`, `app-urls`, `teacher-new-view`. **Running:** lint, `tests/tools`, the whole suite on the same tree.
+
+**Audit one, 09:53 UTC, in full:** "AUDIT ONE: 0052-0-VITE-THREE-SETTINGS f0988dd44d8b: TAKE. The test is as strict as before, and stricter on order and priority. Rebuilt: 76475806cc95, and 3e585f64aa52, fcd18f39c50e, 04834baf7cde, ledger 0; the two tests 17 of 17. The rest of my word carries to these trees. My own near run had missed that red; mended here."
+
+**Track 4, 09:52 UTC:** "compared. MY WORD IS YES on 0052-0-VITE-THREE-SETTINGS.patch, sha256 f0988dd44d8b. I get your website end, 3e585f64aa52; only my test file differs from the tree I measured, so the figures stand."
+
 ## 2026-12-30, 09:55 UTC: the line fits the launch line at 82562bd0f8bb
 
 On the trial list's first step (to 33b): no stop, full end `aa114ec44e07`. On its second step (to 45): two ledger records only, 0057 and 0084, full end `2b14dbcb21b2`. Ledger 0 on all. No test has run on either. The line's own test files and those that differ between the ends, on `04834baf7cde`: 1,053 of 1,053. The browser jobs are running there.
