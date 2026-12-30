@@ -1,0 +1,90 @@
+diff --git a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+index c6422f141..b271df30d 100644
+--- a/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
++++ b/docs/plans/switch-ledger/src/dev/MathToolsLab.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"b9627031b4f0aaf2","at":"+27,22","box":"d","what":"The Regression Calculator stacks in the Math Tools Lab until its Work View is open: beside the list its graph lost its right side"},
+ {"key":"ef8fbbf5817ef41a","at":"+17,10","box":"a","what":"The Math Tools list is never under the tool, for the owner's yes (notes/tools-list-stays-put.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/regressionCalculator/RegressionCalculator.css.json b/docs/plans/switch-ledger/src/tools/regressionCalculator/RegressionCalculator.css.json
+new file mode 100644
+index 000000000..50a6715ad
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/tools/regressionCalculator/RegressionCalculator.css.json
+@@ -0,0 +1,3 @@
++[
++{"key":"64c2c85fe23d7551","at":"+533,5","box":"d","what":"The calculator's table keeps to its box on a teacher's page, where every table is given 640px: its y column was out of sight. A student's page never had that rule"}
++]
+diff --git a/src/dev/MathToolsLab.css b/src/dev/MathToolsLab.css
+index 175a7eea9..76eddcf17 100644
+--- a/src/dev/MathToolsLab.css
++++ b/src/dev/MathToolsLab.css
+@@ -24,3 +24,25 @@
+     position: static !important;
+   }
+ }
++
++/* The Regression Calculator sets its editor beside its graph, 680px at the least. Beside the Lab's list it has about
++   430, and the graph's right side was cut off. Until its Work View is open it stacks here, as it does on a phone
++   (RegressionCalculator.css). */
++.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-calculator {
++  display: flex;
++  flex-direction: column;
++}
++
++.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-graph {
++  order: 1;
++  border-left: 0;
++  border-bottom: 1px solid var(--mm-border);
++}
++
++.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-toolbar {
++  order: 2;
++}
++
++.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"] .regression-editor {
++  order: 3;
++}
+diff --git a/src/tools/regressionCalculator/RegressionCalculator.css b/src/tools/regressionCalculator/RegressionCalculator.css
+index a8ec8ae78..f59f885a5 100644
+--- a/src/tools/regressionCalculator/RegressionCalculator.css
++++ b/src/tools/regressionCalculator/RegressionCalculator.css
+@@ -530,6 +530,11 @@
+   font-family:Georgia, 'Times New Roman', serif;
+   font-size:1.15rem;
+ }
++/* A teacher's page gives every table 640px (App.css), so a gradebook scrolls in its own box. This box hides what runs
++   over, and the y column was past its edge. */
++.regression-calculator .regression-table {
++  min-width:0;
++}
+ .regression-table th:first-child {
+   width:32px;
+   color:var(--mm-text-subtle);
+diff --git a/tests/platform/mathToolsLabFindings.test.mjs b/tests/platform/mathToolsLabFindings.test.mjs
+index 733c9608e..31f2e8cb8 100644
+--- a/tests/platform/mathToolsLabFindings.test.mjs
++++ b/tests/platform/mathToolsLabFindings.test.mjs
+@@ -43,6 +43,21 @@ test('the Regression Calculator\'s Check and its selected row number are the the
+   assert.match(tokens, /--mm-on-primary: #ffffff;/);
+ });
+ 
++test('the Regression Calculator\'s table and graph fit the box they stand in on a teacher\'s page', () => {
++  // A teacher's page gives every table 640px so a gradebook scrolls in its own box. The calculator's box is 252px in
++  // the Lab at 1536 wide and hides what runs over: its y column was out of sight.
++  assert.equal(declared(parseCss(read('src/App.css')), '.mm-dashboard-content table', 'min-width', { media: null })?.value, '640px');
++  const calculator = parseCss(read('src/tools/regressionCalculator/RegressionCalculator.css'));
++  // Two classes, so it is stronger than the page's one class and an element wherever the two files land.
++  assert.equal(declared(calculator, '.regression-calculator .regression-table', 'min-width', { media: null })?.value, '0');
++  // Beside the Lab's list there is no room for the editor's 300px and the graph's 380px: the graph lost its right side.
++  const lab = parseCss(read('src/dev/MathToolsLab.css'));
++  const inline = '.mm-tools-lab-tool .mathmaster-work-view-surface[data-enlarged="false"]';
++  assert.equal(declared(lab, `${inline} .regression-calculator`, 'flex-direction', { media: null })?.value, 'column');
++  assert.equal(declared(lab, `${inline} .regression-graph`, 'order', { media: null })?.value, '1', 'the graph first, as on a phone');
++  assert.equal(declared(lab, `${inline} .regression-editor`, 'order', { media: null })?.value, '3');
++});
++
+ test('the Regression Calculator\'s source data is a named Tab stop while it scrolls sideways, and only then', () => {
+   assert.equal(overflowsSideways({ scrollWidth: 420, clientWidth: 300 }), true, 'a phone: the row is wider than its box');
+   assert.equal(overflowsSideways({ scrollWidth: 300, clientWidth: 300 }), false, 'a laptop: it fits');
