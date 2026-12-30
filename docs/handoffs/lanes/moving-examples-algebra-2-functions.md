@@ -18,8 +18,8 @@
 | | sha256 | Tree after | Examples | Questions | Auditor |
 | --- | --- | --- | --- | --- | --- |
 | 01 | `671c6bf3efb9` | `c31f56916af9` | 34 | 41 | One change asked, made and seen. **The whole suite is owed.** |
-| 02 | `2b3e95feb405` | `7bf3531fcd0d` | 35 | 42 | TAKE WITH CHANGES: two examples, both mended. **To be seen again.** |
-| 03 | `08bbccb1c407` | `b9b982c2f80d` | 58 | 49 | Sent |
+| 02 | `2b3e95feb405` | `7bf3531fcd0d` | 35 | 42 | **Do not take: to be cut again.** |
+| 03 | `08bbccb1c407` | `b9b982c2f80d` | 58 | 49 | **Do not take: to be cut again.** |
 | 04 | `5167c788fa2c` | `a83d807f2251` | 71 | 68 | Sent |
 
 198 examples, 200 questions. The start is the tree `6dfb800e415c`.
