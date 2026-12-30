@@ -193,7 +193,7 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 | `10-GRADED-NOTES-3-THE-COUNT.patch` | step 3: the server counts the notes, off | `160299355140edf27bc39f9b4940150bb55a7b81b3e73b35d134f4b6016077bf` | `bb3174c6df365de71790586af67d1fbe08d90df1` |
 | `11-GRADED-NOTES-4-THE-CHOICE.patch` | step 4: the teacher's choice in Pre-Flight, and what each side is told, off | `a357513519d358973287394b5525f0cc29f0f25a1a0119c8dfffc2663bc85da8` | `deb8e5c695c6b7de8154a0fa47ae37be7a5d379f` |
 | `12-GRADED-NOTES-5-WHAT-THE-AUDIT-ASKED.patch` | step 5: what audit four asked for, off | `44baf0c86d9074fa439e8c742460b46b484a07c787a4592d35858ec9729be617` | `39f47c88d4e4082098798896b0bb4668d9e44b58` |
-| `13-HELP-AFTER-TWO-MISSES.patch` | help after two misses, in Practice (yes: Q813 to Q819), off | `37d1925056dd6b5d28aec32b75ed3d60f7d017dd9a4468fbf4dafc5143f214a0` | `9c883de278ddeb8e85b8a2e21aa83a5368713463` |
+| `13-HELP-AFTER-TWO-MISSES.patch` | help after two misses, in Practice (yes: Q813 to Q819), off | `b9164f7d0c9c0224f18e8c8bc52205db562b64eb8b29ffbd930f3776b1461453` | `112713078836f1d3b9f286ad248e899d4dda3779` |
 
 "Who finished" and finish-the-example stay off. 
 
@@ -225,10 +225,10 @@ Checked: 13 new tests. One works more than 300 equations through and checks ever
 - **Bytes at first load:** off, 0.1 KB more for a student and for a teacher. On, 0.6 KB more for each. Sign-in does not change. All within the limit.
 - **Checked:** 11 new tests, 9 deliberate breaks that each go red, and a browser check of the real question screen on a laptop and a phone size. The switch ledger is clean on top of 12.
 - **Audit four: take it, nothing owed, once its whole run is clean.** It also ran the real server code on the emulator with the switch on, and found no way to gain credit.
-- **One test is still to be added** with the next patch here: that an ordinary "Request New Question", after the last miss, is not marked as with help. The code is right today.
 - **In a lesson with unlimited tries** the card comes back after every later miss, also after "Keep trying mine".
 - **The bytes:** yes from the owner (Q822).
-- **Not done yet:** its whole run (under way).
+- **Cut again on 30 December.** The first cut (`37d1925056dd`) is withdrawn. Its whole run had one failure: a CI list did not name a lesson file that the new browser check reads. This cut adds that line, and the one test audit four asked for: an ordinary "Request New Question", after the last miss, is not marked as with help. No product code changed. The rest of that run was clean: 26,216 tests, 26,213 passed, 1 failed, 2 skipped; tools 2,174 of 2,174.
+- **Not done yet:** the whole run on this cut (under way).
 - **Not tried:** a live server, the whole lesson page (the browser check uses the real question screen in a small test page), a real class, a real phone, a screen reader.
 - **My Math Path is not touched.** That is a later step.
 

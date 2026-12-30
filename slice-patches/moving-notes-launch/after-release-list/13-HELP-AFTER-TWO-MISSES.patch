@@ -558,6 +558,18 @@ index 5a73d137c..8d06953ea 100644
  ]);
  
  const BY_ID = new Map(TEACHING_SETTINGS_LIST.map((entry) => [entry.id, entry]));
+diff --git a/scripts/lib/ciAreas.mjs b/scripts/lib/ciAreas.mjs
+index 6e2dce232..94474ddc0 100644
+--- a/scripts/lib/ciAreas.mjs
++++ b/scripts/lib/ciAreas.mjs
+@@ -46,6 +46,7 @@ export const RUN_EVERYTHING = [
+ export const DRIVER_LESSONS = [
+   'teacher-import-jsons/algebra1-dol1/District_DOL1_Technology_Graph_Analysis_Review.json',
+   'teacher-import-jsons/algebra1-dol3/Algebra1_DOL3_Review.json',
++  'teacher-import-jsons/algebra1-dol5/Algebra1_DOL5_Review.json',
+   'teacher-import-jsons/algebra1-module2-topic2/**',
+   'teacher-import-jsons/algebra1-module3/T1_L1_Solving_Linear_Equations.json',
+   'teacher-import-jsons/algebra1-module3/T2_L1_Solving_Systems_by_Graphing.json',
 diff --git a/src/QuestionEngine.jsx b/src/QuestionEngine.jsx
 index 0083ff852..ee22fe040 100644
 --- a/src/QuestionEngine.jsx
@@ -1082,10 +1094,10 @@ index 000000000..aa79b2c3c
 +createRoot(document.getElementById('root')).render(<Host />);
 diff --git a/tests/platform/helpAfterTwoMisses.test.mjs b/tests/platform/helpAfterTwoMisses.test.mjs
 new file mode 100644
-index 000000000..c94a69c35
+index 000000000..cbd18f0b2
 --- /dev/null
 +++ b/tests/platform/helpAfterTwoMisses.test.mjs
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,171 @@
 +// HELP AFTER TWO MISSES (functions/shared/helpAfterTwoMisses.mjs): a new
 +// question while a Practice question missed twice is still open, on the device
 +// and on the server; the teacher's choice; and "with help", which no grade reads.
@@ -1171,6 +1183,10 @@ index 000000000..c94a69c35
 +  for (const field of ['status', 'attemptCount', 'totalAttempts', 'variantIndex', 'partialCredit', 'bestPartialCredit', 'helpedVariant']) assert.equal(built.record[field], next[field], field);
 +  const claiming = send({ canonical: twice(), record: { ...next, status: 'correct', partialCredit: 100, bestPartialCredit: 100, helpedVariant: 9 } });
 +  assert.deepEqual([claiming.record.status, claiming.record.bestPartialCredit, claiming.record.helpedVariant], ['unattempted', 40, 1]);
++  const last = twice({ status: 'expired', attemptCount: 3, totalAttempts: 3 });
++  const ordinary = send({ canonical: last, record: requestReplacementQuestion(last) });
++  assert.equal(ordinary.record.variantIndex, 1);
++  assert.equal('helpedVariant' in ordinary.record, false, 'Request New Question after the last miss is not with help');
 +});
 +
 +test('the server refuses it in every other section, before two misses, for a question that cannot vary, and for the same version', () => {
