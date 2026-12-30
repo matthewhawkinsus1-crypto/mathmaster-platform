@@ -102,8 +102,9 @@ for (const [width, height] of [[1366, 768], [1024, 768], [1920, 1080]]) {
   await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
   await page.getByRole('menuitem', { name: /Edit Questions/ }).click();
   await editor.getByRole('button', { name: /Copy Safe Repair Pack Prompt|Copy AI Weight Review/ }).first().click();
-  // The pointer rests on the notice, so it stays.
-  await page.locator('.mm-toast').first().dispatchEvent('mouseover');
+  // The pointer rests on the notice, so it stays. The app hears a mouse's pointer event (ui/Toast.jsx ToastRow);
+  // a "mouseover", sent here before, held nothing, and on a slow machine the notice left before it was looked at.
+  await page.locator('.mm-toast').first().dispatchEvent('pointerover', { pointerType: 'mouse' });
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: /^More actions for .*Elimination/ }).first().click();
   await page.getByRole('menuitem', { name: 'Review / Edit Setup' }).first().click();
