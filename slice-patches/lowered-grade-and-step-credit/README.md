@@ -34,7 +34,7 @@ None of the patches changes or regrades a stored record. The table is for the fi
 | Gradebook, student's Grades page, and teacher pages that read the same grade | the right grade the next time the page opens | the same |
 | Google Classroom | the grade already sent stays until something next sends that student's grade for the lesson | no change; it is right already |
 | TEAMS | the next Sync replaces a number MathMaster wrote | the same |
-| TEAMS, a number typed by hand | a higher one stays, and a lower one is raised to the right grade | see the next table |
+| TEAMS, a number typed by hand | one at or above the right grade stays, and a lower one is raised to it, no longer past it | see the next table |
 
 **2, where a teacher typed in TEAMS after MathMaster wrote 20.** The first three rows are a zero for cheating. Today MathMaster's own number there is 20, not 0, so TEAMS never gets the zero.
 
@@ -47,7 +47,7 @@ None of the patches changes or regrades a stored record. The table is for the fi
 | lowered to 10 (worth 3), 10 typed | raises it to 20 | keeps 10 |
 | lowered to 10 (worth 3), 0 typed | raises it to 20 | raises it to 3 |
 
-**Where MathMaster already raised a typed number to 20,** it counts that 20 as its own. The next Sync writes 3, or 0 for a cheating zero. The number the teacher typed does not come back.
+**Where MathMaster already raised a typed number to 20,** it counts that 20 as its own. The next Sync writes 3, or 0 for a cheating zero. The number the teacher typed does not come back. The same is true after a Recovery: a typed number MathMaster already raised goes to the right grade, not back to what was typed.
 
 - MathMaster also publishes to TEAMS on a schedule, so the teacher need not press anything first.
 - **Release the website and the functions together.** Between the two, the pages and the scheduled TEAMS publish can show different grades.
@@ -80,6 +80,7 @@ The first two also apply after `../moving-notes-launch/04-FINISH-THE-EXAMPLE.pat
 - They cover question values, a question taken out, a plan with fewer questions, a passed due date, zeros and raises, a Recovery or a Challenge over a teacher's grade, and 120 made-up lessons.
 - Related tests on `main` with the pair: 5,133 run, none failed, 2 skipped.
 - **Patch 3 has its own test,** `newDolQuestionStepCredit.test.mjs`: 4 of 11 fail without it, none with it. Related tests on the launch line's base with all three: 937 run, none failed.
+- **Audit four:** take patches 1 and 2, as a pair, once the whole run is clean. It has not yet reported on patch 3 or the script.
 - **The whole run on all three is not finished.**
 
 ## How many
