@@ -1,0 +1,222 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 4e2622d92..91b55229c 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -169,9 +169,9 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `ANTHROPIC_KEY_BOUND` | `functions/lib/config.js`, with the server's own setting `platformSettings/aiProvider` (`functions/lib/aiProvider.js`; the owner's AI-13, 2026-12-22) | off | give the AI functions the `ANTHROPIC_API_KEY` secret, so that, once an operator also sets `provider: "anthropic"`, every teacher AI request goes to Anthropic instead of today's two providers (`docs/plans/switch-ledger/notes/provider-move.md`) | `anthropicProvider.test.mjs` ("as shipped nothing goes to Anthropic", which also checks that no function names the secret), `lessonDraftFunction.test.mjs` ("with no provider setting today's provider is asked"). Off, each request reads the setting once |
+ | `AUTHORING_CARDS` | `src/platform/contract/authoringCards.js` (the owner's AI-1 to AI-14, 2026-12-22) | off | add "How to write each action" to the AI's instructions: one card and one example for each action, and only the actions that suit the course (`docs/plans/switch-ledger/notes/authoring-cards.md`, which names the marking faults mended before it) | `authoringCards.test.mjs` ("with the switch off, the instructions have no cards", "with the switch on, only the cards and the list of names are different") |
+ | `CALCULATOR_TECHNIQUES` | `functions/shared/learningDesignSwitches.mjs` (calculator technique trainings, design `docs/plans/2026-12-17-staar-calculator-technique-trainings.md`; the build defines `globalThis.__CALCULATOR_TECHNIQUES__` from it, `vite.config.js`) | off | register the `calculatorTechnique` tool (G1, solve by graphing each side, graded by stages from the calculator's state and named actions), keep G9's evidence (test the answer choices: a count of choices tried) beside `calculatorUsed` in an attempt, and answer `listClassTechniqueStages` | `calculatorTechniqueSwitch.test.mjs` (the build's value is the constant; registered nowhere; a technique item cannot be validated, and ingestion holds one for the teacher), `calculatorTechniqueGraderOff.test.mjs`, `calculatorTechniqueAnswerChoicesOff.test.mjs` (the stored attempt byte for byte as before), `calculatorTechniqueClassStages.test.mjs` (the function refuses before it reads); the build's every file is `main`'s (`slice-patches/README.md` on `claude/lane-calculator-techniques`) |
+-| `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | off | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is off as shipped", "off, a replay carries nothing to move", "off, the player draws the still lines") |
+-| `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+-| `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded, recorded or kept | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
++| `MOVING_EXPLANATIONS` | `functions/shared/learningDesignSwitches.mjs` (moving explanations, design `docs/plans/2026-12-22-moving-mini-explanations-design.md`; the build defines `globalThis.__MOVING_EXPLANATIONS__` from it, `vite.config.js`) | on | act an example's step out in the example player: the terms of an equation move, and what a step adds to a graph arrives one part at a time, on Next, with a Play button; drawn from the replay's own data, no video, no sound, still under reduced motion | `movingExplanationsOff.test.mjs` ("the switch is on, and the build is given the same constant", "off, a replay carries nothing to move", "off, the player draws the still lines") |
++| `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | on | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is on; off, nothing is offered, saved or drawn, whatever an assignment says) |
++| `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | on | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded, recorded or kept | `notesWatchIt.test.mjs` ("on, and the build is told so; off, nothing is stored and no card or teacher is offered it") |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index 43d04a0bb..90b607b40 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
+-{"key":"52403e8fb870d699","at":"+54,10","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"4885121dfc025d2f","at":"+35","box":"a","what":"on, only on the owner's yes: Moving explanations, Classwork notes and Watch it: on (docs/plans/switch-ledger/notes)"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+-{"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
++{"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"},
++{"key":"b627c6f0884621ce","at":"+41","box":"a","what":"on, only on the owner's yes: Moving explanations, Classwork notes and Watch it: on (docs/plans/switch-ledger/notes)"},
++{"key":"bd3802718913bbc3","at":"+45","box":"a","what":"on, only on the owner's yes: Moving explanations, Classwork notes and Watch it: on (docs/plans/switch-ledger/notes)"},
++{"key":"cd1ea0fb3c8a4b87","at":"+52,11","box":"a","what":"on, only on the owner's yes: Moving explanations, Classwork notes and Watch it: on (docs/plans/switch-ledger/notes)"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/classwork-notes.md b/docs/plans/switch-ledger/notes/classwork-notes.md
+index df28247ae..917ad1be3 100644
+--- a/docs/plans/switch-ledger/notes/classwork-notes.md
++++ b/docs/plans/switch-ledger/notes/classwork-notes.md
+@@ -10,3 +10,9 @@ Every hunk is box **b**. Off, Pre-Flight does not offer notes, nothing about the
+ - `TeacherWorkspace.jsx`, `workspaceAssignmentActions.js`, `LessonPreflightModal.jsx`: the teacher's setting, `classworkNotes: { on, cards }` on the assignment.
+ 
+ What a student fills in is kept with that student's drafts for the assignment (`studentWorkspaceDrafts`): no new collection and no rule change.
++
++## NOTES-ON: the switch, as a patch of its own
++
++**For the owner's yes only.** It sets `CLASSWORK_NOTES` to true. No assignment gets notes from it: each teacher ticks them, lesson by lesson. It needs a website release and no server or rule change. The ledger's other rows here are boxed (b), "behind a switch that is off"; with this in, they are what the owner turned on. To turn it back: the constant to false, and a website release; the cards teachers wrote stay on their assignments, unread.
++
++One test pinned it off, in `classworkNotes.test.mjs`. It now pins on and still checks that every place asks the switch first.
+diff --git a/docs/plans/switch-ledger/notes/moving-explanations.md b/docs/plans/switch-ledger/notes/moving-explanations.md
+index 4b82039c9..6236b6dd6 100644
+--- a/docs/plans/switch-ledger/notes/moving-explanations.md
++++ b/docs/plans/switch-ledger/notes/moving-explanations.md
+@@ -13,3 +13,9 @@ Every hunk is box **b**: off, a worked example is drawn and played as it was.
+ 
+ - `movingStage.js` (`withPlaneStages`) and the hunks in `planeReplay.js`: with the switch on, each step of a graph example also says what it adds to the picture. Off, the replay is returned as it was.
+ - `MovingBoard.jsx` (`MovingPlane`), `movingPlan.js`, and the hunks in `WorkedExamplePlayer.jsx`: what a step adds comes in one part at a time, on the player's own figure. `PlaneFigure`'s `arrive` is undefined off, so its marks have no `style`, as before; the why is drawn where it was.
++
++## MOVING-ON: the switch, as a patch of its own
++
++**For the owner's yes only.** It sets `MOVING_EXPLANATIONS` to true. It needs a website release and no server change. The ledger's other rows here are boxed (b), "behind a switch that is off"; with this in, they are what the owner turned on. To turn it back: the constant to false, and a website release.
++
++One test file pinned it off, `movingExplanationsOff.test.mjs`. Its first test now pins on; its other two stand the switch off by name and check the same things as before, so off still means off.
+diff --git a/docs/plans/switch-ledger/notes/notes-watch-it.md b/docs/plans/switch-ledger/notes/notes-watch-it.md
+index 3d30fcc49..a529a0105 100644
+--- a/docs/plans/switch-ledger/notes/notes-watch-it.md
++++ b/docs/plans/switch-ledger/notes/notes-watch-it.md
+@@ -12,3 +12,9 @@ Every hunk is box **b**. Off, the built files are the same, file for file and by
+ - `WorkedExamplePlayer.jsx`: on a note card its last button says "Back to the note".
+ 
+ Watching is not graded, not recorded and not kept. No collection, rule or server change.
++
++## ALL-THREE-ON: the switch, with the two it needs
++
++**For the owner's yes only.** It sets `NOTES_WATCH_IT`, `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` to true. No card gets a button from it: each teacher picks. A website release, no server change.
++
++One test pinned it off, the first in `notesWatchIt.test.mjs`. It now pins on, and still checks that off stores and offers nothing.
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index bd4069cf5..6100b1e5c 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -32,34 +32,34 @@ export const CALCULATOR_TECHNIQUES = false;
+ 
+ /*
+  * MOVING_EXPLANATIONS: the steps of a worked example the tool itself plays move
+- * (docs/plans/2026-12-22-moving-mini-explanations-design.md). OFF as shipped.
++ * (docs/plans/2026-12-22-moving-mini-explanations-design.md). ON, on the owner's yes.
+  * Only the browser reads it: vite.config.js defines
+  * globalThis.__MOVING_EXPLANATIONS__ from it, so off, no line of it is in the
+  * build. Off, an example is drawn as the still lines it has always been.
+  * tests/platform/movingExplanations.test.mjs holds both states.
+  */
+-export const MOVING_EXPLANATIONS = false;
++export const MOVING_EXPLANATIONS = true;
+ 
+ /*
+  * CLASSWORK_NOTES: a teacher may open Classwork with fill-in-the-word note
+- * cards (docs/plans/2026-12-22-guided-notes-design.md). OFF as shipped. Only
++ * cards (docs/plans/2026-12-22-guided-notes-design.md). ON, on the owner's yes. Only
+  * the browser reads it: vite.config.js defines globalThis.__CLASSWORK_NOTES__
+  * from it. Off, Pre-Flight does not offer them, nothing about them is saved,
+  * and a student sees none, whatever an assignment says. Turning it on turns
+  * no notes on: that is each teacher's choice, assignment by assignment.
+  * tests/platform/classworkNotes.test.mjs holds both states.
+  */
+-export const CLASSWORK_NOTES = false;
++export const CLASSWORK_NOTES = true;
+ 
+ /*
+  * NOTES_WATCH_IT: a note card may carry a "Watch it" button that plays a moving
+  * example under the card (docs/plans/2026-12-22-guided-notes-design.md, section
+- * 3, Card 2). OFF as shipped. It needs both switches above: vite.config.js
++ * 3, Card 2). ON, on the owner's yes. It needs both switches above: vite.config.js
+  * defines globalThis.__NOTES_WATCH_IT__ true only when all three are on. The
+  * teacher picks which cards have it. Only the browser reads it; off, no line of
+  * it is in the build. tests/platform/notesWatchIt.test.mjs holds both states.
+  */
+-export const NOTES_WATCH_IT = false;
++export const NOTES_WATCH_IT = true;
+ 
+ /*
+  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index e5d862d2e..a0a98b491 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -118,8 +118,8 @@ test('the record is kept with the student\'s drafts, belongs to no question, and
+   assert.equal(seen.status, DRAFT_RECOVERY_STATUS.NOT_A_RESPONSE_DRAFT);
+ });
+ 
+-test('the switch is off as shipped, and every place that offers, saves or draws notes asks it first', async () => {
+-  assert.equal(CLASSWORK_NOTES, false);
++test('the switch is on, and every place that offers, saves or draws notes asks it first', async () => {
++  assert.equal(CLASSWORK_NOTES, true);
+   const { default: config } = await import('../../vite.config.js');
+   const built = await config({ command: 'build', mode: 'production' });
+   assert.equal(built.define['globalThis.__CLASSWORK_NOTES__'], JSON.stringify(CLASSWORK_NOTES));
+diff --git a/tests/platform/movingExplanationsOff.test.mjs b/tests/platform/movingExplanationsOff.test.mjs
+index b1405aab7..8bb7a1e36 100644
+--- a/tests/platform/movingExplanationsOff.test.mjs
++++ b/tests/platform/movingExplanationsOff.test.mjs
+@@ -1,11 +1,11 @@
+ /*
+- * MOVING EXPLANATIONS, AS SHIPPED: OFF
++ * MOVING EXPLANATIONS: SHIPPED ON, AND WHAT OFF STILL MEANS
+  * (docs/plans/2026-12-22-moving-mini-explanations-design.md).
+  *
+  * One constant, functions/shared/learningDesignSwitches.mjs, which the build
+- * reads through vite.config.js. This file runs with it as committed: a replay
+- * carries no parts to move, and the player draws the still lines and nothing
+- * of the moving picture. The "on" half is movingExplanations.test.mjs.
++ * reads through vite.config.js. Off, stood off here by name: a replay carries no
++ * parts to move, and the player draws the still lines and nothing of the moving
++ * picture, so the switch can be turned back. The "on" half is movingExplanations.test.mjs.
+  */
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+@@ -18,12 +18,13 @@ import { replayPlaneExample } from '../../src/platform/supports/workedExample/pl
+ import { replayStepAlgebra, stepAlgebraMovesFor } from '../../src/platform/supports/workedExample/stepAlgebraReplay.js';
+ 
+ const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++// Off, by name, before anything is played: with no build here the code would read the shipped constant.
++globalThis.__MOVING_EXPLANATIONS__ = false;
+ const equation = '5x + 3 = 2x - 9';
+ const replay = replayStepAlgebra({ equation, moves: stepAlgebraMovesFor(equation) });
+ 
+-test('the switch is off as shipped, and the build is given the same constant', async () => {
+-  assert.equal(MOVING_EXPLANATIONS, false);
+-  assert.equal(globalThis.__MOVING_EXPLANATIONS__, undefined);
++test('the switch is on, and the build is given the same constant', async () => {
++  assert.equal(MOVING_EXPLANATIONS, true);
+   assert.match(read('vite.config.js'), /import \{ MOVING_EXPLANATIONS \} from '\.\/functions\/shared\/learningDesignSwitches\.mjs'/);
+   const { default: config } = await import('../../vite.config.js');
+   const built = await config({ command: 'build', mode: 'production' });
+@@ -39,7 +40,7 @@ test('off, a replay carries nothing to move', () => {
+ });
+ 
+ test('off, the player draws the still lines and none of the moving picture, even if handed the parts', async () => {
+-  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__MOVING_EXPLANATIONS__': 'false' } });
+   try {
+     const { default: Player } = await server.ssrLoadModule('/src/platform/supports/workedExample/WorkedExamplePlayer.jsx');
+     const step = { ...replay.steps[0], board: { ...replay.steps[0].board, stage: { kind: 'lines' } } };
+diff --git a/tests/platform/notesWatchIt.test.mjs b/tests/platform/notesWatchIt.test.mjs
+index 4eebae227..21fd70ced 100644
+--- a/tests/platform/notesWatchIt.test.mjs
++++ b/tests/platform/notesWatchIt.test.mjs
+@@ -23,11 +23,11 @@ const switchedOn = (run) => {
+   try { return run(); } finally { names.forEach((name, index) => { globalThis[name] = before[index]; }); }
+ };
+ 
+-test('off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it', async () => {
+-  assert.equal(NOTES_WATCH_IT, false);
++test('on, and the build is told so; off, nothing is stored and no card or teacher is offered it', async () => {
++  assert.equal(NOTES_WATCH_IT, true);
+   const { default: config } = await import('../../vite.config.js');
+   const built = await config({ command: 'build', mode: 'production' });
+-  assert.equal(built.define['globalThis.__NOTES_WATCH_IT__'], 'false');
++  assert.equal(built.define['globalThis.__NOTES_WATCH_IT__'], 'true');
+   // It plays a moving example on a note card: without either of those it is off whatever it says.
+   assert.match(read('vite.config.js'), /JSON\.stringify\(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS\)/);
+   assert.deepEqual(classworkNotesSetting({ on: true, cards: [LINE], watch: ['q1'] }), { on: true, cards: [LINE] });
+diff --git a/vite.config.js b/vite.config.js
+index 4cdb7ba46..cd935504b 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -88,13 +88,13 @@ export default defineConfig(() => {
+       // Calculator technique items (functions/shared/learningDesignSwitches.mjs), OFF
+       // as shipped: the tool and every technique branch fold out of the build.
+       'globalThis.__CALCULATOR_TECHNIQUES__': JSON.stringify(CALCULATOR_TECHNIQUES),
+-      // Worked examples whose steps move (the same module), OFF as shipped: folded out.
++      // Worked examples whose steps move (the same module), ON; off, folded out.
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
+       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
+-      // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
++      // Classwork's fill-in-the-word notes (the same module), ON; off, folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+-      // "Watch it" on a note card (the same module), OFF as shipped: folded out. It plays a moving example, so it needs both.
++      // "Watch it" on a note card (the same module), ON; off, folded out. It plays a moving example, so it needs both.
+       'globalThis.__NOTES_WATCH_IT__': JSON.stringify(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
