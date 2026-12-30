@@ -1,6 +1,6 @@
 # "Practice", not "practise"
 
-Two patches on `d2f9ed119`, in this order. The owner asked for it on 29 December 2026. It is a visible change, and **he said yes to both on 30 December (Q700)**, to ship with the launch releases. **Audit eight: take, with one test made stricter. That is done here.** **Cut again after that (audit to read the difference):** the whole platform suite showed one more test that pins these words, by a sha256 over 600 made-up students (`assignmentAverageSecureAtMost`). Its value was made again. Every changed letter is an "s" to a "c", in three sentences; the product is the same.
+Two patches on `d2f9ed119`, in this order. The owner asked for it on 29 December 2026. It is a visible change, and **he said yes to both on 30 December (Q700)**, to ship with the launch releases. **Audit eight: take, with one test made stricter. That is done here.** **Cut again after that, and audited again: take, the third patch too.** The whole platform suite showed one more test that pins these words, by a sha256 over 600 made-up students (`assignmentAverageSecureAtMost`). Its value was made again. Every changed letter is an "s" to a "c", in three sentences; the product is the same.
 
 | Patch | sha256 | Tree after it |
 | --- | --- | --- |
@@ -18,4 +18,5 @@ The second: the four sentences only a teacher or an author reads, listed in `doc
   string of `src/` and `functions/` and fails on a new British one. Ledger exit 0, lint, the hosting build and the budget pass.
 - **On the tip `8fc1afd0b`:** the code joins by itself. Two ledger record files clash (`weeklyPathGrade.mjs.json`, `progressPresentation.js.json`): keep both sides, in key order.
 - **With the goal-setting patches and their switch:** joins with no clash.
-- **Whole platform and tools suites on the pair:** running as this is written.
+- **Whole platform and tools suites on the pair:** platform 25,342 tests, 25,338 passed, 2 skipped, 2 failed; tools 2,165 of 2,165. That run was on the cut before the last one.
+  One failure was the fingerprint above. The other was a log file an earlier emulator run left in the scratch copy (`deploymentVouches`). Both files pass now, 9 of 9 and 13 of 13. The whole suite was not run again on the last cut, which differs in that one test only.
