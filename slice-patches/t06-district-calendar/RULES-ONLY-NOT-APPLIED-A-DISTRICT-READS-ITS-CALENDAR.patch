@@ -1,29 +1,33 @@
 diff --git a/firestore.rules b/firestore.rules
-index 3f643c16d43ae880c8105b641cd97c21f1d930f4..8f290374e5183dbd14e7a7cee66324b329d4b183 100644
+index 3f643c16d43ae880c8105b641cd97c21f1d930f4..3fef12e3dcb2788f3cb74ed0117190ce199c2392 100644
 --- a/firestore.rules
 +++ b/firestore.rules
-@@ -3101,11 +3101,13 @@ service cloud.firestore {
+@@ -3101,11 +3101,17 @@ service cloud.firestore {
      // teachers save it, as they do the shared ones at /settings. Asked of the
      // sign-in alone, whether the district switch is on or off: a sign-in with
      // no district, or another one, is refused, the root administrator's too
 -    // (tests/rules/districtOwnSettings.test.mjs).
 +    // (tests/rules/districtOwnSettings.test.mjs). Its calendar (closed days and
-+    // course list) is read the same way, and saved by the server alone
++    // course list) is read by its students, its teachers and its administrators,
++    // and saved by the server alone
 +    // (tests/rules/districtCalendarRules.test.mjs).
      match /districts/{districtId} {
++      function readsCalendar() {
++        return teacher() || request.auth.token.get('role', '') == 'student' || districtAdmin();
++      }
        allow read, write: if false;
        match /settings/{settingId} {
 -        allow get: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && signedIn();
-+        allow get: if isCallerDistrict(districtId) && (teacherManagedSettingsDoc(settingId) || settingId == 'calendar') && signedIn();
++        allow get: if isCallerDistrict(districtId) && (teacherManagedSettingsDoc(settingId) || (settingId == 'calendar' && readsCalendar())) && signedIn();
          allow create, update, delete: if isCallerDistrict(districtId) && teacherManagedSettingsDoc(settingId) && teacher() && noDistrictKey();
        }
        match /status/{statusId} { allow read, write: if false; }
 diff --git a/tests/rules/districtCalendarRules.test.mjs b/tests/rules/districtCalendarRules.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f9b7162da38e26c40c2d2a0e288d01bfde28a81d
+index 0000000000000000000000000000000000000000..f0231bfb9862a315212cc26cb5eb8ca85148037d
 --- /dev/null
 +++ b/tests/rules/districtCalendarRules.test.mjs
-@@ -0,0 +1,91 @@
+@@ -0,0 +1,103 @@
 +import test, { after, before, beforeEach } from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readFile } from 'node:fs/promises';
@@ -34,8 +38,8 @@ index 0000000000000000000000000000000000000000..f9b7162da38e26c40c2d2a0e288d01bf
 +import { emulatorAddress } from './helpers/districtIsolationRunner.mjs';
 +
 +// A DISTRICT'S OWN CALENDAR, districts/{id}/settings/calendar (its closed days and its course list), through the real
-+// Security Rules in the Firestore emulator: read by that district's own people, one document at a time, as they read
-+// its bell schedule. Refused to every other district, to a sign-in with no district and to somebody signed out. NOBODY
++// Security Rules in the Firestore emulator: read by that district's own students, teachers and administrators, one
++// document at a time. Refused to every other district, to a sign-in with no district and to somebody signed out. NOBODY
 +// writes it from a browser, its own administrator included: the server does. The same whether the district switch is
 +// absent, off or on.
 +//
@@ -47,6 +51,7 @@ index 0000000000000000000000000000000000000000..f9b7162da38e26c40c2d2a0e288d01bf
 +  'a student': { role: 'student', studentId: 'S_1' },
 +  'a teacher': { role: 'teacher' },
 +  'a district administrator': { role: 'teacher', districtAdmin: true },
++  'a district administrator whose sign-in has the label alone': { districtAdmin: true },
 +  'the root administrator': { role: 'teacher', admin: true, rootAdmin: true },
 +};
 +let env;
@@ -90,6 +95,17 @@ index 0000000000000000000000000000000000000000..f9b7162da38e26c40c2d2a0e288d01bf
 +    }
 +    for (const token of Object.values(ROLES)) for (const none of [{}, { district: '' }, { district: null }]) await assertFails(getDoc(calendar(signIn({ ...token, ...none }), DISTRICT_A)));
 +    await assertFails(getDoc(calendar(env.unauthenticatedContext().firestore(), DISTRICT_A)));
++  });
++
++  test(`the switch ${state}: an account with no role reads nothing`, async () => {
++    await prepare();
++    const past = Math.floor(Date.now() / 1000) - 60;
++    for (const token of [{}, { role: '' }, { role: null }, { role: 'visitor' }, { role: 'visitor', districtAdmin: 'true' }, { districtAdmin: true, districtEntryUntil: past }]) {
++      const db = signIn({ ...token, district: DISTRICT_A });
++      await assertFails(getDoc(calendar(db, DISTRICT_A)));
++      await assertFails(watched(calendar(db, DISTRICT_A)));
++      for (const write of writes(db, DISTRICT_A)) await assertFails(write());
++    }
 +  });
 +
 +  test(`the switch ${state}: nobody writes one from a browser, whatever they are and wherever they are from`, async () => {

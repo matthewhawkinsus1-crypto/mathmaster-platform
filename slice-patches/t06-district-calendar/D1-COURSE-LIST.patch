@@ -12,13 +12,13 @@ index e903d3e5dfbf26592fe976cfb7f7a9124d0072b8..264b59516b7625dd7e365093709852b6
  | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
 diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
-index 57e75339cd800322d3f230c9afa9778f50a5a9e4..6f701e942ca74a19860cc42cdb8a62ee847a0980 100644
+index 251554b8f12e828f3a76594e140c74d57d9aa309..c25b46df9bf5984ac4e23a236deb03be31134a53 100644
 --- a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"ed4b8269cb7c6100","at":"+1,143 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
-+{"key":"89bdeea2e25862ba","at":"+1,147 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
+-{"key":"af2f446bd2488659","at":"+1,144 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"b0b920313811de77","at":"+1,147 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 index 50b0315f6bf8cd5e452ad22df90e587568904873..46e0cad4530993ef505a7ca9797e0805f2887df8 100644
@@ -125,16 +125,17 @@ index 0000000000000000000000000000000000000000..5f10a7e7df5bff5e5d0de6d2c8d9c69c
 +{"key":"aea8c05f198d14a0","at":"+31","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"}
 +]
 diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
-index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb11891e24 100644
+index ec01ea924eb6f979cdeba5adde17e08caf9c1094..ea02e776d1873b03e7efefe78ae4ea96b61d6398 100644
 --- a/functions/lib/ownCalendarStore.js
 +++ b/functions/lib/ownCalendarStore.js
-@@ -2,10 +2,12 @@
+@@ -2,11 +2,12 @@
  
  /**
   * A DISTRICT'S OWN CALENDAR, IN THE DATABASE: the one module that reads or writes districts/{id}/settings/calendar,
-- * { years, revision, savedAt, savedBy } (what a school year is: functions/shared/ownCalendar.mjs).
-+ * { years, courses, revision, savedAt, savedBy } (what a school year and a course list are: functions/shared/
-+ * ownCalendar.mjs).
+- * { years, revision, savedAt } (what a school year is: functions/shared/ownCalendar.mjs). Who saved it is in the audit
+- * log alone: a district's own people may come to read this document.
++ * { years, courses, revision, savedAt } (what a school year and a course list are: functions/shared/ownCalendar.mjs).
++ * Who saved it is in the audit log alone: a district's own people may come to read this document.
   *
   *   readOwnCalendar(db, { auth })                            the caller's own district's, for its teachers
 - *   saveOwnCalendar(db, { auth, calendar, baseRevision })    one school year, by its own administrator
@@ -143,7 +144,7 @@ index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb
   *   loadOwnCalendar(db, district)                            hold it for this instance's look-ups (closedDays.mjs)
   *
   * WHOSE IT IS comes from the sign-in, never from the request: there is no argument for another district.
-@@ -61,12 +63,12 @@ async function callerOf(auth, { toSave }) {
+@@ -62,12 +63,12 @@ async function callerOf(auth, { toSave }) {
  
  /** What is stored: { years, revision }, years null and revision 0 with no document. Throws when a document is not right. */
  const stored = (snapshot, loaded) => {
@@ -160,7 +161,7 @@ index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb
  };
  
  /** The caller's own district's school years, or null, and their revision (0 for none), which a save names. */
-@@ -78,9 +80,9 @@ async function readOwnCalendar(db, { auth } = {}) {
+@@ -79,9 +80,9 @@ async function readOwnCalendar(db, { auth } = {}) {
  const inWords = (dateKey) => new Date(`${dateKey}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
  
  /** One school year for the caller's own district: the record and one audit line, in one transaction. */
@@ -172,7 +173,7 @@ index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb
    if (problems.length) throw new HttpsError("invalid-argument", problems.join(" "));
    if (!Number.isInteger(baseRevision) || baseRevision < 0) throw new HttpsError("invalid-argument", "Say which calendar this changes.");
    const at = now();
-@@ -91,6 +93,7 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
+@@ -92,6 +93,7 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
    const stamp = await districtStampFor(auth);
    const revision = baseRevision + 1;
    let years;
@@ -180,7 +181,7 @@ index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb
    await db.runTransaction(async (transaction) => {
      const snapshot = await transaction.get(ref);
      const before = stored(snapshot, loaded);
-@@ -98,26 +101,27 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
+@@ -99,26 +101,27 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
      const had = before.years ?? loaded.yearsWithoutOwn(district);
      years = loaded.withSchoolYear(had, calendar);
      if (!years) throw new HttpsError("failed-precondition", "This school year runs into two others. Check its first and last day.");
@@ -190,8 +191,8 @@ index c4d21a2832b13e60ab44a6684fd4426288f54bf0..bb281089fd774edbd07e9eca1f86d9fb
      if (tooLate.length) {
        throw new HttpsError("failed-precondition", `A closed day can be taken away only while it is ${DAYS_TO_TAKE_AWAY} days off or more. Keep ${tooLate.map(inWords).join(", ")}.`);
      }
--    transaction.set(ref, stamp(ref, { years, revision, savedAt: new Date(at).toISOString(), savedBy: auth.uid }, { stored: snapshot }));
-+    transaction.set(ref, stamp(ref, { years, courses: offered, revision, savedAt: new Date(at).toISOString(), savedBy: auth.uid }, { stored: snapshot }));
+-    transaction.set(ref, stamp(ref, { years, revision, savedAt: new Date(at).toISOString() }, { stored: snapshot }));
++    transaction.set(ref, stamp(ref, { years, courses: offered, revision, savedAt: new Date(at).toISOString() }, { stored: snapshot }));
      transaction.create(auditRef, stamp(auditRef, {
 -      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, at: new Date(at).toISOString(),
 +      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, courses: offered, at: new Date(at).toISOString(),
@@ -418,7 +419,7 @@ index 49d3db70d05b8d4acec0ce2846c0774fff276e47..4f6153e11d85bcc7b4cf87fc92ae7e0d
                    <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : 'Students can still receive individual enrichment when evidence shows advanced readiness.'}</td>
                  </tr>
 diff --git a/tests/integration/ownCalendar/ownCalendar.test.mjs b/tests/integration/ownCalendar/ownCalendar.test.mjs
-index e7eed3308b863d3196077654cea55a5d0a766643..06ae904f8ff7bd2970821941963741ce87c1ea67 100644
+index f6850613ae0d88e30ec634cdfcd88491ed75c1c7..a363d0a051b9154e07938ada59f294d34b678621 100644
 --- a/tests/integration/ownCalendar/ownCalendar.test.mjs
 +++ b/tests/integration/ownCalendar/ownCalendar.test.mjs
 @@ -19,7 +19,8 @@ import test from 'node:test';
@@ -435,12 +436,12 @@ index e7eed3308b863d3196077654cea55a5d0a766643..06ae904f8ff7bd2970821941963741ce
    const before = (await place(C).get()).data();
    const answer = await store.saveOwnCalendar(db, { auth: adminOf(B), district: C, districtId: C, calendar: calendar([day('2026-11-11', 'Second only'), day('2026-11-13')]), baseRevision: 1, now });
    assert.equal(answer.revision, 2);
--  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['revision', 'savedAt', 'savedBy', 'years']);
-+  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['courses', 'revision', 'savedAt', 'savedBy', 'years']);
+-  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['revision', 'savedAt', 'years'], 'who saved it is not in what may be read');
++  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['courses', 'revision', 'savedAt', 'years'], 'who saved it is not in what may be read');
    assert.deepEqual((await place(C).get()).data(), before);
    assert.deepEqual((await store.readOwnCalendar(db, { auth: adminOf(B), district: C })).years[0].closedDays.length, 2);
    assert.equal((await place(A).get()).exists, false);
-@@ -177,6 +178,22 @@ on('next school year is added, this one stays, and old work keeps its dates', as
+@@ -179,6 +180,22 @@ on('next school year is added, this one stays, and old work keeps its dates', as
    assert.equal(ownDue(A, '2026-10-08T22:00:00.000Z'), shipped);
  });
  
@@ -463,7 +464,7 @@ index e7eed3308b863d3196077654cea55a5d0a766643..06ae904f8ff7bd2970821941963741ce
  on('the 14 days are counted on the district\'s own clock', async () => {
    await store.saveOwnCalendar(db, { auth: adminOf(B), calendar: calendar([day('2026-10-15')]), baseRevision: 0, now });
    // Ten at night on 1 October there, already the 2nd in UTC: the 15th is still 14 days off.
-@@ -185,7 +202,7 @@ on('the 14 days are counted on the district\'s own clock', async () => {
+@@ -187,7 +204,7 @@ on('the 14 days are counted on the district\'s own clock', async () => {
  
  on('a document that is not right is refused: to read, to load, and to save over', async () => {
    const good = calendar([day('2026-11-11')]);

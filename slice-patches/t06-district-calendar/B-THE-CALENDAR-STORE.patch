@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..57e75339cd800322d3f230c9afa9778f50a5a9e4
+index 0000000000000000000000000000000000000000..251554b8f12e828f3a76594e140c74d57d9aa309
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"ed4b8269cb7c6100","at":"+1,143 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"af2f446bd2488659","at":"+1,144 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 index 436115641471d751e00d5ab14dae28377c4c7339..50b0315f6bf8cd5e452ad22df90e587568904873 100644
@@ -66,15 +66,16 @@ index dd38769b45fbe072e83f77b648ae4487224f2525..0d700d940afd7fbb20b00db3a03cf1d1
  ]
 diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..c4d21a2832b13e60ab44a6684fd4426288f54bf0
+index 0000000000000000000000000000000000000000..ec01ea924eb6f979cdeba5adde17e08caf9c1094
 --- /dev/null
 +++ b/functions/lib/ownCalendarStore.js
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,146 @@
 +"use strict";
 +
 +/**
 + * A DISTRICT'S OWN CALENDAR, IN THE DATABASE: the one module that reads or writes districts/{id}/settings/calendar,
-+ * { years, revision, savedAt, savedBy } (what a school year is: functions/shared/ownCalendar.mjs).
++ * { years, revision, savedAt } (what a school year is: functions/shared/ownCalendar.mjs). Who saved it is in the audit
++ * log alone: a district's own people may come to read this document.
 + *
 + *   readOwnCalendar(db, { auth })                            the caller's own district's, for its teachers
 + *   saveOwnCalendar(db, { auth, calendar, baseRevision })    one school year, by its own administrator
@@ -175,7 +176,7 @@ index 0000000000000000000000000000000000000000..c4d21a2832b13e60ab44a6684fd44262
 +    if (tooLate.length) {
 +      throw new HttpsError("failed-precondition", `A closed day can be taken away only while it is ${DAYS_TO_TAKE_AWAY} days off or more. Keep ${tooLate.map(inWords).join(", ")}.`);
 +    }
-+    transaction.set(ref, stamp(ref, { years, revision, savedAt: new Date(at).toISOString(), savedBy: auth.uid }, { stored: snapshot }));
++    transaction.set(ref, stamp(ref, { years, revision, savedAt: new Date(at).toISOString() }, { stored: snapshot }));
 +    transaction.create(auditRef, stamp(auditRef, {
 +      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, at: new Date(at).toISOString(),
 +    }));
@@ -404,10 +405,10 @@ index 0000000000000000000000000000000000000000..e085053be62403ae3da701e94a77a72f
 +}
 diff --git a/tests/integration/ownCalendar/ownCalendar.test.mjs b/tests/integration/ownCalendar/ownCalendar.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e7eed3308b863d3196077654cea55a5d0a766643
+index 0000000000000000000000000000000000000000..f6850613ae0d88e30ec634cdfcd88491ed75c1c7
 --- /dev/null
 +++ b/tests/integration/ownCalendar/ownCalendar.test.mjs
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,245 @@
 +// A DISTRICT'S OWN CALENDAR, IN THE EMULATOR (functions/lib/ownCalendarStore.js), against a real Firestore through
 +// the real Admin SDK, with OWN_CALENDAR stood in on (it is OFF as shipped, and nothing calls the store):
 +//
@@ -496,7 +497,7 @@ index 0000000000000000000000000000000000000000..e7eed3308b863d3196077654cea55a5d
 +  const before = (await place(C).get()).data();
 +  const answer = await store.saveOwnCalendar(db, { auth: adminOf(B), district: C, districtId: C, calendar: calendar([day('2026-11-11', 'Second only'), day('2026-11-13')]), baseRevision: 1, now });
 +  assert.equal(answer.revision, 2);
-+  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['revision', 'savedAt', 'savedBy', 'years']);
++  assert.deepEqual(Object.keys((await place(B).get()).data()).sort(), ['revision', 'savedAt', 'years'], 'who saved it is not in what may be read');
 +  assert.deepEqual((await place(C).get()).data(), before);
 +  assert.deepEqual((await store.readOwnCalendar(db, { auth: adminOf(B), district: C })).years[0].closedDays.length, 2);
 +  assert.equal((await place(A).get()).exists, false);
@@ -555,6 +556,8 @@ index 0000000000000000000000000000000000000000..e7eed3308b863d3196077654cea55a5d
 +  await store.saveOwnCalendar(db, { auth: adminOf(B), calendar: calendar([day('2026-11-11')]), baseRevision: 0, now });
 +  const lines = await audit();
 +  assert.equal(lines.length, 1);
++  assert.equal(lines[0].by, adminOf(B).token.email);
++  assert.doesNotMatch(JSON.stringify((await place(B).get()).data()), new RegExp(`${adminOf(B).uid}|@`));
 +  assert.deepEqual({ action: lines[0].action, district: lines[0].district, revision: lines[0].revision, closedDates: lines[0].closedDates }, { action: 'districtCalendarSaved', district: B, revision: 1, closedDates: 1 });
 +});
 +
