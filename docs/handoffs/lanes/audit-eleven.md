@@ -8401,16 +8401,73 @@ again; the TAKE is the named audit's, not mine.
 | U 04, 05, 06, 07. First day 03, 04, 08, 09 | lane `afc90ec31027`, `4f020f7ca818`, `5fa1d371d0e9`, `b2b48c0db59b` | Audit two's page: "**TAKE, each, once the owner says yes**" | Equal, each | as above |
 | U 08. First day 10 | lane `31bc8e02a023` | Audit two's page: "**CONFIRMED: TAKE.**" | Equal | nothing |
 | U 09. Lightweight 01c, 01b, 02, 03 | lane `4dcbc1ef23ad`, `5068f4ac7e55`, `2368440f5650`, `eb2c59e98655`; joined `4d5e3fcdbd29` | Audit three's page: "Each TAKE stands" for the four, and "Track 4 on the launch line: trial file 09 is right. CONFIRMED", which names the joined file itself | The joined file equals the line's commit `8c247a482d` | nothing |
-| U 11. New district set-up screens, off | lane `93b6c87aa15c`, `512f8d9f4431`; joined `3c8cf7972e48`; line `151b35a31d` | **No audit page found.** The lane's own page (`docs/handoffs/lanes/new-district-setup.md`) says "Audit one … **TAKE, switched off**" for these two sums; no branch holds a page of audit one | The lane's two files together equal the line's commit, 1,263 lines | my own read: see below |
+| U 11. New district set-up screens, off | lane `93b6c87aa15c`, `512f8d9f4431`; joined `3c8cf7972e48`; line `151b35a31d` | **No audit page found.** The lane's own page (`docs/handoffs/lanes/new-district-setup.md`) says "Audit one … **TAKE, switched off**" for these two sums; no branch holds a page of audit one | The lane's two files together equal the line's commit, 1,263 lines | **Mine: TAKE, switched off** (below). With its two switches on it is not judged by me |
 | U 12. Held own numbers keep the answer | lane `f4f4d0c823c2` | Audit two's page: "**CONFIRMED: TAKE.**" | Equal | nothing |
 | U 13. Blank submit, inequality rewrite | lane `95e9757c70fc` | Audit two's page: "**TAKE**, once CI's own browser job is green" | Equal | that browser job, if not yet seen green |
 | U 14. Path bank regression tolerance | lane `f08f0574a3c7` | Audit two's page: "**CONFIRMED: TAKE**, once the lane's run is green" | Equal | that run, if not yet seen green |
 | U 15, 16. Two chance failures, tests only | lane `e2aec1a8308f`, `58072d77b664` | Audit two's page: "**TAKE**", each | Equal | nothing |
 | U 17. Ledger records joined for 11 | `275094b231db`; line `a578ae300e` | No page names it. **Mine: TAKE.** Three ledger record files and nothing else; the ledger over the whole of step 1 is 0, run here | read on the line | nothing |
 | A. Audit four's row with both TAKE and TAKE WITH CHANGES | `6fd17fdb4b29` (script `322bbf44bdc3`, page `d260e6615c50`) | The row is "Readiness lines 12, 19 and 22, second cut": script and prompt TAKE, page TAKE WITH CHANGES. **It is not about step 1:** its four files are on `claude/lane-last-three-switches` only, and none of them is in `f3d3a3201`. It names `2e15628c9e26` only as a tree the script was run on. The small set's own rows on that page are "the six patches … TAKE, each of the six" and "on the moved base … TAKE; the earlier verdicts carry over" | nothing to compare | nothing for step 1. For the lane: the one correction to that page, if it is ever used |
-| C. First sign-in and set-up codes | line `8d6e5ac260`, `854a8afbac`, `316d6652d0`, `ebbb6a2852` | **No written TAKE found** for any of the four commits, their trees or their functions, on any page. `owner-decisions.md` (Q673 to Q675) says of the first two: "with audit six, TAKE WITH CHANGES on its first cut, a third cut in test; reported by message only". Audit six's page does not hold it. The track 7 audit's page says "No verdict has been given" | nothing to compare | my own read: see below |
+| C. First sign-in and set-up codes | line `8d6e5ac260`, `854a8afbac`, `316d6652d0`, `ebbb6a2852` | **No written TAKE found** for any of the four commits, their trees or their functions, on any page. `owner-decisions.md` (Q673 to Q675) says of the first two: "with audit six, TAKE WITH CHANGES on its first cut, a third cut in test; reported by message only". Audit six's page does not hold it. The track 7 audit's page says "No verdict has been given" | read on the line | **Mine: TAKE WITH ONE CHANGE** (below), and one point to settle before the set-up codes switch is turned on |
 
-**Not done in this round:** I ran no suite on `f3d3a3201` beyond the ledger and the one test file named.
+### C. A student's first sign-in, and set-up codes: TAKE WITH ONE CHANGE
+
+Four commits on the line, read whole on `f3d3a3201`: every line under `functions/` and `src/`, both servers
+and both sets of screens (`8d6e5ac260`, `854a8afbac`, `316d6652d0`, `ebbb6a2852`). `firestore.rules`,
+`storage.rules` and the indexes are not changed by them. Set-up codes are off as shipped: the switch is a
+record only the server writes, and only the administrator's function turns it.
+
+**What it does, as read.** A student with a PIN must type it to connect a Google account, unless the school
+Google address on the roster is the one signing in. A student who uses Google can choose a first PIN only
+after the teacher presses Reset PIN, and a reset is good for seven days. A student in no class is told to
+ask their teacher, and no class code fits them. Reset PIN and Unlink Google end the student's sessions and
+are written to the audit list. Wrong student IDs typed with one class code are counted for that code. With
+set-up codes on, each student has a code of their own, stored only as a hash, good once, until its last day,
+and only while the student still has the teacher it was made for.
+
+**Run here, on the line's code:**
+- the first sign-in suite on the Firestore and Auth emulators: 39 of 39;
+- the same journey in a real browser against the real rules: exit 0, 32 checks, none failed;
+- 26 platform test files nearest these commits, outside addresses blocked: 309 of 309;
+- two test names changed, both reworded in place; 41 added.
+
+**Faults planted, each against the emulator suite: 8 of 8 red.** Connecting Google never asks for the PIN
+(4 red); a first PIN for a student who uses Google is not refused (3); a student in no class sets up with any
+class code (2); a set-up code still works after the teacher changes (1); a set-up code never runs out (1);
+a reset does not end the PIN sessions (2); a set-up code used to connect Google works again (1); any teacher
+makes codes for any class (1).
+
+**THE ONE CHANGE, seen with everything off as shipped.** On the "connect my Google account" form the box
+"Code from your teacher" is no longer required, and its help says "If your teacher gave you none, leave this
+empty." While set-up codes are off the server always needs the class code: a student who follows the help is
+refused with "That class code does not look right." The label is the owner's (Q676); the help sentence is
+right only while set-up codes are on. Say it only then, or word it so it is true in both.
+
+**One point to settle before the set-up codes switch is turned on.** It does not arise while the switch is
+off. Shown here with a short test on the emulators, then removed. The detail is with the integrator by
+message, not on this page.
+
+**Notes, not conditions.**
+- Someone holding a class code can pause that class's first set-ups for ten minutes by typing a hundred
+  wrong IDs. The teacher's page says a new code ends the wait.
+- For the polish lane: when a reset or an unlink is done but a session could not be ended, a district
+  administrator's page (off) would read "The PIN was reset, but … Press Reset PIN again. Nothing was changed."
+
+**Not checked:** the whole suite on these commits; Google's own sign-in; the live project; a page left open
+for an hour after a reset (the Auth emulator does not refuse it; the suite reads the account's record
+instead); 390 wide; a screen reader; the printed slips on paper.
+
+### U 11. A new district's set-up screens: TAKE, switched off
+
+`151b35a31d`, equal to the lane's two files. It changes no file under `functions/`, no rule and no workflow.
+- **Off:** built here before and after, 744 files, none differs by content; first load the same to the byte
+  (133,891 / 629,857 / 759,171).
+- The 23 platform test files it touches, on the line's code: 208 of 208. One test name reworded, none lost.
+- Every new line I read in `SignInAccess.jsx` and `App.jsx` is behind one of its two build switches. I did
+  not read the rest of its 1,263 lines one by one, and did not drive it with the switches on: that is owed
+  before either switch goes on, and the lane's page says audit one did it.
+
+**Not done in this round:** I ran no whole suite on `f3d3a3201`: only the ledger and the runs named above.
 Equal lines show the line carries what an audit took; they do not show that the parts still work together,
 which is the release line's own full run.
 
