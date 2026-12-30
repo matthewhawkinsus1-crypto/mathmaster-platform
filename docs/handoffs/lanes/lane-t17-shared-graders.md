@@ -76,11 +76,11 @@ The two variables hold the build's own stamp still; without them two builds of o
 | | Base | With 01 to 12 |
 | --- | --- | --- |
 | Files | 830 | 830 |
-| Bytes, all files | 47,855,628 | 47,855,628 |
-| Checksum of all checksums | `f48328e54463a39df65d2f0eac17265c4856b66270a8f164c29ad48e87b98b25` | the same |
+| Bytes, all files | 47,855,382 | 47,855,382 |
+| Checksum of all checksums | `2333fe155608b9faef40997e05d3acf8da3e88b67e352f9585947fc6c44c5bad` | the same |
 | First load, gzip: sign-in / student Home / teacher Home | 138,273 / 663,035 / 789,202 | the same |
 
-The checksum can differ on another machine or another Node version; what must hold is that the two are equal. Here: Node v22.24.0. 12w was not in that build: it changes one workflow file and one test. No patch changes a file under `src/` or `public/`, `index.html` or `vite.config.js`.
+These figures are from running the lines above as written. The checksum this page gave before, `f48328e54463`, was of a pair built in a folder with a linked `node_modules`: also equal to each other, but other paths in the manifest. The checksum can differ on another machine or another Node version; what must hold is that the two are equal. Here: Node v22.24.0. 12w was not in that build: it changes one workflow file and one test. No patch changes a file under `src/` or `public/`, `index.html` or `vite.config.js`.
 
 ## Also on this branch
 
