@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2026-12-30, 20:49 UTC: the whole suite on the cut is finished: only the base's own 15 are red
+
+On `88ea35479521`: 26,451 tests, 26,434 pass, **15 fail, 2 skipped**; the 15 are the same by name as on the bare base `ae1bfe9d3e2f`, all in `gradesIndexExemptions.test.mjs`. Nothing else is red. `tests/tools` 2,211 of 2,211; lint 0; `npm run build` 0; the budget script 0. First load, sign-in / student Home / teacher Home: base 133,820 / 629,041 / 758,593, the end 133,820 / 628,921 / 756,567 (0 / -120 / -2,026). Not run yet: the seven teacher-side browser jobs (next), then CI's 48 emulator suites.
+
 ## 2026-12-30, 20:16 UTC: 15 reds that are the base's own, shown on the bare base; who runs what tonight
 
 **The lead, 20:15 UTC, what binds:** 15 of 25 tests fail in `tests/platform/gradesIndexExemptions.test.mjs` on the base `ae1bfe9d3e2f` itself: the list's 53g adds a grades query in `functions/lib/teachingSettingsProposalRun.js` that the test's exact list does not name. Do NOT change that test or apply a cure: it is posted for the integrator. Report those 15 apart, confirmed on the bare base, and say whether anything else is red.

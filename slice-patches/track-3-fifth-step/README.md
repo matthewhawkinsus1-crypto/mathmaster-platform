@@ -50,8 +50,13 @@ Built again from these files in a fresh checkout: the same end. Hashes: `SHA256S
 | first load, sign-in / student Home / teacher Home, gzip bytes | base 133,820 / 629,041 / 758,593; website end 0 / -121 / -2,027; the end **0 / -120 / -2,026** |
 | Gate Rider off: the site built without and with `SERVER-06` to `21` | all 748 files byte for byte the same |
 | lint | 0 |
+| `tests/tools` | 2,211 of 2,211 |
+| the whole unit suite, `tests/platform` | 26,451 tests: 26,434 pass, **15 fail**, 2 skipped |
+| `npm run build`, then the budget script | 0, 0 (within baseline) |
 
-**RUNNING since 19:43 UTC, in this order:** `tests/tools`; the whole unit suite; the build and the budget script; the seven teacher-side browser jobs; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
+**The 15 are the base's own:** all in `gradesIndexExemptions.test.mjs`, the same 15 by name on the bare base `ae1bfe9d3e2f`. The list's 53g adds a grades query the test's exact list does not name. Posted for the integrator; no cure here. Nothing else is red.
+
+**STILL TO COME, in this order:** the seven teacher-side browser jobs; CI's 48 emulator suites. The student-side browser jobs are for rows 30 and 39's lanes.
 
 ## Evidence from the provisional cut, `af1c704c6df7`
 
