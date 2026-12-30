@@ -1,0 +1,65 @@
+// Break the module one way at a time; every break must turn the tests red.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const file = 'functions/shared/parentAccess.mjs';
+const src = readFileSync(file, 'utf8');
+const M = [
+ ["PARENT_VIEW = false", "PARENT_VIEW = true"],
+ ["PARENT_VIEW_OPEN_PARTS = Object.freeze([])", "PARENT_VIEW_OPEN_PARTS = Object.freeze(['lessons'])"],
+ ["settingsInForce().on !== true", "false"],
+ ["!isParent(parent)", "false"],
+ ["own(parent, 'role') === 'parent'", "true"],
+ ["isId(left) && left === right", "left === right"],
+ ["OTHER_ROLE_LABELS.every((label) => notSet(own(parent, label)))", "true"],
+ ...["studentId", "admin", "rootAdmin", "districtAdmin", "platformAdmin"].map((l) => [`LABELS = Object.freeze([`, `LABELS = Object.freeze([`, l]),
+ ["!districtAllows(districtChoice, parent)", "false"],
+ ["same(own(choice, 'id'), own(parent, 'district')) &&", ""],
+ ["own(choice, 'parentView') === true", "own(choice, 'parentView')"],
+ ["!isHere(child)", "false"],
+ ["(notSet(own(child, 'status')) || own(child, 'status') === ACCOUNT_STATUS.ACTIVE)", "true"],
+ ["\n  && notSet(own(child, 'mergedInto'))", ""],
+ ["if (!same(own(child, 'district'), own(parent, 'district'))) return 'other-district';", ""],
+ ["same(own(tie, 'parentId'), own(parent, 'parentId')) && same", "same"],
+ ["&& same(own(tie, 'studentId'), own(child, 'studentId'))", ""],
+ ["\n    && !isAnotherDistricts(tie, own(parent, 'district'))", ""],
+ ["isId(own(tie, 'district')) && own(tie, 'district') !== district", "own(tie, 'district') !== district"],
+ ["isDay(today) && between", "between"],
+ ["between.length > 0 &&", ""],
+ ["between.every(", "between.some("],
+ ["own(tie, 'access') === 'yes'", "own(tie, 'access') !== 'no'"],
+ ["&& same(own(tie, 'district'), district)\n", "\n"],
+ ["(isDay(startsOn) && startsOn <= today)", "startsOn <= today"],
+ ["startsOn <= today)", "startsOn < today)"],
+ ["(isDay(endsOn) && today <= endsOn)", "today <= endsOn"],
+ ["today <= endsOn)", "today < endsOn)"],
+ ["&& at.toISOString().slice(0, 10) === value", ""],
+ ["typeof part !== 'string' || ", ""],
+ ["!Object.hasOwn(PARENT_PARTS, part)", "!(part in PARENT_PARTS)"],
+ ["if (!lists(settingsInForce().openParts, part)) return no('part-not-open');", ""],
+ ["if (!lists(own(districtChoice, 'parts'), part)) return no('district-part-off');", ""],
+ ["if (!same(own(record, 'district'), own(child, 'district'))) return no('record-other-district');", ""],
+ ["if (!same(own(record, 'studentId'), own(child, 'studentId'))) return no('record-other-child');", ""],
+ ["own(record, 'studentCanSee') !== true", "!own(record, 'studentCanSee')"],
+ ["&& isPlain(record[field])", ""],
+ ["Object.hasOwn(record, field) ? record[field]", "true ? record[field]"],
+ ["value !== '' && value === value.trim()", "value !== ''"],
+ ["left === right", "String(left) === String(right).trim()"],
+ ["return PARENT_REFUSAL;\n  const { part", "return { ok: false };\n  const { part"],
+ [".filter((child) => whyNotTheirs({ ...who, child }) === null)", ""],
+ ["grades: Object.freeze(['title', 'score', 'possible'])", "grades: Object.freeze(['title', 'score', 'possible', 'classMedian'])"],
+];
+let red = 0; const alive = [];
+const jobs = M.map(([a, b, label]) => {
+  if (label) { const line = src.match(/OTHER_ROLE_LABELS = Object\.freeze\(\[.*\]\);/)[0]; return [label, src.replace(line, line.replace(new RegExp(`'${label}',? ?`), ''))]; }
+  if (src.split(a).length < 2) throw new Error('not found: ' + a);
+  return [a, src.replace(a, () => b)];
+});
+try {
+  for (const [name, text] of jobs) {
+    if (text === src) throw new Error('no change: ' + name);
+    writeFileSync(file, text);
+    const r = spawnSync(process.execPath, ['--test', 'tests/platform/parentAccess.test.mjs'], { encoding: 'utf8' });
+    if (r.status !== 0) red += 1; else alive.push(name);
+  }
+} finally { writeFileSync(file, src); }
+console.log(`${red} of ${jobs.length} red`); alive.forEach((a) => console.log('ALIVE', a));
