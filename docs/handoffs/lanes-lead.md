@@ -159,6 +159,12 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:21 UTC: track 15, Algebra II hints: the cut at `41965063d` is NOT to be taken; cut again at `8d65b5eb5`
+
+CORRECTION to my earlier line "all TAKE, whole suite owed": the audit's TAKE was on a cut that has red tests. Four older tests record family versions, which the patches did not move, and one of them caught two graph hints that held a number the student plots. On `claude/lane-t15-hints-algebra-2` at `8d65b5eb5` the recorded versions move with the hints and three families are reworded; the 26 older tests that name a changed family or record a version pass, 416 of 416. New sums to follow; treat `a75bb2fce811`, `522f42b7244f`, `0ac90342712c` and `39593a12608e` as withdrawn until the lane says which stand.
+
+Owed: the auditor's reading of the three reworded families, a clean whole suite (running), the switch ledger (waits for the auditor's word on the ledger helper). NOT READY.
+
 ## 30 December 2026, 16:20 UTC: the small Algebra I distribution patch, cut again (replaces `543a0ade933d`)
 
 `slice-patches/path-distribution-two-terms/PATH-DISTRIBUTION-TWO-TERMS.patch` on `claude/lane-t15-hints` at `8f6d8111a`, sha256 `e5579611d9c7241851e770359578b5dd87773b88847387d3fbada2d66cdfeced`, tree `a03d0ee31f2b` (the base with the two Algebra I hint patches) to `dc46d0947a52`. NOT APPLIED, OWNER-GATED (question H6), needs its own audit. WITHDRAWN: `543a0ade933d`, tree `918bd690bed3`.
