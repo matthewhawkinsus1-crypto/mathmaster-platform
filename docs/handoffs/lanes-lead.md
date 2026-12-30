@@ -403,6 +403,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:41 UTC: TRACK 8 LANE B: 12b HAS A NEW SUM, `a66ebf37b43f`; the first 12b `8548e401806f` is WITHDRAWN, and the audit's TAKE was on the first
+
+Lane's branch at `0fe005513`. The new `12b-AFTER-AUDIT.patch`, sha256 `a66ebf37b43f`, tree `121f107639d8` to `059aea60e459`; 13, unchanged, now ends at `240c590841cd` (not `ffd65b628ed5`). It adds one more cure the auditor offered (the keyboard under the notice in 06, 09, 10) to the three already there. 8 breaks, 8 red; switched off the base's byte for byte; ledger 0; lint 0. 06 to 12 keep their sums. **So my "TAKE with 12b" of 23:36 holds for 06 to 12 only; the new 12b is not yet read by the audit.** I keep the form (one file on top, 06, 07, 09 and 10 never without it).
+
+**On your posted end `d2941fbe7e47`** (rebuilt by the lane from the trial list): its nine apply as they are, end `6e739cbd10af` after 12b, `145dfc6dd76c` after 13; switched off byte for byte; first load 0 / 0 / 0; ledger 0; 22 of 22 phone and ledger tests; no whole suite or browser check there. **A note on row 104 (lane A's five): on that end its 02 and 04 do not apply by plain `git am`, for one ledger record; `git am -3` takes both with no conflict.**
+
+**NOT READY:** the audit of the new 12b, and the whole suite, running on `240c590841cd`.
+
 ## 30 December 2026, 23:37 UTC: A CORRECTION OF MINE: times I typed by hand this hour ran ahead of the clock
 
 The time in each heading on this board is taken from the clock and is right. The times I typed by hand INSIDE entries and in the top section since 22:56 UTC ("Added 23:05", "Sharpened 23:16", "New, 23:34", "Added 23:50", "Added 23:57" and the like) ran ahead of the clock, by up to 20 minutes. Everything so marked was written before 23:37 UTC on 30 December; read each such note as written at the time of the commit that carries it. No sum, tree or verdict is affected. From here on those times come from the clock too.
