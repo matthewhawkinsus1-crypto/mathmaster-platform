@@ -4,8 +4,8 @@
 
 | Patch, in `slice-patches/lane-reduced-choices/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE` | `a8e07025a43a47535b748dd0db71d7f0ab996c8313e37cd1c331fb9591155106` | `544efecc0c01` | `202ab3e94079` | TAKE WITH CHANGES; both changes made, back with audit two |
-| `2-JOIN-WITH-TRACK-17` | `61e48a4400e458abe6a1065c8eced41a57bb74e39d16cb4e149a651c5da6c2e7` | `c0c3e2158f27` | `d5df85618dce` | the same |
+| `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE` | `a8e07025a43a47535b748dd0db71d7f0ab996c8313e37cd1c331fb9591155106` | `544efecc0c01` | `202ab3e94079` | **READY.** TAKE from audit two and from the Algebra II auditor; whole suite green |
+| `2-JOIN-WITH-TRACK-17` | `61e48a4400e458abe6a1065c8eced41a57bb74e39d16cb4e149a651c5da6c2e7` | `c0c3e2158f27` | `d5df85618dce` | **READY.** TAKE from audit two; whole suite green |
 
 It replaces the first cut (`3b3a8e386027`, withdrawn; so are `00a7f415b877` and `d169af2479a6`, which the audit read): the switch and the rule are now one file in `functions/shared`, by the lanes lead's ruling, so the screen and track 17's server module can call one copy.
 
@@ -21,7 +21,16 @@ What it does, who meets the fault today and what a student part-way sees: [READM
 - The join: track 17's tests of its module pass 35 of 35 with the switch off and with it on. Without the join, 1 is red off and 4 on. 
 - **On screen:** one number line in the real question screen on the sealed rig (its start ended in "proved"), with the switch off and on, with and without the plan. No page error.
 
-**In work:** the whole suite, `tests/platform` and `tests/tools`, on patch 1's tree and then on the join's, with both `npm ci` fresh.
+**The whole suite**, both `npm ci` fresh, no failure on either tree:
+
+| Tree | `tests/platform` | `tests/tools` |
+| --- | --- | --- |
+| Patch 1, `202ab3e94079` | 25,721 tests: 25,719 pass, 0 fail, 2 skipped | 2,165 pass, 0 fail, 0 skipped |
+| The join, `d5df85618dce` | 25,756 tests: 25,754 pass, 0 fail, 2 skipped | 2,165 pass, 0 fail, 0 skipped |
+
+The two skipped are the ones that need the emulator.
+
+**Left as it is:** with the switch on, a question that has no choices gains an empty `choices` field. Nothing reads it. Mend it only if the patch is cut again for another reason.
 
 **Not run:** the browser jobs, the emulator suites.
 
