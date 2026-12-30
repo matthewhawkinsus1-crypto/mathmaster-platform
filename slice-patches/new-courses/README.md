@@ -3,7 +3,7 @@
 Behind `NEW_COURSES`, off as shipped; Shapes on the Plane also has `SHAPES_TOOL`, off. This is the whole set the audits took one by one, cut again on one base, as the lead asked on 30 December. It replaces the single files of the same names in `slice-patches/`.
 
 - **Base:** `c24eba13a39c15d3b31b823ea690867c34cd7579`, on the launch line. `git am`, 1 to 32. Applied in order, they give the last tree below.
-- **31 and 32 are new, for both audits** (reading a drawn wave). 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
+- **31 and 32 are new** (reading a drawn wave). Audit ten: TAKE, nothing owed, with the four in `with-read-a-wave/`; audit eight has them. 1 to 30 are the files both audits took, unchanged, and can be placed without them. The new words wait for the owner; they are on the plan page.
 - **29 and 30 are new since `7847486d4`,** for audit eight and the full suite; 1 to 28 are the same files. 27 and 28 were new there: the note above each proof, and the ledger count with it.
 - 1 to 26 merge onto the launch line's tip of 30 December (`d84b42b9a`) with no conflict. No tests were run on that merged tree.
 - With "an unfinished answer uses no try" as well: [the joining folder](../new-courses-and-unfinished-answer/README.md).
