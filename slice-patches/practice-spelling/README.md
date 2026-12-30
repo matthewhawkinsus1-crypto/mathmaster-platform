@@ -7,6 +7,9 @@ Two patches on `d2f9ed119`, in this order. The owner asked for it on 29 December
 | `PRACTICE-SPELLING.patch` | `683a54264c68e805269a4763bc567324ae147ddd999099ae13938597bc1969ce` | `3bf75616ba67d6e6f17ad9ad32adba9a1d90f48e` |
 | `PRACTICE-SPELLING-2-TEACHER.patch` | `5ea8449adb66508573481206a49e432375416126351732c402ab50feab9cbece` | `93994c2ba334d8ea74f56c8f8ced9df674fafc88` |
 
+**On the after-release set** the pair was already placed at `fff149971`, with the first patch as it was before its last cut. There, add `PRACTICE-SPELLING-3-FINGERPRINT.patch` (sha256 `fe368635996290d5c0790fed41b6514b0f72d3f9a6b7e97445902680d68bf8be`, tree after it `89678273d9abe749c46baa31e25bb63af1a86b97`). It holds only that one test, and ends at the same tree as the two patches above. Do not add it on `d2f9ed119`.
+The proof is `fingerprint-proof.mjs`: run on `4864fbd91` and `fff149971`, it finds three sentences, and the old text with only the spelling changed is the new text exactly.
+
 The first: 42 words in 24 files; no other change to the product. "Practised" became "practiced" too, though he named only the other two: it stands on the same screens.
 The second: the four sentences only a teacher or an author reads, listed in `docs/plans/switch-ledger/notes/practice-spelling.md`. **Audit eight: take.** Only two keys that nobody sees keep the "s".
 
