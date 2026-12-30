@@ -1,5 +1,24 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
+## The cut of 23:51 UTC: 01 to 05 TAKE, 06 still held
+
+**Read:** 30 December 2026, at `dd9d9f109`. Trees rebuilt here from the files, all the lane's.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01 and 02 | `10461c354bd9`, `a8f3c856fcae` | `6dfb800e415c`, `d6b829a83459` | **TAKE**, unchanged |
+| 03, Algebra 1, Module 3, Lesson 1 | `d43525c2b66f` | `f68825d3461e` | **TAKE**; both changes made |
+| 04, a test below -60 | `0008e4ca0e0f` | `b207024dc7dc` | **TAKE**, the same file |
+| 05, the form reads `4x(x - 1)` | `a0472bec8afb` | `24137b721f5d` | **TAKE**, the same file |
+| 06, a number only where it is one | `0a6734fbafc4` | `b87919b2495d` | **Held.** Much better; four things left, detail with the owner |
+| 07, 08, 09, 10, workflow | `c62e72c5aef7`, `a04a4a662099`, `be3ffebd3342`, `c2d3c1fcef3c`, `cf807cce5201` | `407be586f7b1` after all | read, no fault found; verdicts with the next 06 |
+
+- **03:** the one new problem solved by my own hand first, right. The strict count, 80 made-up students and 5,280 looks, all their questions and exit tickets: no example shows a student's own answer, and none shares a side and the final answer with any of their questions.
+- 44 of 44 plan, player and ledger tests with all of them on; ledger 0.
+- **Owed before READY:** the whole suite and `tests/tools`. **Not run by me on this cut:** the built site, the sealed rig, the other tests that name a changed file.
+
+# The cuts of 23:29, as read before
+
 ## 05 mended, and 06 to 10, cut at 23:29 UTC: 05 TAKE, 06 held
 
 **Read:** 30 December 2026, at `69a312daa`. 01 to 04 are unchanged. Trees rebuilt here, all the lane's.
