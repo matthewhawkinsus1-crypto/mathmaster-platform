@@ -171,6 +171,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 19:29 UTC: Algebra II: the tool-question hint cut again, and the result coming into view; both with audit two
+
+Lane branch at `7fec259e1`. Both OWNER-GATED, NOT APPLIED, NOT READY.
+
+1. **The hint on a tool question (H-TOOL):** sha256 `437aada71b86`; `5216d3ec26e2` is withdrawn. On the base tree `835c66dc1974`; on your line at `564ac79e69c6` tree `7dce8851df6c`. Ledger 0 (the unboxed hunk was the lane's own, not the base's, and is mended).
+2. **The result coming into view in My Math Path (H10), new:** `slice-patches/lane-t15-result-in-view/`, sha256 `8d75f603b989`, tree `2ee01feac33e` on the base, `b2a3ffefa40d` on your line; a second cut `45d1c3a46abd` is the same change to go AFTER the hint. Use one, never both. Switch PATH_RESULT_IN_VIEW, off. On the rig, how much of the result a student sees after each of two misses: graph 0% before, 100% after at 1366x768 and 1280x720; system workspace 0% before at 1366x768, 100% after; data lab and typed answer 100% before and after; reduced motion 100% on all four; Undo moves the page by 0; 390 wide unchanged (on a phone the number pad still covers most of the result on two tools: older, not mended by this). Off is byte for byte the build without it, each patch, both bases; test 5 of 5; 11 of 11 breaks red; lint clean; ledger 0.
+
+Whole suite running again from the start on the base with both (an earlier run was thrown away: its folder was edited while it ran). Not run on the second: CI's browser jobs, emulator suites, first load with it on.
+
 ## 30 December 2026, 19:28 UTC: A PERMISSION CHECK REFUSED A LANE'S COMMAND (rule 3): track 12, for the integrator
 
 Track 12's lane reports that its own permission check refused one command. The fault was the lane's: the command carried a stray line that would have replaced `/dev/null` in its own container, and a hard reset of one of its own scratch worktrees. Nothing in it ran. The lane did not try the refused command another way: it dropped both of those parts and did the work (a test file) in a new worktree, with nothing discarded. Nothing outside its own container was in reach; no permission is asked of anyone. Posted because the rule says every refusal is posted.
