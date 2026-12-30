@@ -295,6 +295,53 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### Grab the Graph, cut again on the launch line (`claude/lane-build-grab-the-graph` at `15d75b799`): TAKE all, in order
+
+| Patch | On `c24eba13a3` | On the trial tip `7e54fc738` | Verdict |
+| --- | --- | --- | --- |
+| 1a GRADEBOOK-SAYS-WHAT-IT-FOUND | `517581c1f4bb` | `41d5808dc6d4` | TAKE |
+| 1b INSPECT-A-RIGHT-ANSWER | `f04cafcb7f0f` | `c9a0425bbd9f` | TAKE |
+| 1c GRAB-THE-GRAPH, switch off | `f6006b38bc59` | `0a49a55e973f` | TAKE |
+| 1d LEDGER-JOIN, records only | not needed | `b9f0f820fed8` | TAKE |
+
+- Hashes and trees match. Ledger 0 for each patch on `c24eba13a3`, and 0 over the whole join from `9c9f13f81`. Lint 0.
+- **1a and 1b** are the cuts I accepted before, but for one note line in 1a, and main's own late-points text and helper in 1b. A failed read stays unknown, and each of its three readers handles that.
+- **1c** differs from the accepted cut only in how a touch is claimed, the key in two stacked lines, and a new touch scene. Switched off, its build is identical to the build before it.
+- **Built files:** 1a changes the gradebook page and the teacher kit (first load up 2, 20 and 15 bytes in the three teacher and student loads); 1b changes the response inspector only.
+- **Tests on the trial tip:** 415 files, 4,558 tests, 1 red. That one needs a package this container lacks, and is red on main here too.
+- **Browser:** `grabTheGraph` 101 of 101 on this Chromium, and 101 of 101 on Chrome 140 in GitHub's font. Three teacher journeys exit 0. My own touch run in Work View, tablet and phone size: 8 of 8.
+- **Faults:** touch listener made passive, every touch claimed, key put back in one line: each turns the driver red.
+- **Workflow file:** parses; 10 jobs before and after, one step more.
+- **Not run:** a real touch device, Safari, the whole suite. The separate trial cut of 1c (`cfa930dbaf9b`) has the same added and removed lines as 1c, but I could not find the tree it names, so I did not apply it.
+
+### Content fixes, first reading of two sets (`claude/lane-content-fixes` at `74ef54e9805f`): no verdict yet
+
+Both will be cut again, so this is a reading of the content, not a verdict on a hash. Base `c24eba13a3`.
+
+**PR-10-11-12-TOGETHER (`0ed11facb2c3`): 38 new Algebra versions, all marked off. I read all 38 and found no wrong mathematics and no wrong key.**
+
+- **Keys:** I worked each answer from my own formulas, 60 draws a version. The server's marking agreed on all 2,280 draws.
+- **Forms, 30 draws each:** a copied product, sum, difference, quotient or trinomial is marked wrong. So are y = mx + b in the standard-form and point-slope boxes, and a half-factored group.
+- **Students get the same questions as today:** 43,650 draws over the 485 families, before and after. Only two hidden record fields differ (`coverageKey` and the version's place), in the 17 families whose question is now written as version one.
+- **The off mark holds.** I planted three faults: mark ignored everywhere, ignored in the plain draw, and "false" in quotes let through. Each turned tests red. Its own 50 tests pass. Release check 0, ledger 0. The three copies of each bank are equal.
+- **One wording point:** A.11B `own-d2b3-numeric-integral-exponents`, hint: "powers with one base" does not clearly say that the bases are the same.
+
+**HINTS-GRADES-6-TO-8 (`fbac8b99dd07`): I read all 649 hints beside their questions.**
+
+- 241, 218 and 234 questions; 649 hints change (222, 210, 217). No other field changes but `familyVersion`, up one in those 649. The 28 remade fingerprints follow from that. Release check 0, ledger 0, its tests pass.
+
+| Weight | Question | What is wrong with the hint |
+| --- | --- | --- |
+| Fix | `8_8_8A_table-model` | It says to find y when x is 0 and see how y changes in each step. The table has no x or y: its columns are Rule, Start and Rate. |
+| Fix | `6_6_3C_elevator-subtraction` | "Past the ground floor" is false in 111 of the 224 starts and drops: the elevator stops above it, stops on 0, or never starts above it. "Start at the first floor" can also be read as Floor 1. |
+| Fix | `8_8_10C_rotation-table` | "Take that number from the point" leads to y. The answer is the opposite of y. |
+| Should fix | `7_7_7_table-equation`, `8_8_5B_table-equation`, `8_8_5I_from-table` | "See how much y changes when x goes up by 1." The last two rows are always 2 apart, and the first two are 1 apart only when x is 1. A student who reads the change between rows gets a wrong slope. |
+| Should fix | `6_6_4A_table-multiplicative`, `6_6_4A_table-additive`, `6_6_6B_choose-equation` | "One row can fit both": in these tables the first row never does. Any row does only when the number is 2. |
+| Their call | `8_8_8B_table-to-story`, `8_8_11A_causation-error`, `7_7_12B_inference-caution`, `7_7_13E_compare-interest`, `8_8_12D_compare-methods` | The hint all but points at the right choice. The rule is that a hint names the first move and never the answer. |
+| Small | `8_8_8A_verbal-match` | "Which number is multiplied by the number?" uses "number" for two things, and two numbers fit. |
+
+- **Not run on either set:** a browser, the whole suite, the emulator.
+
 ### The question frame's two follow-ups, cut where they land (`claude/lane-student-view-question-frame` at `11980ce788`): TAKE both, in order
 
 Base: `c24eba13a3` and the polish fixes lane's patches 1 to 7 (`9ab56ba18c`), tree `b83684f04120`. `49-05-K` is `f90c897d1bd8`, tree `99bb62ec6e67`; `50-05-L` is `00a2a6faf38d`, tree `2e8d49129485`. All as stated.
