@@ -37,7 +37,7 @@ One switch, `OWN_CALENDAR` (`functions/shared/closedDays.mjs`), **off**. Off, th
 - **C2. OWNER-GATED WORDS.** The page "Closed days & courses", a tab of Administration after Classes. Over the trial, patch 11's district
   administrator has the tab too. Pictures, on the made-up school: `pictures/`.
 - **D2.** `saveClass` refuses such a course for a new class or a changed one. It changes `functions/accountsFunctions.js`, which is with the integrator.
-- **C3. With the auditor, not READY.** As a person signs in, their browser asks the callable for their own district's calendar and holds it before any
+- **C3. WITHDRAWN, do not use** `e0cf08e14cc2` or `945887513a24`: the auditor asked for four changes; they are made and it is being cut again. As a person signs in, their browser asks the callable for their own district's calendar and holds it before any
   screen is drawn. It is kept on the device by district for an hour, so only the first opening on a device waits, 5 seconds at most. With no
   answer the sign-in goes on, and another district is then shown weekends only, never the shipped days. It touches `AuthProvider.jsx` and `AppShell.jsx`.
 - **WORKFLOW.** One CI step for `npm run test:own-calendar:emulator`, and its line in the test that lists those steps. With B, never after it.
