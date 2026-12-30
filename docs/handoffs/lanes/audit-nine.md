@@ -31,7 +31,7 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Four teacher view patches on the launch line (`4be36a3b6`): TAKE four, TAKE WITH CHANGES the held one
+## Four teacher view patches on the launch line (`4be36a3b6`): TAKE all five, the last one still held
 
 Folder `slice-patches/on-the-launch-line/` at `bd05a3883`. All five files match their sums and trees. The switch ledger is clean for each and in one step. On the later tip `7e54fc738`, 1b, 1, 2 and 3 end at `47bfd4d89b2c`, ledger clean.
 
@@ -41,9 +41,9 @@ Folder `slice-patches/on-the-launch-line/` at `bd05a3883`. All five files match 
 | 1, those two on the screens | `5bf817720135` | `98f3ee8aa561` | TAKE, after 1b's rules are live |
 | 2, row 48, the live room settles in | `7da88a0e5f42` | `69a763e53abd` | TAKE |
 | 3, row 33, the page fills the window | `1c3842acc98d` | `400a634b769a` | TAKE |
-| HELD, the new view is the standard | `321e6065a40b` | `024420e33fbf` | TAKE WITH CHANGES, and still held |
+| HELD, the new view is the standard | `7f9f89c876b2` | `5c449753353d` | TAKE, and still held for the owner's yes |
 
-- **Owed on the held patch: "Classic view" must work when the browser cannot save the choice** (storage full or blocked). Today the first press shows Classic for a moment and goes back to the new view. A second press holds until the next reload. Before the flip, going back to Classic removed the saved choice, which works even when storage is full. Keeping the choice in memory for the visit when the save fails mends it: six lines in `teacherViewPreference.js`, tried by me with storage full and with it blocked. It needs a test.
+- **Owed:** nothing. The held patch's first cut (`321e6065a40b`) was TAKE WITH CHANGES: when the browser could not save the choice, the first press of "Classic view" went back to the new view. The new cut keeps the choice for the visit. Read again: only that changed, ledger, lint and 143 related unit tests clean, and its new journey clean twice. I also made a screen crash: "Back to the classic view" holds with storage working and with it full. The other numbers below are from the first cut.
 - **The lane's two doubts:**
   - A teacher who went back to Classic before starts on the new view once more. One press then keeps Classic through two reloads and in a new tab. "Try the new teacher view" and `?classic=1` are kept too.
   - A student who has not started is never lost. Everyone stays in the list, the numbers are counted before the cards are calmed, and a raised hand is red from the first second.
@@ -60,7 +60,7 @@ Folder `slice-patches/on-the-launch-line/` at `bd05a3883`. All five files match 
 - **Not run:** a full suite, Firefox, Safari, the rest of the journeys on a phone or in dark.
 - **For the owner, when the held patch comes up:** the choice of view is kept on the device, so a teacher whose Chromebook is wiped at sign-out starts on the new view every time. I recommend accepting that for now and telling teachers where "Classic view" is.
 
-**Seen beside them: the launch line itself has a red check.** `test:new-class-browser:emulator` fails on `4be36a3b6` and `7e54fc738` without any of these patches, and passes on main (`7ee7fe4b1`). The student ID field no longer carries the `pattern` the journey waits for (`newClassJourney.mjs:118`). Only the test is wrong. Waiting for `input[inputmode="numeric"]:placeholder-shown` instead passes, all 17 checks, with the held patch on.
+**Seen beside them, and since mended by the after-release lane (`430f229e6`, by its report): the launch line had a red check.** `test:new-class-browser:emulator` fails on `4be36a3b6` and `7e54fc738` without any of these patches, and passed on main (`7ee7fe4b1`). The student ID field no longer carries the `pattern` the journey waits for (`newClassJourney.mjs:118`). Only the test is wrong. Waiting for `input[inputmode="numeric"]:placeholder-shown` instead passes, all 17 checks, with the held patch on.
 
 ## Continue with Google, patch 3 on patch 2: TAKE
 
