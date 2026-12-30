@@ -1,25 +1,15 @@
 diff --git a/docs/plans/switch-ledger/src/LoginScreen.jsx.json b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-index 933b0fc278..02ee900826 100644
+index 933b0fc278..7b1693faec 100644
 --- a/docs/plans/switch-ledger/src/LoginScreen.jsx.json
 +++ b/docs/plans/switch-ledger/src/LoginScreen.jsx.json
-@@ -34,6 +34,7 @@
- {"key":"c22ee4353c44ccf0","at":"+159,6","box":"a","what":"Reset password with no connection says so, instead of saying that an email is on its way. Owner's yes: Q347"},
- {"key":"c490638810cf41a8","at":"+424","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -            Algebra practice, guided notes, interactive graphing and daily {exitTicketInSentence}s (DOL) — on whatever"},
- {"key":"c870d918da66a4e4","at":"+235","box":"a","what":"Q670: the box for the code is named for both kinds of code (notes/student-set-up-codes.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
-+{"key":"cb0b13bb8f013953","at":"+171","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was. Only such a browser fetches the code. Test: storageRefusedSignIn.test.mjs"},
- {"key":"d3a907b87b6c9f0f","at":"+7,3","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
- {"key":"d54193c4db0e04e0","at":"+85,4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
- {"key":"dba6f8400c02c87e","at":"+176,12","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
-diff --git a/docs/plans/switch-ledger/src/auth/authService.js.json b/docs/plans/switch-ledger/src/auth/authService.js.json
-index 535bd41504..4b46d46aa5 100644
---- a/docs/plans/switch-ledger/src/auth/authService.js.json
-+++ b/docs/plans/switch-ledger/src/auth/authService.js.json
-@@ -1,4 +1,5 @@
- [
-+{"key":"02d150b90eca0b3a","at":"+113,2","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was. Only such a browser fetches the code. Test: storageRefusedSignIn.test.mjs"},
- {"key":"26c9bccbbaa0bbc5","at":"+366,2","box":"d","what":"Fix: the page waits as long as the server has for a deletion, in place of 70 seconds."},
- {"key":"523a28ee671d7f7c","at":"+295,3","box":"d","what":"The browser's name for the new callable repairCollapsedQuestions (notes/question-repair-on-the-server.md)"},
- {"key":"600f02daa8f889ae","at":"+230,3","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+@@ -16,6 +16,7 @@
+ {"key":"698d32a8789bf1b2","at":"+81,0","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
+ {"key":"6d988036cacc574b","at":"+4","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"6e816966de92d9f4","at":"+464","box":"a","what":"The screens \"Connect your account\" and \"Your account is not added yet\" load when they are shown, not with the sign-in screen: the same words, boxes and buttons, moved to src/auth/AccountNotConnected.jsx, so the first load is smaller. Test: accountNotConnectedLoadsWhenShown.test.mjs"},
++{"key":"7138e8440f9d632f","at":"+171,2","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was. Only such a browser fetches the code. Test: storageRefusedSignIn.test.mjs"},
+ {"key":"78358f9a55acec0e","at":"+423","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"7cb76acb57633b28","at":"+516","box":"a","what":"NEEDS THE OWNER'S YES. F4, F15a: the error alert has an id and a ref (WCAG 3.3.1)"},
+ {"key":"7f852b55d139b2a3","at":"+113","box":"a","what":"NEEDS THE OWNER'S YES. F15a: the same words, from the constant"},
 diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
 index 175d580862..3e26294bc6 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/SecureExamContainer.jsx.json
@@ -44,39 +34,27 @@ index 0000000000..9e9a62258c
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/runtime/storageStandIn.js.json b/docs/plans/switch-ledger/src/platform/runtime/storageStandIn.js.json
 new file mode 100644
-index 0000000000..191721b7ec
+index 0000000000..1598626d7d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/runtime/storageStandIn.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"3369d1726454d443","at":"+1,37 (added)","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was. Only such a browser fetches the code. Test: storageRefusedSignIn.test.mjs"}
++{"key":"bb1f97fdc1cb2215","at":"+1,37 (added)","box":"a","what":"NEEDS THE OWNER'S YES to the words, not yet given: in a browser that refuses to store anything, sign-in works for as long as the page is open, and says \"This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.\" where the choice to stay signed in was. Only such a browser fetches the code. Test: storageRefusedSignIn.test.mjs"}
 +]
 diff --git a/src/LoginScreen.jsx b/src/LoginScreen.jsx
-index 1616da65cf..c8e1eb330f 100644
+index 1616da65cf..270ceecb9b 100644
 --- a/src/LoginScreen.jsx
 +++ b/src/LoginScreen.jsx
-@@ -168,7 +168,7 @@ export default function LoginScreen({ launchAssignment }) {
+@@ -168,7 +168,8 @@ export default function LoginScreen({ launchAssignment }) {
      }
    };
  
 -  const rememberToggle = (
-+  const rememberToggle = hints.notKept ? <p className="mm-login__help">{hints.notKept}</p> : (
++  // Only a browser that refuses storage has the sentence (platform/runtime/storageStandIn.js).
++  const rememberToggle = globalThis.signInNotKept ? <p className="mm-login__help">{globalThis.signInNotKept}</p> : (
      <label className="mm-login__remember">
        <input
          type="checkbox"
-diff --git a/src/auth/authService.js b/src/auth/authService.js
-index e1c7990aa4..fc139ea67b 100644
---- a/src/auth/authService.js
-+++ b/src/auth/authService.js
-@@ -110,6 +110,8 @@ export function readLoginHints() {
-     return {
-       role: window.localStorage.getItem(LAST_ROLE_KEY) || null,
-       studentId: window.localStorage.getItem(LAST_STUDENT_ID_KEY) || '',
-+      // Only the stand-in for a refused storage has it (storageStandIn.js).
-+      notKept: window.localStorage.notKept,
-     };
-   } catch {
-     return { role: null, studentId: '' };
 diff --git a/src/components/assessment/SecureExamContainer.jsx b/src/components/assessment/SecureExamContainer.jsx
 index e10ad844de..4ca12a2108 100644
 --- a/src/components/assessment/SecureExamContainer.jsx
@@ -128,7 +106,7 @@ index 3aeb2bc454..239c863341 100644
  requestAnimationFrame(() => requestAnimationFrame(() => startupSpan.finish({ status: 'usable' })));
 diff --git a/src/platform/runtime/storageStandIn.js b/src/platform/runtime/storageStandIn.js
 new file mode 100644
-index 0000000000..17e4a77e1b
+index 0000000000..c142eafef2
 --- /dev/null
 +++ b/src/platform/runtime/storageStandIn.js
 @@ -0,0 +1,37 @@
@@ -144,7 +122,7 @@ index 0000000000..17e4a77e1b
 +
 +/**
 + * With localStorage refused no sign-in can be kept, and the sign-in screen says so in place of the choice
-+ * (readLoginHints, authService.js, reads it there). With sessionStorage alone refused, "Keep me signed in on this
++ * (LoginScreen.jsx reads it from here). With sessionStorage alone refused, "Keep me signed in on this
 + * device" still keeps one, and must still be a choice on a shared computer.
 + */
 +const NOT_KEPT = 'This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.';
@@ -152,7 +130,6 @@ index 0000000000..17e4a77e1b
 +const inMemory = () => {
 +  const kept = new Map();
 +  return {
-+    notKept: NOT_KEPT,
 +    get length() { return kept.size; },
 +    key: (index) => [...kept.keys()][index] ?? null,
 +    getItem: (name) => kept.get(String(name)) ?? null,
@@ -167,14 +144,15 @@ index 0000000000..17e4a77e1b
 +    window[name].getItem('');
 +  } catch {
 +    Object.defineProperty(window, name, { configurable: true, value: inMemory() });
++    if (name === 'localStorage') globalThis.signInNotKept = NOT_KEPT;
 +  }
 +}
 diff --git a/tests/platform/storageRefusedSignIn.test.mjs b/tests/platform/storageRefusedSignIn.test.mjs
 new file mode 100644
-index 0000000000..31383d1a95
+index 0000000000..82f0dc7bf1
 --- /dev/null
 +++ b/tests/platform/storageRefusedSignIn.test.mjs
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,136 @@
 +/*
 + * A BROWSER THAT REFUSES TO STORE ANYTHING STILL SIGNS PEOPLE IN (review of a new teacher's first hour, finding 61).
 + *
@@ -195,8 +173,8 @@ index 0000000000..31383d1a95
 +const working = () => { const kept = new Map(); return { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) }; };
 +const NOT_KEPT = 'This browser is not keeping you signed in. You will need to sign in again if you close or reload this tab.';
 +let run = 0;
-+const loadIn = async (window) => { globalThis.window = window; run += 1; await import(`${FILE}?run=${run}`); return window.localStorage.notKept; };
-+after(() => { delete globalThis.window; });
++const loadIn = async (window) => { globalThis.window = window; delete globalThis.signInNotKept; run += 1; await import(`${FILE}?run=${run}`); return globalThis.signInNotKept; };
++after(() => { delete globalThis.window; delete globalThis.signInNotKept; });
 +
 +for (const [how, property] of [['throws when read', { get: refusing }], ['is null', { value: null }]]) {
 +  test(`storage that ${how} is stood in for, as a real one behaves`, async () => {
@@ -282,18 +260,7 @@ index 0000000000..31383d1a95
 +  assert.deepEqual(seen, ['open'], 'the page still opens');
 +});
 +
-+test('the sign-in hints carry its words from the stand-in, and from no real storage', () => {
-+  const source = readFileSync(path.join(root, 'src/auth/authService.js'), 'utf8');
-+  const read = source.slice(source.indexOf('export function readLoginHints'), source.indexOf('export function writeLoginHints')).replace('export ', '').replace(/\/\*\*[^/]*\*\/\s*$/, '');
-+  // eslint-disable-next-line no-new-func -- the function as the app has it
-+  const hints = (window) => new Function('window', 'LAST_ROLE_KEY', 'LAST_STUDENT_ID_KEY', `${read}; return readLoginHints();`)(window, 'role', 'id');
-+  assert.equal(hints({ localStorage: { ...working(), notKept: NOT_KEPT } }).notKept, NOT_KEPT);
-+  assert.equal(hints({ localStorage: working() }).notKept, undefined);
-+  assert.equal(hints({ localStorage: { getItem: refusing } }).notKept, undefined);
-+});
-+
 +test('the sign-in screen says so, in place of the choice it cannot keep', async (t) => {
-+  let notKept = true;
 +  const screen = async () => {
 +    const server = await createServer({
 +      configFile: false, root, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
@@ -304,7 +271,7 @@ index 0000000000..31383d1a95
 +        resolveId: (id) => (/\/auth\/AuthProvider$/.test(id) ? '\0provider' : /\/auth\/authService$/.test(id) ? '\0service' : null),
 +        load: (id) => ({
 +          '\0provider': 'export const useAuth = () => ({ status: "signedOut", error: null, busy: false, clearError() {} });',
-+          '\0service': `export const describeAuthError = String; export const isSetupRequired = () => false; export const readLoginHints = () => ({ role: "student", studentId: "", notKept: ${notKept ? JSON.stringify(NOT_KEPT) : undefined} }); export const readRememberDevice = () => false; export const sendTeacherPasswordReset = async () => {};`,
++          '\0service': 'export const describeAuthError = String; export const isSetupRequired = () => false; export const readLoginHints = () => ({ role: "student", studentId: "" }); export const readRememberDevice = () => false; export const sendTeacherPasswordReset = async () => {};',
 +        }[id] ?? null),
 +      }],
 +    });
@@ -317,7 +284,8 @@ index 0000000000..31383d1a95
 +      sentence: Boolean(findElement(view.output, (node) => node.props.children === NOT_KEPT)),
 +    };
 +  };
++  globalThis.signInNotKept = NOT_KEPT;
 +  assert.deepEqual(await screen(), { choice: false, sentence: true });
-+  notKept = false;
++  delete globalThis.signInNotKept;
 +  assert.deepEqual(await screen(), { choice: true, sentence: false });
 +});
