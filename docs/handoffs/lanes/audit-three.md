@@ -2,6 +2,14 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 20:38 UTC: track 11, the OFFLINE words with one test more: CONFIRMED; TAKE once the owner says yes
+
+**Covers:** `OFFLINE-OWNER-GATED-a-question-says-check-the-connection.patch`, now sha256 `cb60b82fa053` (`a64bf31a8320` is void), `claude/track-lightweight` at `60b0371e2`, on `c6e8e9b791d1`. Alone **`cbbea415fcc3`**; all four **`656d27bcbdb8`**, both the lane's. The other files keep their hashes.
+
+Only `tests/platform/questionOfflineSaysSo.test.mjs` differs, by one case more; no word and no line of the app moved, so my 20:36 verdict carries. It passes 5 of 5. My one break that had stayed green, the question's words following the connection live, is now red. Ledger 0. The README now says T11-2's megabyte is saved only when the pointer stays off Assignments and the Library.
+
+**Still owed by the lane:** the browser jobs, now all 76 that CI would choose, running on `93f22673939f`; that tree differs from the new one by this test file alone, so they count for it.
+
 ## 30 December 2026, 20:36 UTC: track 11, first load, four owner-gated patches and a workflow: TAKE once the owner says yes to each, and once CI's browser jobs are green
 
 **Covers:** `slice-patches/track-11-first-load/`, `claude/track-lightweight` at `066a56cd6`, all as `SHA256SUMS` says, on `3c48a26ae7e4` with its trial 02 to 61, tree `c6e8e9b791d1`. Every tree rebuilt and the lane's; ledger 0 in one step from `9c9f13f819e7`. **None has a switch.** Each still carries `Q____` where the owner's number goes; it must be filled in before landing.
