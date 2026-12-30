@@ -14,7 +14,7 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 
 `5415ad7f1c80` with `821467c66b5b` (end `b80007868400`): the auditor found those three cures good, and that a laptop fetched the choices' file too, for nothing. Now the top bar asks whether this is a phone before it fetches (`phoneGlass.js`).
 
-**For the integrator to place, not part of the audited piece:** `WORKFLOW-01-PHONE-VIEW-WALK.patch`, `a062630321774052be7b31beed505fbf2e85f298a4936f98578a705ab90f69f2`, tree `f2b78c1975a0990cee65099ee65b5ede5a4d3f98`: the walk as a step of the job `teacher-new-view`, and its row in `pass3BrowserDriversInCi.test.mjs`. The tests that read the workflows: 407 of 407. The job with the step: running.
+**For the integrator to place, not part of the audited piece:** `WORKFLOW-01-PHONE-VIEW-WALK.patch`, `a062630321774052be7b31beed505fbf2e85f298a4936f98578a705ab90f69f2`, tree `f2b78c1975a0990cee65099ee65b5ede5a4d3f98`: the walk as a step of the job `teacher-new-view`, and its row in `pass3BrowserDriversInCi.test.mjs`. The tests that read the workflows: 407 of 407. The job with the step, once, sealed rig: 4 of 4 commands pass, no alarm; the walk adds 79 seconds, the whole job took 10 and a half minutes of its 40.
 
 **On the newer tip `afc3f8d44` all three apply unchanged:** `1443cf1f79cf`, `151c926ffbfc`, `7d0ac59fb711`. Not run there.
 
