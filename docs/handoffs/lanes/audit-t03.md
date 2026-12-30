@@ -4,7 +4,7 @@
 
 ## Now (30 December 2026)
 
-**Patch 01, third cut: TAKE. Patch 02, second cut: TAKE. Nothing is owed.** The lane reports the whole platform suite on 02: 25,595 tests, 25,593 pass, 0 fail, 2 skipped (the same two as on 01). I did not run it on that tree myself.
+**Patch 01, third cut: TAKE. Patch 02, second cut: TAKE. Nothing is owed.** The lane reports the whole platform suite on 02: 25,595 tests, 25,593 pass, 0 fail, 2 skipped (the same two as on 01). I did not run it on that tree myself. On the integrator's end `d2941fbe7e47` with track 2's newer 01 and 02 (tree `d6272ff9178c`) the lane reports: platform 26,210 pass, 0 fail, 2 skipped; callable 226, deletion 78, purge 53, rules 618, all pass. Not run there: roster link, `tests/tools`, lint, the built website, browser jobs. I have not rebuilt that tree.
 
 ## What each piece will be tried against, beyond the common list
 
