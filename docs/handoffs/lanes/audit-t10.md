@@ -2,6 +2,25 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 23:52 UTC: track 8, lane B: `12b` cut again (`a66ebf37b43f`): 09 and 10 need one change more
+
+`0fe005513`. The lane cut 12b again before my TAKE on `8548e401806f` reached it; that file is withdrawn, and the entry below with it. Trees rebuilt, all match: `121f107639d8` to `059aea60e459`, with 13 `240c590841cd`. The other eight files are the ones read before.
+
+| Pieces | Verdict with this 12b |
+|---|---|
+| 06, 07 | TAKE |
+| 09, 10 | **TAKE WITH CHANGES** |
+| 08, 11, 12 | TAKE, as before |
+| 13 | As before: the guard holds, not seen over Home by me, waits for the integrator's word |
+
+**The change.** The new room under a notice in the review and the editor is padding on the part that scrolls, and padding cannot shrink. On a small phone it pushes the foot off the screen for as long as the notice is up: **Cancel and Next, and Cancel and Save, are out of sight and out of reach** at 360x640 with 200% text (the foot at 740 to 891 of 640), 320x568 with 150%, and 568x320 with 100%. They come back when the notice is closed. The first 12b did not do this. It is the room I had offered, not asked for; how it was made is what is wrong.
+**Cure, tried here:** the same room as content: `::after { content: ''; display: block; height: ... }` on the same part, with `scroll-padding-bottom` kept. The foot is then in place at all six sizes tried, no press of Tab is hidden in the review at 390x844 or 360x640, 100 to 200%, and the lane's two checks stay green. Their checks did not see the fault: one that asks for the foot's buttons with a notice up is owed.
+
+**To put in the same cut:** the one line of the entry below for 07 on a phone 320 px high.
+
+- Seen again on this cut: 06's notice can be closed at every size tried; 0 of 14 presses under 07's bar at 390 and 360; Routes & make-ups the same before and after a visit. The lane's checks here: 51, 40, 46, 24, none red.
+- Not run on this cut by me: the build with the switch off, ledger, lint, near tests (they were green on the first 12b). A whole suite is owed on the next one.
+
 ## 2026-12-30, 23:35 UTC: track 8, lane B: `12b-AFTER-AUDIT` cures the three findings. TAKE for 06 to 12 with 12b, once the whole suite is green
 
 `de26ff5e2`. 12b, sha256 `8548e401806f`, after 12 and before 13: `121f107639d8` to `57aec3faa31f`; with 13 `ffd65b628ed5`. Rebuilt, all match; the other eight files are byte for byte the ones read below. **06, 07, 09 and 10 never without 12b.**
