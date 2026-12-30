@@ -4,7 +4,7 @@ One patch, `01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, applied with `git apply -
 
 **What it is.** `scripts/list-old-live-challenge-lobbies.mjs`, for the owner's terminal. It only reads. It takes the project, typed twice, and nothing else; any other argument stops it. It has never been run on a real project.
 
-**Which records count as old.** A game that never ended (its state is lobby or running, or one the app does not know) and in which nothing has happened for 12 hours, the app's own measure of a stale lobby. A game in use within 12 hours, or finished, or cancelled, is counted and not listed.
+**Which records count as old.** A game that never ended (its state is lobby or running, or one the app does not know) and in which nothing has happened for 12 hours (no teacher's screen, no student joining or answering), the app's own measure of a stale lobby. A game in use within 12 hours, or finished, or cancelled, is counted and not listed.
 
 **What it prints.** For each: id, age, state, how many joined and were invited, and why the server has not ended it. Then the total; how many were not listed and why; and every record in lobby or running, whatever its age, which is the figure the maintenance check looks at.
 

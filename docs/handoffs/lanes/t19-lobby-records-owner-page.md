@@ -4,7 +4,7 @@ For the owner, or the one person the owner names. **It only reads.** It changes 
 
 ## What it looks for
 
-Every Live Challenge game is one record. A game is meant to end: finished, or cancelled. The command lists the games that **never ended** and in which **nothing has happened for 12 hours** (12 hours is the app's own measure of a lobby gone stale). In November 2026 the server learned to end a game nobody comes back to, but it only looks after games made since, so we expect most of these to be older than that. The list will show whether they are.
+Every Live Challenge game is one record. A game is meant to end: finished, or cancelled. The command lists the games that **never ended** and in which **nothing has happened for 12 hours**: no teacher's screen, no student joining or answering (12 hours is the app's own measure of a lobby gone stale). In October and November 2026 the server learned to end a game nobody comes back to, but it only looks after games made since, so we expect most of these to be older than that. The list will show whether they are.
 
 ## The command
 
@@ -29,7 +29,7 @@ First a line saying it is on the LIVE project, then one block for each record, o
    Age:      96 days (made 2026-09-25; last used 2026-09-25)
    State:    lobby, never started
    Players:  3 joined, 24 invited
-   Why open: not on the server's list, and no teacher's screen was ever heard: as in a game from before the server ended games
+   Why open: the server never heard a teacher's screen in it, so it leaves it: as with a game from before the server ended games
 
 TOTAL OLD RECORDS LEFT OPEN: 1
   never started: 1 · started, never finished: 0 · a state the app does not know: 0
@@ -38,7 +38,7 @@ Every record in lobby or running, old or not: 1 (the maintenance check counts th
 Live Challenge records read: 42
 ```
 
-You expect twelve. The command does not know that: if the total is not twelve, that is an answer, not a fault. No student, teacher, class or game title is shown, because none is read.
+You expect twelve. The command does not know that: if the total is not twelve, that is an answer, not a fault. No student, teacher, class or game title is shown.
 
 If it says **Stopped**, nothing was changed and there is no list. Send us that line.
 

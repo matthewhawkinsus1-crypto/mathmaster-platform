@@ -15,19 +15,23 @@
  *      not invited to a game idle for longer
  *      (LIVE_CHALLENGE_LATE_INVITE_MAX_AGE_MS, functions/accountsFunctions.js).
  * "Happened" is the latest of the times the game itself keeps: made, changed,
- * round started, round closed, paused, teacher's screen last heard. A tool that
- * touched the document (a district stamp) does not make an old game look new.
+ * round started, round closed, paused, teacher's screen last heard, and the
+ * latest change to any player's record: a student who joins or answers changes
+ * only that, never the game's own record. A tool that touched the document (a
+ * district stamp) does not make an old game look new.
  *
  * WHY THE SERVER HAS NOT ENDED IT. Since N73 the server ends a game left alone
  * for 30 minutes (liveChallengeServerSweep.mjs), but it looks only at games
  * whose private half (liveChallengePrivate/{id}) carries `serverSweepDueAt`,
- * which a game made before that change never got; and it takes off that list,
- * for good, a game that writes a Warm-Up grade, one whose round is paused, and
- * one whose teacher's screen it never heard. `REASON` says which.
+ * which a game made before that change never got; and it never ends, listed or
+ * not, a game that writes a Warm-Up grade, one whose round is paused, or one
+ * whose teacher's screen it never heard. `REASON` says which.
  *
  * WHAT IS READ, and so what could ever be printed: the fields named below and
- * two COUNTS of players. No player's document, name, student id, alias, answer
- * or score is read; nor the game's title, class, or teacher.
+ * two COUNTS of players, and from the player changed last, ONE field: when.
+ * (That answer comes with the record's id, a student's; it is never looked at,
+ * kept or printed.) No name, alias, answer or score is read; nor the game's
+ * title, class, or teacher.
  */
 export const OLD_AFTER_MS = 12 * 60 * 60 * 1000;
 export const DEFAULT_PAGE_SIZE = 200;
@@ -36,6 +40,7 @@ export const ROOM_FIELDS = Object.freeze([
   'currentRound', 'roundCount', 'roundState', 'assignmentId',
 ]);
 export const PRIVATE_FIELDS = Object.freeze(['serverSweepDueAt', 'hostHeardAt']);
+export const PLAYER_FIELDS = Object.freeze(['updatedAt']);
 
 const ENDED = new Set(['finished', 'cancelled']);
 const OPEN = new Set(['lobby', 'running']);
@@ -46,7 +51,7 @@ export const REASON = Object.freeze({
   ON_THE_LIST: 'it IS on the server\'s list, so the server should have ended it: tell us',
   WARM_UP: 'it belongs to a Warm-Up, which the server leaves for the teacher to end',
   PAUSED: 'its round is paused, which the server leaves for the teacher to end',
-  NEVER_LISTED: 'not on the server\'s list, and no teacher\'s screen was ever heard: as in a game from before the server ended games',
+  NEVER_HEARD: 'the server never heard a teacher\'s screen in it, so it leaves it: as with a game from before the server ended games',
   OFF_THE_LIST: 'not on the server\'s list, though a teacher\'s screen was heard once',
 });
 
@@ -60,25 +65,26 @@ const millisOf = (value) => {
 };
 
 /** The last moment anything happened in the game, by its own times; the document's making when it keeps none. */
-export const lastHappenedMs = ({ room = {}, privateState = null, madeMs = null }) => {
-  const times = [room.createdAt, room.updatedAt, room.startsAt, room.roundStartedAt, room.roundClosedAt, room.pausedAt, privateState?.hostHeardAt]
+export const lastHappenedMs = ({ room = {}, privateState = null, playerMs = null, madeMs = null }) => {
+  const times = [room.createdAt, room.updatedAt, room.startsAt, room.roundStartedAt, room.roundClosedAt, room.pausedAt, privateState?.hostHeardAt, playerMs]
     .map(millisOf).filter((ms) => ms !== null);
   return times.length ? Math.max(...times) : madeMs;
 };
 
 /** 'ended', 'recent' or 'old'. A game with no time at all is old: nothing says anyone is in it. */
-export const ageOf = ({ room = {}, privateState = null, madeMs = null, nowMs }) => {
+export const ageOf = ({ room = {}, privateState = null, playerMs = null, madeMs = null, nowMs }) => {
   if (ENDED.has(room.status)) return 'ended';
-  const last = lastHappenedMs({ room, privateState, madeMs });
+  const last = lastHappenedMs({ room, privateState, playerMs, madeMs });
   return last !== null && nowMs - last < OLD_AFTER_MS ? 'recent' : 'old';
 };
 
 export const whyStillOpen = ({ room = {}, privateState = null }) => {
   if (!privateState) return REASON.NO_PRIVATE_HALF;
-  if (millisOf(privateState.serverSweepDueAt) !== null) return REASON.ON_THE_LIST;
+  // What the server never ends comes first: such a game can still be on its list, and is only taken off it.
   if (room.assignmentId) return REASON.WARM_UP;
   if (room.status === 'running' && millisOf(room.pausedAt) !== null) return REASON.PAUSED;
-  return millisOf(privateState.hostHeardAt) === null ? REASON.NEVER_LISTED : REASON.OFF_THE_LIST;
+  if (millisOf(privateState.hostHeardAt) === null) return REASON.NEVER_HEARD;
+  return millisOf(privateState.serverSweepDueAt) !== null ? REASON.ON_THE_LIST : REASON.OFF_THE_LIST;
 };
 
 /** The state in words. Never the stored text itself, which could be anything. */
@@ -105,6 +111,13 @@ async function* roomPages(db, pageSize) {
   }
 }
 
+/** When the player changed last was changed, or null. Both halves: the class's rows can wait for a round's end. */
+const playersLastMs = async (halves) => {
+  const latest = await Promise.all(halves.map((ref) => ref.collection('players').orderBy('updatedAt', 'desc').limit(1).select(...PLAYER_FIELDS).get()));
+  const times = latest.flatMap(({ docs }) => docs.map((doc) => millisOf(doc.data().updatedAt))).filter((ms) => ms !== null);
+  return times.length ? Math.max(...times) : null;
+};
+
 /** READS ONLY. { read, ended, recent, lobbyOrRunning, old: [{ id, madeMs, lastMs, state, kind, joined, invited, why }] }, oldest first. */
 export const findOldLobbies = async ({ db, nowMs = Date.now(), pageSize = DEFAULT_PAGE_SIZE }) => {
   const found = { read: 0, ended: 0, recent: 0, lobbyOrRunning: 0, old: [] };
@@ -120,7 +133,10 @@ export const findOldLobbies = async ({ db, nowMs = Date.now(), pageSize = DEFAUL
       const room = doc.data();
       const privateState = halves[index].exists ? halves[index].data() : null;
       const recordMadeMs = doc.createTime.toMillis();
-      if (ageOf({ room, privateState, madeMs: recordMadeMs, nowMs }) === 'recent') {
+      const known = { room, privateState, madeMs: recordMadeMs };
+      // eslint-disable-next-line no-await-in-loop
+      if (ageOf({ ...known, nowMs }) === 'old') known.playerMs = await playersLastMs([doc.ref, privateRefs[index]]);
+      if (ageOf({ ...known, nowMs }) === 'recent') {
         found.recent += 1;
         continue;
       }
@@ -131,8 +147,9 @@ export const findOldLobbies = async ({ db, nowMs = Date.now(), pageSize = DEFAUL
       ]);
       found.old.push({
         id: doc.id,
-        madeMs: millisOf(room.createdAt) ?? recordMadeMs,
-        lastMs: lastHappenedMs({ room, privateState, madeMs: recordMadeMs }),
+        // With no making of its own on record, a game is at least as old as the last thing that happened in it.
+        madeMs: millisOf(room.createdAt) ?? Math.min(recordMadeMs, lastHappenedMs(known)),
+        lastMs: lastHappenedMs(known),
         kind: OPEN.has(room.status) ? room.status : 'unknown',
         state: stateWords(room),
         joined: joined.data().count,
@@ -152,7 +169,7 @@ const span = (ms) => {
   return `${hours} hour${hours === 1 ? '' : 's'}`;
 };
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
-// The app makes every id itself, 20 letters and digits. One of another form could hold anything, so it is not printed.
+// The app makes every id itself, 20 letters and digits. One with anything but letters, digits, _ and - is not printed.
 const printableId = (id) => (/^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : '(an id of an unusual form, not printed)');
 
 /** What the screen shows. */

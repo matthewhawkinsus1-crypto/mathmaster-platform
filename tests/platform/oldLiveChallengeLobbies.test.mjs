@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  OLD_AFTER_MS, PRIVATE_FIELDS, REASON, ROOM_FIELDS, ageOf, findOldLobbies, lastHappenedMs, reportLines, stateWords, whyStillOpen,
+  OLD_AFTER_MS, PLAYER_FIELDS, PRIVATE_FIELDS, REASON, ROOM_FIELDS, ageOf, findOldLobbies, lastHappenedMs, reportLines, stateWords, whyStillOpen,
 } from '../../scripts/lib/oldLiveChallengeLobbies.mjs';
+import { executableSource } from './helpers/sourceContract.mjs';
 
 const NOW = Date.UTC(2026, 11, 30, 12);
 const at = (ms) => ({ toMillis: () => ms });
@@ -29,6 +30,7 @@ test('each time the game keeps can show it is in use; an ended game is never old
     assert.ok(ROOM_FIELDS.includes(field), `${field} is read`);
   }
   assert.equal(ageOf({ room: { status: 'lobby', createdAt: longAgo }, privateState: { hostHeardAt: at(NOW - 1) }, nowMs: NOW }), 'recent');
+  assert.equal(ageOf({ room: { status: 'lobby', createdAt: longAgo }, playerMs: NOW - 1, nowMs: NOW }), 'recent', 'a student joined or answered');
   for (const status of ['finished', 'cancelled']) assert.equal(ageOf({ room: { status, createdAt: longAgo }, nowMs: NOW }), 'ended');
   assert.equal(ageOf({ room: { status: 'lobby' }, nowMs: NOW }), 'old');
   assert.equal(lastHappenedMs({ room: {}, madeMs: 7 }), 7, 'the record\'s own making, when the game kept no time');
@@ -39,10 +41,15 @@ test('each time the game keeps can show it is in use; an ended game is never old
 
 test('why it is still open, the state in words, and never the stored text', () => {
   assert.equal(whyStillOpen({ room: {}, privateState: null }), REASON.NO_PRIVATE_HALF);
-  assert.equal(whyStillOpen({ room: { assignmentId: 'a' }, privateState: { serverSweepDueAt: at(1) } }), REASON.ON_THE_LIST);
+  const listed = { serverSweepDueAt: at(1), hostHeardAt: at(1) };
+  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: listed }), REASON.ON_THE_LIST);
+  // The server never ends these three, on its list or off it (finishAllowed, planServerSweep).
+  assert.equal(whyStillOpen({ room: { status: 'lobby', assignmentId: 'a' }, privateState: listed }), REASON.WARM_UP);
+  assert.equal(whyStillOpen({ room: { status: 'running', pausedAt: at(1) }, privateState: listed }), REASON.PAUSED);
+  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: { serverSweepDueAt: at(1) } }), REASON.NEVER_HEARD);
   assert.equal(whyStillOpen({ room: { status: 'running', pausedAt: at(1), assignmentId: 'a' }, privateState: {} }), REASON.WARM_UP);
   assert.equal(whyStillOpen({ room: { status: 'running', pausedAt: at(1) }, privateState: {} }), REASON.PAUSED);
-  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: {} }), REASON.NEVER_LISTED);
+  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: {} }), REASON.NEVER_HEARD);
   assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: { hostHeardAt: at(1) } }), REASON.OFF_THE_LIST);
   assert.equal(stateWords({ status: 'running', currentRound: -1 }), 'started, never finished: no round on record');
   assert.equal(stateWords({ status: 'running', currentRound: 0 }), 'started, never finished: round 1');
@@ -70,7 +77,8 @@ test('it can only read: a database with nothing but the reads it names is enough
       return target[key];
     },
   });
-  const players = (n) => only('players', { count: () => only('count', { get: async () => ({ data: () => ({ count: n }) }) }) });
+  const latest = only('latest', { limit: () => latest, select: (...fields) => { asked.push(...fields); return latest; }, get: async () => ({ docs: [{ data: () => ({ updatedAt: at(NOW - OLD_AFTER_MS) }) }] }) });
+  const players = (n) => only('players', { orderBy: () => latest, count: () => only('count', { get: async () => ({ data: () => ({ count: n }) }) }) });
   const doc = only('room', {
     id: 'Room1', data: () => ({ status: 'lobby', createdAt: at(NOW - 2 * OLD_AFTER_MS) }), createTime: at(NOW),
     ref: only('ref', { collection: (name) => { asked.push(`room/${name}`); return players(2); } }),
@@ -84,6 +92,19 @@ test('it can only read: a database with nothing but the reads it names is enough
   });
   const found = await findOldLobbies({ db, nowMs: NOW });
   assert.deepEqual(found.old.map(({ id, joined, invited }) => [id, joined, invited]), [['Room1', 2, 3]]);
-  assert.deepEqual(asked, [...ROOM_FIELDS, ...PRIVATE_FIELDS, 'room/players', 'liveChallengePrivate/players']);
+  assert.equal(found.old[0].lastMs, NOW - OLD_AFTER_MS, 'last used is when a player last did something');
+  assert.deepEqual([...new Set(asked)].sort(), [...new Set([...ROOM_FIELDS, ...PRIVATE_FIELDS, ...PLAYER_FIELDS, 'room/players', 'liveChallengePrivate/players'])].sort());
+  assert.deepEqual([...PLAYER_FIELDS], ['updatedAt']);
   for (const field of ['title', 'teacherEmail', 'className', 'classId', 'classPeriod', 'alias', 'questionIds']) assert.ok(!asked.includes(field), field);
+});
+
+test('the command hands the database to the list and does nothing else with it', () => {
+  const source = executableSource(readFileSync(new URL('../../scripts/list-old-live-challenge-lobbies.mjs', import.meta.url), 'utf8'));
+  assert.equal(source.match(/\bopenDatabase\b/g).length, 2, 'imported, and called once');
+  assert.match(source, /const \{ db \} = openDatabase\(project\);/);
+  assert.equal(source.match(/\bdb\b/g).length, 2, 'named where it is opened, and where it is handed over');
+  assert.match(source, /await findOldLobbies\(\{ db, nowMs \}\)/);
+  assert.deepEqual([...source.matchAll(/from '([^']+)'|import '([^']+)'/g)].map((match) => match[1] ?? match[2]).sort(),
+    ['./lib/districtDataCli.mjs', './lib/oldLiveChallengeLobbies.mjs', './lib/operatorLoadGuard.mjs'], 'nothing else that could write a file or open anything');
+  assert.doesNotMatch(source, /\b(?:require|eval)\b|import\(/);
 });

@@ -1,9 +1,9 @@
 # Lane, track 19: the old Live Challenge records left open
 
 - **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627ce74d8b6dc4fb6a40b2bc006f3957`), the tip of `claude/lane-after-release-set` when I started, 30 December 2026.
-- **Patch:** `slice-patches/t19-lobby-records/01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sha256 `62b952aac1e53a3664aeb6a6282e84e96239dd85358a10e4d3a1d78183789925`, tree after `71e8383a8e9508013a9c78f10a586105443970c0`. The same change is applied on this branch.
+- **Patch:** `slice-patches/t19-lobby-records/01-LIST-OLD-LIVE-CHALLENGE-LOBBIES.patch`, sha256 `16e7d092b3d8f38f8e7d85e9ad4f6f3200b6d7b863c2064ac9f6255d9378d124`, tree after `b4e29a3d8ecb469a13ae227001772a01f34007ca`. The same change is applied on this branch.
 - **For the owner:** `docs/handoffs/lanes/t19-lobby-records-owner-page.md`.
-- **State:** with its auditor. The command has NOT been run on anything real.
+- **State:** second cut, with its auditor. The first (`62b952aac1e5`) was TAKE WITH CHANGES; all three changes are made: a student who joins or answers now counts as use (read from one time on the player changed last, instead of only saying it was not counted); a Warm-Up or a paused round is never called one the server should have ended; the command file is held to handing the database to the list and nothing else. The command has NOT been run on anything real.
 
 ## What was found, by reading
 
@@ -14,10 +14,11 @@
 
 ## What was run
 
-- The command on the emulator, 22 made-up games: seven made by the real callables, fifteen in the forms older versions left. It lists exactly the 13 old ones. Every record, players included, is the same before and after, byte for byte as the emulator sends it.
+- The command on the emulator, 27 made-up games: nine made by the real callables, eighteen in the forms older versions left. It lists exactly the 15 old ones. Every record, players included, is the same before and after, byte for byte as the emulator sends it.
 - The server's own pass was run for real in that test: it ended the one game on its list and left the unmarked ones open.
-- `npm run test:challenge-finish`, which holds that test: exit 0, tests 902, pass 902, fail 0, skipped 0.
-- Breaks by hand: 18, all red (in the unit file, the emulator file, or both). One more, a page read twice, loops without end instead of failing; it is not counted.
+- `npm run test:challenge-finish`, on the first cut: exit 0, tests 902, pass 902, fail 0, skipped 0.
+- On this cut: the unit file 7 of 7 and the emulator file 5 of 5.
+- Breaks by hand: 25, all red (in the unit file, the emulator file, or both): 18 on the first cut, 7 on what this cut adds. One more, a page read twice, loops without end instead of failing; it is not counted.
 - Lint: exit 0. Switch ledger against the base: 0, nothing under `src/` or `functions/`.
 - The command in a clean copy with only `functions/` installed, as the owner's page has it: runs, exit 0, against an empty emulator project.
 - Whole platform suite, tool tests, `test:live-challenge-launch:emulator`: RUNNING; the counts go here.

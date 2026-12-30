@@ -110,6 +110,10 @@ const leaveFor = async (roomId, hours) => {
   const moved = Object.fromEntries(['createdAt', 'updatedAt', 'startsAt', 'roundStartedAt', 'roundClosedAt', 'endsAt', 'roundEndsAt', 'finishedAt']
     .filter((field) => stored[field]).map((field) => [field, ago(hours)]));
   await room(roomId).update(moved);
+  for (const half_ of [room(roomId), half(roomId)]) {
+    // eslint-disable-next-line no-await-in-loop
+    await Promise.all((await half_.collection('players').get()).docs.map((doc) => doc.ref.update({ updatedAt: ago(hours) })));
+  }
 };
 
 /* ---------- games in the forms older versions left ---------- */
@@ -118,8 +122,8 @@ const PRIVATE_THINGS = { title: 'SECRET title', teacherEmail: 'secret-teacher@ex
 const stored = async (id, fields, { privateFields = {}, joined = 0, invited = 0 } = {}) => {
   await room(id).set({ schemaVersion: 2, ...PRIVATE_THINGS, roundCount: 5, ...fields });
   if (privateFields) await half(id).set({ roomId: id, teacherEmail: PRIVATE_THINGS.teacherEmail, questionIds: ['SECRET-question'], ...privateFields });
-  await Promise.all(Array.from({ length: joined }, (_, n) => room(id).collection('players').doc(`SECRET-key-${n}`).set({ alias: `SECRET alias ${n}`, joined: true, score: 77123 })));
-  await Promise.all(Array.from({ length: invited }, (_, n) => half(id).collection('players').doc(`SECRET-student-${n}`).set({ alias: `SECRET alias ${n}`, joined: n < joined, score: 77123 })));
+  await Promise.all(Array.from({ length: joined }, (_, n) => room(id).collection('players').doc(`SECRET-key-${n}`).set({ alias: `SECRET alias ${n}`, joined: true, score: 77123, updatedAt: ago(24 * 100) })));
+  await Promise.all(Array.from({ length: invited }, (_, n) => half(id).collection('players').doc(`SECRET-student-${n}`).set({ alias: `SECRET alias ${n}`, joined: n < joined, score: 77123, updatedAt: ago(24 * 100) })));
 };
 const lobby = (hours, extra = {}) => ({ status: 'lobby', currentRound: -1, createdAt: ago(hours), updatedAt: ago(hours), ...extra });
 const running = (hours, extra = {}) => ({ status: 'running', currentRound: 1, createdAt: ago(hours + 1), updatedAt: ago(hours), roundStartedAt: ago(hours), ...extra });
@@ -138,7 +142,10 @@ before(async () => {
   real.cancelled = await realGame('cancelled', 1);
   real.swept = await realGame('swept', 1);
   real.today = await realGame('today', 1);
-  for (const key of ['running', 'results', 'finished']) {
+  // A lobby and a game each left for days, in which only a student has done anything since: joined, and answered.
+  real.joinedNow = await realGame('joined-now', 0);
+  real.answeredNow = await realGame('answered-now', 1);
+  for (const key of ['running', 'results', 'finished', 'answeredNow']) {
     const { roomId, as } = real[key];
     // eslint-disable-next-line no-await-in-loop
     await call('startLiveChallenge', as({ roomId }));
@@ -146,43 +153,51 @@ before(async () => {
   await call('closeLiveChallengeRound', real.results.as({ roomId: real.results.roomId, force: true }));
   await call('finishLiveChallenge', real.finished.as({ roomId: real.finished.roomId }));
   await call('cancelLiveChallenge', real.cancelled.as({ roomId: real.cancelled.roomId }));
-  await Promise.all(['lobby', 'running', 'results', 'finished', 'cancelled', 'swept'].map((key) => leaveFor(real[key].roomId, 24 * 60)));
+  await Promise.all(['lobby', 'running', 'results', 'finished', 'cancelled', 'swept', 'joinedNow', 'answeredNow'].map((key) => leaveFor(real[key].roomId, 24 * 60)));
+  await call('joinLiveChallenge', studentRequest('secret-joined-now-s1', { roomId: real.joinedNow.roomId }));
+  // An answer, by the two writes one makes: the student's own record, and not yet the class's row.
+  await half(real.answeredNow.roomId).collection('players').doc('secret-answered-now-s1').update({ answeredRound: 0, updatedAt: ago(1) });
   // As in a game made before the server ended games: never on its list, no teacher's screen heard.
   const { FieldValue } = admin.firestore;
-  await Promise.all(['lobby', 'running', 'results'].map((key) => half(real[key].roomId).update({ serverSweepDueAt: FieldValue.delete() })));
+  await Promise.all(['lobby', 'running', 'results', 'joinedNow', 'answeredNow'].map((key) => half(real[key].roomId).update({ serverSweepDueAt: FieldValue.delete() })));
   // The one the server DOES look after: on its list, its teacher's screen heard, both long ago.
   await half(real.swept.roomId).update({ serverSweepDueAt: ago(24 * 59), hostHeardAt: ago(24 * 60) });
   // The server's own pass, for real: it ends that one and never looks at the others.
   await functionsIndex.closeOverdueLiveChallengeRounds.run({ scheduleTime: new Date().toISOString() });
   sweepOutcomes = Object.fromEntries(await Promise.all(Object.entries(real).map(async ([key, { roomId }]) => [key, (await room(roomId).get()).data().status])));
 
-  LISTED[real.lobby.roomId] = ['lobby, never started', '2 joined, 3 invited', REASON.NEVER_LISTED];
-  LISTED[real.running.roomId] = ['started, never finished: round 1 of 3', '3 joined, 3 invited', REASON.NEVER_LISTED];
-  LISTED[real.results.roomId] = ['started, never finished: round 1 of 3, its results showing', '1 joined, 3 invited', REASON.NEVER_LISTED];
+  LISTED[real.lobby.roomId] = ['lobby, never started', '2 joined, 3 invited', REASON.NEVER_HEARD];
+  LISTED[real.running.roomId] = ['started, never finished: round 1 of 3', '3 joined, 3 invited', REASON.NEVER_HEARD];
+  LISTED[real.results.roomId] = ['started, never finished: round 1 of 3, its results showing', '1 joined, 3 invited', REASON.NEVER_HEARD];
 
   const old = async (id, fields, options, expected) => {
     await stored(id, fields, options);
     LISTED[id] = expected;
   };
-  await old('OldLobbyNobodyJoined', lobby(24 * 120), { invited: 4 }, ['lobby, never started', '0 joined, 4 invited', REASON.NEVER_LISTED]);
-  await old('OldRunningNoRoundState', running(24 * 130), { joined: 2, invited: 2 }, ['started, never finished: round 2 of 5', '2 joined, 2 invited', REASON.NEVER_LISTED]);
+  await old('OldLobbyNobodyJoined', lobby(24 * 120), { invited: 4 }, ['lobby, never started', '0 joined, 4 invited', REASON.NEVER_HEARD]);
+  await old('OldRunningNoRoundState', running(24 * 130), { joined: 2, invited: 2 }, ['started, never finished: round 2 of 5', '2 joined, 2 invited', REASON.NEVER_HEARD]);
   await old('OldWarmUp', lobby(24 * 20, { assignmentId: 'SECRET-assignment' }), { privateFields: { hostHeardAt: ago(24 * 20) } }, ['lobby, never started', '0 joined, 0 invited', REASON.WARM_UP]);
   await old('OldPaused', running(24 * 9, { roundState: 'open', pausedAt: ago(24 * 9) }), { privateFields: { hostHeardAt: ago(24 * 9) } }, ['started, never finished: round 2 of 5, paused', '0 joined, 0 invited', REASON.PAUSED]);
+  // Both still on the server's list, which only ever takes them off it.
+  await old('OldWarmUpStillListed', lobby(24 * 21, { assignmentId: 'SECRET-assignment' }), { privateFields: { hostHeardAt: ago(24 * 21), serverSweepDueAt: ago(24 * 20) } }, ['lobby, never started', '0 joined, 0 invited', REASON.WARM_UP]);
+  await old('OldPausedStillListed', running(24 * 8, { roundState: 'open', pausedAt: ago(24 * 8) }), { privateFields: { hostHeardAt: ago(24 * 8), serverSweepDueAt: ago(24 * 7) } }, ['started, never finished: round 2 of 5, paused', '0 joined, 0 invited', REASON.PAUSED]);
   await old('OldPrivateHalfGone', lobby(24 * 90), { privateFields: null }, ['lobby, never started', '0 joined, 0 invited', REASON.NO_PRIVATE_HALF]);
   await old('OldOnTheServersList', lobby(24 * 3), { privateFields: { serverSweepDueAt: ago(24 * 2), hostHeardAt: ago(24 * 3) } }, ['lobby, never started', '0 joined, 0 invited', REASON.ON_THE_LIST]);
   await old('OldOffTheList', lobby(24 * 4), { privateFields: { hostHeardAt: ago(24 * 4) } }, ['lobby, never started', '0 joined, 0 invited', REASON.OFF_THE_LIST]);
-  await old('OldUnknownState', { ...lobby(24 * 5), status: 'SECRET-odd-status' }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_LISTED]);
-  await old('OldNoStatus', { currentRound: -1, createdAt: ago(24 * 6) }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_LISTED]);
-  await old('OldBy13Hours', lobby(13), {}, ['lobby, never started', '0 joined, 0 invited', REASON.NEVER_LISTED]);
+  await old('OldUnknownState', { ...lobby(24 * 5), status: 'SECRET-odd-status' }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_HEARD]);
+  await old('OldNoStatus', { currentRound: -1, createdAt: ago(24 * 6) }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_HEARD]);
+  await old('OldBy13Hours', lobby(13), {}, ['lobby, never started', '0 joined, 0 invited', REASON.NEVER_HEARD]);
 
   // Not old: in use within 12 hours, whichever of its times says so; or ended.
   await stored('RecentBy11Hours', lobby(11));
   await stored('RecentMadeLastWeekStartedToday', running(24 * 7, { roundStartedAt: ago(1) }));
   await stored('RecentTeacherStillThere', lobby(24 * 7), { privateFields: { hostHeardAt: ago(0.1) } });
+  await stored('RecentStudentThereNoPrivateHalf', lobby(24 * 7), { privateFields: null, joined: 2 });
+  await room('RecentStudentThereNoPrivateHalf').collection('players').doc('SECRET-key-1').update({ updatedAt: ago(2) });
   await stored('EndedFinishedLongAgo', { ...running(24 * 200), status: 'finished' }, { joined: 2, invited: 2 });
   await stored('EndedCancelledLongAgo', { ...lobby(24 * 200), status: 'cancelled' }, { privateFields: { serverSweepDueAt: ago(24 * 200) } });
 });
-const RECENT = 4; // the three above and the real game of today
+const RECENT = 7; // the four above, the real game of today, and the two where only a student did anything
 const ENDED = 5; // the two above; the real finished, cancelled and swept ones
 
 /* ---------- every record in the database, as the emulator's own bytes ---------- */
@@ -219,7 +234,7 @@ const TYPED = ['--project', PROJECT, '--confirm-project', PROJECT];
 
 test('the server really leaves these open: its own pass ended only the game on its list', () => {
   assert.deepEqual(sweepOutcomes, {
-    lobby: 'lobby', running: 'running', results: 'running', finished: 'finished', cancelled: 'cancelled', swept: 'cancelled', today: 'lobby',
+    lobby: 'lobby', running: 'running', results: 'running', finished: 'finished', cancelled: 'cancelled', swept: 'cancelled', today: 'lobby', joinedNow: 'lobby', answeredNow: 'running',
   });
 });
 
@@ -236,13 +251,13 @@ test('the command lists exactly the old records, says nothing private, and leave
     .map(([, id, , state, players, why]) => [id, [state, players, why]]));
   assert.deepEqual(found, LISTED);
   const count = Object.keys(LISTED).length;
-  assert.equal(count, 13, 'a number of its own: the command assumes none');
+  assert.equal(count, 15, 'a number of its own: the command assumes none');
   assert.match(stdout, new RegExp(`^TOTAL OLD RECORDS LEFT OPEN: ${count}$`, 'm'));
-  assert.match(stdout, /never started: 7 · started, never finished: 4 · a state the app does not know: 2$/m);
+  assert.match(stdout, /never started: 8 · started, never finished: 5 · a state the app does not know: 2$/m);
   assert.match(stdout, new RegExp(`^Not listed: ${RECENT} open and used in the last 12 hours · ${ENDED} that ended$`, 'm'));
   // The maintenance check's own question, asked of the same database (scripts/lib/maintenanceMode.mjs, readFacts).
   const asked = (await db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get()).size;
-  assert.equal(asked, 15, 'the 13 less the two in no state the app knows, and the 4 in use');
+  assert.equal(asked, 20, 'the 15 less the two in no state the app knows, and the 7 in use');
   assert.match(stdout, new RegExp(`^Every record in lobby or running, old or not: ${asked} \\(`, 'm'));
   assert.match(stdout, new RegExp(`^Live Challenge records read: ${count + RECENT + ENDED}$`, 'm'));
   assert.match(stdout, /1\. OldRunningNoRoundState\n {3}Age: +130 days /, 'the oldest first, with its age');
@@ -264,11 +279,11 @@ test('the comparison of bytes would see one changed field, and one changed and p
 });
 
 test('read a few at a time, no record is missed or listed twice', async () => {
-  for (const pageSize of [1, 2, 11, 22]) {
+  for (const pageSize of [2, 9, 27]) {
     // eslint-disable-next-line no-await-in-loop
     const found = await findOldLobbies({ db, pageSize });
     assert.deepEqual(found.old.map(({ id }) => id).sort(), Object.keys(LISTED).sort(), `pages of ${pageSize}`);
-    assert.deepEqual([found.read, found.recent, found.ended], [22, RECENT, ENDED]);
+    assert.deepEqual([found.read, found.recent, found.ended], [27, RECENT, ENDED]);
   }
 });
 

@@ -1,6 +1,6 @@
 diff --git a/docs/handoffs/lanes/t19-lobby-records-owner-page.md b/docs/handoffs/lanes/t19-lobby-records-owner-page.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..e1122f0e035ba326e0163f8caa77e217cda7e176
+index 0000000000000000000000000000000000000000..57b26c4e698dd320b9c9f741cc3a2774079f9f32
 --- /dev/null
 +++ b/docs/handoffs/lanes/t19-lobby-records-owner-page.md
 @@ -0,0 +1,49 @@
@@ -10,7 +10,7 @@ index 0000000000000000000000000000000000000000..e1122f0e035ba326e0163f8caa77e217
 +
 +## What it looks for
 +
-+Every Live Challenge game is one record. A game is meant to end: finished, or cancelled. The command lists the games that **never ended** and in which **nothing has happened for 12 hours** (12 hours is the app's own measure of a lobby gone stale). In November 2026 the server learned to end a game nobody comes back to, but it only looks after games made since, so we expect most of these to be older than that. The list will show whether they are.
++Every Live Challenge game is one record. A game is meant to end: finished, or cancelled. The command lists the games that **never ended** and in which **nothing has happened for 12 hours**: no teacher's screen, no student joining or answering (12 hours is the app's own measure of a lobby gone stale). In October and November 2026 the server learned to end a game nobody comes back to, but it only looks after games made since, so we expect most of these to be older than that. The list will show whether they are.
 +
 +## The command
 +
@@ -35,7 +35,7 @@ index 0000000000000000000000000000000000000000..e1122f0e035ba326e0163f8caa77e217
 +   Age:      96 days (made 2026-09-25; last used 2026-09-25)
 +   State:    lobby, never started
 +   Players:  3 joined, 24 invited
-+   Why open: not on the server's list, and no teacher's screen was ever heard: as in a game from before the server ended games
++   Why open: the server never heard a teacher's screen in it, so it leaves it: as with a game from before the server ended games
 +
 +TOTAL OLD RECORDS LEFT OPEN: 1
 +  never started: 1 · started, never finished: 0 · a state the app does not know: 0
@@ -44,7 +44,7 @@ index 0000000000000000000000000000000000000000..e1122f0e035ba326e0163f8caa77e217
 +Live Challenge records read: 42
 +```
 +
-+You expect twelve. The command does not know that: if the total is not twelve, that is an answer, not a fault. No student, teacher, class or game title is shown, because none is read.
++You expect twelve. The command does not know that: if the total is not twelve, that is an answer, not a fault. No student, teacher, class or game title is shown.
 +
 +If it says **Stopped**, nothing was changed and there is no list. Send us that line.
 +
@@ -55,10 +55,10 @@ index 0000000000000000000000000000000000000000..e1122f0e035ba326e0163f8caa77e217
 +Cleaning up is a separate question, asked once we have seen the list. Nothing is cleaned up by this.
 diff --git a/scripts/lib/oldLiveChallengeLobbies.mjs b/scripts/lib/oldLiveChallengeLobbies.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a4d7b82bc
+index 0000000000000000000000000000000000000000..d32bfcb59bf7887b0d0d8b0130f10464fc4cdf0c
 --- /dev/null
 +++ b/scripts/lib/oldLiveChallengeLobbies.mjs
-@@ -0,0 +1,181 @@
+@@ -0,0 +1,198 @@
 +/*
 + * WHICH LIVE CHALLENGE RECORDS WERE LEFT OPEN, AND ARE OLD. IT ONLY READS.
 + * (scripts/list-old-live-challenge-lobbies.mjs; docs/handoffs/lanes/t19-lobby-records-owner-page.md)
@@ -76,19 +76,23 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 + *      not invited to a game idle for longer
 + *      (LIVE_CHALLENGE_LATE_INVITE_MAX_AGE_MS, functions/accountsFunctions.js).
 + * "Happened" is the latest of the times the game itself keeps: made, changed,
-+ * round started, round closed, paused, teacher's screen last heard. A tool that
-+ * touched the document (a district stamp) does not make an old game look new.
++ * round started, round closed, paused, teacher's screen last heard, and the
++ * latest change to any player's record: a student who joins or answers changes
++ * only that, never the game's own record. A tool that touched the document (a
++ * district stamp) does not make an old game look new.
 + *
 + * WHY THE SERVER HAS NOT ENDED IT. Since N73 the server ends a game left alone
 + * for 30 minutes (liveChallengeServerSweep.mjs), but it looks only at games
 + * whose private half (liveChallengePrivate/{id}) carries `serverSweepDueAt`,
-+ * which a game made before that change never got; and it takes off that list,
-+ * for good, a game that writes a Warm-Up grade, one whose round is paused, and
-+ * one whose teacher's screen it never heard. `REASON` says which.
++ * which a game made before that change never got; and it never ends, listed or
++ * not, a game that writes a Warm-Up grade, one whose round is paused, or one
++ * whose teacher's screen it never heard. `REASON` says which.
 + *
 + * WHAT IS READ, and so what could ever be printed: the fields named below and
-+ * two COUNTS of players. No player's document, name, student id, alias, answer
-+ * or score is read; nor the game's title, class, or teacher.
++ * two COUNTS of players, and from the player changed last, ONE field: when.
++ * (That answer comes with the record's id, a student's; it is never looked at,
++ * kept or printed.) No name, alias, answer or score is read; nor the game's
++ * title, class, or teacher.
 + */
 +export const OLD_AFTER_MS = 12 * 60 * 60 * 1000;
 +export const DEFAULT_PAGE_SIZE = 200;
@@ -97,6 +101,7 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +  'currentRound', 'roundCount', 'roundState', 'assignmentId',
 +]);
 +export const PRIVATE_FIELDS = Object.freeze(['serverSweepDueAt', 'hostHeardAt']);
++export const PLAYER_FIELDS = Object.freeze(['updatedAt']);
 +
 +const ENDED = new Set(['finished', 'cancelled']);
 +const OPEN = new Set(['lobby', 'running']);
@@ -107,7 +112,7 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +  ON_THE_LIST: 'it IS on the server\'s list, so the server should have ended it: tell us',
 +  WARM_UP: 'it belongs to a Warm-Up, which the server leaves for the teacher to end',
 +  PAUSED: 'its round is paused, which the server leaves for the teacher to end',
-+  NEVER_LISTED: 'not on the server\'s list, and no teacher\'s screen was ever heard: as in a game from before the server ended games',
++  NEVER_HEARD: 'the server never heard a teacher\'s screen in it, so it leaves it: as with a game from before the server ended games',
 +  OFF_THE_LIST: 'not on the server\'s list, though a teacher\'s screen was heard once',
 +});
 +
@@ -121,25 +126,26 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +};
 +
 +/** The last moment anything happened in the game, by its own times; the document's making when it keeps none. */
-+export const lastHappenedMs = ({ room = {}, privateState = null, madeMs = null }) => {
-+  const times = [room.createdAt, room.updatedAt, room.startsAt, room.roundStartedAt, room.roundClosedAt, room.pausedAt, privateState?.hostHeardAt]
++export const lastHappenedMs = ({ room = {}, privateState = null, playerMs = null, madeMs = null }) => {
++  const times = [room.createdAt, room.updatedAt, room.startsAt, room.roundStartedAt, room.roundClosedAt, room.pausedAt, privateState?.hostHeardAt, playerMs]
 +    .map(millisOf).filter((ms) => ms !== null);
 +  return times.length ? Math.max(...times) : madeMs;
 +};
 +
 +/** 'ended', 'recent' or 'old'. A game with no time at all is old: nothing says anyone is in it. */
-+export const ageOf = ({ room = {}, privateState = null, madeMs = null, nowMs }) => {
++export const ageOf = ({ room = {}, privateState = null, playerMs = null, madeMs = null, nowMs }) => {
 +  if (ENDED.has(room.status)) return 'ended';
-+  const last = lastHappenedMs({ room, privateState, madeMs });
++  const last = lastHappenedMs({ room, privateState, playerMs, madeMs });
 +  return last !== null && nowMs - last < OLD_AFTER_MS ? 'recent' : 'old';
 +};
 +
 +export const whyStillOpen = ({ room = {}, privateState = null }) => {
 +  if (!privateState) return REASON.NO_PRIVATE_HALF;
-+  if (millisOf(privateState.serverSweepDueAt) !== null) return REASON.ON_THE_LIST;
++  // What the server never ends comes first: such a game can still be on its list, and is only taken off it.
 +  if (room.assignmentId) return REASON.WARM_UP;
 +  if (room.status === 'running' && millisOf(room.pausedAt) !== null) return REASON.PAUSED;
-+  return millisOf(privateState.hostHeardAt) === null ? REASON.NEVER_LISTED : REASON.OFF_THE_LIST;
++  if (millisOf(privateState.hostHeardAt) === null) return REASON.NEVER_HEARD;
++  return millisOf(privateState.serverSweepDueAt) !== null ? REASON.ON_THE_LIST : REASON.OFF_THE_LIST;
 +};
 +
 +/** The state in words. Never the stored text itself, which could be anything. */
@@ -166,6 +172,13 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +  }
 +}
 +
++/** When the player changed last was changed, or null. Both halves: the class's rows can wait for a round's end. */
++const playersLastMs = async (halves) => {
++  const latest = await Promise.all(halves.map((ref) => ref.collection('players').orderBy('updatedAt', 'desc').limit(1).select(...PLAYER_FIELDS).get()));
++  const times = latest.flatMap(({ docs }) => docs.map((doc) => millisOf(doc.data().updatedAt))).filter((ms) => ms !== null);
++  return times.length ? Math.max(...times) : null;
++};
++
 +/** READS ONLY. { read, ended, recent, lobbyOrRunning, old: [{ id, madeMs, lastMs, state, kind, joined, invited, why }] }, oldest first. */
 +export const findOldLobbies = async ({ db, nowMs = Date.now(), pageSize = DEFAULT_PAGE_SIZE }) => {
 +  const found = { read: 0, ended: 0, recent: 0, lobbyOrRunning: 0, old: [] };
@@ -181,7 +194,10 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +      const room = doc.data();
 +      const privateState = halves[index].exists ? halves[index].data() : null;
 +      const recordMadeMs = doc.createTime.toMillis();
-+      if (ageOf({ room, privateState, madeMs: recordMadeMs, nowMs }) === 'recent') {
++      const known = { room, privateState, madeMs: recordMadeMs };
++      // eslint-disable-next-line no-await-in-loop
++      if (ageOf({ ...known, nowMs }) === 'old') known.playerMs = await playersLastMs([doc.ref, privateRefs[index]]);
++      if (ageOf({ ...known, nowMs }) === 'recent') {
 +        found.recent += 1;
 +        continue;
 +      }
@@ -192,8 +208,9 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +      ]);
 +      found.old.push({
 +        id: doc.id,
-+        madeMs: millisOf(room.createdAt) ?? recordMadeMs,
-+        lastMs: lastHappenedMs({ room, privateState, madeMs: recordMadeMs }),
++        // With no making of its own on record, a game is at least as old as the last thing that happened in it.
++        madeMs: millisOf(room.createdAt) ?? Math.min(recordMadeMs, lastHappenedMs(known)),
++        lastMs: lastHappenedMs(known),
 +        kind: OPEN.has(room.status) ? room.status : 'unknown',
 +        state: stateWords(room),
 +        joined: joined.data().count,
@@ -213,7 +230,7 @@ index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a
 +  return `${hours} hour${hours === 1 ? '' : 's'}`;
 +};
 +const day = (ms) => new Date(ms).toISOString().slice(0, 10);
-+// The app makes every id itself, 20 letters and digits. One of another form could hold anything, so it is not printed.
++// The app makes every id itself, 20 letters and digits. One with anything but letters, digits, _ and - is not printed.
 +const printableId = (id) => (/^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : '(an id of an unusual form, not printed)');
 +
 +/** What the screen shows. */
@@ -296,10 +313,10 @@ index 0000000000000000000000000000000000000000..703b78a0d61d78dd7bc7531ccb2b0357
 +}
 diff --git a/tests/integration/oldLiveChallengeLobbies.test.mjs b/tests/integration/oldLiveChallengeLobbies.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b5d3a48ee
+index 0000000000000000000000000000000000000000..a52c87e42a779667933af4071a014115d25b5342
 --- /dev/null
 +++ b/tests/integration/oldLiveChallengeLobbies.test.mjs
-@@ -0,0 +1,285 @@
+@@ -0,0 +1,300 @@
 +// THE LIST OF OLD LIVE CHALLENGE RECORDS LEFT OPEN, IN THE EMULATOR
 +// (scripts/list-old-live-challenge-lobbies.mjs). Run through
 +// `npm run test:challenge-finish`.
@@ -412,6 +429,10 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +  const moved = Object.fromEntries(['createdAt', 'updatedAt', 'startsAt', 'roundStartedAt', 'roundClosedAt', 'endsAt', 'roundEndsAt', 'finishedAt']
 +    .filter((field) => stored[field]).map((field) => [field, ago(hours)]));
 +  await room(roomId).update(moved);
++  for (const half_ of [room(roomId), half(roomId)]) {
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all((await half_.collection('players').get()).docs.map((doc) => doc.ref.update({ updatedAt: ago(hours) })));
++  }
 +};
 +
 +/* ---------- games in the forms older versions left ---------- */
@@ -420,8 +441,8 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +const stored = async (id, fields, { privateFields = {}, joined = 0, invited = 0 } = {}) => {
 +  await room(id).set({ schemaVersion: 2, ...PRIVATE_THINGS, roundCount: 5, ...fields });
 +  if (privateFields) await half(id).set({ roomId: id, teacherEmail: PRIVATE_THINGS.teacherEmail, questionIds: ['SECRET-question'], ...privateFields });
-+  await Promise.all(Array.from({ length: joined }, (_, n) => room(id).collection('players').doc(`SECRET-key-${n}`).set({ alias: `SECRET alias ${n}`, joined: true, score: 77123 })));
-+  await Promise.all(Array.from({ length: invited }, (_, n) => half(id).collection('players').doc(`SECRET-student-${n}`).set({ alias: `SECRET alias ${n}`, joined: n < joined, score: 77123 })));
++  await Promise.all(Array.from({ length: joined }, (_, n) => room(id).collection('players').doc(`SECRET-key-${n}`).set({ alias: `SECRET alias ${n}`, joined: true, score: 77123, updatedAt: ago(24 * 100) })));
++  await Promise.all(Array.from({ length: invited }, (_, n) => half(id).collection('players').doc(`SECRET-student-${n}`).set({ alias: `SECRET alias ${n}`, joined: n < joined, score: 77123, updatedAt: ago(24 * 100) })));
 +};
 +const lobby = (hours, extra = {}) => ({ status: 'lobby', currentRound: -1, createdAt: ago(hours), updatedAt: ago(hours), ...extra });
 +const running = (hours, extra = {}) => ({ status: 'running', currentRound: 1, createdAt: ago(hours + 1), updatedAt: ago(hours), roundStartedAt: ago(hours), ...extra });
@@ -440,7 +461,10 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +  real.cancelled = await realGame('cancelled', 1);
 +  real.swept = await realGame('swept', 1);
 +  real.today = await realGame('today', 1);
-+  for (const key of ['running', 'results', 'finished']) {
++  // A lobby and a game each left for days, in which only a student has done anything since: joined, and answered.
++  real.joinedNow = await realGame('joined-now', 0);
++  real.answeredNow = await realGame('answered-now', 1);
++  for (const key of ['running', 'results', 'finished', 'answeredNow']) {
 +    const { roomId, as } = real[key];
 +    // eslint-disable-next-line no-await-in-loop
 +    await call('startLiveChallenge', as({ roomId }));
@@ -448,43 +472,51 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +  await call('closeLiveChallengeRound', real.results.as({ roomId: real.results.roomId, force: true }));
 +  await call('finishLiveChallenge', real.finished.as({ roomId: real.finished.roomId }));
 +  await call('cancelLiveChallenge', real.cancelled.as({ roomId: real.cancelled.roomId }));
-+  await Promise.all(['lobby', 'running', 'results', 'finished', 'cancelled', 'swept'].map((key) => leaveFor(real[key].roomId, 24 * 60)));
++  await Promise.all(['lobby', 'running', 'results', 'finished', 'cancelled', 'swept', 'joinedNow', 'answeredNow'].map((key) => leaveFor(real[key].roomId, 24 * 60)));
++  await call('joinLiveChallenge', studentRequest('secret-joined-now-s1', { roomId: real.joinedNow.roomId }));
++  // An answer, by the two writes one makes: the student's own record, and not yet the class's row.
++  await half(real.answeredNow.roomId).collection('players').doc('secret-answered-now-s1').update({ answeredRound: 0, updatedAt: ago(1) });
 +  // As in a game made before the server ended games: never on its list, no teacher's screen heard.
 +  const { FieldValue } = admin.firestore;
-+  await Promise.all(['lobby', 'running', 'results'].map((key) => half(real[key].roomId).update({ serverSweepDueAt: FieldValue.delete() })));
++  await Promise.all(['lobby', 'running', 'results', 'joinedNow', 'answeredNow'].map((key) => half(real[key].roomId).update({ serverSweepDueAt: FieldValue.delete() })));
 +  // The one the server DOES look after: on its list, its teacher's screen heard, both long ago.
 +  await half(real.swept.roomId).update({ serverSweepDueAt: ago(24 * 59), hostHeardAt: ago(24 * 60) });
 +  // The server's own pass, for real: it ends that one and never looks at the others.
 +  await functionsIndex.closeOverdueLiveChallengeRounds.run({ scheduleTime: new Date().toISOString() });
 +  sweepOutcomes = Object.fromEntries(await Promise.all(Object.entries(real).map(async ([key, { roomId }]) => [key, (await room(roomId).get()).data().status])));
 +
-+  LISTED[real.lobby.roomId] = ['lobby, never started', '2 joined, 3 invited', REASON.NEVER_LISTED];
-+  LISTED[real.running.roomId] = ['started, never finished: round 1 of 3', '3 joined, 3 invited', REASON.NEVER_LISTED];
-+  LISTED[real.results.roomId] = ['started, never finished: round 1 of 3, its results showing', '1 joined, 3 invited', REASON.NEVER_LISTED];
++  LISTED[real.lobby.roomId] = ['lobby, never started', '2 joined, 3 invited', REASON.NEVER_HEARD];
++  LISTED[real.running.roomId] = ['started, never finished: round 1 of 3', '3 joined, 3 invited', REASON.NEVER_HEARD];
++  LISTED[real.results.roomId] = ['started, never finished: round 1 of 3, its results showing', '1 joined, 3 invited', REASON.NEVER_HEARD];
 +
 +  const old = async (id, fields, options, expected) => {
 +    await stored(id, fields, options);
 +    LISTED[id] = expected;
 +  };
-+  await old('OldLobbyNobodyJoined', lobby(24 * 120), { invited: 4 }, ['lobby, never started', '0 joined, 4 invited', REASON.NEVER_LISTED]);
-+  await old('OldRunningNoRoundState', running(24 * 130), { joined: 2, invited: 2 }, ['started, never finished: round 2 of 5', '2 joined, 2 invited', REASON.NEVER_LISTED]);
++  await old('OldLobbyNobodyJoined', lobby(24 * 120), { invited: 4 }, ['lobby, never started', '0 joined, 4 invited', REASON.NEVER_HEARD]);
++  await old('OldRunningNoRoundState', running(24 * 130), { joined: 2, invited: 2 }, ['started, never finished: round 2 of 5', '2 joined, 2 invited', REASON.NEVER_HEARD]);
 +  await old('OldWarmUp', lobby(24 * 20, { assignmentId: 'SECRET-assignment' }), { privateFields: { hostHeardAt: ago(24 * 20) } }, ['lobby, never started', '0 joined, 0 invited', REASON.WARM_UP]);
 +  await old('OldPaused', running(24 * 9, { roundState: 'open', pausedAt: ago(24 * 9) }), { privateFields: { hostHeardAt: ago(24 * 9) } }, ['started, never finished: round 2 of 5, paused', '0 joined, 0 invited', REASON.PAUSED]);
++  // Both still on the server's list, which only ever takes them off it.
++  await old('OldWarmUpStillListed', lobby(24 * 21, { assignmentId: 'SECRET-assignment' }), { privateFields: { hostHeardAt: ago(24 * 21), serverSweepDueAt: ago(24 * 20) } }, ['lobby, never started', '0 joined, 0 invited', REASON.WARM_UP]);
++  await old('OldPausedStillListed', running(24 * 8, { roundState: 'open', pausedAt: ago(24 * 8) }), { privateFields: { hostHeardAt: ago(24 * 8), serverSweepDueAt: ago(24 * 7) } }, ['started, never finished: round 2 of 5, paused', '0 joined, 0 invited', REASON.PAUSED]);
 +  await old('OldPrivateHalfGone', lobby(24 * 90), { privateFields: null }, ['lobby, never started', '0 joined, 0 invited', REASON.NO_PRIVATE_HALF]);
 +  await old('OldOnTheServersList', lobby(24 * 3), { privateFields: { serverSweepDueAt: ago(24 * 2), hostHeardAt: ago(24 * 3) } }, ['lobby, never started', '0 joined, 0 invited', REASON.ON_THE_LIST]);
 +  await old('OldOffTheList', lobby(24 * 4), { privateFields: { hostHeardAt: ago(24 * 4) } }, ['lobby, never started', '0 joined, 0 invited', REASON.OFF_THE_LIST]);
-+  await old('OldUnknownState', { ...lobby(24 * 5), status: 'SECRET-odd-status' }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_LISTED]);
-+  await old('OldNoStatus', { currentRound: -1, createdAt: ago(24 * 6) }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_LISTED]);
-+  await old('OldBy13Hours', lobby(13), {}, ['lobby, never started', '0 joined, 0 invited', REASON.NEVER_LISTED]);
++  await old('OldUnknownState', { ...lobby(24 * 5), status: 'SECRET-odd-status' }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_HEARD]);
++  await old('OldNoStatus', { currentRound: -1, createdAt: ago(24 * 6) }, {}, ['a state the app does not know', '0 joined, 0 invited', REASON.NEVER_HEARD]);
++  await old('OldBy13Hours', lobby(13), {}, ['lobby, never started', '0 joined, 0 invited', REASON.NEVER_HEARD]);
 +
 +  // Not old: in use within 12 hours, whichever of its times says so; or ended.
 +  await stored('RecentBy11Hours', lobby(11));
 +  await stored('RecentMadeLastWeekStartedToday', running(24 * 7, { roundStartedAt: ago(1) }));
 +  await stored('RecentTeacherStillThere', lobby(24 * 7), { privateFields: { hostHeardAt: ago(0.1) } });
++  await stored('RecentStudentThereNoPrivateHalf', lobby(24 * 7), { privateFields: null, joined: 2 });
++  await room('RecentStudentThereNoPrivateHalf').collection('players').doc('SECRET-key-1').update({ updatedAt: ago(2) });
 +  await stored('EndedFinishedLongAgo', { ...running(24 * 200), status: 'finished' }, { joined: 2, invited: 2 });
 +  await stored('EndedCancelledLongAgo', { ...lobby(24 * 200), status: 'cancelled' }, { privateFields: { serverSweepDueAt: ago(24 * 200) } });
 +});
-+const RECENT = 4; // the three above and the real game of today
++const RECENT = 7; // the four above, the real game of today, and the two where only a student did anything
 +const ENDED = 5; // the two above; the real finished, cancelled and swept ones
 +
 +/* ---------- every record in the database, as the emulator's own bytes ---------- */
@@ -521,7 +553,7 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +
 +test('the server really leaves these open: its own pass ended only the game on its list', () => {
 +  assert.deepEqual(sweepOutcomes, {
-+    lobby: 'lobby', running: 'running', results: 'running', finished: 'finished', cancelled: 'cancelled', swept: 'cancelled', today: 'lobby',
++    lobby: 'lobby', running: 'running', results: 'running', finished: 'finished', cancelled: 'cancelled', swept: 'cancelled', today: 'lobby', joinedNow: 'lobby', answeredNow: 'running',
 +  });
 +});
 +
@@ -538,13 +570,13 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +    .map(([, id, , state, players, why]) => [id, [state, players, why]]));
 +  assert.deepEqual(found, LISTED);
 +  const count = Object.keys(LISTED).length;
-+  assert.equal(count, 13, 'a number of its own: the command assumes none');
++  assert.equal(count, 15, 'a number of its own: the command assumes none');
 +  assert.match(stdout, new RegExp(`^TOTAL OLD RECORDS LEFT OPEN: ${count}$`, 'm'));
-+  assert.match(stdout, /never started: 7 · started, never finished: 4 · a state the app does not know: 2$/m);
++  assert.match(stdout, /never started: 8 · started, never finished: 5 · a state the app does not know: 2$/m);
 +  assert.match(stdout, new RegExp(`^Not listed: ${RECENT} open and used in the last 12 hours · ${ENDED} that ended$`, 'm'));
 +  // The maintenance check's own question, asked of the same database (scripts/lib/maintenanceMode.mjs, readFacts).
 +  const asked = (await db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get()).size;
-+  assert.equal(asked, 15, 'the 13 less the two in no state the app knows, and the 4 in use');
++  assert.equal(asked, 20, 'the 15 less the two in no state the app knows, and the 7 in use');
 +  assert.match(stdout, new RegExp(`^Every record in lobby or running, old or not: ${asked} \\(`, 'm'));
 +  assert.match(stdout, new RegExp(`^Live Challenge records read: ${count + RECENT + ENDED}$`, 'm'));
 +  assert.match(stdout, /1\. OldRunningNoRoundState\n {3}Age: +130 days /, 'the oldest first, with its age');
@@ -566,11 +598,11 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +});
 +
 +test('read a few at a time, no record is missed or listed twice', async () => {
-+  for (const pageSize of [1, 2, 11, 22]) {
++  for (const pageSize of [2, 9, 27]) {
 +    // eslint-disable-next-line no-await-in-loop
 +    const found = await findOldLobbies({ db, pageSize });
 +    assert.deepEqual(found.old.map(({ id }) => id).sort(), Object.keys(LISTED).sort(), `pages of ${pageSize}`);
-+    assert.deepEqual([found.read, found.recent, found.ended], [22, RECENT, ENDED]);
++    assert.deepEqual([found.read, found.recent, found.ended], [27, RECENT, ENDED]);
 +  }
 +});
 +
@@ -587,10 +619,10 @@ index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b
 +});
 diff --git a/tests/platform/oldLiveChallengeLobbies.test.mjs b/tests/platform/oldLiveChallengeLobbies.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c98c11692
+index 0000000000000000000000000000000000000000..93b17479b76e28faf802f29d0c624e881f234673
 --- /dev/null
 +++ b/tests/platform/oldLiveChallengeLobbies.test.mjs
-@@ -0,0 +1,89 @@
+@@ -0,0 +1,110 @@
 +// What makes a Live Challenge record old, in words and at the edges, and that
 +// the list can only read (scripts/lib/oldLiveChallengeLobbies.mjs). The command
 +// itself, on the emulator: tests/integration/oldLiveChallengeLobbies.test.mjs.
@@ -599,8 +631,9 @@ index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c
 +import { readFileSync } from 'node:fs';
 +
 +import {
-+  OLD_AFTER_MS, PRIVATE_FIELDS, REASON, ROOM_FIELDS, ageOf, findOldLobbies, lastHappenedMs, reportLines, stateWords, whyStillOpen,
++  OLD_AFTER_MS, PLAYER_FIELDS, PRIVATE_FIELDS, REASON, ROOM_FIELDS, ageOf, findOldLobbies, lastHappenedMs, reportLines, stateWords, whyStillOpen,
 +} from '../../scripts/lib/oldLiveChallengeLobbies.mjs';
++import { executableSource } from './helpers/sourceContract.mjs';
 +
 +const NOW = Date.UTC(2026, 11, 30, 12);
 +const at = (ms) => ({ toMillis: () => ms });
@@ -622,6 +655,7 @@ index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c
 +    assert.ok(ROOM_FIELDS.includes(field), `${field} is read`);
 +  }
 +  assert.equal(ageOf({ room: { status: 'lobby', createdAt: longAgo }, privateState: { hostHeardAt: at(NOW - 1) }, nowMs: NOW }), 'recent');
++  assert.equal(ageOf({ room: { status: 'lobby', createdAt: longAgo }, playerMs: NOW - 1, nowMs: NOW }), 'recent', 'a student joined or answered');
 +  for (const status of ['finished', 'cancelled']) assert.equal(ageOf({ room: { status, createdAt: longAgo }, nowMs: NOW }), 'ended');
 +  assert.equal(ageOf({ room: { status: 'lobby' }, nowMs: NOW }), 'old');
 +  assert.equal(lastHappenedMs({ room: {}, madeMs: 7 }), 7, 'the record\'s own making, when the game kept no time');
@@ -632,10 +666,15 @@ index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c
 +
 +test('why it is still open, the state in words, and never the stored text', () => {
 +  assert.equal(whyStillOpen({ room: {}, privateState: null }), REASON.NO_PRIVATE_HALF);
-+  assert.equal(whyStillOpen({ room: { assignmentId: 'a' }, privateState: { serverSweepDueAt: at(1) } }), REASON.ON_THE_LIST);
++  const listed = { serverSweepDueAt: at(1), hostHeardAt: at(1) };
++  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: listed }), REASON.ON_THE_LIST);
++  // The server never ends these three, on its list or off it (finishAllowed, planServerSweep).
++  assert.equal(whyStillOpen({ room: { status: 'lobby', assignmentId: 'a' }, privateState: listed }), REASON.WARM_UP);
++  assert.equal(whyStillOpen({ room: { status: 'running', pausedAt: at(1) }, privateState: listed }), REASON.PAUSED);
++  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: { serverSweepDueAt: at(1) } }), REASON.NEVER_HEARD);
 +  assert.equal(whyStillOpen({ room: { status: 'running', pausedAt: at(1), assignmentId: 'a' }, privateState: {} }), REASON.WARM_UP);
 +  assert.equal(whyStillOpen({ room: { status: 'running', pausedAt: at(1) }, privateState: {} }), REASON.PAUSED);
-+  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: {} }), REASON.NEVER_LISTED);
++  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: {} }), REASON.NEVER_HEARD);
 +  assert.equal(whyStillOpen({ room: { status: 'lobby' }, privateState: { hostHeardAt: at(1) } }), REASON.OFF_THE_LIST);
 +  assert.equal(stateWords({ status: 'running', currentRound: -1 }), 'started, never finished: no round on record');
 +  assert.equal(stateWords({ status: 'running', currentRound: 0 }), 'started, never finished: round 1');
@@ -663,7 +702,8 @@ index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c
 +      return target[key];
 +    },
 +  });
-+  const players = (n) => only('players', { count: () => only('count', { get: async () => ({ data: () => ({ count: n }) }) }) });
++  const latest = only('latest', { limit: () => latest, select: (...fields) => { asked.push(...fields); return latest; }, get: async () => ({ docs: [{ data: () => ({ updatedAt: at(NOW - OLD_AFTER_MS) }) }] }) });
++  const players = (n) => only('players', { orderBy: () => latest, count: () => only('count', { get: async () => ({ data: () => ({ count: n }) }) }) });
 +  const doc = only('room', {
 +    id: 'Room1', data: () => ({ status: 'lobby', createdAt: at(NOW - 2 * OLD_AFTER_MS) }), createTime: at(NOW),
 +    ref: only('ref', { collection: (name) => { asked.push(`room/${name}`); return players(2); } }),
@@ -677,8 +717,21 @@ index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c
 +  });
 +  const found = await findOldLobbies({ db, nowMs: NOW });
 +  assert.deepEqual(found.old.map(({ id, joined, invited }) => [id, joined, invited]), [['Room1', 2, 3]]);
-+  assert.deepEqual(asked, [...ROOM_FIELDS, ...PRIVATE_FIELDS, 'room/players', 'liveChallengePrivate/players']);
++  assert.equal(found.old[0].lastMs, NOW - OLD_AFTER_MS, 'last used is when a player last did something');
++  assert.deepEqual([...new Set(asked)].sort(), [...new Set([...ROOM_FIELDS, ...PRIVATE_FIELDS, ...PLAYER_FIELDS, 'room/players', 'liveChallengePrivate/players'])].sort());
++  assert.deepEqual([...PLAYER_FIELDS], ['updatedAt']);
 +  for (const field of ['title', 'teacherEmail', 'className', 'classId', 'classPeriod', 'alias', 'questionIds']) assert.ok(!asked.includes(field), field);
++});
++
++test('the command hands the database to the list and does nothing else with it', () => {
++  const source = executableSource(readFileSync(new URL('../../scripts/list-old-live-challenge-lobbies.mjs', import.meta.url), 'utf8'));
++  assert.equal(source.match(/\bopenDatabase\b/g).length, 2, 'imported, and called once');
++  assert.match(source, /const \{ db \} = openDatabase\(project\);/);
++  assert.equal(source.match(/\bdb\b/g).length, 2, 'named where it is opened, and where it is handed over');
++  assert.match(source, /await findOldLobbies\(\{ db, nowMs \}\)/);
++  assert.deepEqual([...source.matchAll(/from '([^']+)'|import '([^']+)'/g)].map((match) => match[1] ?? match[2]).sort(),
++    ['./lib/districtDataCli.mjs', './lib/oldLiveChallengeLobbies.mjs', './lib/operatorLoadGuard.mjs'], 'nothing else that could write a file or open anything');
++  assert.doesNotMatch(source, /\b(?:require|eval)\b|import\(/);
 +});
 diff --git a/tests/platform/operatorToolDefaults.test.mjs b/tests/platform/operatorToolDefaults.test.mjs
 index 6ead753d56bd937297807dd11f234f68cdf1dfd7..5d46d2efca3374331007d6dbf8ab573558b6152b 100644
