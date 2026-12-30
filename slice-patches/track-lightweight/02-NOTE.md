@@ -21,7 +21,7 @@ For CI to open joined files, a job must build this harness and point a driver at
 
 The first cut joined everything. The teacher's screens passed; **a student's page with `?questions=` stayed blank, with no error.** This harness puts a stand-in in the place of Firestore, and the stand-in waits, as it loads, for the lesson the page asks for. Joined into `start`, that lesson imported the file that was waiting for it, so neither ended. So this harness leaves `start` split and joins the other nine files.
 
-**The app cannot meet this.** It takes a module that waits as it loads (a top-level `await`). Read by parser: none in `src/` and `functions/shared/` (2,445 files), and none in the app's 727 built files, packages included. Should the app ever gain one, the build would not warn: `filesImportingEachOther` follows imports made at once, not ones waited for.
+**The app cannot meet this.** It takes a module that waits as it loads (a top-level `await`). Read by parser: none in `src/` and `functions/shared/` (2,445 files), and none in the 649 files of the app's own build (`d311dd4e0283`), packages included. Should the app ever gain one, the build would not warn: `filesImportingEachOther` follows imports made at once, not ones waited for.
 
 ## Run by hand on the harness built as production
 
