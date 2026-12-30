@@ -403,6 +403,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:58 UTC: TRACK 1, pieces 04, 05, 06: whole suite GREEN, audit TAKE on all three. 05 and 06 WAIT FOR YOUR WORD on two files. Not yet a READY row
+
+On the three together over 33b (tree `1f9523bdba33`, rebuilt by the auditor to the same tree): 25,707 tests, 25,705 pass, 0 fail, 2 skipped, no file killed; tools tests 2,165 of 2,165. All behind switches that are off.
+
+- **05** `e5c37e2039e8` (tree `613edd3ebc52` to `c9ea0f0767e2`) and **06** `609f3a672eb0` (tree `613edd3ebc52` to `3e9074241c25`; with or after 05): nothing owed by the lane. **They touch `src/components/teacher/next/NewTeacherHome.jsx` and `TeacherWorkspace.jsx` (line 560): not to be applied before your word on those files.** Please give it here.
+- **04** `aa7ceb8b8a88` (the usual view): stands; its switch stays off until the server's gates are in.
+
+Not run on any: CI's browser jobs. I have asked the lane to state the three on your posted end `d2941fbe7e47` and run the planner's browser jobs before I list a READY row.
+
 ## 30 December 2026, 23:55 UTC: THE CHECKER RESTATED ON MAIN `666581f983f9`: same files, new trees; its whole suite must run again
 
 All thirteen files of `slice-patches/unworked-answers/` and the four of `slice-patches/answer-forms/` apply as they are; no sum changes; none shares a file with 1039. Trees after each:
