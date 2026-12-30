@@ -1,6 +1,6 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## The newest cuts: TAKE, and one change owed in 05
+## The newest cuts: TAKE, but for changes owed in 03 and 05
 
 **Read:** 30 December 2026, at `aba08632b`. Same base, `0dfd339e0660`. Every tree below was rebuilt here with `git apply --index`.
 
@@ -8,12 +8,14 @@
 | --- | --- | --- | --- |
 | 01, the form and its checker | `10461c354bd9` | `6dfb800e415c` | **TAKE** |
 | 02, the player shows one | `a8f3c856fcae` | `d6b829a83459` | **TAKE** |
-| 03, Algebra 1, Module 3, Lesson 1 | `7dc9e1be421b` | `fcb58bcf5d27` | **TAKE** |
+| 03, Algebra 1, Module 3, Lesson 1 | `7dc9e1be421b` | `fcb58bcf5d27` | **TAKE WITH CHANGES** (two, small) |
 | 04, a test below -60 | `0008e4ca0e0f` | `fd9d02ac502c` | **TAKE** |
 | 05, the form reads `4x(x - 1)` | `93521126f6bb` | `311f45cf8d69` | **TAKE WITH CHANGES** (one) |
 | workflow, the CI step | `cf807cce5201` | `1b6c2ab5696f` | **TAKE**, for the integrator to place; needs the owner's yes |
 
 **The change owed in 05.** Where a plan does not give the rule of its function, `f` is now read as a letter times the bracket, and the checker accepts `f(x + 1) = f(x) + f(1)`, which is false. A whole plan built on it has no fault. Before 05 the checker refused it. `f`, `g` and `h` before a bracket with no rule must be a fault. No example in 03 is touched by it. The rest of 05 held: 14 other false lines refused, 10 true ones accepted.
+
+**The changes owed in 03, found later the same day** when I counted again with a stricter method: `decimals-on-both-sides` needs new numbers, and two Classwork questions are to be given the lesson's second example of their kind. The mathematics of both is right. Detail by message. The counts of "looks" further down this page were made with the older, narrower method.
 
 **Owed before READY:** the whole suite and `tests/tools`, which the lane has not run on these trees.
 
