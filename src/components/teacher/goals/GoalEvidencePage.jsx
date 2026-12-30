@@ -23,19 +23,19 @@ const FIELD = { boxSizing: 'border-box', minHeight: 44, maxWidth: '100%', paddin
 const ROW = { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' };
 const CELL = { padding: '9px 10px', textAlign: 'left', verticalAlign: 'top', borderTop: '1px solid var(--mm-border-soft)' };
 
-// Paper is black on white whatever the theme.
+// Paper is dark on white whatever the theme: the dark theme's colours are for the screen only (tokens.css).
 const COPY_STYLE = `
 .goal-evidence-copy { display: none; }
 @media print {
   body:has(> .goal-evidence-copy) > :not(.goal-evidence-copy) { display: none !important; }
   body > .goal-evidence-copy { display: block !important; font-size: 11pt; line-height: 1.45; }
-  .goal-evidence-copy, .goal-evidence-copy * { color: #000 !important; background: #fff !important; visibility: visible !important; }
+  .goal-evidence-copy, .goal-evidence-copy * { color: var(--mm-text-strong) !important; background: var(--mm-surface) !important; visibility: visible !important; }
   .goal-evidence-copy h1 { font-size: 17pt; margin: 0 0 4pt; letter-spacing: normal; }
   .goal-evidence-copy h2 { font-size: 12.5pt; margin: 12pt 0 3pt; break-after: avoid; }
   .goal-evidence-copy p, .goal-evidence-copy li { margin: 0 0 3pt; overflow-wrap: anywhere; }
   .goal-evidence-copy section, .goal-evidence-copy tr { break-inside: avoid; }
   .goal-evidence-copy table { width: 100%; border-collapse: collapse; }
-  .goal-evidence-copy th, .goal-evidence-copy td { padding: 3pt 6pt; border-top: 1px solid #999; text-align: left; vertical-align: top; }
+  .goal-evidence-copy th, .goal-evidence-copy td { padding: 3pt 6pt; border-top: 1px solid var(--mm-border-strong); text-align: left; vertical-align: top; }
   .goal-evidence-copy .goal-evidence-notes { white-space: pre-wrap; }
 }`;
 
