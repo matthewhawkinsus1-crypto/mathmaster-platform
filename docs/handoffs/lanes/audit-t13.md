@@ -1,6 +1,31 @@
 # Audit of track 13: moving examples (the form, the player, the first lesson)
 
-## The second cut: TAKE on all three
+## The newest cuts: TAKE, and one change owed in 05
+
+**Read:** 30 December 2026, at `aba08632b`. Same base, `0dfd339e0660`. Every tree below was rebuilt here with `git apply --index`.
+
+| Patch | sha256 | Tree after | Verdict |
+| --- | --- | --- | --- |
+| 01, the form and its checker | `10461c354bd9` | `6dfb800e415c` | **TAKE** |
+| 02, the player shows one | `a8f3c856fcae` | `d6b829a83459` | **TAKE** |
+| 03, Algebra 1, Module 3, Lesson 1 | `7dc9e1be421b` | `fcb58bcf5d27` | **TAKE** |
+| 04, a test below -60 | `0008e4ca0e0f` | `fd9d02ac502c` | **TAKE** |
+| 05, the form reads `4x(x - 1)` | `93521126f6bb` | `311f45cf8d69` | **TAKE WITH CHANGES** (one) |
+| workflow, the CI step | `cf807cce5201` | `1b6c2ab5696f` | **TAKE**, for the integrator to place; needs the owner's yes |
+
+**The change owed in 05.** Where a plan does not give the rule of its function, `f` is now read as a letter times the bracket, and the checker accepts `f(x + 1) = f(x) + f(1)`, which is false. A whole plan built on it has no fault. Before 05 the checker refused it. `f`, `g` and `h` before a bracket with no rule must be a fault. No example in 03 is touched by it. The rest of 05 held: 14 other false lines refused, 10 true ones accepted.
+
+**Owed before READY:** the whole suite and `tests/tools`, which the lane has not run on these trees.
+
+- **02:** the line that made one test red is now two plain lists, and that test passes unchanged. 03 has the same examples as before.
+- **Tests:** 2,380 of 2,380, none skipped, in the 203 files of `tests/platform` that name a file these patches change, on `1b6c2ab5696f`. This is the check I left out last time.
+- **Switch off:** the base's site, byte for byte, 746 files, with 05 and the CI step on it. **Ledger:** 0, in one step from `9c9f13f819e7`. Lint: no error.
+- **Sealed rig,** on `1b6c2ab5696f`: all 34 examples played on laptop and phone, 68 watches, and the edge cases. All passed.
+- **Not run by me:** the whole suite, `tests/tools`, the CI job itself, Safari, Firefox, a signed-in student in the whole app. No Spanish-speaking teacher has read the Spanish.
+
+# The second cut, as read before
+
+## The second cut: TAKE, then taken back for 02 and 03
 
 **Read:** 30 December 2026, at `40212a547`. Same base, `0dfd339e0660`. Each patch is now one plain diff, and `git apply --index` gives the lane's trees.
 
