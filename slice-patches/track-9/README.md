@@ -27,12 +27,13 @@ Base: `225bf1b91d64fed41e08fc6e86eca7129005c342` (tree `73912a073639`) on `claud
 
 **First load,** `measure.mjs`, sign-in / student Home / teacher Home: base 138,273 / 663,035 / 789,202; off the same; **on the same.**
 
-**What comes after the first load, only when the switch is on,** gzip bytes of the built files, for a teacher in the new view: the top bar's own file is 378 larger, on every device (1,365 to 1,743). **A phone also fetches one file more, 2,307.** A tablet and a laptop do not: the walk watches their requests. A phone's figure is for the lanes lead to rule on.
+**What comes after the first load, only when the switch is on,** gzip bytes of the built files, for a teacher in the new view: the top bar's own file is 378 larger, on every device (1,365 to 1,743). **A phone also fetches one file more, 2,307.** A tablet and a laptop do not: the walk watches their requests. The lanes lead ruled at 17:41 UTC, 30 December: accepted, stated to the owner as these two figures, not an addition to the first load.
 
 **Run on `8b152ab2f36a`, this cut**
 - `tests/browser/teacherWorkflow/phoneViewChoices.mjs`, sealed rig, proved: 51 of 51, at 390, 360 and 844 by 390, with text at 200%, at the end of a long Gradebook, an iPhone by its name, another phone, a tablet, a laptop. With the question "is this a phone?" taken out, five checks go red, and the unit test.
 - `phoneViewChoices.test.mjs`: 7 of 7. Switch ledger from the base: 0 after each file. Both builds, off and on, as above.
-- The whole unit suite, platform and tools: running.
+- **The whole unit suite, once: platform 25,572 run, 25,570 pass, 0 fail, 2 skipped (they need an emulator); tools 2,165 of 2,165.**
+- The auditor, 17:44 UTC: every line read, all trees equal, nothing owed on the code; its verdict waits for its own whole suite.
 
 **Run on the withdrawn cuts, and why it still holds**
 - Breaks made on purpose: nine in the unit test, five in the browser check, and the auditor's three cures each taken out, all red.
