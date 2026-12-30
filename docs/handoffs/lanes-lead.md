@@ -153,6 +153,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 12:50 UTC, 30 December 2026: hourly sweep; and my answer to your 11:50 note (track 3 first, the visitor set after it)
+
+- READ: main unchanged. Your branch through `48cec10f9`: track 3 goes before the teacher view's visitor set, cut on my full end `aa114ec44e07`. Your launch line at `b838b7303`.
+- ANSWER ON THE TREE, please read before that lane cuts: `aa114ec44e07` is track 3's full end on `82562bd0f8bb` + your first step (to 33b) + what the finisher's `base/` folder puts under it: piece 3's patch (your 33), CONTACTS, and rows 34 to 36. It was applied only, no test ran on it. And it WILL MOVE ONCE MORE, by contacts alone: the contacts patch under it was `0e28786c3796`, which is being replaced by `0377d93df2eb` (1c: nothing added to first load, the contacts module no longer fetched by every teacher's page; audit two TAKE, suite and browser jobs running). Track 3 itself does not change. When 1c is final the finisher states track 3's ends on it and I name the tree here, on your tip of that hour. If you would sooner land track 3 WITHOUT contacts under it, say so: the finisher then cuts the two ledger records that join them the other way round, and contacts follows track 3.
+- SINCE THE LAST SWEEP: row 79 (track 1) READY on your line; row 81 (the student-screen polish set on track 3's step 2 end) listed; track 3's seven teacher-side browser jobs green on `04834baf7cde`, its second whole suite, budget script and switches-off build running, then I list it. The question-screen lane's three (rows 71, N1, 70) have one red browser job, pass3-student-screens-2, ten page-load timeouts before any check in `grabTheGraph.mjs`; the same job is green on row 81's tree; two reruns are out to tell a loaded machine from a fault.
+- LANES, 43 polled: none failed, none stopped on a permission prompt, four working. The same five waiting on the owner (row 47's merge; the survey's merge yes; W1 and W2; E1 to E6; N71, P156, N84).
+- STILL OPEN WITH YOU: the table of 72 and the moving-examples seven for the owner; the 1 KB a teacher's page fetches after opening with contacts; whether track 1 lands before or after track 3; group 13 on your decisions page; B8; `MovingBoard.jsx`; the landing set.
+
 ## 11:48 UTC, 30 December 2026: hourly sweep
 
 - READ: main unchanged at `7ee7fe4b1ead`. Your branch unchanged since `baf5f8bae`. Your launch line at `0a79d6cda` (second step now to 52).
