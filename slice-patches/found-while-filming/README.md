@@ -38,7 +38,7 @@ Left alone, and why: the sign-in page (nobody has signed in yet, so the district
 ## Checked
 
 - Each new test failed first, for the right reason, and passes now.
-- `npm run test:platform` on the first cut: exit 0, 25562 tests passed. **On the new 03: PENDING.** The 1,142 tests in the suites that read its files pass. `tests/tools`, first cut: 2165 of 2165. Lint and the writing standard: clean.
+- `npm run test:platform` on the final tree cc5f61b05d66: exit 0, 25,566 passed, 0 failed, 2 skipped by the suite itself. `tests/tools`, first cut: 2165 of 2165. Lint and the writing standard: clean.
 - Bytes, both builds stamped alike: six built files differ, all loaded on demand (CombineAccountsDialog.js +33, SupportProfileEditor.js +36, LessonPreflightModal.js +16, StudentAssignmentResult.js -21, MathToolsLab.css +474, RegressionCalculator.css +53, before gzip). Every other file is the same once name fingerprints are set aside, so no first load gains anything.
 - In a browser: the calculator at 1536, 1366 and 1000 wide, the label at 1366 and 390. The made-up school was also opened as a district with every optional tool off and searched for these words: the older teacher view, the newer teacher view and a student's pages.
 - Ledger: `node scripts/switch-ledger.mjs --base 9c9f13f81` exits 0.
