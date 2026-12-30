@@ -34,7 +34,7 @@ So numbers of a student's own keep out 24 questions at most. The rest have an ex
 2. The point it ends on is not an answer in any version.
 3. It passes the guard an example a lesson wrote is held to, against every whole answer the question has in any version. One coordinate alone ("x = -2") is not a whole answer: a system's versions have every small number between them.
 
-`lessonLines.js` reads the versions: each one where there are few enough to list (one question has 58,800), and otherwise the range each blank can hold, which has every version in it. What cannot be read counts as stated, so then nothing plays.
+`lessonLines.js` reads the versions (`lineReading.js` reads one question): each one where there are few enough to list (one question has 58,800), and otherwise the range each blank can hold, which has every version in it. What cannot be read counts as stated, so then nothing plays.
 
 Never for a DOL, a quiz or a test. A question in one still counts under rule 1.
 
@@ -58,4 +58,12 @@ The switch is `NOTES_FIXED_EXAMPLE` (`fixedExampleSwitch.js`), off. Nothing asks
 if (globalThis.__NOTES_FIXED_EXAMPLE__) { const fixed = fixedExampleFor(stored, { questions }); if (fixed !== undefined) return fixed && { ...fixed, onNote: true }; }
 ```
 
-Choosing reads the whole lesson once: about 3 seconds on a fast computer for the largest, so several times that on a student's. It is better chosen once, in Pre-Flight: save the example's `numbers` (a small plain object) with the pick, and let the student's card call `playFixedExample(numbers)`, which is instant.
+### Choose once, and save it: a proposal for the note cards' owner
+
+Choosing reads the whole lesson: 3 to 6 seconds on a fast computer for the largest, so several times that on a student's. With the line above alone, that wait falls on the first press of "Watch it".
+
+1. **Pre-Flight chooses.** When the teacher picks a question for a card, it calls `fixedExampleFor` once and keeps the example's `numbers`, a plain object of about 300 characters.
+2. **It is saved with the pick**, beside `watch`: the question's id and its `numbers`. A pick made before this has none, and plays as it does today.
+3. **The student's card plays it**: `playFixedExample(numbers)`, at once. Nothing is read or compared on the student's device.
+4. **A changed lesson is chosen again.** Pre-Flight already drops a pick whose question has changed. It would also choose again when any question of the lesson has: another question's new numbers can be the example's.
+5. **While it chooses**, the list says so, and the page is not held: in a worker, or a question at a time.
