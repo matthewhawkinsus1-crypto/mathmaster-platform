@@ -70,6 +70,7 @@ B and C start once A's switch and shared parts are pushed.
 - **PH1** Phone layout for the new teacher view only, the usual view left as it is? Recommended: yes.
 - **PH2** Gradebook on a phone as one line a student, as drawn? Recommended: yes.
 - **PH3** "Assign to class" on a phone as a page of its own, as drawn? Recommended: yes.
+- **PH5** Students on a phone as one block a student, as in `pictures/students-before-after.jpg`? Recommended: yes.
 - **PH4** Class grid on a phone as one lesson at a time, as drawn? Recommended: yes.
 
 ## Piece 1: the switch and the Gradebook, third cut, NOT READY (audit, whole suite and one browser job owed)
@@ -83,7 +84,7 @@ B and C start once A's switch and shared parts are pushed.
 - **A cost to weigh:** 30 students take 6.1 screens at 390 wide, against 5.1 for today's table that slides (7.4 against 5.9 at 360). ID, condition and activity are kept; the drawing sent with PH2 left them out.
 - **Broken on purpose:** 10 breaks in the code, 10 red in the unit test (made on the first cut; the same code and unit test); 6 in the stylesheet, 6 red in the browser check.
 - **Ledger** from the base in one step: 0. **Lint:** exit 0. **Fit:** applies unchanged on the line at `3c48a26ae` (tree `28b5a5d27770`), nothing run there; after the trial folder it stops at one import line of `vite.config.js`.
-- **The browser check is in no CI job until `WORKFLOW-TEACHER-PHONE-CHECK.patch` is placed** (sha256 `86f91e8cff32`, tree `8a44e2f028d2` after 01; one workflow file; for the integrator, by the lanes lead's word). 87 of 87 CI tests pass on it; the job itself is waiting to run on the rig.
+- **The browser check is in no CI job until `WORKFLOW-TEACHER-PHONE-CHECK.patch` is placed** (sha256 `86f91e8cff32`, tree `8a44e2f028d2` after 01; one workflow file; for the integrator, by the lanes lead's word). 87 of 87 CI tests pass on it; the job passes on the rig with it.
 - **A slip, put right:** commit `d5e5f017e` of this branch took in two app files by mistake. The next commit put them back to the base. The branch holds pages and patches only.
 
 ## Piece 2: the Class grid, cut, NOT READY (audit and whole suite owed)
@@ -96,11 +97,22 @@ B and C start once A's switch and shared parts are pushed.
 - **Broken on purpose:** 6 of 6 red (2 in the unit test, 4 in the browser check).
 - **Not in any CI job:** its browser check needs a step beside piece 1's.
 
+## Piece 3: Students, cut, NOT READY (audit and whole suite owed)
+
+`slice-patches/t08-teacher-phone/03-STUDENTS.patch`, after 02, sha256 `8d007dfcff5e30822fc521e065289617e4981ec340553de3634c2e87e7ae68e3`, tree `0d7eb59b8c5d`.
+
+- **On, on a phone:** one block a student with the ID, class, band, supports and Math Path in sight. The block presses "Open"; the name and a band open what they did. One stylesheet; no page's code changed.
+- **Off:** the whole build is the base's, byte for byte. **Ledger** 0, **lint** exit 0, `switchLedger` and the phone unit test 19 of 19.
+- **Sealed rig:** 23 of 23, with 37 of 37 and 27 of 27 for pieces 1 and 2 beside it. Full-page pictures at 601, 768 and 1366 wide are the same off and on. 5 breaks, 5 red.
+- **Stood in for, not real:** a band's button, a supports label and a Math Path under way. No made-up student has one.
+- **PH5, for the owner:** Students on a phone as one block a student, as in the picture? Recommended: yes.
+
 ## The whole unit suite: not green yet
 
-- Two reds on the second cut's tree. `switchLedger.test.mjs`: my missing row, cured; 19 of 19 with the phone test on the new trees of 01 and 02. `districtWrappedMathPath.test.mjs`: killed by the machine for lack of memory (SIGKILL) while I also ran the rig; to be run again by itself.
-- The whole suite runs once more, alone, on the last piece's tree before anything is called READY.
+- On the second cut's tree of 01: 25,564 tests, 25,560 pass, 2 skipped, 2 fail. `switchLedger.test.mjs`: my missing row, cured. `districtWrappedMathPath.test.mjs`: killed for lack of memory while I also ran the rig; run by itself on the tree of 02 it passes, 6 of 6.
+- It runs once more, alone, on the tree of 03 (`0d7eb59b8c5d`).
+- **Browser job `teacher-new-view`,** sealed rig: passes on that second cut, and passes with the workflow patch, whose new step runs piece 1's check.
 
 ## Run and not run
 
-In progress: the whole unit suite and the `teacher-new-view` browser job on piece 1. Not run: the other jobs CI's planner names (88, as `vite.config.js` is touched), the emulator suites, large text, a real phone. The walk's scripts are in `t08-teacher-phone/walk/`.
+Not run: the other jobs CI's planner names (88, as `vite.config.js` is touched), the emulator suites, large text, a real phone. The walk's scripts are in `t08-teacher-phone/walk/`.
