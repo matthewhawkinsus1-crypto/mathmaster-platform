@@ -106,7 +106,7 @@ have new names; nothing else changed. The fourth cut (`6820c7e3…`) is withdraw
 
 ## Who finished the notes (`02-WHO-FINISHED.patch`, on top of 01)
 
-**Built, off, owner-gated:** Q729 (build it) and Q730 (Show me is shown to the teacher; the words on the cards). Its switch is `NOTES_PROGRESS`. It does nothing
+**Built and off.** The owner said yes on 30 December to building it (Q729), and to Show me being shown to the teacher and said on the cards (Q730). Its switch is `NOTES_PROGRESS`. It does nothing
 unless `CLASSWORK_NOTES` is on too.
 
 - **The teacher** presses "See who finished the notes" on an assignment's details page: "1 of 12 finished. 1 started. 10 not started yet.", then each name.
@@ -129,12 +129,24 @@ half done; the two-district emulator suite 5 of 5 (on the cut before this one). 
 
 Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`clips/who-finished-phone.jpg`](clips/who-finished-phone.jpg).
 
+## Does watching count as help? (`03-WATCH-COUNTS-AS-HELP.patch`, on top of 02)
+
+The owner's yes to Q726, built and off with the rest.
+
+- **At the start of Classwork:** watching is not marked.
+- **From the Notes button on a question:** the next try on that question is marked as helped, exactly as when a student asks for an example there.
+- Pre-Flight tells the teacher both.
+
+Checked in a browser by submitting a real try three ways: nothing watched, watched at the start, watched from the question. Only the third is marked, and the check
+fails when I take the mark out. It also adds the small test audit four suggested: an example that does not move is never played. Off, the built files are identical.
+
 ## Files, hashes and trees
 
 | Patch | Goes on | sha256 | Tree after it |
 | --- | --- | --- | --- |
 | `01-WATCH-IT.patch` | the base | `59dae7994b94d98613e6b03a670f4ccd14f9a4ba42121f9cf96e87ea34892b15` | `56e9fc2199d9f76f74aba2ac641375731d75147f` |
 | `02-WHO-FINISHED` | `01-WATCH-IT` | `bbdb8ca62b9781f1c8dac7ce8b38a49fbaec8a1ffea48d73abc33e5711f51472` | `10215963f9835d71f0afe7ae44368c117605a0aa` |
+| `03-WATCH-COUNTS-AS-HELP.patch` | `02-WHO-FINISHED` | `d650b38f5285c84923f46819da95b9a85a4e6ad82ec7f755933d947a43afb524` | `018e9efaddb568010ef9931b5f104e024edac85e` |
 | `not-applied/MOVING-ON.patch` | the base | `4aeb9ce3e4861b9a11566b5d799a9896c7f47086020517c8fb3767085e9ef8ae` | `f1f9966e64be3a626de1f6a85744b7dda6e02e19` |
 | `not-applied/NOTES-ON.patch` | the base | `e66884bc58cd436dfa964253aa96373b04615189ec2910062158ba026cbd91ee` | `50aad5003cbc9d01c44bfd43c9a4ce8484cd74dc` |
 | `not-applied/BOTH-ON.patch` | the base | `9c2fd3a93f45037119572cdd4633008246b62cf43499b61f02881e8a1f4f82aa` | `808125542fecf366e50346e7be6ebed67254c409` |
@@ -142,9 +154,13 @@ Pictures: [`clips/who-finished-teacher.jpg`](clips/who-finished-teacher.jpg), [`
 
 **The four in `not-applied/` are for the owner's yes only. Take one of them, not several:** they change neighbouring lines. None loosens a test. What pinned "off" now pins "on", and what off means is still checked, with the switch stood off by name.
 
-**Whole suites:** running on this cut: `01-WATCH-IT`, then `02-WHO-FINISHED`, then each switch-on. No result yet. The earlier runs were stopped, because the audit had already found red tests.
+**Whole suites:** the fourth cut of `01-WATCH-IT` ran whole: 25,429 passed and 1 failed (the names mended in the fifth cut); tools 2,165 of 2,165. Running now: `02-WHO-FINISHED`.
+Still to run: `01` as it is now, `03`, and each switch-on.
 
 ## For the owner: seven choices
+
+**Answered on 30 December (yes to Q725 to Q730):** choices 3, 4, 5 and 7 below, as recommended. The designs for what comes next are in
+[`NEXT-TWO-DESIGNS.md`](NEXT-TWO-DESIGNS.md). Choices 1, 2 and 6 are still to be asked.
 
 1. **Turn moving examples on for launch?** Recommended: yes. They cost nothing at first load and are off wherever help is off.
 2. **Turn notes on for launch?** Recommended: yes, offered as optional and ungraded. No lesson gets notes until its teacher ticks them. The honest cost: the teacher cannot yet see who did them.
