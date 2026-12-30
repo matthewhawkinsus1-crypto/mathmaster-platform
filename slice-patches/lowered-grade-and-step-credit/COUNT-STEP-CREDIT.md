@@ -1,6 +1,6 @@
 # The counting script: what it reads
 
-**Written and tested on made-up records. Not run on the live project. It only reads, and it is for the owner's terminal.**
+**Written, and tested on made-up records, also on a local test database. Not run on the live project. Audit four reads it before the owner gets it. It only reads, and it is for the owner's terminal.**
 
 It says whether `splitGradeRecords` is on, and for each district how many question records each fault touches.
 
@@ -17,7 +17,7 @@ It says whether `splitGradeRecords` is on, and for each district how many questi
 | `assignments`, the lessons those records name, whole | which questions are Warm-Up, Classwork and DOL |
 
 - **It does not read** names, emails, support plans, or the second half of a split record.
-- **It prints** numbers only. Districts are "District 1", "District 2", the largest first, because a district's id can be its name.
+- **It prints** numbers, and one line naming the project it opened. Districts are "District 1", "District 2", the largest first, because a district's id can be its name.
 - **It writes** nothing, to the database or to a file. It has no write mode.
 - **It costs** one read for each student and one for each lesson.
 

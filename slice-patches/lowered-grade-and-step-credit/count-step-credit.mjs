@@ -9,7 +9,8 @@
  *
  *   [--page-size <n>]   students read at a time (default 25, at most 100)
  *
- * It prints numbers only: no name, student, class, lesson or district id. It
+ * It prints numbers, and the project it opened: no name, student, class, lesson
+ * or district id. It
  * writes nothing, to the database or to a file, and has no --execute.
  *
  * Run only by the owner, or the one person the owner names.

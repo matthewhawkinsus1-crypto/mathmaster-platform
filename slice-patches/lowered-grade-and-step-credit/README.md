@@ -42,7 +42,20 @@ None of the patches changes or regrades a stored record. The table is for the fi
 | Gradebook, student's Grades page, and teacher pages that read the same grade | the right grade the next time the page opens | the same |
 | Google Classroom | the grade already sent stays until something next sends that student's grade for the lesson | no change; it is right already |
 | TEAMS | the next Sync replaces a number MathMaster wrote | the same |
-| TEAMS, a number typed by hand | it stays, and the teacher is told the two differ | the same, except that a zero for cheating replaces it, as today |
+| TEAMS, a number typed by hand | a higher one stays, and a lower one is raised to the right grade | see the next table |
+
+**2, where a teacher typed in TEAMS after MathMaster wrote 20.** The first three rows are a zero for cheating. Today MathMaster's own number there is 20, not 0, so TEAMS never gets the zero.
+
+| In TEAMS now | The next Sync today | The next Sync with the patches |
+| --- | --- | --- |
+| cheating zero, 50 typed | keeps 50 | writes 0 over it |
+| cheating zero, 10 typed | raises it to 20 | writes 0 |
+| cheating zero, the cell cleared by hand | leaves it empty | writes 0 |
+| lowered to 10 (worth 3), 50 typed | keeps 50 | keeps 50 |
+| lowered to 10 (worth 3), 10 typed | raises it to 20 | keeps 10 |
+| lowered to 10 (worth 3), 0 typed | raises it to 20 | raises it to 3 |
+
+**Where MathMaster already raised a typed number to 20,** it counts that 20 as its own. The next Sync writes 3, or 0 for a cheating zero. The number the teacher typed does not come back.
 
 - MathMaster also publishes to TEAMS on a schedule, so the teacher need not press anything first.
 - **Release the website and the functions together.** Between the two, the pages and the scheduled TEAMS publish can show different grades.
