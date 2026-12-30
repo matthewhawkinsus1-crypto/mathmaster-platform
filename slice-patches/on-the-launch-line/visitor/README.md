@@ -14,14 +14,15 @@ Cut on the launch line with the other side's list: commit `6d31bab28`, then `lau
 | 4 | `D-administration-look.patch` | `5508b71a6bb1` |
 | 5 | `E-teams-card-tests.patch` | `384c3d4db62b` |
 
-The list has grown since. They apply unchanged on its two newer ends too:
+The list has grown since. They apply unchanged on its newer ends too:
 
 | Applied after | A | B | C | D | E |
 |---|---|---|---|---|---|
 | 33b, tree `b679f27f6333` | `2164e37d7b64` | `a284edc5add2` | `055e2d1e1508` | `f190b1d75088` | `2b7a4e274f53` |
 | 45, tree `d1714262a568` | `4cc227956338` | `8a3b7a595bce` | `e3a06146d1c0` | `d9dae8ae5c9c` | `8a64b9374177` |
+| 49, tree `e8cce7e568fe` | `600d15fde688` | `83cb8f35c7ff` | `a4aaf9159793` | `c819537a7982` | `13c86f17bd9b` |
 
-On both, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The four CI jobs below ran before D's mend and E. Since then the whole parity journey file was run again.
+On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The four CI jobs below ran before D's mend and E. Since then the whole parity journey file was run again.
 
 **If track 3 lands first, take all five from `after-track-3/` instead.** Cut on track 3's full end on the launch line at `82562bd0f8bb`, first step (tree `aa114ec44e07`). Trees: A `842beb8f62d8`, B `dfb599f7c97b`, C `62f47c6a5d23`, D `19b5eb166037`, E `2f44600f096e`. If either track 3 or this set changes, these are cut again.
 
