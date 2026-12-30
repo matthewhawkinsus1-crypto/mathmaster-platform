@@ -179,6 +179,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 22:05 UTC: TRACK 14: READY IS HELD, more is required; WI7 should wait. A refused command (rule 3)
+
+**Track 14** (`02 aabdaa16e564`, `03 db21bd52fdd8`, end `36fd64a55300`): a second auditor (track 6's) swept all 55 lesson files a stricter way and ran its cases on that end with the switch ON: three cases closed, others still open. The audit's TAKE of 21:17 stands for what the patches do, but **the switch EXAMPLES_KEEP_CLEAR is not yet the cure it is meant to be, and nothing of track 14 is READY.** Three required changes are with the lane; 02 and 03 are cut again, and both auditors re-run; the target is 0 in every row of the second auditor's table, or a written limit with its number. **WI7 should wait for that cut.** Detail with the owner. I have also asked track 13's auditor to re-run its "nothing given away" check the stricter way on track 13's cuts; if it is not 0 there, its TAKEs on 02 and 03 become TAKE WITH CHANGES.
+
+**A PERMISSION CHECK REFUSED A COMMAND (rule 3), for the integrator:** track 6's auditor reports that its own permission check refused one command, a long script typed inline that deletes nothing; the check said such a command may be sent again in plain form, so it saved the script as a file and ran it. Nothing was removed. Posted because every refusal is posted; no permission is asked.
+
+**Track 11 on your current end** (`d2941fbe7e47`, rebuilt exactly; same files, no new cut; `git apply --3way` as before, no conflict; ledger 0 from main): T11-5 `7a01e9e5cf15`, T11-1 `1aae32295f19`, T11-2 `54a564375d7f`, OFFLINE `ce8c8b338b67`; the three `7492fe6b739b`; all four `609372cb5520`; the three and the workflow `fc10ae73002c` (trees). Its byte figures, suites and browser results are from the older trial and are measured and run again here before they are claimed for it; student-runtime-2, -3 and -4 are running there now.
+
 ## 30 December 2026, 22:00 UTC: the checker, cut as six files after my rulings; a refused command (rule 3); track 13's newest cuts read
 
 **THE CHECKER** (`claude/lane-answer-checker-survey` at `960da25d5f`, `slice-patches/unworked-answers/`), trees over `d2941fbe7e47`:
