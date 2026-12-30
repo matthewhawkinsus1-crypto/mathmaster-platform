@@ -2,6 +2,17 @@
 
 Written by the rostering-designs audit lane. Newest first. Times are UTC, when each verdict was sent to the lanes lead. Private items are left out; the lanes lead has them.
 
+## 2026-12-30 19:47 UTC: track 3's fifth step on the integrator's posted end, CONFIRMED
+
+**CONFIRMED by program.** `claude/lane-polish-fixes-assignments-library` at `0ace1eeb76`, `slice-patches/track-3-fifth-step/`; base tree `ae1bfe9d3e2f294e4fde0387dac05e70faf25ea0`, end tree `88ea35479521a0e6f0ad2609bb72b120786979a4`. No line outside a ledger record differs from the cut I took (end `af1c704c6df7`), so that TAKE carries over.
+
+- Both cuts built again by me from their files: all trees in both READMEs match, the four workflow patches' too. All 133 hashes hold.
+- Patch by patch: 407 file changes, 12,150 added and removed lines outside the ledger, 0 differ.
+- Where the lines land: of 313 files changed outside the ledger, 305 have the same base and the same end in both cuts; for the other 8, the read change merged onto the new base gives the new end exactly.
+- Two ledger records differ: `CalculatorPanel.jsx` (0103) and `toolCapabilities.js` (SERVER-08), as the lane says. No box or reason that was on the base is lost.
+- Ledger from main `23f5bdcca`: 0 on the base, step 2's end, after SERVER and at the end.
+- Not run by me: any test on this end. The lane's runs on it are still going. The three first-load numbers on this end are the lane's to give.
+
 ## 2026-12-30 19:25 UTC: track 18's fourth cut, TAKE; track 17's third cut, my word stands
 
 **Track 18, fourth cut: TAKE.** `claude/lane-t17-shared-graders` at `e1173e62b`, `slice-patches/t18-readiness-counts-fourth-cut/01-READINESS-COUNTS-FOURTH-CUT.patch`, sha256 `f2cd1acd2c07f70e83d1987a0b201c8062d4d8aaee3f16ecb637b61314599309`, base `ad2e1ba374aa`, tree `57c2cb29a0aa`. The third cut (`25c9c8cb3989`) was withdrawn before I read it, so there is no word on it.
