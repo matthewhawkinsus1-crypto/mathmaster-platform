@@ -34,14 +34,18 @@ On the same tip: `count-1-stored-questions.patch` (`53b6c3e319dc`, tree `896ac2d
 - **Tool sample:** `requireStepWork` is gone from main, so it is gone here. Four new question fields have their rows. Two test questions name their model, which Pre-Flight now asks for. Main now holds an old plain-text answer, or none, with the switch off too; the test says so. Plane Space, calculator techniques and place-a-point (all off) are not in the list of fields. The first two have import checks of their own; place-a-point has one in the Path bank only.
 - **9 is new.** The decision is asked of the exact candidate that the typed one is a rounding of. One line of `signSolutionAnalyzerSmallValues.test.mjs` had the fault written in as right, and is corrected. Three of its four tests fail without the mend. A student who wrote "extraneous" for a rounded real solution goes from right to wrong.
 
-- **10 is new,** the line audit ten asked for: it is named, and what depends on that x is unfinished.
+- **10 is new,** the line audit ten asked for: it is named, and what depends on that x is unfinished. No mark changes, but at a deadline a view with the right restriction and a half-typed x loses the part score it had, because unfinished work is not submitted. An empty box already works so.
 
 ## Checks
 
-**Audit ten: TAKE** on 1 to 9 and both counts as first cut on `4be36a3b6`, on a clean full run. That run (tree `620afb99557c`) was not clean. What it found:
+**Audit ten: TAKE** on 1 to 10 and both counts, as cut here. The first cut, on `4be36a3b6`, had its own full run. That run (tree `620afb99557c`) was not clean. What it found:
 
 - **Two were this set's, both in 7, and are mended there.** The import said a Plane Space block "has no effect" while its switch is off; that block is now passed over until the switch is on. One test wanted the old opening words of a refusal; it now holds both sentences.
 - **Two were the line's own** (a counter's kind, the goals page's colours). Both are mended on the newer tip, so the set is cut again there.
 - **Six were this machine's:** the provider's package was not installed.
 
-The full run on the final tree, `5ebb3420c8e0`, is going.
+**The full run on the final tree, `5ebb3420c8e0`, is clean:** 25,763 platform tests, 25,761 passed, 0 failed, 2 skipped; the tool tests; emulator 901 of 901; the ledger, the gates, lint and both builds.
+
+**First load,** exact bytes against the tip: sign-in 138,273 (no change); a student's Home 663,260 (+225); a teacher's Home 789,444 (+242).
+
+No browser job was run on this tree.
