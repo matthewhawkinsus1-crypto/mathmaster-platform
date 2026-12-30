@@ -1,0 +1,638 @@
+diff --git a/functions/shared/watchedRecheckSwitch.mjs b/functions/shared/watchedRecheckSwitch.mjs
+new file mode 100644
+index 000000000..6fbc3b046
+--- /dev/null
++++ b/functions/shared/watchedRecheckSwitch.mjs
+@@ -0,0 +1,14 @@
++/*
++ * THE WATCHED RE-CHECK'S SCREENS (watchedRecheck.mjs): whether the build
++ * draws them at all. OFF as shipped.
++ *
++ * Off, the teacher's button and the student's prompt are in no file of the
++ * build (vite.config.js defines globalThis.__WATCHED_RECHECK__ from this, and
++ * every use is folded out), so nothing is added to any first load and no
++ * device calls the server about it.
++ *
++ * This is the build's switch. The server has its own, the district switch
++ * `watchedRecheck` (districtFeatures.mjs), and each class has its setting:
++ * all three must be on before a teacher can ask one.
++ */
++export const WATCHED_RECHECK_SCREENS = false;
+diff --git a/src/app/student/studentShellViews.jsx b/src/app/student/studentShellViews.jsx
+index b6115fa1f..855cd40ba 100644
+--- a/src/app/student/studentShellViews.jsx
++++ b/src/app/student/studentShellViews.jsx
+@@ -7,6 +7,7 @@ import {
+   assignmentIsForStudent, getAssignmentLifecycle, getClassPackUpState, getWarmupState, questionIsIncluded,
+   studentExtraTimeDolOpen,
+ } from '../../assignmentLifecycle';
++import { Suspense, lazy } from 'react';
+ import { SPOTLIGHT_STATUS } from '../../platform/liveSpotlight.js';
+ import { getStudentSupportPresentation } from '../../studentSupport';
+ import Dialog from '../../ui/Dialog.jsx';
+@@ -30,6 +31,11 @@ import { StudentFrameSlot, studentViewOptedIn } from './next/studentFrameSlot.js
+ import { studentPathFor } from '../routes/appUrl.js';
+ import { observeThenPublish } from '../../platform/layout/publishAfterResize.js';
+ 
++// The student's "Quick check" (a watched re-check a teacher started). With the
++// build's switch off (functions/shared/watchedRecheckSwitch.mjs) this is null,
++// its one use below is folded out, and the file is not in the build.
++const WatchedRecheckPrompt = globalThis.__WATCHED_RECHECK__ ? lazy(() => import('../../components/student/WatchedRecheckPrompt.jsx')) : null;
++
+ export function createStudentShellViews(
+   user, studentClassPoints, studentRequiredFor, activeView, assignments, activeAssignmentId, tracker,
+   studentOutboxDepth, studentPendingGradeCount, studentNeedsReviewCount, studentPersistenceStatus,
+@@ -356,6 +362,12 @@ export function createStudentShellViews(
+         // assignment so does the Warm-Up's banner.
+         notice={preview ? null : renderStudentPinnedNotice()}
+       />
++      {/* A watched re-check the student's teacher started ("Quick check").
++          Never in a preview and never during a Test; with the build's switch
++          off there is nothing here. */}
++      {globalThis.__WATCHED_RECHECK__ && !preview && !secureExamActive && user?.role === 'student' && user.id && (
++        <Suspense fallback={null}><WatchedRecheckPrompt studentId={user.id} studentProfile={user.profile} /></Suspense>
++      )}
+       {!preview && studentSpotlightRequest?.status === SPOTLIGHT_STATUS.REQUESTED && (
+         // Not a dialog (NAV-23): it takes no focus and blocks nothing; it is a
+         // labelled region, and its arrival is said in the live region above.
+diff --git a/src/app/teacher/newViewScreens.jsx b/src/app/teacher/newViewScreens.jsx
+index c36ec0401..b4d1883a1 100644
+--- a/src/app/teacher/newViewScreens.jsx
++++ b/src/app/teacher/newViewScreens.jsx
+@@ -81,6 +81,8 @@ function StudentPagePart({ w, part }) {
+       <StudentPageActions
+         student={student}
+         teacherEmail={user.email || ''}
++        // The lessons, for "Ask a watched re-check" to choose from. Handed over only with that switch on.
++        {...(globalThis.__WATCHED_RECHECK__ ? { assignments: w.assignments } : {})}
+         onContactFamily={(action) => { w.setProfileDrawerStudentId(null); w.setParentContactSourceAction(action); selectTeacherTab('parentContacts'); }}
+       />
+     );
+diff --git a/src/components/student/WatchedRecheckPrompt.jsx b/src/components/student/WatchedRecheckPrompt.jsx
+new file mode 100644
+index 000000000..ac64ad944
+--- /dev/null
++++ b/src/components/student/WatchedRecheckPrompt.jsx
+@@ -0,0 +1,76 @@
++/*
++ * THE STUDENT'S "QUICK CHECK" (docs/plans/integrity-signals-think-tank.md,
++ * section 8): one question the teacher asked this student to work on paper
++ * while the teacher watches.
++ *
++ * It appears only when the teacher presses "Start — I am watching", and goes
++ * when the teacher records what they saw or the class meeting ends. The words
++ * are the same for every student. There is no timer on the screen, and
++ * nothing says why this student was asked.
++ *
++ * It listens to the student's own document (the one their Path
++ * recommendation already comes from) for the field the server deals it in.
++ * The question itself, and everything that draws it, is fetched only when one
++ * is dealt.
++ *
++ * Drawn only when the build's switch is on (studentShellViews.jsx).
++ */
++import { Suspense, lazy, useEffect, useState } from 'react';
++import { doc, onSnapshot } from 'firebase/firestore';
++import { db } from '../../firebase.js';
++import Dialog from '../../ui/Dialog.jsx';
++import {
++  WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE, dealtWatchedRecheck,
++} from '../../../functions/shared/watchedRecheck.mjs';
++
++const WatchedRecheckQuestion = lazy(() => import('./WatchedRecheckQuestion.jsx'));
++
++const overlayStyle = { position: 'fixed', inset: 0, zIndex: 21500, background: 'rgba(32,33,36,0.72)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 16, overflowY: 'auto' };
++const dialogStyle = { width: '100%', maxWidth: 760, margin: '24px 0', background: 'var(--mm-surface)', color: 'var(--mm-text)', borderRadius: 16, boxShadow: '0 24px 70px rgba(0,0,0,.28)', padding: '18px 20px 22px', textAlign: 'left' };
++
++export default function WatchedRecheckPrompt({ studentId, studentProfile = null }) {
++  const [dealt, setDealt] = useState(null);
++  // Answered on this device: the prompt steps aside until the teacher closes it.
++  const [doneId, setDoneId] = useState('');
++
++  useEffect(() => {
++    const id = String(studentId || '').trim();
++    if (!id) return undefined;
++    let endTimer = null;
++    const stop = onSnapshot(
++      doc(db, 'studentPathInterventions', id),
++      (snapshot) => {
++        clearTimeout(endTimer);
++        const now = Date.now();
++        const next = dealtWatchedRecheck(snapshot.exists() ? snapshot.data() : null, now);
++        setDealt(next);
++        // The class meeting's end takes it away. Nothing on the screen counts down.
++        if (next && Number(next.endsAt) > now) endTimer = setTimeout(() => setDealt(null), Math.min(Number(next.endsAt) - now, 2 ** 31 - 1));
++      },
++      // Unreadable: nothing is dealt. The student's work underneath is untouched.
++      () => setDealt(null),
++    );
++    return () => { clearTimeout(endTimer); stop(); };
++  }, [studentId]);
++
++  if (!dealt || !dealt.question || !dealt.pin || dealt.recheckId === doneId) return null;
++  const answered = dealt.answered === true;
++  return (
++    <div role="presentation" style={overlayStyle} data-watched-recheck-prompt>
++      <Dialog as="section" closeOnEscape={false} aria-labelledby="watched-recheck-student-title" aria-describedby="watched-recheck-student-body" style={dialogStyle}>
++        <h2 id="watched-recheck-student-title" style={{ margin: 0, fontSize: 'calc(22 * var(--mm-px))' }}>{WATCHED_RECHECK_STUDENT_TITLE}</h2>
++        <p id="watched-recheck-student-body" style={{ margin: '8px 0 16px', fontSize: 'calc(16 * var(--mm-px))' }}>{WATCHED_RECHECK_STUDENT_BODY}</p>
++        {answered ? (
++          <div role="status" data-watched-recheck-saved>
++            <p style={{ margin: '0 0 12px', fontWeight: 800 }}>Your teacher has your answer.</p>
++            <button type="button" onClick={() => setDoneId(dealt.recheckId)} style={{ padding: '10px 16px', borderRadius: 9, border: '1px solid var(--mm-border)', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer' }}>Back to my work</button>
++          </div>
++        ) : (
++          <Suspense fallback={<div role="status">Loading your question…</div>}>
++            <WatchedRecheckQuestion key={dealt.recheckId} studentId={studentId} dealt={dealt} studentProfile={studentProfile} />
++          </Suspense>
++        )}
++      </Dialog>
++    </div>
++  );
++}
+diff --git a/src/components/student/WatchedRecheckQuestion.jsx b/src/components/student/WatchedRecheckQuestion.jsx
+new file mode 100644
+index 000000000..719b90fd8
+--- /dev/null
++++ b/src/components/student/WatchedRecheckQuestion.jsx
+@@ -0,0 +1,66 @@
++/*
++ * THE QUESTION OF A "QUICK CHECK" (WatchedRecheckPrompt.jsx): one generated
++ * question, drawn from its pin exactly as the server made it, with every
++ * support in the student's plan. One entry, no hints, no timer, and no "right"
++ * or "wrong": the student's teacher is watching the paper, and what the
++ * teacher records is the result.
++ *
++ * Its own file because it brings the question engine with it.
++ */
++import { useCallback, useMemo, useRef, useState } from 'react';
++import QuestionEngine from '../../QuestionEngine.jsx';
++import { buildQuestionDraftKey } from '../../questionDraftStorage.js';
++import { normalizeCheckpointResponse } from '../../platform/performance/responseCheckpoint.js';
++import { normalizeDeliveryPin } from '../../../functions/shared/questionGenerationIdentity.mjs';
++import { answerWatchedRecheck } from '../../platform/teacher/watchedRecheck/watchedRecheckClient.js';
++
++const UNAVAILABLE = 'This question could not be shown. Tell your teacher. They can ask it aloud.';
++const NOT_SAVED = 'Your answer was not saved. Check the connection and press Submit again.';
++
++/** The typed answer as a line a teacher can read beside the paper. */
++const answerLine = (parts, responseKey) => {
++  const typed = (Array.isArray(parts) ? parts : [])
++    .map((part) => String(part?.response ?? part?.value ?? '').trim())
++    .filter(Boolean);
++  return (typed.length ? typed.join('; ') : String(responseKey ?? '').trim()).slice(0, 300);
++};
++
++export default function WatchedRecheckQuestion({ studentId, dealt, studentProfile = null }) {
++  const pin = useMemo(() => normalizeDeliveryPin(dealt.pin), [dealt.pin]);
++  const assignmentId = `watched-recheck-${dealt.recheckId}`;
++  const familyContext = useMemo(() => ({ assignmentId, storageIndex: 0, variant: pin?.variant ?? 0, pin, requirePin: true }), [assignmentId, pin]);
++  const rendered = useRef(null);
++  const [unavailable, setUnavailable] = useState(!pin);
++
++  const handleGrade = useCallback(async (unusedVerdict, unusedDetails, parts, unusedSupport, responseKey, attemptMetadata = {}) => {
++    if (!rendered.current) return { blocked: true, message: 'This question is still loading. Try Submit again in a moment.' };
++    const response = normalizeCheckpointResponse(rendered.current, { parts, responseKey, isComplete: true, toolResponse: attemptMetadata?.toolResponse || null });
++    try {
++      await answerWatchedRecheck({ recheckId: dealt.recheckId, response, answerText: answerLine(parts, responseKey) });
++      return { blocked: false };
++    } catch {
++      return { blocked: true, message: NOT_SAVED };
++    }
++  }, [dealt.recheckId]);
++
++  if (unavailable) return <p role="alert" data-watched-recheck-unavailable>{UNAVAILABLE}</p>;
++  return (
++    <QuestionEngine
++      key={pin.fingerprint}
++      question={dealt.question}
++      generationKey={`${assignmentId}|watched-recheck|0|variant:${pin.variant}`}
++      familyContext={familyContext}
++      onFamilyDelivery={(unusedDelivery, question) => { rendered.current = question; }}
++      onResolutionFailure={() => setUnavailable(true)}
++      resolutionTechnicalDetails={false}
++      onGrade={handleGrade}
++      maximumAttempts={1}
++      draftKey={buildQuestionDraftKey({ studentId, assignmentId, questionIndex: 0, variantIndex: 0 })}
++      studentProfile={studentProfile}
++      // The exit-ticket rules: one entry, no hints, and no outcome shown.
++      activityRole="dol"
++      assignmentId={assignmentId}
++      showStandardBadge={false}
++    />
++  );
++}
+diff --git a/src/components/teacher/next/StudentPageParts.jsx b/src/components/teacher/next/StudentPageParts.jsx
+index a6e372612..ab821c80f 100644
+--- a/src/components/teacher/next/StudentPageParts.jsx
++++ b/src/components/teacher/next/StudentPageParts.jsx
+@@ -17,7 +17,7 @@
+  * Parent Contact the student. When FAMILY_MESSAGE_CREATOR_READY is true it
+  * hands the creator's own action (messageFamilyAction) instead.
+  */
+-import { useEffect, useState } from 'react';
++import { Suspense, lazy, useEffect, useState } from 'react';
+ import { db, functions } from '../../../firebase.js';
+ import { ClassPointsAwardDialog } from '../../../app/teacher/teacherPanels.js';
+ import { getStudentTeamsGrades } from '../../../platform/gradeTransfer/teamsSyncStore.js';
+@@ -32,7 +32,12 @@ import { loadStudentFollowUpSources, mergeStudentEvents } from '../../../platfor
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+-export function StudentPageActions({ student, teacherEmail = '', onContactFamily }) {
++// "Ask a watched re-check" (components/teacher/watchedRecheck/WatchedRecheck.jsx).
++// With the build's switch off (functions/shared/watchedRecheckSwitch.mjs) this
++// is null: the button is not drawn and its file is not in the build.
++const WatchedRecheck = globalThis.__WATCHED_RECHECK__ ? lazy(() => import('../watchedRecheck/WatchedRecheck.jsx')) : null;
++
++export function StudentPageActions({ student, teacherEmail = '', onContactFamily, assignments = [] }) {
+   const [awarding, setAwarding] = useState(false);
+   if (!student) return null;
+   const contact = () => onContactFamily(
+@@ -42,6 +47,7 @@ export function StudentPageActions({ student, teacherEmail = '', onContactFamily
+     <span className="tw-row tn-student__actions">
+       <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" onClick={contact}>Contact family</button>
+       {student.classId && <button type="button" className="tw-btn tw-btn--sm" onClick={() => setAwarding(true)}>+ Points</button>}
++      {WatchedRecheck && <Suspense fallback={null}><WatchedRecheck student={student} assignments={assignments} /></Suspense>}
+       {awarding && <ClassPointsAwardDialog student={{ ...student, name: formatStudentName(student, { lastFirst: false }) }} classId={student.classId} teacherEmail={teacherEmail} onClose={() => setAwarding(false)} />}
+     </span>
+   );
+diff --git a/src/components/teacher/watchedRecheck/WatchedRecheck.jsx b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
+new file mode 100644
+index 000000000..6bca18cdb
+--- /dev/null
++++ b/src/components/teacher/watchedRecheck/WatchedRecheck.jsx
+@@ -0,0 +1,260 @@
++/*
++ * THE TEACHER'S WATCHED RE-CHECK (docs/plans/integrity-signals-think-tank.md,
++ * section 8): the button on a student's page, and the dialog it opens.
++ *
++ *   ask      choose the work and the standard; one question with new numbers
++ *            is made ready. Nothing reaches the student.
++ *   start    "Start — I am watching": only now does it appear on the
++ *            student's screen.
++ *   record   "Showed it", "Could not show it" or "I did not watch", and an
++ *            optional note.
++ *
++ * What the teacher records is the result. The student's typed answer is
++ * shown beside it as one more fact. Nothing here changes a grade, starts a
++ * hold or writes to a family.
++ *
++ * Drawn only when the build's switch is on (StudentPageParts.jsx); the server
++ * refuses every call unless the district's switch and the class's own setting
++ * are on too.
++ */
++import { useCallback, useEffect, useState } from 'react';
++import Dialog from '../../../ui/Dialog.jsx';
++import { formatStudentName } from '../../../platform/studentName.js';
++import {
++  WATCHED_RECHECK_MISS_CAUTION, WATCHED_RECHECK_NO_QUESTION, WATCHED_RECHECK_NOTE_LIMIT, WATCHED_RECHECK_RESULT,
++  WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_WORK_KINDS,
++} from '../../../../functions/shared/watchedRecheck.mjs';
++import {
++  askWatchedRecheck, openWatchedRecheck, recordWatchedRecheckResult, saveWatchedRecheckSetting, startWatchedRecheck,
++  watchedRecheckProblem, watchedRecheckWork,
++} from '../../../platform/teacher/watchedRecheck/watchedRecheckClient.js';
++import '../teacherWorkspace.css';
++
++const overlayStyle = { position: 'fixed', inset: 0, zIndex: 10030, background: 'rgba(32,33,36,0.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 };
++const dialogStyle = { width: '100%', maxWidth: 520, maxHeight: '90vh', overflowY: 'auto', background: 'var(--mm-surface)', color: 'var(--mm-text)', borderRadius: 16, boxShadow: '0 24px 70px rgba(0,0,0,.28)', textAlign: 'left' };
++const bodyStyle = { padding: '16px 20px 20px', display: 'grid', gap: 14 };
++const KIND_NAME = { classwork: 'Classwork', practice: 'Practice', dol: 'DOL' };
++
++const dayOf = (iso) => {
++  const date = new Date(iso || Date.now());
++  return Number.isNaN(date.getTime()) ? 'today' : date.toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
++};
++
++/** The class's setting: on or off, and the kinds of work. Off until the teacher turns it on. */
++function Setting({ classId, setting, busy, onSaved, onProblem }) {
++  const [kinds, setKinds] = useState(setting.workKinds);
++  const save = async (enabled) => {
++    try {
++      const answer = await saveWatchedRecheckSetting({ classId, setting: { enabled, workKinds: kinds } });
++      onSaved(answer.setting);
++    } catch (error) { onProblem(watchedRecheckProblem(error)); }
++  };
++  return (
++    <fieldset className="tw-stack" style={{ border: '1px solid var(--mm-border-soft)', borderRadius: 10, padding: 12 }} data-watched-recheck-setting>
++      <legend className="tw-small" style={{ fontWeight: 800 }}>This class's setting</legend>
++      <div className="tw-small">Watched re-check is <strong>{setting.enabled ? 'on' : 'off'}</strong> for this class.</div>
++      <div className="tw-row" role="group" aria-label="Kinds of work">
++        {WATCHED_RECHECK_WORK_KINDS.map((kind) => (
++          <label key={kind} className="tw-small" style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
++            <input type="checkbox" checked={kinds.includes(kind)} disabled={busy} onChange={(event) => setKinds(event.target.checked ? [...kinds, kind] : kinds.filter((entry) => entry !== kind))} />
++            {KIND_NAME[kind]}
++          </label>
++        ))}
++      </div>
++      <div className="tw-row">
++        {setting.enabled
++          ? <><button type="button" className="tw-btn tw-btn--sm" disabled={busy || !kinds.length} onClick={() => save(true)}>Save kinds of work</button><button type="button" className="tw-btn tw-btn--sm" disabled={busy} onClick={() => save(false)}>Turn off for this class</button></>
++          : <button type="button" className="tw-btn tw-btn--sm tw-btn--primary" disabled={busy || !kinds.length} onClick={() => save(true)}>Turn on for this class</button>}
++      </div>
++    </fieldset>
++  );
++}
++
++/** One re-check of today, and what the teacher may do with it now. */
++function Recheck({ entry, studentName, busy, onStart, onRecord }) {
++  const [note, setNote] = useState('');
++  if (entry.state === 'recorded' || entry.state === 'lapsed') {
++    const line = entry.result === WATCHED_RECHECK_RESULT.SHOWED ? `Shown in class on ${dayOf(entry.askedAt)}`
++      : entry.result === WATCHED_RECHECK_RESULT.COULD_NOT_SHOW ? `Not shown yet (${dayOf(entry.askedAt)})`
++        : 'Not watched. Nothing is recorded about the student.';
++    return (
++      <div className="tw-stack" data-watched-recheck-card={entry.state} style={{ border: '1px solid var(--mm-border-soft)', borderRadius: 10, padding: 12 }}>
++        <strong>{line}</strong>
++        <div className="tw-small">{entry.assignmentTitle || 'Work'} · {entry.standard}</div>
++        {entry.note && <div className="tw-small">Your note: {entry.note}</div>}
++        {entry.result === WATCHED_RECHECK_RESULT.COULD_NOT_SHOW && (
++          <div className="tw-small">
++            {WATCHED_RECHECK_MISS_CAUTION} This is something to talk about with the student. It changed no grade and held nothing. You may offer help, or ask again another day.
++          </div>
++        )}
++      </div>
++    );
++  }
++  const record = (result) => onRecord(entry.recheckId, result, note);
++  const started = entry.state === 'started';
++  return (
++    <div className="tw-stack" data-watched-recheck-card={entry.state} style={{ border: '2px solid var(--mm-primary, #1a73e8)', borderRadius: 10, padding: 12 }}>
++      <strong>{studentName} has a re-check ready. Stand where you can see the paper.</strong>
++      <div className="tw-small">{entry.assignmentTitle || 'Work'} · {entry.standard}</div>
++      {!entry.questionAvailable && (
++        <div className="tw-small" role="status">{WATCHED_RECHECK_NO_QUESTION}. You may ask one aloud and still record what you saw.</div>
++      )}
++      {entry.questionAvailable && !started && (
++        <div className="tw-row">
++          <button type="button" className="tw-btn tw-btn--primary" disabled={busy} onClick={() => onStart(entry.recheckId)}>Start — I am watching</button>
++          <button type="button" className="tw-btn" disabled={busy} onClick={() => onRecord(entry.recheckId, WATCHED_RECHECK_RESULT.DID_NOT_WATCH, '')}>Not today</button>
++        </div>
++      )}
++      {started && <div className="tw-small" role="status">The question is on the student's screen now. There is no timer.</div>}
++      {started && entry.answer && (
++        <div className="tw-small" data-watched-recheck-answer>
++          The student typed: <strong>{entry.answer.text || 'an answer'}</strong>
++          {entry.answer.matches === true && ' (matches the answer)'}
++          {entry.answer.matches === false && ' (does not match the answer)'}
++          . What you saw on the paper is the result.
++        </div>
++      )}
++      {(started || !entry.questionAvailable) && (
++        <>
++          <label className="tw-stack tw-small">
++            A note, if you want one ({WATCHED_RECHECK_NOTE_LIMIT} characters at most)
++            <textarea rows={2} maxLength={WATCHED_RECHECK_NOTE_LIMIT} value={note} disabled={busy} onChange={(event) => setNote(event.target.value)} />
++          </label>
++          <div className="tw-row">
++            <button type="button" className="tw-btn tw-btn--primary" disabled={busy} onClick={() => record(WATCHED_RECHECK_RESULT.SHOWED)}>{WATCHED_RECHECK_RESULT_LABEL.showed}</button>
++            <button type="button" className="tw-btn" disabled={busy} onClick={() => record(WATCHED_RECHECK_RESULT.COULD_NOT_SHOW)}>{WATCHED_RECHECK_RESULT_LABEL.couldNotShow}</button>
++            <button type="button" className="tw-btn" disabled={busy} onClick={() => record(WATCHED_RECHECK_RESULT.DID_NOT_WATCH)}>{WATCHED_RECHECK_RESULT_LABEL.didNotWatch}</button>
++          </div>
++          <div className="tw-small">{WATCHED_RECHECK_MISS_CAUTION}</div>
++        </>
++      )}
++    </div>
++  );
++}
++
++function WatchedRecheckDialog({ student, assignments, onClose }) {
++  const classId = student.classId;
++  const studentName = formatStudentName(student, { lastFirst: false }) || 'This student';
++  const [read, setRead] = useState({ status: 'loading' });
++  const [busy, setBusy] = useState(false);
++  const [problem, setProblem] = useState('');
++  const [choice, setChoice] = useState({ assignmentId: '', standard: '' });
++
++  const load = useCallback(async () => {
++    try {
++      const answer = await openWatchedRecheck({ classId, studentId: student.id });
++      setRead({ status: 'ready', setting: answer.setting, today: answer.today || [], cannotAskNow: answer.cannotAskNow || null });
++    } catch (error) {
++      setRead((current) => (current.status === 'ready' ? current : { status: 'failed', message: watchedRecheckProblem(error) }));
++    }
++  }, [classId, student.id]);
++  useEffect(() => { load(); }, [load]);
++
++  const open = read.status === 'ready' ? read.today.find((entry) => entry.state === 'ready' || entry.state === 'started') : null;
++  // While a question is on the student's screen, look again for their answer.
++  const waiting = open?.state === 'started' && !open.answer;
++  useEffect(() => {
++    if (!waiting) return undefined;
++    const timer = setInterval(load, 5000);
++    return () => clearInterval(timer);
++  }, [waiting, load]);
++
++  const act = async (work) => {
++    setBusy(true);
++    setProblem('');
++    try { await work(); await load(); } catch (error) { setProblem(watchedRecheckProblem(error)); } finally { setBusy(false); }
++  };
++  const work = read.status === 'ready' ? watchedRecheckWork({ assignments, classId, workKinds: read.setting.workKinds }) : [];
++  const chosenWork = work.find((entry) => entry.assignmentId === choice.assignmentId) || null;
++
++  return (
++    <div role="presentation" style={overlayStyle} onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onClose(); }}>
++      <Dialog as="section" onClose={onClose} closeOnEscape={!busy} aria-labelledby="watched-recheck-title" style={dialogStyle} data-watched-recheck-dialog>
++        <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--mm-border-soft)' }}>
++          <h2 id="watched-recheck-title" style={{ margin: 0, fontSize: 'calc(18 * var(--mm-px))' }}>Watched re-check: {studentName}</h2>
++          <div className="tw-small" style={{ marginTop: 4 }}>The student works one question on paper while you watch. It has new numbers. It changes no grade, and nothing is sent to the family.</div>
++        </div>
++        <div style={bodyStyle}>
++          {read.status === 'loading' && <div role="status">Loading…</div>}
++          {read.status === 'failed' && <div role="alert">{read.message} <button type="button" className="tw-btn tw-btn--sm" onClick={load}>Try again</button></div>}
++          {problem && <div role="alert" className="tw-small" data-watched-recheck-problem>{problem}</div>}
++          {read.status === 'ready' && (
++            <>
++              {read.setting.enabled && read.today.map((entry) => (
++                <Recheck
++                  key={entry.recheckId}
++                  entry={entry}
++                  studentName={studentName}
++                  busy={busy}
++                  onStart={(recheckId) => act(() => startWatchedRecheck({ recheckId }))}
++                  onRecord={(recheckId, result, note) => act(() => recordWatchedRecheckResult({ recheckId, result, note }))}
++                />
++              ))}
++              {read.setting.enabled && !open && (
++                read.cannotAskNow
++                  ? <div role="status" data-watched-recheck-cannot>{read.cannotAskNow}</div>
++                  : (
++                    <div className="tw-stack" data-watched-recheck-ask>
++                      {!work.length && <div className="tw-small">No lesson given to this class has a standard in the kinds of work this class uses.</div>}
++                      {work.length > 0 && (
++                        <>
++                          <label className="tw-stack tw-small">
++                            Which work
++                            <select value={choice.assignmentId} disabled={busy} onChange={(event) => setChoice({ assignmentId: event.target.value, standard: '' })}>
++                              <option value="">Choose…</option>
++                              {work.map((entry) => <option key={entry.assignmentId} value={entry.assignmentId}>{entry.title}</option>)}
++                            </select>
++                          </label>
++                          {chosenWork && (
++                            <label className="tw-stack tw-small">
++                              Which standard
++                              <select value={choice.standard} disabled={busy} onChange={(event) => setChoice({ ...choice, standard: event.target.value })}>
++                                <option value="">Choose…</option>
++                                {chosenWork.standards.map((code) => <option key={code} value={code}>{code}</option>)}
++                              </select>
++                            </label>
++                          )}
++                          <div className="tw-row">
++                            <button
++                              type="button"
++                              className="tw-btn tw-btn--primary"
++                              disabled={busy || !choice.assignmentId || !choice.standard}
++                              onClick={() => act(async () => { await askWatchedRecheck({ studentId: student.id, assignmentId: choice.assignmentId, standard: choice.standard }); setChoice({ assignmentId: '', standard: '' }); })}
++                            >
++                              Ask a watched re-check
++                            </button>
++                          </div>
++                          <div className="tw-small">The student is told nothing until you press Start.</div>
++                        </>
++                      )}
++                    </div>
++                  )
++              )}
++              <Setting
++                key={`${read.setting.enabled}:${read.setting.workKinds.join(',')}`}
++                classId={classId}
++                setting={read.setting}
++                busy={busy}
++                onSaved={() => act(async () => {})}
++                onProblem={setProblem}
++              />
++            </>
++          )}
++          <div className="tw-row"><button type="button" className="tw-btn" disabled={busy} onClick={onClose}>Close</button></div>
++        </div>
++      </Dialog>
++    </div>
++  );
++}
++
++/** The button on a student's page. The dialog is made only when it is pressed. */
++export default function WatchedRecheck({ student, assignments = [] }) {
++  const [open, setOpen] = useState(false);
++  if (!student?.id || !student.classId) return null;
++  return (
++    <>
++      <button type="button" className="tw-btn tw-btn--sm" data-watched-recheck-open onClick={() => setOpen(true)}>Ask a watched re-check</button>
++      {open && <WatchedRecheckDialog student={student} assignments={assignments} onClose={() => setOpen(false)} />}
++    </>
++  );
++}
+diff --git a/src/platform/district/districtLaterScreens.js b/src/platform/district/districtLaterScreens.js
+index dfb33fe12..3804c8b9f 100644
+--- a/src/platform/district/districtLaterScreens.js
++++ b/src/platform/district/districtLaterScreens.js
+@@ -30,6 +30,8 @@ export const LATER_DISTRICT_SWITCHES = Object.freeze({
+   recommendations: false,
+   // Off, for every district (the goal-setting design; the owner's Q48).
+   studentGoals: false,
++  // Off, for every district (the watched re-check; the owner's Q805 and Q812).
++  watchedRecheck: false,
+ });
+ 
+ /** Screen or control id -> feature switch (DISTRICT_FEATURES). */
+@@ -53,6 +55,13 @@ export const LATER_DISTRICT_SCREENS = Object.freeze({
+   // server, so a district with the switch off costs no call and no file.
+   'student.goals': 'studentGoals',
+   'teacher.goals': 'studentGoals',
++  // The teacher's "Ask a watched re-check" on a student's page, and the
++  // student's "Quick check" prompt. Neither imports this file (it may have one
++  // importer): the build draws them only with its own switch on
++  // (functions/shared/watchedRecheckSwitch.mjs, off: they are in no file of
++  // the build), and the server refuses every call while this switch is off.
++  'teacher.watchedRecheck': 'watchedRecheck',
++  'student.watchedRecheck': 'watchedRecheck',
+ });
+ 
+ /**
+diff --git a/src/platform/teacher/watchedRecheck/watchedRecheckClient.js b/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
+new file mode 100644
+index 000000000..bcb094123
+--- /dev/null
++++ b/src/platform/teacher/watchedRecheck/watchedRecheckClient.js
+@@ -0,0 +1,59 @@
++/*
++ * THE WATCHED RE-CHECK, the browser's calls and what the teacher's dialog
++ * chooses from (functions/watchedRecheckFunctions.js; the rules and the words
++ * are in functions/shared/watchedRecheck.mjs).
++ *
++ * Fetched only with the teacher's dialog or the student's prompt, both of
++ * which the build draws only with its switch on
++ * (functions/shared/watchedRecheckSwitch.mjs).
++ */
++import { httpsCallable } from 'firebase/functions';
++import { functions } from '../../../firebase.js';
++import { getPrimaryTeksCodes } from '../../contract/alignments.js';
++
++const call = async (name, data) => (await httpsCallable(functions, name)(data)).data || {};
++
++export const openWatchedRecheck = ({ classId, studentId = null }) => call('watchedRecheckSetting', { action: 'open', classId, studentId });
++export const saveWatchedRecheckSetting = ({ classId, setting }) => call('watchedRecheckSetting', { action: 'save', classId, setting });
++export const askWatchedRecheck = ({ studentId, assignmentId, standard }) => call('askWatchedRecheck', { studentId, assignmentId, standard });
++export const startWatchedRecheck = ({ recheckId }) => call('startWatchedRecheck', { recheckId });
++export const recordWatchedRecheckResult = ({ recheckId, result, note = '' }) => call('recordWatchedRecheckResult', { recheckId, result, note });
++export const answerWatchedRecheck = ({ recheckId, response, answerText = '' }) => call('answerWatchedRecheck', { recheckId, response, answerText });
++
++/** What the server said, as a sentence a person can read. Never a code. */
++export const watchedRecheckProblem = (error) => {
++  const message = String(error?.message || '').trim();
++  const code = String(error?.code || '');
++  if (code.endsWith('failed-precondition') || code.endsWith('permission-denied') || code.endsWith('invalid-argument') || code.endsWith('not-found')) {
++    if (message && !/^internal$/i.test(message)) return message;
++  }
++  return 'That did not go through. Check the connection and try again. Nothing was dealt to the student.';
++};
++
++const clean = (value) => String(value ?? '').trim();
++
++/**
++ * The work a re-check may be asked on for this class, each with its
++ * standards: lessons given to the class, counting only questions of the kinds
++ * of work the class's setting names. The server checks the choice again.
++ */
++export const watchedRecheckWork = ({ assignments = [], classId = '', workKinds = [] } = {}) => {
++  const kinds = new Set(workKinds.map((kind) => clean(kind).toLowerCase()));
++  return (Array.isArray(assignments) ? assignments : [])
++    .filter((assignment) => assignment?.id && (assignment.assignedClassIds || []).map(clean).includes(clean(classId)))
++    .map((assignment) => {
++      const standards = new Map();
++      (Array.isArray(assignment.sections) ? assignment.sections : []).forEach((section) => {
++        (Array.isArray(section?.questions) ? section.questions : []).forEach((question) => {
++          const role = clean(question?.activityRole || section?.role || 'classwork').toLowerCase();
++          if (question?.teacherExcluded === true || !kinds.has(role)) return;
++          getPrimaryTeksCodes(question).forEach((code) => {
++            const key = clean(code).toLowerCase();
++            if (key && !standards.has(key)) standards.set(key, clean(code));
++          });
++        });
++      });
++      return { assignmentId: assignment.id, title: clean(assignment.title) || 'Untitled lesson', standards: [...standards.values()] };
++    })
++    .filter((entry) => entry.standards.length);
++};
+diff --git a/vite.config.js b/vite.config.js
+index c93cec336..6f1f37293 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -19,6 +19,7 @@ import { PLACE_A_POINT } from './functions/shared/placePointSwitch.mjs'
+ import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from './functions/shared/liveChallengeSwitches.mjs'
+ import { CALCULATOR_TECHNIQUES } from './functions/shared/learningDesignSwitches.mjs'
+ import { TEACHING_SETTINGS } from './functions/shared/teachingSettingsSwitch.mjs'
++import { WATCHED_RECHECK_SCREENS } from './functions/shared/watchedRecheckSwitch.mjs'
+ import { PLANE_SPACE } from './functions/shared/learningDesignSwitches.mjs'
+ import { MASTERED_NEEDS_HARDER_RIGHT, RECORD_RIGHT_BY_DOK } from './functions/shared/learningDesignSwitches.mjs'
+ 
+@@ -86,6 +87,8 @@ export default defineConfig(() => {
+       'globalThis.__MOVING_EXPLANATIONS__': JSON.stringify(MOVING_EXPLANATIONS),
+       // A teacher's starting values for a new lesson (functions/shared/teachingSettingsSwitch.mjs), OFF as shipped: folded out.
+       'globalThis.__TEACHING_SETTINGS__': JSON.stringify(TEACHING_SETTINGS),
++      // The watched re-check's button and prompt (functions/shared/watchedRecheckSwitch.mjs), OFF as shipped: folded out.
++      'globalThis.__WATCHED_RECHECK__': JSON.stringify(WATCHED_RECHECK_SCREENS),
+       // Classwork's fill-in-the-word notes (the same module), OFF as shipped: folded out.
+       'globalThis.__CLASSWORK_NOTES__': JSON.stringify(CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.

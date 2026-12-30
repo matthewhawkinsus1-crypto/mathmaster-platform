@@ -1,0 +1,1645 @@
+diff --git a/functions/index.js b/functions/index.js
+index 44f18e87f..5332c5ead 100644
+--- a/functions/index.js
++++ b/functions/index.js
+@@ -81,4 +81,5 @@ Object.assign(
+   require("./parentNoticeFunctions"),
+   require("./lessonImportFunctions"),
+   require("./teachingSettingsFunctions"),
++  require("./watchedRecheckFunctions"),
+ );
+diff --git a/functions/shared/classSchedule.mjs b/functions/shared/classSchedule.mjs
+index b9767323e..db9696f56 100644
+--- a/functions/shared/classSchedule.mjs
++++ b/functions/shared/classSchedule.mjs
+@@ -168,3 +168,11 @@ export const resolvePeriodWindow = ({ schedule: scheduleValue, classPeriod, nowV
+     dayTypeSource: dayTypeState.source,
+   };
+ };
++
++/**
++ * When a class meets today, by the class record's own `period`. For a caller
++ * that starts from a class and not from a student's single class fields.
++ */
++export const classMeetingWindow = ({ schedule, period, nowValue = Date.now(), timeZone = null } = {}) => (
++  resolvePeriodWindow({ schedule, classPeriod: period, nowValue, timeZone })
++);
+diff --git a/functions/shared/districtFeatureGate.mjs b/functions/shared/districtFeatureGate.mjs
+index 83c96a21a..f53b4e1e5 100644
+--- a/functions/shared/districtFeatureGate.mjs
++++ b/functions/shared/districtFeatureGate.mjs
+@@ -83,6 +83,11 @@ export const DISTRICT_FEATURE_FUNCTIONS = Object.freeze({
+   aiLessonImport: Object.freeze(['draftAssignmentFromLesson', 'startLessonImport']),
+   // A student's goal: the suggestions, setting one, and reading it with its progress (S1 of the build).
+   studentGoals: Object.freeze(['getMyGoal', 'setMyGoal', 'suggestMyGoals']),
++  // The watched re-check a teacher starts: the class's setting, asking, starting, the teacher's result, and the
++  // student's typed answer (shared/watchedRecheck.mjs).
++  watchedRecheck: Object.freeze([
++    'answerWatchedRecheck', 'askWatchedRecheck', 'recordWatchedRecheckResult', 'startWatchedRecheck', 'watchedRecheckSetting',
++  ]),
+ });
+ 
+ /**
+diff --git a/functions/shared/districtFeatures.mjs b/functions/shared/districtFeatures.mjs
+index e1769e544..f40538880 100644
+--- a/functions/shared/districtFeatures.mjs
++++ b/functions/shared/districtFeatures.mjs
+@@ -48,6 +48,13 @@ export const DISTRICT_FEATURES = Object.freeze({
+   // every district, the current one too, until the owner turns it on, and only
+   // once stamping is on: a goal must carry its district from its first write.
+   studentGoals: Object.freeze({ requires: null, label: 'Student goal setting and tracking' }),
++  // A teacher asks one student, in class, to work one generated question on
++  // paper while the teacher watches, and records what they saw
++  // (docs/plans/integrity-signals-think-tank.md section 8; the owner's Q805
++  // and Q812). Started by the teacher only. Off for every district, the
++  // current one too, until the owner turns it on; a class must also turn its
++  // own setting on.
++  watchedRecheck: Object.freeze({ requires: null, label: 'Watched re-check: a teacher asks a student to work one question in class' }),
+ });
+ export const DISTRICT_FEATURE_IDS = Object.freeze(Object.keys(DISTRICT_FEATURES));
+ 
+diff --git a/functions/shared/watchedRecheck.mjs b/functions/shared/watchedRecheck.mjs
+new file mode 100644
+index 000000000..1a6d07e52
+--- /dev/null
++++ b/functions/shared/watchedRecheck.mjs
+@@ -0,0 +1,172 @@
++/*
++ * THE WATCHED RE-CHECK, started by the teacher
++ * (docs/plans/integrity-signals-think-tank.md, section 8; the owner's Q805
++ * and Q812).
++ *
++ * A teacher asks one student, in class, to work one question on paper while
++ * the teacher watches. The platform only makes the question (the same
++ * standard, new numbers) and keeps the record. The teacher's eyes are the
++ * evidence: what the teacher records is the result, and what the student
++ * typed is shown beside it as one more fact.
++ *
++ * It changes no grade, starts no hold and sends nothing to a family.
++ *
++ * Pure: no Firestore, no clock of its own. The reads and writes are in
++ * functions/watchedRecheckFunctions.js. It imports nothing, so a screen may
++ * read its words and labels without carrying the question families; making
++ * the question is in watchedRecheckQuestion.mjs.
++ *
++ * NOT here: the platform noticing anything by itself, a random few, and
++ * anything about work done outside class.
++ */
++
++/** The district switch (districtFeatures.mjs). Off for every district. */
++export const WATCHED_RECHECK_FEATURE = 'watchedRecheck';
++
++/** The two kinds this adds to the teacher's support log (studentSupportEvents). */
++export const WATCHED_RECHECK_EVENT_KIND = Object.freeze({
++  ASKED: 'watchedRecheckAsked',
++  RESULT: 'watchedRecheckResult',
++});
++
++/** What a teacher may record. Nothing else is a result. */
++export const WATCHED_RECHECK_RESULT = Object.freeze({
++  SHOWED: 'showed',
++  COULD_NOT_SHOW: 'couldNotShow',
++  DID_NOT_WATCH: 'didNotWatch',
++});
++export const WATCHED_RECHECK_RESULT_LABEL = Object.freeze({
++  showed: 'Showed it',
++  couldNotShow: 'Could not show it',
++  didNotWatch: 'I did not watch',
++});
++
++/** Why a re-check was asked. This build has one reason: the teacher's own tap. */
++export const WATCHED_RECHECK_WHY_TEACHER = 'teacher';
++
++export const WATCHED_RECHECK_NOTE_LIMIT = 500;
++
++/**
++ * The student's screen, word for word, the same for every student. No timer,
++ * and never why this student was asked.
++ */
++export const WATCHED_RECHECK_STUDENT_TITLE = 'Quick check.';
++export const WATCHED_RECHECK_STUDENT_BODY = 'Your teacher would like to see you work one question on paper. It has new numbers. It does not change your grade. Take the time you need.';
++
++/** Beside "Could not show it", always. */
++export const WATCHED_RECHECK_MISS_CAUTION = 'One miss is not proof. Being watched, a harder version or a bad day can explain it.';
++
++export const WATCHED_RECHECK_NO_QUESTION = 'No new-numbers question is available for this standard';
++
++/** The kinds of work a class may use it on. Never a Test, never a Warm-Up. */
++export const WATCHED_RECHECK_WORK_KINDS = Object.freeze(['classwork', 'practice', 'dol']);
++
++const clean = (value) => String(value ?? '').trim();
++const lower = (value) => clean(value).toLowerCase();
++
++/**
++ * A class's setting as stored, or as never stored: OFF. Only `enabled: true`
++ * turns it on; a damaged record reads as off.
++ */
++export const normalizeWatchedRecheckSetting = (raw = null) => {
++  const stored = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
++  const asked = Array.isArray(stored.workKinds) ? stored.workKinds.map(lower) : null;
++  const workKinds = asked
++    ? WATCHED_RECHECK_WORK_KINDS.filter((kind) => asked.includes(kind))
++    : [...WATCHED_RECHECK_WORK_KINDS];
++  return { enabled: stored.enabled === true, workKinds };
++};
++
++/** What a teacher sent to store, or the sentence that says why it cannot be. */
++export const watchedRecheckSettingToStore = (given = null) => {
++  if (!given || typeof given !== 'object' || Array.isArray(given)) return { error: 'Say whether the watched re-check is on or off.' };
++  if (typeof given.enabled !== 'boolean') return { error: 'Say whether the watched re-check is on or off.' };
++  if (given.workKinds !== undefined && !Array.isArray(given.workKinds)) return { error: 'Choose the kinds of work from Classwork, Practice and DOL.' };
++  const asked = (given.workKinds || WATCHED_RECHECK_WORK_KINDS).map(lower);
++  if (asked.some((kind) => !WATCHED_RECHECK_WORK_KINDS.includes(kind))) return { error: 'Choose the kinds of work from Classwork, Practice and DOL.' };
++  const workKinds = WATCHED_RECHECK_WORK_KINDS.filter((kind) => asked.includes(kind));
++  if (given.enabled && !workKinds.length) return { error: 'Choose at least one kind of work.' };
++  return { setting: { enabled: given.enabled, workKinds } };
++};
++
++const PRESENT_MARKS = new Set(['present', 'late']);
++
++/**
++ * Why a re-check may not be asked or started now, or null when it may.
++ *
++ * Every reason is one a teacher can read. The order is the order a teacher
++ * would want to hear them in.
++ */
++export const watchedRecheckRefusal = ({
++  setting = null,
++  teachesStudentNow = false,
++  periodWindow = null,
++  nowMs = 0,
++  attendanceMark = null,
++  testUnderWay = false,
++} = {}) => {
++  if (!teachesStudentNow) return { reason: 'not-current-teacher', message: 'Only this student\'s current teacher can ask a watched re-check.' };
++  if (!normalizeWatchedRecheckSetting(setting).enabled) return { reason: 'setting-off', message: 'The watched re-check is off for this class.' };
++  const inClassTime = periodWindow && Number(periodWindow.startMs) <= nowMs && nowMs < Number(periodWindow.endMs);
++  if (!inClassTime) return { reason: 'not-class-time', message: 'A watched re-check is for class time only. This class is not meeting now.' };
++  if (!PRESENT_MARKS.has(lower(attendanceMark))) return { reason: 'not-marked-present', message: 'Mark this student present first. A watched re-check is only for a student who is in the room.' };
++  if (testUnderWay) return { reason: 'test-under-way', message: 'This student has a Test open. A watched re-check waits until it is finished.' };
++  return null;
++};
++
++/** A note as it is stored: plain text, 500 characters at most, or null. */
++export const watchedRecheckNote = (value) => {
++  const note = clean(value).replace(/\s+/g, ' ');
++  return note ? note.slice(0, WATCHED_RECHECK_NOTE_LIMIT) : null;
++};
++
++/**
++ * The sentence stored with each event. Written to be read by the student's
++ * family: it says what happened and nothing about why.
++ */
++export const watchedRecheckSummary = ({ kind, result = null } = {}) => {
++  if (kind === WATCHED_RECHECK_EVENT_KIND.ASKED) return 'The teacher asked the student to work one question in class while the teacher watched.';
++  if (result === WATCHED_RECHECK_RESULT.SHOWED) return 'The student was asked to work one question in class and showed it.';
++  if (result === WATCHED_RECHECK_RESULT.COULD_NOT_SHOW) return 'The student was asked to work one question in class and has not shown it yet.';
++  return 'The teacher did not watch this question. Nothing is recorded about the student.';
++};
++
++/**
++ * Where one re-check stands, from its asked record, its result record if any,
++ * and what is dealt to the student now.
++ *
++ *   ready     asked, not started
++ *   started   on the student's screen
++ *   recorded  the teacher recorded a result
++ *   lapsed    the class day ended with no result: read as "I did not watch"
++ */
++export const watchedRecheckState = ({ asked = null, result = null, dealt = null, todayKey = '' } = {}) => {
++  if (!asked) return null;
++  if (result) return { state: 'recorded', result: result.evidence?.result || WATCHED_RECHECK_RESULT.DID_NOT_WATCH };
++  if (clean(asked.dateKey) !== clean(todayKey)) return { state: 'lapsed', result: WATCHED_RECHECK_RESULT.DID_NOT_WATCH };
++  if (dealt && clean(dealt.recheckId) === clean(asked.id)) return { state: 'started', result: null };
++  return { state: 'ready', result: null };
++};
++
++/**
++ * What the student's screen is given: the words, and how to draw the question.
++ * No reason, no name of who asked, no clock.
++ */
++export const watchedRecheckForStudent = ({ recheckId, startedAtMs, endsAtMs, picked = null } = {}) => ({
++  recheckId: clean(recheckId),
++  startedAt: Number(startedAtMs) || 0,
++  // When the class meeting ends. The screen shows no clock; this only takes
++  // the question away after class.
++  endsAt: Number(endsAtMs) || 0,
++  question: picked?.available ? picked.question : null,
++  pin: picked?.available ? picked.pin : null,
++  answered: false,
++});
++
++/** What is dealt to a student now, read from their record, or null. */
++export const dealtWatchedRecheck = (raw = null, nowMs = 0) => {
++  const dealt = raw && typeof raw === 'object' ? raw.watchedRecheck : null;
++  if (!dealt || typeof dealt !== 'object' || !clean(dealt.recheckId)) return null;
++  if (Number(dealt.endsAt) > 0 && nowMs >= Number(dealt.endsAt)) return null;
++  return dealt;
++};
+diff --git a/functions/shared/watchedRecheckQuestion.mjs b/functions/shared/watchedRecheckQuestion.mjs
+new file mode 100644
+index 000000000..794b28353
+--- /dev/null
++++ b/functions/shared/watchedRecheckQuestion.mjs
+@@ -0,0 +1,94 @@
++/*
++ * THE WATCHED RE-CHECK'S QUESTION (watchedRecheck.mjs has the rules and the
++ * words): one generated question on the same standard, with new numbers, from
++ * the question families already built. Server only: it carries the families.
++ */
++
++import { listPlatformQuestionFamilies } from './questionFamilyRegistry.mjs';
++import { resolveFamilyQuestionInstance } from './questionFamilyInstance.mjs';
++import { getQuestionPrimaryTeksCodes } from './questionMetadata.mjs';
++import { WATCHED_RECHECK_WORK_KINDS } from './watchedRecheck.mjs';
++
++const clean = (value) => String(value ?? '').trim();
++const lower = (value) => clean(value).toLowerCase();
++
++const familyQuestion = (family, questionId) => ({
++  type: family.defaultTool,
++  questionId,
++  questionFamily: { id: family.id, version: family.version },
++});
++
++const standardKey = (value) => lower(value).replace(/\s+/g, '');
++
++/** The standards an assignment's questions of these kinds carry, in order, once each. */
++export const watchedRecheckStandards = ({ questions = [], workKinds = WATCHED_RECHECK_WORK_KINDS } = {}) => {
++  const kinds = new Set(workKinds.map(lower));
++  const seen = new Map();
++  (Array.isArray(questions) ? questions : []).forEach((question) => {
++    if (!question || question.teacherExcluded === true || !kinds.has(lower(question.activityRole))) return;
++    getQuestionPrimaryTeksCodes(question).forEach((code) => {
++      const key = standardKey(code);
++      if (key && !seen.has(key)) seen.set(key, clean(code));
++    });
++  });
++  return [...seen.values()];
++};
++
++/**
++ * One question on this standard with new numbers, or `{ available: false }`.
++ *
++ * First a question of the assignment itself that is built from a family on
++ * that standard: the same kind of question the student already met. Otherwise
++ * a platform family aligned to the standard. `seenFingerprints` are versions
++ * the student has been shown: the walk moves past them.
++ *
++ * The answer never leaves this module's caller in what is written for the
++ * student: `pin` is how the question is drawn again, `question` is the
++ * slot it is drawn from.
++ */
++export const pickWatchedRecheckQuestion = ({
++  questions = [],
++  workKinds = WATCHED_RECHECK_WORK_KINDS,
++  standard = '',
++  recheckId = '',
++  studentId = '',
++  seenFingerprints = [],
++  families = listPlatformQuestionFamilies(),
++} = {}) => {
++  const wanted = standardKey(standard);
++  const id = clean(recheckId);
++  if (!wanted || !id) return { available: false, standard: clean(standard) };
++  const kinds = new Set(workKinds.map(lower));
++  const slotKey = `watchedRecheck|${clean(studentId)}|${id}`;
++  const candidates = [];
++  (Array.isArray(questions) ? questions : []).forEach((question) => {
++    if (!question?.questionFamily?.id || question.teacherExcluded === true || !kinds.has(lower(question.activityRole))) return;
++    if (!getQuestionPrimaryTeksCodes(question).some((code) => standardKey(code) === wanted)) return;
++    candidates.push({ ...question, questionId: `recheck-${id}` });
++  });
++  families
++    .filter((family) => (family?.skill?.alignments || []).some((code) => standardKey(code) === wanted))
++    .forEach((family) => candidates.push(familyQuestion(family, `recheck-${id}`)));
++  for (const question of candidates) {
++    const result = resolveFamilyQuestionInstance({
++      question,
++      slotKey,
++      allocation: { index: 0 },
++      excludeFingerprints: seenFingerprints,
++      historyIsComplete: true,
++    });
++    if (!result.error && result.delivery?.fingerprint) {
++      return {
++        available: true,
++        standard: clean(standard),
++        familyId: result.family.id,
++        familyVersion: result.family.version,
++        fingerprint: result.delivery.fingerprint,
++        pin: result.delivery,
++        question,
++        generated: result.question,
++      };
++    }
++  }
++  return { available: false, standard: clean(standard) };
++};
+diff --git a/functions/watchedRecheckFunctions.js b/functions/watchedRecheckFunctions.js
+new file mode 100644
+index 000000000..12ccbd64e
+--- /dev/null
++++ b/functions/watchedRecheckFunctions.js
+@@ -0,0 +1,475 @@
++"use strict";
++
++/*
++ * THE WATCHED RE-CHECK, started by the teacher
++ * (docs/plans/integrity-signals-think-tank.md, section 8; the rules are in
++ * shared/watchedRecheck.mjs).
++ *
++ *   watchedRecheckSetting       a class's setting: read it, or turn it on or off
++ *   askWatchedRecheck           make one question ready for one student
++ *   startWatchedRecheck         "Start — I am watching": put it on the student's screen
++ *   recordWatchedRecheckResult  what the teacher saw, and an optional note
++ *   answerWatchedRecheck        the student's typed answer, kept as one more fact
++ *
++ * Every one is behind the district switch `watchedRecheck`, which is off for
++ * every district, and checks it before it reads or writes anything. The four
++ * teacher functions refuse anyone but the student's (or the class's) current
++ * teacher: there is no administrator bypass.
++ *
++ * WHAT NONE OF THEM DOES: change a grade, start a hold, write to a family, or
++ * decide anything from the student's answer. The teacher's own record is the
++ * result.
++ *
++ * WHERE IT IS KEPT
++ *   studentSupportEvents        one "asked" record and one "result" record a
++ *                               re-check; append-only, no student can read it
++ *   classTeachingSettings       the class's setting, in the field `watchedRecheck`
++ *   studentPathInterventions    what is on the student's screen now, in the
++ *                               field `watchedRecheck` of the student's own
++ *                               document (the student already listens to it);
++ *                               taken away when the result is recorded
++ */
++
++const { getFirestore, FieldValue } = require("firebase-admin/firestore");
++const { onCall, HttpsError } = require("firebase-functions/v2/https");
++const { withCallerDistrict } = require("./lib/districtRequest");
++const { districtStampFor } = require("./lib/districtStamp");
++const { getSharedSetting } = require("./lib/sharedSettings");
++const { studentsTaughtNow } = require("./lib/currentTeacher");
++const { runtimeQuestionsFromAssignment } = require("./lib/assignmentRuntime");
++const { hydrateGradeData } = require("./lib/gradeDetailStore");
++const secureExam = require("./lib/secureExam");
++const {
++  authoritativeStudentClassId,
++  callerEmail,
++  requireDistrictFeature,
++  requireStudent,
++  requireTeacher,
++  resolveCheckpointClassPeriod,
++} = require("./functionsCommon");
++
++const SUPPORT_EVENTS = "studentSupportEvents";
++const CLASS_SETTINGS = "classTeachingSettings";
++const STUDENT_SCREEN = "studentPathInterventions";
++
++let sharedModules = null;
++const shared = async () => {
++  if (!sharedModules) {
++    const [rules, questionRules, attendance, schedule, deadlines, calendar, instance, pins, grading, identity] = await Promise.all([
++      import("./shared/watchedRecheck.mjs"),
++      import("./shared/watchedRecheckQuestion.mjs"),
++      import("./shared/attendanceDay.mjs"),
++      import("./shared/classSchedule.mjs"),
++      import("./shared/sectionDeadline.mjs"),
++      import("./shared/instructionalCalendar.mjs"),
++      import("./shared/questionFamilyInstance.mjs"),
++      import("./shared/questionGenerationIdentity.mjs"),
++      import("./shared/serverGrading/serverResponseGrading.mjs"),
++      import("./shared/studentIdentity.mjs"),
++    ]);
++    sharedModules = { rules, questionRules, attendance, schedule, deadlines, calendar, instance, pins, grading, identity };
++  }
++  return sharedModules;
++};
++
++const text = (value) => String(value ?? "").trim();
++const validId = (value) => {
++  const id = text(value);
++  return id && !id.includes("/") ? id : "";
++};
++const refuse = (refusal) => new HttpsError("failed-precondition", refusal.message, { reason: refusal.reason });
++
++/** A class's stored setting: OFF unless it was turned on. */
++async function readClassSetting(db, classId) {
++  const { rules } = await shared();
++  if (!classId) return rules.normalizeWatchedRecheckSetting(null);
++  const snapshot = await db.collection(CLASS_SETTINGS).doc(classId).get();
++  return rules.normalizeWatchedRecheckSetting(snapshot.exists ? snapshot.data()?.watchedRecheck : null);
++}
++
++/**
++ * Everything the rule needs about one student, now: who teaches them, their
++ * class's setting and period, today's attendance mark, and whether a Test is
++ * open. Also today's re-check records, which came with the attendance read.
++ */
++async function studentNow(db, { studentId, teacherEmail, nowMs }) {
++  const { rules, attendance, schedule, deadlines, calendar } = await shared();
++  const gradeSnapshot = await db.collection("grades").doc(studentId).get();
++  if (!gradeSnapshot.exists) throw new HttpsError("not-found", "That student is not on the roster.");
++  const student = gradeSnapshot.data() || {};
++  const teachesStudentNow = (await studentsTaughtNow(db, teacherEmail, [studentId])).has(studentId);
++  // Nothing more is read for someone who does not teach this student.
++  if (!teachesStudentNow) throw refuse(rules.watchedRecheckRefusal({ teachesStudentNow: false }));
++  const classId = authoritativeStudentClassId(student);
++  const [setting, period, scheduleSnapshot] = await Promise.all([
++    readClassSetting(db, classId),
++    resolveCheckpointClassPeriod(db, classId, student, new Map()),
++    getSharedSetting(db, "classSchedule"),
++  ]);
++  const timeZone = deadlines.SCHOOL_TIME_ZONE;
++  const dateKey = calendar.zonedDateKey(nowMs, timeZone);
++  const periodWindow = schedule.classMeetingWindow({
++    schedule: scheduleSnapshot.exists ? scheduleSnapshot.data() : null, period, nowValue: nowMs, timeZone,
++  });
++  const [eventsSnapshot, sessionsSnapshot] = await Promise.all([
++    db.collection(SUPPORT_EVENTS).where("studentId", "==", studentId).where("dateKey", "==", dateKey).get(),
++    db.collection("examSessions").where("studentId", "==", studentId).get(),
++  ]);
++  const todayEvents = eventsSnapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() }));
++  const attendanceMark = attendance.effectiveAttendanceForStudentDay({
++    supportEvents: todayEvents, studentId, classId, dateKey,
++  }).mark;
++  const testUnderWay = sessionsSnapshot.docs.some((entry) => {
++    const status = entry.data()?.status;
++    return status === "in_progress" || secureExam.LOCKED_STATES.has(status);
++  });
++  const refusal = rules.watchedRecheckRefusal({ setting, teachesStudentNow, periodWindow, nowMs, attendanceMark, testUnderWay });
++  return { student, classId, setting, dateKey, periodWindow, todayEvents, refusal };
++}
++
++/** Today's re-checks for one student, newest first, each with where it stands. */
++async function todaysRechecks(db, { studentId, todayEvents, dateKey, nowMs }) {
++  const { rules } = await shared();
++  const asked = todayEvents.filter((event) => event.kind === rules.WATCHED_RECHECK_EVENT_KIND.ASKED);
++  if (!asked.length) return [];
++  const results = new Map(todayEvents
++    .filter((event) => event.kind === rules.WATCHED_RECHECK_EVENT_KIND.RESULT)
++    .map((event) => [text(event.relatedEventId), event]));
++  const screen = await db.collection(STUDENT_SCREEN).doc(studentId).get();
++  const dealt = rules.dealtWatchedRecheck(screen.exists ? screen.data() : null, nowMs);
++  return asked
++    .sort((a, b) => text(b.createdAt).localeCompare(text(a.createdAt)))
++    .map((event) => {
++      const result = results.get(event.id) || null;
++      const where = rules.watchedRecheckState({ asked: event, result, dealt, todayKey: dateKey });
++      const mine = dealt && dealt.recheckId === event.id ? dealt : null;
++      return {
++        recheckId: event.id,
++        assignmentId: event.assignmentId || null,
++        assignmentTitle: event.assignmentTitle || null,
++        standard: event.evidence?.standard || null,
++        questionAvailable: event.evidence?.questionAvailable === true,
++        askedAt: event.createdAt || null,
++        state: where.state,
++        result: where.result,
++        note: result?.note || null,
++        startedAt: result?.evidence?.startedAt || (mine?.startedAt ? new Date(mine.startedAt).toISOString() : null),
++        // What the student typed, as one more fact beside what the teacher saw.
++        answer: result?.evidence?.answer || (mine?.answered ? mine.answer || null : null),
++      };
++    });
++}
++
++const settingErrors = (error) => new HttpsError("invalid-argument", error);
++
++/**
++ * A class's setting. Only the class's teacher of record reads or changes it.
++ * With `studentId` it also answers where that student's re-checks stand today.
++ */
++exports.watchedRecheckSetting = onCall(withCallerDistrict("watchedRecheckSetting", async (request) => {
++  await requireTeacher(request);
++  await requireDistrictFeature("watchedRecheck", request.auth);
++  const { rules } = await shared();
++  const email = callerEmail(request);
++  const data = request.data || {};
++  const classId = validId(data.classId);
++  if (!classId) throw new HttpsError("invalid-argument", "Say which class.");
++  const db = getFirestore();
++  const classSnapshot = await db.collection("classes").doc(classId).get();
++  if (!classSnapshot.exists) throw new HttpsError("not-found", "That class no longer exists.");
++  if (!email || text(classSnapshot.data()?.teacherOfRecord).toLowerCase() !== email) {
++    throw new HttpsError("permission-denied", "Only this class's teacher can read or change its watched re-check setting.");
++  }
++  const ref = db.collection(CLASS_SETTINGS).doc(classId);
++  if (data.action === "save") {
++    const given = rules.watchedRecheckSettingToStore(data.setting);
++    if (given.error) throw settingErrors(given.error);
++    const stamp = await districtStampFor(request.auth);
++    const held = await ref.get();
++    // Only this one field: the class's other teaching settings are kept.
++    await ref.set(stamp(ref, {
++      classId,
++      watchedRecheck: { ...given.setting, updatedAt: new Date().toISOString(), updatedByEmail: email },
++    }, { stored: held }), { merge: true });
++    return { setting: given.setting };
++  }
++  if (data.action !== "open") throw new HttpsError("invalid-argument", "Say what to do.");
++  const setting = await readClassSetting(db, classId);
++  const studentId = validId(data.studentId);
++  if (!studentId || !setting.enabled) return { setting, today: [] };
++  const nowMs = Date.now();
++  const now = await studentNow(db, { studentId, teacherEmail: email, nowMs });
++  return {
++    setting,
++    today: await todaysRechecks(db, { studentId, todayEvents: now.todayEvents, dateKey: now.dateKey, nowMs }),
++    // Why a re-check cannot be asked right now, in words, or null.
++    cannotAskNow: now.refusal ? now.refusal.message : null,
++  };
++}));
++
++/** Versions of this assignment's questions the student has already been given. */
++async function seenFingerprints(db, { studentId, student, assignmentId }) {
++  const { pins } = await shared();
++  const gradeRef = db.collection("grades").doc(studentId);
++  const whole = await hydrateGradeData({ db, gradeRef, gradeData: student, assignmentIds: [assignmentId] });
++  const tracker = whole?.gradesByAssignment?.[assignmentId] || {};
++  return Object.values(tracker)
++    .map((record) => pins.normalizeDeliveryPin(record?.familyDelivery)?.fingerprint)
++    .filter(Boolean);
++}
++
++/**
++ * Make one re-check ready for one student: one generated question on the
++ * standard the teacher chose, with new numbers. Nothing reaches the student.
++ */
++exports.askWatchedRecheck = onCall(withCallerDistrict("askWatchedRecheck", async (request) => {
++  await requireTeacher(request);
++  await requireDistrictFeature("watchedRecheck", request.auth);
++  const { rules, questionRules, identity } = await shared();
++  const email = callerEmail(request);
++  const studentId = validId(request.data?.studentId);
++  const assignmentId = validId(request.data?.assignmentId);
++  const standard = text(request.data?.standard).slice(0, 40);
++  if (!studentId || !assignmentId || !standard) throw new HttpsError("invalid-argument", "Choose a student, a piece of work and a standard.");
++  const db = getFirestore();
++  const nowMs = Date.now();
++  const now = await studentNow(db, { studentId, teacherEmail: email, nowMs });
++  if (now.refusal) throw refuse(now.refusal);
++  const open = (await todaysRechecks(db, { studentId, todayEvents: now.todayEvents, dateKey: now.dateKey, nowMs }))
++    .find((entry) => entry.state === "ready" || entry.state === "started");
++  if (open) throw new HttpsError("failed-precondition", "This student already has a re-check waiting. Record what you saw first.", { reason: "one-at-a-time" });
++
++  const assignmentSnapshot = await db.collection("assignments").doc(assignmentId).get();
++  if (!assignmentSnapshot.exists) throw new HttpsError("not-found", "That piece of work is no longer available.");
++  const assignment = { id: assignmentSnapshot.id, ...assignmentSnapshot.data() };
++  const givenTo = (Array.isArray(assignment.assignedClassIds) ? assignment.assignedClassIds : []).map(text);
++  if (!now.classId || !givenTo.includes(now.classId)) {
++    throw new HttpsError("failed-precondition", "That piece of work was not given to this student's class.", { reason: "work-not-for-class" });
++  }
++  const questions = runtimeQuestionsFromAssignment(assignment);
++  const standards = questionRules.watchedRecheckStandards({ questions, workKinds: now.setting.workKinds });
++  const chosen = standards.find((code) => code.toLowerCase() === standard.toLowerCase());
++  if (!chosen) throw new HttpsError("failed-precondition", "That standard is not in this work's Classwork, Practice or DOL as your class uses the watched re-check.", { reason: "standard-not-in-work" });
++
++  const ref = db.collection(SUPPORT_EVENTS).doc();
++  const picked = questionRules.pickWatchedRecheckQuestion({
++    questions,
++    workKinds: now.setting.workKinds,
++    standard: chosen,
++    recheckId: ref.id,
++    studentId,
++    seenFingerprints: await seenFingerprints(db, { studentId, student: now.student, assignmentId }),
++  });
++  const stamp = await districtStampFor(request.auth);
++  const nowIso = new Date(nowMs).toISOString();
++  await ref.create(stamp(ref, {
++    schemaVersion: 1,
++    kind: rules.WATCHED_RECHECK_EVENT_KIND.ASKED,
++    stage: "actionTaken",
++    studentId,
++    studentName: identity.studentNameForStorage(now.student) || null,
++    classId: now.classId,
++    assignmentId,
++    assignmentTitle: text(assignment.title).slice(0, 200) || null,
++    dateKey: now.dateKey,
++    originClassId: now.classId,
++    originTeacherEmail: email,
++    createdByEmail: email,
++    authorizedTeacherEmails: [email],
++    createdAt: nowIso,
++    createdAtServer: FieldValue.serverTimestamp(),
++    source: "teacher",
++    summary: rules.watchedRecheckSummary({ kind: rules.WATCHED_RECHECK_EVENT_KIND.ASKED }),
++    note: null,
++    relatedEventId: null,
++    evidence: {
++      dateKey: now.dateKey,
++      standard: chosen,
++      why: rules.WATCHED_RECHECK_WHY_TEACHER,
++      questionAvailable: picked.available,
++      familyId: picked.available ? picked.familyId : null,
++      familyVersion: picked.available ? picked.familyVersion : null,
++      fingerprint: picked.available ? picked.fingerprint : null,
++      // How the question is drawn again: the slot and its pin. JSON text, so
++      // the record's shape does not depend on a question's.
++      slot: picked.available ? JSON.stringify(picked.question) : null,
++      pin: picked.available ? JSON.stringify(picked.pin) : null,
++    },
++  }));
++  return {
++    recheckId: ref.id,
++    state: "ready",
++    standard: chosen,
++    questionAvailable: picked.available,
++    message: picked.available ? null : rules.WATCHED_RECHECK_NO_QUESTION,
++  };
++}));
++
++/** The asked record of a re-check, for the teacher who may act on it. */
++async function askedRecord(db, recheckId) {
++  const { rules } = await shared();
++  const snapshot = await db.collection(SUPPORT_EVENTS).doc(recheckId).get();
++  const asked = snapshot.exists ? snapshot.data() || {} : null;
++  if (!asked || asked.kind !== rules.WATCHED_RECHECK_EVENT_KIND.ASKED) throw new HttpsError("not-found", "That re-check was not found.");
++  return { id: snapshot.id, ...asked };
++}
++
++const resultRef = (db, recheckId) => db.collection(SUPPORT_EVENTS).doc(`${recheckId}-result`);
++const parsed = (value) => {
++  try { return value ? JSON.parse(value) : null; } catch { return null; }
++};
++
++/**
++ * "Start — I am watching": the question appears on the student's screen now,
++ * and not before. The student is told nothing ahead of this.
++ */
++exports.startWatchedRecheck = onCall(withCallerDistrict("startWatchedRecheck", async (request) => {
++  await requireTeacher(request);
++  await requireDistrictFeature("watchedRecheck", request.auth);
++  const { rules } = await shared();
++  const email = callerEmail(request);
++  const recheckId = validId(request.data?.recheckId);
++  if (!recheckId) throw new HttpsError("invalid-argument", "Say which re-check.");
++  const db = getFirestore();
++  const asked = await askedRecord(db, recheckId);
++  const nowMs = Date.now();
++  const now = await studentNow(db, { studentId: asked.studentId, teacherEmail: email, nowMs });
++  if (now.refusal) throw refuse(now.refusal);
++  if (asked.dateKey !== now.dateKey) throw new HttpsError("failed-precondition", "That re-check was for another day. Ask a new one.", { reason: "lapsed" });
++  if ((await resultRef(db, recheckId).get()).exists) throw new HttpsError("failed-precondition", "That re-check already has a result.", { reason: "recorded" });
++  const slot = parsed(asked.evidence?.slot);
++  const pin = parsed(asked.evidence?.pin);
++  if (asked.evidence?.questionAvailable !== true || !slot || !pin) {
++    throw new HttpsError("failed-precondition", `${rules.WATCHED_RECHECK_NO_QUESTION}. You may ask one aloud and record what you saw.`, { reason: "no-question" });
++  }
++  const ref = db.collection(STUDENT_SCREEN).doc(asked.studentId);
++  const stamp = await districtStampFor(request.auth);
++  const stored = await ref.get();
++  const dealt = rules.dealtWatchedRecheck(stored.exists ? stored.data() : null, nowMs);
++  if (dealt && dealt.recheckId !== recheckId) throw new HttpsError("failed-precondition", "This student already has a re-check on their screen.", { reason: "one-at-a-time" });
++  const forStudent = dealt || rules.watchedRecheckForStudent({
++    recheckId, startedAtMs: nowMs, endsAtMs: now.periodWindow.endMs, picked: { available: true, question: slot, pin },
++  });
++  await ref.set(stamp(ref, { studentId: asked.studentId, watchedRecheck: forStudent }, { stored: stored }), { merge: true });
++  return { recheckId, state: "started", startedAt: new Date(forStudent.startedAt).toISOString() };
++}));
++
++/**
++ * What the teacher saw. This record is the result; the student's typed answer
++ * is copied beside it as one more fact. No grade, no hold, nothing sent.
++ */
++exports.recordWatchedRecheckResult = onCall(withCallerDistrict("recordWatchedRecheckResult", async (request) => {
++  await requireTeacher(request);
++  await requireDistrictFeature("watchedRecheck", request.auth);
++  const { rules, calendar, deadlines } = await shared();
++  const email = callerEmail(request);
++  const recheckId = validId(request.data?.recheckId);
++  const result = text(request.data?.result);
++  if (!recheckId || !Object.values(rules.WATCHED_RECHECK_RESULT).includes(result)) {
++    throw new HttpsError("invalid-argument", "Choose Showed it, Could not show it or I did not watch.");
++  }
++  const note = rules.watchedRecheckNote(request.data?.note);
++  const db = getFirestore();
++  const asked = await askedRecord(db, recheckId);
++  if (!(await studentsTaughtNow(db, email, [asked.studentId])).has(asked.studentId)) {
++    throw refuse(rules.watchedRecheckRefusal({ teachesStudentNow: false }));
++  }
++  const nowMs = Date.now();
++  if (asked.dateKey !== calendar.zonedDateKey(nowMs, deadlines.SCHOOL_TIME_ZONE)) {
++    throw new HttpsError("failed-precondition", "That re-check was for another day and is kept as not watched. Ask a new one.", { reason: "lapsed" });
++  }
++  const stamp = await districtStampFor(request.auth);
++  const ref = resultRef(db, recheckId);
++  const screenRef = db.collection(STUDENT_SCREEN).doc(asked.studentId);
++  const nowIso = new Date(nowMs).toISOString();
++  await db.runTransaction(async (transaction) => {
++    const [existing, screen] = await Promise.all([transaction.get(ref), transaction.get(screenRef)]);
++    if (existing.exists) throw new HttpsError("failed-precondition", "That re-check already has a result.", { reason: "recorded" });
++    const onScreen = screen.exists ? screen.data() || {} : {};
++    const dealt = onScreen.watchedRecheck && onScreen.watchedRecheck.recheckId === recheckId ? onScreen.watchedRecheck : null;
++    // "I did not watch" keeps nothing about the student: not the answer either.
++    const keepsAnswer = result !== rules.WATCHED_RECHECK_RESULT.DID_NOT_WATCH;
++    transaction.create(ref, stamp(ref, {
++      schemaVersion: 1,
++      kind: rules.WATCHED_RECHECK_EVENT_KIND.RESULT,
++      stage: "teacherConfirmed",
++      studentId: asked.studentId,
++      studentName: asked.studentName || null,
++      classId: asked.classId || null,
++      assignmentId: asked.assignmentId || null,
++      assignmentTitle: asked.assignmentTitle || null,
++      dateKey: asked.dateKey,
++      originClassId: asked.classId || null,
++      originTeacherEmail: email,
++      createdByEmail: email,
++      authorizedTeacherEmails: [email],
++      createdAt: nowIso,
++      createdAtServer: FieldValue.serverTimestamp(),
++      source: "teacher",
++      summary: rules.watchedRecheckSummary({ kind: rules.WATCHED_RECHECK_EVENT_KIND.RESULT, result }),
++      note,
++      relatedEventId: recheckId,
++      evidence: {
++        dateKey: asked.dateKey,
++        standard: asked.evidence?.standard || null,
++        why: asked.evidence?.why || rules.WATCHED_RECHECK_WHY_TEACHER,
++        result,
++        familyId: asked.evidence?.familyId || null,
++        fingerprint: asked.evidence?.fingerprint || null,
++        startedAt: dealt?.startedAt ? new Date(dealt.startedAt).toISOString() : null,
++        answer: keepsAnswer && dealt?.answered ? dealt.answer || null : null,
++      },
++    }));
++    if (dealt) {
++      // Off the student's screen. A document that held only this is removed.
++      const rest = Object.keys(onScreen).filter((key) => !["watchedRecheck", "studentId", "district"].includes(key));
++      if (rest.length) transaction.update(screenRef, { watchedRecheck: FieldValue.delete() });
++      else transaction.delete(screenRef);
++    }
++  });
++  return { recheckId, state: "recorded", result };
++}));
++
++const ANSWER_TEXT_LIMIT = 300;
++const RESPONSE_BYTES_LIMIT = 6000;
++
++/**
++ * The student's typed answer to the question on their screen. Kept for the
++ * teacher to read beside what they saw. It decides nothing and is never a
++ * grade; the student is told only that their teacher has it.
++ */
++exports.answerWatchedRecheck = onCall(withCallerDistrict("answerWatchedRecheck", async (request) => {
++  const { studentId } = requireStudent(request);
++  await requireDistrictFeature("watchedRecheck", request.auth);
++  const { rules, instance, grading } = await shared();
++  const recheckId = validId(request.data?.recheckId);
++  const response = request.data?.response && typeof request.data.response === "object" ? request.data.response : null;
++  if (!recheckId || !response) throw new HttpsError("invalid-argument", "Enter your answer first.");
++  if (JSON.stringify(response).length > RESPONSE_BYTES_LIMIT) throw new HttpsError("invalid-argument", "That answer is too long to save.");
++  const db = getFirestore();
++  const ref = db.collection(STUDENT_SCREEN).doc(studentId);
++  const nowMs = Date.now();
++  await db.runTransaction(async (transaction) => {
++    const screen = await transaction.get(ref);
++    const dealt = rules.dealtWatchedRecheck(screen.exists ? screen.data() : null, nowMs);
++    if (!dealt || dealt.recheckId !== recheckId) throw new HttpsError("failed-precondition", "This question is no longer open.", { reason: "not-open" });
++    if (dealt.answered) return;
++    // Whether the typed answer matches, as a fact for the teacher. The
++    // checker is only called; a question it cannot check is "not checked".
++    let matches = null;
++    const drawn = instance.reproduceFamilyQuestionFromPin({ question: dealt.question, pin: dealt.pin });
++    if (!drawn.error) {
++      const graded = grading.gradeFamilyInstanceResponse({ question: drawn.question, response });
++      if (graded?.graded) matches = graded.isCorrect === true;
++    }
++    transaction.update(ref, {
++      "watchedRecheck.answered": true,
++      "watchedRecheck.answer": {
++        text: text(request.data?.answerText).slice(0, ANSWER_TEXT_LIMIT) || null,
++        matches,
++        at: new Date(nowMs).toISOString(),
++      },
++    });
++  });
++  return { recheckId, saved: true };
++}));
+diff --git a/tests/integration/callableIsolation/callableIsolation.expected.json b/tests/integration/callableIsolation/callableIsolation.expected.json
+index cf0065332..7950e612d 100644
+--- a/tests/integration/callableIsolation/callableIsolation.expected.json
++++ b/tests/integration/callableIsolation/callableIsolation.expected.json
+@@ -9297,6 +9297,8 @@
+     "withdrawQuestionFromPathBank": "Takes a platform bank document's id (one bank for every district), not a district's record; the root administrator's since the owner approved it (2026-12-11; it was open to any teacher)."
+   },
+   "notYetDriven": {
++    "answerWatchedRecheck": "Takes recheckId (the question on the caller's own screen; the student comes from the token). Behind watchedRecheck, off for every district: every caller, district A's own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it after startWatchedRecheck as district A's student. Its own checks (only the student's current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.",
++    "askWatchedRecheck": "Takes studentId and assignmentId. Behind watchedRecheck, off for every district: every caller, district A's own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as setStudentPathIntervention, in class time with the student marked present. Its own checks (only the student's current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.",
+     "commitFullAssignmentRepair": "Takes assignmentId. Only the platform administrator and designated repairers may call it (its own check; a platform tool, tied to no class), so no district owner can be the control; a valid request is a version-2 Full Assignment Audit packet, which this harness does not build yet. Tried: district B's teacher and student are refused (permission-denied).",
+     "createAssignmentContentVersion": "As commitFullAssignmentRepair: takes assignmentId; administrator and designated repairers only; needs a version-2 Full Assignment Audit packet. Tried: district B's teacher and student are refused (permission-denied).",
+     "discardLessonImport": "Takes importId, which only startLessonImport (behind aiLessonImport, off as shipped) makes. Its isolation (another teacher's, another district's and a missing import all answer not-found, and nothing is deleted) is held in tests/integration/lessonImport (emulator).",
+@@ -9305,9 +9307,12 @@
+     "getTestItemAnalysis": "Takes assignmentId (and a classId of the caller's own). Behind recommendations, off for every district: every caller, district A's own teacher included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as listTeacherTestCycleRecords, after A's course test is released. Its own scoping (own classes, own district, released only) is in tests/platform/testItemAnalysisCallable.test.mjs.",
+     "gradeChallengeDryRunResponse": "Takes dryRunId (the caller's own dry run, or the platform administrator). A valid request carries a response in the format of the tool of the question the dry run drew at random, which the harness does not build yet. Tried: district B's teacher and administrator's requests reach the ownership check (teacher refused permission-denied; the administrator, and district A's own teacher, get failed-precondition malformed_response for a placeholder response), district B's student is refused permission-denied.",
+     "linkGoogleAccount": "Takes studentId and a class join code. It replaces the CALLER's own sign-in claims with a student's (role student, that studentId), so calling it as the harness's people would turn each into a student for every call after; driving it needs a fresh account per call, which the harness does not make yet.",
++    "recordWatchedRecheckResult": "Takes recheckId (a re-check the caller asked). Behind watchedRecheck, off for every district: every caller, district A's own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it after askWatchedRecheck as district A's teacher. Its own checks (only the student's current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.",
+     "requestMyTeamsSend": "Takes classId and an item key (the student's own class). An item a student may ask to send needs a closed published target, reviewed matches and the TEAMS copy's columns, read through a per-instance cache of the class's TEAMS copy (60 s) that would serve the previous call's world; the harness does not build that yet.",
+     "startLessonImport": "Takes course, kind, contentType, sizeBytes, fileName. Behind aiLessonImport, a switch only the server reads and off for every district as shipped: every teacher, district A's included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as A's teacher and check district B's teacher cannot read or discard the import. Its isolation is held in tests/integration/lessonImport (emulator) and tests/platform/lessonImportFunctions.test.mjs.",
++    "startWatchedRecheck": "Takes recheckId (a re-check the caller asked). Behind watchedRecheck, off for every district: every caller, district A's own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it after askWatchedRecheck as district A's teacher. Its own checks (only the student's current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.",
+     "storeLessonNotesPdf": "Takes assignmentId (the teacher of record of every assigned class, or the platform administrator). Its success writes the PDF to Cloud Storage (firebase-admin Storage), and the harness runs only the Firestore and Auth emulators, so district A's own teacher cannot succeed and is no control.",
+-    "submitLiveChallengeResponse": "Takes roomId and the round's token (an open Solver Race round of the caller's own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse)."
++    "submitLiveChallengeResponse": "Takes roomId and the round's token (an open Solver Race round of the caller's own invitation). A valid request carries a response in the format of the tool of the question the round drew at random, which the harness does not build yet (as gradeChallengeDryRunResponse).",
++    "watchedRecheckSetting": "Takes classId (and a studentId). Behind watchedRecheck, off for every district: every caller, district A's own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as setLatePassClassPolicy. Its own checks (only the student's current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs."
+   }
+ }
+diff --git a/tests/integration/callableIsolation/callableIsolationCases.mjs b/tests/integration/callableIsolation/callableIsolationCases.mjs
+index f665af6a3..7f7d4fa7d 100644
+--- a/tests/integration/callableIsolation/callableIsolationCases.mjs
++++ b/tests/integration/callableIsolation/callableIsolationCases.mjs
+@@ -578,6 +578,12 @@ export const CALLABLES = Object.freeze({
+   getMyTeamsGrades: { module: 'gradingFunctions.js', ...noRecordId('The caller\'s own TEAMS grades (the student is the caller; another class named in a what-if is ignored).') },
+   loadMyExtensionReasons: { module: 'gradingFunctions.js', ...noRecordId('The caller\'s own attendance extensions; takes nothing.') },
+   reportStudentDeviceQueue: { module: 'gradingFunctions.js', ...noRecordId('The caller\'s own device\'s queue of unsent work; takes a device id the caller names.') },
++  // The watched re-check a teacher starts (functions/watchedRecheckFunctions.js).
++  watchedRecheckSetting: { module: 'watchedRecheckFunctions.js', ...notYetDriven('Takes classId (and a studentId). Behind watchedRecheck, off for every district: every caller, district A\'s own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as setLatePassClassPolicy. Its own checks (only the student\'s current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.') },
++  askWatchedRecheck: { module: 'watchedRecheckFunctions.js', ...notYetDriven('Takes studentId and assignmentId. Behind watchedRecheck, off for every district: every caller, district A\'s own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it as setStudentPathIntervention, in class time with the student marked present. Its own checks (only the student\'s current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.') },
++  startWatchedRecheck: { module: 'watchedRecheckFunctions.js', ...notYetDriven('Takes recheckId (a re-check the caller asked). Behind watchedRecheck, off for every district: every caller, district A\'s own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it after askWatchedRecheck as district A\'s teacher. Its own checks (only the student\'s current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.') },
++  recordWatchedRecheckResult: { module: 'watchedRecheckFunctions.js', ...notYetDriven('Takes recheckId (a re-check the caller asked). Behind watchedRecheck, off for every district: every caller, district A\'s own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it after askWatchedRecheck as district A\'s teacher. Its own checks (only the student\'s current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.') },
++  answerWatchedRecheck: { module: 'watchedRecheckFunctions.js', ...notYetDriven('Takes recheckId (the question on the caller\'s own screen; the student comes from the token). Behind watchedRecheck, off for every district: every caller, district A\'s own included, is refused (failed-precondition) before anything is read, so no owner can be the control. Turned on, drive it after startWatchedRecheck as district A\'s student. Its own checks (only the student\'s current teacher, only their own class) are in tests/integration/watchedRecheck.test.mjs and tests/platform/watchedRecheck.test.mjs.') },
+ });
+ 
+ /** Domain modules not reached yet, smallest first, each callable by name. */
+diff --git a/tests/integration/watchedRecheck.test.mjs b/tests/integration/watchedRecheck.test.mjs
+new file mode 100644
+index 000000000..df3560b8a
+--- /dev/null
++++ b/tests/integration/watchedRecheck.test.mjs
+@@ -0,0 +1,289 @@
++/*
++ * The watched re-check a teacher starts, against a real Firestore: the five
++ * real callables (functions/watchedRecheckFunctions.js). Run through
++ * npm run test:challenge-finish. Made-up people only.
++ *
++ * The rules are unit tested in tests/platform/watchedRecheck.test.mjs. This
++ * suite holds what the records do:
++ *   - with the district switch off (as shipped) every function refuses and
++ *     nothing is read or written;
++ *   - a class is off until its own teacher turns it on, and saving the setting
++ *     keeps the class's other teaching settings;
++ *   - asking writes one "asked" record no grade depends on, and nothing reaches
++ *     the student until Start;
++ *   - Start puts the question on the student's own document, beside (never over)
++ *     a Path recommendation already there;
++ *   - the student's typed answer is kept as a fact; the teacher's record is the
++ *     result, written once, and takes the question off the student's screen;
++ *   - "I did not watch" keeps nothing about the student;
++ *   - the student's grade record is byte for byte what it was, throughout.
++ */
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { randomUUID } from 'node:crypto';
++import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
++import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
++import { currentDistrictFeatures } from '../../functions/shared/districtFeatures.mjs';
++import { standInDistrictFeaturesForTest } from '../../functions/shared/districtFeatureGate.mjs';
++import { zonedDateKey } from '../../functions/shared/instructionalCalendar.mjs';
++import { SCHOOL_TIME_ZONE } from '../../functions/shared/sectionDeadline.mjs';
++import { listPlatformQuestionFamilies } from '../../functions/shared/questionFamilyRegistry.mjs';
++import {
++  WATCHED_RECHECK_EVENT_KIND, WATCHED_RECHECK_NO_QUESTION, dealtWatchedRecheck,
++} from '../../functions/shared/watchedRecheck.mjs';
++
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challenge-finish.');
++const fns = require('../../functions/index.js');
++const admin = require('../../functions/node_modules/firebase-admin');
++const { FieldPath, FieldValue } = admin.firestore;
++const db = admin.firestore();
++
++const RUN = `wr${randomUUID().slice(0, 8)}`;
++const TEACHER = `${RUN}-teacher@example.test`;
++const OTHER_TEACHER = `${RUN}-other@example.test`;
++const CLASS = `${RUN}-class`;
++const PERIOD = `${RUN} period`;
++const ASSIGNMENT = `${RUN}-lesson`;
++const TODAY = zonedDateKey(Date.now(), SCHOOL_TIME_ZONE);
++const LABEL = Object.freeze({ [DISTRICT_FIELD]: resolveDistrictProfile().id });
++const family = listPlatformQuestionFamilies().find((entry) => (entry.skill?.alignments || []).length);
++const STANDARD = family.skill.alignments[0];
++const NO_FAMILY_STANDARD = 'ZZ.99Z';
++
++const teacher = (data, email = TEACHER) => ({
++  auth: { uid: `${email}-uid`, token: { role: 'teacher', email, email_verified: true } }, data, rawRequest: { headers: {} },
++});
++const student = (studentId, data) => ({
++  auth: { uid: `${studentId}-uid`, token: { role: 'student', studentId } }, data, rawRequest: { headers: {} },
++});
++const switchedOn = async (run) => {
++  const restore = standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), watchedRecheck: true });
++  try { return await run(); } finally { restore(); }
++};
++const call = (name, request) => switchedOn(() => fns[name].run(request));
++const refusedFor = (reason) => (error) => error.code === 'failed-precondition' && error.details?.reason === reason;
++
++const scheduleRef = db.collection('settings').doc('classSchedule');
++const classInSession = (on) => scheduleRef.set({ modifiedSchedules: { [TODAY]: { periods: { [PERIOD]: on
++  ? { enabled: true, start: '00:00', end: '23:59' } : { enabled: false, start: '00:00', end: '23:59' } } } } }, { merge: true });
++
++let counter = 0;
++const seedStudent = async ({ present = true } = {}) => {
++  counter += 1;
++  const studentId = `${RUN}-s${counter}`;
++  await db.collection('grades').doc(studentId).set({
++    ...LABEL, firstName: 'Val', lastName: 'Jensen', classId: CLASS, classPeriod: PERIOD, assignedTeacherEmail: TEACHER, status: 'active',
++    gradesByAssignment: { [ASSIGNMENT]: { 0: { status: 'correct', attemptCount: 1 } } },
++  });
++  if (present) await markAttendance(studentId, 'present');
++  return studentId;
++};
++const markAttendance = (studentId, mark) => db.collection('studentSupportEvents').add({
++  ...LABEL, kind: 'liveAttendance', stage: 'actionTaken', studentId, classId: CLASS, classPeriod: PERIOD, dateKey: TODAY,
++  createdByEmail: TEACHER, authorizedTeacherEmails: [TEACHER], createdAt: new Date().toISOString(),
++  evidence: { dateKey: TODAY, attendanceMark: mark },
++});
++const eventsOf = async (studentId) => (await db.collection('studentSupportEvents').where('studentId', '==', studentId).get()).docs
++  .map((entry) => ({ id: entry.id, ...entry.data() }))
++  .filter((event) => Object.values(WATCHED_RECHECK_EVENT_KIND).includes(event.kind));
++const screenOf = async (studentId) => (await db.collection('studentPathInterventions').doc(studentId).get()).data() || null;
++const gradeOf = async (studentId) => JSON.stringify((await db.collection('grades').doc(studentId).get()).data());
++
++before(async () => {
++  await db.collection('classes').doc(CLASS).set({ ...LABEL, name: 'Algebra', course: 'algebra1', period: PERIOD, teacherOfRecord: TEACHER, status: 'active' });
++  await db.collection('assignments').doc(ASSIGNMENT).set({
++    ...LABEL, schemaVersion: 5, title: 'Lesson one', assignedClassIds: [CLASS],
++    sections: [
++      { id: 'p', role: 'practice', questions: [
++        { questionId: 'q1', type: 'shortAnswer', alignments: [{ framework: 'teks', code: STANDARD, role: 'primary' }] },
++        { questionId: 'q2', type: 'shortAnswer', alignments: [{ framework: 'teks', code: NO_FAMILY_STANDARD, role: 'primary' }] },
++      ] },
++      { id: 'w', role: 'warmup', questions: [{ questionId: 'q3', type: 'shortAnswer', alignments: [{ framework: 'teks', code: 'A.2A', role: 'primary' }] }] },
++    ],
++  });
++  await classInSession(true);
++});
++
++after(async () => {
++  await scheduleRef.update(new FieldPath('modifiedSchedules', TODAY, 'periods', PERIOD), FieldValue.delete()).catch(() => {});
++  for (const name of ['studentSupportEvents', 'studentPathInterventions', 'grades']) {
++    // eslint-disable-next-line no-await-in-loop
++    const found = await db.collection(name).get();
++    // eslint-disable-next-line no-await-in-loop
++    await Promise.all(found.docs.filter((entry) => entry.id.startsWith(RUN) || String(entry.data()?.studentId || '').startsWith(RUN)).map((entry) => entry.ref.delete()));
++  }
++  await Promise.all([db.collection('classes').doc(CLASS).delete(), db.collection('assignments').doc(ASSIGNMENT).delete(), db.collection('classTeachingSettings').doc(CLASS).delete()]);
++});
++
++const turnOn = (setting = { enabled: true }) => call('watchedRecheckSetting', teacher({ action: 'save', classId: CLASS, setting }));
++
++test('as shipped (the district switch off) every function refuses, and nothing is written', async () => {
++  const studentId = await seedStudent();
++  const requests = {
++    watchedRecheckSetting: teacher({ action: 'save', classId: CLASS, setting: { enabled: true } }),
++    askWatchedRecheck: teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD }),
++    startWatchedRecheck: teacher({ recheckId: 'none' }),
++    recordWatchedRecheckResult: teacher({ recheckId: 'none', result: 'showed' }),
++    answerWatchedRecheck: student(studentId, { recheckId: 'none', response: { kind: 'ordinary', value: '1' } }),
++  };
++  for (const [name, request] of Object.entries(requests)) {
++    // eslint-disable-next-line no-await-in-loop
++    await assert.rejects(fns[name].run(request), (error) => error.code === 'failed-precondition' && error.details?.districtFeatureOff === 'watchedRecheck', name);
++  }
++  assert.equal((await db.collection('classTeachingSettings').doc(CLASS).get()).exists, false);
++  assert.deepEqual(await eventsOf(studentId), []);
++  assert.equal(await screenOf(studentId), null);
++});
++
++test('a class is off until its own teacher turns it on; the save keeps the class\'s other teaching settings', async () => {
++  const studentId = await seedStudent();
++  const opened = await call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS, studentId }));
++  assert.deepEqual(opened, { setting: { enabled: false, workKinds: ['classwork', 'practice', 'dol'] }, today: [] });
++  await assert.rejects(call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD })), refusedFor('setting-off'));
++  // Another teacher can neither read nor change it.
++  await assert.rejects(call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS }, OTHER_TEACHER)), (error) => error.code === 'permission-denied');
++  await assert.rejects(call('watchedRecheckSetting', teacher({ action: 'save', classId: CLASS, setting: { enabled: true } }, OTHER_TEACHER)), (error) => error.code === 'permission-denied');
++  await assert.rejects(turnOn({ enabled: true, workKinds: ['test'] }), (error) => error.code === 'invalid-argument');
++  await db.collection('classTeachingSettings').doc(CLASS).set({ ...LABEL, classId: CLASS, values: { A1: 3 }, revision: 4 });
++  assert.deepEqual(await turnOn({ enabled: true, workKinds: ['practice', 'dol'] }), { setting: { enabled: true, workKinds: ['practice', 'dol'] } });
++  const stored = (await db.collection('classTeachingSettings').doc(CLASS).get()).data();
++  assert.deepEqual([stored.values, stored.revision, stored[DISTRICT_FIELD]], [{ A1: 3 }, 4, LABEL[DISTRICT_FIELD]], 'the other settings and the district are as they were');
++  assert.deepEqual([stored.watchedRecheck.enabled, stored.watchedRecheck.workKinds, stored.watchedRecheck.updatedByEmail], [true, ['practice', 'dol'], TEACHER]);
++});
++
++test('ask, start, the student\'s answer, and "Showed it": two records, the question on the screen only between Start and the result, and no grade touched', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const gradeBefore = await gradeOf(studentId);
++  // A Path recommendation the student already has stays exactly as it is.
++  const recommendation = { ...LABEL, studentId, classId: CLASS, skillId: 'skill-1', teksCode: 'A.2A', action: 'recommend', source: 'teacher-live', expiresAt: Date.now() + 3_600_000 };
++  await db.collection('studentPathInterventions').doc(studentId).set(recommendation);
++
++  const asked = await call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD.toLowerCase() }));
++  assert.deepEqual([asked.state, asked.standard, asked.questionAvailable, asked.message], ['ready', STANDARD, true, null]);
++  let [record] = await eventsOf(studentId);
++  assert.equal(record.id, asked.recheckId);
++  assert.deepEqual(
++    [record.kind, record.stage, record.studentId, record.classId, record.assignmentId, record.dateKey, record.createdByEmail, record.authorizedTeacherEmails, record[DISTRICT_FIELD]],
++    [WATCHED_RECHECK_EVENT_KIND.ASKED, 'actionTaken', studentId, CLASS, ASSIGNMENT, TODAY, TEACHER, [TEACHER], LABEL[DISTRICT_FIELD]],
++  );
++  assert.deepEqual([record.evidence.standard, record.evidence.why, record.evidence.questionAvailable], [STANDARD, 'teacher', true]);
++  assert.deepEqual(await screenOf(studentId), recommendation, 'nothing reaches the student before Start');
++  // One at a time.
++  await assert.rejects(call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD })), refusedFor('one-at-a-time'));
++  // The student cannot answer what has not been started.
++  await assert.rejects(call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, response: { kind: 'ordinary', value: '1' } })), refusedFor('not-open'));
++
++  const started = await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  assert.equal(started.state, 'started');
++  let screen = await screenOf(studentId);
++  const { watchedRecheck: dealt, ...rest } = screen;
++  assert.deepEqual(rest, recommendation, 'the recommendation is untouched beside it');
++  assert.deepEqual(Object.keys(dealt).sort(), ['answered', 'endsAt', 'pin', 'question', 'recheckId', 'startedAt'], 'no reason and no name');
++  assert.equal(dealt.recheckId, asked.recheckId);
++  assert.ok(dealt.endsAt > Date.now(), 'it ends with the class meeting');
++  assert.equal(dealt.question.questionFamily.id, record.evidence.familyId);
++  // Pressing Start again changes nothing.
++  assert.equal((await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }))).startedAt, started.startedAt);
++
++  // Another student cannot answer it; this one can, once.
++  const otherStudent = await seedStudent();
++  await assert.rejects(call('answerWatchedRecheck', student(otherStudent, { recheckId: asked.recheckId, response: { kind: 'ordinary', value: '1' } })), refusedFor('not-open'));
++  assert.deepEqual(await call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, response: { kind: 'ordinary', value: 'x = 4' }, answerText: 'x = 4' })), { recheckId: asked.recheckId, saved: true });
++  await call('answerWatchedRecheck', student(studentId, { recheckId: asked.recheckId, response: { kind: 'ordinary', value: 'second' }, answerText: 'second' }));
++  screen = await screenOf(studentId);
++  assert.equal(screen.watchedRecheck.answered, true);
++  assert.equal(screen.watchedRecheck.answer.text, 'x = 4', 'the first answer is the one kept');
++  assert.ok([true, false, null].includes(screen.watchedRecheck.answer.matches));
++
++  const open = await call('watchedRecheckSetting', teacher({ action: 'open', classId: CLASS, studentId }));
++  assert.deepEqual([open.today.length, open.today[0].state, open.today[0].answer.text], [1, 'started', 'x = 4']);
++
++  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'guilty' })), (error) => error.code === 'invalid-argument');
++  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'showed' }, OTHER_TEACHER)), refusedFor('not-current-teacher'));
++  assert.deepEqual(await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'showed', note: `  worked it in two steps ${'x'.repeat(600)}` })), { recheckId: asked.recheckId, state: 'recorded', result: 'showed' });
++  const events = await eventsOf(studentId);
++  assert.equal(events.length, 2);
++  record = events.find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
++  assert.deepEqual(
++    [record.id, record.relatedEventId, record.stage, record.evidence.result, record.evidence.answer.text, record.note.length, record[DISTRICT_FIELD]],
++    [`${asked.recheckId}-result`, asked.recheckId, 'teacherConfirmed', 'showed', 'x = 4', 500, LABEL[DISTRICT_FIELD]],
++  );
++  assert.equal(record.summary, 'The student was asked to work one question in class and showed it.');
++  assert.ok(record.evidence.startedAt, 'the time it started');
++  assert.deepEqual(await screenOf(studentId), recommendation, 'off the student\'s screen, and the recommendation is as it was');
++  // Recorded once.
++  await assert.rejects(call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'couldNotShow' })), refusedFor('recorded'));
++  await assert.rejects(call('startWatchedRecheck', teacher({ recheckId: asked.recheckId })), refusedFor('recorded'));
++  assert.equal(await gradeOf(studentId), gradeBefore, 'the grade record is byte for byte what it was');
++  assert.equal(dealtWatchedRecheck(await screenOf(studentId), Date.now()), null);
++});
++
++test('"Could not show it" changes no grade; "I did not watch" keeps nothing about the student, not their answer', async () => {
++  await turnOn();
++  const first = await seedStudent();
++  const gradeBefore = await gradeOf(first);
++  let asked = await call('askWatchedRecheck', teacher({ studentId: first, assignmentId: ASSIGNMENT, standard: STANDARD }));
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'couldNotShow' }));
++  let result = (await eventsOf(first)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
++  assert.deepEqual([result.evidence.result, result.note, result.summary], ['couldNotShow', null, 'The student was asked to work one question in class and has not shown it yet.']);
++  assert.equal(await gradeOf(first), gradeBefore);
++  assert.equal(await screenOf(first), null, 'a document that held only the question is removed');
++  // Asked again the same day: a new one may be made once the first has its result.
++  assert.equal((await call('askWatchedRecheck', teacher({ studentId: first, assignmentId: ASSIGNMENT, standard: STANDARD }))).state, 'ready');
++
++  const second = await seedStudent();
++  asked = await call('askWatchedRecheck', teacher({ studentId: second, assignmentId: ASSIGNMENT, standard: STANDARD }));
++  await call('startWatchedRecheck', teacher({ recheckId: asked.recheckId }));
++  await call('answerWatchedRecheck', student(second, { recheckId: asked.recheckId, response: { kind: 'ordinary', value: '7' }, answerText: '7' }));
++  await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'didNotWatch', note: 'a fire drill' }));
++  result = (await eventsOf(second)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
++  assert.deepEqual([result.evidence.result, result.evidence.answer], ['didNotWatch', null]);
++  assert.match(result.summary, /Nothing is recorded about the student/);
++});
++
++test('only in class time, only for a student marked present, never during a Test, and only on work given to the class', async () => {
++  await turnOn();
++  const absent = await seedStudent({ present: false });
++  const ask = (studentId, more = {}) => call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD, ...more }));
++  await assert.rejects(ask(absent), refusedFor('not-marked-present'));
++  await markAttendance(absent, 'absent');
++  await assert.rejects(ask(absent), refusedFor('not-marked-present'));
++
++  const studentId = await seedStudent();
++  await assert.rejects(ask(studentId, { standard: 'A.2A' }), refusedFor('standard-not-in-work'), 'a standard only the Warm-Up carries');
++  await assert.rejects(call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: STANDARD }, OTHER_TEACHER)), refusedFor('not-current-teacher'));
++  await db.collection('examSessions').doc(`${RUN}-exam`).set({ ...LABEL, studentId, status: 'in_progress' });
++  await assert.rejects(ask(studentId), refusedFor('test-under-way'));
++  await db.collection('examSessions').doc(`${RUN}-exam`).delete();
++  await db.collection('assignments').doc(`${RUN}-elsewhere`).set({ ...LABEL, schemaVersion: 5, title: 'Another class', assignedClassIds: ['another'], sections: [] });
++  await assert.rejects(ask(studentId, { assignmentId: `${RUN}-elsewhere` }), refusedFor('work-not-for-class'));
++  await db.collection('assignments').doc(`${RUN}-elsewhere`).delete();
++
++  // Made ready in class, then the bell: it cannot be started, and nothing reaches the student.
++  const asked = await ask(studentId);
++  await classInSession(false);
++  try {
++    await assert.rejects(call('startWatchedRecheck', teacher({ recheckId: asked.recheckId })), refusedFor('not-class-time'));
++    await assert.rejects(ask(await seedStudent()), refusedFor('not-class-time'));
++    assert.equal(await screenOf(studentId), null);
++  } finally {
++    await classInSession(true);
++  }
++  assert.deepEqual(await eventsOf(absent), []);
++});
++
++test('a standard no question family covers: the teacher is told, nothing is dealt, and a result can still be recorded', async () => {
++  await turnOn();
++  const studentId = await seedStudent();
++  const asked = await call('askWatchedRecheck', teacher({ studentId, assignmentId: ASSIGNMENT, standard: NO_FAMILY_STANDARD }));
++  assert.deepEqual([asked.questionAvailable, asked.message], [false, WATCHED_RECHECK_NO_QUESTION]);
++  await assert.rejects(call('startWatchedRecheck', teacher({ recheckId: asked.recheckId })), refusedFor('no-question'));
++  assert.equal(await screenOf(studentId), null);
++  await call('recordWatchedRecheckResult', teacher({ recheckId: asked.recheckId, result: 'showed', note: 'asked aloud' }));
++  const result = (await eventsOf(studentId)).find((event) => event.kind === WATCHED_RECHECK_EVENT_KIND.RESULT);
++  assert.deepEqual([result.evidence.result, result.note, result.evidence.startedAt, result.evidence.answer], ['showed', 'asked aloud', null, null]);
++});
+diff --git a/tests/platform/callableIsolationCoverage.test.mjs b/tests/platform/callableIsolationCoverage.test.mjs
+index eb62c448c..68bbbad2d 100644
+--- a/tests/platform/callableIsolationCoverage.test.mjs
++++ b/tests/platform/callableIsolationCoverage.test.mjs
+@@ -25,7 +25,7 @@ const DEPLOYED = listDeployableFunctions().functions.filter(({ trigger }) => tri
+ // that defines it (platformEntry.js re-exports two of classroomFunctions.js).
+ const ORDER = ['accountsFunctions.js', 'authoringFunctions.js', 'classroomFunctions.js', 'disciplineFunctions.js', 'gradingFunctions.js',
+   'lessonImportFunctions.js', 'liveChallengeFunctions.js', 'mathPathFunctions.js', 'parentNoticeFunctions.js', 'platformFunctions.js', 'rewardsFunctions.js',
+-  'teachingSettingsFunctions.js', 'testCycleFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
++  'teachingSettingsFunctions.js', 'testCycleFunctions.js', 'watchedRecheckFunctions.js', 'entry.js', 'classroomSectionEntry.js'];
+ const SOURCES = Object.fromEntries(readdirSync(new URL('../../functions/', import.meta.url)).filter((file) => ORDER.includes(file))
+   .map((file) => [file, readFileSync(new URL(`../../functions/${file}`, import.meta.url), 'utf8')]));
+ const moduleOf = (name) => ORDER.find((file) => new RegExp(`^(?:exports\\.${name}\\s*=|const ${name}\\s*=\\s*onCall\\()`, 'm').test(SOURCES[file] ?? '')) ?? null;
+diff --git a/tests/platform/districtConnectors.test.mjs b/tests/platform/districtConnectors.test.mjs
+index a5f83d82f..df8df80ee 100644
+--- a/tests/platform/districtConnectors.test.mjs
++++ b/tests/platform/districtConnectors.test.mjs
+@@ -164,7 +164,8 @@ test('a feature\'s screens exist only when its switch is on AND the district\'s
+   for (const feature of DISTRICT_FEATURE_IDS) {
+     assert.equal(registry.featureAvailable(feature, districtWith({})), false, `${feature} is hidden for a district with nothing`);
+     // recommendations and studentGoals are off for every district until the owner turns them on (districtProfile.test.mjs pins it).
+-    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals'].includes(feature), `${feature} stays for the current district`);
++    // watchedRecheck likewise (the watched re-check; the owner's Q805 and Q812: built switched off).
++    assert.equal(registry.featureAvailable(feature, teams), !['recommendations', 'studentGoals', 'watchedRecheck'].includes(feature), `${feature} stays for the current district`);
+   }
+   assert.throws(() => registry.featureAvailable('gradebookSink', teams), /Unknown feature switch/);
+ });
+diff --git a/tests/platform/districtFeatureGate.test.mjs b/tests/platform/districtFeatureGate.test.mjs
+index 341cc4f19..3f86cce37 100644
+--- a/tests/platform/districtFeatureGate.test.mjs
++++ b/tests/platform/districtFeatureGate.test.mjs
+@@ -107,8 +107,8 @@ test.after(() => { restoreRecordProblems(); restoreRecordProfiles(); });
+ const TEACHER = 'teacher@example.org';
+ const teacherAuth = { uid: 'uid-teacher', token: { role: 'teacher', email: TEACHER, email_verified: true } };
+ const studentAuth = { uid: 'uid-student', token: { role: 'student', studentId: 'u-ada' } };
+-// The goal callables (studentGoals) are a student's own too.
+-const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals']);
++// The goal callables (studentGoals) are a student's own too, and so is the typed answer to a watched re-check.
++const STUDENT_CALLABLES = new Set(['getMyTeamsGrades', 'requestMyTeamsSend', 'getMyGoal', 'setMyGoal', 'suggestMyGoals', 'answerWatchedRecheck']);
+ const REPORTS_INSTEAD_OF_FAILING = new Set(['getGoogleClassroomDiagnostics']);
+ const authFor = (name) => (STUDENT_CALLABLES.has(name) ? studentAuth : teacherAuth);
+ const DATA = { classId: 'alg1-p3', studentId: 'u-ada', incidentId: 'alg1-p3_tap1', noticeId: 'n1', messageId: 'm1', on: true };
+diff --git a/tests/platform/districtProfile.test.mjs b/tests/platform/districtProfile.test.mjs
+index 40931348e..316c678b5 100644
+--- a/tests/platform/districtProfile.test.mjs
++++ b/tests/platform/districtProfile.test.mjs
+@@ -233,7 +233,8 @@ test('every checked-in district profile is valid, and stores only overrides', ()
+ // Off for the current district too, until the owner turns it on (the
+ // recommendations design, 8.3: and only once stamping is on).
+ // Student goals likewise (the goal-setting design; the owner's Q48: built switched off).
+-const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals']);
++// The watched re-check likewise (the owner's Q805 and Q812: built switched off).
++const OFF_UNTIL_THE_OWNER_TURNS_IT_ON = Object.freeze(['recommendations', 'studentGoals', 'watchedRecheck']);
+ 
+ test('the current district has everything it has today: every optional feature on, its gradebook, messaging and LMS named', () => {
+   const profile = resolveDistrictProfile();
+diff --git a/tests/platform/districtRecord.test.mjs b/tests/platform/districtRecord.test.mjs
+index 6427882d7..a15496cf5 100644
+--- a/tests/platform/districtRecord.test.mjs
++++ b/tests/platform/districtRecord.test.mjs
+@@ -153,10 +153,11 @@ test('a feature a record does not store reads as off, and the record stays valid
+   // The case the audit measured: a record written before the newest feature that is on existed (here aiAssist,
+   // on for today's district: left out of the record, it reads as off). The two newest, recommendations and
+   // studentGoals (added after it, the goal-setting build), are off for every district, so the loop above already
+-  // drops them.
+-  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-3), ['aiAssist', 'recommendations', 'studentGoals']);
++  // drops them. So is watchedRecheck, added after those (the watched re-check build).
++  assert.deepEqual(DISTRICT_FEATURE_IDS.slice(-4), ['aiAssist', 'recommendations', 'studentGoals', 'watchedRecheck']);
+   assert.equal(districtRecordFromProfile(current).record.features.recommendations, false);
+   assert.equal(districtRecordFromProfile(current).record.features.studentGoals, false);
++  assert.equal(districtRecordFromProfile(current).record.features.watchedRecheck, false);
+   const beforeNewest = copy(districtRecordFromProfile(current));
+   assert.equal(beforeNewest.record.features.aiAssist, true);
+   delete beforeNewest.record.features.aiAssist;
+diff --git a/tests/platform/districtRequest.test.mjs b/tests/platform/districtRequest.test.mjs
+index 85641ffa2..156f1d9db 100644
+--- a/tests/platform/districtRequest.test.mjs
++++ b/tests/platform/districtRequest.test.mjs
+@@ -437,7 +437,7 @@ test('two requests at once are kept apart; a nested call keeps the outer request
+ });
+ 
+ /** The modules whose functions run under the wrapper (tests/platform/districtRequestCoverage.test.mjs names the functions). */
+-const WRAPPING_MODULES = ['functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/teachingSettingsFunctions.js', 'functions/testCycleFunctions.js',
++const WRAPPING_MODULES = ['functions/watchedRecheckFunctions.js', 'functions/accountsFunctions.js', 'functions/authoringFunctions.js', 'functions/classroomFunctions.js', 'functions/classroomSectionEntry.js', 'functions/disciplineFunctions.js', 'functions/entry.js', 'functions/gradingFunctions.js', 'functions/lessonImportFunctions.js', 'functions/liveChallengeFunctions.js', 'functions/mathPathFunctions.js', 'functions/parentNoticeFunctions.js', 'functions/platformEntry.js', 'functions/platformFunctions.js', 'functions/rewardsFunctions.js', 'functions/teachingSettingsFunctions.js', 'functions/testCycleFunctions.js',
+   // Wraps nothing: it hands the PIN sign-in its district decision, which the wrapper keeps
+   // (piece 3 of docs/plans/2026-12-11-callers-district-design.md).
+   'functions/lib/districtSignIn.js',
+diff --git a/tests/platform/districtRequestCoverage.test.mjs b/tests/platform/districtRequestCoverage.test.mjs
+index 2701c8249..17fda41c7 100644
+--- a/tests/platform/districtRequestCoverage.test.mjs
++++ b/tests/platform/districtRequestCoverage.test.mjs
+@@ -56,6 +56,8 @@ export const WRAPPED = Object.freeze([
+   // functions/teachingSettingsFunctions.js: one callable (a teacher's starting values for a new lesson) and
+   // the trigger that writes a class's rules onto a lesson given to it.
+   'teachingSettings', 'writeLessonRules',
++  // functions/watchedRecheckFunctions.js: five callables (the watched re-check a teacher starts).
++  'answerWatchedRecheck', 'askWatchedRecheck', 'recordWatchedRecheckResult', 'startWatchedRecheck', 'watchedRecheckSetting',
+   // functions/disciplineFunctions.js: fourteen callables and the scheduled form submission.
+   'familyMessageOutbox', 'getDisciplineSettings', 'listDisciplineIncidents', 'loadStudentConductEvidence', 'queueFamilyMessages',
+   'recordDisciplineIncident', 'recordPrincipalReportSent', 'resolveDisciplineFormState', 'resolveFamilyMessage', 'saveDisciplineSettings',
+@@ -192,7 +194,7 @@ test('every deployed function, its kind, and whether it runs under the request w
+     if (wrapper) byKind[kind].wrapped += 1;
+   });
+   assert.deepEqual(byKind, {
+-    callable: { functions: 256, wrapped: 256 },
++    callable: { functions: 261, wrapped: 261 },
+     event: { functions: 11, wrapped: 10 },
+     schedule: { functions: 17, wrapped: 17 },
+     https: { functions: 3, wrapped: 1 },
+diff --git a/tests/platform/districtStamping.test.mjs b/tests/platform/districtStamping.test.mjs
+index 62015bb4b..04ddf35d2 100644
+--- a/tests/platform/districtStamping.test.mjs
++++ b/tests/platform/districtStamping.test.mjs
+@@ -227,6 +227,8 @@ const WIRED = Object.freeze({
+   'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
+   // A goal and its words, stamped with the caller's own sign-in (the goal-setting build, S1; the audit's defect A).
+   'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
++  // The watched re-check: its two records, the class's setting and what is on the student's screen.
++  'functions/watchedRecheckFunctions.js': ['studentSupportEvents', 'classTeachingSettings', 'studentPathInterventions'],
+   'functions/lib/familyMessageOutbox.js': ['familyMessages', 'familyOutreachSettings', 'parentContactLogs'],
+   'functions/lib/teamsNoticeOutbox.js': ['teamsNoticeJobs', 'teamsNoticeSettings', 'parentContactLogs'],
+   'functions/accountsFunctions.js': ['grades', 'classes', 'classJoinCodes', 'studentCredentials', 'studentAliases', 'teacherDirectory', 'adminAuditLog', 'studentAccountMerges'],
+diff --git a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+index eff236e4b..6fe48b3a3 100644
+--- a/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
++++ b/tests/platform/districtWithoutTeamsWalkthrough.test.mjs
+@@ -197,5 +197,6 @@ test('the current district is not this district: it keeps every place and every
+   assert.deepEqual(teacherPlacesFor(current.features), ALL_TEACHER_PLACES);
+   assert.equal(districtConnectorId('gradebook', current), 'frontline-teams');
+   // Every switch, but recommendations and studentGoals: off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals'].includes(feature), feature);
++  // watchedRecheck likewise (the watched re-check; the owner's Q805 and Q812: built switched off).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(current.features[feature], !['recommendations', 'studentGoals', 'watchedRecheck'].includes(feature), feature);
+ });
+diff --git a/tests/platform/gradebookContract.test.mjs b/tests/platform/gradebookContract.test.mjs
+index aa1db4cd7..b971e5323 100644
+--- a/tests/platform/gradebookContract.test.mjs
++++ b/tests/platform/gradebookContract.test.mjs
+@@ -154,7 +154,8 @@ test('nothing changes for the current district: its gradebook can do all it coul
+   assert.deepEqual(teams.capabilities, { gradeFiles: true, gradePassback: true, gradeReadback: true, attendanceRead: true, familyEmail: true, transport: 'browser-extension' });
+   assert.deepEqual([...teams.supports].sort(), ['attendanceMirror', 'failureNotices', 'gradebookSync', 'studentGradebookView']);
+   // recommendations and studentGoals are new and off for every district until the owner turns them on (districtProfile.test.mjs).
+-  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals'].includes(feature), `${feature} is still there`);
++  // watchedRecheck likewise (the watched re-check; the owner's Q805 and Q812: built switched off).
++  for (const feature of DISTRICT_FEATURE_IDS) assert.equal(districtFeatureAvailable(feature), !['recommendations', 'studentGoals', 'watchedRecheck'].includes(feature), `${feature} is still there`);
+   assert.deepEqual(districtConnectors.districtProblems(resolveDistrictProfile()), []);
+   assert.equal(teams.operations.gradeFile(ROWS).text, teamsImportCsv(ROWS));
+   assert.equal(teams.operations.gradeFile(ROWS).text, '1500123,92\r\n1500456,100\r\n', 'two columns, no header row');
+diff --git a/tests/platform/newTeacherViewDistrict.test.mjs b/tests/platform/newTeacherViewDistrict.test.mjs
+index dbd5dc725..7d9acefca 100644
+--- a/tests/platform/newTeacherViewDistrict.test.mjs
++++ b/tests/platform/newTeacherViewDistrict.test.mjs
+@@ -117,7 +117,7 @@ test('districtSwitchOn answers for the district, and a misspelt switch is a prog
+   // The new view reads the first-load copy of the switches. A switch that only
+   // a later-loaded screen asks about is not in the copy (it is read through
+   // districtLaterScreens.js), and asking for it here is refused, not answered "off".
+-  const laterOnly = ['aiAssist', 'recommendations', 'studentGoals'];
++  const laterOnly = ['aiAssist', 'recommendations', 'studentGoals', 'watchedRecheck'];
+   DISTRICT_FEATURE_IDS.filter((id) => !laterOnly.includes(id)).forEach((id) => assert.equal(districtSwitchOn(id), currentDistrictFeatures()[id] === true, id));
+   laterOnly.forEach((id) => assert.throws(() => districtSwitchOn(id), /Unknown feature switch/, id));
+   assert.equal(districtSwitchOn('gradebookSync', without('gradebookSync')), false);
+diff --git a/tests/platform/sharedSettingsStep3.test.mjs b/tests/platform/sharedSettingsStep3.test.mjs
+index d8cd7c028..5e138def0 100644
+--- a/tests/platform/sharedSettingsStep3.test.mjs
++++ b/tests/platform/sharedSettingsStep3.test.mjs
+@@ -212,6 +212,8 @@ const PINNED = [
+   'functions/shared/latePassStore.mjs txGet gradingPeriods',
+   'functions/shared/rewardActionStore.mjs get gradingPeriods',
+   'functions/testCycleFunctions.js get classSchedule',
++  // The watched re-check reads the bell schedule to know a class is meeting (behind the district switch watchedRecheck, off).
++  'functions/watchedRecheckFunctions.js get classSchedule',
+ ];
+ const label = ({ file, op, name, options }) => `${file} ${op} ${name}${options ? ' merge' : ''}`;
+ 
+@@ -262,7 +264,7 @@ const withSwitches = async (switches, run) => {
+ test('the server\'s references are the pinned ones, each a name the accessor knows', () => {
+   const found = serverReferences().map(label);
+   assert.deepEqual(found, [...PINNED].sort((a, b) => a.localeCompare(b)), 'a reference was added, moved or removed: add it here, and it is run below');
+-  assert.equal(found.length, 39);
++  assert.equal(found.length, 40);
+   for (const line of found) assert.doesNotThrow(() => sharedSettingsPath(line.split(' ')[2]), line);
+ });
+ 
+diff --git a/tests/platform/tenancy/tenancyInventory.mjs b/tests/platform/tenancy/tenancyInventory.mjs
+index 74bc59b69..7df98652b 100644
+--- a/tests/platform/tenancy/tenancyInventory.mjs
++++ b/tests/platform/tenancy/tenancyInventory.mjs
+@@ -385,6 +385,7 @@ export const TENANCY_FUNCTIONS = Object.freeze({
+     updateAssignmentClassroomPublications updateLiveChallengePacing updateMyMathPathMasteryFromEvidence
+     updateTestCycleAudience updateTestCycleAvailability updateTestCyclePolicy useLatePass
+     voidDisciplineIncident withdrawQuestionFromPathBank writeLessonRules
++    answerWatchedRecheck askWatchedRecheck recordWatchedRecheckResult startWatchedRecheck watchedRecheckSetting
+   `.trim().split(/\s+/)),
+ });
+ 
+diff --git a/tests/platform/watchedRecheck.test.mjs b/tests/platform/watchedRecheck.test.mjs
+new file mode 100644
+index 000000000..c3583aaef
+--- /dev/null
++++ b/tests/platform/watchedRecheck.test.mjs
+@@ -0,0 +1,286 @@
++// The watched re-check a teacher starts (docs/plans/integrity-signals-think-tank.md, section 8; the owner's Q805 and
++// Q812): its rules, its words, and that with its switches off nothing a current user sees changes.
++//
++// The reads and writes are held by tests/integration/watchedRecheck.test.mjs (the Firestore emulator) and the
++// screens by tests/browser/teacherWorkflow/watchedRecheckJourneys.mjs.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { executableSource, region } from './helpers/sourceContract.mjs';
++import {
++  WATCHED_RECHECK_EVENT_KIND, WATCHED_RECHECK_FEATURE, WATCHED_RECHECK_MISS_CAUTION, WATCHED_RECHECK_NOTE_LIMIT,
++  WATCHED_RECHECK_RESULT, WATCHED_RECHECK_RESULT_LABEL, WATCHED_RECHECK_STUDENT_BODY, WATCHED_RECHECK_STUDENT_TITLE,
++  WATCHED_RECHECK_WORK_KINDS, dealtWatchedRecheck, normalizeWatchedRecheckSetting, watchedRecheckForStudent,
++  watchedRecheckNote, watchedRecheckRefusal, watchedRecheckSettingToStore, watchedRecheckState, watchedRecheckSummary,
++} from '../../functions/shared/watchedRecheck.mjs';
++import { pickWatchedRecheckQuestion, watchedRecheckStandards } from '../../functions/shared/watchedRecheckQuestion.mjs';
++import { WATCHED_RECHECK_SCREENS } from '../../functions/shared/watchedRecheckSwitch.mjs';
++import { DISTRICT_FEATURES, featureOnIn } from '../../functions/shared/districtFeatures.mjs';
++import { DISTRICT_FEATURE_FUNCTIONS } from '../../functions/shared/districtFeatureGate.mjs';
++import { DISTRICT_PROFILE_DATA } from '../../functions/shared/districtProfileData.mjs';
++import { reproduceFamilyQuestionFromPin } from '../../functions/shared/questionFamilyInstance.mjs';
++import { listPlatformQuestionFamilies } from '../../functions/shared/questionFamilyRegistry.mjs';
++import { LATER_DISTRICT_SCREENS, LATER_DISTRICT_SWITCHES } from '../../src/platform/district/districtLaterScreens.js';
++import { SUPPORT_EVENT_KIND } from '../../src/platform/teacher/supportEventKinds.js';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const read = (file) => fs.readFileSync(path.join(repo, file), 'utf8');
++
++// ---------------------------------------------------------------- the switches
++
++test('as shipped, all three switches are off: the build draws no screen, no district has it, and a class starts off', () => {
++  assert.equal(WATCHED_RECHECK_SCREENS, false, 'the build\'s switch');
++  assert.ok(DISTRICT_FEATURES[WATCHED_RECHECK_FEATURE], 'it is a district switch');
++  assert.equal(DISTRICT_FEATURES[WATCHED_RECHECK_FEATURE].requires, null, 'it needs no outside system, so no stored setting can require it');
++  for (const [district, profile] of Object.entries(DISTRICT_PROFILE_DATA)) {
++    assert.notEqual(profile.features?.[WATCHED_RECHECK_FEATURE], true, `${district} does not have it on`);
++  }
++  assert.equal(featureOnIn(WATCHED_RECHECK_FEATURE), false, 'off for the current district');
++  assert.equal(LATER_DISTRICT_SWITCHES.watchedRecheck, false, 'the browser\'s copy says off');
++  assert.equal(LATER_DISTRICT_SCREENS['teacher.watchedRecheck'], 'watchedRecheck');
++  assert.equal(LATER_DISTRICT_SCREENS['student.watchedRecheck'], 'watchedRecheck');
++  assert.deepEqual(normalizeWatchedRecheckSetting(null), { enabled: false, workKinds: ['classwork', 'practice', 'dol'] });
++  assert.equal(normalizeWatchedRecheckSetting(undefined).enabled, false);
++});
++
++test('a class\'s setting is on only when it was turned on; a damaged record reads as off', () => {
++  for (const damaged of [{}, { enabled: 'true' }, { enabled: 1 }, [], 'on', { workKinds: ['dol'] }]) {
++    assert.equal(normalizeWatchedRecheckSetting(damaged).enabled, false, JSON.stringify(damaged));
++  }
++  assert.deepEqual(normalizeWatchedRecheckSetting({ enabled: true, workKinds: ['DOL', 'test', 'warmup'] }), { enabled: true, workKinds: ['dol'] });
++  // Never a Test and never a Warm-Up, whatever is stored or sent.
++  assert.deepEqual(WATCHED_RECHECK_WORK_KINDS, ['classwork', 'practice', 'dol']);
++  assert.match(watchedRecheckSettingToStore({ enabled: true, workKinds: ['test'] }).error, /Classwork, Practice and DOL/);
++  assert.match(watchedRecheckSettingToStore({ enabled: true, workKinds: [] }).error, /at least one/);
++  assert.match(watchedRecheckSettingToStore({ enabled: 'yes' }).error, /on or off/);
++  assert.deepEqual(watchedRecheckSettingToStore({ enabled: true, workKinds: ['practice'] }).setting, { enabled: true, workKinds: ['practice'] });
++  assert.deepEqual(watchedRecheckSettingToStore({ enabled: false }).setting.enabled, false);
++});
++
++// ---------------------------------------------------------------- when one may be asked
++
++const NOW = Date.parse('2027-01-12T15:30:00.000Z');
++const inClass = { startMs: NOW - 600_000, endMs: NOW + 600_000 };
++const allowed = { setting: { enabled: true }, teachesStudentNow: true, periodWindow: inClass, nowMs: NOW, attendanceMark: 'present', testUnderWay: false };
++
++test('a re-check may be asked only by the student\'s current teacher, with the class setting on, in class time, for a student marked present, and never during a Test', () => {
++  assert.equal(watchedRecheckRefusal(allowed), null);
++  assert.equal(watchedRecheckRefusal({ ...allowed, attendanceMark: 'late' }), null, 'late is in the room');
++  const reason = (change) => watchedRecheckRefusal({ ...allowed, ...change })?.reason;
++  assert.equal(reason({ teachesStudentNow: false }), 'not-current-teacher');
++  assert.equal(reason({ setting: null }), 'setting-off');
++  assert.equal(reason({ setting: { enabled: false } }), 'setting-off');
++  assert.equal(reason({ periodWindow: null }), 'not-class-time');
++  assert.equal(reason({ nowMs: inClass.endMs }), 'not-class-time', 'the bell ends it');
++  assert.equal(reason({ nowMs: inClass.startMs - 1 }), 'not-class-time');
++  for (const mark of [null, '', 'absent', 'excused', 'unexcused']) assert.equal(reason({ attendanceMark: mark }), 'not-marked-present', String(mark));
++  assert.equal(reason({ testUnderWay: true }), 'test-under-way');
++  // Someone who does not teach the student is told only that, whatever else is true.
++  assert.equal(watchedRecheckRefusal({})?.reason, 'not-current-teacher');
++  // Every refusal is a sentence a teacher can read.
++  for (const change of [{ teachesStudentNow: false }, { setting: null }, { periodWindow: null }, { attendanceMark: null }, { testUnderWay: true }]) {
++    assert.match(watchedRecheckRefusal({ ...allowed, ...change }).message, /^[A-Z].*\.$/);
++  }
++});
++
++// ---------------------------------------------------------------- the question
++
++const family = listPlatformQuestionFamilies().find((entry) => (entry.skill?.alignments || []).length);
++const STANDARD = family.skill.alignments[0];
++
++test('the question is on the same standard with new numbers, replays from its pin exactly, and moves past versions the student has seen', () => {
++  const first = pickWatchedRecheckQuestion({ standard: STANDARD, recheckId: 'r1', studentId: 's1' });
++  assert.equal(first.available, true);
++  const made = listPlatformQuestionFamilies().find((entry) => entry.id === first.familyId);
++  assert.ok(made.skill.alignments.includes(STANDARD), 'the family is aligned to the standard asked for');
++  // What is stored travels as JSON; drawn again from it, it is the same version.
++  const replay = reproduceFamilyQuestionFromPin({ question: JSON.parse(JSON.stringify(first.question)), pin: JSON.parse(JSON.stringify(first.pin)) });
++  assert.ok(!replay.error, 'it replays');
++  assert.equal(replay.delivery.fingerprint, first.fingerprint);
++  // The same re-check is the same question; a version the student has seen is passed over.
++  assert.equal(pickWatchedRecheckQuestion({ standard: STANDARD, recheckId: 'r1', studentId: 's1' }).fingerprint, first.fingerprint);
++  const unseen = pickWatchedRecheckQuestion({ standard: STANDARD, recheckId: 'r1', studentId: 's1', seenFingerprints: [first.fingerprint] });
++  assert.equal(unseen.available, true);
++  assert.notEqual(unseen.fingerprint, first.fingerprint, 'new numbers');
++});
++
++test('a question of the work itself, built from a family on that standard, is used before any other family', () => {
++  const other = listPlatformQuestionFamilies().filter((entry) => (entry.skill?.alignments || []).includes(STANDARD)).at(-1);
++  const own = {
++    type: other.defaultTool, questionId: 'q7', activityRole: 'practice', questionFamily: { id: other.id, version: other.version },
++    alignments: [{ framework: 'teks', code: STANDARD, role: 'primary' }],
++  };
++  assert.deepEqual(watchedRecheckStandards({ questions: [own] }), [STANDARD]);
++  const picked = pickWatchedRecheckQuestion({ questions: [own], standard: STANDARD, recheckId: 'r2', studentId: 's1' });
++  assert.equal(picked.familyId, other.id);
++  // A Warm-Up or Test question is never the source, and its standard is not offered.
++  for (const role of ['warmup', 'test', 'quiz']) {
++    assert.deepEqual(watchedRecheckStandards({ questions: [{ ...own, activityRole: role }] }), [], role);
++  }
++  assert.deepEqual(watchedRecheckStandards({ questions: [own], workKinds: ['dol'] }), [], 'a kind of work the class left out');
++  assert.deepEqual(watchedRecheckStandards({ questions: [{ ...own, teacherExcluded: true }] }), []);
++});
++
++test('a standard no family covers has no question: the teacher is told, and nothing is made up', () => {
++  const none = pickWatchedRecheckQuestion({ standard: 'ZZ.99Z', recheckId: 'r3', studentId: 's1' });
++  assert.deepEqual(none, { available: false, standard: 'ZZ.99Z' });
++  assert.equal(pickWatchedRecheckQuestion({ standard: '', recheckId: 'r3' }).available, false);
++  assert.equal(pickWatchedRecheckQuestion({ standard: STANDARD, recheckId: '' }).available, false);
++});
++
++// ---------------------------------------------------------------- the words
++
++test('the student\'s screen says exactly the owner\'s words, and nothing about why', () => {
++  assert.equal(
++    `${WATCHED_RECHECK_STUDENT_TITLE} ${WATCHED_RECHECK_STUDENT_BODY}`,
++    'Quick check. Your teacher would like to see you work one question on paper. It has new numbers. It does not change your grade. Take the time you need.',
++  );
++  const prompt = executableSource(read('src/components/student/WatchedRecheckPrompt.jsx'));
++  assert.match(prompt, /\{WATCHED_RECHECK_STUDENT_TITLE\}/);
++  assert.match(prompt, /\{WATCHED_RECHECK_STUDENT_BODY\}/);
++  // What a student can read in either file: never these words, and no clock.
++  for (const file of ['src/components/student/WatchedRecheckPrompt.jsx', 'src/components/student/WatchedRecheckQuestion.jsx']) {
++    const shown = [...executableSource(read(file)).matchAll(/'([^'\n]*)'|>([^<>{}\n]+)</g)].map((match) => match[1] ?? match[2]).join('\n');
++    assert.doesNotMatch(shown, /cheat|integrity|flagged|\breview\b|suspect|random|minutes? left|seconds? left|countdown/i, file);
++  }
++  assert.doesNotMatch(prompt, /DOLCountdown|setInterval/, 'no clock is drawn or ticked');
++  // What is dealt to the student carries no reason and no name.
++  assert.deepEqual(
++    Object.keys(watchedRecheckForStudent({ recheckId: 'r1', startedAtMs: 1, endsAtMs: 2, picked: { available: true, question: {}, pin: {} } })).sort(),
++    ['answered', 'endsAt', 'pin', 'question', 'recheckId', 'startedAt'],
++  );
++});
++
++test('the three results, the caution beside a miss, and sentences a family could read', () => {
++  assert.deepEqual(WATCHED_RECHECK_RESULT_LABEL, { showed: 'Showed it', couldNotShow: 'Could not show it', didNotWatch: 'I did not watch' });
++  assert.deepEqual(Object.values(WATCHED_RECHECK_RESULT).sort(), Object.keys(WATCHED_RECHECK_RESULT_LABEL).sort());
++  assert.equal(WATCHED_RECHECK_MISS_CAUTION, 'One miss is not proof. Being watched, a harder version or a bad day can explain it.');
++  const sentences = [
++    watchedRecheckSummary({ kind: WATCHED_RECHECK_EVENT_KIND.ASKED }),
++    ...Object.values(WATCHED_RECHECK_RESULT).map((result) => watchedRecheckSummary({ kind: WATCHED_RECHECK_EVENT_KIND.RESULT, result })),
++  ];
++  assert.equal(new Set(sentences).size, 4);
++  for (const sentence of sentences) assert.doesNotMatch(sentence, /cheat|integrity|flag|suspect|dishonest|caught/i, sentence);
++  assert.match(watchedRecheckSummary({ kind: WATCHED_RECHECK_EVENT_KIND.RESULT, result: 'showed' }), /showed it\.$/);
++  assert.match(watchedRecheckSummary({ kind: WATCHED_RECHECK_EVENT_KIND.RESULT, result: 'couldNotShow' }), /has not shown it yet\.$/);
++  assert.match(watchedRecheckSummary({ kind: WATCHED_RECHECK_EVENT_KIND.RESULT, result: 'didNotWatch' }), /Nothing is recorded about the student/);
++  // The teacher's dialog draws the caution wherever "Could not show it" is.
++  const dialog = executableSource(read('src/components/teacher/watchedRecheck/WatchedRecheck.jsx'));
++  const results = region(dialog, 'WATCHED_RECHECK_RESULT_LABEL.couldNotShow', '</>', 'the result buttons');
++  assert.match(results, /\{WATCHED_RECHECK_MISS_CAUTION\}/);
++  assert.match(dialog, /Start — I am watching/);
++  assert.match(dialog, /has a re-check ready\. Stand where you can see the paper\./);
++});
++
++test('a note is plain text of 500 characters at most', () => {
++  assert.equal(WATCHED_RECHECK_NOTE_LIMIT, 500);
++  assert.equal(watchedRecheckNote('  worked it\n in two   steps '), 'worked it in two steps');
++  assert.equal(watchedRecheckNote(''), null);
++  assert.equal(watchedRecheckNote('x'.repeat(900)).length, 500);
++});
++
++test('the two new kinds are their own, and a re-check with no result by the end of the day reads as "I did not watch"', () => {
++  assert.deepEqual(WATCHED_RECHECK_EVENT_KIND, { ASKED: 'watchedRecheckAsked', RESULT: 'watchedRecheckResult' });
++  for (const kind of Object.values(WATCHED_RECHECK_EVENT_KIND)) assert.ok(!Object.values(SUPPORT_EVENT_KIND).includes(kind), `${kind} is not an existing kind`);
++  const asked = { id: 'r1', dateKey: '2027-01-12' };
++  assert.equal(watchedRecheckState({}), null);
++  assert.deepEqual(watchedRecheckState({ asked, todayKey: '2027-01-12' }), { state: 'ready', result: null });
++  assert.deepEqual(watchedRecheckState({ asked, dealt: { recheckId: 'r1' }, todayKey: '2027-01-12' }), { state: 'started', result: null });
++  assert.deepEqual(watchedRecheckState({ asked, dealt: { recheckId: 'other' }, todayKey: '2027-01-12' }).state, 'ready');
++  assert.deepEqual(watchedRecheckState({ asked, result: { evidence: { result: 'showed' } }, todayKey: '2027-01-13' }), { state: 'recorded', result: 'showed' });
++  assert.deepEqual(watchedRecheckState({ asked, todayKey: '2027-01-13' }), { state: 'lapsed', result: 'didNotWatch' });
++});
++
++test('what is on a student\'s screen ends with the class meeting, and a record without one deals nothing', () => {
++  const record = { skillId: 'x', watchedRecheck: { recheckId: 'r1', endsAt: 2000 } };
++  assert.equal(dealtWatchedRecheck(record, 1999).recheckId, 'r1');
++  assert.equal(dealtWatchedRecheck(record, 2000), null);
++  for (const none of [null, {}, { watchedRecheck: null }, { watchedRecheck: {} }, { watchedRecheck: 'r1' }]) assert.equal(dealtWatchedRecheck(none, 0), null);
++});
++
++// ---------------------------------------------------------------- the server functions
++
++const backend = executableSource(read('functions/watchedRecheckFunctions.js'));
++const FUNCTIONS = ['answerWatchedRecheck', 'askWatchedRecheck', 'recordWatchedRecheckResult', 'startWatchedRecheck', 'watchedRecheckSetting'];
++const bodyOf = (name) => {
++  const start = backend.indexOf(`exports.${name} = onCall(`);
++  assert.ok(start >= 0, name);
++  const next = backend.indexOf('\nexports.', start + 1);
++  return backend.slice(start, next < 0 ? backend.length : next);
++};
++
++test('five functions, each behind the district switch, which it checks after who is calling and before anything else', () => {
++  assert.deepEqual([...backend.matchAll(/^exports\.(\w+) = /gm)].map((match) => match[1]).sort(), FUNCTIONS);
++  assert.deepEqual([...DISTRICT_FEATURE_FUNCTIONS.watchedRecheck].sort(), FUNCTIONS);
++  for (const name of FUNCTIONS) {
++    const body = bodyOf(name);
++    const who = name === 'answerWatchedRecheck' ? 'requireStudent(request)' : 'await requireTeacher(request)';
++    const lines = body.split('\n').slice(1, 3).map((line) => line.trim());
++    assert.ok(lines[0].includes(who), `${name} first checks who is calling`);
++    assert.equal(lines[1], 'await requireDistrictFeature("watchedRecheck", request.auth);', `${name} then checks the switch`);
++  }
++});
++
++test('no teacher function has an administrator bypass, and each acts only for the student\'s current teacher', () => {
++  assert.doesNotMatch(backend, /isRootAdmin|rootAdmin|requireRootAdmin/);
++  for (const name of ['askWatchedRecheck', 'startWatchedRecheck']) assert.match(bodyOf(name), /await studentNow\(db, \{[^}]*teacherEmail: email/, name);
++  assert.match(bodyOf('recordWatchedRecheckResult'), /studentsTaughtNow\(db, email, \[asked\.studentId\]\)/);
++  const now = region(backend, 'async function studentNow(', '\n}\n', 'studentNow');
++  assert.match(now, /if \(!teachesStudentNow\) throw refuse\(/);
++  assert.ok(now.indexOf('if (!teachesStudentNow) throw') < now.indexOf('readClassSetting('), 'nothing more is read for someone who does not teach the student');
++});
++
++test('it writes only its two records, the class setting and what is on the student\'s screen: no grade, no hold, nothing to a family', () => {
++  const written = [...backend.matchAll(/const (\w+) = "(\w+)";/g)].filter((match) => /collection\(|\b[A-Z_]+\b/.test(match[1])).map((match) => match[2]);
++  assert.deepEqual(written.sort(), ['classTeachingSettings', 'studentPathInterventions', 'studentSupportEvents']);
++  // Every write goes to one of those three places.
++  const writes = [...backend.matchAll(/\b(\w+)\.(?:set|create|update|delete)\(|transaction\.(?:set|create|update|delete)\((\w+)/g)].map((match) => match[1] || match[2]);
++  assert.ok(writes.length >= 6);
++  for (const target of writes) assert.ok(['ref', 'screenRef', 'FieldValue', 'transaction'].includes(target), `a write to ${target}`);
++  assert.doesNotMatch(backend, /collection\("grades"\)\.doc\([^)]*\)\.(?:set|update|create|delete)/);
++  assert.doesNotMatch(backend, /teamsSync|parentContact|familyMessage|familyOutreach|gradeOverride|teacherGradeOverrides|classroomGradeSync|sendMail|outbox/i);
++  // The checker is called, never changed, and its verdict is stored only as a fact beside the teacher's result.
++  assert.match(bodyOf('answerWatchedRecheck'), /grading\.gradeFamilyInstanceResponse\(/);
++  assert.match(bodyOf('answerWatchedRecheck'), /"watchedRecheck\.answer": \{/);
++});
++
++test('"I did not watch" keeps nothing about the student, and a result is recorded once', () => {
++  const record = bodyOf('recordWatchedRecheckResult');
++  assert.match(record, /const keepsAnswer = result !== rules\.WATCHED_RECHECK_RESULT\.DID_NOT_WATCH;/);
++  assert.match(record, /answer: keepsAnswer && dealt\?\.answered \? dealt\.answer \|\| null : null/);
++  assert.match(record, /if \(existing\.exists\) throw new HttpsError\("failed-precondition", "That re-check already has a result\."/);
++  assert.match(record, /transaction\.create\(ref,/);
++});
++
++// ---------------------------------------------------------------- the screens fold out
++
++test('with the build\'s switch off neither screen is in the build: each mount is on the build constant itself', () => {
++  assert.match(read('vite.config.js'), /'globalThis\.__WATCHED_RECHECK__': JSON\.stringify\(WATCHED_RECHECK_SCREENS\)/);
++  const shell = executableSource(read('src/app/student/studentShellViews.jsx'));
++  assert.match(shell, /const WatchedRecheckPrompt = globalThis\.__WATCHED_RECHECK__ \? lazy\(\(\) => import\('\.\.\/\.\.\/components\/student\/WatchedRecheckPrompt\.jsx'\)\) : null;/);
++  // The student's prompt: only with the switch, never in a preview, never during a Test.
++  assert.match(shell, /\{globalThis\.__WATCHED_RECHECK__ && !preview && !secureExamActive && user\?\.role === 'student' && user\.id && \(\s*<Suspense fallback=\{null\}><WatchedRecheckPrompt /);
++  const page = executableSource(read('src/components/teacher/next/StudentPageParts.jsx'));
++  assert.match(page, /const WatchedRecheck = globalThis\.__WATCHED_RECHECK__ \? lazy\(\(\) => import\('\.\.\/watchedRecheck\/WatchedRecheck\.jsx'\)\) : null;/);
++  assert.match(page, /\{WatchedRecheck && <Suspense fallback=\{null\}><WatchedRecheck /);
++  assert.match(executableSource(read('src/app/teacher/newViewScreens.jsx')), /\{\.\.\.\(globalThis\.__WATCHED_RECHECK__ \? \{ assignments: w\.assignments \} : \{\}\)\}/);
++  // Nothing else in the app names either screen or the browser's calls.
++  const walk = (dir) => fs.readdirSync(path.join(repo, dir), { withFileTypes: true }).flatMap((entry) => (
++    entry.isDirectory() ? walk(`${dir}/${entry.name}`) : (/\.(?:js|jsx)$/.test(entry.name) ? [`${dir}/${entry.name}`] : [])
++  ));
++  const importers = walk('src').filter((file) => /watchedRecheck|WatchedRecheck|__WATCHED_RECHECK__/.test(executableSource(read(file)))).sort();
++  assert.deepEqual(importers, [
++    'src/app/student/studentShellViews.jsx',
++    'src/app/teacher/newViewScreens.jsx',
++    'src/components/student/WatchedRecheckPrompt.jsx',
++    'src/components/student/WatchedRecheckQuestion.jsx',
++    'src/components/teacher/next/StudentPageParts.jsx',
++    'src/components/teacher/watchedRecheck/WatchedRecheck.jsx',
++    'src/platform/district/districtLaterScreens.js',
++    'src/platform/teacher/watchedRecheck/watchedRecheckClient.js',
++  ]);
++  // The rules module a screen reads brings nothing with it.
++  assert.doesNotMatch(executableSource(read('functions/shared/watchedRecheck.mjs')), /\bimport\b/);
++});
