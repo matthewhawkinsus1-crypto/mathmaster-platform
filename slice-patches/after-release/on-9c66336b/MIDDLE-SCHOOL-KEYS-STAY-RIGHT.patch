@@ -1,9 +1,9 @@
 diff --git a/tests/platform/middleSchoolKeysStayRight.test.mjs b/tests/platform/middleSchoolKeysStayRight.test.mjs
 new file mode 100644
-index 0000000000..27a40b8bf5
+index 0000000000..aefc552c2e
 --- /dev/null
 +++ b/tests/platform/middleSchoolKeysStayRight.test.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,99 @@
 +/*
 + * Two choice questions, one in Grade 6 and one in Grade 7, whose right option is
 + * worked out here from the printed words, never from the key or an option's id.
@@ -65,11 +65,11 @@ index 0000000000..27a40b8bf5
 +  if (/^(Measuring the heights of \$\d+\$ students|Timing \$\d+\$ runners in a race)$/.test(activity)) return true;
 +  return assert.fail(`say here whether the results of this activity vary: ${activity}`);
 +};
-+/** Whether a prompt asks for data that vary. */
++/** Whether a prompt asks for data that vary. Its last sentence is read whole, so a rewording is decided here. */
 +const asksForVaryingData = (prompt) => {
-+  if (/\bno variability\b/.test(prompt)) return false;
-+  if (/\bvariability\b|\bstatistical\b/.test(prompt)) return true;
-+  return assert.fail(`the prompt says which kind of data it wants: ${prompt}`);
++  if (/ Which activity would give data with no variability\?$/.test(prompt)) return false;
++  if (/ Which activity would give data with variability\?$/.test(prompt)) return true;
++  return assert.fail(`say here which kind of data this prompt wants: ${prompt}`);
 +};
 +
 +test('Grade 6, data with or without variability: the option marked right is the one the prompt asks for', async () => {
@@ -94,9 +94,10 @@ index 0000000000..27a40b8bf5
 +  const versions = versionsOf('grade7', 'mm_gen_7_7_9C_decomposition-choice');
 +  assert.ok(versions.length >= 30, `${versions.length} versions`);
 +  for (const question of versions) {
-+    const lengths = (question.prompt.match(/\d+/g) || []).map(Number);
-+    assert.equal(lengths.length, 4, `the prompt gives the four lengths, the rectangle's first: ${question.prompt}`);
-+    const [width, height, base, tall] = lengths;
++    // The sentence is read whole: a triangle cut out, or another shape, has another area.
++    const figure = question.prompt.match(/^A figure is made of a rectangle, (\d+) by (\d+), and an attached triangle with base (\d+) and height (\d+)\. Which expression correctly models its area\?$/);
++    assert.ok(figure, `say here what this figure's area is: ${question.prompt}`);
++    const [width, height, base, tall] = figure.slice(1).map(Number);
 +    // eslint-disable-next-line no-await-in-loop
 +    const right = await holds(question, (label) => worth(label) === width * height + (base * tall) / 2);
 +    assert.equal(question.solutionReview.answerSummary, right, 'the solution shows the same expression');
