@@ -1,5 +1,5 @@
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
-index beb51ee63..2f84e0ad0 100644
+index beb51ee63..0c1337edd 100644
 --- a/drafts/algebra2.json
 +++ b/drafts/algebra2.json
 @@ -3990,7 +3990,7 @@
@@ -203,6 +203,15 @@ index beb51ee63..2f84e0ad0 100644
            ],
            "generator": {
              "parameters": {
+@@ -22530,7 +22521,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
+       },
+       "supportHints": [
+-        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
++        "Undo everything outside the bars before you split, so the bars stand alone."
+       ]
+     },
+     {
 @@ -28740,7 +28731,7 @@
        ],
        "courseId": "algebra2",
@@ -456,7 +465,7 @@ index ddb0bae47..de670e8c5 100644
              "parameters": {
                "h": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.6E.json b/drafts/fidelity-v2/algebra2/A2.6E.json
-index cf76ae5cf..efbc97178 100644
+index cf76ae5cf..805216443 100644
 --- a/drafts/fidelity-v2/algebra2/A2.6E.json
 +++ b/drafts/fidelity-v2/algebra2/A2.6E.json
 @@ -12,7 +12,7 @@
@@ -496,6 +505,15 @@ index cf76ae5cf..efbc97178 100644
            ],
            "generator": {
              "parameters": {
+@@ -375,7 +372,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
+       },
+       "supportHints": [
+-        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
++        "Undo everything outside the bars before you split, so the bars stand alone."
+       ]
+     },
+     {
 diff --git a/drafts/fidelity-v2/algebra2/A2.7A.json b/drafts/fidelity-v2/algebra2/A2.7A.json
 index aacf708ed..5d6609521 100644
 --- a/drafts/fidelity-v2/algebra2/A2.7A.json
@@ -573,7 +591,7 @@ index 09d44951a..283821b32 100644
          }
        ]
 diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index a0569db51..8b6108bde 100644
+index a0569db51..02b2f0273 100644
 --- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -3994,7 +3994,7 @@
@@ -777,6 +795,15 @@ index a0569db51..8b6108bde 100644
            ],
            "generator": {
              "parameters": {
+@@ -22534,7 +22525,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
+       },
+       "supportHints": [
+-        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
++        "Undo everything outside the bars before you split, so the bars stand alone."
+       ]
+     },
+     {
 @@ -28744,7 +28735,7 @@
        ],
        "courseId": "algebra2",
@@ -842,7 +869,7 @@ index a0569db51..8b6108bde 100644
          }
        ]
 diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index a0569db51..8b6108bde 100644
+index a0569db51..02b2f0273 100644
 --- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -3994,7 +3994,7 @@
@@ -1046,6 +1073,15 @@ index a0569db51..8b6108bde 100644
            ],
            "generator": {
              "parameters": {
+@@ -22534,7 +22525,7 @@
+         "answerSummary": "$|{{m|coef}}x{{b|term}}|={{D}}$; solutions {{left}} and {{right}}."
+       },
+       "supportHints": [
+-        "Undo the numbers outside the bars before you split. Start with what was added or subtracted."
++        "Undo everything outside the bars before you split, so the bars stand alone."
+       ]
+     },
+     {
 @@ -28744,7 +28735,7 @@
        ],
        "courseId": "algebra2",

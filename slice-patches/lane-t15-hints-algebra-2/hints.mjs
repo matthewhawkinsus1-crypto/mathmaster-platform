@@ -19,12 +19,12 @@ export const FIRST_TWELVE = Object.freeze([
 /** The 71 families the program flagged; the second patch is these without the twelve. */
 export const PATH_HINTS = Object.freeze({
   'A2_2A_v2_symmetry-family-graph': [
-    'Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?',
-    'Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?',
+    'Compare the heights of two points with opposite inputs. Where could you fold the graph?',
+    'Compare two points with opposite inputs. A half-turn around which point swaps them?',
   ],
   'A2_2A_v2_reciprocal-graph-attributes': [
-    'Which input makes the bottom of the fraction zero? Can $\\frac{1}{x}$ itself ever equal zero?',
-    'To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?',
+    'Which input makes the bottom of the fraction zero? Can this fraction itself ever equal zero?',
+    'To divide one by a fraction, flip the fraction. Which input has no output at all?',
   ],
   'A2_2A_v2_exponential-graph-attributes': 'What is $x$ on the y-axis? Can a power of a positive number ever reach zero?',
   'A2_2A_v2_logarithmic-graph-attributes': '$\\log_b(x)=y$ means $b^y=x$. Can $b^y$ ever be zero or negative?',
@@ -84,7 +84,7 @@ export const PATH_HINTS = Object.freeze({
   'A2_6B_v2_square-instead-of-cube-error': 'Look at the small number on the root. Which operation undoes that kind of root?',
   'A2_6E_v2_two-case-complete': 'The inside is that far from zero, on either side. Write one equation for each side.',
   'A2_6E_v2_scaled-linear-inside': [
-    'Undo the numbers outside the bars before you split. Start with what was added or subtracted.',
+    'Undo everything outside the bars before you split, so the bars stand alone.',
     'Undo the numbers outside the bars first. Then ask which two numbers are that far from zero.',
   ],
   'A2_6G_v2_combined-symbolic-effects': 'Which x makes the bottom of the fraction zero? Each scale factor comes from one number, outside or inside.',

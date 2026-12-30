@@ -49,7 +49,7 @@ A2_6E_v2_scaled-linear-inside
   why: gives an answer, or the reason a box asks for
   version 1
     old: Undo the numbers outside the bars before you split. Start with what was added or subtracted.
-    new: (kept)
+    new: Undo everything outside the bars before you split, so the bars stand alone.
   version 2
     old: For |u|=D with D>0, solve u=D and u=-D.
     new: Undo the numbers outside the bars first. Then ask which two numbers are that far from zero.
@@ -102,19 +102,19 @@ A2_2A_v2_symmetry-family-graph
   why: the program: 25 words, limit 20; a sentence of 25 words, limit 15
   version 1
     old: Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point.
-    new: Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?
+    new: Compare the heights of two points with opposite inputs. Where could you fold the graph?
   version 2
     old: Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point.
-    new: Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?
+    new: Compare two points with opposite inputs. A half-turn around which point swaps them?
 
 A2_2A_v2_reciprocal-graph-attributes
   why: the program: a sentence of 19 words, limit 15; 25 words, limit 20; a sentence of 25 words, limit 15
   version 1
     old: Ask which input makes the denominator zero, and whether a fraction with a nonzero numerator can ever equal zero.
-    new: Which input makes the bottom of the fraction zero? Can $\frac{1}{x}$ itself ever equal zero?
+    new: Which input makes the bottom of the fraction zero? Can this fraction itself ever equal zero?
   version 2
     old: Dividing by a number smaller than one in size makes the output larger than one in size, and a negative input gives a negative output.
-    new: To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?
+    new: To divide one by a fraction, flip the fraction. Which input has no output at all?
 
 A2_2A_v2_exponential-graph-attributes
   why: the program: 32 words, limit 20; a sentence of 17 words, limit 15

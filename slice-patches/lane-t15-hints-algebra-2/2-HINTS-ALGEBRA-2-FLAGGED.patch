@@ -1,5 +1,5 @@
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
-index 2f84e0ad0..29a7ca4bc 100644
+index 0c1337edd..70ef12fea 100644
 --- a/drafts/algebra2.json
 +++ b/drafts/algebra2.json
 @@ -287,7 +287,7 @@
@@ -18,7 +18,7 @@ index 2f84e0ad0..29a7ca4bc 100644
 -          }
 +          },
 +          "supportHints": [
-+            "Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?"
++            "Compare two points with opposite inputs. A half-turn around which point swaps them?"
 +          ]
          }
        ],
@@ -27,7 +27,7 @@ index 2f84e0ad0..29a7ca4bc 100644
        ],
        "supportHints": [
 -        "Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point."
-+        "Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?"
++        "Compare the heights of two points with opposite inputs. Where could you fold the graph?"
        ]
      },
      {
@@ -45,7 +45,7 @@ index 2f84e0ad0..29a7ca4bc 100644
        ],
        "supportHints": [
 -        "Ask which input makes the denominator zero, and whether a fraction with a nonzero numerator can ever equal zero."
-+        "Which input makes the bottom of the fraction zero? Can $\\frac{1}{x}$ itself ever equal zero?"
++        "Which input makes the bottom of the fraction zero? Can this fraction itself ever equal zero?"
        ],
        "generator": {
          "parameters": {
@@ -54,7 +54,7 @@ index 2f84e0ad0..29a7ca4bc 100644
            ],
            "supportHints": [
 -            "Dividing by a number smaller than one in size makes the output larger than one in size, and a negative input gives a negative output."
-+            "To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?"
++            "To divide one by a fraction, flip the fraction. Which input has no output at all?"
            ]
          }
        ]
@@ -1223,7 +1223,7 @@ index 2f84e0ad0..29a7ca4bc 100644
        "generator": {
          "parameters": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.2A.json b/drafts/fidelity-v2/algebra2/A2.2A.json
-index 205e19c5f..12c9e44e5 100644
+index 205e19c5f..706a757a8 100644
 --- a/drafts/fidelity-v2/algebra2/A2.2A.json
 +++ b/drafts/fidelity-v2/algebra2/A2.2A.json
 @@ -291,7 +291,7 @@
@@ -1242,7 +1242,7 @@ index 205e19c5f..12c9e44e5 100644
 -          }
 +          },
 +          "supportHints": [
-+            "Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?"
++            "Compare two points with opposite inputs. A half-turn around which point swaps them?"
 +          ]
          }
        ],
@@ -1251,7 +1251,7 @@ index 205e19c5f..12c9e44e5 100644
        ],
        "supportHints": [
 -        "Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point."
-+        "Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?"
++        "Compare the heights of two points with opposite inputs. Where could you fold the graph?"
        ]
      },
      {
@@ -1269,7 +1269,7 @@ index 205e19c5f..12c9e44e5 100644
        ],
        "supportHints": [
 -        "Ask which input makes the denominator zero, and whether a fraction with a nonzero numerator can ever equal zero."
-+        "Which input makes the bottom of the fraction zero? Can $\\frac{1}{x}$ itself ever equal zero?"
++        "Which input makes the bottom of the fraction zero? Can this fraction itself ever equal zero?"
        ],
        "generator": {
          "parameters": {
@@ -1278,7 +1278,7 @@ index 205e19c5f..12c9e44e5 100644
            ],
            "supportHints": [
 -            "Dividing by a number smaller than one in size makes the output larger than one in size, and a negative input gives a negative output."
-+            "To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?"
++            "To divide one by a fraction, flip the fraction. Which input has no output at all?"
            ]
          }
        ]
@@ -2571,7 +2571,7 @@ index ace062115..1c61fe0b7 100644
        "generator": {
          "parameters": {
 diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index 8b6108bde..e85cab741 100644
+index 02b2f0273..bc6463313 100644
 --- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -291,7 +291,7 @@
@@ -2590,7 +2590,7 @@ index 8b6108bde..e85cab741 100644
 -          }
 +          },
 +          "supportHints": [
-+            "Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?"
++            "Compare two points with opposite inputs. A half-turn around which point swaps them?"
 +          ]
          }
        ],
@@ -2599,7 +2599,7 @@ index 8b6108bde..e85cab741 100644
        ],
        "supportHints": [
 -        "Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point."
-+        "Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?"
++        "Compare the heights of two points with opposite inputs. Where could you fold the graph?"
        ]
      },
      {
@@ -2617,7 +2617,7 @@ index 8b6108bde..e85cab741 100644
        ],
        "supportHints": [
 -        "Ask which input makes the denominator zero, and whether a fraction with a nonzero numerator can ever equal zero."
-+        "Which input makes the bottom of the fraction zero? Can $\\frac{1}{x}$ itself ever equal zero?"
++        "Which input makes the bottom of the fraction zero? Can this fraction itself ever equal zero?"
        ],
        "generator": {
          "parameters": {
@@ -2626,7 +2626,7 @@ index 8b6108bde..e85cab741 100644
            ],
            "supportHints": [
 -            "Dividing by a number smaller than one in size makes the output larger than one in size, and a negative input gives a negative output."
-+            "To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?"
++            "To divide one by a fraction, flip the fraction. Which input has no output at all?"
            ]
          }
        ]
@@ -3795,7 +3795,7 @@ index 8b6108bde..e85cab741 100644
        "generator": {
          "parameters": {
 diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index 8b6108bde..e85cab741 100644
+index 02b2f0273..bc6463313 100644
 --- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -291,7 +291,7 @@
@@ -3814,7 +3814,7 @@ index 8b6108bde..e85cab741 100644
 -          }
 +          },
 +          "supportHints": [
-+            "Compare the points at $x={{a}}$ and $x={{na}}$. A half-turn around which point swaps them?"
++            "Compare two points with opposite inputs. A half-turn around which point swaps them?"
 +          ]
          }
        ],
@@ -3823,7 +3823,7 @@ index 8b6108bde..e85cab741 100644
        ],
        "supportHints": [
 -        "Compare the outputs at a pair of opposite inputs: equal outputs point to a mirror line, opposite outputs point to a half-turn about a point."
-+        "Compare the heights of the points at $x={{a}}$ and $x={{na}}$. Where could you fold the graph?"
++        "Compare the heights of two points with opposite inputs. Where could you fold the graph?"
        ]
      },
      {
@@ -3841,7 +3841,7 @@ index 8b6108bde..e85cab741 100644
        ],
        "supportHints": [
 -        "Ask which input makes the denominator zero, and whether a fraction with a nonzero numerator can ever equal zero."
-+        "Which input makes the bottom of the fraction zero? Can $\\frac{1}{x}$ itself ever equal zero?"
++        "Which input makes the bottom of the fraction zero? Can this fraction itself ever equal zero?"
        ],
        "generator": {
          "parameters": {
@@ -3850,7 +3850,7 @@ index 8b6108bde..e85cab741 100644
            ],
            "supportHints": [
 -            "Dividing by a number smaller than one in size makes the output larger than one in size, and a negative input gives a negative output."
-+            "To find $1$ divided by a fraction, flip the fraction. Which input has no output at all?"
++            "To divide one by a fraction, flip the fraction. Which input has no output at all?"
            ]
          }
        ]
@@ -5088,3 +5088,107 @@ index 8afd9b420..9d137eedc 100644
  ];
  
  const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
+diff --git a/tests/platform/pathRecapWithheld.test.mjs b/tests/platform/pathRecapWithheld.test.mjs
+index 4df5b361f..743654412 100644
+--- a/tests/platform/pathRecapWithheld.test.mjs
++++ b/tests/platform/pathRecapWithheld.test.mjs
+@@ -230,17 +230,18 @@ test('a widened template\'s older draws stay withheld until the widened version
+   const raisedSince = {
+     'mm_A_12E_v2_solve-area-height': 5,
+     'mm_A_3G_v2_graph-then-verify': 5,
+-    'mm_A2_2A_v2_exponential-graph-attributes': 5,
+-    'mm_A2_2A_v2_logarithmic-graph-attributes': 6,
+-    'mm_A2_2A_v2_reciprocal-graph-attributes': 5,
++    'mm_A2_2A_v2_exponential-graph-attributes': 6,
++    'mm_A2_2A_v2_logarithmic-graph-attributes': 7,
++    'mm_A2_2A_v2_reciprocal-graph-attributes': 6,
+     'mm_A2_2A_v2_root-family-graph': 5,
+-    'mm_A2_2A_v2_symmetry-family-graph': 6,
++    'mm_A2_2A_v2_symmetry-family-graph': 7,
++    'mm_A2_2C_v2_exponential-log-features': 5,
+     'mm_A2_3B_v2_matrix-technology-rref': 5,
+     'mm_A2_4E_v2_quadratic-context-interpolation': 5,
+     'mm_A2_4E_v2_quadratic-regression-table': 7,
+     'mm_A2_4E_v2_square-root-context-interpolation': 5,
+-    'mm_A2_5B_v2_logarithmic-ratio-scale-model': 5,
+-    'mm_A2_8B_v2_exponential-regression-decay-noisy': 5,
++    'mm_A2_5B_v2_logarithmic-ratio-scale-model': 6,
++    'mm_A2_8B_v2_exponential-regression-decay-noisy': 6,
+     'mm_A2_8B_v2_exponential-regression-growth-noisy': 6,
+     'mm_A2_8B_v2_linear-regression-noisy': 6,
+     'mm_A2_8B_v2_quadratic-regression-noisy': 5,
+diff --git a/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs b/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
+index f32e0487e..d15eb839f 100644
+--- a/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
+@@ -109,7 +109,7 @@ const RECIP_ANALYSIS = [
+ // One row per effective variant: [coverageKey, dok, band, taskType, functionSpec.type, point ids, analysis].
+ const PINNED = {
+   'mm_A2_2A_v2_exponential-graph-attributes': {
+-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-exponential-graph-attributes', familyVersion: 5, taskType: 'representationTranslation', difficultyBand: 3, dok: 2,
++    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-exponential-graph-attributes', familyVersion: 6, taskType: 'representationTranslation', difficultyBand: 3, dok: 2,
+     // The committed family had no variants; growth and decay both keep its cell and its tasks.
+     rows: [
+       ['core-d2b3-exponential-growth', 2, 3, 'representationTranslation', 'exponential', 'p0,p1,p2,pm1', EXP_ANALYSIS],
+@@ -117,7 +117,7 @@ const PINNED = {
+     ],
+   },
+   'mm_A2_2A_v2_logarithmic-graph-attributes': {
+-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-logarithmic-graph-attributes', familyVersion: 6, taskType: 'errorAnalysis', difficultyBand: 4, dok: 3,
++    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-logarithmic-graph-attributes', familyVersion: 7, taskType: 'errorAnalysis', difficultyBand: 4, dok: 3,
+     rows: [
+       ['core-d3b4-log-base2', 3, 4, 'errorAnalysis', 'logarithmic', 'p1,pbase,pinv', LOG_ANALYSIS],
+       ['core-d3b4-log-alt-1', 3, 4, 'errorAnalysis', 'logarithmic', 'p1,pbase,pinv', LOG_ANALYSIS],
+@@ -126,7 +126,7 @@ const PINNED = {
+     ],
+   },
+   'mm_A2_2A_v2_reciprocal-graph-attributes': {
+-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-reciprocal-graph-attributes', familyVersion: 5, taskType: 'interpretation', difficultyBand: 3, dok: 2,
++    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-reciprocal-graph-attributes', familyVersion: 6, taskType: 'interpretation', difficultyBand: 3, dok: 2,
+     rows: [
+       ['core-d2b3', 2, 3, 'interpretation', 'rational', 'p1,p2,pm1,pm2', RECIP_ANALYSIS],
+       ['adaptive-d2b4-reciprocal-fractional-inputs', 2, 4, 'interpretation', 'rational', 'p1,p2,phalf,pmhalf,pmn1,pmn2,pmquarter,pquarter', RECIP_ANALYSIS],
+@@ -144,7 +144,7 @@ const PINNED = {
+     ],
+   },
+   'mm_A2_2A_v2_symmetry-family-graph': {
+-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-symmetry-family-graph', familyVersion: 6, taskType: 'interpretation', difficultyBand: 3, dok: 2,
++    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-symmetry-family-graph', familyVersion: 7, taskType: 'interpretation', difficultyBand: 3, dok: 2,
+     rows: [
+       [undefined, 2, 3, 'interpretation', 'absolute', 'p0,p1,p2,pm1,pm2', [
+         A('range', 'Range', 'range', ['[0,∞)']),
+@@ -157,7 +157,7 @@ const PINNED = {
+     ],
+   },
+   'mm_A2_2C_v2_exponential-log-features': {
+-    familyId: 'mathmaster:A2.2C:v2-exponential-log-features', alignmentKeys: ['texas:A2.2C'], assessedConstruct: 'A2.2C',
++    familyId: 'mathmaster:A2.2C:v2-exponential-log-features', familyVersion: 5, alignmentKeys: ['texas:A2.2C'], assessedConstruct: 'A2.2C',
+     representation: 'multipleRepresentation', taskType: 'comparison', difficultyBand: 4, dok: 3, type: undefined,
+     rows: [
+       ['core-d3b4', 3, 4, 'comparison', undefined, '', [
+diff --git a/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs b/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs
+index cb77a01fc..2e6ec17d4 100644
+--- a/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs
+@@ -416,7 +416,7 @@ const COMMITTED = {
+     fields: {
+       id: "mm_A2_5B_v2_logarithmic-ratio-scale-model",
+       familyId: "mathmaster:A2.5B:v2-logarithmic-ratio-scale-model",
+-      familyVersion: 5,
++      familyVersion: 6,
+       courseId: "algebra2",
+       alignmentKeys: ["texas:A2.5B"],
+       assessedConstruct: "A2.5B",
+diff --git a/tests/platform/pathTemplateWidening_a2Regression.test.mjs b/tests/platform/pathTemplateWidening_a2Regression.test.mjs
+index 7bb6d539d..e222f5561 100644
+--- a/tests/platform/pathTemplateWidening_a2Regression.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2Regression.test.mjs
+@@ -203,7 +203,7 @@ test('every draw is issuable, mathematically correct by an independent fit, and
+ 
+ // Committed values (HEAD before widening). Identity, difficulty and grading shape must not move.
+ const PINNED = {
+-  'mm_A2_8B_v2_exponential-regression-decay-noisy': { familyVersion: 5, familyId: 'mathmaster:A2.8B:v2-exponential-regression-decay-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'context', taskType: 'application', difficultyBand: 4, mode: 'exponentialFit' },
++  'mm_A2_8B_v2_exponential-regression-decay-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-exponential-regression-decay-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'context', taskType: 'application', difficultyBand: 4, mode: 'exponentialFit' },
+   'mm_A2_8B_v2_exponential-regression-growth-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-exponential-regression-growth-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'exponentialFit' },
+   'mm_A2_8B_v2_linear-regression-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-linear-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'linearFit' },
+   'mm_A2_8B_v2_quadratic-regression-noisy': { familyVersion: 5, familyId: 'mathmaster:A2.8B:v2-quadratic-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'multipleRepresentation', taskType: 'procedural', difficultyBand: 3, mode: 'quadraticFit' },

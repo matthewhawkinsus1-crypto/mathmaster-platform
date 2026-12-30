@@ -10,7 +10,7 @@ index 000000000..759b665f0
 +- **familyVersion** rises by one on each family. It is a stamp on the served question; mastery is scored by standard and family id, so stored evidence counts as before.
 +- **When a student sees it.** Nothing changes until a Path release that holds these questions is published.
 diff --git a/drafts/algebra2.json b/drafts/algebra2.json
-index 29a7ca4bc..b360e761a 100644
+index 70ef12fea..10ed01497 100644
 --- a/drafts/algebra2.json
 +++ b/drafts/algebra2.json
 @@ -8,7 +8,7 @@
@@ -1551,7 +1551,7 @@ index 29a7ca4bc..b360e761a 100644
        "generator": {
          "parameters": {
 diff --git a/drafts/fidelity-v2/algebra2/A2.2A.json b/drafts/fidelity-v2/algebra2/A2.2A.json
-index 12c9e44e5..14357ce26 100644
+index 706a757a8..8ab6d0fe0 100644
 --- a/drafts/fidelity-v2/algebra2/A2.2A.json
 +++ b/drafts/fidelity-v2/algebra2/A2.2A.json
 @@ -12,7 +12,7 @@
@@ -3240,7 +3240,7 @@ index 1c61fe0b7..f32809b0d 100644
        "generator": {
          "parameters": {
 diff --git a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index e85cab741..9aa0d0e46 100644
+index bc6463313..00adcb3d9 100644
 --- a/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -12,7 +12,7 @@
@@ -4781,7 +4781,7 @@ index e85cab741..9aa0d0e46 100644
        "generator": {
          "parameters": {
 diff --git a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
-index e85cab741..9aa0d0e46 100644
+index bc6463313..00adcb3d9 100644
 --- a/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 +++ b/seed/pathQuestionBank/algebra2_pathQuestionBank_seed.json
 @@ -12,7 +12,7 @@
@@ -6427,3 +6427,94 @@ index 9d137eedc..5a700a0e0 100644
  ];
  
  const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
+diff --git a/tests/platform/pathRecapWithheld.test.mjs b/tests/platform/pathRecapWithheld.test.mjs
+index 743654412..cbabd8f90 100644
+--- a/tests/platform/pathRecapWithheld.test.mjs
++++ b/tests/platform/pathRecapWithheld.test.mjs
+@@ -233,18 +233,18 @@ test('a widened template\'s older draws stay withheld until the widened version
+     'mm_A2_2A_v2_exponential-graph-attributes': 6,
+     'mm_A2_2A_v2_logarithmic-graph-attributes': 7,
+     'mm_A2_2A_v2_reciprocal-graph-attributes': 6,
+-    'mm_A2_2A_v2_root-family-graph': 5,
++    'mm_A2_2A_v2_root-family-graph': 6,
+     'mm_A2_2A_v2_symmetry-family-graph': 7,
+     'mm_A2_2C_v2_exponential-log-features': 5,
+     'mm_A2_3B_v2_matrix-technology-rref': 5,
+-    'mm_A2_4E_v2_quadratic-context-interpolation': 5,
+-    'mm_A2_4E_v2_quadratic-regression-table': 7,
+-    'mm_A2_4E_v2_square-root-context-interpolation': 5,
++    'mm_A2_4E_v2_quadratic-context-interpolation': 6,
++    'mm_A2_4E_v2_quadratic-regression-table': 8,
++    'mm_A2_4E_v2_square-root-context-interpolation': 6,
+     'mm_A2_5B_v2_logarithmic-ratio-scale-model': 6,
+     'mm_A2_8B_v2_exponential-regression-decay-noisy': 6,
+-    'mm_A2_8B_v2_exponential-regression-growth-noisy': 6,
+-    'mm_A2_8B_v2_linear-regression-noisy': 6,
+-    'mm_A2_8B_v2_quadratic-regression-noisy': 5,
++    'mm_A2_8B_v2_exponential-regression-growth-noisy': 7,
++    'mm_A2_8B_v2_linear-regression-noisy': 7,
++    'mm_A2_8B_v2_quadratic-regression-noisy': 6,
+     'mm_A2_8C_v2_prediction-model-variants': 7,
+     'mm_A_12D_v2_geometric-decay-terms-to-formula': 5,
+     'mm_A_3G_v2_error-read-intersection': 6,
+diff --git a/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs b/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
+index d15eb839f..1b6ee3f3f 100644
+--- a/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2GraphAttributes.test.mjs
+@@ -133,7 +133,7 @@ const PINNED = {
+     ],
+   },
+   'mm_A2_2A_v2_root-family-graph': {
+-    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-root-family-graph', familyVersion: 5, taskType: 'representationTranslation', difficultyBand: 2, dok: 2,
++    ...GRAPH, familyId: 'mathmaster:A2.2A:v2-root-family-graph', familyVersion: 6, taskType: 'representationTranslation', difficultyBand: 2, dok: 2,
+     rows: [
+       [undefined, 2, 2, 'representationTranslation', 'squareRoot', 'p0,p1,p4,p9', [
+         A('domain', 'Domain', 'domain', ['[0,∞)']), A('range', 'Range', 'range', ['[0,∞)']),
+diff --git a/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs b/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs
+index 2e6ec17d4..f8969f838 100644
+--- a/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2ModelsMatrices.test.mjs
+@@ -341,7 +341,7 @@ const COMMITTED = {
+     fields: {
+       id: "mm_A2_4E_v2_quadratic-context-interpolation",
+       familyId: "mathmaster:A2.4E:v2-quadratic-context-interpolation",
+-      familyVersion: 5,
++      familyVersion: 6,
+       courseId: "algebra2",
+       alignmentKeys: ["texas:A2.4E"],
+       assessedConstruct: "A2.4E",
+@@ -366,7 +366,7 @@ const COMMITTED = {
+     fields: {
+       id: "mm_A2_4E_v2_quadratic-regression-table",
+       familyId: "mathmaster:A2.4E:v2-quadratic-regression-table",
+-      familyVersion: 7,
++      familyVersion: 8,
+       courseId: "algebra2",
+       alignmentKeys: ["texas:A2.4E"],
+       assessedConstruct: "A2.4E",
+@@ -391,7 +391,7 @@ const COMMITTED = {
+     fields: {
+       id: "mm_A2_4E_v2_square-root-context-interpolation",
+       familyId: "mathmaster:A2.4E:v2-square-root-context-interpolation",
+-      familyVersion: 5,
++      familyVersion: 6,
+       courseId: "algebra2",
+       alignmentKeys: ["texas:A2.4E"],
+       assessedConstruct: "A2.4E",
+diff --git a/tests/platform/pathTemplateWidening_a2Regression.test.mjs b/tests/platform/pathTemplateWidening_a2Regression.test.mjs
+index e222f5561..b3c838029 100644
+--- a/tests/platform/pathTemplateWidening_a2Regression.test.mjs
++++ b/tests/platform/pathTemplateWidening_a2Regression.test.mjs
+@@ -204,9 +204,9 @@ test('every draw is issuable, mathematically correct by an independent fit, and
+ // Committed values (HEAD before widening). Identity, difficulty and grading shape must not move.
+ const PINNED = {
+   'mm_A2_8B_v2_exponential-regression-decay-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-exponential-regression-decay-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'context', taskType: 'application', difficultyBand: 4, mode: 'exponentialFit' },
+-  'mm_A2_8B_v2_exponential-regression-growth-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-exponential-regression-growth-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'exponentialFit' },
+-  'mm_A2_8B_v2_linear-regression-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-linear-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'linearFit' },
+-  'mm_A2_8B_v2_quadratic-regression-noisy': { familyVersion: 5, familyId: 'mathmaster:A2.8B:v2-quadratic-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'multipleRepresentation', taskType: 'procedural', difficultyBand: 3, mode: 'quadraticFit' },
++  'mm_A2_8B_v2_exponential-regression-growth-noisy': { familyVersion: 7, familyId: 'mathmaster:A2.8B:v2-exponential-regression-growth-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'exponentialFit' },
++  'mm_A2_8B_v2_linear-regression-noisy': { familyVersion: 7, familyId: 'mathmaster:A2.8B:v2-linear-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'table', taskType: 'procedural', difficultyBand: 3, mode: 'linearFit' },
++  'mm_A2_8B_v2_quadratic-regression-noisy': { familyVersion: 6, familyId: 'mathmaster:A2.8B:v2-quadratic-regression-noisy', alignmentKeys: ['texas:A2.8B'], assessedConstruct: 'A2.8B', representation: 'multipleRepresentation', taskType: 'procedural', difficultyBand: 3, mode: 'quadraticFit' },
+   'mm_A2_8C_v2_prediction-model-variants': { familyVersion: 7, familyId: 'mathmaster:A2.8C:v2-prediction-model-variants', alignmentKeys: ['texas:A2.8C'], assessedConstruct: 'A2.8C', representation: 'multipleRepresentation', taskType: 'modeling', difficultyBand: 3 },
+ };
+ // familyVersion 4: raised with the widening so the recap can tell old draws from new (review of #464, m1).

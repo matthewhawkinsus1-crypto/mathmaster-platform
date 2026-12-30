@@ -6,14 +6,16 @@
 
 | Patch, in `slice-patches/lane-t15-hints-algebra-2/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-HINTS-ALGEBRA-2-FIRST-TWELVE` | `a75bb2fce811c0f82d8f264a95f92aed8bb156db4d38a1c64087ba23b7ba7ef9` | `73912a073639` | `854e88dc2589` | auditor: TAKE, once the suite is clean |
-| `2-HINTS-ALGEBRA-2-FLAGGED` | `522f42b7244f968218cbc5116b6b52c8b59413ec207b9a393f9ad32cc8c7f59c` | `854e88dc2589` | `2164005a1d3a` | with the auditor |
-| `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `0ac90342712c8e5fabe370b41d21f7d069309fdd21d41812d4530a7f266d4e0f` | `2164005a1d3a` | `1cfe0a8150e4` | with the auditor |
-| `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `d92eeec3f236` | `4ace7329a54c` | auditor: TAKE, once the suite is clean |
+| `1-HINTS-ALGEBRA-2-FIRST-TWELVE` | `5df636e833ff9fd68991c3c9904ee391ee47412211154c997fa7537aab6166f3` | `73912a073639` | `9b26bf12889d` | with the auditor again |
+| `2-HINTS-ALGEBRA-2-FLAGGED` | `3df68afeae9bbecded366cf843c41710e91aa6976d00fa3939c43ced8f7ac76b` | `9b26bf12889d` | `c785d5fd185d` | with the auditor |
+| `3-HINTS-ALGEBRA-2-READ-BY-HAND` | `b22caa837942ed71177d2c5ab2c63ad6f5107d2490c8c28a54b70de03e65997f` | `c785d5fd185d` | `6a1798475916` | with the auditor |
+| `4-HINTS-ALGEBRA-2-LESSON-2-DAY-2` | `39593a12608e618ab71c608a6651920dea46a43afbc2d12b0d18e60f8ad4e804` | `a98df8152217` | `6e2f0f974fa9` | with the auditor again |
 
-Patch 4's tree before is patches 1 to 3 with the Algebra I lesson patch (`15a1e6f88350`) on top.
+Patch 4's tree before is patches 1 to 3 with the Algebra I lesson patch (`299b1f388243`) on top.
 
-**Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. **The last cut makes the auditor's four changes,** and two more like the first of them (below). The trees above are without the rebuilt files; with them, the release id is `course-path-v2-700cc43f9343f6b4`.
+**Patches 3 and 4 were cut again.** The suite found a test that wanted the old hint of `2C_v2_unrestricted-quadratic-error`; the README says how that check moved. Patch 4 now sits on the Algebra I lane's new cut. Patch 3 now also carries a note for the switch ledger. A later cut made the auditor's four changes and two more like the first of them (below), and the auditor said TAKE to all four patches.
+
+**The cut in the table is newer than that verdict.** Older tests went red on the audited cut: they record family versions, and one checks that a graph's hint holds no point to plot. So the recorded versions moved with the hints, and three families were reworded: both versions of `2A_v2_symmetry-family-graph` and both of `2A_v2_reciprocal-graph-attributes` hold no number now, and version 1 of `6E_v2_scaled-linear-inside` no longer speaks of an added number that can be 0. The auditor has still to read these. The trees above are without the rebuilt files; with them, the release id is `course-path-v2-653fd71d0f7b7182`.
 
 ## What reading the whole course shows
 
@@ -45,7 +47,9 @@ The first lane's newer check, which also reads what a graph asks for, flags 72 f
 
 - **The switch ledger is not proved.** I ran the first lane's `rebuild.mjs` and it ended at 0, but that script has since been put on hold, so its result does not count. The release id comes from the repository's own `release:path:build` and stands. The suite's tree holds the ledger records that script wrote.
 
-**In work:** the whole unit suite and the full lint, on this cut with the release files rebuilt. A run on the first cut was stopped partway, with one failure, the one above.
+- The 26 older tests that name a changed family, or record a version: all pass on this cut.
+
+**In work:** the whole unit suite and the full lint, on this cut. No earlier run was finished.
 
 **Not run yet:** the build, the first-load figures, and the browser jobs and emulator suites the planner chooses. No page was opened in a browser, so the fit on a Chromebook rests on the length limits, not on a picture.
 
