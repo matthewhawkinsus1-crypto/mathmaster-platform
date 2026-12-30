@@ -1,6 +1,6 @@
 # Publishing the Path questions: the prompt for the owner's terminal
 
-**It is not ready to paste.** It waits for the owner's yes and its number, `<NUMBER>`. The integrator says when.
+**Filled in on 30 December.** The owner's yes is Q695: to publish now, after R6 and before R5. It is ready to paste.
 
 **This page is not a yes.** It publishes one release of My Math Path's own questions, `course-path-v2-65a44afd38ab611f`. The owner presses one button on the site. The terminal reads before and after, and adds the district's label to the one log record that the button leaves. Two typed yeses: one for the button, one for the label. No program is released. Not run by anybody yet.
 
@@ -22,7 +22,9 @@
 | Where it is already | on the server and in the website since R2's release, and in every release after it. **It is not published by a release of the program:** that needs this button |
 | When | between two releases, when the one before it says yes to all its points and the next has not begun. Never during a release |
 | Does it need R6 or the rules' switch? | no. It uses its own four functions, and their program is the same from R3 to the second settings release |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | `Q695` |
+| The release before this one | R6, closed: its closing list 1 to 4 all yes at about 00:35Z on 30 December. The website and the functions both run `9c66336b559e` |
+| The next one | the small set of pull request 1033, then R5. **Main may move while this page runs: that is no STOP.** The page works in the checkout as R6 left it, and never fetches or pulls |
 
 What publishing would do, by the release that is live now (measured from the program's history):
 
@@ -54,7 +56,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 
 ## 1. Look (reads only)
 
-Ask me to confirm, and wait: the release before this says yes to all its points; no release runs and none starts before step 6 is done; no class is running, and **no Live Challenge game is open.**
+Ask me to confirm, and wait: R6 is closed, all its points yes; no release runs and none starts before step 6 is done; no class is running, and **no Live Challenge game is open.**
 
 ```
 mkdir -m 700 ~/mathmaster-path-publish
@@ -86,7 +88,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 . ~/mathmaster-path-publish/names.sh && grep -c "\"releaseId\": \"$RELEASE\"" functions-path-admin/release/coursePathReleaseV2.manifest.json
 ```
 
-Expect: nothing from `status`; Hosting and Functions both run the commit of HEAD; `1`. STOP otherwise.
+Expect: nothing from `status`; HEAD is `9c66336b559e…`, and Hosting and Functions both run it; `1`. STOP otherwise.
 
 ## 2. What is published now, and what the button would do (reads only)
 
@@ -142,7 +144,7 @@ I sign in as the main administrator **with my own mouse** and open Administratio
 
 Then wait until I type exactly:
 
-`yes, publish the Path questions (<NUMBER>)`
+`yes, publish the Path questions (Q695)`
 
 ## 4. The button (this changes what students get)
 
