@@ -1,6 +1,6 @@
 # Publishing the Path questions a second time, two mended tables: the prompt for the owner's terminal
 
-**It is not ready to paste.** It waits for R7's release, which carries the mended questions, and for the owner's yes, `<NUMBER>`. The integrator fills in every `<…>` and says when.
+**Filled in on 30 December**, after R7 was released and closed. The integrator gives it to the owner.
 
 **This page is not a yes.** It publishes one release of My Math Path's own questions, `course-path-v2-e92b856a1bb2b5d6`. The owner presses one button on the site. The terminal reads before and after, and adds the district's label to the one log record that the button leaves. Two typed yeses: one for the button, one for the label. No program is released. Not run by anybody yet.
 
@@ -21,13 +21,14 @@
 |---|---|
 | The release | `course-path-v2-e92b856a1bb2b5d6`, 1,178 questions: grade 6 241, grade 7 218, grade 8 234, Algebra I 245, Algebra II 240 |
 | Where it comes from | R7's release puts it on the server and in the website. **That does not publish it:** it needs this button. Until then students keep the questions of `course-path-v2-65a44afd38ab611f` |
-| The release before this one | R7, closed. The website and the functions both run `23f5bdcca7c9688419a0d0801bdf166149317472` |
+| The release before this one | R7, closed on 30 December at about 21:45 UTC, all five points yes. The website and the functions both run `23f5bdcca7c9688419a0d0801bdf166149317472` |
+| `main` | **This page reads nothing from `main`.** Pull request 1038 (tests only) may be merged while it runs. That does not matter here: no `git fetch`, no `git pull`, and the checkout stays on R7's commit |
 | When | between two releases, when the one before it says yes to all its points and the next has not begun. Never during a release |
-| The owner's yes | `<NUMBER>` |
+| The owner's yes | `Q840` |
 
 Published now: `course-path-v2-65a44afd38ab611f` (30 December). Publishing would **add 0, change 2, leave 1,176, remove 0**.
 
-Tried on 30 December on the files that R7 will release, before R7 itself is in them, on the test emulators, with the site's own publishing code and the real questions (as the button runs them, without the page and its sign-in): the release of today first, then this one. Step 2 gave 0 add, 2 change, 1176 leave, 0 remove, and the button's code did just that; a second press changed nothing. Step 5 read 1178 of 1178, and 1177 when one question was taken away. The log line had no label, the readiness report was NOT READY for it, and step 6 put that right. The first page of this kind was used on 30 December on the real project and closed. **Not tried:** this page on the site with a real sign-in, step 1, and anything of it against the real project.
+Tried on 30 December on R7's own commit, the one that is live, on the test emulators, with the site's own publishing code and the real questions (as the button runs them, without the page and its sign-in): the release of today first, then this one. Step 2 gave 0 add, 2 change, 1176 leave, 0 remove, and the button's code did just that; a second press changed nothing. Step 5 read 1178 of 1178, and 1177 when one question was taken away. The log line had no label, the readiness report was NOT READY for it, and step 6 put that right. The first page of this kind was used on 30 December on the real project and closed. **Not tried:** this page on the site with a real sign-in, step 1, and anything of it against the real project.
 
 ---
 
@@ -42,6 +43,7 @@ You are helping me, the owner of MathMaster, in my own terminal, on the LIVE pro
 - **Never set any `MATHMASTER_DEPLOY_ALLOW_…` variable.** Never set an emulator variable.
 - No commit, no push, no edit of a tracked file, no force, no release of the program.
 - **Never touch `~/mathmaster-purge-2` or `~/mathmaster-live-purge-20261226`**: no command in them, nothing moved, nothing read.
+- **Keep every file in `release-reports/` and `~/mathmaster-r7`**: nothing deleted, moved or changed there.
 - The made-up class `R2 check` and its two students stay.
 - The TEAMS rules stay: automatic sync OFF in the browser extension, and nobody presses Run now or a preview.
 - Never print a student's or a teacher's name, an account's address or the project's id in a public place.
@@ -72,7 +74,7 @@ command -v gcloud > /dev/null || { echo "STOP: gcloud is not found"; return 1; }
 [ -z "$(env | grep -E '^MATHMASTER_|EMULATOR|^FIREBASE_')" ] || { echo "STOP: a variable is set that must not be"; return 1; }
 ```
 
-**Every command below starts with `. ~/mathmaster-path-publish-2/names.sh &&`.** If it says STOP, stop. **This page changes nothing in the checkout: it stays where the last release left it.**
+**Every command below starts with `. ~/mathmaster-path-publish-2/names.sh &&`.** If it says STOP, stop. **This page changes nothing in the checkout: it stays on R7's commit, where the release left it.** No `git fetch`, no `git pull`, even if `main` has moved.
 
 ```
 . ~/mathmaster-path-publish-2/names.sh && git status --porcelain --untracked-files=no ; git rev-parse HEAD
@@ -136,7 +138,7 @@ I sign in as the main administrator **with my own mouse** and open Administratio
 
 Then wait until I type exactly:
 
-`yes, publish the two mended Path questions (<NUMBER>)`
+`yes, publish the two mended Path questions (Q840)`
 
 ## 4. The button (this changes what students get)
 
