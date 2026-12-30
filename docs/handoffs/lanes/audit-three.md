@@ -2,6 +2,42 @@
 
 Verdicts in full, newest first. The integrator reads this page.
 
+## 30 December 2026, 09:05 UTC: the last places that name a tool the district lacks, on the launch line: TAKE
+
+**Covers:** `slice-patches/hide-switched-off-tools/on-launch-line/THE-LAST-PLACES-FOLLOW-THE-DISTRICT.patch`, `claude/lane-hide-switched-off-tools` at `01f94760b`, sha256 `13cdbc315c31386911ef7e5a235a91db2060db645819d05e5176de6ffb7d4d33`, on `7e54fc738c6c` with trial files 01 to 08 (tree `60cb68721422`). End tree **`ff8fc8f6b854`, the lane's.** It takes the place of first-day 05, 06 and 07, and my words on those no longer stand for anything to land.
+
+**Off as shipped, nothing changes.** All 829 built files are the base's byte for byte (the lane counts 784; I count every file in the folder). First load 138,273 / 663,035 / 789,297, change 0 / 0 / 0.
+
+**The current district with the switch ON reads what it reads today.** 66 screens and menus, both teacher views, the lesson review's four steps and the student's pages, at 1366 by 768: no difference in any word, title or label. The places this patch changes were opened one by one as well: the same.
+
+**A made-up district with no tools, the switch on.** The list came through the app's own sign-in, not planted on the page. On those 66, no TEAMS, Google Classroom, Discipline Tracker or MathMaster AI is named anywhere; with the switch off they are named 294 times. Seen on the screen:
+
+| Place | How I reached it | Reads |
+|---|---|---|
+| Student's closed lesson, the "Trying it again" sentence | Grades, See results | "... not this grade." |
+| Student's Grades, missing work | Grades, with a count of 3 put in by me | "3 missing — not counted in this grade" |
+| Case review: the note and the empty line, on Summary, Conduct and Print | Students, a student, Open case review | without the Discipline Tracker |
+| "Repair with AI" | a lesson imported with a broken question | "Build a request for an outside AI to repair this question." |
+| Grade Export's review | one lesson ticked, Review export | no overwrite row; the ZIP downloads |
+
+**By test only, not seen by me:** the closed lesson's other sentence ("Opening it again"); "Topic name is missing."; the case review's source label; and the guide "Build a new lesson". No screen on this line opens the guides yet, so the lane's row "Teacher help" describes a list nobody can see today.
+
+**The words against HT1 and HT2, as recorded.** Every sentence added is an old one with the missing tool cut out, or the owner's own example word for word ("3 missing — not counted in this grade"). None says anything the two answers do not cover. The Grade Export row is left out, which HT1 allows. **No new question for the owner.**
+
+**Nothing the old 05 to 07 did is now done nowhere.** I took the 142 places of the old list one by one against this tree. Each is done by the launch line or by this patch. Where the words differ, they are the eight pairs already on the lanes lead's board, ruled for the launch line.
+
+**Breaks of my own:** 14 in the lines it adds, all red. **Near tests:** 1,795 of 1,795 in 151 files, none skipped. No existing test is touched.
+
+**Ledger:** 0 in one step from `9c9f13f819e7`, and still 0 with trial files 09 to 17 on top, which all apply. Counted from the trial's own tip it fails (3 records with no box, 3 gone), because its records are written for the whole line. That is how this line keeps them; do not "mend" it.
+
+**Not a fault of this patch, and old 06 left it too:** the ZIP's `MANIFEST.txt` still says "Gradebook “Overwrite existing grades?”: YES" in a district without TEAMS, where the screen no longer asks it (`src/platform/gradeTransfer/gradeTransferModel.js:478`). Worth a small patch before the switch is turned on.
+
+**The lane's:** ten browser jobs, running. **Not run by me:** the whole unit suite (the lane reports 25,591 of 25,593 pass, 0 fail, 2 skipped for want of an emulator), all of `tests/tools`, the browser jobs, a real sign-in.
+
+### Track 4 on the launch line: trial file 09 is right. CONFIRMED
+
+**Covers:** trial files 09 (`4d5e3fcdbd29`) and 10 (`170011244541`) on `claude/lane-after-release-set` at `ef6131163379`, with 01 to 08 under them: tree `263e633b3111`. Both settings stand in the one `rolldownOptions`. Built: **133,888 / 629,883 / 759,225, the lane's figures exactly**, inside the 134,200 mark. My 134,271 had row 55 under it, which this trial does not hold. Without the join three tests go red, without the goals setting two. File 10 is audit four's to read; I only ran it. Not run: the whole suite on the trial.
+
 ## 30 December 2026, 08:21 UTC: row 55, the first-hour fifteen on the release line: CONFIRMED, TAKE
 
 **Covers:** `slice-patches/row-55-on-6d31bab2/`, `claude/lane-review-teacher-first-hour` at `0fa315f31`, fifteen files in name order, all as `SHA256SUMS` says, on `6d31bab280fc` (tree `a5b906d7033a`). End tree **`ed8a2649e983`, the lane's.** Ledger 0 in one step.
