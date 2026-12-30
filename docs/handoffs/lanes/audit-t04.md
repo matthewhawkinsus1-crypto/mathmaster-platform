@@ -2,6 +2,19 @@
 
 Branch `claude/lane-audit-t04`. The lane: `claude/lane-t04-parent-view`. Newest first.
 
+## 2026-12-30, 16:32 UTC: PATCH 01, SECOND CUT: THE SUITE IS NOT GREEN, SO TAKE WITH CHANGES (one)
+
+This replaces the verdict below. On tree `6e4baab3cf93`:
+
+| Suite | Result |
+| --- | --- |
+| Whole unit suite | 25,587 tests: 25,584 pass, **1 fail**, 2 skipped (both need the Firestore emulator; the patch did not touch them) |
+| `tests/tools` | 2,165 pass, 0 fail |
+
+**The failure is the patch's.** `tests/platform/switchLedger.test.mjs` wants a row for every switch, and `PARENT_VIEW` has none in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`. On the base that file passes, 14 of 14. The model itself is not at fault.
+
+**Owed:** the row, and a new cut. `npm run ledger:switches` ends with 0 without it, so that command alone does not show this. I should have run that test before I wrote "nothing is owed".
+
 ## 2026-12-30, 15:32 UTC: PATCH 01, SECOND CUT: TAKE, once the whole suite is green
 
 **Read:** `cccfa4427` on `claude/lane-t04-parent-view`. Patch sha256 `d01bf1b9af3b8408fbcf2c2972d02fcc0ce04dc8b297ec4cc950aa2dc8ff9ff0`; on `ad2e1ba374aa` (tree `e0e6a530627c`) it gives tree `6e4baab3cf93`, the lane's. The launch line has since moved to `225bf1b91`, under `slice-patches/` only.
