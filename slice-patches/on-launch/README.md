@@ -23,6 +23,10 @@ Audit eight has read both sets and found no wrong mathematics and no wrong key. 
 
 The integrator's order for whatever rebuilds the release identity: the question mends 01 to 04 on main, then row 36 (`PATH-BANK-REGRESSION-TOLERANCE`) on the launch line, then PR-10 to PR-12, then the hints. Tried on the launch lane's trial with row 36 in (tree `25eb5b7f2513`): only the release identity and its ledger record clash. The hashes and release ids above will change. The questions and hints will not, unless a mend touches one of the 649 families.
 
+**Tried on row 36 with the question mends of #1035 (`f7d585204101`) on top.** Every clash is in the release identity or a ledger record.
+
+**One thing git joins wrongly without a clash:** the mends and the hints both raise `mm_gen_7_7_11B_candidate-table` from version 3 to 4. In the last cut it must be **5**, in both copies of the bank and in the draft. Its hint still fits the mended question. The other mended course question, `mm_gen_6_6_4B_compare-unit-rates`, is not one of the 649.
+
 **The owner's yes:** PR-10 to PR-12, Q717, once audited and clean. The hints: not asked yet.
 
 ## Gates
@@ -32,6 +36,8 @@ On the tree that holds both sets (`f0c7b1525`), on 30 December:
 - **Full suite:** 25,613 tests, 25,610 passed, 2 skipped, 1 failed. The failure is `recordsWithoutDistrict.test.mjs`, "every kind the server writes without a district is on the list". It fails the same way on the bare base `c24eba13a3`, and neither set touches it. The launch line mended it in `5e8730b0c`; it passes on the line's tip `6d31bab28`.
 - Lint, build, writing check and first load pass. First load is within its baseline.
 - **Switch ledger** passes for each file on its own base, and from the base over each set in one step.
-- **Still running:** the `polish-screens` commands, the tools and audits job, and the emulator tests.
+- **`polish-screens`:** all 59 commands pass. Two failed at first because my script did not give them the address of the test page; with it, they pass.
+- **Tools and audits job:** everything passes except the theme colour audit. It fails on the bare base too (`GoalEvidencePage.jsx`) and passes on the line's tip `c501c212b`.
+- **Emulator tests:** all pass except the new-class journey. It fails the same way on the bare base and passes on the line's tip.
 
 The last cut gets its own full run.
