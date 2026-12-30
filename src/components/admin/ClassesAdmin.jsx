@@ -12,6 +12,7 @@ import MaintenanceBox from './MaintenanceBox.jsx';
 import StudentControlsMigrationCard from './StudentControlsMigrationCard.jsx';
 import { maintenanceAttention } from '../../platform/admin/maintenanceAttention.js';
 import { accountStatusMessage } from './accountStatusMessage.js';
+import DistrictSetupSteps from './DistrictSetupSteps.jsx';
 
 // Where an administrator establishes the school: classes, who teaches them,
 // what course they are, and who is in them.
@@ -32,10 +33,19 @@ const field = { fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, color: 'va
 const EMPTY_CLASS = { classId: '', name: '', course: 'algebra1', courseLevel: 'standard', period: 'Period 1', teacherOfRecord: '' };
 
 export default function ClassesAdmin() {
+  // A district administrator's view (src/platform/roles/districtAdminScreens.js; off: folded away, the screen is
+  // today's): their own district's classes only, to edit, archive or hand to another teacher of their district. None of
+  // today's administrator's migrations, scopes or rosters, no new class and no deleting (design 2.1).
+  // eslint-disable-next-line prefer-rest-params
+  const districtView = globalThis.__DISTRICT_ADMIN_SCREENS__ ? arguments[0]?.mode === 'districtAdmin' : false;
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
+  // The staff rows as the server answered them, for "Set up your district"; null until a load has worked, and until
+  // then a district administrator is told nothing is empty (roles/districtAdminScreens.js; off: folded away).
+  // eslint-disable-next-line react/rules-of-hooks -- a build constant: the same on every draw
+  const staffRef = globalThis.__DISTRICT_ADMIN_SCREENS__ ? useRef(null) : null;
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const [status, setStatus] = useState(null);
@@ -78,9 +88,10 @@ export default function ClassesAdmin() {
       setClasses(access.classes || []);
       setClassesLoaded(true);
       setStudents(access.students || []);
+      if (globalThis.__DISTRICT_ADMIN_SCREENS__) staffRef.current = access.teachers || [];
       setTeachers((access.teachers || []).filter((entry) => entry.active !== false).map((entry) => entry.email));
     } catch (caught) {
-      setError(describeAuthError(caught));
+      setError(districtView ? 'Loading your district failed. Try again in a moment.' : describeAuthError(caught));
     } finally {
       setLoading(false);
     }
@@ -100,7 +111,7 @@ export default function ClassesAdmin() {
       await refresh();
       return result;
     } catch (caught) {
-      setError(describeAuthError(caught));
+      setError(districtView ? `${describeAuthError(caught)} Nothing was changed.` : describeAuthError(caught));
       return null;
     } finally {
       setBusy(null);
@@ -164,10 +175,24 @@ export default function ClassesAdmin() {
   return (
     <div>
       {error && <div ref={answerRef} role="alert" style={{ ...card, background: 'var(--mm-error-bg)', borderColor: 'var(--mm-error-border-soft)', color: 'var(--mm-error-text)', marginBottom: 14 }}>{error}</div>}
-      {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
+      {/* The answer is written in both arms: a slot of its own for the steps would stay in the build when off. */}
+      {districtView && globalThis.__DISTRICT_SETUP_SCREENS__ ? <>
+        {status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
+        {!loading && staffRef.current && <DistrictSetupSteps teachers={staffRef.current} classes={classes} students={students}
+          // eslint-disable-next-line prefer-rest-params
+          onOpenForm={arguments[0].onOpenForm} />}
+      </> : status && <div ref={answerRef} role="status" style={{ ...card, background: 'var(--mm-success-bg)', borderColor: 'var(--mm-success-border)', color: 'var(--mm-success-text)', marginBottom: 14 }}>{status}</div>}
 
       {/* --- Create / edit a class ------------------------------------------- */}
-      <section style={card}>
+      {(globalThis.__DISTRICT_SETUP_SCREENS__ ? false : districtView && !draft.classId) ? (
+        <section style={card}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <h3 style={{ margin: 0 }}>Your district&rsquo;s classes</h3>
+            <button type="button" style={{ ...quiet, opacity: 0.6, cursor: 'not-allowed' }} disabled aria-describedby="district-add-class-reason">Add a class</button>
+          </div>
+          <p id="district-add-class-reason" style={{ margin: '10px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>New classes are added by the MathMaster administrator for now.</p>
+        </section>
+      ) : <section style={card} {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'class' } : null)}>
         <h3 style={{ margin: '0 0 4px' }}>{draft.classId ? 'Edit class' : 'Create a class'}</h3>
         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
           The class decides the course and rigor its students learn under, and the teacher who sees them. Two teachers may
@@ -205,9 +230,9 @@ export default function ClassesAdmin() {
             {busy === 'save-class' ? 'Saving…' : draft.classId ? 'Save changes' : 'Create class'}
           </button>
           {draft.classId && <button type="button" style={quiet} onClick={() => setDraft(EMPTY_CLASS)}>Cancel</button>}
-          {!teachers.length && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>Add a teacher under Accounts &amp; sign-in before assigning one.</span>}
+          {(districtView ? staffRef.current && !teachers.length : !teachers.length) && <span style={{ alignSelf: 'center', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Add a teacher under Accounts first.' : 'Ask the MathMaster administrator to hand this class to another teacher.') : 'Add a teacher under Accounts & sign-in before assigning one.'}</span>}
         </div>
-      </section>
+      </section>}
 
       {/* --- The classes ------------------------------------------------------ */}
       <section style={card}>
@@ -223,7 +248,7 @@ export default function ClassesAdmin() {
         </div>
 
         {loading && <p style={{ color: 'var(--mm-text-muted)' }}>Loading classes…</p>}
-        {!loading && visibleClasses.length === 0 && <p style={{ color: 'var(--mm-text-muted)' }}>No classes yet. Create one above.</p>}
+        {(districtView ? !loading && staffRef.current && visibleClasses.length === 0 : !loading && visibleClasses.length === 0) && <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no classes yet. Create one above.' : 'Your district has no classes yet. The MathMaster administrator adds them.') : 'No classes yet. Create one above.'}</p>}
 
         <div style={{ display: 'grid', gap: 10 }}>
           {visibleClasses.map((entry) => {
@@ -242,14 +267,14 @@ export default function ClassesAdmin() {
                   <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'center' }}>
                     {archived && <span style={pill('var(--mm-surface-control)', 'var(--mm-text)')}>Archived</span>}
                     {entry.courseLevel === 'honors' && <span style={pill('var(--mm-accent-soft)', 'var(--mm-accent-text)')}>Honors</span>}
-                    <button type="button" style={quiet} onClick={() => setSelectedClassId(selectedClassId === entry.classId ? '' : entry.classId)}>
+                    {!districtView && <button type="button" style={quiet} onClick={() => setSelectedClassId(selectedClassId === entry.classId ? '' : entry.classId)}>
                       {selectedClassId === entry.classId ? 'Hide roster' : 'Manage roster'}
-                    </button>
+                    </button>}
                     <button type="button" style={quiet} onClick={() => editClass(entry)}>Edit</button>
                     {archived
                       ? <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'restore'), `${entry.name} restored.`)}>Restore</button>
                       : <button type="button" style={quiet} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'archive'), `${entry.name} archived. Its roster and history are kept.`)}>Archive</button>}
-                    <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>
+                    {!districtView && <button type="button" style={danger} disabled={busy === `status:${entry.classId}`} onClick={() => run(`status:${entry.classId}`, () => teacherAdmin.setClassStatus(entry.classId, 'delete'), `${entry.name} deleted.`)}>Delete</button>}
                   </div>
                 </div>
 
@@ -282,7 +307,7 @@ export default function ClassesAdmin() {
       </section>
 
       {/* --- Students nobody has placed --------------------------------------- */}
-      <section style={card}>
+      {!districtView && <section style={card}>
         <h3 style={{ margin: '0 0 4px' }}>Students without a class{unassigned.length ? ` (${unassigned.length})` : ''}</h3>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
           A student with no class receives no assignments and has no course, so My Math Path cannot tell whether they are an
@@ -305,11 +330,11 @@ export default function ClassesAdmin() {
             />
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* What each removal actually costs, stated once rather than in a dialog
           nobody reads. */}
-      <section style={{ ...card, background: 'var(--mm-surface-sunken)' }}>
+      {!districtView && <section style={{ ...card, background: 'var(--mm-surface-sunken)' }}>
         <h3 style={{ margin: '0 0 10px', fontSize: 'calc(15 * var(--mm-px))' }}>What each removal means</h3>
         <div style={{ display: 'grid', gap: 9 }}>
           {removalKinds.map((kind) => (
@@ -325,10 +350,10 @@ export default function ClassesAdmin() {
         <p style={{ margin: '12px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>
           Permanent deletion lives with the student account under Accounts &amp; sign-in, and asks for the student ID to be typed.
         </p>
-      </section>
+      </section>}
 
       {/* One-off checks and repairs, below the work an administrator comes for, in one closed box. */}
-      <MaintenanceBox attention={maintenanceAttention({ classesLoaded, classCount: classes.length, migration, backfill, privacy, controls: controlsNeed })}>
+      {!districtView && <MaintenanceBox attention={maintenanceAttention({ classesLoaded, classCount: classes.length, migration, backfill, privacy, controls: controlsNeed })}>
       {/* The migration is the deployment gate for the scoped security rule, so
           it reports rather than just runs, and it can be re-run safely. */}
       <section style={{ ...card, background: migration?.readyForScopedRule ? 'var(--mm-success-bg)' : 'var(--mm-warning-bg)', borderColor: migration?.readyForScopedRule ? 'var(--mm-success-border)' : '#f9ab00' }}>
@@ -534,7 +559,7 @@ export default function ClassesAdmin() {
           backfill to retiring and stripping the shared copy, with restore
           (docs/architecture/student-assignment-overrides.md §11). */}
       <StudentControlsMigrationCard onAttention={setControlsNeed} />
-      </MaintenanceBox>
+      </MaintenanceBox>}
     </div>
   );
 }

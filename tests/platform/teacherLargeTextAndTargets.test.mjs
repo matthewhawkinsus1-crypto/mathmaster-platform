@@ -30,7 +30,7 @@ test('a stack, a pill, a link and a select on a teacher screen can shrink to a p
 
 test('the administrator screen gives long words and a narrow screen room', () => {
   const workspace = executableSource(teacherWorkspaceSource());
-  const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {", 'id={ADMIN_PANEL_ID}', 'the administrator screen');
+  const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && (globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)) {", 'id={ADMIN_PANEL_ID}', 'the administrator screen');
   assert.match(admin, /overflowWrap:\s*'anywhere'/, 'a long word (Administration at 200% text) breaks instead of being cut by the card');
   assert.match(admin, /padding:\s*'22px clamp\(14px, 4vw, 28px\)'/, 'the header gives up side padding on a phone');
   assert.match(admin, /<main [^>]*style=\{\{ padding: 'clamp\(14px, 4vw, 28px\)' \}\}>\s*<div\s*$/, 'and so does the main');

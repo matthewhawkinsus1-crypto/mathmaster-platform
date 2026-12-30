@@ -8,6 +8,11 @@
  * carries ({ role: 'student', studentId }), so the student side of the
  * support evidence build can be driven against the same in-memory school.
  *
+ * THE DISTRICT ADMINISTRATORS' SCREENS (src/platform/roles/districtAdminScreens.js; the page turns the switch on with
+ * `globalThis.__DISTRICT_ADMIN_SCREENS__ = true` before the app loads, since this harness defines no switch).
+ * `?districtAdmin=1`: the same teacher, a district administrator of the harness's one district (the label districtAdmin
+ * beside the district every sign-in here carries).
+ *
  * `?teacherUid=<uid>` signs the synthetic teacher in under another account
  * id — a second teacher account using the same browser tab — so what an
  * account keeps in the tab (the case review's next-steps draft) can be shown
@@ -43,6 +48,7 @@ const teacher = {
   getIdTokenResult: async () => ({ claims: {
     role: 'teacher', email: TEACHER_EMAIL, ...districtLabel,
     ...(new URLSearchParams(window.location.search).get('rootAdmin') === '1' ? { rootAdmin: true, admin: true } : {}),
+    ...(new URLSearchParams(window.location.search).get('districtAdmin') === '1' ? { districtAdmin: true } : {}),
   } }),
   getIdToken: async () => 'harness-token',
 };

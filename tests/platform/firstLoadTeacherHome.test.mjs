@@ -665,7 +665,7 @@ test('the workspace fetches the closed panels and Home\'s math while the browser
   assert.equal(TEACHER_PANEL_PREFETCH.length, Object.keys(panels).length);
   assert.ok(!TEACHER_PANEL_PREFETCH.includes(administrationView));
   for (const newViewPanel of [TeacherRail, TeacherTopBar, NewViewScreens, StudentPageActions, StudentPageSections]) assert.ok(!TEACHER_PANEL_PREFETCH.includes(newViewPanel), 'the new teacher view is not fetched ahead of the switch');
-  assert.match(workspace, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
+  assert.match(workspace, /const administration = useOnDemandCode\(administrationView, \(globalThis\.__DISTRICT_ADMIN_SCREENS__ \? \(rootAdminUiEligible \|\| user\.districtAdmin === true\) : rootAdminUiEligible\)\);/);
   TEACHER_PANEL_PREFETCH.forEach((member) => assert.equal(typeof member.prefetch, 'function'));
   // The student screens' rules (studentScreenPrefetch.test.mjs): never when
   // the device saves data, once per page, a cancel for the effect.

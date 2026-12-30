@@ -248,7 +248,7 @@ test('the teacher workspace is App\'s teacher branch, given every input it reads
   assert.deepEqual(hooks.sort(), ['use', 'use', 'useEffect', 'useEffect', 'useEffect', 'useEffect', 'useNewTeacherView', 'useOnDemandCode', 'useOnDemandCode', 'useScreenOpening', 'useState'], 'no other hook in the workspace');
   assert.match(teacherWorkspaceCode, /const assignmentsTab = teacherTab === 'assignments' \? \(assignmentsView\.loaded\(\) \|\| use\(assignmentsView\.load\(\)\)\) : null;/);
   assert.match(teacherWorkspaceCode, /const gradebook = useOnDemandCode\(gradebookView, teacherTab === 'grades'\);/);
-  assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, rootAdminUiEligible\);/);
+  assert.match(teacherWorkspaceCode, /const administration = useOnDemandCode\(administrationView, \(globalThis\.__DISTRICT_ADMIN_SCREENS__ \? \(rootAdminUiEligible \|\| user\.districtAdmin === true\) : rootAdminUiEligible\)\);/);
   assert.match(teacherWorkspaceCode, /<DistrictConnectorBridges user=\{user\} classes=\{classes\} students=\{allStudents\} recordAttendance=\{handleRecordStudentSupportEvent\} \/>/);
   const bridges = read('src/app/teacher/DistrictConnectorBridges.jsx');
   assert.match(bridges, /useTeamsAttendanceBridge\(\{ user, classes, students, recordAttendance \}\);/);

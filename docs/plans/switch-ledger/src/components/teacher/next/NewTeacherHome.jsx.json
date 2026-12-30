@@ -48,6 +48,7 @@
 {"key":"ef8dd04d4b5d27af","at":"+34,2","box":"a","what":"In the new view the Live room, alert list and questions panel arrive when first drawn; offline the Live room says it is waiting"},
 {"key":"f043e74d9544c609","at":"+146","box":"a","what":"PROPOSED, needs the owner's yes: while a class is in session the new Home's Grading card says late answers are checked after class (notes/late-answers-checked-after-class.md)"},
 {"key":"f466ffaab7f70b84","at":"+69","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
+{"key":"f47f4d6c160d3350","at":"+228","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
 {"key":"f8786e5413863459","at":"+45","box":"a","what":"Offline, the teacher's Home and Classes say this computer is offline, for the owner's yes (notes/teacher-offline-notice.md)"},
 {"key":"ff74caba2ecf9523","at":"+90,9","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"}
 ]

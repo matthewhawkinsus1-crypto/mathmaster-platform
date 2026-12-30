@@ -19,6 +19,7 @@ import { MAINTENANCE_FLAG_PATH, PHASE, maintenanceStateOf } from '../../../funct
 import { arrayRemove, deleteField, harnessStore, recordHarnessCallable, Timestamp } from './fakeFirestore.js';
 import { TEACHER_EMAIL } from './fixture.js';
 import { teachingSettings } from './fakeTeachingSettings.js';
+import { districtSetupCallables, emptyDistrict, newDistrictStaff } from './fakeDistrictSetup.js';
 import {
   DisciplineInputError,
   disciplineDateKey,
@@ -236,6 +237,21 @@ harness.rootAdmin = harness.rootAdmin === true
 // before the shared identity contract (PR #314's select, which had no
 // googleName, and its copied row) — for reproducing the "numeric id where a
 // name belongs" defect against an older client. Default: today's projection.
+// `?districtAdmin=1` (fakeAuth.js): the signed-in teacher is a district administrator of the harness's one district,
+// so listSignInAccess answers as the server does for one with ROLE_SWITCHES.districtAdminGates on (W1, W2): the
+// harness's classes (the whole harness school is that district), the students in them (only through a class), and
+// the district's staff below.
+harness.districtAdmin = new URLSearchParams(window.location.search).get('districtAdmin') === '1';
+// The district's staff, invented: the signed-in teacher (a district administrator), a second district administrator,
+// two teachers (one an Assignment Repairer, one never signed in) and one whose access is off. Five fields each, as
+// W2 gives a district administrator: never when a teacher last signed in.
+const DISTRICT_STAFF = [
+  { email: TEACHER_EMAIL, active: true, assignmentRepairer: false, accessLevel: 'districtAdmin', hasSignedIn: true },
+  { email: 'coordinator.two@harness.example', active: true, assignmentRepairer: false, accessLevel: 'districtAdmin', hasSignedIn: true },
+  { email: 'teacher.chen@harness.example', active: true, assignmentRepairer: true, accessLevel: 'teacher', hasSignedIn: true },
+  { email: 'teacher.ortiz@harness.example', active: true, assignmentRepairer: false, accessLevel: 'teacher', hasSignedIn: false },
+  { email: 'teacher.reyes@harness.example', active: false, assignmentRepairer: false, accessLevel: 'teacher', hasSignedIn: true },
+].sort((a, b) => a.email.localeCompare(b.email));
 harness.legacyRosterSelect = new URLSearchParams(window.location.search).get('rosterSelect') === 'legacy';
 const LEGACY_ROSTER_SELECT_FIELDS = ['classPeriod', 'classId', 'status', 'linkedEmail', 'assignedTeacherEmail', 'displayName', 'firstName', 'lastName', 'profile', 'sisStudentId'];
 const legacyRosterRow = (studentId, data, { credential = null, linkedEmail = null } = {}) => ({
@@ -748,6 +764,8 @@ const handlers = {
   listSignInAccess: () => {
     const caller = lower(TEACHER_EMAIL);
     const isRootAdmin = harness.rootAdmin === true;
+    const districtAdmin = !isRootAdmin && harness.districtAdmin === true;
+    const districtClassIds = new Set(collectionDocs('classes').map(({ id }) => id));
     const canonicalByKey = Object.fromEntries(collectionDocs('studentAliases').map(({ id, data }) => [id, data.studentId || id]));
     const emailByStudent = {};
     collectionDocs('studentDirectory').forEach(({ id, data }) => { if (data.studentId) emailByStudent[data.studentId] = id; });
@@ -757,7 +775,7 @@ const handlers = {
     const students = rosterPaths()
       .map((path) => ({ id: path.split('/')[1], data: selectFields(harnessStore.get(path), legacy ? LEGACY_ROSTER_SELECT_FIELDS : TEACHER_ROSTER_SELECT_FIELDS) }))
       .filter(({ id }) => id !== 'test_connection')
-      .filter(({ data }) => isRootAdmin || lower(data.assignedTeacherEmail) === caller)
+      .filter(({ data }) => isRootAdmin || lower(data.assignedTeacherEmail) === caller || (districtAdmin && districtClassIds.has(String(data.classId || ''))))
       .map(({ id, data }) => (legacy ? legacyRosterRow : buildTeacherRosterSummaryRow)(id, data, {
         credential: credentialByStudent[id],
         linkedEmail: emailByStudent[id],
@@ -765,7 +783,7 @@ const handlers = {
       .sort(compareStudentIdentities);
     const classes = collectionDocs('classes')
       .map(({ id, data }) => ({ classId: id, ...data }))
-      .filter((entry) => isRootAdmin || lower(entry.teacherOfRecord) === caller)
+      .filter((entry) => isRootAdmin || districtAdmin || lower(entry.teacherOfRecord) === caller)
       .sort((a, b) => String(a.period || '').localeCompare(String(b.period || ''), undefined, { numeric: true })
         || String(a.name || '').localeCompare(String(b.name || '')));
     return {
@@ -776,7 +794,7 @@ const handlers = {
       teachers: isRootAdmin ? collectionDocs('teacherDirectory').map(({ id, data }) => ({
         email: id, active: data.active !== false, assignmentRepairer: data.assignmentRepairer === true,
         accessLevel: 'teacher', hasSignedIn: Boolean(data.uid), lastSignInAt: null,
-      })) : [],
+      })) : districtAdmin ? (emptyDistrict ? newDistrictStaff() : DISTRICT_STAFF.map((row) => ({ ...row }))) : [],
       bootstrapTeachers: [],
     };
   },
@@ -1764,6 +1782,8 @@ const handlers = {
 
 // The four administrator / integration screens the accessibility scenes open (fakeAdminScreens.js): a callable
 // this file implements itself is never replaced by them.
+// A new district's administrator adding its people (fakeDistrictSetup.js); nothing without `&emptyDistrict=1`.
+Object.assign(handlers, districtSetupCallables);
 Object.entries(adminScreenHandlers).forEach(([name, handler]) => { if (!handlers[name]) handlers[name] = handler; });
 
 export const getFunctions = () => ({ region: 'harness' });

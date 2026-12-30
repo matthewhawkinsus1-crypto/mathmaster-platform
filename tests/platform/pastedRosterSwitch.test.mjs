@@ -87,7 +87,8 @@ test('on, for anyone the single form is not drawn for: no button (a teacher; an 
 
 test('the button and the dialog follow the single form\'s condition itself, not a copy', () => {
   const access = executableSource(readFileSync(path.join(repo, 'src/SignInAccess.jsx'), 'utf8'));
-  assert.match(access, /const canCreateStudents = adminMode && isRootAdmin;/);
+  // And a district administrator with DISTRICT_SETUP_SCREENS on (roles/districtSetupScreens.js), who is given the form too.
+  assert.match(access, /const canCreateStudents = globalThis\.__DISTRICT_SETUP_SCREENS__ \? districtView \|\| \(adminMode && isRootAdmin\) : adminMode && isRootAdmin;/);
   assert.match(access, /\{canCreateStudents && <section[^\n]*\n\s*<h3[^>]*>Create student account<\/h3>/, 'the single form is drawn under canCreateStudents');
   const sectionStart = access.indexOf('{canCreateStudents && <section');
   const sectionEnd = access.indexOf('</section>}', sectionStart);

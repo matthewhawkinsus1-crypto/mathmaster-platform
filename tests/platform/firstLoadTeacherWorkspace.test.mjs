@@ -168,7 +168,7 @@ test('the authoring code loads once, is handed out at once after that, and a fai
   assert.match(workspace, /const assignmentListKit = teacherTab === 'assignments' \? \(loadedAuthoringKit\(\) \|\| use\(loadAuthoringKit\(\)\)\) : null;/);
   // The list waits only where it is drawn: after the administrator's own
   // screen has returned, before the workspace's.
-  assert.ok(workspace.indexOf("if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {") < workspace.indexOf('const assignmentListKit ='));
+  assert.ok(workspace.indexOf("if (teacherWorkspaceMode === 'administration' && (globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)) {") < workspace.indexOf('const assignmentListKit ='));
   assert.ok(workspace.indexOf('const assignmentListKit =') < workspace.indexOf("{teacherTab === 'assignments' && assignmentsTab.renderAssignmentsTab("));
 });
 

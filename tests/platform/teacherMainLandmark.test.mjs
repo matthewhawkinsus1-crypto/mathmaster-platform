@@ -50,8 +50,10 @@ test('the screen is the main landmark the link goes to, and the navigation and t
   const main = '<main id={MAIN_CONTENT_ID} tabIndex={-1}';
   // The administrator's screen has its own, and so does what stands in its
   // place while its code arrives (app/teacher/administrationView.jsx): each is
-  // returned instead of the teacher's screen, never inside it.
-  assert.equal(workspace.split(main).length - 1, 3, 'one for the teacher\'s screen, one for the administrator\'s and one while that opens');
+  // returned instead of the teacher's screen, never inside it. With the district administrators' screens on
+  // (src/platform/roles/districtAdminScreens.js) a district administrator's two tabs have their own too, drawn in place
+  // of the administrator's.
+  assert.equal(workspace.split(main).length - 1, 4, 'one for the teacher\'s screen, one for the administrator\'s, one for a district administrator\'s and one while those open');
   assert.match(workspace, /<main id=\{MAIN_CONTENT_ID\} tabIndex=\{-1\} aria-busy="true"/);
   const teacher = workspace.slice(workspace.indexOf('<div className="mm-dashboard-shell"'));
   const [nav, header, screen] = [teacher.indexOf('<TeacherSidebar'), teacher.indexOf('<header style={{ padding: \'clamp('), teacher.indexOf(main)];
@@ -61,8 +63,8 @@ test('the screen is the main landmark the link goes to, and the navigation and t
   const inside = teacher.slice(screen, teacher.indexOf('</main>'));
   assert.match(inside, /<div className="mm-dashboard-content" style=\{\{ padding: '30px' \}\}>/, 'it wraps the content area, whose class carries the tables\' and headings\' rules, and is not that area itself');
   assert.doesNotMatch(teacher.slice(screen, screen + 60), /className=/, 'so the main does not take those rules, which the Pre-Flight review inside it must not');
-  // Exactly those three mains: any other would nest in these.
-  assert.equal((workspace.match(/<main[\s>]/g) || []).length, 3);
+  // Exactly those four mains: any other would nest in these.
+  assert.equal((workspace.match(/<main[\s>]/g) || []).length, 4);
 });
 
 // The student preview in the Pre-Flight review draws its work area as the page's main wherever no main is around
@@ -98,7 +100,7 @@ test('the Test Cycle preview is drawn inside the main too, so the work area of i
 });
 
 test('the administrator\'s workspace has the link and the target on its own main', () => {
-  const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {", '<header style={{', 'the administrator workspace');
+  const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && (globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)) {", '<header style={{', 'the administrator workspace');
   assert.match(admin, /<SkipToContent \/>/, 'its link');
   const main = region(workspace, '<div role="tablist" aria-label="Administration sections"', '</main>', 'the administrator screen');
   assert.match(main, /<main id=\{MAIN_CONTENT_ID\} tabIndex=\{-1\} style=\{\{ padding: [^}]+ \}\}>/, 'its main, with its screen inside');

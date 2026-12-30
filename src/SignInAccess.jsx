@@ -102,6 +102,10 @@ const signInSetWords = (student) => [
 const isNameMissing = (student) => student?.nameMissing === true || !hasStudentName(student);
 
 export default function SignInAccess({ signedInEmail, mode = 'teacher', onStudentIdentityChanged = null }) {
+  // A district administrator's Accounts tab (src/platform/roles/districtAdminScreens.js; off: folded away, the screen is
+  // today's): all their district's students, their district's teachers and their district's audit lines (design 2.2).
+  // Every change is the server's, which refuses another district's record.
+  const districtView = globalThis.__DISTRICT_ADMIN_SCREENS__ ? mode === 'districtAdmin' : false;
   const [access, setAccess] = useState({ students: [], classes: [], teachers: [], bootstrapTeachers: [], authority: {} });
   const [codes, setCodes] = useState([]);
   const [auditEvents, setAuditEvents] = useState([]);
@@ -142,6 +146,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const [alsoGoogle, setAlsoGoogle] = useState(false);
   // "Paste a list" is open (PASTED_LIST_ROSTERING).
   const [pastedRosterOpen, setPastedRosterOpen] = useState(false);
+  // "Set up your district" sent the person to one of the two forms here: once, when the lists above it have been drawn
+  // (roles/districtSetupScreens.js; off: folded away).
+  if (globalThis.__DISTRICT_SETUP_SCREENS__) {
+    // eslint-disable-next-line react/rules-of-hooks, prefer-rest-params -- a build constant: the same on every draw
+    useEffect(() => { if (!loading) arguments[0].openSetupForm?.(); }, [loading]);
+  }
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -158,16 +168,19 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         bootstrapTeachers: accessResult.bootstrapTeachers || [],
         authority: accessResult.authority || {},
         setupCodesOn: accessResult.setupCodesOn === true,
+        // A district administrator is told a list is empty only once it was read (off: folded away).
+        ...(districtView ? { loaded: true } : null),
       });
       setCodes(codeResult.codes || []);
-      if (mode === 'admin' && accessResult.authority?.isRootAdmin === true) {
+      if (districtView || (mode === 'admin' && accessResult.authority?.isRootAdmin === true)) {
         const audit = await teacherAdmin.listAdminAuditLog(40);
         setAuditEvents(audit.events || []);
+        if (districtView) setAccess((current) => ({ ...current, auditLoaded: true }));
       } else {
         setAuditEvents([]);
       }
     } catch (caught) {
-      setError(describeAuthError(caught));
+      setError(districtView ? 'Loading your district failed. Try again in a moment.' : describeAuthError(caught));
     } finally {
       setLoading(false);
     }
@@ -188,7 +201,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
       await refresh();
       return result;
     } catch (caught) {
-      setError(describeAuthError(caught));
+      setError(districtView ? `${describeAuthError(caught)} Nothing was changed.` : describeAuthError(caught));
       return null;
     } finally {
       setPendingAction(null);
@@ -223,7 +236,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
   const setupCodesOn = access.setupCodesOn === true;
   // Who may create a student here: the single form's condition, and "Paste a
   // list" uses this same one (it follows whoever the server's gate admits).
-  const canCreateStudents = adminMode && isRootAdmin;
+  const canCreateStudents = globalThis.__DISTRICT_SETUP_SCREENS__ ? districtView || (adminMode && isRootAdmin) : adminMode && isRootAdmin;
   const newStudentCheck = checkNewStudentAccount(newStudent);
   const newStudentIdProblem = studentIdDraftProblem(newStudent.studentId);
   const activeClasses = useMemo(
@@ -322,9 +335,11 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
 
   return (
     <div style={{ textAlign: 'left' }}>
-      <h2 style={{ marginTop: 0 }}>{adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
+      <h2 style={{ marginTop: 0 }}>{districtView ? 'Your district\u2019s accounts' : adminMode ? 'Administration' : typeof document !== 'undefined' && document.documentElement.dataset.teacherView === 'new' ? 'Accounts' : 'Student Access'}</h2>
       <p style={{ color: 'var(--mm-text-muted)', maxWidth: '80ch', lineHeight: 1.6 }}>
-        {adminMode
+        {districtView
+          ? 'Your district\u2019s students, whoever teaches them, and your district\u2019s teachers. You can change people of your own district only.'
+          : adminMode
           ? 'Give teachers access, look after student accounts, permanently delete a student’s records, and see who changed what.'
           : 'Students sign in with a school Google account, or with their MathMaster ID and a PIN they choose once using the code you give them.'}
       </p>
@@ -347,7 +362,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         </div>
       )}
 
-      {canCreateStudents && <section style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
+      {canCreateStudents && <section {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'student' } : null)} style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
         <h3 style={{ margin: '0 0 6px' }}>Create student account</h3>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>Use the student&apos;s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. The number becomes both the student&apos;s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student&apos;s row.</p>
         <form onSubmit={(event) => {
@@ -373,11 +388,11 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           <label style={{ fontSize: 'calc(12 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text)' }}>Class<select required value={newStudent.classId} onChange={(event) => setNewStudent((current) => ({ ...current, classId: event.target.value }))} style={{ ...inputStyle, width: '100%', marginTop: 5 }}><option value="">Choose a class…</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
           <button type="submit" disabled={pendingAction === 'student:create' || !newStudentCheck.ok} style={{ ...primaryButton, marginTop: newStudentIdProblem ? 'calc(31 * var(--mm-px))' : undefined, opacity: pendingAction === 'student:create' || !newStudentCheck.ok ? 0.55 : 1 }}>{pendingAction === 'student:create' ? 'Creating…' : 'Create Student Account'}</button>
         </form>
-        {!activeClasses.length && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>Create an active class under Classes &amp; rosters before adding a student.</p>}
+        {(districtView ? access.loaded && !activeClasses.length : !activeClasses.length) && <p style={{ margin: '12px 0 0', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))', fontWeight: 700 }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? 'Create a class under Classes before adding a student.' : 'Create an active class under Classes & rosters before adding a student.'}</p>}
         {PASTED_LIST_ROSTERING && <p style={{ margin: '14px 0 0' }}><button type="button" onClick={() => setPastedRosterOpen(true)} disabled={!activeClasses.length} style={quietButton} data-action="paste-a-list">Paste a list…</button></p>}
       </section>}
 
-      {!adminMode && setupCodesOn && <section style={card}>
+      {!districtView && !adminMode && setupCodesOn && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Set-up codes</h3>
         <p style={{ margin: '0 0 12px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
           Each student needs their own code the first time they sign in. Print a sheet for each class, cut out the slips and hand them out. The codes last 14 days, and each works once. Printing again gives new codes to the students who are still not set up, and their old slips stop working.
@@ -412,7 +427,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         </button>
       </section>}
 
-      {!adminMode && !setupCodesOn && <section style={card}>
+      {!districtView && !adminMode && !setupCodesOn && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Class join codes</h3>
         <p style={{ margin: '0 0 16px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
           Show the class&apos;s code on the board on day one. A student needs it once — to set their PIN or to connect a
@@ -461,15 +476,15 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
 
       <section style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '6px' }}>
-          <h3 style={{ margin: 0 }}>{adminMode ? 'Student accounts' : 'Student sign-in'}</h3>
-          <button type="button" style={quietButton} onClick={refresh} disabled={loading}>
+          <h3 style={{ margin: 0 }}>{districtView || adminMode ? 'Student accounts' : 'Student sign-in'}</h3>
+          {(globalThis.__DISTRICT_SETUP_SCREENS__ ? false : districtView) ? <><button type="button" style={{ ...quietButton, opacity: 0.6, cursor: 'not-allowed', marginLeft: 'auto' }} disabled aria-describedby="district-add-student-reason">Add a student</button><button type="button" style={quietButton} onClick={refresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh'}</button><p id="district-add-student-reason" style={{ flexBasis: '100%', margin: 0, padding: '9px 12px', borderRadius: '8px', background: 'var(--mm-warning-soft)', color: 'var(--mm-warning-text)', fontSize: 'calc(13 * var(--mm-px))' }}>New students are added by the MathMaster administrator for now.</p></> : <button type="button" style={quietButton} onClick={refresh} disabled={loading}>
             {loading ? 'Refreshing…' : 'Refresh'}
-          </button>
+          </button>}
         </div>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
           {loading
             ? 'Loading roster…'
-            : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
+            : districtView && !access.loaded ? 'The students could not be loaded. Press Refresh to try again.' : `${access.students.length} student${access.students.length === 1 ? '' : 's'} on the roster · ${needingSetup} still to set a PIN`}
         </p>
 
         {!loading && namelessCount > 0 && (
@@ -496,8 +511,8 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         />
 
         {/* Only about a search: an empty roster is counted above ("0 students on the roster"). */}
-        {!loading && search.trim() && filteredStudents.length === 0 && (
-          <p style={{ color: 'var(--mm-text-muted)' }}>No students match that search.</p>
+        {!loading && (districtView ? access.loaded && (search.trim() || !access.students.length) : search.trim()) && filteredStudents.length === 0 && (
+          <p style={{ color: 'var(--mm-text-muted)' }}>{districtView && !access.students.length ? globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no students yet. Create the first account above.' : 'Your district has no students yet. The MathMaster administrator adds them. Students in no class, or in a class not yet labelled with your district, are not shown here. The MathMaster administrator can see them.' : 'No students match that search.'}</p>
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
@@ -551,9 +566,9 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                   </div>
                 </div>
 
-                {adminMode && isRootAdmin && <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', flex: '1 1 390px' }}>
-                  <label style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', flex: '1 1 250px' }}>CLASS<select value={assignmentDraft.classId} onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [student.studentId]: { classId: event.target.value } }))} style={{ ...inputStyle, display: 'block', width: '100%', marginTop: 3, minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}><option value="">No class</option>{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
-                  <button type="button" disabled={assigning} onClick={() => runAction(`assign:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: assignmentDraft.classId }), () => { const target = activeClasses.find((entry) => entry.classId === assignmentDraft.classId); return `${studentLabel} was ${target ? `moved to ${target.name}` : 'removed from their class'}.`; })} style={{ ...quietButton, minHeight: 36, color: 'var(--mm-primary-text)', opacity: assigning ? 0.6 : 1 }}>{assigning ? 'Saving…' : 'Save class'}</button>
+                {(districtView || (adminMode && isRootAdmin)) && <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', flex: '1 1 390px' }}>
+                  <label style={{ fontSize: 'calc(10 * var(--mm-px))', fontWeight: 900, color: 'var(--mm-text-muted)', flex: '1 1 250px' }}>CLASS<select value={globalThis.__DISTRICT_SETUP_SCREENS__ && districtView && !activeClasses.some((entry) => entry.classId === assignmentDraft.classId) ? '' : assignmentDraft.classId} onChange={(event) => setAssignmentDrafts((current) => ({ ...current, [student.studentId]: { classId: event.target.value } }))} style={{ ...inputStyle, display: 'block', width: '100%', marginTop: 3, minHeight: 36, fontSize: 'calc(12 * var(--mm-px))' }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? <option value="" disabled>Choose a class…</option> : <option value="">No class</option>}{activeClasses.map((entry) => <option key={entry.classId} value={entry.classId}>{entry.name} · {entry.period}{entry.teacherOfRecord ? ` · ${entry.teacherOfRecord}` : ''}</option>)}</select></label>
+                  <button type="button" disabled={globalThis.__DISTRICT_SETUP_SCREENS__ && districtView ? assigning || !activeClasses.some((entry) => entry.classId === assignmentDraft.classId) : assigning} onClick={() => runAction(`assign:${student.studentId}`, () => teacherAdmin.setStudentClass({ studentId: student.studentId, classId: assignmentDraft.classId }), () => { const target = activeClasses.find((entry) => entry.classId === assignmentDraft.classId); return `${studentLabel} was ${target ? `moved to ${target.name}` : 'removed from their class'}.`; })} style={{ ...quietButton, minHeight: 36, color: 'var(--mm-primary-text)', opacity: assigning ? 0.6 : 1 }}>{assigning ? 'Saving…' : 'Save class'}</button>
                 </div>}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flexWrap: 'wrap' }}>
@@ -607,7 +622,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                     {resetting ? 'Working…' : setupCodesOn ? 'New set-up code' : 'Reset PIN'}
                   </button>
 
-                  {student.linkedEmail && (
+                  {!districtView && student.linkedEmail && (
                     <button
                       type="button"
                       style={{ ...quietButton, opacity: unlinking ? 0.6 : 1 }}
@@ -624,10 +639,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                       {unlinking ? 'Unlinking…' : 'Unlink Google'}
                     </button>
                   )}
-                  {adminMode && isRootAdmin && !student.mergedInto && (
+                  {(districtView || (adminMode && isRootAdmin)) && !student.mergedInto && (
                     <button type="button" onClick={() => setCombineTarget(student)} aria-label={`Combine with another account: ${studentLabel}`} style={quietButton}>Combine with another account…</button>
                   )}
-                  {adminMode && isRootAdmin && (
+                  {districtView ? (
+                    <button type="button" disabled={pendingAction === `status:${student.studentId}`} onClick={() => runAction(`status:${student.studentId}`, () => teacherAdmin.setStudentAccountStatus({ studentId: student.studentId, active: student.status === 'disabled' }), student.status === 'disabled' ? `${studentLabel} can sign in again.` : `${studentLabel} is turned off. Records kept.`)} style={quietButton}>{student.status === 'disabled' ? 'Turn on' : 'Turn off'}</button>
+                  ) : adminMode && isRootAdmin && (
                     <button type="button" aria-expanded={moreFor === student.studentId} aria-label={`More for ${studentLabel}`} onClick={() => setMoreFor(moreFor === student.studentId ? '' : student.studentId)} style={quietButton}>More…</button>
                   )}
                 </div>
@@ -671,14 +688,16 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         </div>
       </section>
 
-      {adminMode && isRootAdmin && <section style={card}>
+      {(districtView || (adminMode && isRootAdmin)) && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Teacher accounts</h3>
         <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>
-          Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of
-          their own students, and the lessons other teachers have made. Only the root administrator sees every student.
+          {districtView
+            ? globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district\u2019s teachers. Add one with the Google address they sign in with. They see the students in the classes you give them. A district administrator\u2019s access, yours included, is changed by the MathMaster administrator.' : 'Your district\u2019s teachers. You can turn a teacher\u2019s access on or off; a district administrator\u2019s access, yours included, is changed by the MathMaster administrator.'
+            : 'Each teacher listed here can sign in, unless marked Revoked. A teacher sees the roster, grades and work of their own students, and the lessons other teachers have made. Only the root administrator sees every student.'}
         </p>
 
-        <form
+        {(globalThis.__DISTRICT_SETUP_SCREENS__ ? true : !districtView) && <form
+          {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'teacher' } : null)}
           onSubmit={(event) => {
             event.preventDefault();
             if (!teacherEmail.trim()) return;
@@ -705,11 +724,11 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
           <button type="submit" style={{ ...primaryButton, opacity: pendingAction === 'teacher:add' ? 0.6 : 1 }} disabled={pendingAction === 'teacher:add'}>
             {pendingAction === 'teacher:add' ? 'Adding…' : 'Grant teacher access'}
           </button>
-        </form>
+        </form>}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-          {access.teachers.length === 0 && !loading && (
-            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>No teachers have been added in-app yet.</p>
+          {(districtView ? access.loaded && access.teachers.length === 0 && !loading : access.teachers.length === 0 && !loading) && (
+            <p style={{ color: 'var(--mm-text-muted)', margin: 0 }}>{districtView ? (globalThis.__DISTRICT_SETUP_SCREENS__ ? 'Your district has no teachers yet. Add the first one above.' : 'Your district has no teachers yet. The MathMaster administrator adds them.') : 'No teachers have been added in-app yet.'}</p>
           )}
           {access.teachers.map((teacher) => {
             const isSelf = signedInEmail && teacher.email === signedInEmail.toLowerCase();
@@ -728,12 +747,12 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                   borderRadius: '10px',
                 }}
               >
-                <div style={{ minWidth: 0, wordBreak: 'break-word' }}><div><strong>{teacher.email}</strong>{teacher.accessLevel === 'rootAdmin' && <span style={{ ...pill('#202124', '#fff'), marginLeft: 9 }}>Root admin</span>}{isSelf && <span style={{ ...pill('var(--mm-primary-soft)', 'var(--mm-primary-text)'), marginLeft: '9px' }}>You</span>}{!teacher.active && <span style={{ ...pill('var(--mm-surface-control)', 'var(--mm-text)'), marginLeft: '9px' }}>Revoked</span>}</div><div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{teacher.hasSignedIn ? `Last sign-in: ${teacher.lastSignInAt ? new Date(teacher.lastSignInAt).toLocaleString() : 'recorded account'}` : 'Has not signed in yet'}</div></div>
-                {teacher.accessLevel !== 'rootAdmin' && <label style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>
+                <div style={{ minWidth: 0, wordBreak: 'break-word' }}><div><strong>{teacher.email}</strong>{districtView ? teacher.accessLevel === 'districtAdmin' && <span style={{ ...pill('var(--mm-primary-soft)', 'var(--mm-primary-text)'), marginLeft: 9 }}>District administrator</span> : teacher.accessLevel === 'rootAdmin' && <span style={{ ...pill('#202124', '#fff'), marginLeft: 9 }}>Root admin</span>}{isSelf && <span style={{ ...pill('var(--mm-primary-soft)', 'var(--mm-primary-text)'), marginLeft: '9px' }}>You</span>}{!teacher.active && <span style={{ ...pill('var(--mm-surface-control)', 'var(--mm-text)'), marginLeft: '9px' }}>Revoked</span>}</div><div style={{ marginTop: 4, color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))' }}>{districtView ? (teacher.hasSignedIn ? 'Has signed in' : 'Has not signed in yet') : teacher.hasSignedIn ? `Last sign-in: ${teacher.lastSignInAt ? new Date(teacher.lastSignInAt).toLocaleString() : 'recorded account'}` : 'Has not signed in yet'}</div></div>
+                {(districtView ? !(isSelf || teacher.accessLevel === 'districtAdmin') : teacher.accessLevel !== 'rootAdmin') && <label style={{ display: 'flex', gap: 7, alignItems: 'center', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>
                   <input type="checkbox" checked={teacher.assignmentRepairer === true} disabled={busy || !teacher.active || isSelf} onChange={(event) => runAction(`teacher:${teacher.email}`, () => teacherAdmin.setAssignmentRepairerAccess(teacher.email, event.target.checked), `${teacher.email}'s Assignment Repairer capability was updated. Sign-in tokens will refresh on the next session.`)} />
                   Assignment Repairer · Can run Full Assignment Audit
                 </label>}
-                <button
+                {districtView && (isSelf || teacher.accessLevel === 'districtAdmin') ? <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>Changed by the MathMaster administrator</span> : <button
                   type="button"
                   style={{ ...quietButton, opacity: busy ? 0.6 : 1 }}
                   // Revoking your own access would lock you out of this page.
@@ -748,7 +767,7 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
                   }
                 >
                   {busy ? 'Working…' : teacher.active ? 'Revoke' : 'Restore'}
-                </button>
+                </button>}
               </div>
             );
           })}
@@ -774,15 +793,15 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
         </button>
       </section>}
 
-      {adminMode && isRootAdmin && <section style={card}>
+      {(districtView || (adminMode && isRootAdmin)) && <section style={card}>
         <h3 style={{ margin: '0 0 6px' }}>Administrative audit log</h3>
-        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.</p>
-        {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>No administrative actions recorded yet.</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
+        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>{districtView ? 'Your district\u2019s changes only, newest first. Changes made before your district\u2019s records were labelled are not shown.' : 'Recent privileged account-management actions. Student erasure receipts do not retain deleted instructional data.'}</p>
+        {auditEvents.length === 0 ? <p style={{ color: 'var(--mm-text-muted)' }}>{districtView ? (loading ? 'Loading your district\u2019s changes…' : access.auditLoaded ? 'No changes recorded for your district yet.' : 'The changes could not be loaded. Press Refresh to try again.') : 'No administrative actions recorded yet.'}</p> : <div role="region" aria-label="Administrative audit log entries" tabIndex={0} style={{ overflowX: 'auto' }}><table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'calc(12 * var(--mm-px))' }}><thead><tr style={{ background: 'var(--mm-surface-sunken)' }}><th style={{ textAlign: 'left', padding: 9 }}>When</th><th style={{ textAlign: 'left' }}>Actor</th><th style={{ textAlign: 'left' }}>Action</th><th style={{ textAlign: 'left' }}>Target / receipt</th></tr></thead><tbody>{auditEvents.map((event) => <tr key={event.id} style={{ borderBottom: '1px solid var(--mm-border-soft)' }}><td style={{ padding: 9 }}>{event.createdAt ? new Date(event.createdAt).toLocaleString() : '—'}</td><td>{event.actorEmail || '—'}</td><td>{String(event.action || '').replaceAll('_', ' ')}</td><td>{event.target || '—'}</td></tr>)}</tbody></table></div>}
       </section>}
 
       {madeCodes && <Suspense fallback={null}><SetupCodeSheet made={madeCodes} onClose={() => setMadeCodes(null)} /></Suspense>}
 
-      {combineTarget && adminMode && isRootAdmin && (
+      {(districtView ? combineTarget : combineTarget && adminMode && isRootAdmin) && (
         <Suspense fallback={null}>
           <CombineAccountsDialog
             keepStudent={combineTarget}

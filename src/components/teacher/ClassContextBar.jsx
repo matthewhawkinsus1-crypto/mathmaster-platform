@@ -112,7 +112,7 @@ export default function ClassContextBar({
     return (
       <div style={{ ...surface, color: 'var(--mm-text-muted)' }}>
         <span style={{ fontWeight: 800 }}>No classes yet.</span>
-        {noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{isRootAdmin ? 'Create a class in Administration' : 'Ask your administrator to create a class'} so rosters, pacing and grades have somewhere to live.</span>}
+        {globalThis.__DISTRICT_SETUP_SCREENS__ && arguments[0].administersDistrict ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{noClassOfTheirs ? 'You teach no class. Your district\u2019s classes are in Administration.' : 'Create your district\u2019s first class in Administration.'}</span> : noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{isRootAdmin ? 'Create a class in Administration' : 'Ask your administrator to create a class'} so rosters, pacing and grades have somewhere to live.</span>}
       </div>
     );
   }

@@ -108,8 +108,8 @@ test('the gradebook and Administration: busy and named while their code arrives,
   const grades = region(workspace, "{teacherTab === 'grades' && !gradebookGrid && (", "{teacherTab === 'gradeTransfer'", 'the Grades screen');
   assert.ok(grades.indexOf('<h2 style={{ marginTop: 0 }}>Gradebook and Evidence</h2>') < grades.indexOf('gradebook.module ?'), 'the heading stands while the gradebook arrives');
   assert.match(grades, /\) : \(\s*<div aria-busy="true">\s*<p role="status"[^>]*>[\s\S]*?'Opening the gradebook…'/);
-  const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {", "\n  }\n", 'the administrator screen');
-  assert.match(admin, /^if \(teacherWorkspaceMode === 'administration' && rootAdminUiEligible\) \{\s*if \(administration\.failure\) throw administration\.failure;/);
+  const admin = region(workspace, "if (teacherWorkspaceMode === 'administration' && (globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)) {", "\n  }\n", 'the administrator screen');
+  assert.match(admin, /^if \(teacherWorkspaceMode === 'administration' && \(globalThis\.__DISTRICT_ADMIN_SCREENS__ \? \(rootAdminUiEligible \|\| user\.districtAdmin === true\) : rootAdminUiEligible\)\) \{\s*if \(administration\.failure\) throw administration\.failure;/);
   assert.match(admin, /<main id=\{MAIN_CONTENT_ID\} tabIndex=\{-1\} aria-busy="true"[^>]*>\s*<p role="status"[^>]*>[\s\S]*?'Opening Administration…'/);
   const panels = read('src/app/teacher/teacherPanels.js');
   for (const [name, file] of [['gradebookView', 'gradebookTabView.jsx'], ['administrationView', 'administrationView.jsx'], ['assignmentsView', 'assignmentsTabView.jsx']]) {

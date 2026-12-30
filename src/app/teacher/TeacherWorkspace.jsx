@@ -338,8 +338,10 @@ export default function TeacherWorkspace({
   const rootAdminUiEligible = user.canAdminister === true;
   const isRootAdmin = user.isRootAdmin === true;
   // The administrator's screen (./administrationView.jsx), asked for as soon
-  // as the workspace draws for the one account that can open it.
-  const administration = useOnDemandCode(administrationView, rootAdminUiEligible);
+  // as the workspace draws for the one account that can open it. With the district administrators' screens on
+  // (src/platform/roles/districtAdminScreens.js), a district administrator opens it too, with their two tabs; off,
+  // each of these four places folds to exactly today's `rootAdminUiEligible`.
+  const administration = useOnDemandCode(administrationView, (globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible));
   // The district gradebook connector's bridges to the MathMaster extension (TEAMS attendance, sync and
   // emails), on every screen: its own chunk (./DistrictConnectorBridges.jsx), drawn in both returns below.
   // With them, the hold on the last step's notice (./AnsweredNotices.jsx).
@@ -601,7 +603,7 @@ export default function TeacherWorkspace({
     && visibleAssignmentIds.every((id) => selectedAssignmentIds.has(id));
 
 
-  if (teacherWorkspaceMode === 'administration' && rootAdminUiEligible) {
+  if (teacherWorkspaceMode === 'administration' && (globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible)) {
     if (administration.failure) throw administration.failure;
     if (administration.module) {
       const administrationScreen = administration.module.renderAdministration({
@@ -748,6 +750,7 @@ export default function TeacherWorkspace({
       classes={classes}
       allClasses={allClasses}
       noClassOfTheirs={noClassOfTheirs}
+      {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { administersDistrict: user.districtAdmin === true } : null)}
       teacherUid={auth.session?.uid || user.uid || ''}
       teacherEmail={user.email || ''}
       teacherLabel={user.displayName || user.name || user.email || 'Your teacher'}
@@ -758,7 +761,7 @@ export default function TeacherWorkspace({
       onRecommendPersonalPath={handlePersonalPathRecommendation}
       pathInterventionBusyStudentId={pathInterventionBusyStudentId}
       onOpenWeeklyPath={() => setTeacherTab('weeklyPath')}
-      onOpenAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
+      onOpenAdministration={(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible) ? () => setTeacherWorkspaceMode('administration') : null}
       onUnlockDOL={handleUnlockDOLForClass}
       dolUnlockBusyKey={dolUnlockBusyKey}
       onGrantDOLAttempt={handleGrantDOLAttemptForClass}
@@ -1078,7 +1081,7 @@ export default function TeacherWorkspace({
               onFind={() => setQuickSearchOpen(true)}
               user={user}
               onClassicView={() => newView.setOn(false)}
-              onAdministration={rootAdminUiEligible ? () => setTeacherWorkspaceMode('administration') : null}
+              onAdministration={(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible) ? () => setTeacherWorkspaceMode('administration') : null}
               onLogout={logOut}
             />
         )}
@@ -1106,7 +1109,7 @@ export default function TeacherWorkspace({
               <span>Find…</span>
               <kbd style={{ padding: '1px 5px', border: '1px solid var(--mm-border)', borderRadius: 4, background: 'var(--mm-surface-sunken)', color: 'var(--mm-text-muted)', fontSize: 'calc(11 * var(--mm-px))', fontFamily: 'inherit' }}>{/Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
             </button>
-            {rootAdminUiEligible && <div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
+            {(globalThis.__DISTRICT_ADMIN_SCREENS__ ? (rootAdminUiEligible || user.districtAdmin === true) : rootAdminUiEligible) && <div role="group" aria-label={globalThis.__DISTRICT_ADMIN_SCREENS__ && !rootAdminUiEligible ? 'District administrator workspace' : 'Root administrator workspace'} style={{ display: 'inline-flex', padding: 3, borderRadius: 9, background: 'var(--mm-surface-control)', border: '1px solid var(--mm-border)' }}><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-primary-soft)', color: 'var(--mm-primary-text)', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('administration')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: 'var(--mm-text)', cursor: 'pointer', fontWeight: 900 }}>Administration</button></div>}
             {/* The switch to the new teacher view: this teacher's own choice, off until pressed. */}
             <button type="button" onClick={() => newView.setOn(true)} style={{ padding: '8px 13px', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', border: '1px solid var(--mm-border)', borderRadius: 8, cursor: 'pointer', fontWeight: 700 }}>Try the new teacher view</button>
             <button onClick={logOut} style={{ padding: '8px 16px', background: 'var(--mm-surface)', color: 'var(--mm-danger)', border: '1px solid #d93025', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>Log Out</button>
@@ -1192,6 +1195,7 @@ export default function TeacherWorkspace({
                 classes={classes}
                 allClasses={allClasses}
                 noClassOfTheirs={noClassOfTheirs}
+                {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { administersDistrict: user.districtAdmin === true } : null)}
                 isRootAdmin={rootAdminUiEligible}
                 students={allStudents}
                 activeClassId={activeClass.classId}

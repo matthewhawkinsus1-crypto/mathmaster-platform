@@ -352,7 +352,7 @@ export default function TeacherHome({ allStudents = [], studentIdentityIndex = n
       ) : !(globalThis.__TEACHER_FIRST_DAY__ && firstDay.firstStep && !currentClass) && (!noClassYet || noClassOfTheirs) && (
         <div className="tw-card tw-card--muted" style={{ marginBottom: 16 }}>
           <strong>No class is in session right now.</strong>
-          {noClassOfTheirs ? <div className="tw-small tw-muted">{NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
+          {noClassOfTheirs ? <div className="tw-small tw-muted">{globalThis.__DISTRICT_SETUP_SCREENS__ && arguments[0].administersDistrict ? 'You teach no class. Your district\u2019s classes are in Administration.' : NO_CLASS_OF_YOUR_OWN}</div> : <div className="tw-small tw-muted">Choose a class above to open its page, or pick one in the class bar to see its lessons and live room here.</div>}
         </div>
       )}
 

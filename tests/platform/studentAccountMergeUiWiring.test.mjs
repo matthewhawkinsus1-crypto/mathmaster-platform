@@ -19,12 +19,14 @@ const ACCESS = code('src/SignInAccess.jsx');
 const DIALOG = code('src/components/admin/CombineAccountsDialog.jsx');
 const STORE = code('src/platform/admin/studentAccountMergeStore.js');
 
-test('Sign-in Access offers the action to the root administrator only, and loads the dialog only when it is opened', () => {
+// With the district administrators' screens on (src/platform/roles/districtAdminScreens.js), a district administrator
+// is offered it too, for their own district's students (design 2.2); the server refuses another district's.
+test('Sign-in Access offers the action to the root administrator only (and, with the district administrators\' screens on, a district administrator), and loads the dialog only when it is opened', () => {
   assert.match(ACCESS, /const CombineAccountsDialog = lazy\(\(\) => import\('\.\/components\/admin\/CombineAccountsDialog\.jsx'\)\);/);
   assert.doesNotMatch(ACCESS, /import\s+CombineAccountsDialog\s+from/, 'never a static import: it would load with the screen');
-  const action = region(ACCESS, '{adminMode && isRootAdmin && !student.mergedInto && (', '</button>', 'the Combine action');
+  const action = region(ACCESS, '{(districtView || (adminMode && isRootAdmin)) && !student.mergedInto && (', '</button>', 'the Combine action');
   assert.match(action, /onClick=\{\(\) => setCombineTarget\(student\)\}/);
-  const mount = region(ACCESS, '{combineTarget && adminMode && isRootAdmin && (', '{deleteTarget && adminMode && isRootAdmin && (', 'the dialog mount');
+  const mount = region(ACCESS, '{(districtView ? combineTarget : combineTarget && adminMode && isRootAdmin) && (', '{deleteTarget && adminMode && isRootAdmin && (', 'the dialog mount');
   assert.match(mount, /<Suspense fallback=\{null\}>\s*<CombineAccountsDialog/);
   assert.match(mount, /keepStudent=\{combineTarget\}/);
   // After a merge the roster is read again, so the retired account shows as combined.

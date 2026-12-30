@@ -375,7 +375,8 @@ test('a corrected name in Sign-In Access refetches the compact roster', () => {
   const teacherWorkspace = teacherWorkspaceSource();
   assert.match(app, /\n {8}refreshTeacherRosterAfterNameChange=\{refreshTeacherRosterAfterNameChange\}\n/);
   const renders = [...teacherWorkspace.matchAll(/<SignInAccess\b[^>]*\/>/g)].map(([element]) => element);
-  assert.equal(renders.length, 2);
+  // The teacher's, the administrator's and (the district administrators' screens) a district administrator's.
+  assert.equal(renders.length, 3);
   for (const element of renders) assert.match(element, /onStudentIdentityChanged=\{refreshTeacherRosterAfterNameChange\}/);
   assert.match(app, /const refreshTeacherRosterAfterNameChange = \(\) => fetchTeacherRosterSummaries\(\)\s*\.catch\(/);
 });

@@ -228,7 +228,7 @@ export default function NewTeacherHome({ homeProps, onOpenTab, onOpenStudentWork
         <section aria-labelledby="tn-no-class" className="tn-first">
           <h3 id="tn-no-class" className="tn-needs__title">No classes yet</h3>
           <p>Rosters, pacing, grades and weekly goals all belong to a class. Only an administrator can create one.</p>
-          {isRootAdmin && onOpenAdministration
+          {(globalThis.__DISTRICT_SETUP_SCREENS__ ? isRootAdmin || homeProps.administersDistrict === true : isRootAdmin) && onOpenAdministration
             ? <button type="button" className="tw-btn tw-btn--primary" onClick={onOpenAdministration}>Open Administration</button>
             : <p>If you should have a class, reload this page. If it is still not here, ask your administrator to give you one.</p>}
         </section>

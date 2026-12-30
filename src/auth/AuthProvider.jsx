@@ -61,6 +61,8 @@ function toSession(firebaseUser, claims, resolution) {
     isRootAdmin: claims.rootAdmin === true && claims.admin === true,
     serverSaysAdmin: resolution?.rootAdmin,
     assignmentRepairer: claims.assignmentRepairer === true,
+    // A district administrator's label, for their screens (platform/roles/districtAdminScreens.js). Off: folded away.
+    ...(globalThis.__DISTRICT_ADMIN_SCREENS__ ? { districtAdmin: claims.role === 'teacher' && claims.districtAdmin === true } : null),
   };
 }
 

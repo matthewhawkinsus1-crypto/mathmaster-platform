@@ -358,7 +358,7 @@ test('Test F: a corrected name reaches every screen through one roster callable 
   // Both Student Access mounts are wired to the refetch, and the refetch is the roster callable.
   const mounts = TEACHER_WORKSPACE.match(/<SignInAccess\b[^>]*\/>/g) || [];
   assert.match(APP, /\n {8}refreshTeacherRosterAfterNameChange=\{refreshTeacherRosterAfterNameChange\}\n/);
-  assert.equal(mounts.length, 2, 'teacher Student Access and the admin accounts screen');
+  assert.equal(mounts.length, 3, 'teacher Student Access, the admin accounts screen and (the district administrators\' screens) a district administrator\'s');
   mounts.forEach((mount) => assert.match(mount, /onStudentIdentityChanged=\{refreshTeacherRosterAfterNameChange\}/));
   const refresh = region(APP, 'const refreshTeacherRosterAfterNameChange = ', ';\n', 'refreshTeacherRosterAfterNameChange');
   assert.match(refresh, /^const refreshTeacherRosterAfterNameChange = \(\) => fetchTeacherRosterSummaries\(\)\s*\.catch\(/);

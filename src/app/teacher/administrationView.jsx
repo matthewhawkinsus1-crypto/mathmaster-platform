@@ -18,6 +18,7 @@ import { MAIN_CONTENT_ID, SkipToContent } from '../../components/common/pageChro
 import { app } from '../../firebaseApp.js';
 import { adminSectionsFor, isLiveProject } from '../../platform/runtime/liveProject.js';
 import { tabKeyTarget } from '../../platform/interaction/tabListKeys.js';
+import { openSetupForm } from '../../platform/roles/openSetupForm.js';
 
 // The administrator's five sections, as a tab list (TT27): the selected tab is
 // the one Tab stop, the arrow keys, Home and End move focus between the tabs
@@ -73,14 +74,14 @@ export function renderAdministration(scope) {
     user,
   } = scope;
   return (
-      <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: '20px' }}>
+      <div style={{ fontFamily: '"Segoe UI", sans-serif', backgroundColor: 'var(--mm-surface-control)', minHeight: '100vh', padding: globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'clamp(8px, 3vw, 20px)' : '20px' }}>
         <SkipToContent />
         <div style={{ maxWidth: 1260, margin: '0 auto', background: 'var(--mm-surface)', borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,.06)', overflow: 'hidden', overflowWrap: 'anywhere' }}>
           <header style={{ padding: '22px clamp(14px, 4vw, 28px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, flexWrap: 'wrap', borderBottom: '1px solid var(--mm-border-soft)', background: '#202124', color: '#fff' }}>
-            <div><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.08em', color: '#c6dafc' }}>ROOT ADMINISTRATOR</div><h1 style={{ margin: '4px 0 0', fontSize: 'calc(25 * var(--mm-px))', color: 'inherit' }}>MathMaster Administration</h1><p style={{ margin: '4px 0 0', color: '#dadce0', fontSize: 'calc(13 * var(--mm-px))' }}>{user.email}</p></div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><div role="group" aria-label="Root administrator workspace" style={{ display: 'inline-flex', flexWrap: 'wrap', padding: 3, borderRadius: 9, background: '#3c4043', border: '1px solid #5f6368' }}><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('teacher')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: '#e8eaed', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontWeight: 900 }}>Administration</button></div><button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }} style={{ padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Open Demo Experience</button><button onClick={handleLogout} style={{ padding: '9px 13px', background: 'transparent', color: '#f28b82', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8, fontWeight: 900 }}>Log Out</button></div>
+            <div><div style={{ fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, letterSpacing: '.08em', color: '#c6dafc' }}>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'DISTRICT ADMINISTRATOR' : 'ROOT ADMINISTRATOR'}</div><h1 style={{ margin: '4px 0 0', fontSize: 'calc(25 * var(--mm-px))', color: 'inherit' }}>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'District Administration' : 'MathMaster Administration'}</h1><p style={{ margin: '4px 0 0', color: '#dadce0', fontSize: 'calc(13 * var(--mm-px))' }}>{user.email}</p></div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><div role="group" aria-label={globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? 'District administrator workspace' : 'Root administrator workspace'} style={{ display: 'inline-flex', flexWrap: 'wrap', padding: 3, borderRadius: 9, background: '#3c4043', border: '1px solid #5f6368' }}><button type="button" aria-pressed="false" onClick={() => setTeacherWorkspaceMode('teacher')} style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'transparent', color: '#e8eaed', fontWeight: 900 }}>Teacher View</button><button type="button" aria-pressed="true" style={{ padding: '6px 10px', border: 0, borderRadius: 6, background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontWeight: 900 }}>Administration</button></div>{globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? null : <button type="button" onClick={() => { setTeacherWorkspaceMode('teacher'); setTeacherTab('demo'); }} style={{ padding: '9px 13px', border: '1px solid var(--mm-accent-border)', borderRadius: 8, background: 'var(--mm-accent-subtle)', color: 'var(--mm-accent-text)', fontWeight: 900 }}>Open Demo Experience</button>}<button onClick={handleLogout} style={{ padding: '9px 13px', background: 'transparent', color: '#f28b82', border: '1px solid var(--mm-error-border-soft)', borderRadius: 8, fontWeight: 900 }}>Log Out</button></div>
           </header>
-          <div role="tablist" aria-label="Administration sections" className="mm-admin-tabs" onKeyDown={moveBetweenAdminTabs} style={{ display: 'flex', gap: 8, padding: '14px clamp(14px, 4vw, 28px) 0', flexWrap: 'wrap' }}>
+          {globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? districtTabList({ adminTab, setAdminTab }) : <div role="tablist" aria-label="Administration sections" className="mm-admin-tabs" onKeyDown={moveBetweenAdminTabs} style={{ display: 'flex', gap: 8, padding: '14px clamp(14px, 4vw, 28px) 0', flexWrap: 'wrap' }}>
             {ADMIN_TABS.map(([id, label]) => (
               <button
                 key={id}
@@ -96,8 +97,8 @@ export function renderAdministration(scope) {
                 {label}
               </button>
             ))}
-          </div>
-          <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
+          </div>}
+          {globalThis.__DISTRICT_ADMIN_SCREENS__ && user.districtAdmin === true && user.canAdminister !== true ? districtMain({ ClassesAdmin, SignInAccess, adminTab, setAdminTab, refreshTeacherRosterAfterNameChange, user }) : <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
             <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={ADMIN_TABS.some(([id]) => id === adminTab) ? adminTabId(adminTab) : undefined} aria-label={ADMIN_TABS.some(([id]) => id === adminTab) ? undefined : 'Pre-production reset'}>
             {/* Platform health is on the landing section, not a sixth tab: the
                 owner sees a crash alert on opening Administration, and the
@@ -135,8 +136,58 @@ export function renderAdministration(scope) {
               />
             )}
             </div>
-          </main>
+          </main>}
         </div>
       </div>
+  );
+}
+
+// THE DISTRICT ADMINISTRATOR'S TWO TABS (docs/design/district-admin-2026-12/design.md, 2.1 and 2.2; the switch
+// src/platform/roles/districtAdminScreens.js, off: neither helper is reached and neither is built). Their own
+// district's classes, and its students, teachers and audit lines; nothing else of the five tabs. Every action is the
+// server's, which refuses another district's record (the ROLE_SWITCHES.districtAdminGates work). The page around them,
+// header included, is today's administrator's own (renderAdministration above), with the district's words: one dark
+// header, written once (scripts/audit-theme-colors.mjs counts it once, as today).
+const DISTRICT_SECTIONS = [['classes', 'Classes'], ['accounts', 'Accounts']];
+const districtTab = (adminTab) => (DISTRICT_SECTIONS.some(([id]) => id === adminTab) ? adminTab : 'classes');
+// The form "Set up your district" sent the person to (platform/roles/districtSetupScreens.js), until they choose a tab.
+let wantedSetupForm = null;
+const openWantedSetupForm = () => { if (wantedSetupForm && openSetupForm(wantedSetupForm)) wantedSetupForm = null; };
+const goToSetupForm = (setAdminTab) => (id) => {
+  if (id === 'class') { openSetupForm(id); return; }
+  wantedSetupForm = id;
+  setAdminTab('accounts');
+};
+function districtTabList({ adminTab, setAdminTab }) {
+  const tab = districtTab(adminTab);
+  return (
+          <div role="tablist" aria-label="Administration sections" className="mm-admin-tabs" onKeyDown={moveBetweenAdminTabs} style={{ display: 'flex', gap: 8, padding: '14px clamp(14px, 4vw, 28px) 0', flexWrap: 'wrap' }}>
+            {DISTRICT_SECTIONS.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                id={adminTabId(id)}
+                aria-selected={tab === id}
+                aria-controls={ADMIN_PANEL_ID}
+                tabIndex={tab === id ? 0 : -1}
+                onClick={() => { if (globalThis.__DISTRICT_SETUP_SCREENS__) wantedSetupForm = null; setAdminTab(id); }}
+                style={{ minHeight: 40, padding: '8px 16px', borderRadius: '9px 9px 0 0', cursor: 'pointer', border: '1px solid var(--mm-border)', borderBottom: 0, background: tab === id ? 'var(--mm-surface)' : 'var(--mm-surface-control)', color: tab === id ? 'var(--mm-primary-text)' : 'var(--mm-text)', fontWeight: 900, fontSize: 'calc(14 * var(--mm-px))' }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+  );
+}
+function districtMain({ ClassesAdmin, SignInAccess, adminTab, setAdminTab, refreshTeacherRosterAfterNameChange, user }) {
+  const tab = districtTab(adminTab);
+  return (
+          <main id={MAIN_CONTENT_ID} tabIndex={-1} style={{ padding: 'clamp(14px, 4vw, 28px)' }}>
+            <div id={ADMIN_PANEL_ID} role="tabpanel" aria-labelledby={adminTabId(tab)}>
+            {tab === 'classes' && <ClassesAdmin mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { onOpenForm: goToSetupForm(setAdminTab) } : null)} />}
+            {tab === 'accounts' && <SignInAccess signedInEmail={user.email} mode="districtAdmin" {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { openSetupForm: openWantedSetupForm } : null)} onStudentIdentityChanged={refreshTeacherRosterAfterNameChange} />}
+            </div>
+          </main>
   );
 }

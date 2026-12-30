@@ -2328,6 +2328,7 @@ function App() {
             accessLevel: session.accessLevel,
             isRootAdmin: session.isRootAdmin === true,
             canAdminister: offersAdministration(session),
+            ...(globalThis.__DISTRICT_ADMIN_SCREENS__ ? { districtAdmin: session.districtAdmin === true } : null),
           });
           setResumeAction(null);
           return;

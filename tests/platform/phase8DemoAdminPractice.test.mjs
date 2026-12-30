@@ -87,7 +87,7 @@ test('root Administration remains discoverable to the account the server names a
   // The Administration entry is the teacher's screen, its own module since G2.
   const teacherWorkspaceSource = readFileSync(new URL('../../src/app/teacher/TeacherWorkspace.jsx', import.meta.url), 'utf8');
   assert.match(teacherWorkspaceSource, /const rootAdminUiEligible = user\.canAdminister === true;/);
-  assert.match(teacherWorkspaceSource, /teacherWorkspaceMode === 'administration' && rootAdminUiEligible/);
+  assert.match(teacherWorkspaceSource, /teacherWorkspaceMode === 'administration' && \(globalThis\.__DISTRICT_ADMIN_SCREENS__ \? \(rootAdminUiEligible \|\| user\.districtAdmin === true\) : rootAdminUiEligible\)/);
   assert.match(adminUiSource, /Create Student Account/);
   assert.match(adminUiSource, /setStudentClass/);
   assert.match(authServiceSource, /createStudentAccount/);

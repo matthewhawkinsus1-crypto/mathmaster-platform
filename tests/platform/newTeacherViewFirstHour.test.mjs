@@ -78,7 +78,8 @@ test('the classic Home offers "Open Administration" only to someone who has it: 
   assert.equal(offered.length, 2);
   offered[0].props.onClick();
   assert.deepEqual(opened, ['admin']);
-  // Home's own, the classic and the new: Administration opens only for a root administrator (TeacherWorkspace).
+  // Home's own, the classic and the new: Administration opens only for a root administrator (TeacherWorkspace), and,
+  // with DISTRICT_ADMIN_SCREENS on, for a district administrator, who has it too: without the second half their button goes.
   const workspace = teacherWorkspaceSource();
-  assert.match(workspace, /onOpenWeeklyPath=\{\(\) => setTeacherTab\('weeklyPath'\)\}\s*onOpenAdministration=\{rootAdminUiEligible \? \(\) => setTeacherWorkspaceMode\('administration'\) : null\}/);
+  assert.match(workspace, /onOpenWeeklyPath=\{\(\) => setTeacherTab\('weeklyPath'\)\}\s*onOpenAdministration=\{\(globalThis\.__DISTRICT_ADMIN_SCREENS__ \? \(rootAdminUiEligible \|\| user\.districtAdmin === true\) : rootAdminUiEligible\) \? \(\) => setTeacherWorkspaceMode\('administration'\) : null\}/);
 });

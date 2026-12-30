@@ -43,7 +43,10 @@ test('the five sections sit in one tab panel named by the selected tab, inside t
   }
   assert.match(workspace, /const ADMIN_PANEL_ID = 'admin-section-panel';/);
   assert.match(workspace, /const adminTabId = \(id\) => `admin-tab-\$\{id\}`;/);
-  assert.equal((workspace.match(/\['(classes|accounts|coverage|ai|reset)', '/g) || []).length, 5, 'five sections');
+  // Counted in the administrator's own list: a district administrator's two sections (Classes, Accounts) are a
+  // separate list, behind DISTRICT_ADMIN_SCREENS (districtAdminScreens.test.mjs).
+  const sections = region(workspace, 'const ADMIN_SECTIONS =', '];', 'the administrator\'s sections');
+  assert.equal((sections.match(/\['(classes|accounts|coverage|ai|reset)', '/g) || []).length, 5, 'five sections');
 });
 
 // Teacher features walk, item 1: on a phone the five tabs wrapped one under another, 246px of an 844px screen, and

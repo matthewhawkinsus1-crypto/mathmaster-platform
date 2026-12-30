@@ -174,7 +174,8 @@ test('a malformed claim, or no session at all, answers no district and never thr
 
 test('the claims are read in one place: toSession; the module reads none', () => {
   assert.doesNotMatch(read(MODULE), /\bclaims\b|getIdTokenResult/);
-  assert.equal(read('src/auth/AuthProvider.jsx').match(/claims\.district/g)?.length, 1);
+  // (The word boundary: claims.districtAdmin, the district administrators' screens' label, is not the district.)
+  assert.equal(read('src/auth/AuthProvider.jsx').match(/claims\.district\b/g)?.length, 1);
   assert.equal(read(MODULE).match(/session\??\.district/g)?.length, 3, 'callerDistrict reads the session\'s district');
 });
 
