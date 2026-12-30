@@ -857,6 +857,10 @@ The answer box asks the step whether it may take the cursor. Yes as a part opens
 
 `pass3-student-screens-2` PASS, 19 commands. `browser-accessibility-keyboard-and-names`: 24 commands 0, and `calculatorKeyboard.mjs` red once, "1366x768: ArrowUp moves up". Run again alone, eight times on main and eight with the nine: 0 every time. The check waits a fixed 80 thousandths of a second after the key and the unit suite ran beside it, so timing is likely; not proved.
 
+## ROW 55 ON THE RELEASE LINE, 30 December, 07:55 UTC
+
+`claude/lane-after-release-set` at `6d31bab280fc`. One ordered folder: [`slice-patches/row-55-on-6d31bab2/`](../../../slice-patches/row-55-on-6d31bab2/README.md), with the order, checksums, yeses and what moved. **End tree `ed8a2649e983`.** Ledger in one step 0, order 0 after each, lint 0; 2,014 tests in 178 platform files pass, 0 fail; first load by content -760, -785, -725 bytes. Under way: the whole unit suite, audit three's read, one look at the sign-in patches in a browser. Then `teacher-new-view` and the sign-in job.
+
 ## THE FIFTEEN NOW: after the fourth joined set, 26 December, 14:19 UTC
 
 **Audit three, 14:12 UTC: the sixteen CONFIRMED** on `1d0c8fcc1c88`, end tree `d4513af9d293`, the four new cuts among them.

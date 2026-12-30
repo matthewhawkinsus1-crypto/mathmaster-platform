@@ -1,0 +1,58 @@
+diff --git a/docs/plans/switch-ledger/src/auth/authErrorText.js.json b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+index 08f49c7dd..a544b9206 100644
+--- a/docs/plans/switch-ledger/src/auth/authErrorText.js.json
++++ b/docs/plans/switch-ledger/src/auth/authErrorText.js.json
+@@ -2,6 +2,7 @@
+ {"key":"048948c275356ab4","at":"+36","box":"a","what":"Sign-in never shows the sign-in library's own text: an empty password is asked for, and a failure with no sentence of its own gets a plain one. Owner's yes: Q347, with Q591's words where they apply"},
+ {"key":"05785452f6d5989e","at":"+60,4","box":"a","what":"Sign-in never shows the sign-in library's own text: an empty password is asked for, and a failure with no sentence of its own gets a plain one. Owner's yes: Q347, with Q591's words where they apply"},
+ {"key":"16c9ac74dddef9ec","at":"+44,3","box":"a","what":"Sign-in never shows the sign-in library's own text: an empty password is asked for, and a failure with no sentence of its own gets a plain one. Owner's yes: Q347, with Q591's words where they apply"},
++{"key":"1717710c9bb19472","at":"+40,3","box":"a","what":"A sign-in failure whose code is a number gets a sentence instead of silence. Owner's yes: Q347"},
+ {"key":"6ea701c0f1f932f8","at":"+33,2","box":"a","what":"Sign-in never shows the sign-in library's own text: an empty password is asked for, and a failure with no sentence of its own gets a plain one. Owner's yes: Q347, with Q591's words where they apply"},
+ {"key":"8d62a85704a523aa","at":"+16,4","box":"d","what":"Words for two sign-in failures that showed the SDK's own code."},
+ {"key":"a6237c2c1d20a0e8","at":"+32,4","box":"d","what":"Knows the SDK's message that is only its code."},
+diff --git a/src/auth/authErrorText.js b/src/auth/authErrorText.js
+index eabbfaf92..5025a1882 100644
+--- a/src/auth/authErrorText.js
++++ b/src/auth/authErrorText.js
+@@ -37,7 +37,9 @@ const SDK_MESSAGE = /^Firebase: /;
+ 
+ export function describeAuthError(error) {
+   if (!error) return 'Something went wrong. Try again.';
+-  const code = error.code || '';
++  // As text: the browser's own errors carry a number (18 when it refuses storage),
++  // and a number stopped this function, so the person was told nothing at all.
++  const code = String(error.code || '');
+   // Callable errors carry a server-written message that is already specific
+   // ("3 attempts left", "ask your teacher for the current code"). Prefer it —
+   // unless it is only the code again ("internal", "unavailable"), which is
+diff --git a/tests/platform/signInNumericErrorCode.test.mjs b/tests/platform/signInNumericErrorCode.test.mjs
+new file mode 100644
+index 000000000..287aa4dfd
+--- /dev/null
++++ b/tests/platform/signInNumericErrorCode.test.mjs
+@@ -0,0 +1,25 @@
++/*
++ * AN ERROR WHOSE CODE IS A NUMBER GETS A SENTENCE, NOT SILENCE (review of a new teacher's first hour, finding 61).
++ *
++ * A browser set to block all site data refuses with a DOMException whose code is 18. describeAuthError
++ * stopped on it, the failure was never set, and the sign-in form stayed as it was and said nothing.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++
++import { describeAuthError } from '../../src/auth/authErrorText.js';
++
++test('a browser\'s own refusal is told in a plain sentence', () => {
++  const refusal = new DOMException("Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.", 'SecurityError');
++  assert.equal(refusal.code, 18);
++  const { warn } = console;
++  console.warn = () => {};
++  try {
++    assert.equal(describeAuthError(refusal), 'Something went wrong. Try again.');
++    for (const code of [0, 18, 404, null, undefined]) assert.equal(typeof describeAuthError({ code, message: 'a text' }), 'string');
++  } finally { console.warn = warn; }
++});
++
++test('a code that is a word still finds its sentence', () => {
++  assert.equal(describeAuthError({ code: 'auth/network-request-failed' }), 'No connection. Check the network and try again.');
++});

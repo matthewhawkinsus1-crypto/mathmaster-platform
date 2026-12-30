@@ -1,0 +1,105 @@
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSkillsTab.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSkillsTab.jsx.json
+new file mode 100644
+index 000000000..09afe6073
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/CaseSkillsTab.jsx.json
+@@ -0,0 +1,5 @@
++[
++{"key":"24e2005189b5cd5f","at":"+40,10","box":"a","what":"Case review, Skills: the student's skills first, the same rules folded away in plain words. Needs the owner's yes"},
++{"key":"bb24c71faa75ca58","at":"+55","box":"a","what":"Case review, Skills: the student's skills first, the same rules folded away in plain words. Needs the owner's yes"},
++{"key":"c78fe78546b131fe","at":"+32,0","box":"a","what":"Case review, Skills: the student's skills first, the same rules folded away in plain words. Needs the owner's yes"}
++]
+diff --git a/src/components/teacher/caseReview/CaseSkillsTab.jsx b/src/components/teacher/caseReview/CaseSkillsTab.jsx
+index d92f1638e..b50c529f1 100644
+--- a/src/components/teacher/caseReview/CaseSkillsTab.jsx
++++ b/src/components/teacher/caseReview/CaseSkillsTab.jsx
+@@ -30,11 +30,6 @@ export default function CaseSkillsTab({ model }) {
+     <>
+       <section className="cr-section" aria-labelledby="cr-skill-findings">
+         <h2 id="cr-skill-findings">Skill &amp; standard findings</h2>
+-        <p className="cr-note">
+-          Fixed rules, grade-level work only, at least {rules.minScored} scored questions per standard: strongest ≥ {rules.strongAtOrAbove}% final accuracy;
+-          needs additional instruction &lt; {rules.instructionBelow}%; persistent errors when ≥ {rules.persistent.minNotCorrect} questions and ≥ {Math.round(rules.persistent.minShare * 100)}% end
+-          not correct; improvement after retries when ≥ {rules.retry.minCorrected} and ≥ {Math.round(rules.retry.minShare * 100)}% are corrected later. {rules.note}
+-        </p>
+         <div className="cr-grid-2">
+           <FindingList title="Comparatively strongest" entries={findings.strongest} empty="No standard meets the rule in this selection." />
+           <FindingList title="Needs additional instruction" entries={findings.needsInstruction} empty="No standard meets the rule in this selection." />
+@@ -42,12 +37,22 @@ export default function CaseSkillsTab({ model }) {
+           <FindingList title="Improvement after retries" entries={findings.improvedAfterRetry} empty="No standard meets the rule in this selection." />
+         </div>
+         {findings.limitedEvidence.length > 0 && <p className="cr-note">Limited evidence (no finding): {findings.limitedEvidence.map((entry) => `${entry.code} (${entry.attempted})`).join(', ')}.</p>}
++        <details className="cr-note">
++          <summary>How these are chosen</summary>
++          <p>Only standards with at least {rules.minScored} answered questions are judged, and only grade-level work counts. Modified work is shown beside each standard and never mixed in.</p>
++          <ul>
++            <li>Comparatively strongest: {rules.strongAtOrAbove}% or higher after all tries. The top three are listed.</li>
++            <li>Needs additional instruction: below {rules.instructionBelow}% after all tries.</li>
++            <li>Persistent errors: {rules.persistent.minNotCorrect} or more questions still not fully right when the tries ran out or the lesson closed, and at least {Math.round(rules.persistent.minShare * 100)}% of the questions answered.</li>
++            <li>Improvement after retries: {rules.retry.minCorrected} or more questions not fully right at first and fully right later, and at least {Math.round(rules.retry.minShare * 100)}% of the questions answered.</li>
++          </ul>
++        </details>
+       </section>
+ 
+       {prerequisites.length > 0 && (
+         <section className="cr-section" aria-labelledby="cr-prereqs">
+           <h2 id="cr-prereqs">Prerequisites of the standards needing attention</h2>
+-          <p className="cr-note">From MathMaster&apos;s authored prerequisite map (teacher-reviewable; not a TEA claim) and prerequisite standards authored on the questions. Each is described by this student&apos;s own evidence — never as the reason for a result.</p>
++          <p className="cr-note">What each standard builds on, from MathMaster&apos;s own list and from the questions. The list is not from the state (TEA). Each is described by this student&apos;s own evidence — never as the reason for a result.</p>
+           {prerequisites.map((entry) => (
+             <div key={entry.code} className="cr-card">
+               <h3>{entry.code}</h3>
+diff --git a/tests/platform/caseSkillsOpenOnSkills.test.mjs b/tests/platform/caseSkillsOpenOnSkills.test.mjs
+new file mode 100644
+index 000000000..20236b7b3
+--- /dev/null
++++ b/tests/platform/caseSkillsOpenOnSkills.test.mjs
+@@ -0,0 +1,48 @@
++// CASE REVIEW, SKILLS: THE STUDENT'S SKILLS FIRST, THE RULES BEHIND ONE PRESS AND IN PLAIN WORDS.
++//
++// The tab opened on "persistent errors when ≥ 2 questions and ≥ 40% end not correct…". The rules are the same and are
++// still all there, in numbers; the findings they choose are the same.
++import test, { after, before } from 'node:test';
++import assert from 'node:assert/strict';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++let vite; let Tab;
++before(async () => {
++  const { createServer } = await import('vite');
++  vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
++  Tab = (await vite.ssrLoadModule('/src/components/teacher/caseReview/CaseSkillsTab.jsx')).default;
++});
++after(async () => { await vite?.close(); });
++
++const rules = { minScored: 3, strongAtOrAbove: 81, instructionBelow: 72, persistent: { minNotCorrect: 2, minShare: 0.43 }, retry: { minCorrected: 4, minShare: 0.36 }, note: 'internal note' };
++const model = {
++  skills: {
++    skills: [], rules, untagged: {}, platformInferred: {},
++    findings: { strongest: [{ code: 'A.5A', description: 'Solve linear equations.', reason: '100% on 13.' }], needsInstruction: [], persistentError: [], improvedAfterRetry: [], limitedEvidence: [] },
++    prerequisites: [{ code: 'A.5C', prerequisites: [] }],
++  },
++};
++const words = () => renderToStaticMarkup(React.createElement(Tab, { model })).replace(/<!-- -->/g, '');
++
++test('the skills come before the rules, and the rules are folded away', () => {
++  const html = words();
++  assert.ok(html.indexOf('A.5A') > 0 && html.indexOf('A.5A') < html.indexOf('How these are chosen'));
++  assert.match(html, /<details class="cr-note"><summary>How these are chosen<\/summary>/);
++  assert.doesNotMatch(html, /<details[^>]* open/);
++});
++
++test('every rule is still said, with the numbers the findings use', () => {
++  const html = words();
++  for (const said of [
++    'at least 3 answered questions', '81% or higher after all tries', 'below 72% after all tries',
++    '2 or more questions still not fully right when the tries ran out or the lesson closed, and at least 43% of the questions answered',
++    '4 or more questions not fully right at first and fully right later, and at least 36% of the questions answered',
++    'only grade-level work counts',
++  ]) assert.ok(html.includes(said), said);
++});
++
++test('no program words or signs', () => {
++  assert.doesNotMatch(words(), /[≥]|&lt; ?\d|end not correct|teacher-reviewable|TEA claim/);
++  assert.ok(words().includes('The list is not from the state (TEA).'));
++});
