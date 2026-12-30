@@ -175,12 +175,15 @@ mkc('6.2B', 'value-inside-an-absolute-equation', {
 });
 
 mkc('6.2B', 'absolute-value-row-that-fails', {
+  familyVersion: 3,
   difficultyBand: 5, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'One row below does not record $\\left|a\\right| + \\left|b\\right|$ correctly. What should it read?',
   stimulus: {
     kind: 'table',
-    columns: ['a', 'b', 'Recorded'],
-    rows: [['-{{a1}}', '{{b1}}', '{{r1}}'], ['-{{a2}}', '-{{b2}}', '{{rBad}}'], ['{{a3}}', '-{{b3}}', '{{r3}}']],
+    table: {
+      headers: ['a', 'b', 'Recorded'],
+      rows: [['-{{a1}}', '{{b1}}', '{{r1}}'], ['-{{a2}}', '-{{b2}}', '{{rBad}}'], ['{{a3}}', '-{{b3}}', '{{r3}}']],
+    },
   },
   generator: {
     parameters: {
@@ -970,13 +973,9 @@ mkc('6.4A', 'multiplying-rule-behind-a-shared-pair', {
 });
 
 mkc('6.4A', 'input-where-two-rules-differ-by-a-set-amount', {
-  difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table',
+  familyVersion: 3,
+  difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   prompt: 'Rule A is $y = {{a}}x$ and Rule B is $y = x + {{b}}$. At which listed input does A exceed B by ${{gap}}$?',
-  stimulus: {
-    kind: 'table',
-    columns: ['Input'],
-    rows: [['{{k}}'], ['{{i_low}}'], ['{{i_high}}'], ['{{i_odd}}']],
-  },
   generator: {
     parameters: {
       a: { type: 'int', min: 3, max: 8 },
@@ -1108,12 +1107,15 @@ mkc('6.7A', 'diagnosing-a-squared-product', {
 // Independent and dependent quantities.
 
 mkc('6.6A', 'column-that-a-rate-change-moves', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'interpretation', representation: 'table',
   prompt: 'The table records two shifts. Which column changes if the pay rate changes but the hours do not?',
   stimulus: {
     kind: 'table',
-    columns: ['Hours', 'Parts made', 'Pay'],
-    rows: [['{{h}}', '{{parts}}', '$\\${{pay}}$'], ['{{h2}}', '{{parts2}}', '$\\${{pay2}}$']],
+    table: {
+      headers: ['Hours', 'Parts made', 'Pay'],
+      rows: [['{{h}}', '{{parts}}', '$\\${{pay}}$'], ['{{h2}}', '{{parts2}}', '$\\${{pay2}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -1198,12 +1200,15 @@ mkc('6.6A', 'claim-that-ignores-a-fixed-charge', {
 // Writing an equation that fits a table of pairs.
 
 mkc('6.6B', 'value-of-the-rule-at-zero', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'interpretation', representation: 'table',
   prompt: 'Every row follows one rule of the form $y = kx + b$. What is $y$ when $x$ is zero?',
   stimulus: {
     kind: 'table',
-    columns: ['x', 'y'],
-    rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{y3}}']],
+    table: {
+      headers: ['x', 'y'],
+      rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{y3}}']],
+    },
   },
   generator: {
     parameters: {
@@ -1703,13 +1708,9 @@ mkc('6.10B', 'value-where-two-expressions-meet', {
 });
 
 mkc('6.10B', 'value-that-clears-two-conditions', {
-  difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table',
+  familyVersion: 3,
+  difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   prompt: 'Which listed value satisfies both ${{a}}x \\le {{t}}$ and $x > {{lo}}$?',
-  stimulus: {
-    kind: 'table',
-    columns: ['Value'],
-    rows: [['{{vk}}'], ['{{lo}}'], ['{{tooBig}}'], ['{{tooSmall}}']],
-  },
   generator: {
     parameters: {
       a: { type: 'int', min: 3, max: 9 },
@@ -1811,13 +1812,9 @@ mkc('6.11', 'point-behind-a-reflection-distance', {
 });
 
 mkc('6.11', 'point-farther-from-one-axis-than-the-other', {
-  difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table',
+  familyVersion: 3,
+  difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'symbolic',
   prompt: 'Which listed point sits farther from the horizontal axis than from the vertical axis?',
-  stimulus: {
-    kind: 'table',
-    columns: ['Point'],
-    rows: [['$({{x1}}, -{{y1}})$'], ['$(-{{x2}}, {{y2}})$'], ['$({{x3}}, {{y3}})$'], ['$(-{{x4}}, -{{y4}})$']],
-  },
   generator: {
     parameters: {
       x1: { type: 'int', min: 2, max: 9 },
@@ -2194,12 +2191,15 @@ mkc('6.7C', 'constant-behind-a-simplified-pair', {
 });
 
 mkc('6.7C', 'what-a-table-of-values-settles', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'The table evaluates $E$ and $F$ at three inputs. What does it show?',
   stimulus: {
     kind: 'table',
-    columns: ['x', 'E', 'F'],
-    rows: [['{{x1}}', '{{e1}}', '{{e1}}'], ['{{x2}}', '{{e2}}', '{{e2}}'], ['{{x3}}', '{{e3}}', '{{f3}}']],
+    table: {
+      headers: ['x', 'E', 'F'],
+      rows: [['{{x1}}', '{{e1}}', '{{e1}}'], ['{{x2}}', '{{e2}}', '{{e2}}'], ['{{x3}}', '{{e3}}', '{{f3}}']],
+    },
   },
   generator: {
     parameters: {
@@ -2298,17 +2298,20 @@ mkc('6.7D', 'largest-common-factor-of-a-pair', {
 });
 
 mkc('6.7D', 'row-that-misuses-a-property', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Three rows rewrite an expression correctly and one does not. Which row is wrong?',
   stimulus: {
     kind: 'table',
-    columns: ['Row', 'Rewritten as'],
-    rows: [
-      ['$1$', '${{a}} + (x + {{b}}) = ({{a}} + x) + {{b}}$'],
-      ['$2$', '${{a}}(x + {{b}}) = {{a}}x + {{ab}}$'],
-      ['$3$', '${{a}} \\times ({{b}} \\times x) = ({{a}} \\times {{b}}) \\times ({{a}} \\times x)$'],
-      ['$4$', '${{a}}x + {{b}}x = ({{a}} + {{b}})x$'],
-    ],
+    table: {
+      headers: ['Row', 'Rewritten as'],
+      rows: [
+        ['$1$', '${{a}} \\times ({{b}} \\times x) = ({{a}} \\times {{b}}) \\times ({{a}} \\times x)$'],
+        ['$2$', '${{a}}(x + {{b}}) = {{a}}x + {{ab}}$'],
+        ['$3$', '${{a}} + (x + {{b}}) = ({{a}} + x) + {{b}}$'],
+        ['$4$', '${{a}}x + {{b}}x = ({{a}} + {{b}})x$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -2319,13 +2322,13 @@ mkc('6.7D', 'row-that-misuses-a-property', {
     constraints: ['a!=b', 'a>1'],
   },
   choices: [
-    { label: 'Row $3$', correct: true },
-    { label: 'Row $1$', error: 'orderOfOperations' },
+    { label: 'Row $1$', correct: true },
+    { label: 'Row $3$', error: 'orderOfOperations' },
     { label: 'Row $2$', error: 'incompleteFactoring' },
     { label: 'Row $4$', error: 'operationInverted' },
   ],
-  reasoning: ['Multiplication distributes over addition, not over another multiplication.', 'Row $3$ multiplies by ${{a}}$ twice, so it is ${{a}}$ times too large.'],
-  answerSummary: { headline: 'Distributing works across a sum, never across a product.', text: 'Row $3$ is wrong.' },
+  reasoning: ['Multiplication distributes over addition, not over another multiplication.', 'Row $1$ multiplies by ${{a}}$ twice, so it is ${{a}}$ times too large.'],
+  answerSummary: { headline: 'Distributing works across a sum, never across a product.', text: 'Row $1$ is wrong.' },
   hint: 'Try each rewrite with a small value of $x$.',
   feedback: 'Regrouping a sum and collecting like terms are both sound.',
 });
@@ -2407,13 +2410,15 @@ mkc('6.8C', 'trapezoid-formula-without-the-halving', {
 // Solving area and volume problems.
 
 mkc('6.8D', 'how-much-more-the-second-plate-covers', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'table',
   prompt: 'The table lists two trapezoidal plates. How much more does the second cover?',
   stimulus: {
     kind: 'table',
-    columns: ['Plate', 'Parallel edges (cm)', 'Height (cm)'],
-    rows: [['first', '${{a1}}$ and ${{b1}}$', '${{h1}}$'], ['second', '${{a2}}$ and ${{b2}}$', '${{h2}}$']],
+    table: {
+      headers: ['Plate', 'Parallel edges (cm)', 'Height (cm)'],
+      rows: [['first', '${{a1}}$ and ${{b1}}$', '${{h1}}$'], ['second', '${{a2}}$ and ${{b2}}$', '${{h2}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -2557,17 +2562,20 @@ mkc('7.2', 'value-fitting-three-conditions', {
 });
 
 mkc('7.2', 'row-that-sorts-a-value-wrongly', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'errorAnalysis', representation: 'table',
   prompt: 'Each row claims the smallest set a value belongs to. Which row is wrong?',
   stimulus: {
     kind: 'table',
-    columns: ['Row', 'Value', 'Smallest set claimed'],
-    rows: [
-      ['$1$', '${{w}}$', 'whole numbers'],
-      ['$2$', '$-{{a}}$', 'integers'],
-      ['$3$', '$\\frac{{{n}}}{{{d}}}$', 'integers'],
-      ['$4$', '$-\\frac{{{n}}}{{{d}}}$', 'rational numbers'],
-    ],
+    table: {
+      headers: ['Row', 'Value', 'Smallest set claimed'],
+      rows: [
+        ['$1$', '${{w}}$', 'whole numbers'],
+        ['$2$', '$-{{a}}$', 'integers'],
+        ['$3$', '$-\\frac{{{n}}}{{{d}}}$', 'rational numbers'],
+        ['$4$', '$\\frac{{{n}}}{{{d}}}$', 'integers'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -2579,13 +2587,13 @@ mkc('7.2', 'row-that-sorts-a-value-wrongly', {
     constraints: ['gcd(n,d)==1', 'n<d'],
   },
   choices: [
-    { label: 'Row $3$', correct: true },
+    { label: 'Row $4$', correct: true },
     { label: 'Row $1$', error: 'usedGivenValue' },
     { label: 'Row $2$', error: 'signError' },
-    { label: 'Row $4$', error: 'partialTotal' },
+    { label: 'Row $3$', error: 'partialTotal' },
   ],
   reasoning: ['$\\frac{{{n}}}{{{d}}}$ is not a whole number of units, so it is not an integer.', 'The smallest set it belongs to is the rational numbers.'],
-  answerSummary: { headline: 'A fraction in lowest terms with a denominator above one is never an integer.', text: 'Row $3$ is wrong.' },
+  answerSummary: { headline: 'A fraction in lowest terms with a denominator above one is never an integer.', text: 'Row $4$ is wrong.' },
   hint: 'Ask whether each value could be written without a fraction bar.',
   feedback: 'A negative whole number really is an integer, so that row is sound.',
 });
@@ -2660,17 +2668,20 @@ mkc('7.3A', 'number-behind-a-negative-fraction-product', {
 });
 
 mkc('7.3A', 'which-calculation-lands-highest', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table',
   prompt: 'Which of the listed calculations has the greatest value?',
   stimulus: {
     kind: 'table',
-    columns: ['Calculation'],
-    rows: [
-      ['$-\\frac{{{a}}}{{{b}}} \\div {{c}}$'],
-      ['$-\\frac{{{a}}}{{{b}}} \\times {{c}}$'],
-      ['$-\\frac{{{a}}}{{{b}}} - {{c}}$'],
-      ['$-\\frac{{{a}}}{{{b}}} \\times {{c}} \\times {{c}}$'],
-    ],
+    table: {
+      headers: ['Calculation'],
+      rows: [
+        ['$-\\frac{{{a}}}{{{b}}} \\times {{c}}$'],
+        ['$-\\frac{{{a}}}{{{b}}} \\div {{c}}$'],
+        ['$-\\frac{{{a}}}{{{b}}} - {{c}}$'],
+        ['$-\\frac{{{a}}}{{{b}}} \\times {{c}} \\times {{c}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -2696,12 +2707,15 @@ mkc('7.3A', 'which-calculation-lands-highest', {
 // Constant rates and proportional relationships.
 
 mkc('7.4A', 'average-rate-across-two-stretches', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'table',
   prompt: 'The table records one machine working at two rates. What was its average rate?',
   stimulus: {
     kind: 'table',
-    columns: ['Stretch', 'Crates an hour', 'Hours'],
-    rows: [['first', '${{a}}$', '${{t1}}$'], ['second', '${{b}}$', '${{t2}}$']],
+    table: {
+      headers: ['Stretch', 'Crates an hour', 'Hours'],
+      rows: [['first', '${{a}}$', '${{t1}}$'], ['second', '${{b}}$', '${{t2}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -2957,17 +2971,20 @@ mkc('7.5B', 'diameter-behind-a-measured-roll', {
 });
 
 mkc('7.5B', 'row-that-measures-from-the-radius', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'errorAnalysis', representation: 'table', courseId: 'grade7',
   prompt: 'Each row records how far a wheel rolls in one turn, with $\\pi$ as $\\frac{22}{7}$. Which row is wrong?',
   stimulus: {
     kind: 'table',
-    columns: ['Row', 'Diameter (cm)', 'One turn (cm)'],
-    rows: [
-      ['$1$', '${{d1}}$', '${{c1}}$'],
-      ['$2$', '${{d2}}$', '${{c2}}$'],
-      ['$3$', '${{d3}}$', '${{cBad}}$'],
-      ['$4$', '${{d4}}$', '${{c4}}$'],
-    ],
+    table: {
+      headers: ['Row', 'Diameter (cm)', 'One turn (cm)'],
+      rows: [
+        ['$1$', '${{d1}}$', '${{c1}}$'],
+        ['$2$', '${{d3}}$', '${{cBad}}$'],
+        ['$3$', '${{d2}}$', '${{c2}}$'],
+        ['$4$', '${{d4}}$', '${{c4}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -2985,13 +3002,13 @@ mkc('7.5B', 'row-that-measures-from-the-radius', {
     constraints: ['u1!=u2', 'u2!=u4', 'u1!=u4', 'u3>1'],
   },
   choices: [
-    { label: 'Row $3$', correct: true },
+    { label: 'Row $2$', correct: true },
     { label: 'Row $1$', error: 'usedGivenValue' },
-    { label: 'Row $2$', error: 'diameterForRadius' },
+    { label: 'Row $3$', error: 'diameterForRadius' },
     { label: 'Row $4$', error: 'operationInverted' },
   ],
-  reasoning: ['One turn covers $\\frac{22}{7}$ times the diameter.', 'Row $3$ records $\\frac{22}{7}$ times the radius instead, which is half as far.'],
-  answerSummary: { headline: '$\\pi$ multiplies the diameter, not the radius.', text: 'Row $3$ is wrong.' },
+  reasoning: ['One turn covers $\\frac{22}{7}$ times the diameter.', 'Row $2$ records $\\frac{22}{7}$ times the radius instead, which is half as far.'],
+  answerSummary: { headline: '$\\pi$ multiplies the diameter, not the radius.', text: 'Row $2$ is wrong.' },
   hint: 'Divide each recorded distance by its diameter and see what you get.',
   feedback: 'The other rows all give $\\frac{22}{7}$ when divided through.',
 });
@@ -4525,17 +4542,20 @@ mkc('8.2C', 'reading-behind-a-multiple', {
 });
 
 mkc('8.2C', 'largest-of-four-readings', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table', courseId: 'grade8',
   prompt: 'Which of the listed readings is the largest?',
   stimulus: {
     kind: 'table',
-    columns: ['Reading'],
-    rows: [
-      ['${{a}} \\times 10^{{{e}}}$'],
-      ['${{b}} \\times 10^{{{e}}}$'],
-      ['${{c}} \\times 10^{{{eLow}}}$'],
-      ['${{d}} \\times 10^{{{eLow2}}}$'],
-    ],
+    table: {
+      headers: ['Reading'],
+      rows: [
+        ['${{c}} \\times 10^{{{eLow}}}$'],
+        ['${{b}} \\times 10^{{{e}}}$'],
+        ['${{a}} \\times 10^{{{e}}}$'],
+        ['${{d}} \\times 10^{{{eLow2}}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -4812,17 +4832,20 @@ mkc('8.3B', 'second-length-under-the-same-dilation', {
 });
 
 mkc('8.3B', 'row-that-scales-the-wrong-quantity', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'errorAnalysis', representation: 'table', courseId: 'grade8',
   prompt: 'Each row records what a dilation of factor ${{k}}$ does. Which row is wrong?',
   stimulus: {
     kind: 'table',
-    columns: ['Row', 'Quantity', 'After the dilation'],
-    rows: [
-      ['$1$', 'a side of ${{s}}$ cm', '${{ks}}$ cm'],
-      ['$2$', 'a perimeter of ${{p}}$ cm', '${{kp}}$ cm'],
-      ['$3$', 'an area of ${{A}}$ square cm', '${{kA}}$ square cm'],
-      ['$4$', 'an angle of ${{ang}}$ degrees', '${{ang}}$ degrees'],
-    ],
+    table: {
+      headers: ['Row', 'Quantity', 'After the dilation'],
+      rows: [
+        ['$1$', 'a side of ${{s}}$ cm', '${{ks}}$ cm'],
+        ['$2$', 'a perimeter of ${{p}}$ cm', '${{kp}}$ cm'],
+        ['$3$', 'an area of ${{A}}$ square cm', '${{kA}}$ square cm'],
+        ['$4$', 'an angle of ${{ang}}$ degrees', '${{ang}}$ degrees'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -5004,17 +5027,20 @@ mkc('8.4A', 'run-that-reaches-a-given-rise', {
 });
 
 mkc('8.4A', 'triangle-that-cannot-sit-on-the-line', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'errorAnalysis', representation: 'table', courseId: 'grade8',
   prompt: 'Three of these slope triangles sit on one line and one cannot. Which one?',
   stimulus: {
     kind: 'table',
-    columns: ['Triangle', 'Rise', 'Run'],
-    rows: [
-      ['A', '${{r1}}$', '${{n1}}$'],
-      ['B', '${{r2}}$', '${{n2}}$'],
-      ['C', '${{rBad}}$', '${{n3}}$'],
-      ['D', '${{r4}}$', '${{n4}}$'],
-    ],
+    table: {
+      headers: ['Triangle', 'Rise', 'Run'],
+      rows: [
+        ['A', '${{rBad}}$', '${{n3}}$'],
+        ['B', '${{r2}}$', '${{n2}}$'],
+        ['C', '${{r1}}$', '${{n1}}$'],
+        ['D', '${{r4}}$', '${{n4}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -5032,13 +5058,13 @@ mkc('8.4A', 'triangle-that-cannot-sit-on-the-line', {
     constraints: ['n1!=n2', 'n2!=n4', 'n1!=n4', 'off>1', '(m*n3+off)%n3!=0'],
   },
   choices: [
-    { label: 'Triangle C', correct: true },
-    { label: 'Triangle A', error: 'usedGivenValue' },
+    { label: 'Triangle A', correct: true },
+    { label: 'Triangle C', error: 'usedGivenValue' },
     { label: 'Triangle B', error: 'partialTotal' },
     { label: 'Triangle D', error: 'ratioReversed' },
   ],
-  reasoning: ['Three of the triangles give a rise-to-run ratio of ${{m}}$.', 'Triangle C gives ${{rBad}}$ over ${{n3}}$, which is not ${{m}}$.'],
-  answerSummary: { headline: 'Every slope triangle on a line shares one ratio.', text: 'Triangle C cannot sit on it.' },
+  reasoning: ['Three of the triangles give a rise-to-run ratio of ${{m}}$.', 'Triangle A gives ${{rBad}}$ over ${{n3}}$, which is not ${{m}}$.'],
+  answerSummary: { headline: 'Every slope triangle on a line shares one ratio.', text: 'Triangle A cannot sit on it.' },
   hint: 'Divide each rise by its run.',
   feedback: 'A larger triangle is not a steeper one as long as the ratio matches.',
 });
@@ -5148,12 +5174,15 @@ mkc('8.4B', 'positive-points-called-proportional', {
 // Rate of change and value at zero.
 
 mkc('8.4C', 'value-further-along-a-line-from-a-table', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'table', courseId: 'grade8',
   prompt: 'Every row follows one linear rule. What is $y$ when $x$ is ${{xq}}$?',
   stimulus: {
     kind: 'table',
-    columns: ['x', 'y'],
-    rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{y3}}']],
+    table: {
+      headers: ['x', 'y'],
+      rows: [['{{x1}}', '{{y1}}'], ['{{x2}}', '{{y2}}'], ['{{x3}}', '{{y3}}']],
+    },
   },
   generator: {
     parameters: {
@@ -5251,13 +5280,15 @@ mkc('8.4C', 'claim-about-a-tank-that-starts-full', {
 // The constant of proportionality.
 
 mkc('8.5A', 'gap-between-two-constants', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'table', courseId: 'grade8',
   prompt: 'Each row records one proportional relationship. By how much does the first constant exceed the second?',
   stimulus: {
     kind: 'table',
-    columns: ['Relationship', 'x', 'y'],
-    rows: [['first', '${{x1}}$', '${{y1}}$'], ['second', '${{x2}}$', '${{y2}}$']],
+    table: {
+      headers: ['Relationship', 'x', 'y'],
+      rows: [['first', '${{x1}}$', '${{y1}}$'], ['second', '${{x2}}$', '${{y2}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -5636,12 +5667,15 @@ mkc('8.5F', 'fact-that-settles-proportionality', {
 // Functions.
 
 mkc('8.5G', 'pair-that-would-break-the-function', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'interpretation', representation: 'table', courseId: 'grade8',
   prompt: 'The table lists a relation. Adding which pair would stop it being a function?',
   stimulus: {
     kind: 'table',
-    columns: ['Input', 'Output'],
-    rows: [['${{x1}}$', '${{y1}}$'], ['${{x2}}$', '${{y2}}$'], ['${{x3}}$', '${{y3}}$']],
+    table: {
+      headers: ['Input', 'Output'],
+      rows: [['${{x1}}$', '${{y1}}$'], ['${{x2}}$', '${{y2}}$'], ['${{x3}}$', '${{y3}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -6453,17 +6487,20 @@ mkc('8.7C', 'gate-height-a-brace-demands', {
 });
 
 mkc('8.7C', 'gate-that-cannot-take-its-brace', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'errorAnalysis', representation: 'table', courseId: 'grade8',
   prompt: 'Three of these gates take the brace listed beside them and one does not. Which row is wrong?',
   stimulus: {
     kind: 'table',
-    columns: ['Row', 'Width (cm)', 'Height (cm)', 'Brace (cm)'],
-    rows: [
-      ['$1$', '${{a1}}$', '${{b1}}$', '${{c1}}$'],
-      ['$2$', '${{a2}}$', '${{b2}}$', '${{c2}}$'],
-      ['$3$', '${{a3}}$', '${{b3}}$', '${{cBad}}$'],
-      ['$4$', '${{a4}}$', '${{b4}}$', '${{c4}}$'],
-    ],
+    table: {
+      headers: ['Row', 'Width (cm)', 'Height (cm)', 'Brace (cm)'],
+      rows: [
+        ['$1$', '${{a1}}$', '${{b1}}$', '${{c1}}$'],
+        ['$2$', '${{a2}}$', '${{b2}}$', '${{c2}}$'],
+        ['$3$', '${{a4}}$', '${{b4}}$', '${{c4}}$'],
+        ['$4$', '${{a3}}$', '${{b3}}$', '${{cBad}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -6482,13 +6519,13 @@ mkc('8.7C', 'gate-that-cannot-take-its-brace', {
     constraints: ['off>1', 'k1!=k2', 'k3!=k4'],
   },
   choices: [
-    { label: 'Row $3$', correct: true },
+    { label: 'Row $4$', correct: true },
     { label: 'Row $1$', error: 'usedGivenValue' },
     { label: 'Row $2$', error: 'partialTotal' },
-    { label: 'Row $4$', error: 'ratioReversed' },
+    { label: 'Row $3$', error: 'ratioReversed' },
   ],
-  reasoning: ['In three rows the two sides squared add to the brace squared.', 'Row $3$ needs a brace of $17 \\times {{k3}}$ cm, so the one listed is too long.'],
-  answerSummary: { headline: 'Square the two sides and compare with the brace squared.', text: 'Row $3$ is wrong.' },
+  reasoning: ['In three rows the two sides squared add to the brace squared.', 'Row $4$ needs a brace of $17 \\times {{k3}}$ cm, so the one listed is too long.'],
+  answerSummary: { headline: 'Square the two sides and compare with the brace squared.', text: 'Row $4$ is wrong.' },
   hint: 'Test each row against the theorem in turn.',
   feedback: 'The other three rows are all right-angled as listed.',
 });
@@ -7235,17 +7272,20 @@ mkc('A.2C', 'total-of-the-two-intercepts', {
 });
 
 mkc('A.2C', 'equation-that-is-the-same-line', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table', courseId: 'algebra1',
   prompt: 'Which of the listed equations describes the same line as ${{a}}x + {{b}}y = {{c}}$?',
   stimulus: {
     kind: 'table',
-    columns: ['Equation'],
-    rows: [
-      ['${{a2}}x + {{b2}}y = {{c2}}$'],
-      ['${{a2}}x + {{b}}y = {{c2}}$'],
-      ['${{a}}x + {{b2}}y = {{c}}$'],
-      ['${{a2}}x + {{b2}}y = {{c}}$'],
-    ],
+    table: {
+      headers: ['Equation'],
+      rows: [
+        ['${{a2}}x + {{b}}y = {{c2}}$'],
+        ['${{a2}}x + {{b2}}y = {{c2}}$'],
+        ['${{a}}x + {{b2}}y = {{c}}$'],
+        ['${{a2}}x + {{b2}}y = {{c}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -8206,12 +8246,15 @@ mkc('A.5B', 'inequality-with-the-same-solutions', {
 // Solving a system.
 
 mkc('A.5C', 'total-of-the-two-solutions', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'procedural', representation: 'table', courseId: 'algebra1',
   prompt: 'Solve the system in the table. What is $x + y$?',
   stimulus: {
     kind: 'table',
-    columns: ['Equation'],
-    rows: [['${{a}}x + {{b}}y = {{c1}}$'], ['${{a2}}x - {{d}}y = {{c2}}$']],
+    table: {
+      headers: ['Equation'],
+      rows: [['${{a}}x + {{b}}y = {{c1}}$'], ['${{a2}}x - {{d}}y = {{c2}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -9016,17 +9059,20 @@ mkc('A.10D', 'largest-factor-of-a-binomial', {
 });
 
 mkc('A.10D', 'shared-factor-across-two-brackets', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'representationTranslation', representation: 'table', courseId: 'algebra1',
   prompt: 'Which of the listed expressions equals ${{k}}({{a}}x + {{b}}) + {{k}}({{c}}x + {{d}})$?',
   stimulus: {
     kind: 'table',
-    columns: ['Expression'],
-    rows: [
-      ['${{k}}({{ac}}x + {{bd}})$'],
-      ['${{k2}}({{ac}}x + {{bd}})$'],
-      ['${{k}}({{ac}}x + {{b}})$'],
-      ['${{k}}({{aTimesC}}x + {{bd}})$'],
-    ],
+    table: {
+      headers: ['Expression'],
+      rows: [
+        ['${{k}}({{ac}}x + {{b}})$'],
+        ['${{k2}}({{ac}}x + {{bd}})$'],
+        ['${{k}}({{ac}}x + {{bd}})$'],
+        ['${{k}}({{aTimesC}}x + {{bd}})$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -9220,18 +9266,20 @@ mkc('A.10F', 'constant-behind-a-known-factor', {
 });
 
 mkc('A.10F', 'expression-that-is-not-a-difference-of-squares', {
-  familyVersion: 3,
+  familyVersion: 4,
   difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table', courseId: 'algebra1',
   prompt: 'Which of the listed expressions cannot be factored as a difference of two squares?',
   stimulus: {
     kind: 'table',
-    columns: ['Expression'],
-    rows: [
-      ['$x^2 + {{bSq}}$'],
-      ['$x^2 - {{bSq}}$'],
-      ['${{aSq}}x^2 - {{bSq}}$'],
-      ['${{bSq}} - x^2$'],
-    ],
+    table: {
+      headers: ['Expression'],
+      rows: [
+        ['$x^2 + {{bSq}}$'],
+        ['$x^2 - {{bSq}}$'],
+        ['${{aSq}}x^2 - {{bSq}}$'],
+        ['${{bSq}} - x^2$'],
+      ],
+    },
   },
   generator: {
     parameters: {
@@ -9445,12 +9493,15 @@ mkc('A.11B', 'claim-about-two-powers-of-the-same-base', {
 // Relations and functions.
 
 mkc('A.12A', 'input-that-can-be-added-freely', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 2, taskType: 'interpretation', representation: 'table', courseId: 'algebra1',
   prompt: 'The table lists a relation. Adding which input would keep it a function whatever output it took?',
   stimulus: {
     kind: 'table',
-    columns: ['Input', 'Output'],
-    rows: [['${{x1}}$', '${{y1}}$'], ['${{x2}}$', '${{y2}}$'], ['${{x3}}$', '${{y3}}$']],
+    table: {
+      headers: ['Input', 'Output'],
+      rows: [['${{x1}}$', '${{y1}}$'], ['${{x2}}$', '${{y2}}$'], ['${{x3}}$', '${{y3}}$']],
+    },
   },
   generator: {
     parameters: {
@@ -9691,17 +9742,20 @@ mkc('A.12E', 'current-from-a-rearranged-resistance', {
 });
 
 mkc('A.12E', 'rearrangement-that-keeps-the-constant-inside', {
+  familyVersion: 3,
   difficultyBand: 4, dok: 3, taskType: 'interpretation', representation: 'table', courseId: 'algebra1',
   prompt: 'Which of the listed rearrangements gives $A = {{a}}b + c$ solved for $b$?',
   stimulus: {
     kind: 'table',
-    columns: ['Rearrangement'],
-    rows: [
-      ['$b = \\frac{A - c}{{{a}}}$'],
-      ['$b = \\frac{A}{{{a}}} - c$'],
-      ['$b = \\frac{A + c}{{{a}}}$'],
-      ['$b = A - {{a}}c$'],
-    ],
+    table: {
+      headers: ['Rearrangement'],
+      rows: [
+        ['$b = A - {{a}}c$'],
+        ['$b = \\frac{A}{{{a}}} - c$'],
+        ['$b = \\frac{A + c}{{{a}}}$'],
+        ['$b = \\frac{A - c}{{{a}}}$'],
+      ],
+    },
   },
   generator: {
     parameters: {
