@@ -1,9 +1,9 @@
 diff --git a/docs/handoffs/lanes/t19-lobby-records-owner-page.md b/docs/handoffs/lanes/t19-lobby-records-owner-page.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..0cae0b603b630da4b3f5cbc9a2ebc3e58488b06c
+index 0000000000000000000000000000000000000000..27374036dcf4cd0dbd1de0e37e5121f14253d350
 --- /dev/null
 +++ b/docs/handoffs/lanes/t19-lobby-records-owner-page.md
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,49 @@
 +# The old Live Challenge records left open: one command that lists them
 +
 +For the owner, or the one person the owner names. **It only reads.** It changes nothing in the database, writes no file, and has no setting that would make it. It has never been run on the real project; it was tested on made-up games only.
@@ -40,6 +40,7 @@ index 0000000000000000000000000000000000000000..0cae0b603b630da4b3f5cbc9a2ebc3e5
 +TOTAL OLD RECORDS LEFT OPEN: 1
 +  never started: 1 · started, never finished: 0 · a state the app does not know: 0
 +Not listed: 0 open and used in the last 12 hours · 41 that ended
++Every record in lobby or running, old or not: 1 (the maintenance check counts these)
 +Live Challenge records read: 42
 +```
 +
@@ -54,10 +55,10 @@ index 0000000000000000000000000000000000000000..0cae0b603b630da4b3f5cbc9a2ebc3e5
 +Cleaning up is a separate question, asked once we have seen the list. Nothing is cleaned up by this.
 diff --git a/scripts/lib/oldLiveChallengeLobbies.mjs b/scripts/lib/oldLiveChallengeLobbies.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..70d9d62cb8cb70f2b8eb8a1a43342b8afd4f5ef8
+index 0000000000000000000000000000000000000000..a4c6f0f8609a5f4f7bd3a7c4e1d34f4a4d7b82bc
 --- /dev/null
 +++ b/scripts/lib/oldLiveChallengeLobbies.mjs
-@@ -0,0 +1,178 @@
+@@ -0,0 +1,181 @@
 +/*
 + * WHICH LIVE CHALLENGE RECORDS WERE LEFT OPEN, AND ARE OLD. IT ONLY READS.
 + * (scripts/list-old-live-challenge-lobbies.mjs; docs/handoffs/lanes/t19-lobby-records-owner-page.md)
@@ -165,13 +166,14 @@ index 0000000000000000000000000000000000000000..70d9d62cb8cb70f2b8eb8a1a43342b8a
 +  }
 +}
 +
-+/** READS ONLY. { read, ended, recent, old: [{ id, madeMs, lastMs, state, kind, joined, invited, why }] }, oldest first. */
++/** READS ONLY. { read, ended, recent, lobbyOrRunning, old: [{ id, madeMs, lastMs, state, kind, joined, invited, why }] }, oldest first. */
 +export const findOldLobbies = async ({ db, nowMs = Date.now(), pageSize = DEFAULT_PAGE_SIZE }) => {
-+  const found = { read: 0, ended: 0, recent: 0, old: [] };
++  const found = { read: 0, ended: 0, recent: 0, lobbyOrRunning: 0, old: [] };
 +  for await (const docs of roomPages(db, pageSize)) {
 +    found.read += docs.length;
 +    const open = docs.filter((doc) => !ENDED.has(doc.data().status));
 +    found.ended += docs.length - open.length;
++    found.lobbyOrRunning += open.filter((doc) => OPEN.has(doc.data().status)).length;
 +    if (!open.length) continue;
 +    const privateRefs = open.map((doc) => db.collection('liveChallengePrivate').doc(doc.id));
 +    const halves = await db.getAll(...privateRefs, { fieldMask: [...PRIVATE_FIELDS] });
@@ -232,6 +234,8 @@ index 0000000000000000000000000000000000000000..70d9d62cb8cb70f2b8eb8a1a43342b8a
 +    `TOTAL OLD RECORDS LEFT OPEN: ${found.old.length}`,
 +    `  never started: ${of('lobby')} · started, never finished: ${of('running')} · a state the app does not know: ${of('unknown')}`,
 +    `Not listed: ${found.recent} open and used in the last 12 hours · ${found.ended} that ended`,
++    // The number scripts/lib/maintenanceMode.mjs finds: it asks for these two states, whatever their age.
++    `Every record in lobby or running, old or not: ${found.lobbyOrRunning} (the maintenance check counts these)`,
 +    `Live Challenge records read: ${found.read}`,
 +  );
 +  return lines;
@@ -292,10 +296,10 @@ index 0000000000000000000000000000000000000000..703b78a0d61d78dd7bc7531ccb2b0357
 +}
 diff --git a/tests/integration/oldLiveChallengeLobbies.test.mjs b/tests/integration/oldLiveChallengeLobbies.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..bca9c401800e7518b308dac6cfb793b86335694d
+index 0000000000000000000000000000000000000000..abf54f86ac2c3e16697722e2e181252b5d3a48ee
 --- /dev/null
 +++ b/tests/integration/oldLiveChallengeLobbies.test.mjs
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,285 @@
 +// THE LIST OF OLD LIVE CHALLENGE RECORDS LEFT OPEN, IN THE EMULATOR
 +// (scripts/list-old-live-challenge-lobbies.mjs). Run through
 +// `npm run test:challenge-finish`.
@@ -538,6 +542,10 @@ index 0000000000000000000000000000000000000000..bca9c401800e7518b308dac6cfb793b8
 +  assert.match(stdout, new RegExp(`^TOTAL OLD RECORDS LEFT OPEN: ${count}$`, 'm'));
 +  assert.match(stdout, /never started: 7 · started, never finished: 4 · a state the app does not know: 2$/m);
 +  assert.match(stdout, new RegExp(`^Not listed: ${RECENT} open and used in the last 12 hours · ${ENDED} that ended$`, 'm'));
++  // The maintenance check's own question, asked of the same database (scripts/lib/maintenanceMode.mjs, readFacts).
++  const asked = (await db.collection('liveChallengeRooms').where('status', 'in', ['lobby', 'running']).select('status').get()).size;
++  assert.equal(asked, 15, 'the 13 less the two in no state the app knows, and the 4 in use');
++  assert.match(stdout, new RegExp(`^Every record in lobby or running, old or not: ${asked} \\(`, 'm'));
 +  assert.match(stdout, new RegExp(`^Live Challenge records read: ${count + RECENT + ENDED}$`, 'm'));
 +  assert.match(stdout, /1\. OldRunningNoRoundState\n {3}Age: +130 days /, 'the oldest first, with its age');
 +  assert.match(stdout, /OldBy13Hours\n {3}Age: +13 hours /);
@@ -579,10 +587,10 @@ index 0000000000000000000000000000000000000000..bca9c401800e7518b308dac6cfb793b8
 +});
 diff --git a/tests/platform/oldLiveChallengeLobbies.test.mjs b/tests/platform/oldLiveChallengeLobbies.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f2679ede8b00c9f51a151a24b98c9395425bc357
+index 0000000000000000000000000000000000000000..c3cbd52b3b73f30eb4ff5c6b27cb578c98c11692
 --- /dev/null
 +++ b/tests/platform/oldLiveChallengeLobbies.test.mjs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,89 @@
 +// What makes a Live Challenge record old, in words and at the edges, and that
 +// the list can only read (scripts/lib/oldLiveChallengeLobbies.mjs). The command
 +// itself, on the emulator: tests/integration/oldLiveChallengeLobbies.test.mjs.
@@ -633,11 +641,16 @@ index 0000000000000000000000000000000000000000..f2679ede8b00c9f51a151a24b98c9395
 +  assert.equal(stateWords({ status: 'running', currentRound: 0 }), 'started, never finished: round 1');
 +  assert.equal(stateWords({ status: 'A Name' }), 'a state the app does not know');
 +  const entry = { id: 'a name @ somewhere\n', madeMs: NOW, lastMs: NOW, kind: 'lobby', state: 's', joined: 0, invited: 0, why: 'w' };
-+  assert.doesNotMatch(reportLines({ read: 1, ended: 0, recent: 0, old: [entry] }, NOW).join('\n'), /a name/);
++  assert.doesNotMatch(reportLines({ read: 1, ended: 0, recent: 0, lobbyOrRunning: 0, old: [entry] }, NOW).join('\n'), /a name/);
++});
++
++test('the count to compare with the maintenance check is of the states that check asks for', () => {
++  const source = readFileSync(new URL('../../scripts/lib/maintenanceMode.mjs', import.meta.url), 'utf8');
++  assert.match(source, /collection\('liveChallengeRooms'\)\.where\('status', 'in', \['lobby', 'running'\]\)/);
 +});
 +
 +test('none at all is said plainly', () => {
-+  assert.equal(reportLines({ read: 0, ended: 0, recent: 0, old: [] }, NOW)[0], 'TOTAL OLD RECORDS LEFT OPEN: 0');
++  assert.equal(reportLines({ read: 0, ended: 0, recent: 0, lobbyOrRunning: 0, old: [] }, NOW)[0], 'TOTAL OLD RECORDS LEFT OPEN: 0');
 +});
 +
 +test('it can only read: a database with nothing but the reads it names is enough, and only the named fields are asked for', async () => {
