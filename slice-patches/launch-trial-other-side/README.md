@@ -23,6 +23,8 @@ the change as it is after joining, so its sha256 is not the lane's own. The lane
 | `16-Row-35-rush-finish-says-what-was-heard` | `032b97fcff7ee1ad20487f8f4e3bb11c9f3753c929bdc422c7ed4bee21dceee3` | `e38cc44464a8` | `58072d77b664` | nothing |
 | `17-Ledger-joined-records-for-11` | `275094b231dbc9621a658ffb380a9dcf476b3a905c27a6bfd12b96f21aa0b09d` | `f8b8b1179028` | this lane's, records only | nine records that release 1 and patch 11 now share |
 
+**01 is on the line itself** since `430f229e6` (tests only, ahead of the rest). Apply from 02 there; the trees below do not change.
+
 **Next in the order, after the seventeen** (each audited, owner's yes; not in the suites running on the seventeen, so run whole again with them).
 Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc419`.
 
@@ -36,6 +38,11 @@ Trees are on the tip `6d31bab28` with 01 to 17 applied, which is tree `ffabb94cc
 | `23-INSPECT-A-RIGHT-ANSWER` | `f04cafcb7f0f7b30013cb7169d1883f516554ee9a61031c005d101303c22c9f0` | `c31f09d596a5` | Grab the Graph lane 1b, unchanged; audit eight TAKE | nothing |
 | `24-GRAB-THE-GRAPH` | `cfa930dbaf9b9be4cbda844cba0eeae09d55c3d1feda459921ac9b1274899645` | `57bdba7740c9` | Grab the Graph lane, its cut of 1c for this trial, switch off; Q718; audit eight TAKE on 1c `f6006b38bc59`, whose added and removed lines are the same | nothing |
 | `25-GRAB-THE-GRAPH-LEDGER-JOIN` | `b9f0f820fed8f6a98b3b70bef7e2b6a6f8cf814aec8020bd424e61ddb963fcc4` | `139103f9221c` | Grab the Graph lane 1d, records only, unchanged; audit eight TAKE | nothing |
+| `26-RULES-ONLY-past-classes-and-sign-in-off` | `e94e3c519ccf5a6d053cf55c9292d8999e008880cbce194929879ba782d8a082` | `99504ba34c5c` | teacher view lane 1b, unchanged; audit nine TAKE. **A rules change: the yes for a rules release is the owner's, and is not given yet** | nothing |
+| `27-past-classes-and-sign-in-off-on-the-screens` | `5bf8177201354e30c2ef17a298f17d31530afe2bf5c6ff5f2e54a733001bc8b1` | `710af0062ed4` | teacher view lane 1, unchanged; Q719; audit nine TAKE, **only once 26's rules are live** | nothing |
+| `28-Row-48-settling-in` | `d6947591edab7637e2f2962e6f869edaf930bac2b00b5585fb57e7e567cdc75f` | `9dd0e1f5f0f8` | teacher view lane, its cut for this trial; Q347, Q720; audit nine TAKE on `7da88a0e5f42`, the same lines but for the ledger's | nothing |
+| `29-Row-33-page-fills-the-window` | `53c2cd8a630eb5148ef8f8ba9b112ec0c19e247ca129bcb616b63580ec0000e6` | `afd6f0a798cd` | teacher view lane, its cut for this trial; Q347; audit nine TAKE on `1c3842acc98d`, the same lines but for the ledger's | nothing |
+| `30-Ledger-joined-record-for-28` | `343b908d815509c257dbc05b80fa480866fd54f18bc2825d7d44485f584b1ee6` | `e21e3ed601f7` | this lane's, records only | one record |
 
 **Left out:** first day 05 to 07 (the integrator: `SCREENS_FOLLOW_DISTRICT` is the one switch; they are cut again); track 3 (cut again after them);
 row 35's `573448a2eeda` and `c536611db0bd`, as this line already holds another cure of the same two chance failures; lightweight 02w (a workflow,
