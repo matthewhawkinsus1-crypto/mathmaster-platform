@@ -1,6 +1,6 @@
 # The new student view, groups 5 to 9, for the launch line
 
-Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a3fd`, 30 December 2026. The switch `NEW_STUDENT_VIEW` stays **off**: no school sees any of this. Plain `git apply --index`, in this order.
+Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a39c`, 30 December 2026. The switch `NEW_STUDENT_VIEW` stays **off**: no school sees any of this. Plain `git apply --index`, in this order.
 
 | Order | Patch | What | sha256 | Tree after |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,10 @@ Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a3
 
 **The trees of the three apart are on 10.** On 11 they apply too: `f23d630592eb`, then `f99323fe0858`; the calculator `2666900515fe`.
 
-**The trial line:** 1 to 10 also apply unchanged on tree `f8b8b1179028` (`slice-patches/launch-trial-other-side/`, 01 to 17). Tree after them: `46fea6cba6cb25e727d0af59ec08913ea24f43ed`.
+**The trial line** (`slice-patches/launch-trial-other-side/` on `claude/lane-after-release-set`):
+
+- On its 01 to 17, tree `f8b8b1179028`: 1 to 10 apply unchanged, tree `46fea6cba6cb`; with 11, `f9d673e09b5c`.
+- **As it is now, tip `c501c212b1` with 02 to 33, tree `9335f250c7d3`:** Grab the Graph put a line beside one of patch 1's in `ciAreas.mjs`. Take `on-the-trial-line/1-GROUP-5-GRADES.patch` (sha256 `b82518dbcb0888c38094ef0806b7781462f94b783e49e0dbcd2755bd5f49ce4d`, only that place differs), tree `277e45ebda55`, then 2 to 11 as they are, tree `96caa6fb6e9e`. Ledger 0. Then the three apart: `c6339ef611f3`, on it `c74126323b3d`; the calculator, on 11, `350cee94290b`.
 
 **Overlap:** nothing in `src/platform/notes/` or `src/platform/supports/workedExample/`, and no functions file.
 
@@ -99,11 +102,11 @@ Answered: late answers on Home, patch 6, **yes, Q723**.
 
 ## Checks
 
-All on the tree after 10, unless said. 11 came later: its build with the switch off is compared again, and its browser and platform runs are queued.
+**Audit six, 30 December: TAKE, 1 to 11.** The three apart are sound for what they say; each still needs the owner's yes.
 
-- **Off means off:** the built files are the same as the line's, all of them, and the same on the trial line. (One build record outside the shipped files, `.vite/manifest.json`, holds the folder a build was made in.) Patches 1 to 7 were each checked this way too.
-- **Ledger** 0 for each patch from the one before, and for 1 to 10 from the line. **Lint** 0 errors. **Theme colors:** nothing of this set.
-- **Student and CI tests** after each of 1 to 7: 3,392 up to 3,459, none failed.
+- **Off means off:** the built files are the same as the line's, all of them, after 1 to 7 one by one, after 10, after 11, and on the trial line's first seventeen.
+- **Ledger** 0 for each patch from the one before (11 is counted with 1 to 10), and for the set from the line. **Lint** 0 errors. **Theme colors:** nothing of this set.
+- **Whole platform suite** after 10: 25,656 tests, 25,653 pass, 2 skipped, 1 fails. That one, `recordsWithoutDistrict.test.mjs`, fails on the base without this set, and is mended on the line at `5e8730b0c7`. **Tools:** 2,165 of 2,165. `build` and `build:firebase` pass. With the switch-on patch: the same, that one and no other.
 - **Browser checks, in CI's fonts, in a network with no way out:** Frame 130, Grades 139, Places, Screens, Question 302, bar text, secure Test 209, and the calculator's for N20. All pass.
 - **First-load bytes** (`slice-patches/first-load-bytes/measure.mjs`, gzip):
 
@@ -112,9 +115,10 @@ All on the tree after 10, unless said. 11 came later: its build with the switch 
 | Switch off | 0 | 0 | 0 |
 | Switch on | +306 | +330 | -29,831 |
 | Of that, patch 6 | 0 | +53 | +1 |
-| Trial line, off | 0 | 0 | 0 |
-| Trial line, on | +122 | -566 | -30,368 |
+| Trial line's first 17, off | 0 | 0 | 0 |
+| Trial line's first 17, on | +122 | -566 | -30,368 |
 
   With the switch on the first-load budget check passes, student Home 34.3 KB under its limit. **Measure with the script as it stands after patch 4:** before it, the count leaves out the new view's own Home and reads 30 KB too low. **Q723 was put as about 40 bytes; here it is 53.**
-- **Whole platform and tools suites, both builds,** on this tree, on the three patches apart and on the trial line: running; results are added here.
+- **Still running:** the whole platform suite on 11, on the trial line as it is now, on `FOR-EVERY-STUDENT` and on N20; and the off build on the trial line as it is now.
+- **Not run by CI:** `tests/browser/newStudentViewScreens.mjs`, and no test notices when a driver leaves CI (audit six). It was so before this set.
 

@@ -1,6 +1,6 @@
 # Fixes to today's screens, left out of the new student view's set
 
-For the integrator, who brings the unanswered ones to the owner. Each changes what students have now, so none is in patches 1 to 10. None is on the launch line `c24eba13a3fd`. "Recorded" means in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, read 30 December, 06:09 UTC.
+For the integrator, who brings the unanswered ones to the owner. Each changes what students have now, so none is in patches 1 to 11. None is on the launch line `c24eba13a39c`. "Recorded" means in `docs/commercial/owner-decisions.md` on `claude/district-platform-phase2`, read 30 December, 06:09 UTC.
 
 **That file has none of the S or N numbers.** It was searched by subject as well. Only Q155 is there.
 
