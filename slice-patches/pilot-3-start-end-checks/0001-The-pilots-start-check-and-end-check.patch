@@ -1,6 +1,6 @@
-From 4c2d1a460e3a4fcdb2d0e4e507084c30b70013a0 Mon Sep 17 00:00:00 2001
+From 27347b1cf4cc1957fc0f1fc6a1c9877d27e9c66b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:08:32 +0000
+Date: Wed, 30 Dec 2026 21:35:33 +0000
 Subject: [PATCH] The pilots' start check and end check
 
 An assessment a teacher can make a start check or an end check, behind
@@ -16,25 +16,27 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../functions/lib/testCycle.js.json           |   5 +
  .../lib/testCycleAnswersHold.js.json          |   5 +
  .../functions/shared/testCycleCheck.mjs.json  |   3 +
- .../functions/shared/testCyclePolicy.mjs.json |   7 +
+ .../functions/shared/testCyclePolicy.mjs.json |   8 +
  .../functions/shared/testCycleRecord.mjs.json |   2 +
  .../functions/shared/testCycleStages.mjs.json |   9 +
- .../functions/testCycleFunctions.js.json      |  30 +++
- .../plans/switch-ledger/notes/pilot-checks.md |  26 ++
+ .../functions/testCycleFunctions.js.json      |  37 +-
+ .../plans/switch-ledger/notes/pilot-checks.md |  29 ++
+ docs/plans/switch-ledger/src/App.jsx.json     |   1 +
  .../assessment/ExamPrepHeader.jsx.json        |   8 +-
  .../assessment/SecureExamContainer.jsx.json   |  18 +-
  .../assessment/SecureExamReview.jsx.json      |   6 +
  .../SecureExamSubmitReview.jsx.json           |   4 +
  .../StudentSecureExamDashboard.jsx.json       |   5 +
  .../student/StudentAssignmentsCenter.jsx.json |   2 +
- .../components/student/TestCycleCard.jsx.json |   7 +-
+ .../components/student/TestCycleCard.jsx.json |   8 +-
  .../teacher/TestCycleCheckSettings.jsx.json   |   3 +
- .../teacher/TestCycleControls.jsx.json        |  24 ++
+ .../teacher/TestCycleControls.jsx.json        |  25 ++
  .../teacher/TestCycleManagement.jsx.json      |  23 +-
  .../teacher/TestCyclePreview.jsx.json         |   7 +
  .../secureExamNavigationModel.js.json         |   4 +
  .../assessment/secureExamResultsModel.js.json |   5 +
  .../src/platform/assessment/testCycle.js.json |   4 +
+ .../contract/assignmentSchemaV5.js.json       |   4 +
  .../gradeTransferProjection.js.json           |   2 +
  .../grading/canonicalGradeProjection.js.json  |   2 +
  .../student/assignedTestCyclesModel.js.json   |   7 +
@@ -47,46 +49,48 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  functions/classroomFunctions.js               |   5 +
  functions/lib/testCycle.js                    |   5 +-
  functions/lib/testCycleAnswersHold.js         |  12 +-
- functions/shared/testCycleCheck.mjs           |  32 +++
- functions/shared/testCyclePolicy.mjs          |  44 ++-
+ functions/shared/testCycleCheck.mjs           |  32 ++
+ functions/shared/testCyclePolicy.mjs          |  56 ++-
  functions/shared/testCycleRecord.mjs          |   9 +-
- functions/shared/testCycleStages.mjs          |  50 +++-
- functions/testCycleFunctions.js               | 235 +++++++++++++++-
+ functions/shared/testCycleStages.mjs          |  50 ++-
+ functions/testCycleFunctions.js               | 370 +++++++++++++++++-
  scripts/lib/districtDataMapNotes.mjs          |   4 +-
+ src/App.jsx                                   |   1 +
  src/components/assessment/ExamPrepHeader.jsx  |  11 +-
- .../assessment/SecureExamContainer.jsx        |  35 ++-
+ .../assessment/SecureExamContainer.jsx        |  35 +-
  .../assessment/SecureExamReview.jsx           |  10 +-
  .../assessment/SecureExamSubmitReview.jsx     |   3 +-
  .../assessment/StudentSecureExamDashboard.jsx |  11 +-
  .../student/StudentAssignmentsCenter.jsx      |   3 +-
- src/components/student/TestCycleCard.jsx      |   7 +-
- .../teacher/TestCycleCheckSettings.jsx        |  59 +++++
- src/components/teacher/TestCycleControls.jsx  |  75 ++++--
- .../teacher/TestCycleManagement.jsx           |  47 ++--
+ src/components/student/TestCycleCard.jsx      |   9 +-
+ .../teacher/TestCycleCheckSettings.jsx        |  97 +++++
+ src/components/teacher/TestCycleControls.jsx  |  84 ++--
+ .../teacher/TestCycleManagement.jsx           |  47 ++-
  src/components/teacher/TestCyclePreview.jsx   |   8 +-
  .../assessment/secureExamNavigationModel.js   |  20 +-
  .../assessment/secureExamResultsModel.js      |   6 +-
  src/platform/assessment/testCycle.js          |   2 +
+ src/platform/contract/assignmentSchemaV5.js   |   3 +-
  .../gradeTransfer/gradeTransferProjection.js  |   4 +-
  .../grading/canonicalGradeProjection.js       |   3 +-
  .../student/assignedTestCyclesModel.js        |  10 +-
  .../student/studentGradeCenterModel.js        |   3 +-
- src/platform/student/testCycleDiscovery.js    |  37 ++-
+ src/platform/student/testCycleDiscovery.js    |  37 +-
  src/platform/student/testCycleScheduleView.js |   4 +-
  .../teacher/testCycleActionProjection.js      |   9 +-
  src/platform/teacher/testCyclePreviewModel.js |  16 +-
- src/platform/teacher/testCycleTeacherRows.js  |  55 +++-
- tests/integration/testCycleChecks.test.mjs    | 250 ++++++++++++++++++
+ src/platform/teacher/testCycleTeacherRows.js  |  55 ++-
+ tests/integration/testCycleChecks.test.mjs    | 352 +++++++++++++++++
  .../platform/assignmentChromeWiring.test.mjs  |   2 +-
  .../secureExamNavigationWiring.test.mjs       |   8 +-
  .../secureExamServerNavigation.test.mjs       |   2 +-
  tests/platform/secureResultsWiring.test.mjs   |   4 +-
  .../testCycleAuthoringPreflight.test.mjs      |   4 +-
- tests/platform/testCycleChecks.test.mjs       | 142 ++++++++++
+ tests/platform/testCycleChecks.test.mjs       | 159 ++++++++
  .../testCycleSecureWorkflowWiring.test.mjs    |  10 +-
  .../testCycleTeacherActionsPanel.test.mjs     |   2 +-
  .../testsAndExamsAssignedTestCycle.test.mjs   |   2 +-
- 76 files changed, 1377 insertions(+), 143 deletions(-)
+ 80 files changed, 1708 insertions(+), 149 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/lib/testCycle.js.json
  create mode 100644 docs/plans/switch-ledger/functions/lib/testCycleAnswersHold.js.json
  create mode 100644 docs/plans/switch-ledger/functions/shared/testCycleCheck.mjs.json
@@ -99,6 +103,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 docs/plans/switch-ledger/src/components/teacher/TestCyclePreview.jsx.json
  create mode 100644 docs/plans/switch-ledger/src/platform/assessment/secureExamResultsModel.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/assessment/testCycle.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/contract/assignmentSchemaV5.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/assignedTestCyclesModel.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/studentGradeCenterModel.js.json
  create mode 100644 docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json
@@ -112,7 +117,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/platform/testCycleChecks.test.mjs
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index fba0cc7ddd..59c3e0645d 100644
+index fba0cc7ddd..60e363d508 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -43,7 +43,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -129,7 +134,7 @@ index fba0cc7ddd..59c3e0645d 100644
  | `teamsSyncLedger` | A record of what MathMaster wrote to TEAMS for one lesson section of one class. Record id: derived from class id + section key. | ID, grades | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `teamsSyncTargets` | One set of grades that Grade Transfer published for the extension to send to TEAMS, for one lesson section of a class. Record id: derived from class id + target key. | ID, grades | district SIS ids; teacher who published | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
 -| `testCycleAnswerReleases` | A record that a teacher released the answers of one test stage for an assignment, and when. Record id: assignment id. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
-+| `testCycleAnswerReleases` | A record that a teacher released the answers of one test stage for an assignment, and when. For a pilot’s start check it also names the end checks given for it (written only while a district’s pilotReport switch is on; off as shipped). Record id: assignment id. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
++| `testCycleAnswerReleases` | A record that a teacher released the answers of one test stage for an assignment, and when. For a pilot’s start check it also names the end checks given for it, and the students a teacher opened it for without an end check (written only while a district’s pilotReport switch is on; off as shipped). Record id: assignment id. | none | teacher uid | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `testCycleClassSittings` | The resolved start and end times of one class period's test day for an assignment. Record id: sitting id (assignment + class day). | none | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `testCycleCorrectionPlans` | The generated corrections plan for one student’s test: the missed skills with their evidence and scores, the questions issued, and the student’s reflection on each fix. Record id: test cycle record id. | ID, work, grades, messages | none | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
  | `testCycleOperations` | The audit of one class-wide test action: who asked, which action, and what happened for every student. Record id: assignmentId__operationId. | ID | teacher identity; lists students by id | No automatic expiry. Kept until the district's data is deleted at the end of its contract. |
@@ -196,15 +201,16 @@ index 0000000000..53b081607d
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/testCyclePolicy.mjs.json b/docs/plans/switch-ledger/functions/shared/testCyclePolicy.mjs.json
 new file mode 100644
-index 0000000000..b10fde02f9
+index 0000000000..be8ac600ea
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/testCyclePolicy.mjs.json
-@@ -0,0 +1,7 @@
+@@ -0,0 +1,8 @@
 +[
 +{"key":"3bb8f990e9180c24","at":"+167","box":"b","what":"the one field that makes an assessment a check; a Test's policy keeps its shape; notes/pilot-checks.md"},
 +{"key":"4deac3cde7fdc941","at":"+64,36","box":"b","what":"the one field that makes an assessment a check; a Test's policy keeps its shape; notes/pilot-checks.md"},
 +{"key":"4e98696762c08c40","at":"+197","box":"c","what":"the one field that makes an assessment a check; a Test's policy keeps its shape; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"ad92abde07405ffb","at":"+180","box":"b","what":"the one field that makes an assessment a check; a Test's policy keeps its shape; notes/pilot-checks.md"},
++{"key":"c8dd2f1d66d7ff0f","at":"+231,12","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"d265a5239165d1a1","at":"+182,2","box":"c","what":"the one field that makes an assessment a check; a Test's policy keeps its shape; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/testCycleRecord.mjs.json b/docs/plans/switch-ledger/functions/shared/testCycleRecord.mjs.json
@@ -234,10 +240,10 @@ index 0000000000..037edd8a14
 +{"key":"fcd45e2b9dfc5a70","at":"+159,5","box":"b","what":"a check has one stage, its sitting, and is never called a Test; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-index f2af15dc4e..f635d2f609 100644
+index f2af15dc4e..6ab1a0799b 100644
 --- a/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/testCycleFunctions.js.json
-@@ -1,10 +1,13 @@
+@@ -1,11 +1,16 @@
  [
  {"key":"00d341117e962be1","at":"+3212,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"011da6d65d3d9c5b","at":"+2020,2","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
@@ -248,10 +254,13 @@ index f2af15dc4e..f635d2f609 100644
  {"key":"0a755cc483af6882","at":"+3900,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"0bd58155ac9de584","at":"+1306,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"10da11cbd923e4ef","at":"+4159","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
++{"key":"113a8a49c1b89879","at":"+511,145","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
  {"key":"13ce68ed8bd4484a","at":"+5128,3","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
++{"key":"152e809dc6293efe","at":"+4956,13","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
  {"key":"1738fb21342a4cd7","at":"+3263,0","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"175e70edb7b8c2dc","at":"+2061,4","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
-@@ -13,9 +16,13 @@
+ {"key":"18fef8a3720ecdb0","at":"+2023,7","box":"a","what":"one student's Test is opened and changed by the teacher they have now, for that student only, or by the Test's teacher for a student who is theirs (tests/integration/studentMovedTest.test.mjs)"},
+@@ -13,9 +18,14 @@
  {"key":"1eb6d45e1b569a9a#2","at":"+4423","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"1eb6d45e1b569a9a#3","at":"+4479","box":"a","what":"the Test action knows which teacher asked, so it can leave out students they no longer teach (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"22314daffe816f4d","at":"+3887","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
@@ -260,18 +269,17 @@ index f2af15dc4e..f635d2f609 100644
  {"key":"273ad7b3bdf19f2a","at":"+3499","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"2889c5af1a295548","at":"+5863","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"288c15836e1bc793","at":"+4010","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
++{"key":"290abf547e035ef8","at":"+1604,4","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"2a8f5f3fcc74660c","at":"+1935,2","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
 +{"key":"2b60b5cb09237f4e","at":"+2822","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
  {"key":"2d86e50f82b45e58","at":"+977","box":"b","what":"TEST-BLANK-IS-UNANSWERED (docs/plans/switch-ledger/notes/blank-submit.md): behind TEST_BLANK_ANSWER_SWITCHES.useToolRule, off as shipped; a draft save and a recorded answer also ask savedWorkIsAnswer, true at once while the switch is off"},
  {"key":"2e094056964c0396","at":"+1774,5","box":"d","what":"A Test's records say whose it is; the class a student was in is named once, as the record is made"},
  {"key":"305eee82d7303f3d","at":"+1319,8","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
-@@ -23,9 +30,13 @@
+@@ -23,14 +33,17 @@
  {"key":"363877bdcd5302d9","at":"+5419,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"363877bdcd5302d9#2","at":"+5507,0","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"3c836f75da5eefc4","at":"+5130,6","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"3c903f6aa24d7694","at":"+6083,2","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
-+{"key":"42a9ff37fb64341c","at":"+1495,4","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
-+{"key":"431cddefdf56608d","at":"+4825,14","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
  {"key":"432e0688979f15b0","at":"+3921,4","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"47aa151356952011","at":"+5418","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"47aa151356952011#2","at":"+5506","box":"a","what":"a student's grade and fewer-items choice are set by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
@@ -279,7 +287,13 @@ index f2af15dc4e..f635d2f609 100644
  {"key":"4d31989a96a3d930","at":"+1312,4","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"4d3ab397d7ec32fc","at":"+1312,2","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
  {"key":"4dc05c0e85697811","at":"+2629,12","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
-@@ -38,13 +49,17 @@
+ {"key":"4e6ebd9e12ce0d2a","at":"+1713","box":"d","what":"Whose Test it is goes by the records that name a class, and by the server's log of class changes"},
+ {"key":"50d6da89f3d116d9","at":"+6011","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the query without the district, which classDocsOf adds; with no listing district the same query as before"},
++{"key":"510a3ec8162843c9","at":"+4750,4","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
+ {"key":"52e7ee5c3b12d1b7","at":"+1944,8","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"53893b2f3b84b6d5","at":"+2354","box":"a","what":"opening sessions for named students leaves out one who has another teacher now (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"556f65189d921d7a","at":"+4435,13","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
+@@ -38,24 +51,34 @@
  {"key":"5d5b88b37d4c8a5b","at":"+5825","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"6010d88d1c8c96ee","at":"+1979,3","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"63ffe9ea1acc8526","at":"+1974,2","box":"a","what":"who may proctor: the student's teacher now, or the administrator; the exception for whoever set a practice test is gone (tests/integration/studentMovedTest.test.mjs)"},
@@ -297,7 +311,8 @@ index f2af15dc4e..f635d2f609 100644
  {"key":"8d5734a78cbec7d2","at":"+3715,3","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"8f0240db41624829","at":"+4469,8","box":"a","what":"releasing to a class still reaches everyone who sat the Test; the answer names only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"923229a2cea55378","at":"+1408","box":"a","what":"proctoring is asked of the student's teacher now, or the administrator (tests/integration/studentMovedTest.test.mjs)"},
-@@ -52,10 +67,15 @@
++{"key":"923f89318046ae6b","at":"+4755,3","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
+ {"key":"92ba9fc39b6abd5e","at":"+5789","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"9598b6979259a09c","at":"+6013,2","box":"b","what":"R2, a class that names no district (the integrator's ruling of 2026-12-27): the item analysis keeps such a class while one district is known; with no listing district the same read as before"},
  {"key":"97a9bffdb3aa57cf","at":"+3516,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"97f5746df45d1dfb","at":"+1296,0","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
@@ -306,21 +321,21 @@ index f2af15dc4e..f635d2f609 100644
 +{"key":"994e39d2dd2e466a","at":"+3884,22","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"9a601d4d97e24a81","at":"+3527,2","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
  {"key":"9cdb9517a107e421","at":"+4920","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"9dd9f2c1a38efd32","at":"+417,6","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
  {"key":"a0a5af45d84c30c2","at":"+3753","box":"a","what":"the Test's table and its answers release show a teacher the students they have now; others are counted, not named (tests/integration/studentMovedTest.test.mjs, secureExamNavigation.test.mjs)"},
 +{"key":"a2ad76b61dc6ae66","at":"+3988","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
 +{"key":"a3d7164d79c03712","at":"+4821,2","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
-+{"key":"a4829d7647bce7c5","at":"+4668,68","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
  {"key":"a8db65d449000c71","at":"+4914","box":"a","what":"class-wide operations: counts of everyone, names only of this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"a8fa489e3c77fb6d","at":"+642,6","box":"c","what":"The exam simulation names the lowest level, so it issues exactly the version it issued before no level stopped meaning level 0."},
  {"key":"ad32bda09d9aae17","at":"+5819,2","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
-@@ -68,17 +88,27 @@
+@@ -68,17 +91,27 @@
  {"key":"bc05ab9ec6a3ca36","at":"+4019,0","box":"a","what":"a student's correction and Retest plans are read by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"bc518b3bb3c75ef0","at":"+5135","box":"a","what":"a Test's teacher keeps a student the administrator added only when that student came from another teacher's class that day (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"bd9f1de8e2b0f4ed","at":"+3254","box":"a","what":"a teacher's one-student action goes by the student's teacher now (tests/integration/studentMovedTest.test.mjs)"},
 +{"key":"be3cc2312e84c2c5","at":"+4612,2","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"bed8a380232e8f1c","at":"+5120,6","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"bf6b0833a24b270d","at":"+4292,2","box":"c","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; a Test is as it was; notes/pilot-checks.md"},
-+{"key":"c6039fb3df3441b1","at":"+505,42","box":"b","what":"making a check, giving it, holding its results until its end check is done, showing the teacher its scores, and keeping it out of grades; notes/pilot-checks.md"},
++{"key":"c3a0753b8bc1d7b9","at":"+2808,4","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
  {"key":"c61cb0b48356cfa2","at":"+5712","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"c8d3b331c2e62d73","at":"+2999,2","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY, for the owner's yes: Corrections refuses a blank"},
  {"key":"cd503f10c67c96a4","at":"+5119","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
@@ -341,12 +356,27 @@ index f2af15dc4e..f635d2f609 100644
  {"key":"e4cd19ee9b1584aa","at":"+1303","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
  {"key":"e6b24dabec1095ec","at":"+47,2","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
  {"key":"e8db0b72b33e71ef","at":"+1298","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+@@ -89,11 +122,13 @@
+ {"key":"f0eaade8a923cb34","at":"+1300","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f11640842b4430c4","at":"+1329,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f175e240f75ca993","at":"+2208","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
++{"key":"f268d0314447b069","at":"+4786,80","box":"b","what":"a start check waits for its class's end check and for each student's own, and opens without one only for students its teacher confirmed by name; notes/pilot-checks.md"},
+ {"key":"f36d06e7f92a460b","at":"+13","box":"c","what":"Import for the run record; loading it reads and writes nothing."},
+ {"key":"f5d0cc7e45db990c","at":"+5139,0","box":"a","what":"one student's own Test window is set by the student's teacher now; every other window as before (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"f8a1c3ffe0c591bc","at":"+1337,2","box":"a","what":"the proctor monitor lists a test for the teacher the student has now, whatever class it names and whoever set it (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"fa7ab0f8f338787d","at":"+5363,4","box":"a","what":"The owner's hold of 23 December 2026 (and Q274): a Test whose questions are the published ones cannot be given or started until they have new numbers"},
+ {"key":"fcae7edc0b1c09e3","at":"+5883","box":"a","what":"a class-wide action leaves a student who has another teacher now as they are, and does not name them (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"fcd6407caeaf9c50","at":"+5112,2","box":"a","what":"The owner's hold of 23 December 2026: a Test whose questions are the published ones cannot be given until they have new numbers"},
+-{"key":"fe19db6ffe2ce365","at":"+3875","box":"a","what":"the class-wide operations on the Test panel name only this teacher's students (tests/integration/studentMovedTest.test.mjs)"}
++{"key":"fe19db6ffe2ce365","at":"+3875","box":"a","what":"the class-wide operations on the Test panel name only this teacher's students (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"fe216da3e222f247","at":"+4882","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"}
+ ]
 diff --git a/docs/plans/switch-ledger/notes/pilot-checks.md b/docs/plans/switch-ledger/notes/pilot-checks.md
 new file mode 100644
-index 0000000000..a7a81d9b09
+index 0000000000..b36319ddf7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/pilot-checks.md
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +# The pilots' start check and end check
 +
 +Decisions 16 and 17 of `docs/plans/2026-12-11-pilot-results-report-design.md`. Behind `pilotReport`, off for every district. It sits on the patch with the report's three functions (`pilot-report-slice-q.md`).
@@ -363,6 +393,9 @@ index 0000000000..a7a81d9b09
 +
 +- The score is in no gradebook, no Google Classroom send, no district gradebook and no Grade Transfer. It is on the check's own record.
 +- A start check's results and answers stay shut until its end checks cover every class it was given to and each one's answers are released. Every way to release them asks the same question.
++- Each student's own end check comes first too. While a student has an end check they have not turned in, they see nothing of their start check: no score, no review. That holds after a reset, and for a student the teacher confirmed as absent.
++- An end check that is never given (decision Q828): the teacher opens the start check without one, after reading the names of the students it is for. It opens for exactly those. Who opened it and when is kept on the server's own release record, and the assessment's history says how many. Students who have another teacher now stay closed. If an end check is given after all, the start check closes again for each student until they turn it in.
++- A check copied and made back into a Test has the Review and the corrections its Test had.
 +- Which end checks belong to a start check is written by the server alone.
 +- What an assessment is cannot change once it has been opened for a student.
 +
@@ -373,6 +406,18 @@ index 0000000000..a7a81d9b09
 +**If the switch is turned off after checks were given:** they stay checks and stay out of the gradebook. Students who have one can finish it.
 +
 +**Back out:** turn the switch off. Before taking the code out, archive any check: without the code it would read as an ordinary Test, and its score would count.
+diff --git a/docs/plans/switch-ledger/src/App.jsx.json b/docs/plans/switch-ledger/src/App.jsx.json
+index 676ac27039..27e7d42520 100644
+--- a/docs/plans/switch-ledger/src/App.jsx.json
++++ b/docs/plans/switch-ledger/src/App.jsx.json
+@@ -36,6 +36,7 @@
+ {"key":"755b58c776a41ad8","at":"+4054","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach. The root administrator sees no change."},
+ {"key":"7e3162db0ce234c1","at":"+2675,5","box":"d","what":"a refused support record is told apart from one already saved: logged, sent once more, asked again at the next opening; a student sees nothing new (notes/support-record-refused.md)"},
+ {"key":"7e74b55c99c3d313","at":"+2708","box":"d","what":"the record of a support a student was given names the student in the app's own memory of what it has sent: the next student on a shared Chromebook has theirs sent too; nobody sees anything new (notes/support-records-shared-chromebook.md)"},
++{"key":"7e885c3826a944d3","at":"+4570","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
+ {"key":"80fd9a995a0222bd","at":"+1728","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+ {"key":"80fd9a995a0222bd#2","at":"+2049","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
+ {"key":"80fd9a995a0222bd#3","at":"+2088","box":"b","what":"OWN_SETTINGS: a teacher is told when a district's settings could not be read; off, the lines fold away (notes/own-settings.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json b/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json
 index 6e896ca2a5..7853d55b51 100644
 --- a/docs/plans/switch-ledger/src/components/assessment/ExamPrepHeader.jsx.json
@@ -505,14 +550,15 @@ index 035ba08d28..f04dcbca8e 100644
  {"key":"f8792a6c6940f323","at":"+67","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"},
  {"key":"fdd68b70293435be","at":"+491","box":"a","what":"Home and the Assignments lists say that a student's late answer waits for the teacher (Q471)"}
 diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
-index d5c1b280ac..634c6fb7d1 100644
+index d5c1b280ac..99722028fc 100644
 --- a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
-@@ -1,6 +1,11 @@
+@@ -1,6 +1,12 @@
  [
  {"key":"1c9a15c417cbaac4","at":"+610","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
++{"key":"6035376597da5167","at":"+359","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"6c4bd7184c32c4df","at":"+478","box":"b","what":"the card's words, said for a check; notes/pilot-checks.md"},
-+{"key":"736674897e6aa2a8","at":"+359","box":"c","what":"the card's words, said for a check; a Test is as it was; notes/pilot-checks.md"},
++{"key":"8b79c8e25e3833b0","at":"+161","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
  {"key":"946b4887512bca22","at":"+138","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
  {"key":"c69bfabdb02235d7","at":"+500,10","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
 -{"key":"d515743975589348","at":"+129","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"}
@@ -523,20 +569,21 @@ index d5c1b280ac..634c6fb7d1 100644
  ]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 new file mode 100644
-index 0000000000..ca57ba82dd
+index 0000000000..eff76d4df7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleCheckSettings.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"dc56651ef8f77588","at":"+1,59 (added)","box":"c","what":"the teacher's Pilot check box, loaded only when the server offers it; a Test is as it was; notes/pilot-checks.md"}
++{"key":"106f8bfa3b9ce92b","at":"+1,97 (added)","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-index 52192672e2..a06297db76 100644
+index 52192672e2..89ddeda581 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/TestCycleControls.jsx.json
-@@ -1,15 +1,39 @@
+@@ -1,15 +1,40 @@
  [
 +{"key":"0149c2c7c0a8a3b2","at":"+423,2","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
++{"key":"04133016b23c9c6b","at":"+676","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"057c211c25af5fac","at":"+700","box":"b","what":"a check's columns, words and actions on the teacher's screen; notes/pilot-checks.md"},
 +{"key":"06528d2230299746","at":"+491","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
  {"key":"0c5b136eaf9833b6","at":"+674","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
@@ -550,7 +597,6 @@ index 52192672e2..a06297db76 100644
  {"key":"4a2db871be55ec84","at":"+173","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
 +{"key":"4c9ebe40bca6cf21","at":"+19","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"4ca84cba17129907","at":"+869","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
-+{"key":"4d15f2600c3c307c","at":"+714,3","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
  {"key":"4eed49546f05d7c0","at":"+672","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
  {"key":"520ac8de196a62b2","at":"+776","box":"a","what":"Administration is offered on the server's answer at sign-in, not by comparing an address in the browser; the server's own checks are unchanged (tests/platform/administratorFromServer.test.mjs)"},
  {"key":"53192ada78cd7bf9","at":"+553","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
@@ -561,14 +607,15 @@ index 52192672e2..a06297db76 100644
 +{"key":"84fb0ff648d59f77","at":"+472","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"866215d55ac11b27","at":"+767","box":"b","what":"a check's columns, words and actions on the teacher's screen; notes/pilot-checks.md"},
 +{"key":"866215d55ac11b27#2","at":"+782","box":"b","what":"a check's columns, words and actions on the teacher's screen; notes/pilot-checks.md"},
++{"key":"889cecee2643dc73","at":"+497,22","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
  {"key":"8dda66743e29b54c","at":"+473,7","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
-+{"key":"900339db43f67d5e","at":"+497,16","box":"b","what":"a check's columns, words and actions on the teacher's screen; notes/pilot-checks.md"},
 +{"key":"aba71c0cfe9dc135","at":"+932,2","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
  {"key":"abda79e80d2541ae","at":"+659","box":"a","what":"the answers release confirm says how many of those still testing have another teacher now (tests/platform/secureResultsWiring.test.mjs)"},
 +{"key":"b5704af6c820430d","at":"+411,3","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
  {"key":"b69b42ec9c23666e","at":"+563","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
 +{"key":"d76b3b2184203fa6","at":"+21","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"d9499f80623a5969","at":"+581,4","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
++{"key":"eab862b46f0e7c9a","at":"+720,4","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
 +{"key":"ee2d47e34c33f3ff","at":"+1029","box":"b","what":"a check's columns, words and actions on the teacher's screen; notes/pilot-checks.md"},
  {"key":"ef5ce489f9b594fc","at":"+115","box":"a","what":"owner's yes to Q322, 23 December: a Test on hold says so at the top of the teacher's Test panel (notes/test-on-hold-teacher-notice.md)"},
 +{"key":"f187dea16f15ead5","at":"+663,3","box":"c","what":"a check's columns, words and actions on the teacher's screen; a Test is as it was; notes/pilot-checks.md"},
@@ -661,6 +708,16 @@ index 0000000000..7b1d2acc73
 +[
 +{"key":"281e92dc550c38f5","at":"+26","box":"b","what":"exports the check's two questions to the browser; notes/pilot-checks.md"},
 +{"key":"7cb721da99f11d0b","at":"+32","box":"b","what":"exports the check's two questions to the browser; notes/pilot-checks.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/contract/assignmentSchemaV5.js.json b/docs/plans/switch-ledger/src/platform/contract/assignmentSchemaV5.js.json
+new file mode 100644
+index 0000000000..52fc1f6c72
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/contract/assignmentSchemaV5.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"3d25a60d713973ed","at":"+6","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"},
++{"key":"60ee060fb60f68f5","at":"+179","box":"c","what":"holds or opens a start check student by student, keeps what a copied check's Test had, and words said for a check; a Test is as it was; notes/pilot-checks.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferProjection.js.json b/docs/plans/switch-ledger/src/platform/gradeTransfer/gradeTransferProjection.js.json
 index a444e6e1c6..850d216f01 100644
@@ -887,7 +944,7 @@ index 0000000000..330d457e2e
 +    .replace(/\b(?:secure )?test\b/g, noun);
 +};
 diff --git a/functions/shared/testCyclePolicy.mjs b/functions/shared/testCyclePolicy.mjs
-index a948555685..c8286addb2 100644
+index a948555685..114f3880b4 100644
 --- a/functions/shared/testCyclePolicy.mjs
 +++ b/functions/shared/testCyclePolicy.mjs
 @@ -61,6 +61,42 @@ export const GRADE_REPLACEMENT = Object.freeze({
@@ -963,6 +1020,25 @@ index a948555685..c8286addb2 100644
        strategy: CORRECTION_STRATEGIES.includes(clean(corrections.strategy))
          ? clean(corrections.strategy)
          : 'performanceTargeted',
+@@ -190,6 +228,18 @@ export const normalizeTestCyclePolicy = (policy) => {
+   });
+ };
+ 
++/**
++ * The policy as it is kept with an assignment. A check has no Review and no
++ * required corrections while it is one, but what its Test had is kept, so a
++ * check made back into a Test has them again (a copy is saved through here).
++ */
++export const storedTestCyclePolicy = (policy) => {
++  const normalized = normalizeTestCyclePolicy(policy);
++  if (!normalized?.check) return normalized;
++  const { check: _check, ...asTest } = policy;
++  return Object.freeze({ ...normalizeTestCyclePolicy(asTest), check: normalized.check });
++};
++
+ /** The default policy, used when a Test Cycle names a mode and nothing else. */
+ export const defaultTestCyclePolicy = () => normalizeTestCyclePolicy({ mode: TEST_CYCLE_MODE });
+ 
 diff --git a/functions/shared/testCycleRecord.mjs b/functions/shared/testCycleRecord.mjs
 index b00d83b319..fb9ab25a03 100644
 --- a/functions/shared/testCycleRecord.mjs
@@ -1092,10 +1168,23 @@ index 167f22f125..ddb81da737 100644
    const reviewComplete = normalized.review.complete === true || current !== TEST_CYCLE_STAGE.REVIEW;
    /*
 diff --git a/functions/testCycleFunctions.js b/functions/testCycleFunctions.js
-index 800c8c58a8..6fe41a9855 100644
+index 800c8c58a8..603f525869 100644
 --- a/functions/testCycleFunctions.js
 +++ b/functions/testCycleFunctions.js
-@@ -505,6 +505,48 @@ async function cachedTestCycleRosterIds(db, assignment, assignmentId, { fresh =
+@@ -417,6 +417,12 @@ exports.getStudentSecureExamReview = onCall(withCallerDistrict("getStudentSecure
+     const record = await readTestCycleRecord(getFirestore(), session.courseTest.assignmentId, studentId, shared);
+     const blocked = secureExam.courseReviewBlockedBy(record, { examSessionId, cycleStage: session.courseTest.cycleStage });
+     if (blocked) throw new HttpsError("failed-precondition", blocked.message, { reason: blocked.reason });
++    if (session.courseTest.check === "start") {
++      const checkId = String(session.courseTest.assignmentId);
++      const why = (await startCheckShutFor(getFirestore(), shared, checkId, { assessmentPolicy: { check: { kind: "start" } } }, [studentId])).get(studentId);
++      if (why === "open") throw new HttpsError("failed-precondition", "Your start check opens after you turn in your end check.", { reason: "end_check_open" });
++      if (why) throw new HttpsError("failed-precondition", "Your teacher has not opened your start check yet.", { reason: "end_check_none" });
++    }
+     const stage = String(session.courseTest.cycleStage || "") === "retest" ? "retest" : "test";
+     try {
+       withSolutions = !(await courseAnswersHeld(getFirestore(), shared, session.courseTest.assignmentId, stage));
+@@ -505,6 +511,152 @@ async function cachedTestCycleRosterIds(db, assignment, assignmentId, { fresh =
    return { ids, cached: false };
  }
  
@@ -1105,27 +1194,47 @@ index 800c8c58a8..6fe41a9855 100644
 + * The end check asks about the same skills, so the start check's results,
 + * answers and worked solutions wait for it. Its end checks are listed on its
 + * own release record, which only the server writes (updateTestCyclePolicy), so
-+ * nothing a browser saved can stand in for one. They are done when, between
-+ * them, they cover every class the start check was given to, and each one's own
-+ * answers are released: every student has sat it, or the teacher confirmed by
-+ * name those who will not (releaseTestCycleAnswers). A student whose end check
-+ * is reset holds the start check's answers again.
++ * nothing a browser saved can stand in for one. Two rules, and both must hold:
 + *
-+ * Returns what it waits for, in the teacher's words, or null. Null for anything
-+ * that is not a start check.
++ *   THE CLASSES (startCheckWaitsFor). The end checks, between them, cover every
++ *   class the start check was given to, and each one's own answers are released.
++ *   Or the teacher has opened the start check without one (openStartCheck):
++ *   then only an end check already given to someone is waited for.
++ *
++ *   THE STUDENT (startCheckShutFor). A student with an end check they have not
++ *   turned in has nothing of the start check, whatever was confirmed for the
++ *   class and however often that end check is reset. A student who never had an
++ *   end check waits until the teacher has opened the start check for them by name.
 + */
-+async function endCheckIdsOf(db, startCheckId) {
-+  const listed = (await db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(String(startCheckId)).get()).data()?.endCheckIds;
-+  return (Array.isArray(listed) ? listed : []).map(String).filter(validDocumentId);
++async function startCheckRecordOf(db, startCheckId) {
++  const snapshot = await db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(String(startCheckId)).get();
++  const { endCheckIds, noEndCheck } = snapshot.data() || {};
++  const keys = Array.isArray(noEndCheck?.coveredKeys) ? noEndCheck.coveredKeys.map(String) : [];
++  return {
++    snapshot,
++    endCheckIds: (Array.isArray(endCheckIds) ? endCheckIds : []).map(String).filter(validDocumentId),
++    // The students a teacher opened it for without an end check, by name.
++    openedFor: new Set(keys.map((key) => key.slice(0, key.lastIndexOf("#")))),
++    openedAt: Number(noEndCheck?.openedAt) || null,
++  };
 +}
-+async function startCheckWaitsFor(db, shared, assignmentId, assignment) {
-+  if (shared.policy.testCycleCheckOf(assignment?.assessmentPolicy)?.kind !== shared.policy.TEST_CYCLE_CHECK_KIND.START) return null;
-+  const linkedIds = await endCheckIdsOf(db, assignmentId);
-+  const linked = linkedIds.length ? await db.getAll(...linkedIds.map((id) => db.collection("assignments").doc(id))) : [];
-+  const endChecks = linked.filter((doc) => doc.exists && shared.policy.testCycleCheckOf(doc.data()?.assessmentPolicy)?.startCheckId === String(assignmentId));
-+  const covered = new Set(endChecks.flatMap((doc) => assignmentAudience(doc.data()).classIds));
-+  if (!endChecks.length || assignmentAudience(assignment).classIds.some((classId) => !covered.has(classId))) {
-+    return "Give this check's classes their end check first. The start check opens after the end check is done, because both ask about the same skills.";
++const endCheckIdsOf = async (db, startCheckId) => (await startCheckRecordOf(db, startCheckId)).endCheckIds;
++const isStartCheck = (shared, assignment) => shared.policy.testCycleCheckOf(assignment?.assessmentPolicy)?.kind === shared.policy.TEST_CYCLE_CHECK_KIND.START;
++
++/** What the start check waits for, in the teacher's words, or null. Null for anything that is not a start check. */
++async function startCheckWaitsFor(db, shared, assignmentId, assignment, { withoutEndCheck = false } = {}) {
++  if (!isStartCheck(shared, assignment)) return null;
++  const { endCheckIds, openedAt } = await startCheckRecordOf(db, assignmentId);
++  const linked = endCheckIds.length ? await db.getAll(...endCheckIds.map((id) => db.collection("assignments").doc(id))) : [];
++  let endChecks = linked.filter((doc) => doc.exists && shared.policy.testCycleCheckOf(doc.data()?.assessmentPolicy)?.startCheckId === String(assignmentId));
++  if (openedAt || withoutEndCheck) {
++    const given = await Promise.all(endChecks.map((doc) => db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", doc.id).limit(1).get()));
++    endChecks = endChecks.filter((_doc, index) => !given[index].empty);
++  } else {
++    const covered = new Set(endChecks.flatMap((doc) => assignmentAudience(doc.data()).classIds));
++    if (!endChecks.length || assignmentAudience(assignment).classIds.some((classId) => !covered.has(classId))) {
++      return "Give this check's classes their end check first. The start check opens after the end check is done, because both ask about the same skills.";
++    }
 +  }
 +  for (const doc of endChecks) {
 +    // eslint-disable-next-line no-await-in-loop
@@ -1136,15 +1245,99 @@ index 800c8c58a8..6fe41a9855 100644
 +  }
 +  return null;
 +}
-+async function assertStartCheckMayOpen(db, shared, assignmentId, assignment) {
++
++/**
++ * Of these students, those whose start check stays shut, and why: `open` (their
++ * own end check is not turned in) or `none` (they have no end check, and the
++ * teacher has not opened the start check for them). Empty for anything that is
++ * not a start check, and for a Test nothing is read.
++ */
++async function startCheckShutFor(db, shared, assignmentId, assignment, studentIds) {
++  const shut = new Map();
++  if (!isStartCheck(shared, assignment) || !studentIds.length) return shut;
++  const { endCheckIds, openedFor } = await startCheckRecordOf(db, assignmentId);
++  const { ASSIGNED, IN_PROGRESS, SUBMITTED, RELEASED } = shared.record.SESSION_STATE;
++  const states = new Map(studentIds.map((id) => [String(id), []]));
++  const refs = studentIds.flatMap((id) => endCheckIds.map((endCheckId) => db.collection(TEST_CYCLE_RECORDS).doc(testCycleRecordKey(endCheckId, id))));
++  for (let index = 0; index < refs.length; index += 300) {
++    // eslint-disable-next-line no-await-in-loop
++    (await db.getAll(...refs.slice(index, index + 300), { fieldMask: ["studentId", "test.state"] })).forEach((doc) => {
++      states.get(String(doc.data()?.studentId || ""))?.push(doc.data()?.test?.state);
++    });
++  }
++  states.forEach((of, id) => {
++    if (of.some((state) => state === ASSIGNED || state === IN_PROGRESS)) shut.set(id, "open");
++    else if (!of.some((state) => state === SUBMITTED || state === RELEASED) && !openedFor.has(id)) shut.set(id, "none");
++  });
++  return shut;
++}
++const START_CHECK_SHUT = Object.freeze({
++  open: "This student has not turned in their end check. Their start check opens after they do.",
++  none: "This student has no end check. Open the start check for students with no end check first, under Pilot check.",
++});
++async function assertStartCheckMayOpen(db, shared, assignmentId, assignment, studentIds = []) {
 +  const waits = await startCheckWaitsFor(db, shared, assignmentId, assignment);
 +  if (waits) throw new HttpsError("failed-precondition", waits, { reason: "end_check_not_done" });
++  const [why] = (await startCheckShutFor(db, shared, assignmentId, assignment, studentIds)).values();
++  if (why) throw new HttpsError("failed-precondition", START_CHECK_SHUT[why], { reason: "end_check_not_done" });
++}
++
++/**
++ * The students who turned in this start check and have no end check, and for
++ * whom it is not opened yet: this teacher's by id, and those with another
++ * teacher now as a number (theirs stays shut: that teacher may be about to give
++ * them an end check).
++ */
++async function studentsWithNoEndCheck(db, shared, { assignmentId, assignment, teacherEmail }) {
++  const { SUBMITTED, RELEASED } = shared.record.SESSION_STATE;
++  const taken = (await db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).select("studentId", "test.state").get()).docs
++    .map((doc) => doc.data()).filter((data) => [SUBMITTED, RELEASED].includes(data?.test?.state)).map((data) => String(data.studentId || "")).filter(Boolean);
++  const shut = await startCheckShutFor(db, shared, assignmentId, assignment, taken);
++  const without = taken.filter((id) => shut.get(id) === "none");
++  const theirs = await testStudentsFor(db, { teacherEmail, assignmentId, studentIds: without });
++  const studentIds = without.filter((id) => theirs.has(id));
++  return { studentIds, moved: without.length - studentIds.length };
++}
++
++/*
++ * "OPEN IT WITHOUT AN END CHECK": the end check is never given, to a class or to
++ * a student who was away or changed class, so the start check would stay shut
++ * for good. The teacher's screen names the students; the start check opens for
++ * exactly those. If one more has turned it in since, nothing opens until the
++ * teacher has read the new list. Kept with who opened it and when, and written
++ * in the assessment's own history as a number, because students can read that.
++ */
++async function openStartCheck(db, request, { shared, assignmentId, assignment, ref, teacherUid, teacherEmail }) {
++  const refuse = (message, reason) => { throw new HttpsError("failed-precondition", message, { reason }); };
++  if (!isStartCheck(shared, assignment)) refuse("Only a start check is opened this way.", "not_a_start_check");
++  const waits = await startCheckWaitsFor(db, shared, assignmentId, assignment, { withoutEndCheck: true });
++  if (waits) refuse(waits, "end_check_not_done");
++  const confirmed = new Set((Array.isArray(request.data.policy.openWithoutEndCheck) ? request.data.policy.openWithoutEndCheck : []).slice(0, 5000).map(String));
++  const { studentIds } = await studentsWithNoEndCheck(db, shared, { assignmentId, assignment, teacherEmail });
++  if (!studentIds.length) refuse("No student who turned in this start check is waiting for this. Refresh and look again.", "nobody_waiting");
++  if (studentIds.some((id) => !confirmed.has(id))) {
++    refuse("A student with no end check was not on the list you confirmed. Refresh, read the list and confirm again.", "list_changed");
++  }
++  const now = Date.now();
++  const { snapshot } = await startCheckRecordOf(db, assignmentId);
++  const stamp = await districtStampFor(request.auth);
++  const batch = db.batch();
++  batch.set(snapshot.ref, stamp(snapshot.ref, {
++    assignmentId,
++    noEndCheck: { openedAt: now, openedBy: teacherUid, coveredKeys: FieldValue.arrayUnion(...studentIds.map((id) => `${id}#${now}`)) },
++  }, { stored: snapshot }), { merge: true });
++  batch.update(ref, {
++    assessmentPolicyHistory: FieldValue.arrayUnion({ at: now, by: teacherEmail || teacherUid, changes: { openedWithoutEndCheck: studentIds.length } }),
++    updatedAt: new Date(now).toISOString(),
++  });
++  await batch.commit();
++  return { success: true, assignmentId, changed: true, opened: studentIds.length };
 +}
 +
  async function courseAnswersRelease(db, shared, assignmentId, stage, known = {}) {
    const id = String(assignmentId);
    const release = (await db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(id).get()).data()?.[stage] || null;
-@@ -521,7 +563,9 @@ async function courseAnswersRelease(db, shared, assignmentId, stage, known = {})
+@@ -521,7 +673,9 @@ async function courseAnswersRelease(db, shared, assignmentId, stage, known = {})
    }
    if (!rosterIds) rosterIds = await testCycleRosterIds(db, assignment);
    // Everyone on the roster and every record holder (answersReleaseVerdict).
@@ -1155,7 +1348,7 @@ index 800c8c58a8..6fe41a9855 100644
    if (rosterFromCache && verdict.released) {
      // A cached roster only holds: a released verdict is checked against a fresh one.
      const fresh = await cachedTestCycleRosterIds(db, assignment, id, { fresh: true });
-@@ -591,6 +635,7 @@ exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+@@ -591,6 +745,7 @@ exports.releaseTestCycleAnswers = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
    const assignmentSnapshot = await assignmentForTeacherCall(request, db);
    const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
    const { assignmentId, assignment, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
@@ -1163,18 +1356,18 @@ index 800c8c58a8..6fe41a9855 100644
    const stage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
    const confirmed = new Set((Array.isArray(request.data?.confirmed) ? request.data.confirmed : []).slice(0, 5000).map(String));
    const { stillTesting, stillTestingKeys } = await courseAnswersRelease(db, shared, assignmentId, stage, { assignment });
-@@ -1461,6 +1506,10 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
+@@ -1461,6 +1616,10 @@ exports.proctorExamAction = onCall(withCallerDistrict("proctorExamAction", async
        "This secure session was replaced by a reset. Release the student's current session instead.",
      );
    }
 +  if (action === "releaseFeedback" && proctorSession.courseTest?.assignmentId) {
 +    const checkId = String(proctorSession.courseTest.assignmentId);
-+    await assertStartCheckMayOpen(db, await testCycleLib.shared(), checkId, (await db.collection("assignments").doc(checkId).get()).data());
++    await assertStartCheckMayOpen(db, await testCycleLib.shared(), checkId, (await db.collection("assignments").doc(checkId).get()).data(), [String(proctorSession.studentId || "")]);
 +  }
    if (missEvidenceReady) await missEvidenceReady;
    const districtStamp = await districtStampFor(request.auth);
    const next = await db.runTransaction(async (transaction) => {
-@@ -1676,6 +1725,14 @@ function publicTestCycleSchedule(shared, schedule, { audience = "student", misse
+@@ -1676,6 +1835,14 @@ function publicTestCycleSchedule(shared, schedule, { audience = "student", misse
    };
  }
  
@@ -1189,7 +1382,7 @@ index 800c8c58a8..6fe41a9855 100644
  /** The canonical recorded grade, projected onto the student's grade document. */
  function testCycleGradeProjection(record, gradeState, stage, previous = null) {
    const now = Date.now();
-@@ -1722,6 +1779,22 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
+@@ -1722,6 +1889,22 @@ function testCycleGradeProjection(record, gradeState, stage, previous = null) {
    };
  }
  
@@ -1212,7 +1405,7 @@ index 800c8c58a8..6fe41a9855 100644
  /**
   * Write the record and its grade projection inside one transaction.
   *
-@@ -1744,7 +1817,8 @@ function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared,
+@@ -1744,7 +1927,8 @@ function writeTestCycleRecord(transaction, db, { record, gradeSnapshot, shared,
    transaction.set(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), districtStamp(db.collection(TEST_CYCLE_RECORDS).doc(normalized.recordId), document));
    if (gradeSnapshot?.exists) {
      const previous = gradeSnapshot.data()?.testCycleGrades?.[normalized.assignmentId] || null;
@@ -1222,7 +1415,7 @@ index 800c8c58a8..6fe41a9855 100644
      if (!testCycleProjectionUnchanged(projection, previous)) {
        transaction.update(gradeSnapshot.ref, new FieldPath("testCycleGrades", normalized.assignmentId), projection);
      }
-@@ -1876,6 +1950,8 @@ function buildCourseTestSession(db, {
+@@ -1876,6 +2060,8 @@ function buildCourseTestSession(db, {
        planId: plan.planId,
        attempt: plan.attempt,
        recordId: testCycleRecordKey(assignmentId, studentId),
@@ -1231,7 +1424,7 @@ index 800c8c58a8..6fe41a9855 100644
      },
      // Stored, never returned to a client: `publicSession` strips it.
      issuancePlan: plan,
-@@ -2231,7 +2307,7 @@ async function openTestSessionForStudent(db, {
+@@ -2231,7 +2417,7 @@ async function openTestSessionForStudent(db, {
  async function ensureMissedTestRetestSession(db, {
    assignmentId, assignment, policy, blueprint, shared, studentId, schedule, teacherUid = null,
  }) {
@@ -1240,7 +1433,7 @@ index 800c8c58a8..6fe41a9855 100644
    const preview = await readTestCycleRecord(db, assignmentId, studentId, shared);
    if (preview.retest.examSessionId || preview.teacherControls.retestDisabled) return null;
    if (!shared.stages.studentMissedOriginalTest({ record: preview, schedule })) return null;
-@@ -2331,6 +2407,16 @@ async function ensureMissedTestRetestIfDue(db, {
+@@ -2331,6 +2517,16 @@ async function ensureMissedTestRetestIfDue(db, {
    return ensureMissedTestRetestSession(db, { assignmentId, assignment, policy, blueprint, shared, studentId, schedule, teacherUid });
  }
  
@@ -1257,7 +1450,7 @@ index 800c8c58a8..6fe41a9855 100644
  /** Teacher action: open secure Test sessions for a whole class at once. */
  exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDistrict("assignTestCycleSessions", async (request) => {
    const db = getFirestore();
-@@ -2338,6 +2424,9 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+@@ -2338,6 +2534,9 @@ exports.assignTestCycleSessions = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
    const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
    const { assignmentId, assignment, policy, blueprint, secureReferenceResolved, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id, { allowInvalid: true });
  
@@ -1267,7 +1460,18 @@ index 800c8c58a8..6fe41a9855 100644
    // Sessions can be opened ahead of a scheduled release (the release time still
    // gates entry), but not for an assessment the teacher has archived or paused:
    // that is a contradiction a teacher should be told about, not one to act on.
-@@ -2750,7 +2839,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+@@ -2627,6 +2826,10 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+   let record = shared.record.normalizeTestCycleRecord(
+     recordSnapshot.exists ? recordSnapshot.data() : { assignmentId, studentId },
+   );
++  // A released start check whose end check this student still has to turn in is shown as turned in, with no score.
++  if (record.test.state === shared.record.SESSION_STATE.RELEASED && (await startCheckShutFor(db, shared, assignmentId, assignment, [studentId])).size) {
++    record = shared.record.normalizeTestCycleRecord({ ...record, test: { ...record.test, state: shared.record.SESSION_STATE.SUBMITTED } });
++  }
+   const tracker = gradeSnapshot.data()?.gradesByAssignment?.[assignmentId] || {};
+   const reviewProgress = testCycleLib.reviewProgress(assignment, tracker);
+   // The stage, then the assignment-level gate laid over it: an archived or
+@@ -2750,7 +2953,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
      // The exact opening and closing times, in the school's zone, for the Test
      // and for Corrections and the Retest, and whether each may be done from
      // home. Null for an external-original cycle, which has no such windows.
@@ -1276,7 +1480,7 @@ index 800c8c58a8..6fe41a9855 100644
      dueAt: assignment?.dueAt || assignment?.dueDate || null,
      reviewProgress: {
        attempted: reviewProgress.attempted,
-@@ -2766,6 +2855,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
+@@ -2766,6 +2969,7 @@ exports.getStudentTestCycle = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistri
        gradeReplacement: policy.retest.gradeReplacement,
        summary: state.policySummary,
        external: Boolean(policy.externalAssessment),
@@ -1284,7 +1488,7 @@ index 800c8c58a8..6fe41a9855 100644
      },
      delivery: testCycleDeliveryFacts(ownBlueprint, {
        timeMultiplier: await secureExamTimeMultiplierFromProfile(gradeSnapshot.data()?.profile || null, studentId),
-@@ -3214,7 +3304,7 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
+@@ -3214,7 +3418,7 @@ exports.submitTestCycleCorrectionResponse = onCall(withCallerDistrict("submitTes
   * teacher waiver) racing each other still leave exactly one Retest.
   */
  async function ensureRetestSession(db, { assignmentId, assignment, policy, blueprint, shared, studentId, teacherUid }) {
@@ -1293,7 +1497,7 @@ index 800c8c58a8..6fe41a9855 100644
    const record = await readTestCycleRecord(db, assignmentId, studentId, shared);
    if (record.retest.examSessionId) return null;
    if (record.test.state !== shared.record.SESSION_STATE.RELEASED) return null;
-@@ -3337,6 +3427,9 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+@@ -3337,6 +3541,9 @@ exports.teacherTestCycleAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
    if (!shared.policy.TEACHER_CONTROL_ACTIONS.includes(action)) {
      throw new HttpsError("invalid-argument", "Choose a supported Test Cycle teacher action.");
    }
@@ -1303,7 +1507,7 @@ index 800c8c58a8..6fe41a9855 100644
    const resetStage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
    // A new Test or Retest for a student is the Test given again.
    if (["resetSecureSession", "unlockRetest"].includes(action)) await assertTestIsNotOnHold(db, blueprint);
-@@ -3812,6 +3905,28 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+@@ -3812,6 +4019,28 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
      });
    }
  
@@ -1332,7 +1536,7 @@ index 800c8c58a8..6fe41a9855 100644
    const stages = shared.stages.TEST_CYCLE_STAGE;
    const testQuestionCount = shared.blueprint.normalizeTestBlueprint(blueprint).totalQuestions;
    const everyRow = [];
-@@ -3894,6 +4009,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+@@ -3894,6 +4123,7 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
        recordedGrade: grade.recordedGrade,
        recordedGradeSource: grade.recordedGradeSource,
        gradeReason: grade.reason,
@@ -1340,7 +1544,7 @@ index 800c8c58a8..6fe41a9855 100644
        // A Retest with no original Test, and a grade a teacher set by hand:
        // each is said, with the number the rule alone would have recorded.
        retestWithoutOriginal: grade.retestWithoutOriginal === true || record.retest.withoutOriginal === true,
-@@ -3915,9 +4031,11 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
+@@ -3915,9 +4145,11 @@ exports.listTeacherTestCycleRecords = onCall(TEST_CYCLE_PANEL_OPTIONS, withCalle
    const summary = Object.fromEntries(Object.values(TEACHER_ROW_BUCKET).map((bucket) => [bucket, 0]));
    rows.forEach((row) => { summary[row.bucket] = (summary[row.bucket] || 0) + 1; });
    const describedPolicy = shared.grade.describeTestCycleGradePolicy(policy);
@@ -1352,7 +1556,7 @@ index 800c8c58a8..6fe41a9855 100644
      rows,
      summary,
      // What a teacher needs to read the table: the rule, in words and numbers,
-@@ -4062,6 +4180,7 @@ function testCyclePolicyLocks(shared, records, { external = false } = {}) {
+@@ -4062,6 +4294,7 @@ function testCyclePolicyLocks(shared, records, { external = false } = {}) {
      maxRecordedGrade: retestReleased ? "A retest result has been released; changing the cap would move recorded grades." : null,
      gradeReplacement: retestReleased ? "A retest result has been released; changing the rule would move recorded grades." : null,
      reviewRequired: sessionsOpened ? "Secure Test sessions are open; use Waive Review for individual students instead." : null,
@@ -1360,7 +1564,7 @@ index 800c8c58a8..6fe41a9855 100644
      testBlueprint: sessionsOpened ? "Secure Test sessions are open; their questions were planned from this blueprint." : null,
    };
  }
-@@ -4194,8 +4313,8 @@ async function applyTestCycleFeedbackRelease(db, session) {
+@@ -4194,8 +4427,8 @@ async function applyTestCycleFeedbackRelease(db, session) {
    const answeredQuestions = secureExamNavigation.answeredCount(session);
    const totalQuestions = Number(session.requiredQuestions || 0);
    // A retest has no corrections after it; neither does an external-original
@@ -1371,7 +1575,7 @@ index 800c8c58a8..6fe41a9855 100644
    const planRef = db.collection(TEST_CYCLE_CORRECTION_PLANS).doc(testCycleRecordKey(courseTest.assignmentId, studentId));
  
    const withCorrections = await mutateTestCycleRecord(db, {
-@@ -4516,7 +4635,8 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+@@ -4516,7 +4749,8 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
    const db = getFirestore();
    const assignmentSnapshot = await assignmentForTeacherCall(request, db);
    const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
@@ -1381,7 +1585,25 @@ index 800c8c58a8..6fe41a9855 100644
    const stage = String(request.data?.stage || "test").trim() === "retest" ? "retest" : "test";
    const onlyStudentIds = new Set((Array.isArray(request.data?.studentIds) ? request.data.studentIds : [])
      .map((value) => String(value || "").trim()).filter(Boolean));
-@@ -4572,6 +4692,74 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+@@ -4540,10 +4774,15 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
+     throw new HttpsError("permission-denied", STUDENT_HAS_ANOTHER_TEACHER);
+   }
+ 
++  // A start check's students are released one by one (startCheckShutFor): asked for by name it is refused, for the class they are left out and counted.
++  const shut = await startCheckShutFor(db, shared, assignmentId, assignment, candidates.map((record) => record.studentId));
++  if (onlyStudentIds.size && shut.size) throw new HttpsError("failed-precondition", START_CHECK_SHUT[[...shut.values()][0]], { reason: "end_check_not_done" });
++
+   const released = [];
+-  const skipped = [];
++  const skipped = candidates.filter((record) => shut.has(record.studentId))
++    .map((record) => ({ studentId: record.studentId, reason: START_CHECK_SHUT[shut.get(record.studentId)] }));
+   const districtStamp = await districtStampFor(request.auth);
+-  for (const record of candidates) {
++  for (const record of candidates.filter((entry) => !shut.has(entry.studentId))) {
+     const examSessionId = record[stage].examSessionId;
+     const ref = db.collection("examSessions").doc(examSessionId);
+     try {
+@@ -4572,6 +4811,86 @@ exports.releaseTestCycleResults = onCall(TEST_CYCLE_SWEEP_OPTIONS, withCallerDis
    };
  }));
  
@@ -1443,20 +1665,40 @@ index 800c8c58a8..6fe41a9855 100644
 +  let offered = false;
 +  try { offered = (await districtFeatureEnabled("pilotReport", request.auth)) === true && !policy.externalAssessment; } catch { offered = false; }
 +  if (!offered && !policy.check) return null;
++  const waitsFor = await startCheckWaitsFor(db, shared, assignmentId, assignment);
++  let noEndCheck = null;
++  if (isStartCheck(shared, assignment)) {
++    const { openedFor, openedAt } = await startCheckRecordOf(db, assignmentId);
++    const mayOpen = (await startCheckWaitsFor(db, shared, assignmentId, assignment, { withoutEndCheck: true })) === null;
++    noEndCheck = {
++      ...(mayOpen ? await studentsWithNoEndCheck(db, shared, { assignmentId, assignment, teacherEmail: callerEmail(request) }) : { studentIds: [], moved: 0 }),
++      opened: openedFor.size, openedAt,
++    };
++  }
 +  return {
 +    kind: policy.check?.kind || null,
 +    startCheckId: policy.check?.startCheckId || null,
 +    mayChange: offered,
 +    startChecks: offered ? await startChecksFor(db, request, shared, assignmentId) : [],
 +    // Why its results and answers cannot be released yet, for a start check.
-+    waitsFor: await startCheckWaitsFor(db, shared, assignmentId, assignment),
++    waitsFor,
++    // The students it can be opened for without an end check, for the confirm to name.
++    ...(noEndCheck ? { noEndCheck } : {}),
 +  };
 +}
 +
  /*
   * THE TEACHER'S RETEST POLICY, CHANGED THROUGH ONE DOOR.
   *
-@@ -4633,6 +4821,8 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4588,6 +4907,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+   const { teacherUid, teacherEmail } = await assertTeacherMayManageAssignment(request, assignmentSnapshot);
+   const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, ref.id, { allowInvalid: true });
+   const requested = request.data?.policy && typeof request.data.policy === "object" ? request.data.policy : {};
++  if (requested.openWithoutEndCheck !== undefined) return openStartCheck(db, request, { shared, assignmentId, assignment, ref, teacherUid, teacherEmail });
+ 
+   const records = await db.collection(TEST_CYCLE_RECORDS).where("assignmentId", "==", assignmentId).limit(400).get();
+   const locks = testCyclePolicyLocks(shared, records.docs.map((doc) => doc.data()), { external: Boolean(policy?.externalAssessment) });
+@@ -4633,6 +4953,8 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
        changes.correctionsRequiredForRetest = value;
      }
    }
@@ -1465,7 +1707,7 @@ index 800c8c58a8..6fe41a9855 100644
    if (!Object.keys(changes).length) {
      return { success: true, assignmentId, changed: false, policy: shared.grade.describeTestCycleGradePolicy(policy) };
    }
-@@ -4655,9 +4845,25 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4655,9 +4977,24 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
        ...(changes.gradeReplacement !== undefined ? { gradeReplacement: changes.gradeReplacement } : {}),
      },
    };
@@ -1478,21 +1720,20 @@ index 800c8c58a8..6fe41a9855 100644
 +  // The start check's own record lists its end checks (startCheckWaitsFor).
 +  if (checkChange) {
 +    const stamp = await districtStampFor(request.auth);
-+    const link = (startCheckId, endCheckIds) => batch.set(
-+      db.collection(TEST_CYCLE_ANSWER_RELEASES).doc(startCheckId),
-+      stamp(TEST_CYCLE_ANSWER_RELEASES, { assignmentId: startCheckId, endCheckIds }),
-+      { merge: true },
-+    );
++    const link = async (startCheckId, endCheckIds) => {
++      const { snapshot } = await startCheckRecordOf(db, startCheckId);
++      batch.set(snapshot.ref, stamp(snapshot.ref, { assignmentId: startCheckId, endCheckIds }, { stored: snapshot }), { merge: true });
++    };
 +    const was = policy.check?.startCheckId || null;
 +    const will = checkChange.next?.startCheckId || null;
-+    if (was && was !== will) link(was, FieldValue.arrayRemove(assignmentId));
-+    if (will) link(will, FieldValue.arrayUnion(assignmentId));
++    if (was && was !== will) await link(was, FieldValue.arrayRemove(assignmentId));
++    if (will) await link(will, FieldValue.arrayUnion(assignmentId));
 +  }
 +  batch.update(ref, {
      assessmentPolicy: nextPolicy,
      assessmentPolicyHistory: FieldValue.arrayUnion({
        at: now,
-@@ -4666,6 +4872,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
+@@ -4666,6 +5003,7 @@ exports.updateTestCyclePolicy = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDist
      }),
      updatedAt: new Date(now).toISOString(),
    });
@@ -1500,7 +1741,7 @@ index 800c8c58a8..6fe41a9855 100644
    return {
      success: true,
      assignmentId,
-@@ -4938,7 +5145,12 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
+@@ -4938,7 +5276,12 @@ exports.attachTestCycleContract = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDi
    const assignment = snapshot.data() || {};
    const isObjectValue = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
  
@@ -1514,7 +1755,7 @@ index 800c8c58a8..6fe41a9855 100644
    const policy = shared.policy.normalizeTestCyclePolicy(requestedPolicy);
    if (!policy) throw new HttpsError("invalid-argument", 'A Test Cycle contract needs assessmentPolicy.mode "testCycle".');
    const requestedBlueprint = isObjectValue(request.data?.testBlueprint) ? request.data.testBlueprint : null;
-@@ -5535,6 +5747,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistr
+@@ -5535,6 +5878,7 @@ exports.adjustTestCycleGrade = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDistr
    const assignmentSnapshot = await assignmentForTeacherCall(request, db);
    const { teacherUid, teacherEmail, studentId, gradeData } = await teacherForStudentTest(db, request, { assignmentSnapshot, studentId: request.data?.studentId });
    const { assignmentId, assignment, policy, shared } = await loadTestCycleAssignment(db, assignmentSnapshot.id);
@@ -1522,7 +1763,7 @@ index 800c8c58a8..6fe41a9855 100644
    const actor = teacherEmail || teacherUid;
    const now = Date.now();
    const SOURCE = shared.record.GRADE_ADJUSTMENT_SOURCE;
-@@ -5895,6 +6108,8 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
+@@ -5895,6 +6239,8 @@ exports.runTestCycleBulkAction = onCall(TEST_CYCLE_ACTION_OPTIONS, withCallerDis
    if (!availability.open && availability.reason !== shared.availability.ASSESSMENT_AVAILABILITY.SCHEDULED) {
      throw new HttpsError("failed-precondition", "This assessment is archived or paused. Restore it before changing it for a class.");
    }
@@ -1532,7 +1773,7 @@ index 800c8c58a8..6fe41a9855 100644
      throw new HttpsError("failed-precondition", "An external-original assessment opens retest sessions from the original scores you enter. Use \"Open secure Retest sessions\".");
    }
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index 15ad16b86b..a751753418 100644
+index 15ad16b86b..34c3188cf3 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -188,7 +188,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
@@ -1549,10 +1790,22 @@ index 15ad16b86b..a751753418 100644
    },
    testCycleAnswerReleases: {
 -    holds: 'A record that a teacher released the answers of one test stage for an assignment, and when.',
-+    holds: 'A record that a teacher released the answers of one test stage for an assignment, and when. For a pilot’s start check it also names the end checks given for it (written only while a district’s pilotReport switch is on; off as shipped).',
++    holds: 'A record that a teacher released the answers of one test stage for an assignment, and when. For a pilot’s start check it also names the end checks given for it, and the students a teacher opened it for without an end check (written only while a district’s pilotReport switch is on; off as shipped).',
      keyedBy: 'assignment id',
      studentData: [],
      other: 'teacher uid',
+diff --git a/src/App.jsx b/src/App.jsx
+index b51b4a2f1a..0517a0c0a7 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -4567,6 +4567,7 @@ function App() {
+                 assignmentId={activeTestCycleAssignmentId}
+                 studentId={user.id}
+                 studentProfile={user.profile}
++                isCheck={Boolean(activeTestCycleAssignment?.assessmentPolicy?.check)}
+                 // The student's own due and final late dates, so a card opened
+                 // after the regular due date says the work is still open and
+                 // until when — for an extended student, until their date.
 diff --git a/src/components/assessment/ExamPrepHeader.jsx b/src/components/assessment/ExamPrepHeader.jsx
 index cb967dbf28..4af14be10d 100644
 --- a/src/components/assessment/ExamPrepHeader.jsx
@@ -1857,7 +2110,7 @@ index 5bc64f3093..5e8fade2ed 100644
                Test Cycle · Review → Test → Corrections → Retest
              </div>
 diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
-index 0b92a4410b..d4c5395108 100644
+index 0b92a4410b..0ca75cade8 100644
 --- a/src/components/student/TestCycleCard.jsx
 +++ b/src/components/student/TestCycleCard.jsx
 @@ -20,6 +20,7 @@ import {
@@ -1868,12 +2121,21 @@ index 0b92a4410b..d4c5395108 100644
    markTestCycleSeen,
    retestPolicyRelevant,
    reviewRequirementText,
+@@ -157,7 +158,7 @@ const TEST_REVIEW_RECHECK_MS = 30000;
+ 
+ // `exitLabel`: the Back control's words, naming where it goes ("← Home");
+ // App derives it from where the card was opened (NAV-9).
+-export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile = null, dueAt = null, lateDueAt = null, onOpenReview = null, onExit = null, exitLabel = '← Assignments', refreshKey = null, previewCard = null, onPreviewEnter = null, onPracticeSkill = null, historyOwner = null }) => {
++export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile = null, dueAt = null, lateDueAt = null, isCheck = false, onOpenReview = null, onExit = null, exitLabel = '← Assignments', refreshKey = null, previewCard = null, onPreviewEnter = null, onPracticeSkill = null, historyOwner = null }) => {
+   /*
+    * PREVIEW MODE. A teacher previewing a stage hands the card a locally built
+    * payload in exactly the shape the server returns. The card then makes NO
 @@ -355,7 +356,7 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
      // Try again only while it can help, and always a named way out.
      return (
        <section style={shell} data-test-cycle-error>
 -        <h1 style={{ margin: 0, letterSpacing: '-0.24px', lineHeight: '118%', fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>This test could not be opened</h1>
-+        <h1 style={{ margin: 0, letterSpacing: '-0.24px', lineHeight: '118%', fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>This assignment could not be opened</h1>
++        <h1 style={{ margin: 0, letterSpacing: '-0.24px', lineHeight: '118%', fontSize: 'calc(20 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>This {isCheck ? 'assignment' : 'test'} could not be opened</h1>
          <p role="alert" style={{ color: 'var(--mm-error-text)', margin: 0 }}>{error.text}</p>
          {error.exhaustedMessage && <p style={{ margin: 0, color: 'var(--mm-text)' }}>{error.exhaustedMessage}</p>}
          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -1904,10 +2166,10 @@ index 0b92a4410b..d4c5395108 100644
                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
 diff --git a/src/components/teacher/TestCycleCheckSettings.jsx b/src/components/teacher/TestCycleCheckSettings.jsx
 new file mode 100644
-index 0000000000..28dc6b3b7c
+index 0000000000..3e3faf42ff
 --- /dev/null
 +++ b/src/components/teacher/TestCycleCheckSettings.jsx
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,97 @@
 +import React, { useState } from 'react';
 +
 +/*
@@ -1924,11 +2186,48 @@ index 0000000000..28dc6b3b7c
 +const label = { display: 'grid', gap: 4, fontSize: 'calc(13 * var(--mm-px))', fontWeight: 800, color: 'var(--mm-text)' };
 +
 +const EXPLAINS = {
-+  start: 'This is a start check. Students read “Start check”, never “Test”, and are not promised a score. You see each score here as soon as a student turns it in. It goes to no gradebook. Its results and answers can be released only after the end check is done.',
++  start: 'This is a start check. Students read “Start check”, never “Test”, and are not promised a score. You see each score here as soon as a student turns it in. It goes to no gradebook. Its results and answers can be released only after the end check is done, and each student\'s only after their own end check is turned in.',
 +  end: 'This is an end check. Students read “End check”, never “Test”, and are not promised a score. You see each score here as soon as a student turns it in. It goes to no gradebook. Its answers stay closed until you release them, and releasing them is what lets you open the start check.',
 +};
 +
-+const TestCycleCheckSettings = ({ settings, lock = null, busy = false, onSave }) => {
++const solid = (off) => ({ justifySelf: 'start', minHeight: 44, padding: '7px 14px', borderRadius: 8, border: 0, fontWeight: 800, cursor: off ? 'not-allowed' : 'pointer', background: off ? 'var(--mm-surface-control-strong)' : 'var(--mm-primary)', color: off ? 'var(--mm-disabled-text)' : 'var(--mm-on-primary)' });
++const plain = { minHeight: 44, padding: '7px 14px', borderRadius: 8, border: '1px solid var(--mm-border-strong)', background: 'var(--mm-surface)', color: 'var(--mm-text)', fontWeight: 800, cursor: 'pointer', justifySelf: 'start' };
++const students = (count) => `${count} student${count === 1 ? '' : 's'}`;
++
++/*
++ * A START CHECK WHOSE END CHECK IS NEVER GIVEN. The server says which students
++ * turned it in and have no end check; the teacher reads their names and opens
++ * it for exactly those (openStartCheck checks the list again and keeps who and when).
++ */
++const WithoutEndCheck = ({ noEndCheck, busy, nameOf, onOpen }) => {
++  const [asking, setAsking] = useState(false);
++  const { studentIds, moved, opened } = noEndCheck;
++  return (
++    <>
++      {opened > 0 && <p data-check-opened="" style={line}>Opened for {students(opened)} with no end check.</p>}
++      {studentIds.length > 0 && !asking && (
++        <button type="button" data-open-without-end="" disabled={busy} onClick={() => setAsking(true)} style={plain}>No end check for {students(studentIds.length)}? Open it without one…</button>
++      )}
++      {studentIds.length > 0 && asking && (
++        <div role="alertdialog" aria-labelledby="open-without-end-title" onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); setAsking(false); } }}
++          style={{ display: 'grid', gap: 8, padding: 14, borderRadius: 10, border: '2px solid var(--mm-warning-border)', background: 'var(--mm-warning-bg)', color: 'var(--mm-warning-text)' }}>
++          <strong id="open-without-end-title">Open this start check without an end check?</strong>
++          <p style={{ ...line, color: 'inherit' }}>Turned it in and have no end check ({studentIds.length}): {studentIds.map(nameOf).join(', ')}.</p>
++          <p style={{ ...line, color: 'inherit' }}>
++            You can then release their results and answers. Do this only if they will never take the end check: it asks about the same skills, so one taken after this would not show what they learned.
++            {moved > 0 ? ` It stays closed for ${students(moved)} who ${moved === 1 ? 'has' : 'have'} another teacher now.` : ''} This cannot be undone, and your name and the time are kept.
++          </p>
++          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
++            <button type="button" autoFocus onClick={() => setAsking(false)} style={plain}>Cancel</button>
++            <button type="button" disabled={busy} onClick={() => { setAsking(false); onOpen(studentIds); }} style={solid(busy)}>Open it for {students(studentIds.length)}</button>
++          </div>
++        </div>
++      )}
++    </>
++  );
++};
++
++const TestCycleCheckSettings = ({ settings, lock = null, busy = false, nameOf = String, onSave, onOpenWithoutEndCheck }) => {
 +  const [kind, setKind] = useState(settings.kind || '');
 +  const [startCheckId, setStartCheckId] = useState(settings.startCheckId || '');
 +  const changed = kind !== (settings.kind || '') || (kind === 'end' && startCheckId !== (settings.startCheckId || ''));
@@ -1938,6 +2237,7 @@ index 0000000000..28dc6b3b7c
 +      <strong id="test-cycle-check-title" style={{ color: 'var(--mm-text-strong)' }}>Pilot check</strong>
 +      {settings.kind && <p style={line}>{EXPLAINS[settings.kind]}</p>}
 +      {settings.waitsFor && <p data-check-waits="" style={{ ...line, fontWeight: 700 }}>{settings.waitsFor}</p>}
++      {settings.noEndCheck && <WithoutEndCheck noEndCheck={settings.noEndCheck} busy={busy} nameOf={nameOf} onOpen={onOpenWithoutEndCheck} />}
 +      {settings.mayChange && !lock && (
 +        <form onSubmit={(event) => { event.preventDefault(); if (ready) onSave(kind ? { kind, ...(kind === 'end' ? { startCheckId } : {}) } : { kind: '' }); }} style={{ display: 'grid', gap: 10 }}>
 +          <label style={label}>Use this assessment as
@@ -1955,7 +2255,7 @@ index 0000000000..28dc6b3b7c
 +              </select>
 +            </label>
 +          ) : <p style={line}>Make the start check first. Then come back and choose it here.</p>)}
-+          <button type="submit" disabled={busy || !ready} style={{ justifySelf: 'start', minHeight: 44, padding: '7px 14px', borderRadius: 8, border: 0, fontWeight: 800, cursor: busy || !ready ? 'not-allowed' : 'pointer', background: busy || !ready ? 'var(--mm-surface-control-strong)' : 'var(--mm-primary)', color: busy || !ready ? 'var(--mm-disabled-text)' : 'var(--mm-on-primary)' }}>
++          <button type="submit" disabled={busy || !ready} style={solid(busy || !ready)}>
 +            {busy ? 'Saving…' : 'Save'}
 +          </button>
 +          <p style={{ ...line, color: 'var(--mm-text-muted)' }}>Choose before you open it for students. After that it cannot change.</p>
@@ -1968,7 +2268,7 @@ index 0000000000..28dc6b3b7c
 +
 +export default TestCycleCheckSettings;
 diff --git a/src/components/teacher/TestCycleControls.jsx b/src/components/teacher/TestCycleControls.jsx
-index 147a9e8b42..3397a789b0 100644
+index 147a9e8b42..5af5000da1 100644
 --- a/src/components/teacher/TestCycleControls.jsx
 +++ b/src/components/teacher/TestCycleControls.jsx
 @@ -16,8 +16,9 @@ import {
@@ -2035,7 +2335,7 @@ index 147a9e8b42..3397a789b0 100644
            {pill && <span style={{ display: 'inline-block', marginTop: 6, fontSize: 'calc(11 * var(--mm-px))', fontWeight: 900, textTransform: 'uppercase', padding: '4px 9px', borderRadius: 999, background: pill.bg, color: pill.color }}>{pill.label}</span>}
          </div>
          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-@@ -481,12 +488,28 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -481,12 +488,34 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
        {open && (
          <>
            <p style={{ color: 'var(--mm-text-muted)', lineHeight: 1.5, margin: '10px 0 0' }}>
@@ -2053,6 +2353,12 @@ index 147a9e8b42..3397a789b0 100644
 +                settings={listing.check}
 +                lock={policy?.locks?.check || null}
 +                busy={busy}
++                nameOf={nameOf}
++                onOpenWithoutEndCheck={(studentIds) => run(
++                  () => updateTestCyclePolicy({ assignmentId, policy: { openWithoutEndCheck: studentIds } }),
++                  (result) => `The start check is open for ${result?.opened || 0} student${result?.opened === 1 ? '' : 's'} with no end check. You can release their results now.`,
++                  { action: 'Opening the start check without an end check', callable: 'updateTestCyclePolicy' },
++                )}
 +                onSave={(next) => run(
 +                  () => updateTestCyclePolicy({ assignmentId, policy: { check: next } }),
 +                  'Saved.',
@@ -2065,7 +2371,7 @@ index 147a9e8b42..3397a789b0 100644
            {/* An external-original cycle starts from scores entered here. A
                student without one (or with a passing one) gets no session. */}
            {external && (
-@@ -518,7 +541,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -518,7 +547,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
            )}
  
            {/* The rule, with numbers, before any table that depends on it. */}
@@ -2074,7 +2380,7 @@ index 147a9e8b42..3397a789b0 100644
              <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 10, border: '1px solid var(--mm-border-soft)', background: 'var(--mm-surface-sunken)', display: 'grid', gap: 6 }}>
                <strong style={{ color: 'var(--mm-text-strong)' }}>Retest policy · {policy.ruleLabel}</strong>
                <span style={{ fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.5 }}>{policy.summary}</span>
-@@ -555,9 +578,10 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -555,9 +584,10 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                </strong>
                {/* The ✓ / ✗ is the bullet: list markers beside centred text read as a stray column. */}
                <ul style={{ margin: '7px 0 0', padding: 0, listStyle: 'none', fontSize: 'calc(12.5 * var(--mm-px))', lineHeight: 1.5 }}>
@@ -2088,7 +2394,7 @@ index 147a9e8b42..3397a789b0 100644
                    </li>
                  ))}
                </ul>
-@@ -629,14 +653,16 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -629,19 +659,21 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                  ? (sessionsOpened ? 'Open sessions for students who joined since' : `Open secure ${noun} sessions for this class`)
                  : (sessionsOpened ? 'Open sessions for students who joined since' : `Open secure ${noun} sessions for all assigned classes`)}
              </button>
@@ -2107,7 +2413,13 @@ index 147a9e8b42..3397a789b0 100644
                      ? 'Recorded grades update under the retest policy above: the higher of the original and the capped retest. A released score cannot be hidden again.'
                      : `Students will see their score and, for each question, their own answer and whether it was right. The correct answers and worked solutions stay closed until every student this ${noun} is assigned to, in every class, has submitted it${listing?.answersRelease?.test?.stillTesting ? ` (not yet submitted: ${listing.answersRelease.test.stillTesting})` : ''}, or until you release them. Students below passing will get corrections, and their retest path opens. A released score cannot be hidden again.`,
                    confirmLabel: `Release ${noun} results`,
-@@ -671,6 +697,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+                   work: () => releaseTestCycleResults({ assignmentId, stage: 'test' }),
+-                  done: (result) => `Released ${result?.released || 0} ${noun} result${result?.released === 1 ? '' : 's'}.`,
++                  done: (result) => `Released ${result?.released || 0} ${noun} result${result?.released === 1 ? '' : 's'}.${check?.kind === 'start' && result?.skipped?.length ? ` Still closed: ${result.skipped.map(({ studentId }) => nameOf(studentId)).join(', ')}. Each needs an end check turned in, or needs you to open the start check for them under Pilot check.` : ''}`,
+                   context: { action: `Releasing ${noun} results`, callable: 'releaseTestCycleResults' },
+                 })}
+               >
+@@ -671,6 +703,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
              {!external && ['test', 'retest'].map((stage) => {
                const held = listing?.answersRelease?.[stage];
                if (!held || held.released || !rows.some((row) => row[stage]?.state === 'released')) return null;
@@ -2115,18 +2427,19 @@ index 147a9e8b42..3397a789b0 100644
                const waitingFor = stillTestingList(held, (studentId) => (
                  rosterStudentLabel(studentId, students, rows.find((row) => row.studentId === studentId)?.studentName)
                ));
-@@ -684,7 +711,9 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -684,7 +717,10 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                    style={{ ...button(null, !busy), minHeight: 44 }}
                    onClick={() => setPendingConfirm({
                      title: `Release ${stageNoun} answers and worked solutions now?`,
 -                    body: `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${waitingFor.count}): ${waitingFor.words}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`,
-+                    body: check && !waitingFor.count
++                    body: (check && !waitingFor.count
 +                      ? 'Everyone has taken it. Every student whose result is released will see the correct answers and worked solutions now.'
-+                      : `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${waitingFor.count}): ${waitingFor.words}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`,
++                      : `${stage === 'retest' ? 'Can still take the retest' : 'Still testing'} (${waitingFor.count}): ${waitingFor.words}. Every student whose result is released will see the correct answers and worked solutions now, before these students finish. If a student joins later, or you reset a student's attempt, they close again until that student finishes.`)
++                      + (check?.kind === 'end' ? ' This also lets you release the start check. A student who has not turned in their end check sees nothing of their start check until they do.' : ''),
                      confirmLabel: 'Release answers and worked solutions',
                      work: () => releaseTestCycleAnswers({ assignmentId, stage, confirmed: Array.isArray(held.confirmKeys) ? held.confirmKeys : [], confirmedMoved: waitingFor.moved }),
                      done: () => `Released the ${stageNoun} answers and worked solutions.`,
-@@ -735,6 +764,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -735,6 +771,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                busy={busy}
                onContinue={continueOperation}
                onDismiss={() => setOperation(null)}
@@ -2134,7 +2447,7 @@ index 147a9e8b42..3397a789b0 100644
              />
            )}
  
-@@ -749,6 +779,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -749,6 +786,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                schedule={testSchedule}
                busy={busy}
                unopenedCount={unopenedCount}
@@ -2142,7 +2455,7 @@ index 147a9e8b42..3397a789b0 100644
                onChange={(change, label) => changeAvailability(change, label)}
              />
            )}
-@@ -824,7 +855,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -824,7 +862,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                <strong style={{ fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-strong)' }}>
                  {selectedIds.length ? `${selectedIds.length} selected:` : 'Whole class:'}
                </strong>
@@ -2151,7 +2464,7 @@ index 147a9e8b42..3397a789b0 100644
                  const words = describeBulkPlan(plan, { external });
                  return (
                    <button
-@@ -835,7 +866,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -835,7 +873,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                      style={button(null, !(busy || words.disabled || blocked))}
                      onClick={() => confirmBulk(plan)}
                    >
@@ -2160,7 +2473,7 @@ index 147a9e8b42..3397a789b0 100644
                    </button>
                  );
                })}
-@@ -854,7 +885,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -854,7 +892,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                <button type="button" aria-pressed={bucketFilter === 'all'} onClick={() => setBucketFilter('all')} style={{ ...button(bucketFilter === 'all' ? 'primary' : null), minHeight: 34, fontSize: 'calc(12 * var(--mm-px))' }}>All · {rows.length}</button>
                {TEACHER_BUCKET_ORDER.filter((bucket) => summary[bucket] > 0).map((bucket) => (
                  <button key={bucket} type="button" aria-pressed={bucketFilter === bucket} onClick={() => setBucketFilter(bucket)} style={{ ...button(bucketFilter === bucket ? 'primary' : null), minHeight: 34, fontSize: 'calc(12 * var(--mm-px))' }}>
@@ -2169,7 +2482,7 @@ index 147a9e8b42..3397a789b0 100644
                  </button>
                ))}
              </div>
-@@ -862,7 +893,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -862,7 +900,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
  
            {/* 8px into the card's own padding on each side: the columns need the
                room, and the cells' padding keeps the text clear of the border. */}
@@ -2178,7 +2491,7 @@ index 147a9e8b42..3397a789b0 100644
              {/* On a teacher's laptop the page is 1126px wide whatever the
                  screen, and with the sidebar open this box is 790px. The ten
                  columns are kept to that: a wider table hides Recorded, the
-@@ -898,8 +929,8 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -898,8 +936,8 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                </thead>
                <tbody>
                  {sortedRows.map((row) => {
@@ -2189,7 +2502,7 @@ index 147a9e8b42..3397a789b0 100644
                    const name = rosterStudentLabel(row.studentId, students, row.studentName);
                    const actionsOpen = openActionsFor === row.studentId && actions.length > 0;
                    const panelId = `test-cycle-actions-${row.studentId}`;
-@@ -956,6 +987,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -956,6 +994,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                          <td style={{ ...cell, fontWeight: described.needsRelease ? 900 : 600, color: described.needsRelease ? 'var(--mm-warning-text)' : 'var(--mm-text)' }}>
                            {described.bucketLabel}
                          </td>
@@ -2197,7 +2510,7 @@ index 147a9e8b42..3397a789b0 100644
                          {/* The Review as a grade: progress, points, percent and when
                              it was last saved, from the student's saved Review work.
                              Kept apart from the secure scores further along the row. */}
-@@ -994,6 +1026,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
+@@ -994,6 +1033,7 @@ export const TestCycleControls = ({ assignment, classId = null, students = [], c
                            {percent(row.recordedGrade)}
                            {row.gradeAdjustment && <div style={{ fontSize: 'calc(11.5 * var(--mm-px))', fontWeight: 700, color: 'var(--mm-warning-text)' }}>Set by teacher</div>}
                          </td>
@@ -2519,6 +2832,27 @@ index cad032d6ff..62776106b4 100644
  } from '../../../functions/shared/testCyclePolicy.mjs';
  
  export {
+diff --git a/src/platform/contract/assignmentSchemaV5.js b/src/platform/contract/assignmentSchemaV5.js
+index 5b6565b401..37d74672fc 100644
+--- a/src/platform/contract/assignmentSchemaV5.js
++++ b/src/platform/contract/assignmentSchemaV5.js
+@@ -3,6 +3,7 @@ import {
+   TEST_CYCLE_MODE,
+   isTestCyclePolicy,
+   normalizeTestCyclePolicy,
++  storedTestCyclePolicy,
+ } from '../../../functions/shared/testCyclePolicy.mjs';
+ import { TEST_CYCLE_DIAGNOSTIC, TEST_CYCLE_FORBIDDEN_ROLES, inspectTestCycleContract } from '../../../functions/shared/testCyclePreflight.mjs';
+ import {
+@@ -175,7 +176,7 @@ const normalizeAssessmentFields = (input) => {
+   if (!isObject(input.assessmentPolicy)) return {};
+   if (!isTestCyclePolicy(input.assessmentPolicy)) return { assessmentPolicy: input.assessmentPolicy };
+   return {
+-    assessmentPolicy: normalizeTestCyclePolicy(input.assessmentPolicy),
++    assessmentPolicy: storedTestCyclePolicy(input.assessmentPolicy),
+     testBlueprint: normalizeTestBlueprint(input.testBlueprint),
+   };
+ };
 diff --git a/src/platform/gradeTransfer/gradeTransferProjection.js b/src/platform/gradeTransfer/gradeTransferProjection.js
 index 2959334b18..0cffb6a082 100644
 --- a/src/platform/gradeTransfer/gradeTransferProjection.js
@@ -2883,10 +3217,10 @@ index 10358938ec..e89cce22f4 100644
      // What a release shows, said beside the button: the score and the
 diff --git a/tests/integration/testCycleChecks.test.mjs b/tests/integration/testCycleChecks.test.mjs
 new file mode 100644
-index 0000000000..e23681d109
+index 0000000000..a2f1e9ff8f
 --- /dev/null
 +++ b/tests/integration/testCycleChecks.test.mjs
-@@ -0,0 +1,250 @@
+@@ -0,0 +1,352 @@
 +/*
 + * A PILOT'S START CHECK AND END CHECK, AGAINST THE REAL HANDLERS.
 + *
@@ -2900,7 +3234,8 @@ index 0000000000..e23681d109
 + *   - the score is in no gradebook and is sent nowhere, a grade typed over it included;
 + *   - the teacher reads each score as soon as it is turned in; the student does not;
 + *   - answers and worked solutions wait for the teacher, even when everyone is done;
-+ *   - no door opens the start check before the end check is done.
++ *   - no door opens the start check before the end check is done, for the class and for each student in it;
++ *   - a start check whose end check is never given opens once its teacher has confirmed the students by name.
 + *
 + * Ids are prefixed `pcheck` because the integration suites share one emulator. Made-up names only.
 + */
@@ -2932,6 +3267,10 @@ index 0000000000..e23681d109
 +const END = 'pcheck-end';
 +const TEST = 'pcheck-test';
 +const FOREIGN = 'pcheck-foreign';
++const LATER = 'pcheck-start-later';
++const CLASS_TWO = 'pcheck-class-two';
++const CAM = 'PCHECK_CAM';
++const DEE = 'PCHECK_DEE';
 +const STUDENTS = ['PCHECK_ANA', 'PCHECK_BO'];
 +const COURSE = 'pcheck-course';
 +const { rosterLinkDocumentId } = createRequire(path.join(repo, 'functions/package.json'))(path.join(repo, 'functions/lib/publication.js'));
@@ -2939,7 +3278,11 @@ index 0000000000..e23681d109
 +const withPilots = (on) => standInDistrictFeaturesForTest({ ...currentDistrictFeatures(), pilotReport: on });
 +const asTeacher = (assignmentId, data = {}, email = TEACHER_EMAIL) => teacherRequest({ assignmentId, ...data }, email);
 +const setCheck = (assignmentId, check, email) => fns.updateTestCyclePolicy.run(asTeacher(assignmentId, { policy: { check } }, email));
-+const give = (assignmentId) => fns.assignTestCycleSessions.run(asTeacher(assignmentId, { classId: CLASS }));
++const give = (assignmentId, classId = CLASS) => fns.assignTestCycleSessions.run(asTeacher(assignmentId, { classId }));
++const openWithout = (assignmentId, names, email) => fns.updateTestCyclePolicy.run(asTeacher(assignmentId, { policy: { openWithoutEndCheck: names } }, email));
++const releaseResults = (assignmentId, data = {}) => fns.releaseTestCycleResults.run(asTeacher(assignmentId, { stage: 'test', ...data }));
++const resetCheck = (assignmentId, studentId) => fns.teacherTestCycleAction.run(asTeacher(assignmentId, { studentId, action: 'resetSecureSession', stage: 'test' }));
++const recordFor = (assignmentId, studentId, state) => db.doc(`testCycleRecords/${assignmentId}__${studentId}`).update({ 'test.state': state });
 +const listing = (assignmentId) => fns.listTeacherTestCycleRecords.run(asTeacher(assignmentId));
 +const card = (assignmentId, studentId = STUDENTS[0]) => fns.getStudentTestCycle.run(studentRequest(studentId, { assignmentId }));
 +const sessionOf = async (assignmentId, studentId) => (await readRecord(assignmentId, studentId)).test.examSessionId;
@@ -2967,13 +3310,13 @@ index 0000000000..e23681d109
 +
 +before(async () => {
 +  await Promise.all(certFamilies({ prefix: PREFIX }).map(({ id, ...fields }) => db.doc(`pathQuestionBank/${id}`).set(fields)));
-+  await Promise.all([[CLASS, TEACHER_EMAIL], [CLASS_OTHER, OTHER_TEACHER_EMAIL]].map(([id, teacherOfRecord]) => db.doc(`classes/${id}`).set({
++  await Promise.all([[CLASS, TEACHER_EMAIL], [CLASS_TWO, TEACHER_EMAIL], [CLASS_OTHER, OTHER_TEACHER_EMAIL]].map(([id, teacherOfRecord]) => db.doc(`classes/${id}`).set({
 +    [DISTRICT_FIELD]: resolveDistrictProfile().id, name: `Made-up ${id}`, course: 'algebra1', period: 'Period 1', teacherOfRecord, status: 'active',
 +  })));
-+  await Promise.all(STUDENTS.map((id) => db.doc(`grades/${id}`).set({
-+    displayName: `Made Up ${id}`, classId: CLASS, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {},
++  await Promise.all([...STUDENTS.map((id) => [id, CLASS]), [CAM, CLASS_TWO], [DEE, CLASS_TWO]].map(([id, classId]) => db.doc(`grades/${id}`).set({
++    displayName: `Made Up ${id}`, classId, classPeriod: 'Period 1', assignedTeacherEmail: TEACHER_EMAIL, status: 'active', gradesByAssignment: {},
 +  })));
-+  await Promise.all([[START, CLASS], [END, CLASS], [TEST, CLASS], [FOREIGN, CLASS_OTHER]].map(([assignmentId, classId]) => db.doc(`assignments/${assignmentId}`).set({
++  await Promise.all([[START, CLASS], [END, CLASS], [TEST, CLASS], [LATER, CLASS_TWO], [FOREIGN, CLASS_OTHER]].map(([assignmentId, classId]) => db.doc(`assignments/${assignmentId}`).set({
 +    ...certAssignment({ prefix: PREFIX, assignmentId, classIds: [classId] }), title: `Made-up ${assignmentId}`,
 +  })));
 +  // A Classroom item left from before it was a check (nothing may reach it), and an ordinary Test's beside it.
@@ -2985,14 +3328,15 @@ index 0000000000..e23681d109
 +});
 +
 +after(async () => {
-+  const ids = [START, END, TEST, FOREIGN];
++  const ids = [START, END, TEST, FOREIGN, LATER];
++  const everyone = [...STUDENTS, CAM, DEE];
 +  const sessions = (await Promise.all(ids.map((id) => db.collection('examSessions').where('courseTest.assignmentId', '==', id).get()))).flatMap((found) => found.docs);
 +  await Promise.allSettled([
 +    ...sessions.map((doc) => doc.ref.delete()),
 +    ...certFamilies({ prefix: PREFIX }).map(({ id }) => db.doc(`pathQuestionBank/${id}`).delete()),
-+    ...ids.flatMap((id) => [db.doc(`assignments/${id}`).delete(), db.doc(`testCycleAnswerReleases/${id}`).delete(), ...STUDENTS.map((studentId) => db.doc(`testCycleRecords/${id}__${studentId}`).delete())]),
-+    ...STUDENTS.flatMap((studentId) => [db.recursiveDelete(db.doc(`grades/${studentId}`)), db.doc(`classroomRosterLinks/${rosterLinkDocumentId(COURSE, studentId)}`).delete()]),
-+    db.doc(`classes/${CLASS}`).delete(), db.doc(`classes/${CLASS_OTHER}`).delete(), db.doc(`classroomLinks/${START}-link`).delete(), db.doc(`classroomLinks/${TEST}-link`).delete(),
++    ...ids.flatMap((id) => [db.doc(`assignments/${id}`).delete(), db.doc(`testCycleAnswerReleases/${id}`).delete(), ...everyone.map((studentId) => db.doc(`testCycleRecords/${id}__${studentId}`).delete())]),
++    ...everyone.flatMap((studentId) => [db.recursiveDelete(db.doc(`grades/${studentId}`)), db.doc(`classroomRosterLinks/${rosterLinkDocumentId(COURSE, studentId)}`).delete()]),
++    db.doc(`classes/${CLASS}`).delete(), db.doc(`classes/${CLASS_TWO}`).delete(), db.doc(`classes/${CLASS_OTHER}`).delete(), db.doc(`classroomLinks/${START}-link`).delete(), db.doc(`classroomLinks/${TEST}-link`).delete(),
 +  ]);
 +});
 +
@@ -3029,6 +3373,10 @@ index 0000000000..e23681d109
 +    await setCheck(END, { kind: 'end', startCheckId: START });
 +    assert.deepEqual((await db.doc(`testCycleAnswerReleases/${START}`).get()).data().endCheckIds, [END]);
 +    assert.match((await refusal(setCheck(START, { kind: '' })))?.message || '', /end check is linked/);
++    // Saving its blueprint again keeps it the check it is, and a request cannot say it is another.
++    const { testBlueprint, assessmentPolicy: { check: _check, ...asked } } = (await db.doc(`assignments/${END}`).get()).data();
++    await fns.attachTestCycleContract.run(asTeacher(END, { assessmentPolicy: { ...asked, check: { kind: 'start' } }, testBlueprint }));
++    assert.deepEqual((await db.doc(`assignments/${END}`).get()).data().assessmentPolicy.check, { kind: 'end', startCheckId: START });
 +    // Nothing else a Test needs is asked of a check.
 +    const { policy } = await fns.updateTestCyclePolicy.run(asTeacher(START, { policy: {} }));
 +    assert.equal(policy.reviewRequired ?? false, false);
@@ -3113,6 +3461,94 @@ index 0000000000..e23681d109
 +    const shown = await card(START);
 +    assert.equal(shown.stage, 'complete', 'below passing opens no corrections and no retest');
 +    assert.match(saysNoTest(shown.grade), /Start check score/);
++  } finally { undo?.(); }
++});
++
++test('a student\'s own end check comes first: nothing of their start check while it is open, in the review, the score or a release', async () => {
++  const undo = withPilots(true);
++  try {
++    const [ana, bo] = STUDENTS;
++    assert.ok(await review(START, ana), 'open before the reset');
++    await resetCheck(END, ana);
++    assert.match((await refusal(review(START, ana)))?.message || '', /opens after you turn in your end check/);
++    const shown = await card(START, ana);
++    assert.notEqual(shown.stage, 'complete');
++    assert.equal(shown.reviewExamSessionId, null);
++    assert.deepEqual(shown.grade?.rows || [], [], 'no score on the card either');
++    assert.equal(JSON.stringify(shown).includes(`${CERT_TEST_SCORE}%`), false);
++    assert.ok(await review(START, bo), 'a classmate who is done keeps theirs');
++
++    // The teacher confirms by name that Ana is still testing and releases the end check's answers again.
++    await releaseAnswers(END);
++    assert.equal((await listing(START)).check.waitsFor, null, 'the class is done');
++    assert.match((await refusal(review(START, ana)))?.message || '', /opens after you turn in your end check/, 'and Ana still is not');
++    // A start check not released yet: the class release leaves Ana out and says so, and she cannot be released alone.
++    await recordFor(START, ana, 'submitted');
++    const released = await releaseResults(START);
++    assert.equal(released.released, 0);
++    assert.deepEqual(released.skipped.map((entry) => entry.studentId), [ana]);
++    assert.match((await refusal(releaseResults(START, { studentIds: [ana] })))?.message || '', /not turned in their end check/);
++    assert.match((await refusal(fns.proctorExamAction.run(teacherRequest({ examSessionId: await sessionOf(START, ana), action: 'releaseFeedback' }))))?.message || '', /not turned in their end check/);
++    // Nor by the teacher's word: she has an end check.
++    assert.deepEqual((await listing(START)).check.noEndCheck.studentIds, []);
++    await sit(END, ana, 20);
++    assert.equal((await releaseResults(START)).released, 1);
++    assert.ok(await review(START, ana));
++    assert.equal((await card(START, ana)).stage, 'complete');
++  } finally { undo?.(); }
++});
++
++test('an end check that leaves out one of the start check\'s classes does not open it', async () => {
++  const undo = withPilots(true);
++  try {
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: [CLASS, CLASS_TWO] });
++    assert.match((await listing(START)).check.waitsFor || '', /Give this check's classes their end check first/);
++    assert.equal((await refusal(releaseResults(START)))?.code, 'failed-precondition');
++  } finally {
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: [CLASS] });
++    undo?.();
++  }
++});
++
++test('an end check that is never given: the teacher confirms the students by name, it is written down, and it opens for exactly those', async () => {
++  const undo = withPilots(true);
++  try {
++    await setCheck(LATER, { kind: 'start' });
++    await give(LATER, CLASS_TWO);
++    await sit(LATER, CAM, 20);
++    assert.equal((await refusal(releaseResults(LATER)))?.code, 'failed-precondition', 'shut until the teacher says so');
++    assert.deepEqual((await listing(LATER)).check.noEndCheck, { studentIds: [CAM], moved: 0, opened: 0, openedAt: null }, 'only who has turned it in');
++    assert.match((await refusal(openWithout(LATER, [])))?.message || '', /not on the list you confirmed/, 'a name that was not read stops it');
++    assert.equal((await refusal(openWithout(LATER, [CAM], OTHER_TEACHER_EMAIL)))?.code, 'permission-denied');
++    assert.equal((await refusal(openWithout(END, [CAM])))?.code, 'failed-precondition', 'an end check is not opened this way');
++    assert.equal((await db.doc(`testCycleAnswerReleases/${LATER}`).get()).data()?.noEndCheck, undefined);
++
++    assert.equal((await openWithout(LATER, [CAM])).opened, 1);
++    const kept = (await db.doc(`testCycleAnswerReleases/${LATER}`).get()).data().noEndCheck;
++    assert.equal(kept.openedBy, `uid-${TEACHER_EMAIL}`);
++    assert.ok(kept.openedAt > 0 && kept.coveredKeys.length === 1 && kept.coveredKeys[0].startsWith(`${CAM}#`));
++    const { assessmentPolicyHistory } = (await db.doc(`assignments/${LATER}`).get()).data();
++    assert.deepEqual(assessmentPolicyHistory.at(-1).changes, { openedWithoutEndCheck: 1 });
++    assert.equal(JSON.stringify(assessmentPolicyHistory).includes(CAM), false, 'students can read this record: a number, no name');
++
++    await releaseResults(LATER);
++    assert.ok(await review(LATER, CAM));
++
++    // One more turns it in: theirs waits for its own confirmation, and nobody else's closes.
++    await sit(LATER, DEE, 20);
++    const next = await releaseResults(LATER);
++    assert.deepEqual([next.released, next.skipped.map((entry) => entry.studentId)], [0, [DEE]]);
++    assert.ok(await review(LATER, CAM));
++    assert.deepEqual((await listing(LATER)).check.noEndCheck.studentIds, [DEE]);
++    await openWithout(LATER, [DEE]);
++    assert.equal((await releaseResults(LATER)).released, 1);
++
++    // An end check given after all: everything of the start check closes for a student who has it open.
++    await db.doc(`testCycleAnswerReleases/${LATER}`).set({ endCheckIds: [END] }, { merge: true });
++    await db.doc(`testCycleRecords/${END}__${CAM}`).set({ recordId: `${END}__${CAM}`, assignmentId: END, studentId: CAM, test: { state: 'assigned', examSessionId: 'made-up' } });
++    assert.match((await refusal(review(LATER, CAM)))?.message || '', /opens after you turn in your end check/);
++    assert.ok(await review(LATER, DEE));
++    await db.doc(`testCycleRecords/${END}__${CAM}`).delete();
 +  } finally { undo?.(); }
 +});
 +
@@ -3237,10 +3673,10 @@ index c6b42b5d6c..d03ca8be7d 100644
  });
 diff --git a/tests/platform/testCycleChecks.test.mjs b/tests/platform/testCycleChecks.test.mjs
 new file mode 100644
-index 0000000000..f474f8a0c4
+index 0000000000..c22ffd65e9
 --- /dev/null
 +++ b/tests/platform/testCycleChecks.test.mjs
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,159 @@
 +/*
 + * A PILOT'S START CHECK AND END CHECK: the words a student and a teacher read,
 + * and the gradebook readers that leave it out. What the server does is proved
@@ -3251,7 +3687,7 @@ index 0000000000..f474f8a0c4
 +import assert from 'node:assert/strict';
 +import { readFileSync } from 'node:fs';
 +
-+import { isCheckAssignment, normalizeTestCyclePolicy, testCycleCheckOf } from '../../functions/shared/testCyclePolicy.mjs';
++import { isCheckAssignment, normalizeTestCyclePolicy, storedTestCyclePolicy, testCycleCheckOf } from '../../functions/shared/testCyclePolicy.mjs';
 +import { checkTitle, sayForCheck } from '../../functions/shared/testCycleCheck.mjs';
 +import { resolveTestCycleStage } from '../../functions/shared/testCycleStages.mjs';
 +import { canonicalPresentedAssignmentGrade } from '../../src/platform/grading/canonicalGradeProjection.js';
@@ -3280,6 +3716,23 @@ index 0000000000..f474f8a0c4
 +  assert.equal(testCycleCheckOf({ check: { kind: 'start' }, externalAssessment: { name: 'made up' } }), null);
 +  assert.equal(isCheckAssignment({ assessmentPolicy: START }), true);
 +  assert.equal(isCheckAssignment({ assessmentPolicy: { mode: 'testCycle' } }), false);
++});
++
++test('a copied check made back into a Test has the Review and the corrections its Test had', () => {
++  const { check, ...again } = storedTestCyclePolicy(START);
++  assert.deepEqual(check, { kind: 'start' });
++  assert.deepEqual(normalizeTestCyclePolicy(again), normalizeTestCyclePolicy({ mode: 'testCycle' }));
++  const { check: _check, ...off } = storedTestCyclePolicy(storedTestCyclePolicy({ ...END, review: { required: false } }));
++  assert.equal(normalizeTestCyclePolicy(off).review.required, false, 'what the teacher had turned off stays off');
++  assert.equal(normalizeTestCyclePolicy(off).corrections.requiredForRetest, true);
++  assert.deepEqual(storedTestCyclePolicy({ mode: 'testCycle', passingScore: 65 }), normalizeTestCyclePolicy({ mode: 'testCycle', passingScore: 65 }), 'a Test is kept as it was');
++  assert.match(readFileSync(new URL('../../src/platform/contract/assignmentSchemaV5.js', import.meta.url), 'utf8'), /assessmentPolicy: storedTestCyclePolicy\(input\.assessmentPolicy\)/);
++});
++
++test('a card that will not open says "test" for a Test, as before, and "assignment" for a check', () => {
++  const card = readFileSync(new URL('../../src/components/student/TestCycleCard.jsx', import.meta.url), 'utf8');
++  assert.match(card, />This \{isCheck \? 'assignment' : 'test'\} could not be opened</);
++  assert.match(card, /isCheck = false/);
 +});
 +
 +test('a sentence shared with every Test is said as the check it is, and a Test\'s sentence is not touched', () => {

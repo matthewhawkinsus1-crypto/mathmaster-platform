@@ -1,6 +1,6 @@
-From ca88938d3afad930619c6d324c488bd9d8f198dd Mon Sep 17 00:00:00 2001
+From ad49cbb6ef60038c3f728f6f8e17e421099e8add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 21:17:47 +0000
+Date: Wed, 30 Dec 2026 21:38:12 +0000
 Subject: [PATCH] The pilot report's growth between the start check and the end
  check
 
@@ -18,17 +18,17 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  .../functions/shared/pilotGrowth.mjs.json     |   3 +
  .../functions/shared/pilotReport.mjs.json     |   2 +-
  .../plans/switch-ledger/notes/pilot-growth.md |   9 +
- functions/lib/pilotReportGatherer.js          | 124 +++++++++++-
+ functions/lib/pilotReportGatherer.js          | 126 ++++++++++-
  functions/lib/pilotSnapshotStore.js           |  29 ++-
  functions/pilotReportFunctions.js             |  28 ++-
- functions/shared/pilotGrowth.mjs              | 122 ++++++++++++
+ functions/shared/pilotGrowth.mjs              | 126 +++++++++++
  functions/shared/pilotReport.mjs              |   6 +-
  scripts/lib/districtDataMapNotes.mjs          |   2 +-
- .../pilotReport/pilotGrowth.test.mjs          | 185 ++++++++++++++++++
- tests/platform/pilotGrowth.test.mjs           | 110 +++++++++++
+ .../pilotReport/pilotGrowth.test.mjs          | 202 ++++++++++++++++++
+ tests/platform/pilotGrowth.test.mjs           | 119 +++++++++++
  tests/platform/pilotReport.test.mjs           |   5 +-
  .../platform/pilotReportNotInBrowser.test.mjs |   2 +-
- 18 files changed, 627 insertions(+), 22 deletions(-)
+ 18 files changed, 659 insertions(+), 22 deletions(-)
  create mode 100644 docs/plans/switch-ledger/functions/shared/pilotGrowth.mjs.json
  create mode 100644 docs/plans/switch-ledger/notes/pilot-growth.md
  create mode 100644 functions/shared/pilotGrowth.mjs
@@ -36,7 +36,7 @@ Claude-Session: https://claude.ai/code/session_01CM3eFjd13pqcVu5PeUDH9v
  create mode 100644 tests/platform/pilotGrowth.test.mjs
 
 diff --git a/docs/commercial/data-map.md b/docs/commercial/data-map.md
-index 59c3e0645d..10f22bae99 100644
+index 60e363d508..e559f3aec5 100644
 --- a/docs/commercial/data-map.md
 +++ b/docs/commercial/data-map.md
 @@ -69,7 +69,7 @@ This page lists every collection (a kind of record) in the MathMaster database.
@@ -49,7 +49,7 @@ index 59c3e0645d..10f22bae99 100644
  | `districts/pilots/weeks` | One ended week of a pilot, counted once when it ended: for each class and for the pilot, how many students were enrolled, active, joined and left, the grading counts, and per assignment due that week how many were given it and how many finished. Counts only, and only for a class of 10 or more that week: a class-week that does not print stores that it does not print, and no count. No student's id, list or number. Written by the server only (storePilotWeeks, behind the pilotReport switch). Record id: the week (its Monday). | none | Class ids and assignment ids. | Kept with the district while it is a customer; deleted with the district's data. A week holds counts only, so a student's deletion leaves it as it is. |
  | `districts/settings` | A district's policy settings: its time zone, passing score, the names it uses for a term and its gradebook. Record id: fixed names (policy). | none | none | The policy settings are kept with the district's record; anything else here is deleted with the district's data. |
 diff --git a/docs/plans/2026-12-11-pilot-results-report-design.md b/docs/plans/2026-12-11-pilot-results-report-design.md
-index fbdbd548de..387486e24f 100644
+index fbdbd548de..ef535ab9d4 100644
 --- a/docs/plans/2026-12-11-pilot-results-report-design.md
 +++ b/docs/plans/2026-12-11-pilot-results-report-design.md
 @@ -371,3 +371,17 @@ None of the three is read by `createPilot`, `storePilotWeeks`, `getPilotReport`
@@ -63,7 +63,7 @@ index fbdbd548de..387486e24f 100644
 +
 +- **Which checks.** The start check and the end check a class was given (`assessmentPolicy.check`). An end check counts only where its start check's own server record lists it.
 +- **Who counts.** The students on the class's roster, when growth is counted, who turned in both. A student who changed class between the two took another class's start check, and is not counted.
-+- **When.** Once, by the same step that stores the pilot's weeks (`storePilotWeeks`): after the last week is stored, and once the teacher has released each end check's answers. Until then the step's answer names each class it waits for, and why. A class whose end check will never be done can be left out by name (`growthWithoutClassIds`), and then says "not shown".
++- **When.** Once, by the same step that stores the pilot's weeks (`storePilotWeeks`): after the last week is stored, and once the teacher has released each end check's answers. Until then the step's answer names each class it waits for, and why. A class whose end check will never be done can be left out by name (`growthWithoutClassIds`), and then says "not shown". A class whose start check the teacher opened without an end check (Q828) is not waited for, and says "not shown" too. A student it was opened for is not counted, even if they take an end check later: they could read the answers first.
 +- **What is kept.** The figures as they print, on the pilot's own record. No student's ID, list or number, and no exact count.
 +- **What prints.** The two averages, the points between them, how many took both, and the share who gained. The page's own rules hold: fewer than 10 who took both prints "not shown", that class is in no figure of the pilot, and a class that stopped printing its weeks does not print its growth.
 +- **Who reads it.** The administrator, by class key and for the pilot. A teacher reads their own students' two scores by name, and none of the no-names figures.
@@ -71,13 +71,13 @@ index fbdbd548de..387486e24f 100644
 +
 +**Not built:** a screen for the report. It is read through its function today.
 diff --git a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
-index c8b5887da5..ba2237c67b 100644
+index c8b5887da5..a0ca88c601 100644
 --- a/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/pilotReportGatherer.js.json
 @@ -1,3 +1,3 @@
  [
 -{"key":"a0aff58c7f9f6d32","at":"+1,359 (added)","box":"b","what":"reads one pilot week's records for the report; called only behind pilotReport; notes/pilot-report-slice-q.md"}
-+{"key":"f57bc4d036f67701","at":"+1,471 (added)","box":"b","what":"reads one pilot week's records for the report; called only behind pilotReport; notes/pilot-report-slice-q.md; growth: notes/pilot-growth.md"}
++{"key":"13300589a294ac1a","at":"+1,473 (added)","box":"b","what":"growth between the start check and the end check, behind pilotReport; notes/pilot-growth.md"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/lib/pilotSnapshotStore.js.json b/docs/plans/switch-ledger/functions/lib/pilotSnapshotStore.js.json
 index bc50234e63..327214c5bf 100644
@@ -99,12 +99,12 @@ index a381ac79c2..107988f9a9 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/pilotGrowth.mjs.json b/docs/plans/switch-ledger/functions/shared/pilotGrowth.mjs.json
 new file mode 100644
-index 0000000000..21caab2b78
+index 0000000000..69b8e9f114
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/pilotGrowth.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"361dc6d461a56120","at":"+1,122 (added)","box":"b","what":"the growth calculation, loaded only by the pilot report's functions, behind pilotReport; notes/pilot-growth.md"}
++{"key":"3748c7d8ae996bfe","at":"+1,126 (added)","box":"b","what":"growth between the start check and the end check, behind pilotReport; notes/pilot-growth.md"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/pilotReport.mjs.json b/docs/plans/switch-ledger/functions/shared/pilotReport.mjs.json
 index 8441d6614c..4140e3238f 100644
@@ -131,7 +131,7 @@ index 0000000000..e810606134
 +
 +**Back out:** turn the switch off. Growth already counted stays on the pilot's record: figures only, with no student in them.
 diff --git a/functions/lib/pilotReportGatherer.js b/functions/lib/pilotReportGatherer.js
-index 16d406e610..a935c2e32c 100644
+index 16d406e610..5647e795b5 100644
 --- a/functions/lib/pilotReportGatherer.js
 +++ b/functions/lib/pilotReportGatherer.js
 @@ -22,7 +22,11 @@
@@ -164,7 +164,7 @@ index 16d406e610..a935c2e32c 100644
    }
    return sharedModules;
  }
-@@ -261,9 +268,96 @@ async function readClassRecords({ db, district, classIds, weeks, timeZone, meter
+@@ -261,9 +268,98 @@ async function readClassRecords({ db, district, classIds, weeks, timeZone, meter
      students,
      assignments: assignments.map(({ assignmentId, classIds: ids, dueWeek }) => ({ assignmentId, classIds: ids, dueWeek })),
      completion,
@@ -203,6 +203,8 @@ index 16d406e610..a935c2e32c 100644
 +      id, kind: check.kind, startCheckId: check.startCheckId,
 +      classIds: (Array.isArray(data.assignedClassIds) ? data.assignedClassIds : []).map(text),
 +      done: Boolean(releases[id]?.test?.releasedAt),
++      // Whom its teacher opened a start check for without an end check (testCycleFunctions.js openStartCheck): keys are id#time.
++      openedFor: (releases[id]?.noEndCheck?.coveredKeys || []).map((key) => String(key).slice(0, String(key).lastIndexOf("#"))),
 +    };
 +  }).filter((check) => check.kind === "start" || (releases[check.startCheckId]?.endCheckIds || []).map(String).includes(check.id));
 +}
@@ -261,7 +263,7 @@ index 16d406e610..a935c2e32c 100644
  /**
   * ONE ENDED WEEK, READ TO BE COUNTED AND STORED (D7): the pilot's classes, the rosters now (at the week's end),
   * each student's activity and grading counts that week, the assignments due that week and completion. What
-@@ -276,7 +370,7 @@ async function gatherPilotWeek({ db, district = null, pilotId = null, week = nul
+@@ -276,7 +372,7 @@ async function gatherPilotWeek({ db, district = null, pilotId = null, week = nul
    const timeZone = text(pilot.timeZone) || undefined;
    if (!calc.pilotWeeks(pilot).includes(text(week))) throw new PilotReportRefusal("invalid-argument", `${week} is not a week of pilot ${pilotId}.`);
    if (!calc.completedPilotWeeks([text(week)], nowMs, { timeZone }).length) throw new PilotReportRefusal("failed-precondition", `Week ${week} has not ended.`);
@@ -270,7 +272,7 @@ index 16d406e610..a935c2e32c 100644
    return { input: { classes: classes.map(({ classId }) => ({ classId })), ...records }, reads: meter.reads };
  }
  
-@@ -307,13 +401,24 @@ async function readPilotReportInput({ db, district = null, pilotId = null, nowMs
+@@ -307,13 +403,24 @@ async function readPilotReportInput({ db, district = null, pilotId = null, nowMs
      const membersSnapshot = await meter.doc(db.doc(`districts/${district}/pilots/${pilotId}/members/current`));
      const since = membersSnapshot.exists ? (membersSnapshot.data().classes || {}) : {};
      const startOf = (studentId, studentClasses) => studentClasses.map((classId) => text(since[classId]?.[studentId])).filter(Boolean).sort()[0] || null;
@@ -296,7 +298,7 @@ index 16d406e610..a935c2e32c 100644
    };
    return { input, reads: meter.reads };
  }
-@@ -351,9 +456,16 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs =
+@@ -351,9 +458,16 @@ async function gatherPilotReport({ db, district = null, pilotId = null, nowMs =
    const ownClassIds = Array.isArray(ownClassIdsGiven) ? [...ownClassIdsGiven] : [];
    const namesFor = role === "teacher" ? ownClassIds : role === "districtAdministrator" ? teacherClassIds : [];
    const { input, reads } = await readPilotReportInput({ db, district, pilotId, nowMs, teacherClassIds: namesFor, pilot });
@@ -435,10 +437,10 @@ index 1a81f998d2..2ce6e67eb9 100644
  exports.getPilotReport = onCall(withCallerDistrict("getPilotReport", async (request) => {
 diff --git a/functions/shared/pilotGrowth.mjs b/functions/shared/pilotGrowth.mjs
 new file mode 100644
-index 0000000000..0b93c434bb
+index 0000000000..73251b8fdc
 --- /dev/null
 +++ b/functions/shared/pilotGrowth.mjs
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,126 @@
 +/*
 + * GROWTH BETWEEN A PILOT'S START CHECK AND END CHECK
 + * (docs/plans/2026-12-11-pilot-results-report-design.md, measure 4: decided by
@@ -496,7 +498,8 @@ index 0000000000..0b93c434bb
 +/**
 + * WHICH CHECKS A CLASS WAS GIVEN. `checks`: the pilot classes' checks as read,
 + * [{ id, kind, startCheckId, classIds, done }], an end check only where its
-+ * start check's own record lists it, archived ones left out.
++ * start check's own record lists it, archived ones left out. A start check its
++ * teacher opened without an end check has `openedFor`, the students it was opened for.
 + *
 + * Answers { startId, endId, waits }: `waits` is null when the class is ready
 + * to count or was given no check at all, else one of GROWTH_WAITS.
@@ -510,7 +513,8 @@ index 0000000000..0b93c434bb
 +  const starts = given.filter((check) => check.kind === 'start');
 +  if (!starts.length) return { startId: null, endId: null, waits: null };
 +  if (starts.length > 1 || ends.length > 1) return { startId: null, endId: null, waits: GROWTH_WAITS.SEVERAL };
-+  if (!ends.length) return { startId: starts[0].id, endId: null, waits: GROWTH_WAITS.NO_END };
++  // Opened without an end check: the class will never have one, so nothing waits for it, and it says "not shown".
++  if (!ends.length) return { startId: starts[0].id, endId: null, waits: starts[0].openedFor?.length ? null : GROWTH_WAITS.NO_END };
 +  return { startId: starts[0].id, endId: ends[0].id, waits: ends[0].done ? null : GROWTH_WAITS.NOT_DONE };
 +};
 +
@@ -535,10 +539,12 @@ index 0000000000..0b93c434bb
 +  if (waits.length) return { waits, growth: null };
 +  if (!found.length) return { waits: [], growth: null };
 +  const inPilot = new Map();
++  // Who could read a start check before any end check of theirs: an end check given after all shows no growth.
++  const sawFirst = new Map(checks.map((check) => [check.id, new Set((check.openedFor || []).map(text))]));
 +  const classes = Object.fromEntries(found.map(({ classId, startId, endId }) => {
 +    const pairs = out.has(classId) ? [] : [...new Set(memberships.filter((m) => text(m.classId) === classId).map((m) => text(m.studentId)))].sort()
 +      .map((studentId) => ({ studentId, start: scores[startId]?.[studentId], end: scores[endId]?.[studentId] }))
-+      .filter((pair) => isScore(pair.start) && isScore(pair.end));
++      .filter((pair) => isScore(pair.start) && isScore(pair.end) && !sawFirst.get(startId)?.has(pair.studentId));
 +    const printing = pairs.length >= SMALL_GROUP && Boolean(lastWeek?.classes?.[classId]) && lastWeek.classes[classId].prints !== false;
 +    // Each student once in the pilot, however many of its classes they are in.
 +    if (printing) pairs.forEach((pair) => { if (!inPilot.has(pair.studentId)) inPilot.set(pair.studentId, pair); });
@@ -583,7 +589,7 @@ index 5520dfad28..4c63cab7ec 100644
 +  // Growth (pilotGrowth.mjs), the pilot's own figures alone: no class is named.
 +  ...(report.growth ? { growth: { note: report.growth.note, pilot: report.growth.pilot } } : {}) });
 diff --git a/scripts/lib/districtDataMapNotes.mjs b/scripts/lib/districtDataMapNotes.mjs
-index a751753418..e8eb40737e 100644
+index 34c3188cf3..0e0575c032 100644
 --- a/scripts/lib/districtDataMapNotes.mjs
 +++ b/scripts/lib/districtDataMapNotes.mjs
 @@ -396,7 +396,7 @@ export const COLLECTION_DATA_NOTES = Object.freeze({
@@ -597,10 +603,10 @@ index a751753418..e8eb40737e 100644
      other: 'Class ids.',
 diff --git a/tests/integration/pilotReport/pilotGrowth.test.mjs b/tests/integration/pilotReport/pilotGrowth.test.mjs
 new file mode 100644
-index 0000000000..002fb546ef
+index 0000000000..0354a72155
 --- /dev/null
 +++ b/tests/integration/pilotReport/pilotGrowth.test.mjs
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,202 @@
 +// A PILOT'S GROWTH THROUGH THE CALLABLES, AGAINST THE REAL DATABASE SOFTWARE (functions/shared/pilotGrowth.mjs):
 +//
 +//   - it waits, saying which class and why, until every pilot week is stored and each end check is done;
@@ -779,6 +785,23 @@ index 0000000000..002fb546ef
 +  });
 +});
 +
++test('a start check opened without an end check: nothing waits for its class, and a student it was opened for is not counted', async () => {
++  await withPilot(async () => {
++    // Class b never had an end check; its teacher opened the start check. In class a it was opened for one student, who sat the end check later.
++    await db.doc(`assignments/${END}`).update({ assignedClassIds: ['class-a'] });
++    await db.doc(`assignments/${START}`).update({ assignedClassIds: ['class-a'] });
++    await db.doc('assignments/start-b').set({ assignedClassIds: ['class-b'], district: DISTRICT, title: 'Start check', assessmentPolicy: policy({ kind: 'start' }) });
++    await endCheckDone();
++    assert.deepEqual((await store()).growth, { state: 'waits', for: [{ classId: 'class-b', why: 'noEndCheck' }] });
++    await db.doc('testCycleAnswerReleases/start-b').set({ noEndCheck: { openedAt: 1, openedBy: 'uid-b', coveredKeys: Array.from({ length: 12 }, (_, i) => `${idOf('class-b', i)}#1`) } });
++    await db.doc(`testCycleAnswerReleases/${START}`).set({ noEndCheck: { openedAt: 1, openedBy: 'uid-a', coveredKeys: [`${idOf('class-a', 0)}#1`] } }, { merge: true });
++    assert.deepEqual((await store()).growth, { state: 'counted' });
++    const { growth } = await reportFor(ROOT);
++    assert.deepEqual(growth.class['class-2'], HIDDEN);
++    assert.equal(growth.class['class-1'].growthPoints, 30);
++  });
++});
++
 +test('a pilot given no check says so and keeps nothing', async () => {
 +  await withPilot(async () => {
 +    await Promise.all([START, END, 'not-linked'].map((id) => db.doc(`assignments/${id}`).delete()));
@@ -788,10 +811,10 @@ index 0000000000..002fb546ef
 +});
 diff --git a/tests/platform/pilotGrowth.test.mjs b/tests/platform/pilotGrowth.test.mjs
 new file mode 100644
-index 0000000000..764e913316
+index 0000000000..cadb4d60ee
 --- /dev/null
 +++ b/tests/platform/pilotGrowth.test.mjs
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,119 @@
 +// GROWTH BETWEEN A PILOT'S START CHECK AND END CHECK (functions/shared/pilotGrowth.mjs), on made-up scores.
 +// tests/integration/pilotReport/pilotGrowth.test.mjs runs it through the callables and the real database.
 +import test from 'node:test';
@@ -860,6 +883,15 @@ index 0000000000..764e913316
 +  assert.equal(found.classes.a.tookBothChecks, 10);
 +  assert.equal(found.classes.b.tookBothChecks, 10);
 +  assert.equal(found.pilot.tookBothChecks, 10);
++});
++
++test('a start check opened without an end check: its class is not waited for, and a student it was opened for is not counted', () => {
++  const made = world({ a: { size: 13, of: (i) => (i < 3 ? [0, 100] : [40, 60]) }, b: { size: 12, of: () => [40, null] } });
++  const checks = (openedFor) => [{ ...START, classIds: ['a'], openedFor }, { ...END, classIds: ['a'] }, { ...START, id: 'start-2', classIds: ['b'], openedFor: ['b-0'] }];
++  const found = growth.countPilotGrowth({ ...made, checks: checks(['a-0', 'a-1', 'a-2']) });
++  assert.deepEqual(found.waits, []);
++  assert.deepEqual([found.growth.classes.a.growthPoints, found.growth.classes.b], [20, HIDDEN]);
++  assert.deepEqual(growth.countPilotGrowth({ ...made, checks: checks(['a-0', 'a-1', 'a-2', 'a-3']) }).growth.classes.a, HIDDEN, 'nine are left');
 +});
 +
 +test('it waits, and says which class and why, until every class with a check is done', () => {

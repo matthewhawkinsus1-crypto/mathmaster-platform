@@ -22,9 +22,12 @@ You see each score as soon as a student turns it in. **Please do not go over the
 ## When everyone has taken the end check
 
 1. On the **end check**, press **Release … End check results**. Then release its **answers and worked solutions**. If a student will never take it, MathMaster names them and asks you first.
+   A student who has not turned in their end check sees nothing from their start check until they do.
 2. On the **start check**, press **Release … Start check results**, then its answers.
 
 Your students can now see both scores and look over their work. MathMaster will not let you open the start check first.
+
+**No end check for a class or a student?** On the start check, in the **Pilot check** box, press **No end check for … Open it without one…**. Read the names, then confirm. Do this only if they will never take the end check. It cannot be undone.
 
 ## Good to know
 
@@ -32,3 +35,7 @@ Your students can now see both scores and look over their work. MathMaster will 
 - The scores go to no gradebook: not MathMaster's, Google Classroom's or TEAMS.
 - A student's growth counts only if they took **both** checks **in your class**.
 - Something looks wrong? Stop, change nothing, and write to your MathMaster contact.
+
+---
+
+**For the owner, not for teachers (Q825):** every Monday of the pilot, and the Monday after its last week, store last week's numbers for each pilot (`storePilotWeeks`): they are counted from that day's class lists, so a late count can miss a student who has left.

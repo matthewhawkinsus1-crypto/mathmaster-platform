@@ -8,7 +8,7 @@
 
 ## Where it stands: 30 December, late evening
 
-You said yes to Q783 to Q788. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
+You said yes to Q783 to Q788, and to Q824 to Q829. Everything below is a patch, waiting for an audit and then for your yes by number to merge, to release and to switch on. Nothing is live. The rest of this page is the reading from earlier the same day; where the two differ, this part is right.
 
 | | What | Patch (`slice-patches/`) | Its switch |
 |---|---|---|---|
@@ -19,6 +19,10 @@ You said yes to Q783 to Q788. Everything below is a patch, waiting for an audit 
 | | Growth between the two checks | `pilot-5-growth` | `pilotReport`, off |
 | Q787 | One page of steps for pilot teachers | A draft: `docs/plans/pilot-teacher-steps.md` | |
 | Q788 | Keep every answer | The code is on main. `pilot-6-answer-switch-tool` is the way to turn it on | Two live settings |
+
+### The weekly count is by hand for the pilots (Q825)
+
+Each pilot's week is counted and stored when you run `storePilotWeeks`, each Monday. There is no scheduled job, and **no button or command for it yet either**: it is a server function only the root administrator may call. A small command like the one for keeping every answer would make the Monday count something you can run. **The Monday job is built before a third district starts a pilot.** The reminder is at the foot of `docs/plans/pilot-teacher-steps.md`.
 
 ### Keeping every answer: what turns it on (Q788)
 

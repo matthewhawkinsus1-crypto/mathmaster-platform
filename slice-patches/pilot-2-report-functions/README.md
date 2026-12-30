@@ -12,7 +12,9 @@
 
 **One change runs with the switch off:** deleting a student for good also takes their id out of every pilot's record. With no pilot stored it changes nothing.
 
-**For the owner's yes:**
+**Decided by the owner, 30 December:** points 2 and 3 below (Q825 and Q824). The Monday job is built before a third district starts a pilot.
+
+**What he said yes to:**
 
 1. Three new functions. The owner said yes to them on 12 December 2026, on two conditions: a clean audit, and a release of their own.
 2. The week's count was agreed as a job every Monday at 03:00. This patch has it as a function the administrator runs; there is no schedule.
@@ -27,7 +29,7 @@
 ## Checks
 
 - The report against the database emulator: 32 of 32.
-- Deleting a student, against the emulator: 83 of 83, before the last wording changes to this patch.
+- Deleting a student, against the emulator: 83 of 83, on this cut.
 - The two tables of what another district can reach were made again: only rows for the new records and functions were added.
 - Lint: no errors. The data map is up to date. The switch ledger: every hunk has a box.
 - Database rules: 592 of 592. The full platform suite: running; added here when done.
