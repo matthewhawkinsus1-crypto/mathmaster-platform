@@ -532,3 +532,15 @@ GitHub fails here as often as the two that did not, within chance (8, 11, 13
 of 20): the mends between them did not change what the scene draws. Patches
 12 and 14 apply unchanged on `23f5bdcca7c9`: tree after the two
 `994f0948711532b2a37898dcefb6dd132ec7a494`.
+
+## 30 December: a patch from the teacher view lane that goes with this set
+
+Not cut here. The integrator asked the teacher view lane to send it to this list: it goes with the CI test set opened after R7 is out (Q288), beside 12 and 14.
+
+| Patch | Where | sha256 | Tree | Audit |
+|---|---|---|---|---|
+| `REAL-RULES-WAIT-FOR-THE-SECOND-SAVE.patch`, tests only | branch `claude/lane-teacher-view-standard`, `slice-patches/on-the-launch-line/real-rules-wait/` | `5638f669c4c10fcbccaa3e7022744df1f26787e5067813c35010afa55d59e090` | on main `23f5bdcca7c9` after 12 and 14 (`994f09487115`): `e5e4f47dbb7a` | audit nine: TAKE (its page, `docs/handoffs/lanes/audit-nine.md` on `claude/lane-audit-nine`) |
+
+What it mends, in its lane's words: the job `real-rules-browser` can go red by chance. When a lesson draft's save is answered "already exists", it is sent again after a pause of up to about 1.3 s, and two journeys could judge inside that pause. They now wait first, 10 s at most, and only for such a draft; one that is never saved is still red.
+
+Checked here: the sum, and the tree after 12 and 14 (both as stated). It touches five files, all under `tests/`. Not run here: its tests or its browser journeys; those figures are its lane's and audit nine's.
