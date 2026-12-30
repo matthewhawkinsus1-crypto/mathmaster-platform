@@ -295,6 +295,14 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### "Practice", the fingerprint as a third patch (`claude/lane-demo-district-rehearsal` at `55ef176b2`): TAKE
+
+`PRACTICE-SPELLING-3-FINGERPRINT` (`fe3686359962`), for `claude/lane-after-release-set`, where the pair was already pushed in its earlier cut. On `fff149971`: tree `89678273d9ab`, as stated. The test change is the same as in the recut below. The pair's product code and tests there are line for line what I audited.
+
+I did not use the lane's script but my own again, on `4864fbd91` (before the pair) and after this patch: 26,175,632 characters each, 4,702 differ, every one "s" to "c". Four test files, 37 tests, 0 red; ledger 0.
+
+**On that branch's newest tip, `5156041d4a`,** the fingerprint test is red without this patch; with it, it and the two spelling tests are green, and the patch applies as cut (tree `9dc2efdff118`).
+
 ### "Practice", the first patch recut once more (`claude/lane-demo-district-rehearsal` at `17fea5d9a`): TAKE, in place of every earlier cut
 
 `PRACTICE-SPELLING` is now `683a54264c68`: tree `3bf75616ba67` on `d2f9ed119`. The second patch is the same file (`5ea8449adb66`): tree of the pair `93994c2ba334`. Ledger 0 for the pair, lint 0. The only difference from the last cut is one test file: a fingerprint and two comment lines.
