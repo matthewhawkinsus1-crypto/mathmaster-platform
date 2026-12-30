@@ -1,80 +1,74 @@
 diff --git a/docs/plans/switch-ledger/functions/authoringFunctions.js.json b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-index 27cae4d77789cca59f782a5f45b445a48809c9d6..6c17a51dad446d3a535faa71393d0b85a4cb4d63 100644
+index 27cae4d77789cca59f782a5f45b445a48809c9d6..1a32e261640a4a979f48e74a1066b1f78a9e0242 100644
 --- a/docs/plans/switch-ledger/functions/authoringFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/authoringFunctions.js.json
-@@ -7,8 +7,12 @@
+@@ -2,11 +2,14 @@
+ {"key":"07bfb56a8eed965c","at":"+1983,11","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"0824247d52d5274a","at":"+1366","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
+ {"key":"0d75f0df287e5e42","at":"+329","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"131f9de85b273713","at":"+1675","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
+ {"key":"200dd53035929c34","at":"+1934,2","box":"a","what":"R1: with stamping on, a labelled and an unlabelled lesson are both the current district's; another district's source is refused as before (notes/r1-stamping.md)"},
+ {"key":"2ac151c56e6604d1","at":"+428","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"2ac151c56e6604d1#2","at":"+1645","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
  {"key":"368da2e505ba92d4","at":"+17","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
  {"key":"3cfa3f31da9786c5","at":"+577,3","box":"d","what":"The loader of a lesson's saved records can also carry the derived Classwork summary, for the repair that drops it; other callers unchanged (notes/question-repair-on-the-server.md)"},
-+{"key":"4253b432ccfb1443","at":"+440","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
-+{"key":"4253b432ccfb1443#2","at":"+1659","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
++{"key":"4253b432ccfb1443","at":"+425","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
++{"key":"4253b432ccfb1443#2","at":"+1646","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
  {"key":"44dacb40d4d3d0a2","at":"+560","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
-+{"key":"4af082f451cc2002","at":"+455","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
  {"key":"558fa1d14a7f1b0b","at":"+300,4","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
-+{"key":"5630c9ef3a5c7270","at":"+41,11","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
  {"key":"57bd3af4e6be627f","at":"+2279,8","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
- {"key":"5b2c95a94989bb0b","at":"+568","box":"d","what":"The loader of a lesson's saved records can also carry further fields; other callers unchanged (notes/question-repair-on-the-server.md)"},
- {"key":"5c5e06de3af3e3e4","at":"+1391","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
-@@ -44,6 +48,7 @@
- {"key":"d9aff902c5f36631","at":"+2317,2","box":"b","what":"In the last minutes before a closing, no paused Test goes on and no time is added that runs into it: holdWhileClosed (off: returns at once)"},
- {"key":"de6f2b17257ad43b","at":"+741","box":"a","what":"Where the built-in AI cannot run, a teacher reads who to ask, for the owner's yes (notes/ai-not-set-up-plain-words.md)"},
- {"key":"e0cafeefbc82b1e7","at":"+563","box":"d","what":"The loader of a lesson's saved records can also select further fields; other callers select what they did (notes/question-repair-on-the-server.md)"},
-+{"key":"e6376e1721cd09c7","at":"+1688","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
- {"key":"ea78318efed2f414","at":"+1926,0","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
- {"key":"ece5f7bb02172433","at":"+1915,10","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+@@ -37,6 +40,7 @@
+ {"key":"b2e4870f99aa2073","at":"+1916","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"b517c86407657ba0","at":"+1997,9","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server whether any student, whoever teaches them now, has work before it changes a lesson's rules, classes or questions, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, studentWorkAnywhere.test.mjs, setupGuardJourneys.mjs"},
+ {"key":"b973141c947c8f16","at":"+1670,4","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
++{"key":"be1579fa19cc8758","at":"+440","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
+ {"key":"bffbc1e9ea3c3855","at":"+360","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"c1e4df78707a61f7","at":"+1907,8","box":"d","what":"Delete counts every student's work in the lesson, whoever teaches them now, so a lesson a moved student worked in is refused. No new words."},
+ {"key":"d16da561e6056b40","at":"+324","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+@@ -49,5 +53,6 @@
  {"key":"ed7cd48517eb8867","at":"+24,17","box":"a","what":"SERVER-KEY-FORM-CHECK (Q51/Q52; the integrator's ruling, its lead page 2026-12-20 18:03 UTC, and the lanes lead's go): commitTeacherQuestionRepair, commitFullAssignmentRepair, createAssignmentContentVersion and seedPathQuestionBank refuse, before their first write, a NEW or CHANGED key written outside the form its box asks for, by the check Pre-Flight shares (functions/shared/answerFormKeyCheck.mjs); a stored key resent unchanged is never refused unless the box's setting itself is new or changed; a check that will not load refuses the call; a call with no answerForm answers, writes and reads as before. No switch: no guarded screen sends what it refuses. Tests: tests/platform/answerFormKeyCheck.test.mjs, tests/integration/callableBoundaries/answerFormKeyServer.test.mjs, answerFormKeyServerUnchanged.test.mjs."},
+ {"key":"ef3e8db8d5dbd349","at":"+307,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
+ {"key":"efd7cffba0401d2d","at":"+1827,2","box":"b","what":"every teacher AI request can go to Anthropic, behind two locks that are off (AI-13; notes/provider-move.md)"},
++{"key":"f3d16f26dee8d174","at":"+45,13","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
+ {"key":"f5582f99fedefae9","at":"+1821,234","box":"d","what":"New callable repairCollapsedQuestions: the repair of a question saved collapsed, decided and written by the server in one transaction, for a teacher of the lesson (notes/question-repair-on-the-server.md); with Q415, the repairer's name on the record, never an address"}
+ ]
 diff --git a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
-index c4758a25cb98c0ea155e5984f686787f2e30851d..e3bfc99f1a30b929a7641a4701c8288d03adb02d 100644
+index c4758a25cb98c0ea155e5984f686787f2e30851d..4bfa60e2811a6ecfde61a3242bf0496e6f840592 100644
 --- a/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
 +++ b/docs/plans/switch-ledger/functions/shared/serverGrading/serverMarkedSections.mjs.json
-@@ -1,7 +1,9 @@
+@@ -1,5 +1,7 @@
  [
  {"key":"01a1d32ddcf81d79","at":"+15","box":"c","what":"HOME-WITHOUT-GRADERS: the helpers the answer-saving code uses are in ordinaryResponse.mjs, with no grader; no behaviour change"},
-+{"key":"5518edb0848e6c78","at":"+16","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
++{"key":"5518edb0848e6c78","at":"+17","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
++{"key":"63d0d772c350a9db","at":"+75,43","box":"a","what":"Full Assignment Audit's two commits refuse a repair that puts a question MathMaster cannot mark into a DOL, a Quiz or a Test, or turns one it marks there into one it cannot, name the question in Pre-Flight's words, and write nothing. One already there that could not be marked may still be corrected. A question called secure in a Test is refused as Pre-Flight refuses it. Owner: Yes to Q295, with Q262 and Q721."},
  {"key":"69d61695f38d607d","at":"+19","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
  {"key":"8e6f9762f1176bc2","at":"+64,3","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
-+{"key":"b9a7b251945c91cd","at":"+71,26","box":"a","what":"AUDIT-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Full Assignment Audit refuses a DOL or Quiz question MathMaster cannot mark itself, in Pre-Flight's words"},
  {"key":"d0c84a775907473a","at":"+61,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
- {"key":"d511ee102a1b56aa","at":"+1,69 (added)","box":"a","what":"DOL-QUIZ-SERVER-MARKED-ONLY, the owner's Q235 (yes relayed by the lead, 2026-12-22): Pre-Flight refuses a DOL or Quiz question MathMaster cannot mark itself, and says what to use instead"},
- {"key":"dd224f8400e01571","at":"+7,2","box":"a","what":"TEST-SERVER-MARKED-ONLY, the owner's Q262: Pre-Flight refuses a Test section question MathMaster cannot mark itself, and says what to use instead"},
-diff --git a/docs/plans/switch-ledger/notes/audit-server-marked-only.md b/docs/plans/switch-ledger/notes/audit-server-marked-only.md
-new file mode 100644
-index 0000000000000000000000000000000000000000..947b5cdd231683f5494ae2b76ebe5283b2a579e8
---- /dev/null
-+++ b/docs/plans/switch-ledger/notes/audit-server-marked-only.md
-@@ -0,0 +1,9 @@
-+# Switch ledger notes: AUDIT-SERVER-MARKED-ONLY
-+
-+Box (a), the owner's Q235 (yes relayed by the lead, 2026-12-22), on the one repair route that does not go
-+through Pre-Flight: Full Assignment Audit's two commits, `commitFullAssignmentRepair` and
-+`createAssignmentContentVersion`, in `functions/authoringFunctions.js`. The rule is
-+`functions/shared/serverGrading/serverMarkedSections.mjs`, the one Pre-Flight runs, in the same words.
-+
-+A replacement question MathMaster cannot mark is refused in a DOL or a Quiz before anything is written. Only
-+the questions the repair changes are judged. Nothing stored is changed.
 diff --git a/functions/authoringFunctions.js b/functions/authoringFunctions.js
-index 770bfc858d1ed890512200d6e05590efb9bfffb8..4896e78a1825b6725442db920858987a48d58d7d 100644
+index 770bfc858d1ed890512200d6e05590efb9bfffb8..0dae2cc2e5d2417decc0c40813abacee11f2f6e0 100644
 --- a/functions/authoringFunctions.js
 +++ b/functions/authoringFunctions.js
-@@ -43,6 +43,17 @@ function refuseKeysOutsideTheirForm(check, pairs) {
+@@ -43,6 +43,19 @@ function refuseKeysOutsideTheirForm(check, pairs) {
    const refusal = answerFormKeyGate.answerFormRefusalFor(check, pairs);
    if (refusal) throw new HttpsError("invalid-argument", refusal.message, refusal.details);
  }
 +
 +/*
-+ * A repair that would put a question MathMaster cannot mark into a DOL or a
-+ * Quiz is refused before anything is written, by Pre-Flight's own rule: Full
-+ * Assignment Audit's two commits write questions without going through it.
++ * A repair that would put a question MathMaster cannot mark into a DOL, a
++ * Quiz or a Test is refused before anything is written, by Pre-Flight's own
++ * rule: Full Assignment Audit's two commits write questions without going
++ * through it. `before` is the assignment as stored: one already there that
++ * could not be marked may still be corrected.
 + */
 +const loadServerMarkedRule = () => import("./shared/serverGrading/serverMarkedSections.mjs");
-+function refuseQuestionsMarkedOnTheDevice(rule, { assignment, changedQuestionIds }) {
-+  const refusal = rule.repairMarkingRefusal({ assignment, questionIds: changedQuestionIds });
++function refuseQuestionsMarkedOnTheDevice(rule, { before, assignment, changedQuestionIds }) {
++  const refusal = rule.repairMarkingRefusal({ before, assignment, questionIds: changedQuestionIds });
 +  if (refusal) throw new HttpsError("invalid-argument", `Nothing was changed.\n${refusal}`, { reason: "device-marked-question" });
 +}
  /* =========================================================================
   * SERVER INGESTION OF ORDINARY STUDENT SUBMISSIONS.
   *
-@@ -414,6 +425,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
+@@ -414,6 +427,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
    const assignmentId = String(request.data?.assignmentId || "").trim();
    if (!assignmentId) throw new HttpsError("invalid-argument", "Choose a Library assignment to repair.");
    const answerFormCheck = await answerFormCheckOrRefuse(request.data?.replacements);
@@ -82,15 +76,15 @@ index 770bfc858d1ed890512200d6e05590efb9bfffb8..4896e78a1825b6725442db920858987a
    const assignmentRef = db.collection("assignments").doc(assignmentId);
    const auditRef = db.collection("assignmentRepairAudits").doc();
    const historyRef = db.collection("assignmentRepairHistory").doc();
-@@ -429,6 +441,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
+@@ -429,6 +443,7 @@ exports.commitFullAssignmentRepair = onCall(withCallerDistrict("commitFullAssign
        refuseKeysOutsideTheirForm(answerFormCheck, prepared.changedQuestions.map(({ questionId, beforeQuestion, afterQuestion }) => (
          { questionId, question: afterQuestion, previous: beforeQuestion }
        )));
-+      refuseQuestionsMarkedOnTheDevice(serverMarkedRule, prepared);
++      refuseQuestionsMarkedOnTheDevice(serverMarkedRule, { ...prepared, before: stored });
        // Only authored question containers and the revision are written. This
        // allow-list excludes publication, grades, submissions and historical data.
        const update = { assignmentRevision: prepared.toRevision };
-@@ -1637,6 +1650,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
+@@ -1637,6 +1652,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
      throw new HttpsError("invalid-argument", "Choose an assignment before creating a corrected content release.");
    }
    const answerFormCheck = await answerFormCheckOrRefuse(request.data?.replacements);
@@ -98,16 +92,16 @@ index 770bfc858d1ed890512200d6e05590efb9bfffb8..4896e78a1825b6725442db920858987a
  
    const sourceRef = db.collection("assignments").doc(assignmentId);
    const releaseRef = db.collection("assignments").doc();
-@@ -1666,6 +1680,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
+@@ -1666,6 +1682,7 @@ exports.createAssignmentContentVersion = onCall(withCallerDistrict("createAssign
        refuseKeysOutsideTheirForm(answerFormCheck, reviewed.changedQuestions.map(({ questionId, beforeQuestion, afterQuestion }) => (
          { questionId, question: afterQuestion, previous: beforeQuestion }
        )));
-+      refuseQuestionsMarkedOnTheDevice(serverMarkedRule, reviewed);
++      refuseQuestionsMarkedOnTheDevice(serverMarkedRule, { ...reviewed, before: stored });
  
        const rawLineage = stored.contentLineage && typeof stored.contentLineage === "object"
          ? stored.contentLineage
 diff --git a/functions/shared/serverGrading/serverMarkedSections.mjs b/functions/shared/serverGrading/serverMarkedSections.mjs
-index 4dd09df1214431e980948a7e4d68176735b2a704..064f9334db9eacbaf87f582e93abd056f4c6474c 100644
+index 4dd09df1214431e980948a7e4d68176735b2a704..97d515daad608c38071d982dae06ba7327544826 100644
 --- a/functions/shared/serverGrading/serverMarkedSections.mjs
 +++ b/functions/shared/serverGrading/serverMarkedSections.mjs
 @@ -14,6 +14,7 @@ import { GRADING_AUTHORITY } from './gradingAuthority.mjs';
@@ -118,44 +112,61 @@ index 4dd09df1214431e980948a7e4d68176735b2a704..064f9334db9eacbaf87f582e93abd056
  
  const clean = (value) => String(value ?? '').trim();
  const SECTION_NAME = Object.freeze({ dol: 'DOL', quiz: 'Quiz', test: 'Test' });
-@@ -71,3 +72,29 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
+@@ -71,3 +72,46 @@ export const deviceMarkedRefusal = ({ where, role, reason = null }) => (
      ? 'Use a Question Family, write one question with its answer, or move this question to Classwork or Practice.'
      : 'Use another question type, or move this question to Classwork or Practice.'}`
  );
 +
-+/**
-+ * The refusal for the questions a repair would put into `assignment` (as it
-+ * would be stored), or null: each `questionIds` question that would sit in a
-+ * DOL or a Quiz and that MathMaster cannot mark. Named as Pre-Flight names
-+ * it. A Question Family question is judged on its preview, as Pre-Flight
-+ * judges it; one with no preview is left to the family's own checks.
-+ */
-+export const repairMarkingRefusal = ({ assignment, questionIds = [] } = {}) => {
-+  const changed = new Set(questionIds.map(clean));
++/** The questions of `assignment` MathMaster cannot mark in a section that needs it to, one the teacher left out let by. */
++const unmarkedQuestionsOf = (assignment, wanted = () => true) => {
 +  const placed = Array.isArray(assignment?.sections)
 +    ? assignment.sections.flatMap((section) => (section?.questions || []).map((question) => ({ question, role: question?.activityRole || section?.role })))
 +    : (assignment?.questions || []).map((question) => ({ question, role: question?.activityRole }));
 +  const seen = {};
-+  const refusals = [];
-+  placed.forEach(({ question, role: storedRole }, index) => {
++  return placed.flatMap(({ question, role: storedRole }, index) => {
 +    const role = clean(storedRole).toLowerCase();
 +    seen[role] = (seen[role] || 0) + 1;
-+    if (!sectionNeedsServerMarking(role) || question?.teacherExcluded === true || !changed.has(clean(question?.questionId))) return;
++    if (!sectionNeedsServerMarking(role) || question?.teacherExcluded === true || !wanted(question)) return [];
 +    const preview = isFamilyBackedQuestion(question) ? resolveFamilyPreviewInstance(question) : { question };
-+    if (!preview.question) return;
++    if (!preview.question) return [];
 +    const grading = staticQuestionGradingAuthority(preview.question);
-+    if (scoreWouldComeFromTheDevice(grading)) refusals.push(deviceMarkedRefusal({ where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, role, reason: grading.reason }));
++    if (!scoreWouldComeFromTheDevice(grading, role)) return [];
++    return [{ question, role, where: `Question ${index + 1} (${SECTION_NAME[role]} Q${seen[role]})`, reason: grading.reason }];
 +  });
-+  return refusals.length ? refusals.join('\n') : null;
++};
++
++/**
++ * The refusal for the questions a repair would put into `assignment` (as it
++ * would be stored), or null: each `questionIds` question that would sit in a
++ * DOL, a Quiz or a Test and that MathMaster cannot mark. Named as Pre-Flight
++ * names it. A Question Family question is judged on its preview, as
++ * Pre-Flight judges it; one with no preview is left to the family's own checks.
++ *
++ * `before` is the assignment as stored. A question MathMaster already could
++ * not mark in that same kind of section may still be changed: a correction to
++ * its words puts nothing in. A replacement stands for the question it
++ * replaces (`supersedesQuestionId`).
++ */
++export const repairMarkingRefusal = ({ assignment, before, questionIds = [] } = {}) => {
++  const changed = new Set(questionIds.map(clean));
++  const unmarked = unmarkedQuestionsOf(assignment, (question) => changed.has(clean(question?.questionId)));
++  if (!unmarked.length) return null;
++  const stored = new Set((before?.sections?.flatMap((section) => section?.questions || []) || before?.questions || []).map((question) => clean(question?.questionId)));
++  const already = new Map(unmarkedQuestionsOf(before).map(({ question, role }) => [clean(question.questionId), role]));
++  const refusals = unmarked.filter(({ question, role }) => {
++    const id = clean(question.questionId);
++    return already.get(stored.has(id) ? id : clean(question.supersedesQuestionId)) !== role;
++  });
++  return refusals.length ? refusals.map(deviceMarkedRefusal).join('\n') : null;
 +};
 diff --git a/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs b/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c62bba11c7394e56d656a273eff617ab4921f7c0
+index 0000000000000000000000000000000000000000..00ece649e6cd431ef671647c7875aa2f5cff7480
 --- /dev/null
 +++ b/tests/integration/callableBoundaries/serverMarkedRepair.test.mjs
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,105 @@
 +/*
-+ * A REPAIR DOES NOT PUT A QUESTION MATHMASTER CANNOT MARK INTO A DOL OR A QUIZ.
++ * A REPAIR DOES NOT PUT A QUESTION MATHMASTER CANNOT MARK INTO A DOL, A QUIZ OR A TEST.
 + *
 + * HOW TO RUN: npm run test:callable-boundaries:emulator
 + *
@@ -165,7 +176,7 @@ index 0000000000000000000000000000000000000000..c62bba11c7394e56d656a273eff617ab
 + * (functions/shared/serverGrading/serverMarkedSections.mjs) and writes
 + * nothing anywhere in the project. The same question in Classwork, a repair
 + * of a DOL question MathMaster marks, and a lesson that already holds such a
-+ * question and is repaired elsewhere are all accepted.
++ * question and has its words corrected, or is repaired elsewhere, are all accepted.
 + */
 +import test, { after, before } from 'node:test';
 +import assert from 'node:assert/strict';
@@ -223,6 +234,17 @@ index 0000000000000000000000000000000000000000..c62bba11c7394e56d656a273eff617ab
 +    });
 +  }
 +
++  test(`${name}: a Test section holds the same line, a question called secure included, and nothing is written`, async () => {
++    const lesson = await storeLesson('test');
++    for (const question of [drill(lesson.questionId, 'test'), { ...reworded(questionOf(lesson.stored, lesson.questionId)), secure: true }]) {
++      const { refused, changes } = await commit(lesson, question);
++      assert.equal(refused?.code, 'functions/invalid-argument');
++      assert.match(refused.message, new RegExp(`^Nothing was changed\\.\\nQuestion ${lesson.flat} \\(Test Q${lesson.place}\\) cannot be in a Test: MathMaster cannot check its answer`));
++      assert.deepEqual(changes, NOTHING_CHANGED);
++    }
++    assert.equal((await commit(lesson, reworded(questionOf(lesson.stored, lesson.questionId)))).refused, null);
++  });
++
 +  test(`${name}: the section decides, also when the replacement names none`, async () => {
 +    const lesson = await storeLesson('dol');
 +    const { activityRole: _none, ...unnamed } = drill(lesson.questionId, 'dol');
@@ -236,6 +258,13 @@ index 0000000000000000000000000000000000000000..c62bba11c7394e56d656a273eff617ab
 +    assert.equal((await commit(dol, reworded(questionOf(dol.stored, dol.questionId)))).refused, null);
 +  });
 +
++  test(`${name}: the words of one already there are still corrected, in a DOL, a Quiz and a Test`, async () => {
++    for (const role of ['dol', 'quiz', 'test']) {
++      const lesson = await storeLesson(role, (section) => { section.questions[section.questions.length - 1] = drill(section.questions.at(-1).questionId, role); });
++      assert.equal((await commit(lesson, reworded(drill(lesson.questionId, role)))).refused, null, role);
++    }
++  });
++
 +  test(`${name}: a lesson that already holds one is still repaired elsewhere`, async () => {
 +    const lesson = await storeLesson('dol', (section) => { section.questions[0] = drill(section.questions[0].questionId, 'dol'); });
 +    assert.equal((await commit(lesson, reworded(questionOf(lesson.stored, lesson.questionId)))).refused, null);
@@ -243,10 +272,10 @@ index 0000000000000000000000000000000000000000..c62bba11c7394e56d656a273eff617ab
 +}
 diff --git a/tests/platform/serverMarkedRepair.test.mjs b/tests/platform/serverMarkedRepair.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f993e31436e49d66aca574331cfb63ccff49b7c9
+index 0000000000000000000000000000000000000000..f5e4e4b5a0ee4899988d3d82b81af6a658c098d4
 --- /dev/null
 +++ b/tests/platform/serverMarkedRepair.test.mjs
-@@ -0,0 +1,77 @@
+@@ -0,0 +1,108 @@
 +/*
 + * THE REPAIR ROUTE AND PRE-FLIGHT REFUSE THE SAME QUESTION IN THE SAME WORDS
 + * (functions/shared/serverGrading/serverMarkedSections.mjs). The callables
@@ -286,13 +315,15 @@ index 0000000000000000000000000000000000000000..f993e31436e49d66aca574331cfb63cc
 +
 +test('for every kind of question, in every section, the repair is refused exactly when Pre-Flight refuses it', () => {
 +  const refusedKinds = new Set();
-+  for (const role of ['dol', 'quiz', 'classwork', 'practice', 'warmup']) for (const [kind, question] of Object.entries(QUESTIONS)) {
++  for (const role of ['dol', 'quiz', 'test', 'classwork', 'practice', 'warmup']) for (const [kind, question] of Object.entries(QUESTIONS)) {
 +    const assignment = lesson(role, question);
 +    const preflight = auditAssignmentQuestionGeneration(assignment, getStoredAssignmentQuestions(assignment)).errors.filter((entry) => /MathMaster cannot check its answer/.test(entry));
 +    assert.equal(repairMarkingRefusal({ assignment, questionIds: ['s2'] }), preflight[0] || null, `${kind} in ${role}`);
 +    if (preflight.length) refusedKinds.add(`${role}:${kind}`);
 +  }
-+  assert.deepEqual([...refusedKinds].sort(), ['dol', 'quiz'].flatMap((role) => ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'].map((kind) => `${role}:${kind}`)).sort());
++  const inAll = ['auto', 'drill', 'keyInAnswer', 'noEquation', 'notAnEquation', 'numberLine', 'template', 'unknownType', 'variants'];
++  // A question called secure is marked by a Test's own server, never from a Test section.
++  assert.deepEqual([...refusedKinds].sort(), [...['dol', 'quiz', 'test'].flatMap((role) => inAll.map((kind) => `${role}:${kind}`)), 'test:secure'].sort());
 +});
 +
 +test('only the questions a repair changes are judged, and one the teacher left out is not', () => {
@@ -323,4 +354,33 @@ index 0000000000000000000000000000000000000000..f993e31436e49d66aca574331cfb63cc
 +  const refusal = repairMarkingRefusal({ assignment, questionIds: ids });
 +  assert.match(refusal, /^Question 3 \(DOL Q2\) cannot be in a DOL/);
 +  assert.equal(refusal.split('\n').length, 1, 'the excluded one and the Classwork one are let by');
++});
++
++test('one already there may still be changed, in that same kind of section; one put there, or made unmarkable, may not', () => {
++  const reworded = { ...QUESTIONS.drill, prompt: 'Add the two fractions.' };
++  const judged = (beforeRole, beforeQuestion, role, question) => repairMarkingRefusal({ before: lesson(beforeRole, beforeQuestion), assignment: lesson(role, question), questionIds: ['s2'] });
++  for (const [role, name] of [['dol', 'DOL'], ['quiz', 'Quiz'], ['test', 'Test']]) {
++    assert.equal(judged(role, QUESTIONS.drill, role, reworded), null, `${role}: reworded`);
++    assert.equal(judged(role.toUpperCase(), QUESTIONS.drill, role, reworded), null, `${role}: the role in capitals`);
++    const refused = new RegExp(`^Question 3 \\(${name} Q2\\) cannot be in a ${name}`);
++    assert.match(judged(role, literal, role, QUESTIONS.drill), refused, `${role}: it was marked`);
++    assert.match(judged('classwork', QUESTIONS.drill, role, reworded), refused, `${role}: it was in Classwork`);
++    assert.match(judged(role, { ...QUESTIONS.drill, teacherExcluded: true }, role, reworded), refused, `${role}: the teacher had left it out`);
++  }
++  assert.match(judged('dol', QUESTIONS.drill, 'quiz', reworded), /cannot be in a Quiz/, 'moved from a DOL to a Quiz');
++});
++
++test('a replacement stands for the question it replaces, and a question under its own number for itself', () => {
++  const before = lesson('dol', QUESTIONS.drill);
++  const appended = (question) => ({ ...before, sections: [...before.sections, { id: 'n', role: 'dol', questions: [{ ...QUESTIONS.drill, questionId: 'new', ...question }] }] });
++  const judged = (question) => repairMarkingRefusal({ before, assignment: appended(question), questionIds: ['new'] });
++  assert.equal(judged({ supersedesQuestionId: 's2' }), null);
++  assert.match(judged({ supersedesQuestionId: 's1' }), /^Question 4 \(DOL Q3\)/);
++  assert.match(judged({}), /^Question 4 \(DOL Q3\)/);
++  const claimed = lesson('dol', QUESTIONS.drill);
++  claimed.sections[1].questions[0] = { ...QUESTIONS.drill, questionId: 's1', supersedesQuestionId: 's2' };
++  assert.match(repairMarkingRefusal({ before, assignment: claimed, questionIds: ['s1'] }), /^Question 2 \(DOL Q1\)/, 'a claim on a stored question is not read');
++  const flat = (question) => ({ questions: [{ ...question, questionId: 'f1', activityRole: 'dol' }] });
++  assert.equal(repairMarkingRefusal({ before: flat(QUESTIONS.drill), assignment: flat(QUESTIONS.numberLine), questionIds: ['f1'] }), null, 'an older flat assignment');
++  assert.match(repairMarkingRefusal({ before: flat(literal), assignment: flat(QUESTIONS.drill), questionIds: ['f1'] }), /^Question 1 \(DOL Q1\)/);
 +});

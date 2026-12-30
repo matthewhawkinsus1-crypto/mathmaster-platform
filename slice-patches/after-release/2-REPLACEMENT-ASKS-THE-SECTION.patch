@@ -1,8 +1,8 @@
 diff --git a/docs/plans/switch-ledger/functions/gradingFunctions.js.json b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-index 98b0e2874bf9130bae5797c04b03706a927adcbc..ba028f8cc10e33784240e71f94abedec46916a9a 100644
+index 5f713d7f8bd7de45502df9e3545f7749d26263df..34ca9d463c02796446de5dc850cf8c533ef164c1 100644
 --- a/docs/plans/switch-ledger/functions/gradingFunctions.js.json
 +++ b/docs/plans/switch-ledger/functions/gradingFunctions.js.json
-@@ -101,6 +101,7 @@
+@@ -104,6 +104,7 @@
  {"key":"cd37f99eb9d2714b","at":"+3667","box":"c","what":"No behaviour change: the administrator check no longer takes an address; it asks the one fingerprint file itself"},
  {"key":"ce5a712833f4fdb9","at":"+1673,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
  {"key":"cfecdd1921d9eaf1","at":"+827,3","box":"b","what":"Recovery, tries, the weekly Path mix and a new Test's retest, chosen by a class, behind CLASS_RULES, off; notes/class-rules.md"},
@@ -51,10 +51,10 @@ index 0000000000000000000000000000000000000000..185858e43a16c1dd9555077d966d6adf
 +the record stands as it is and the device gets a receipt. No screen changes. Going forward only: nothing
 +stored is graded again or repaired.
 diff --git a/functions/gradingFunctions.js b/functions/gradingFunctions.js
-index 609f0fab9563bbbc6fe3427692f74ecef78365ad..efa739ee05ef701c79b580456f397ffe19c66294 100644
+index 7c9bcd2cb3f01c1a360ba1d141a3d69100fe29af..b7f27ab0c4aaedd53eeaa75556fdbc6e0fb6a23e 100644
 --- a/functions/gradingFunctions.js
 +++ b/functions/gradingFunctions.js
-@@ -1198,7 +1198,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
+@@ -1200,7 +1200,7 @@ async function ingestOneSubmission({ db, studentId, envelope, now, serverGrading
      // studentOmittedFor). A response to an omitted item is NOT refused: it is
      // accepted like any other, and as answered work it becomes required. An
      // authorized replacement resets its question instead, and is read that way.
