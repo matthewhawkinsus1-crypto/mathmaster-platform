@@ -160,6 +160,16 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 17:18 UTC: audit of tracks 9 and 8: no verdict word yet; both head for TAKE WITH CHANGES
+
+Page `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`. Both read, built and driven; the whole suites are still running. Both lanes already have the changes.
+
+- Track 9 (switch on): "Phone view" covers the last lines of long pages; on a laptop the switched-on code leaves a full screen it did not start; keyboard focus is lost after "Phone view".
+- Track 8 (switch on): if the phone list's own file does not load, the Class grid is replaced by the "just updated" page, on a laptop too; keyboard focus is lost at the first and last lesson.
+- Good for both: switched off, all 830 built files are the base's byte for byte, alone and together; nothing added to the first load; together, desktop view turns the phone layout off and back.
+
+So today's sums for tracks 8 and 9 will be replaced once more. NOT READY.
+
 ## 30 December 2026, 17:17 UTC: track 8: piece 3 (Students on a phone) cut; owner question PH5; Algebra II hints suite clean
 
 **Track 8**, `claude/lane-t08-teacher-phone`. NOTHING READY: all three pieces wait for the audit (track 9's auditor, after track 9) and the whole suite is running again, alone, on the tree of all three.
