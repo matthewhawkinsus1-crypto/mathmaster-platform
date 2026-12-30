@@ -295,6 +295,37 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### An unfinished answer uses no try, the screens (new courses lane, `e514c56a3`): TAKE WITH CHANGES
+
+`slice-patches/unfinished-answer/`, on `c24eba13a3`. Mine: 3-SCREEN and the screen half of 5-SECOND-BUTTON. The rule, the server and the close are audit ten's. All six sha256s and trees are as stated.
+
+**To change before it lands**
+
+1. **Patch 3 turns an existing test red.** `workViewStage3A.test.mjs`, "QuestionEngine opens the Undo channel the registry tools reach it through", looks for `const Tool = missingToolDefinition.component`, and patch 3 breaks that line in two. Green on `c24eba13a3` and patches 1 and 2; red on 3 and on 6. The app is right; the test needs the new start of the same place, with nothing it checks taken away.
+2. **Nothing goes red if a secure test starts to wait.** On a secure test the only thing that keeps "Save answer" as it is today is `!submitLabel` in `unfinishedToolWork.jsx`. I took it out, and the screen and server tests stayed green. The code is right as written; it needs a test that mounts the wrapped tool with "Save answer" and unfinished work.
+3. **Nothing goes red if the second button loses its mark.** I took `submittedUnfinished: true` out of what the screen sends, and the browser driver still passed, because its harness does not refuse unfinished work. On the real server every press of that button would be handed back. The driver should check that the sent work holds the mark.
+
+**Should change:** the button that spends a try is the bigger one. "Submit it unfinished — uses a try" is in 18 px type and 315 wide on a laptop; the tool's own Submit under it is in 13.3 px and 247 wide. On a phone it is 16 px, and Submit is often out of sight below it. It should be no larger than Submit.
+
+**What I ran**
+
+| Check | Result |
+|---|---|
+| Switched off, built, base against patch 6 | 830 files, none different |
+| Switch ledger, each patch on the one before, and the whole set | 0, six patches and the set |
+| Workflow file | 10 jobs before and after; steps 111 to 112 |
+| Lane's driver, 14 tools, three sizes, Work View | 401 checks, none failed |
+| 591 test files (own, those naming a changed file, every folder scan) | 6,350 tests, 6,347 pass. Red: the one above, and the two the base has |
+| My own run, both switches on: today's view and the new student view, light and dark, laptop and phone | see below |
+
+In all eight of my runs: Enter in a box used no try; Submit was one Tab away; pressing it named the missing box, put the cursor there and used no try; the second button was the next Tab, and Enter on it used exactly one try and left the cursor on Submit; axe found nothing; no page errors.
+
+**Faults planted, seven:** the press let through, the Work View copy left alone, the second button shown from the start, and a Live Challenge made to wait all went red. The secure test and the lost mark did not (2 and 3 above). The seventh, the press kept open after use, changed nothing a student meets: it is closed again a line later.
+
+I looked at 31 pictures: every tool on a laptop and a phone, and three on a small phone. Known, and I agree it can wait: on a laptop the box the cursor goes to can be off the screen (Function Operations), with the message in view.
+
+**Not run:** the whole suite and `polish-screens` (the lane's to finish), the emulator, Safari, a real screen reader.
+
 ### The calculator opened before the frame comes (51-05-M, question frame lane): TAKE, either cut
 
 Two cuts of one change, for two places to land. Their product code, tests and functions are the same; only the ledger records differ.
