@@ -10,6 +10,7 @@ LC-19 step 1 was taken from audit ten on the integrator's word.
 
 | Patch | sha256 | Base | Tree | Verdict |
 | --- | --- | --- | --- | --- |
+| #1016 as merged, read after the fact: the joining and the CI step move (asked by the integrator) | n/a | main `2b184350aae7` (same tree as `5463e38ec80c`) | head `331d9694e526`, tree `2a67e105fa8f` (read here) | **TAKE for the joining, with one finding.** 16 commits in a line, no merge. The 12 places commits give, on that base, exactly the tree my audited copies of files 21 to 47 give (`0692801708a2`). The step move takes two steps from the end of one job to the end of the other, whole and unchanged; no step lost. The 2 test names lost are replaced in place, with the claim turned round on purpose by the audited file 41. Ledger 0, lint 0. **Finding: no CI job runs `newStudentViewScreens.mjs`**, on main or on the launch line (hundred-and-thirty-second round) |
 | PLANE-SPACE-10-WORDS: where each plane sits, in words for a screen reader (Plane Space lane at `66cf97be5f`) | `0cdc663c734e…` | PLANE-SPACE-9 (`086d56e75eda…`, tree `2c8b61c475ac`, matched here; not audited by me) on `4be36a3b6949` | `ce2bb4427a03` (matches) | **TAKE.** The words are about one plane at a time and are right: checked here against the arithmetic for 13,851 whole-number planes, 0 wrong. They do not say how planes meet. Three faults planted, each red. Switched-off build identical to the tree before (830 files). Ledger 0, lint 0. No test name removed. On lifting the graded-checks switch: my yes is for what the words say; nobody has listened to them in a screen reader, and the owner should know that first (hundred-and-thirty-first round) |
 | New student view, groups 5 to 9 (files 51 to 94), cut on #1016's head (places lane at `bbec2e6db`, files as at `394505f03`) | every sha256 as the lane's README | `331d9694e526` (#1016's head) | `5ca8fcfddf28` after 94, and each tree as the README | **TAKE for this cut, with one note; but it no longer applies on today's main** (`7ee7fe4b1e`: it stops at file 52), so it must be cut again and the joins read. Against the copies I took, only 53, 81 and 91 differ outside the ledger records, as the lane said; 93 and 94 have the code lines I took; 69 is audit eight's. Each group's ledger 0. Switched-off build identical to the base (825 files). Lint 0. Note: no check goes red when the corner rule for the phone Home's "Hide" is removed (hundred-and-thirtieth round) |
 | polish-screens divided in two (CI repair lane at `79e5efd47`; workflow, its test, one comment) | `00beeb3cdaeb…` | `7aea60c2e23a` (the patch of round 128 on #1015's head) | `8426c14454f5` (matches) | **TAKE; the floor is enough, I do not ask for the list.** By parsed YAML the old job's 62 steps are 3 of setup and 59 drivers; the halves hold 28 and 31, every one once, none new, order kept, each half with its own checkout, setup and teacher harness. Both limits 30. No other job changed. No test name removed. A driver dropped from either half, moved across, or run in both: red each time. Lint 0 (hundred-and-twenty-ninth round) |
@@ -8007,6 +8008,56 @@ hard to follow by ear; the commas of the list and of "outside the box" run toget
 
 **Not checked:** patch 9; a screen reader; a real Chromebook; 390 wide; `planeSpace` and `planeSpaceLesson`
 checks; the emulator; a full suite.
+
+## Hundred-and-thirty-second round, 30 December: #1016, read after it merged
+
+Asked by the integrator on 30 December: read the joining and the CI step move as they stand on main
+`7ee7fe4b1ead`; a fault found now is mended on the launch line. #1016: base `2b184350aae7`, head
+`331d9694e526`, tree `2a67e105fa8f`. 16 commits in a line, no merge commit, so there is no hand-joined
+merge to redo. Ledger from the base: 0. Lint on the head: 0.
+
+**The new student view part, files 21 to 47 (12 commits).** I applied my audited copies (the cut at
+`20ead4e02`, round 124) on the pull request's first parent, whose tree is the base's. They apply, and the
+tree is `0692801708a2`, the very tree the pull request has after its commit for file 47. So these twelve
+are exactly what I took, joins and all.
+
+**The other three parts** (two tests no longer reach the live project; the Warm-Up fix; teacher settings
+step 1) are other audits'. I did not compare them with those audits' files. Four files are touched both
+by the places part and by a later commit: the student browser-gates workflow, `ciAreas.mjs`,
+`newStudentViewFrame.mjs`, and the plan of what changes with every switch off. In each, git shows only
+added lines side by side.
+
+**The CI step move (the last commit).** By parsed YAML, whole steps compared: the question-frame check and
+the frame check leave the end of `pass3-student-screens-2` (26 steps to 24) and are the last two steps of
+`pass3-student-screens` (8 to 10), unchanged, each still with `if: !cancelled()`. No limit, condition or
+other step changes. Driver steps in the file: 77 before, 77 after, none lost. The comment in
+`newStudentViewFrame.mjs` names the right job. On today's main each runs once, in that job.
+
+**Across the whole pull request** the teacher-journeys workflow gains one step and loses none.
+
+**The 2 test names lost.** Both are replaced in the same place, and the new tests say the opposite on
+purpose: "the top bar is not pinned" became "the top bar is the one pinned bar…", and "the top bar draws
+only what today's identity bar lacks… no points chip and no account" became "the top bar is the frame's
+one bar (slice 1c): … the points, the account…". That is slice 1c's design, in file 41, which I took. Not
+a loosening by the joining. Both files: 19 of 19.
+
+**Tests on today's main,** with no outside network: the 69 platform test files that read the workflows,
+the CI areas, the data map or the first load (`lateAnswersOnResults` left out): 810 tests, 809 pass. The
+one red is `testsAffected`'s "over past pull requests…", which has no pull-request history in my container.
+`NEW_STUDENT_VIEW` is false on main.
+
+**Finding: no CI job runs `tests/browser/newStudentViewScreens.mjs`.** On main `7ee7fe4b1ead` and on the
+launch line no workflow has a step for it, and none ever had. `ciAreas.mjs` lists it under
+`student-runtime-browser-gates` with the words "on the same harness", so a change to it starts that
+workflow, which then does not run it. It is the check that holds Home, the Assignments list, the
+assignment page and, since #1016, the press on a row that #1014 made necessary; 78 checks at #1016, 114
+with the later files. It passes when run by hand (rounds 124 and 127). Until a job runs it, a change that
+breaks those screens with the switch on goes green. Not a fault a user meets today: the switch is off.
+
+**TAKE for the joining.** The finding is for the launch line.
+
+**Not checked:** the three other parts against their audits' files; a build; a browser; the emulator; a
+full suite.
 
 ## A standing step from 23 December: workflow files must parse and keep their jobs
 
