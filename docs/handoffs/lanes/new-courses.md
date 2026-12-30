@@ -48,6 +48,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 **For the owner, from that build:**
 
 - *When nothing is excluded, may the worked solution say "None" and "write none", where it said to leave the box blank?* Recommended: yes, because the box now asks for "none". Built behind the switch, off (patch 9 of the unfinished-answer set).
+- *When the excluded-values box holds something it cannot read, should the message say so?* It now says "Not finished yet: Excluded x-values (write none if there are none)." Recommended: "Not finished yet: Excluded x-values (write numbers, like 2, -5, or none)." Not built; the approved words stand (audit eight).
 - *When the close marks an unfinished answer, what should the teacher read beside it?* Recommended: "Marked unfinished at the close". Not built; the record already holds the fact.
 
 **24 December, the owner's yes to merge all six grading patches (Q510)**, recorded on the spine's decisions page; the lead lands them in their turn.
