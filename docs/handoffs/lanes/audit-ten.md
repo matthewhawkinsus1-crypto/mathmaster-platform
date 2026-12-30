@@ -93,7 +93,8 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
 | Teacher settings, the built-in AI proposes (`926527c76380` on `ad2e1ba374aa`, end tree `7ac9869f1c2a`; or `d9c9dd6ae5af` on the joined set, end tree `36b68b01d25c`) | **TAKE one of the two with `03` (`48ad734c98cb`), switch off** | Nothing owed. The two things asked for are done in `03`. |
-| The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed** | `57k` makes the every-call isolation check red. Its table has to be made again. |
+| The joined set at `3c48a26ae7e4` (`launch-trial-other-side` 02 to 61), one check | **Owed, since done** | `57k` made the every-call isolation check red. The next row mends it. |
+| 12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING (`0cf08f979519`), on the third step's end `1e519f6047f2` | **TAKE** | Nothing owed in the patch. The end tree on its page is wrong. |
 | PLANE-SPACE-16-FIT-FOR-ONE-TRY, second cut (`5478c9b90b99`), after 9 to 15, end tree `591b7b138136` | **TAKE, switch off** | On its full suite being clean. One thing is asked for before Plane Space goes on. |
 | Excluded values, no switch, third cut (`54015cd57167`), tree `c4bff630b826` | **TAKE** | Nothing owed. The lane's full suite is clean: 25,761 tests, 0 fail. The lane reports the owner's yes to Q758. |
 | Excluded values, no switch, second cut (`39dde461d312`), tree `77b419c32c8a`, held for the owner (Q758) | **TAKE** once the owner says yes | Done as asked. A few rare phrases are polish. |
@@ -1411,6 +1412,18 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## Recovery reads the setting after refusing (30 December): TAKE
+
+`12-RECOVERY-READS-THE-SETTING-AFTER-REFUSING.patch` at `0e509d9bf`, for the fault in `57k`. The sha256 is as stated, and the base is `1e519f6047f2`, rebuilt from `6d31bab28` with 01 to 57w.
+
+- **The move is right.** The setting is read after the call is refused for its class, before anything is written, and used only there. The table of allowed reads is not touched.
+- **The two points the lane raised are fine.** A retried transaction reads the setting again, which costs one read. Read outside the transaction's own reads, a switch changed at that moment counts from the next action, as it did before.
+- **Numbers:** the isolation suite is 5 of 5; four Recovery files on the emulator 34 of 34; near tests 924 of 924; lint 0; ledger 0. The read put back before the refusal turns the new assertion red.
+- **The end tree:** I get `591ef27f6721`, not `8655ac457665`. All four files come out as the patch itself names them, so it is the page that is wrong.
+- **Polish:** the notes say "after every refusal". It is after the one for the class; a Recovery can still be refused later, for its own reasons.
+
+**Not run:** the whole suite and the other emulator suites (the lane's, going now).
 
 ## Teacher settings: the built-in AI proposes (30 December): TAKE, switch off
 
