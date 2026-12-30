@@ -194,3 +194,11 @@ Three patches in `slice-patches/report-gaps/`: the sign-in screen in the automat
 - On My Math Path, "Language tools" loads after the question and pushes the page down 52 pixels when it arrives. A student who has checked an answer by then has the result pushed behind the button at 560 high. Only on a very slow start. Raised, not built.
 - The keypad calculator loses an Escape pressed just after it opens: patch in `slice-patches/calculator-escape/`, needs the owner's yes. The graphing calculator loses one too: patch in `slice-patches/graphing-calculator-escape/`, needs the owner's yes.
 - In a full-screen Test, Escape leaves full screen and is counted, even when the student only wanted to close the calculator. Prototype, not for merge: `slice-patches/exam-escape-key-prototype/`. It needs a try on a school Chromebook and the owner's yes.
+
+## Plane Space listened to with a screen reader (30 December 2026, for its lane)
+
+The first listening here with a real screen reader: Orca 46.1 with Chromium 159 on Linux, on the lane's patches 9 to 12 (tree `8ce44637a2ce`). What Orca sent to the voice was written down; nobody heard it by ear. Not NVDA, JAWS, VoiceOver or ChromeVox, which a Chromebook has.
+
+- The picture's name is short, Orca says "has details", and the list is read one item at a time. In exit tickets and Tests, on both routes, nothing it said told how the student's planes meet, before or after Submit.
+- The status box is announced with its heading run into the first sentence: "How the planes meetA and B meet in a line." A space and a full stop are missing.
+- Reading down the page, Orca says the status box's heading and skips its sentences. On a small page of our own it did the same, and read them once they were in a paragraph inside the box (WCAG 1.3.1 and 4.1.3 to be judged by the lane). Other status boxes built this way were not looked for.
