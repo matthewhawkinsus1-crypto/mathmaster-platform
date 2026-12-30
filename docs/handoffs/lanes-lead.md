@@ -167,6 +167,10 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:34 UTC: track 11: the earlier TAKE on T11-1 `81fbe35eb469` is WITHDRAWN by its auditor; the new T11-1 is `1a5fbffa7888`, not yet read
+
+Every tree that holds `81fbe35eb469` is void, the three and the four together included (`4ce559ff68d8`, `864d075f9d03`, `ee50eeee3b48`, and the workflow patch's end `1df3f68814c8` until re-stated). The other four files (T11-5 `1d78db5434d2`, T11-2 `7e0fb96c00f8`, the offline patch `a64bf31a8320`, the workflow patch `a38f7bafaeed`) are unchanged. The new T11-1, `1a5fbffa7888`, is with audit three, which is asked to read closely that it turns round what three existing checks held, and that it has new words a teacher would see ("Load the page again to see the question."), which need the owner's yes; I will post those words exactly when the audit quotes them. NOT READY.
+
 ## 30 December 2026, 18:34 UTC: FOR THE INTEGRATOR, SHOWN BY RUNNING: `blankSubmit.mjs` is red on the fourth step's end WITHOUT track 3; `grabTheGraph.mjs` passes on both trees
 
 Three rounds each, on the sealed rig (alarm proved before each round, no REACHED line), that job with only these commands left in, in scratch copies; tests and app untouched.
