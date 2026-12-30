@@ -21,6 +21,27 @@ Raised only; none of these holds a patch unless its row says so.
 | Live Challenge, teacher's audio panel, two tabs open (after LIVE-CHALLENGE-SOUND) | The button says "Audio Ready" while this tab is silent | The other tab took the sound over, and nothing says so | A teacher with the game open in two tabs |
 | Live Challenge, Rush games and Graph the Line (after LIVE-CHALLENGE-SOUND) | No sound button during the round | A student has to wait for the round to end to turn sound off | Students in those games |
 
+## The new student view and the fixes to today's screens, second set (polish fixes lane, 30 December)
+
+`slice-patches/new-student-view/SECOND-SET.md`, commit `6db11407b`, on `ad2e1ba374` with its list 02 to 60 (tree `49ded93b210f`). Q741 to Q745.
+
+| | Verdict |
+| --- | --- |
+| A, B1, C1 to C20, C22 | **TAKE** |
+| B2, no Warm-Up notice | **TAKE WITH CHANGES** |
+| C21, Submit in sight on a phone | **TAKE WITH CHANGES** |
+
+- Every sha256 and tree matches, and the ledger is clean after each patch. A is the calculator as read before. C1 also goes on the base alone. No test name was taken out. B1 and B2 change nothing with the switch off: 745 built files, no difference.
+- **C21, first:** `tests/platform/pathHorizontalViewportLock.test.mjs` is green at C20 and red at C21. It wants the page's wrapper with nothing between `ref` and `style`, where the new mark now stands.
+- **C21, second:** the bar does not stay in view. `.mathmaster-question-engine` hides its overflow, so `position: sticky` has nothing to stick to. At 390 by 844, the one size the browser check has, Submit is in sight because the question is short. At 375 by 667 a Recovery's Submit is wholly below the screen (667 to 711 pixels), and a My Path session's is cut at its foot (633 to 677). It is better than today at every size, but the page of the set says more. If the bar is made to stick, see that it does not lie over the open keypad: with `overflow: clip` it did at 375 by 667.
+- **B2, first:** in another lesson's question on a phone the notice comes 30 seconds late; before the patch it came at once. The bar goes after the reminder has asked for it, and nothing asks again until the app's next half minute.
+- **B2, second:** if the frame's code never loads, the notice never comes. "Still on its way" and "failed" read the same.
+- **B2, third:** its own browser scene cannot pass. It moves to `a-today-2` in a way that opens no question, and that lesson is made only with `twoToday=1`. So neither fault above was seen.
+- C12, a note only: where a tool gives no details, the card is the question itself, and a question with " Responses: " in it would lose its end. No question in the repository has it.
+- 691 test files that reach the set: 6,601 pass, one red (C21's). Undone one by one, 21 patches with unit tests go red; so do seven smaller faults of mine.
+- Browser checks: Places 492, Question 308, and the save-retry, saves-what-is-shown, exit ticket words, tool outcome and Live Challenge keyboard checks pass, and so do the 24 support journeys. Frame: 133 pass, one red (B2's scene). The secure Test: 34 red, all of them font files that my own folder setup refused, nothing else.
+- Not run: the whole suites, the whole Live Challenge check and the other emulator jobs, the bytes.
+
 ## The new student view, groups 5 to 9, for the launch line (polish fixes lane, 30 December)
 
 `slice-patches/new-student-view/`, commits `03b78643e` and `b935b1308`, on `c24eba13a39c`. Switch off. **1 to 11: TAKE.** The three apart are sound for what they say, and each still waits for the owner's own yes.
