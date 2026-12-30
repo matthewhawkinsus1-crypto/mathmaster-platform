@@ -46,8 +46,15 @@ import { resolveStudentDeadlines, resolveStudentOverride, studentAssignmentOverr
 import { memoryDb } from './helpers/latePassMemoryDb.mjs';
 import { executableSource } from './helpers/sourceContract.mjs';
 import { topLevelDeclaration } from './helpers/functionsBackendSource.mjs';
-import { DISTRICT_FIELD, standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD } from '../../functions/shared/districtTenancy.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const HOUR = 3_600_000;
@@ -408,7 +415,7 @@ const TODAY_ANSWER_KEYS = ['enabled', 'openAtOnce', 'perWeek', 'pricePoints', 'r
 // tests below are about perAssignment, so they compare with today's document under stamping off; what R1 stores is
 // held by the test after them.
 const withStampingOff = async (run) => {
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false });
+  const restore = standInOver({ stampNewWrites: false });
   try { return await run(); } finally { restore(); }
 };
 

@@ -19,6 +19,13 @@ import test from 'node:test';
 
 import { CRASH_REPORT_LIMITS, crashBucketId, normalizeCrashBucket } from '../../functions/shared/crashReport.mjs';
 import { documentDb, loadFunctionsModule, runOnce } from './helpers/wrappedFunctionsHarness.mjs';
+import { standInClaimNotRequired } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const require = createRequire(import.meta.url);
 const { createPlatformHealthService } = require('../../functions/lib/platformHealth.js');

@@ -39,6 +39,13 @@ import { resolveDistrictProfile } from '../../functions/shared/districtProfile.m
 import { DISTRICT_FIELD, DistrictTenancyError, districtTenancy } from '../../functions/shared/districtTenancy.mjs';
 import { listDeployableFunctions } from '../../scripts/lib/functionsInventory.mjs';
 import { serverSources } from './helpers/serverCollections.mjs';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
@@ -285,6 +292,21 @@ test('the check answers a caller of the current district the same with the claim
     assert.equal(districtFeatureEnabled(feature, withClaim(teacherAuth, CURRENT)), expected, `${feature}, claimed`);
     assert.equal(districtFeatureEnabled(feature, null), expected, `${feature}, no caller (a scheduled job)`);
   }
+});
+
+test('as shipped (release R5, claimRequired on): the check answers a caller who carries the claim as before, and refuses one with no claim outside any request', () => {
+  const restore = standInOver({ claimRequired: true });
+  try {
+    for (const feature of DISTRICT_FEATURE_IDS) {
+      const expected = currentDistrictFeatures()[feature] === true;
+      assert.equal(districtFeatureEnabled(feature, withClaim(teacherAuth, CURRENT)), expected, `${feature}, claimed`);
+      // No claim, and no request to say the district (a callable's wrapper reads the caller's own record; a job runs
+      // inside its district's pass): there is nothing to decide from.
+      for (const auth of [teacherAuth, null]) {
+        assert.throws(() => districtFeatureEnabled(feature, auth), (error) => error instanceof DistrictTenancyError && error.code === 'permission-denied' && error.message === NOT_ASSIGNED, feature);
+      }
+    }
+  } finally { restore(); }
 });
 
 test('a sign-in that names a district the platform does not have is refused, and never read as the current district', async () => {

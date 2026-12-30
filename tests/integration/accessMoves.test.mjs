@@ -440,6 +440,21 @@ test('the rewrite of stored lists, as an operator types it: a plan, a named yes,
     assert.deepEqual(late, { queued: 0, alreadyWaiting: 0, leftSince: 1, emptied: 0 }, 'a student back on the roster keeps their teacher');
     assert.deepEqual(await everything(store), after);
 
+    // A ROSTER ROW THAT NAMES NO DISTRICT (release R5): its job is the one known district's while one is known, as
+    // the run above queued them; once a second district's record is active the run stops, and nothing is queued.
+    const unlabelled = store.collection('grades').doc('names-no-district');
+    await unlabelled.set({ studentId: 'names-no-district', assignedTeacherEmail: B });
+    try {
+      await store.doc('districts/a-second-district').set({ status: 'active' });
+      await assert.rejects(applyRewrite(store, { students: ['names-no-district'], offRoster: [] }), { message: 'This account is not assigned to a district.' });
+      assert.equal((await store.doc('accessMoves/names-no-district').get()).exists, false, 'refused: no job');
+      await store.doc('districts/a-second-district').delete();
+      assert.deepEqual(await applyRewrite(store, { students: ['names-no-district'], offRoster: [] }), { queued: 1, alreadyWaiting: 0, leftSince: 0, emptied: 0 });
+      assert.equal((await store.doc('accessMoves/names-no-district').get()).data()[DISTRICT_FIELD], resolveDistrictProfile().id, 'one district known: the job is its');
+    } finally {
+      await Promise.all([store.doc('districts/a-second-district').delete(), unlabelled.delete(), store.doc('accessMoves/names-no-district').delete()]);
+    }
+
     // THE JOB IT QUEUED, run by the server: every record is the current teacher's, and the recommendation stays.
     const studentId = await seedStudent('repaired');
     await db.collection('grades').doc(studentId).set({ classId: CLASS_B, assignedTeacherEmail: B }, { merge: true });

@@ -36,10 +36,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ASSIGNMENT_KEYS_COLLECTION } from '../../../functions/shared/assignmentKeySplit.mjs';
-import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictProfilesForTest, standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
+import { DISTRICT_FIELD, DISTRICT_TENANCY, standInDistrictProfilesForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { encodeFirestoreValue } from '../../../scripts/lib/districtExport.mjs';
 import { BACKFILL_REPORT_FILE, EMULATOR_STAMPING_VARIABLE } from '../../../scripts/lib/districtBackfill.mjs';
 import { isEmulatorOnlyProject, platformFixture, seedEmulator, testDistrictFixture } from '../../../scripts/lib/districtTestFixture.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-district-backfill';
@@ -184,7 +194,7 @@ const wake = async (name, before, after, params, { switches = R2_OFF } = {}) => 
   touches.count = 0;
   touches.log = [];
   let error = null;
-  const restoreSwitches = standInDistrictTenancyForTest(switches);
+  const restoreSwitches = standInOver(switches);
   try {
     await backend[name].run({ data: { before, after }, params, id: 'event-1', time: '2026-12-10T12:00:00.000Z' });
   } catch (thrown) {
@@ -274,7 +284,7 @@ test('ten grades and ten assignments are backfilled: the district added and noth
         // where a copy it would make now would carry the district but the old one does not. MEASURED: it does not rewrite the old copy.
         for (const stampNewWrites of [false, true]) {
           // Stamping off is before release R1, so R2's switches are off too; on, R2's stay off (before R2, as the backfill is).
-          const restore = standInDistrictTenancyForTest({ stampNewWrites, ...R2_OFF });
+          const restore = standInOver({ stampNewWrites, ...R2_OFF });
           try {
             // Control: the stamp the shadow writes with does put the district on a copy while the stand-in is on.
             // eslint-disable-next-line no-await-in-loop

@@ -35,7 +35,6 @@ import {
 } from './helpers/serverCallableHarness.mjs';
 import * as districtIds from '../../functions/shared/studentDistrictId.mjs';
 import { resolveDistrictProfile } from '../../functions/shared/districtProfile.mjs';
-import { standInDistrictTenancyForTest } from '../../functions/shared/districtTenancy.mjs';
 import { normalizeTeacherRosterSummary } from '../../src/platform/teacher/teacherRosterSummary.js';
 import {
   DISTRICT_ID_COPY,
@@ -46,6 +45,13 @@ import {
 import { projectGradeTransferUnits } from '../../src/platform/gradeTransfer/gradeTransferProjection.js';
 import { buildGradebookZip } from '../../src/platform/gradeTransfer/gradeTransferPackage.js';
 import { teamsCsv, transferPackagePath } from '../../src/platform/gradeTransfer/gradeTransferModel.js';
+import { standInClaimNotRequired, standInOver } from './helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured).
+test.after(standInClaimNotRequired());
 
 const TEACHER = 'teacher.rivera@school.example';
 const OTHER_TEACHER = 'teacher.okafor@school.example';
@@ -316,7 +322,7 @@ test('7. she keeps signing in to the same account — PIN and Google — and 222
   // The account they name is the same.
   assert.deepEqual(auth.claims.get(`student:${ACCOUNT_ID}`), { role: 'student', studentId: ACCOUNT_ID, district: resolveDistrictProfile().id });
   // With both R2 switches off (the undo): exactly the claims of before R2.
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  const restore = standInOver({ issueDistrictClaim: false, requestDistrictFromAccount: false });
   try {
     const offAuth = fakeAdminAuth();
     const offSignedIn = await runServerCallable('studentSignIn', { db, auth: offAuth, request: { data: { studentId: ACCOUNT_ID, passcode: PIN } } });

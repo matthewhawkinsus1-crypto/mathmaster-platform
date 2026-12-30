@@ -157,7 +157,7 @@ test('as shipped (R2): a grade with no district is stamped once from its class; 
   assert.equal(db.data(`grades/${STUDENT}`).district, DISTRICT);
   assert.deepEqual(receipts(db), { whole: undefined, classwork: undefined });
   // With both R2 switches off (the undo): the grade is not written at all, as before R2.
-  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false });
+  const restore = standInDistrictTenancyForTest({ issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false });
   try {
     const offDb = unstamped();
     const offGoogle = fakeGoogle();

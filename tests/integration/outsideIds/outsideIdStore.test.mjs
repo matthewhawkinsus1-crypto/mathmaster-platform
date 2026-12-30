@@ -39,12 +39,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { resolveDistrictProfile } from '../../../functions/shared/districtProfile.mjs';
-import { standInDistrictTenancyForTest } from '../../../functions/shared/districtTenancy.mjs';
 import { outsideIdKey } from '../../../functions/shared/outsideIds.mjs';
 import { exportDistrictData } from '../../../scripts/lib/districtExport.mjs';
 import { purgeDistrictData, purgePathProblem } from '../../../scripts/lib/districtPurge.mjs';
 import { isEmulatorOnlyProject, seedEmulator } from '../../../scripts/lib/districtTestFixture.mjs';
 import { recordingQueryReads } from '../support/queryReads.mjs';
+import { standInClaimNotRequired, standInOver } from '../../platform/helpers/claimNotRequired.mjs';
+
+// R5 (claimRequired on as shipped): the callers here carry no district label, and nothing here holds a record
+// that names their district, so before R5 the server read them as the current district's. These cases measure
+// their own subject, not the claim: claimRequired is stood in as off, by name, and every assertion is as it was
+// (tests/platform/helpers/claimNotRequired.mjs says where R5 as shipped is measured). Every switch a case here
+// stands in is stood in over that (standInOver), so "as shipped" in this file is as release R2 shipped.
+// Not undone: this file runs as its own process, and a hook that undoes it can run before tests registered
+// after a top-level await.
+standInClaimNotRequired();
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const PROJECT = process.env.GCLOUD_PROJECT || 'demo-outside-ids';
@@ -99,7 +108,7 @@ const withLookup = async (run) => {
 };
 // Stamping and the settings dual write off, as before R1: a write with no caller may then make a second district's entry.
 const withSwitchesOff = async (run) => {
-  const restore = standInDistrictTenancyForTest({ stampNewWrites: false, dualWriteDistrictSettings: false });
+  const restore = standInOver({ stampNewWrites: false, dualWriteDistrictSettings: false });
   try { return await run(); } finally { restore(); }
 };
 const link = (district, record, extra = {}) => store.linkOutsideId(db, {
@@ -215,7 +224,7 @@ test('6. a link only to a record of ours that exists and carries the same distri
 });
 
 test('7. with stamping on, the stamp refuses an entry that is not the caller\'s district', async () => {
-  const restoreTenancy = standInDistrictTenancyForTest({ stampNewWrites: true });
+  const restoreTenancy = standInOver({ stampNewWrites: true });
   try {
     await withLookup(async () => {
       const before = await everything();

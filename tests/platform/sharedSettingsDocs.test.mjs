@@ -148,7 +148,11 @@ test('the CommonJS wrapper reaches the same documents the same way', async () =>
   }
 });
 
-test('the CommonJS wrapper, as shipped (dual write on): a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async () => {
+test('the CommonJS wrapper, as shipped (dual write on): a write sets the district\'s own copy and the shared document in one batch, with the very value and options', async (t) => {
+  // (This test calls the store outside any request, where as shipped since release R5 there is no district: a write
+  // there is refused, which tests/platform/sharedSettingsStep3.test.mjs holds. claimRequired is stood in as off,
+  // so this case stays the dual write alone.)
+  t.after(standInDistrictTenancyForTest({ claimRequired: false }));
   const db = recordingDb();
   const own = `districts/${requestDistrict()}/status/familyMessaging`;
   // Reads are today's: readDistrictSettings is off as shipped.

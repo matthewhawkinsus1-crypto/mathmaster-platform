@@ -9,12 +9,15 @@
 // real writer (setTeacherAccess, as the root administrator):
 //   - stamping off (the undo of R1), one district: what is written is what
 //     was written before;
-//   - stampNewWrites on, claimRequired off (as shipped, R1): a staff record
+//   - stampNewWrites on, claimRequired off (what shipped from R1 until R5,
+//     and R5's undo): a staff record
 //     naming no district is written as given; one that names its district
 //     keeps it;
 //   - the option itself (districtStampFor's storedDecides): it stamps from
 //     the stored record, the record written, or claimRequired, and from
-//     nothing else.
+//     nothing else. As shipped since R5 (claimRequired on), that is every
+//     case: the caller it stamps for has a district, or was refused first
+//     (tests/platform/signInUnderClaimRequired.test.mjs holds the refusals).
 
 import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
 import test from 'node:test';
@@ -32,7 +35,7 @@ const HERE = CURRENT_DISTRICT_ID;
 const TEACHER = 'later.teacher@school.example';
 
 /** R2's two switches (on as shipped since release R2), named off: every case here is as before R2. */
-const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false };
+const BEFORE_R2 = { issueDistrictClaim: false, requestDistrictFromAccount: false, claimRequired: false };
 const withSwitches = async (switches, run) => {
   const restore = standInDistrictTenancyForTest(switches);
   try { return await run(); } finally { restore(); }
@@ -64,7 +67,7 @@ test('with stamping off, one district: the sign-in writes the staff record as it
   });
 });
 
-test('stampNewWrites on (as shipped), claimRequired off: a staff record naming no district is not stamped the current district\'s at sign-in', async () => {
+test('stampNewWrites on, claimRequired off (R5\'s undo): a staff record naming no district is not stamped the current district\'s at sign-in', async () => {
   const db = await schoolWithAddedTeacher();
   await withSwitches({ ...BEFORE_R2, stampNewWrites: true }, async () => {
     await signIn(db);
@@ -89,7 +92,7 @@ test('the option: a record is stamped from the stored record, the record written
   const modes = [
     ['stamping off', { stampNewWrites: false }],
     ['shipped', null],
-    ['stamping', { stampNewWrites: true }],
+    ['stamping, claim not required', { stampNewWrites: true, claimRequired: false }],
     ['claim required', { stampNewWrites: true, claimRequired: true }],
   ];
   for (const [mode, switches] of modes) {
@@ -109,9 +112,10 @@ test('the option: a record is stamped from the stored record, the record written
   }
   assert.deepEqual(outcomes, {
     'stamping off': { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: 'none', writtenHere: HERE },
-    // Stamping is on as shipped (R1), with claimRequired off.
-    shipped: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: HERE, writtenHere: HERE },
-    stamping: { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: HERE, writtenHere: HERE },
+    // As shipped since R5, stamping and claimRequired are both on: the same as 'claim required' below.
+    shipped: { nothing: HERE, missingStored: HERE, storedNone: HERE, storedHere: HERE, writtenHere: HERE },
+    // What shipped from R1 until R5 (R5's undo): stamping on with claimRequired off.
+    'stamping, claim not required': { nothing: 'none', missingStored: 'none', storedNone: 'none', storedHere: HERE, writtenHere: HERE },
     'claim required': { nothing: HERE, missingStored: HERE, storedNone: HERE, storedHere: HERE, writtenHere: HERE },
   });
 });
