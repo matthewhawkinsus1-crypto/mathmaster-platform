@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..251554b8f12e828f3a76594e140c74d57d9aa309
+index 0000000000000000000000000000000000000000..24c54dc548753785cbeb26eb373020b02e51a849
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"af2f446bd2488659","at":"+1,144 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"66371e913ade2984","at":"+1,148 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
 +]
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 index 436115641471d751e00d5ab14dae28377c4c7339..50b0315f6bf8cd5e452ad22df90e587568904873 100644
@@ -66,10 +66,10 @@ index dd38769b45fbe072e83f77b648ae4487224f2525..0d700d940afd7fbb20b00db3a03cf1d1
  ]
 diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..ec01ea924eb6f979cdeba5adde17e08caf9c1094
+index 0000000000000000000000000000000000000000..854ab8b7f0713a3a62443d471c89b0dbad740370
 --- /dev/null
 +++ b/functions/lib/ownCalendarStore.js
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,150 @@
 +"use strict";
 +
 +/**
@@ -181,17 +181,20 @@ index 0000000000000000000000000000000000000000..ec01ea924eb6f979cdeba5adde17e08c
 +      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, at: new Date(at).toISOString(),
 +    }));
 +  });
-+  hold(loaded, district, { years, revision }, now);
++  hold(loaded, district, { years, revision }, now, began());
 +  return { years, revision };
 +}
 +
-+/** District -> { revision, until }: what is held, and when to read it again. The years are held by ownCalendar.mjs. */
++/** District -> { since, until }: when what is held began, and when to read it again. The years are held by ownCalendar.mjs. */
 +const kept = new Map();
-+/** Hold what was read or saved, unless a later one is held already: a read that began before a save may end after it. */
-+const hold = (loaded, district, { years, revision }, now) => {
-+  if (kept.get(district)?.revision > revision) return;
++/** The order loads begin and saves end in, on this instance. */
++let order = 0;
++const began = () => (order += 1);
++/** Hold what was read or saved, unless what is held began later: a read that began before a save may end after it. */
++const hold = (loaded, district, { years }, now, since) => {
++  if (kept.get(district)?.since > since) return;
 +  loaded.holdDistrictCalendar(district, years);
-+  kept.set(district, { revision, until: now() + KEPT_MS });
++  kept.set(district, { since, until: now() + KEPT_MS });
 +};
 +
 +/**
@@ -204,8 +207,9 @@ index 0000000000000000000000000000000000000000..ec01ea924eb6f979cdeba5adde17e08c
 +  if (!loaded.ownCalendarOn()) return;
 +  const district = loaded.districtNamed(named);
 +  if (kept.get(district)?.until > now()) return;
++  const since = began();
 +  try {
-+    hold(loaded, district, stored(await calendarRef(db, district).get(), loaded), now);
++    hold(loaded, district, stored(await calendarRef(db, district).get(), loaded), now, since);
 +  } catch (error) {
 +    logger.error("A district's calendar could not be loaded.", { district, message: String(error?.message ?? error).slice(0, 300), problems: error?.details?.problems ?? null });
 +    throw new HttpsError("unavailable", "Your district's calendar could not be read just now. Try again.");
@@ -405,10 +409,10 @@ index 0000000000000000000000000000000000000000..e085053be62403ae3da701e94a77a72f
 +}
 diff --git a/tests/integration/ownCalendar/ownCalendar.test.mjs b/tests/integration/ownCalendar/ownCalendar.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f6850613ae0d88e30ec634cdfcd88491ed75c1c7
+index 0000000000000000000000000000000000000000..35fd5bd14f6839e086b59fa49d53d31f7d0606f4
 --- /dev/null
 +++ b/tests/integration/ownCalendar/ownCalendar.test.mjs
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,259 @@
 +// A DISTRICT'S OWN CALENDAR, IN THE EMULATOR (functions/lib/ownCalendarStore.js), against a real Firestore through
 +// the real Admin SDK, with OWN_CALENDAR stood in on (it is OFF as shipped, and nothing calls the store):
 +//
@@ -639,6 +643,20 @@ index 0000000000000000000000000000000000000000..f6850613ae0d88e30ec634cdfcd88491
 +  assert.deepEqual([...closedDateKeysFor(B)], ['2026-11-11', '2026-11-12']);
 +});
 +
++on('a calendar put back from a backup is what the next load holds, and is then not read again for a minute', async () => {
++  const save = (closedDays, baseRevision) => store.saveOwnCalendar(db, { auth: adminOf(B), calendar: calendar(closedDays), baseRevision, now });
++  await save([day('2026-11-11')], 0);
++  const backup = (await place(B).get()).data();
++  await save([day('2026-11-11'), day('2026-11-12')], 1);
++  await place(B).set(backup);
++  let reads = 0;
++  const counted = { doc: (path) => ({ get: () => { reads += 1; return db.doc(path).get(); } }) };
++  const later = () => NOW + 61_000;
++  await store.loadOwnCalendar(counted, B, { now: later });
++  await store.loadOwnCalendar(counted, B, { now: later });
++  assert.deepEqual([[...closedDateKeysFor(B)], reads], [['2026-11-11'], 1]);
++});
++
 +on('the server\'s look-ups: each district its own, one with none has weekends alone, a wrong record is refused', async () => {
 +  assert.throws(() => closedDateKeysFor(B), /before this district's calendar was loaded/);
 +  await store.saveOwnCalendar(db, { auth: adminOf(B), calendar: calendar([day('2026-11-11')]), baseRevision: 0, now });
@@ -667,6 +685,22 @@ index 5e107b38dc38824db8828f7fe7622e37476f73a7..da310467da7e4224c2cf5fa2b7dceaa7
    'functions/lib/studentAnswerHistoryStore.js': ['studentAnswerHistory'],
    // A goal and its words, stamped with the caller's own sign-in (the goal-setting build, S1; the audit's defect A).
    'functions/lib/studentGoalStore.js': ['studentGoals', 'studentGoalWords'],
+diff --git a/tests/platform/ownCalendar.test.mjs b/tests/platform/ownCalendar.test.mjs
+index b68a39e11f9980320c29290545308f84c8a444d6..dc9642ed576b6af099fb20c1f4aa79354d08ba63 100644
+--- a/tests/platform/ownCalendar.test.mjs
++++ b/tests/platform/ownCalendar.test.mjs
+@@ -186,6 +186,11 @@ test('Ask My Teacher and the class-time fact: class meets by the person\'s own d
+   inBrowser(CURRENT_DISTRICT_ID, () => assert.deepEqual([inClass('2026-09-30'), inClass('2026-10-13')], [true, false]));
+ });
+ 
++test('the class-time fact asks for the school year of the day, not the last one held', () => inBrowser(SECOND, () => {
++  holdDistrictCalendar(SECOND, [SECOND_CALENDAR, { version: 1, firstDay: '2027-08-16', lastDay: '2028-06-02', closedDays: [] }]);
++  assert.deepEqual(['2027-04-14', '2027-09-15', '2027-06-09', '2028-06-07'].map((dateKey) => fact(dateKey).duringClass), [true, true, false, false]);
++}));
++
+ test('the two sets of shipped days are one, so a screen may ask either', () => {
+   assert.deepEqual(sorted(SCHOOL_NON_INSTRUCTIONAL_KEYS), sorted(SHIPPED));
+   assert.ok(schoolYearNonInstructionalRanges().length > 10);
 diff --git a/tests/platform/ownCalendarStore.test.mjs b/tests/platform/ownCalendarStore.test.mjs
 new file mode 100644
 index 0000000000000000000000000000000000000000..ab0f7e34b4b5665078a2e04f63af9d6511d601dc

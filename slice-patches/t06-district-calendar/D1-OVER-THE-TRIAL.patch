@@ -12,13 +12,13 @@ index 2ff36e207934469f57a00ad40f3e79f6dbaa1750..796f636f63a072447abce94fbe4b7bde
  | `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | on | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
  | `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | on | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off (it ships on): no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
 diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
-index 251554b8f12e828f3a76594e140c74d57d9aa309..c25b46df9bf5984ac4e23a236deb03be31134a53 100644
+index 24c54dc548753785cbeb26eb373020b02e51a849..0ce7234eb7c73c27a65b825b75128f6014abb6d2 100644
 --- a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"af2f446bd2488659","at":"+1,144 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
-+{"key":"b0b920313811de77","at":"+1,147 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
+-{"key":"66371e913ade2984","at":"+1,148 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"b565f6fc8fee88db","at":"+1,151 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json b/docs/plans/switch-ledger/functions/shared/closedDays.mjs.json
 index 50b0315f6bf8cd5e452ad22df90e587568904873..46e0cad4530993ef505a7ca9797e0805f2887df8 100644
@@ -130,7 +130,7 @@ index 0000000000000000000000000000000000000000..5f10a7e7df5bff5e5d0de6d2c8d9c69c
 +{"key":"aea8c05f198d14a0","at":"+31","box":"b","what":"OWN_CALENDAR, off: every course is offered and saved, as before (notes/own-closed-days.md); ownCourseList.test.mjs"}
 +]
 diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
-index ec01ea924eb6f979cdeba5adde17e08caf9c1094..ea02e776d1873b03e7efefe78ae4ea96b61d6398 100644
+index 854ab8b7f0713a3a62443d471c89b0dbad740370..665e36c577317b08a2695c6921364e667426eee9 100644
 --- a/functions/lib/ownCalendarStore.js
 +++ b/functions/lib/ownCalendarStore.js
 @@ -2,11 +2,12 @@
@@ -186,7 +186,7 @@ index ec01ea924eb6f979cdeba5adde17e08caf9c1094..ea02e776d1873b03e7efefe78ae4ea96
    await db.runTransaction(async (transaction) => {
      const snapshot = await transaction.get(ref);
      const before = stored(snapshot, loaded);
-@@ -99,26 +101,27 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
+@@ -99,18 +101,19 @@ async function saveOwnCalendar(db, { auth, calendar, baseRevision, now = Date.no
      const had = before.years ?? loaded.yearsWithoutOwn(district);
      years = loaded.withSchoolYear(had, calendar);
      if (!years) throw new HttpsError("failed-precondition", "This school year runs into two others. Check its first and last day.");
@@ -203,21 +203,23 @@ index ec01ea924eb6f979cdeba5adde17e08caf9c1094..ea02e776d1873b03e7efefe78ae4ea96
 +      action: "districtCalendarSaved", district, by: auth.token?.email || auth.uid, revision, firstDay: calendar.firstDay, closedDates: loaded.closedDatesOf(calendar).size, courses: offered, at: new Date(at).toISOString(),
      }));
    });
--  hold(loaded, district, { years, revision }, now);
+-  hold(loaded, district, { years, revision }, now, began());
 -  return { years, revision };
-+  hold(loaded, district, { years, courses: offered, revision }, now);
++  hold(loaded, district, { years, courses: offered }, now, began());
 +  return { years, courses: offered, revision };
  }
  
- /** District -> { revision, until }: what is held, and when to read it again. The years are held by ownCalendar.mjs. */
- const kept = new Map();
- /** Hold what was read or saved, unless a later one is held already: a read that began before a save may end after it. */
--const hold = (loaded, district, { years, revision }, now) => {
-+const hold = (loaded, district, { years, courses, revision }, now) => {
-   if (kept.get(district)?.revision > revision) return;
+ /** District -> { since, until }: when what is held began, and when to read it again. The years are held by ownCalendar.mjs. */
+@@ -119,9 +122,9 @@ const kept = new Map();
+ let order = 0;
+ const began = () => (order += 1);
+ /** Hold what was read or saved, unless what is held began later: a read that began before a save may end after it. */
+-const hold = (loaded, district, { years }, now, since) => {
++const hold = (loaded, district, { years, courses }, now, since) => {
+   if (kept.get(district)?.since > since) return;
 -  loaded.holdDistrictCalendar(district, years);
 +  loaded.holdDistrictCalendar(district, years, courses);
-   kept.set(district, { revision, until: now() + KEPT_MS });
+   kept.set(district, { since, until: now() + KEPT_MS });
  };
  
 diff --git a/functions/shared/closedDays.mjs b/functions/shared/closedDays.mjs
@@ -424,7 +426,7 @@ index 49d3db70d05b8d4acec0ce2846c0774fff276e47..4f6153e11d85bcc7b4cf87fc92ae7e0d
                    <td style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.45 }}>{profile.courseLevel === 'honors' ? <>{sequence?.totalQuestions ? <>Recent sequence: <strong>{sequence.percentages.core}% core · {sequence.percentages.prerequisite}% prerequisite · {sequence.percentages.ccmr}% CCMR</strong><br /></> : null}<span>Rolling planning target: ~75% core · 10% prerequisite · 15% CCMR. Short Warm-Ups/DOLs can stay narrow.</span></> : 'Students can still receive individual enrichment when evidence shows advanced readiness.'}</td>
                  </tr>
 diff --git a/tests/integration/ownCalendar/ownCalendar.test.mjs b/tests/integration/ownCalendar/ownCalendar.test.mjs
-index f6850613ae0d88e30ec634cdfcd88491ed75c1c7..a363d0a051b9154e07938ada59f294d34b678621 100644
+index 35fd5bd14f6839e086b59fa49d53d31f7d0606f4..fc120b149ae6c8f8e7bebb2e1ccb98d0d615e577 100644
 --- a/tests/integration/ownCalendar/ownCalendar.test.mjs
 +++ b/tests/integration/ownCalendar/ownCalendar.test.mjs
 @@ -19,7 +19,8 @@ import test from 'node:test';

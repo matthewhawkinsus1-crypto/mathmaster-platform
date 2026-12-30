@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
-index c25b46df9bf5984ac4e23a236deb03be31134a53..06957728eeb51e6492ad01bab9c636cdaff6145c 100644
+index 0ce7234eb7c73c27a65b825b75128f6014abb6d2..52ebbbdba7a1b55d9e469825ccb557584e6ffc22 100644
 --- a/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 +++ b/docs/plans/switch-ledger/functions/lib/ownCalendarStore.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"b0b920313811de77","at":"+1,147 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
-+{"key":"7e1f19d5c0b8bb5d","at":"+1,156 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
+-{"key":"b565f6fc8fee88db","at":"+1,151 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
++{"key":"25604125b235e693","at":"+1,160 (added)","box":"b","what":"OWN_CALENDAR, off: read and save are refused and a load does nothing, before anything is read (notes/own-closed-days.md); ownCalendarStore.test.mjs, test:own-calendar:emulator"}
  ]
 diff --git a/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json b/docs/plans/switch-ledger/functions/teachingSettingsFunctions.js.json
 index d62e3cf24c05eb13bf17b9faaff839d1812fe03b..24da091aa315fbbb4d7b738f8bb1c094f576305e 100644
@@ -44,7 +44,7 @@ index e260be859a6fa401625404b4851aeb75f89758d5..8dcb227a2fe4abc93348c1d842adc941
  course list, and schools. Nothing can turn the switch on usefully before those. These stay on the shipped days: `studentControlsMigration.js` (the
  current district's one migration), the two day checks of `scripts/lib/maintenanceMode.mjs` (closing the whole platform),
 diff --git a/functions/lib/ownCalendarStore.js b/functions/lib/ownCalendarStore.js
-index ea02e776d1873b03e7efefe78ae4ea96b61d6398..938b3feef89768db7161a098f2048fb0fa1bec31 100644
+index 665e36c577317b08a2695c6921364e667426eee9..2f324e494563a88e1fe421c11d858b735e8abcf2 100644
 --- a/functions/lib/ownCalendarStore.js
 +++ b/functions/lib/ownCalendarStore.js
 @@ -23,7 +23,7 @@
