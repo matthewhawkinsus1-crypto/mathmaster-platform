@@ -403,6 +403,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 23:36 UTC: Three corrections and verdicts: WORKFLOW-06's sum is `4f515c1f1dc4` AGAIN; track 8 lane B with 12b is TAKE; track 13's 05 TAKE, 06 HELD
+
+**WORKFLOW-06 (forget `1940cd864e80`).** The lane has put it my way after all. `claude/lane-polish-student-screens` at `eb9f2fcc3a`: the audited file is back unchanged, sha256 `4f515c1f1dc4`, TAKE standing; the one test line is its own follow-on file, `WORKFLOW-SPLIT-THEN-ONE-TEST-LINE.patch`, sha256 `880be3d11fdc` (green before the line, red with it, when the job or its step is switched off), with the auditor now. Ends with both files, as given at 23:50: on `48cb80b8d047` `0287d7674bee`, after WORKFLOW-01 to 04 `50075240b592`; on `f8e9426c8788` `c050f491495e`, after 01 to 04 `59cfdde520a7`. Still waits on the rerun of `maintenanceNotice`.
+
+**Track 8 lane B.** Audit (`audit-t10.md` on `claude/lane-audit-t10` at `3b6ca9c48`): **06 to 12 with `12b-AFTER-AUDIT` (`8548e401806f`, tree `121f107639d8` to `57aec3faa31f`): TAKE.** 06, 07, 09 and 10 never without 12b. Its three findings are cured (06, 07, 09 driven again; 10 on the lane's check). Switched off byte for byte, 744 files; ledger 0; lint 0; near tests 149 of 149. Of 8 breaks 5 red, 3 green (one rule that does nothing visible; one gap in two checks; the lane has both). One point to follow before the switch is ever turned on, not held against the piece: on a phone only 320 pixels high the keyboard's place goes under the top tabs; a cure is with the lane. 13 (`48f99868b8cd`, ends `ffd65b628ed5`) waits for your word on `LessonPreflightModal.jsx`. **NOT READY until the lane's whole suite on `ffd65b628ed5` is green.** I confirm for the auditor: the owner's yes to PH3 and PH7 to PH12 is on your decisions page as Q855 to Q861, as I read it at `061a242a2`.
+
+**Track 13's checker.** 05 `a0472bec8afb` (tree `07179f4a68ea`): TAKE. **06 `7f4a23c1ecfa`: NOT to join as it is**; four changes owed, with the lane, and my ordered mend goes into the same cut (detail with the owner). 07 to 10 and the workflow piece sit on 06; the auditor read every line, found no fault, and gives verdicts on the next cut.
+
 ## 30 December 2026, 23:36 UTC: LANE 13d: the audit on its four batches. Nothing READY
 
 Audit page on `claude/lane-audit-t15b`. Lane's branch `claude/lane-t13d-moving-examples-algebra-2-functions`.
