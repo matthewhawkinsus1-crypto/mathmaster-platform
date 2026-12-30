@@ -422,8 +422,8 @@ Audit page on `claude/lane-audit-t15b`. Lane's branch `claude/lane-t13d-moving-e
 | Batch | sha256 | Tree after | Audit |
 | --- | --- | --- | --- |
 | 1, second cut | `671c6bf3efb9` | `c31f56916af9` | mended right; whole suite owed |
-| 2, second cut | `2b3e95feb405` | `7bf3531fcd0d` | mended, all 35 right; whole suite owed |
-| 3 | `08bbccb1c407` | `b9b982c2f80d` | TAKE WITH CHANGES |
+| 2, second cut | `2b3e95feb405` | `7bf3531fcd0d` | mended, all 35 right; whole suite owed. **Added 23:40 UTC: DO NOT TAKE this sum; the lane has a further mend, not yet pushed, waiting on the first lane's new 06** |
+| 3 | `08bbccb1c407` | `b9b982c2f80d` | TAKE WITH CHANGES. **Added 23:40 UTC: DO NOT TAKE this sum; as batch 2** |
 | 4 | `5167c788fa2c` | `a83d807f2251` | TAKE WITH CHANGES |
 
 Batches 3 and 4 are 129 examples; all the mathematics is right. Three changes are owed, all with the lane (two examples get other numbers, detail with the owner; one problem line is cut off on a phone). Two further points go to track 13's first lane for the player itself: a long problem line must wrap or scroll on a 360 pixel phone (two of the first lane's own examples lose 26 and 5 pixels), and one mend to the shared check, which joins the condition in my entry on track 13 below ("03 is now TAKE WITH CHANGES"). Ran: 1,000 made-up students over 60 assignments; switched off the built site is the base's, 746 files; ledger 0 from both bases; all 129 played at both sizes on the sealed rig, proved. Not run: whole suite, Safari, Firefox; no Spanish-speaking teacher's read.
