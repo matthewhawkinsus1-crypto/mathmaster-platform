@@ -38,7 +38,7 @@ const STATUS_TEXT = {
   [READINESS.STRONG]: 'Strong',
   [READINESS.CHALLENGE_READY]: 'Challenge ready',
   [READINESS.MAINTENANCE]: 'Challenge complete',
-  [READINESS.NOT_PRACTICED]: 'Not practised',
+  [READINESS.NOT_PRACTICED]: 'Not practiced',
   [READINESS.READY]: 'Ready',
   [READINESS.NOT_AVAILABLE]: 'Not available',
 };

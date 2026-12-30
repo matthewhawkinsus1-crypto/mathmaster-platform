@@ -265,7 +265,7 @@ test('a practice test groups by the exam\'s own domains, with a College & Career
   assert.deepEqual(groups.map((group) => `${group.correct}/${group.total}`), ['0/1', '0/1', '1/2', '1/1']);
 });
 
-test('"Practise this skill" from a practice test opens that exam\'s practice, never course practice', () => {
+test('"Practice this skill" from a practice test opens that exam\'s practice, never course practice', () => {
   // The model's destinations, through the launch App performs (practiceSkillLaunch).
   const sat = {
     session: released('digitalSAT'), scoreBasis: 'planned',

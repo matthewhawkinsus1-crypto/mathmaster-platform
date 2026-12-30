@@ -180,7 +180,7 @@ test('a locked door names the bar, the standing, the practice that counts and th
   // The Warm-Up's own skill (intercepts) is not in this assignment's Practice.
   assert.equal(warmup.door.title, 'Unlock Warm-Up Recovery');
   assert.match(warmup.door.lines[1], /You have not answered any yet\. That is at least 8 more practice questions to answer\.$/);
-  assert.match(warmup.door.lines[2], /practise other skills, so they do not count/);
+  assert.match(warmup.door.lines[2], /practice other skills, so they do not count/);
   assert.deepEqual(warmup.door.practiceQuestions, []);
 });
 

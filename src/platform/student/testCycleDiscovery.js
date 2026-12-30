@@ -307,11 +307,11 @@ export const describeCorrectionTargetForStudent = (target = {}) => {
     : 'This skill needs another look before your Retest.';
   const named = correctionTargetMistakePattern(target);
   const why = named
-    ? ' Your answers showed the mistake named below, and these questions practise exactly that.'
+    ? ' Your answers showed the mistake named below, and these questions practice exactly that.'
     : target?.diagnosis === 'misconception'
-      ? ' Your answers showed a specific mistake pattern, and these questions practise exactly that.'
+      ? ' Your answers showed a specific mistake pattern, and these questions practice exactly that.'
       : '';
-  return `${what}${why} Practise it here on new questions — never the Test questions themselves.`;
+  return `${what}${why} Practice it here on new questions — never the Test questions themselves.`;
 };
 
 /*

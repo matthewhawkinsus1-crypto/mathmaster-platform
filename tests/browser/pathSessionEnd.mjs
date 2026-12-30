@@ -53,7 +53,7 @@ const SCENES = [
   },
   {
     name: 'weeklyGoalDone',
-    mustContain: ['Weekly target reached!', 'You completed all 4 of 4 weekly Path sessions.', 'Anything else you practise this week is extra.', 'Review what you missed'],
+    mustContain: ['Weekly target reached!', 'You completed all 4 of 4 weekly Path sessions.', 'Anything else you practice this week is extra.', 'Review what you missed'],
     mustNotContain: [...STALE, 'Start session'],
     mustReach: ['Back to My Math Path'],
   },

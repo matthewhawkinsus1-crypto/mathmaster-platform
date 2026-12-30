@@ -417,7 +417,7 @@ export default function WeeklyPathGoalPanel({
             {teacherView
               ? (complete ? 'Anything more is extra practice.' : 'The sessions can be done in any order.')
               : complete
-              ? 'Anything else you practise this week is extra.'
+              ? 'Anything else you practice this week is extra.'
               : swapOffered
                 ? 'Do them in any order. On your Path, some sessions let you swap in a different skill.'
                 : 'Do them in any order.'}
@@ -477,7 +477,7 @@ export default function WeeklyPathGoalPanel({
               : `${completed} of ${required} weekly sessions done — ${remaining} to go.`)
             : complete
             ? `You completed all ${required} of ${required} Path sessions this week. Anything else you do now is extra practice.`
-            : `${completed} of ${required} weekly sessions done — ${remaining} to go. Practising anything else on your Path is always open; these are the ones that count toward the week.`}
+            : `${completed} of ${required} weekly sessions done — ${remaining} to go. Practicing anything else on your Path is always open; these are the ones that count toward the week.`}
         </div>
         {progress?.daysLeft != null && remaining > 0 && progress.daysLeft >= 0 && (
           <div style={{ ...MUTED, fontSize: 'calc(12.5 * var(--mm-px))' }}>

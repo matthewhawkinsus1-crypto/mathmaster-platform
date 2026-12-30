@@ -42,7 +42,7 @@ export default function PracticeLikeThis({
   readAloud = null,
   translation = null,
   startOpen = false,
-  label = 'Practise one like this',
+  label = 'Practice one like this',
 }) {
   const [open, setOpen] = useState(Boolean(startOpen));
   const [done, setDone] = useState([]);
@@ -96,7 +96,7 @@ export default function PracticeLikeThis({
             <span style={{ padding: '2px 9px', borderRadius: 999, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>No score · not saved</span>
           </div>
           {!practice ? (
-            <p role="status" style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)' }}>There is no other problem like this one to practise right now.</p>
+            <p role="status" style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)' }}>There is no other problem like this one to practice right now.</p>
           ) : (
             <>
               <MathText as="p" style={{ margin: '10px 0 0', lineHeight: 1.55, color: 'var(--mm-text-strong)', fontWeight: 600 }}>{practice.prompt}</MathText>

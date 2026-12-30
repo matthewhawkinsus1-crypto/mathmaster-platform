@@ -78,7 +78,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
       tiles: [
         changeTile({ key: 'mastered', label: 'Skills mastered', now: current.mastered ?? 0, previous: null, change: null }),
         changeTile({ key: 'average', label: 'Average score', now: current.averageScore, previous: null, change: null, unit: '%' }),
-        changeTile({ key: 'practised', label: 'Skills practised', now: current.scored ?? 0, previous: null, change: null }),
+        changeTile({ key: 'practised', label: 'Skills practiced', now: current.scored ?? 0, previous: null, change: null }),
       ],
     };
   }
@@ -112,7 +112,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
           : null,
       }),
       changeTile({
-        key: 'practised', label: 'Skills practised',
+        key: 'practised', label: 'Skills practiced',
         now: growth.current.scored, previous: growth.baseline.scored, change: growth.current.scored - growth.baseline.scored,
       }),
     ],

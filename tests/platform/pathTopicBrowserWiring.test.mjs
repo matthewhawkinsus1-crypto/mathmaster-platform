@@ -124,7 +124,7 @@ test('the wheel\'s hub names a status with the same word as its wedge, list row 
   assert.match(wheel, /const statusOf = \(entry\) => profileStatus\(entry\.profile\);/);
   const hub = region(wheel, '<text x={center} y={center + 15}', '</text>', 'the hub status line');
   assert.match(hub, /\{focusedTeks \? profileStatus\(activeProfile\) : 'Choose a skill'\}/);
-  assert.doesNotMatch(wheel, /Not practised yet/, 'the key says "Not Enough Evidence"; so must the hub');
+  assert.doesNotMatch(wheel, /Not practi[sc]ed yet/, 'the key says "Not Enough Evidence"; so must the hub');
 });
 
 test('a map card heads its evidence by what it is, and a repair says how it is linked (MP17)', () => {

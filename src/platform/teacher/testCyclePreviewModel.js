@@ -141,7 +141,7 @@ export const buildTestCyclePreviewCard = ({ assignment = {}, scenario = 'review'
       planId: 'preview-plan', secure: false, hintsAllowed: true, gradeImpact: 'none', complete: false,
       targets: [
         { correctionId: 'preview-1', order: 1, label: 'A skill this student missed', diagnosis: 'standard', diagnosisDetail: 'Built from each student\'s own missed Test questions.', missed: 2, requiredCorrectResponses: 2, correctResponses: 2, complete: true },
-        { correctionId: 'preview-2', order: 2, label: 'Another missed skill', diagnosis: 'standard', diagnosisDetail: 'Practised on parallel questions, never the Test item itself.', missed: 3, requiredCorrectResponses: 2, correctResponses: 0, complete: false },
+        { correctionId: 'preview-2', order: 2, label: 'Another missed skill', diagnosis: 'standard', diagnosisDetail: 'Practiced on parallel questions, never the Test item itself.', missed: 3, requiredCorrectResponses: 2, correctResponses: 0, complete: false },
       ],
     }
     : null;

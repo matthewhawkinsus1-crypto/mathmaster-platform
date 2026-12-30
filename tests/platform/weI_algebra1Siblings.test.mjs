@@ -20,7 +20,7 @@
  *     (esSupport.js, linearReasoningSiblings), so Translate gives all of it;
  *   - asked and answered alike: the answer line has one labelled part for each
  *     thing the sibling's prompt asks (the family says which, `asks`), so the
- *     boxes "Practise one like this" builds from it check the whole task;
+ *     boxes "Practice one like this" builds from it check the whole task;
  *   - right in every step: each value a step states agrees with the next step
  *     and with the answer (arithmetic, a sign change, a reversed symbol);
  *   - Algebra I only: no "A2." question is claimed by the new family (another
@@ -226,7 +226,7 @@ const claimedItems = () => walk().flatMap((lesson) => lesson.sections.flatMap((s
   .filter(({ question }) => NEW_FAMILIES.has(familyFor(question)))
   .map(({ stored, question }) => ({ where: `${lesson.file}#${stored.questionId}`, question, family: familyFor(question) }))));
 
-test('every sibling answers each part its prompt asks, and "Practise one like this" boxes exactly those parts', () => {
+test('every sibling answers each part its prompt asks, and "Practice one like this" boxes exactly those parts', () => {
   let checked = 0;
   let practices = 0;
   for (const { where, question, family } of claimedItems()) {

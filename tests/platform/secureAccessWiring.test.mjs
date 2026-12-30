@@ -235,7 +235,7 @@ test('opening the graphing calculator on a question is recorded on that question
   assert.match(autosave, /supportUsage: usage, \.\.\.nextDraftStamp\(\) \}/);
 });
 
-test("the Tests & Exams list passes Practise this skill through to the review", () => {
+test("the Tests & Exams list passes Practice this skill through to the review", () => {
   // The prop is taken (the list later gained `testCycles`, so the whole
   // signature is not pinned — only that this prop is one of its props).
   assert.match(dashboard, /export const StudentSecureExamDashboard = \(\{[^)]*\bonPracticeSkill = null\b[^)]*\}\) => \{/);

@@ -137,8 +137,8 @@ export const evidenceHeadingFor = (status) => (
 // (MP17). A locked card opens once the repair holds; a Strengthen card is
 // already open, and the repair only makes it easier.
 const STRENGTHEN_LEAD_IN = Object.freeze({
-  locked: 'To open this skill, practise this first:',
-  open: 'Practising this first will make this skill easier:',
+  locked: 'To open this skill, practice this first:',
+  open: 'Practicing this first will make this skill easier:',
 });
 
 const toPathNode = (row, extra = {}, { profile = null } = {}) => {

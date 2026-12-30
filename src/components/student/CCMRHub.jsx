@@ -29,7 +29,7 @@ import { toneTextColor } from '../../theme/themeColorRoles.js';
 const STATUS_STYLE = {
   [READINESS.TRANSFER_GAP]: { label: 'Know the math, not the format', border: '#a50e0e', background: 'var(--mm-error-bg)', chip: '#a50e0e' },
   [READINESS.STRENGTHEN]: { label: 'Strengthen', border: '#f9ab00', background: 'var(--mm-warning-bg)', chip: '#7a4f00' },
-  [READINESS.NOT_PRACTICED]: { label: 'Not practised yet', border: '#1a73e8', background: 'var(--mm-primary-soft)', chip: '#174ea6' },
+  [READINESS.NOT_PRACTICED]: { label: 'Not practiced yet', border: '#1a73e8', background: 'var(--mm-primary-soft)', chip: '#174ea6' },
   [READINESS.READY]: { label: 'Ready', border: 'var(--mm-border)', background: 'var(--mm-surface)', chip: '#3c4043' },
   [READINESS.STRONG]: { label: 'Strong', border: '#137333', background: 'var(--mm-success-bg)', chip: '#137333' },
   [READINESS.CHALLENGE_READY]: { label: 'Challenge ready', border: '#7e57c2', background: 'var(--mm-accent-soft)', chip: '#5b21b6' },
@@ -222,7 +222,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
             Course: {item.coreMastery == null ? 'no evidence yet' : `${Math.round(item.coreMastery * 100)}%`}
             {' · '}
             {item.assessmentProficiency == null || item.evidenceBasis !== 'direct'
-              ? 'this format: not practised yet'
+              ? 'this format: not practiced yet'
               : `this format: ${Math.round(item.assessmentProficiency * 100)}%${item.provisional ? ' (early)' : ''}`}
           </span>
           <span style={{ display: 'block', color: item.status === READINESS.MAINTENANCE ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11.5 * var(--mm-px))', marginTop: 5, fontWeight: 900 }}>
@@ -235,7 +235,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
           </span>
         ) : readOnly ? (
           <span style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', padding: '8px 12px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)', fontWeight: 850, fontSize: 'calc(12 * var(--mm-px))' }}>
-            Student can practise this
+            Student can practice this
           </span>
         ) : (
           <button type="button" onClick={() => onPractise?.(item)} style={{ minHeight: TAP, padding: '8px 12px', border: 0, borderRadius: 8, background: item.status === READINESS.MAINTENANCE ? '#137333' : '#1a73e8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>
@@ -271,7 +271,7 @@ function PathwayCard({ framework, summary, active, onSelect }) {
       <span style={{ display: 'block', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', marginTop: 4, lineHeight: 1.5 }}>
         {summary.readySkills} skill{summary.readySkills === 1 ? '' : 's'} ready
         {' · '}
-        {summary.practisedSkills} practised
+        {summary.practisedSkills} practiced
         {summary.challengeReadySkills ? ` · ${summary.challengeReadySkills} challenge-ready` : ''}
         {summary.maintainedSkills ? ` · ${summary.maintainedSkills} challenge complete` : ''}
       </span>

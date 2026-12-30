@@ -113,7 +113,7 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled, teacherView = fa
           onClick={() => onChooseSkill(skill.strengthen)}
           style={{ marginTop: 8, minHeight: 44, padding: '9px 13px', borderRadius: 9, border: `2px solid ${skill.strengthen.tone}`, background: 'var(--mm-surface)', color: toneTextColor(skill.strengthen.tone), fontWeight: 850, cursor: disabled ? 'not-allowed' : 'pointer', textAlign: 'left' }}
         >
-          <span aria-hidden="true">{skill.strengthen.symbol} </span>Practise {skill.strengthen.title}
+          <span aria-hidden="true">{skill.strengthen.symbol} </span>Practice {skill.strengthen.title}
         </button>
       )}
     </li>
@@ -173,7 +173,7 @@ export function MyMathPathTopicBrowser({
       </h2>
       <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
         Every skill in {teacherView ? 'the' : 'your'} course{browser.grouping === TOPIC_GROUPING.UNIT ? `, in the order ${teacherView ? 'the' : 'your'} class meets each unit` : ', grouped by topic'}.
-        {' '}Open skills can be practised now; the others say why they are not open yet.
+        {' '}Open skills can be practiced now; the others say why they are not open yet.
       </p>
 
       <div role="search" style={{ marginTop: 14 }}>
@@ -213,7 +213,7 @@ export function MyMathPathTopicBrowser({
       <p role="status" aria-live="polite" style={{ margin: '12px 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 750 }}>
         {browser.searching
           ? `${browser.matchedSkills} of ${browser.totalSkills} skills match.`
-          : `${browser.totalSkills} skills · ${browser.masteredSkills} mastered · ${browser.openSkills} open to practise now.`}
+          : `${browser.totalSkills} skills · ${browser.masteredSkills} mastered · ${browser.openSkills} open to practice now.`}
       </p>
 
       {browser.searching && !browser.groups.length && (

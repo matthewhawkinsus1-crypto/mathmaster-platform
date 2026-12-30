@@ -1131,7 +1131,7 @@ export const validateAlgebraicSystemAuthoring = (questionData = {}) => {
         // The workspace has students solve each equation on its own and check
         // the three values, whatever method is set: advice, because the item
         // then practises no elimination or substitution.
-        warnings.push('systemsWorkspace 3×3 algebraic system: every equation holds just one variable, so there is nothing to eliminate or substitute between them. Students solve each equation on its own and check the three values, whatever method is set. If the question should practise elimination or substitution, write a system whose equations share variables.');
+        warnings.push('systemsWorkspace 3×3 algebraic system: every equation holds just one variable, so there is nothing to eliminate or substitute between them. Students solve each equation on its own and check the three values, whatever method is set. If the question should practice elimination or substitution, write a system whose equations share variables.');
       }
     }
     // A system that is not exactly one solution is NOT refused for a method

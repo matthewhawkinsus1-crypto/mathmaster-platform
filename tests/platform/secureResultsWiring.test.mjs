@@ -269,7 +269,7 @@ test('skills are listed weakest first with a practise link that goes where the a
   assert.match(region(reviewScreen, 'export default function SecureExamReview(', ') {', 'signature'), /skillLabels = null/);
   const summary = region(reviewScreen, 'const SkillSummary = ', 'const PracticeEstimate = ', 'skill summary');
   assert.match(summary, /\{onPracticeSkill && group\.practice && \(\s*\n\s*<button type="button" onClick=\{\(\) => onPracticeSkill\(group\.practice\)\}/);
-  assert.match(summary, /Practise this skill/);
+  assert.match(summary, /Practice this skill/);
   // A practice test, and only a practice test, gets the estimate.
   assert.match(reviewScreen, /const estimate = practiceTestScoreReport\(review\);/);
   assert.match(reviewScreen, /\{estimate && <PracticeEstimate report=\{estimate\} \/>\}/);

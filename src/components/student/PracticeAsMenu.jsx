@@ -85,7 +85,7 @@ export default function PracticeAsMenu({
                 <span style={{ display: 'block', color: 'var(--mm-text)', fontSize: 'calc(11 * var(--mm-px))', marginTop: 4, fontWeight: 700 }}>
                   {pathway.practised && pathway.proficiency != null
                     ? `${Math.round(pathway.proficiency * 100)}% in this format`
-                    : 'Not practised in this format yet'}
+                    : 'Not practiced in this format yet'}
                 </span>
                 <span style={{ display: 'block', color: pathway.status === READINESS.MAINTENANCE ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', marginTop: 4, fontWeight: 850 }}>
                   {stage.actionLabel}

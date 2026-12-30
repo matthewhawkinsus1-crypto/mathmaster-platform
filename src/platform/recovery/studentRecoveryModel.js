@@ -131,7 +131,7 @@ export const lockedRecoveryMessage = ({ requiredCorrect, windowSize, practiceRol
   }
   const lead = `Use “Practice for …” to answer new practice questions. Get ${requiredCorrect} of your last ${windowSize} right to unlock a second try.`;
   return practiceRole === ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS
-    ? `${lead} This assignment's own Practice questions practise other skills, so they do not count toward it.`
+    ? `${lead} This assignment's own Practice questions practice other skills, so they do not count toward it.`
     : lead;
 };
 

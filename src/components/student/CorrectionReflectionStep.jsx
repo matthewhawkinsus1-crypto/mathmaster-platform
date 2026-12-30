@@ -77,7 +77,7 @@ export const CorrectionReflectionStep = ({ target, onDone }) => {
       )}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
         <button type="button" disabled={!choice} onClick={() => onDone({ choice, sentence })} style={{ minHeight: 44, padding: '9px 16px', border: 0, borderRadius: 8, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: choice ? 'pointer' : 'not-allowed', opacity: choice ? 1 : 0.6 }}>
-          Start practising
+          Start practicing
         </button>
         <button type="button" onClick={() => onDone({ skipped: true })} style={quietButton}>Skip for now</button>
       </div>

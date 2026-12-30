@@ -264,7 +264,7 @@ test('a locked Recovery says the exact bar, and exactly which practice counts to
   assert.equal(counting.hint, 'Practice Q2 in this assignment counts when you answer it without a hint or help, and so do the questions behind “Practice for …”.');
   // Practice on other skills does not, and the student is told why.
   const other = discover({ assignments: [withPractice([OTHER_SKILL])] }).find((opportunity) => opportunity.section === 'dol');
-  assert.match(other.hint, /this assignment's own Practice questions practise other skills, so they do not count toward unlocking it/);
+  assert.match(other.hint, /this assignment's own Practice questions practice other skills, so they do not count toward unlocking it/);
   const unlocked = discover({ records: { 'asg-recovery': { dol: { section: 'dol', status: 'unlocked' } } } })
     .find((opportunity) => opportunity.section === 'dol');
   assert.match(unlocked.detail, /can only raise your score/);
@@ -481,7 +481,7 @@ test('the Results panel\'s locked message names the bar and says which practice 
   assert.equal(counting.assignmentPractice.role, 'counts');
   assert.deepEqual(counting.assignmentPractice.countingNumbers, [1]);
   const other = summaryFor(withPractice([OTHER_SKILL]));
-  assert.match(other.message, /This assignment's own Practice questions practise other skills, so they do not count toward it\./);
+  assert.match(other.message, /This assignment's own Practice questions practice other skills, so they do not count toward it\./);
   // When the original closed: the DOL was given on Sep 1, a school day before NOW.
   assert.match(plain.originalClosedLabel, /^Your exit ticket was given in class on .*Sep.* 1 and is now closed\.$/);
 
@@ -492,7 +492,7 @@ test('the Results panel\'s locked message names the bar and says which practice 
   assert.match(banner, /\{lockedBannerText\(summary\)\}/);
   const words = region(panel, 'const lockedBannerText = (summary) => {', '\n};', 'banner words');
   assert.match(words, /roles\.has\('counts'\)[\s\S]*Practice questions in this assignment that each card names/);
-  assert.match(words, /roles\.has\('otherSkills'\)[\s\S]*practise other skills, so they do not count toward it/);
+  assert.match(words, /roles\.has\('otherSkills'\)[\s\S]*practice other skills, so they do not count toward it/);
   assert.match(words, /Use the “Practice for …” button below to unlock another try\./);
 });
 

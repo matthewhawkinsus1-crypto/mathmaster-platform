@@ -7,7 +7,7 @@
 // At 1366×768 and 390×844, through rendered controls only:
 //
 //   classwork  three misses close a real lesson item; the closed card shows
-//              "Practise one like this (no score)" under the worked solution;
+//              "Practice one like this (no score)" under the worked solution;
 //              a wrong practice answer gets ✗ and "Not quite", the right one ✓
 //              and "That matches"; Enter in a practice box neither submits nor
 //              records anything (no new grade); the worked solution and
@@ -129,7 +129,7 @@ for (const device of DEVICES) {
       return Boolean(solution && offer && (solution.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING));
     });
     check(order, `${device.name}: under the worked solution`);
-    const opener = section.getByRole('button', { name: 'Practise one like this (no score)' });
+    const opener = section.getByRole('button', { name: 'Practice one like this (no score)' });
     check(await reachable(page, opener), `${device.name}: the offer can be reached`);
     await opener.click();
     check((await section.textContent()).includes(practice.prompt), `${device.name}: the sibling's prompt`, practice.prompt);
@@ -234,7 +234,7 @@ for (const device of DEVICES) {
     check(await card.isVisible(), `${device.name} 3×3: the item is closed`);
     const section = card.locator('[data-practice-like-this]');
     check(await section.count() === 1, `${device.name} 3×3: the closed card offers the practice`);
-    const opener = section.getByRole('button', { name: 'Practise one like this (no score)' });
+    const opener = section.getByRole('button', { name: 'Practice one like this (no score)' });
     check(await reachable(page, opener), `${device.name} 3×3: the offer can be reached`);
     await opener.click();
     await page.waitForTimeout(300);
@@ -318,7 +318,7 @@ for (const device of DEVICES) {
     check(practice?.source === 'numericVariant', `${device.name} ${name}: no family sibling, so the practice is the item with new numbers`, practice?.prompt);
     const section = page.locator('[data-closed-question-card] [data-practice-like-this]');
     check(await section.count() === 1, `${device.name} ${name}: the closed card offers the practice`);
-    const opener = section.getByRole('button', { name: 'Practise one like this (no score)' });
+    const opener = section.getByRole('button', { name: 'Practice one like this (no score)' });
     check(await reachable(page, opener), `${device.name} ${name}: the offer can be reached`);
     await opener.click();
     await page.waitForTimeout(300);

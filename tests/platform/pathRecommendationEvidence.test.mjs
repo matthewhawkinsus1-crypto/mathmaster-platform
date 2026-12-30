@@ -50,7 +50,7 @@ test('the score is named with the number of questions it rests on', () => {
   // One question is not yet a score under the shared rule (two events minimum).
   assert.ok(texts(explainRecommendationEvidence(row({ mastery: 1, evidenceCount: 1 }))).includes("You've answered 1 question on this so far."));
   // No evidence at all is said plainly, not dressed up as a recommendation.
-  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practised this yet."));
+  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practiced this yet."));
   // A Mastered verdict leads, with its numbers.
   const mastered = explainRecommendationEvidence(row({
     status: STATUS.MASTERED, mastery: 0.91, evidenceCount: 8, masteryStatus: 'Mastered',
@@ -225,7 +225,7 @@ test('a student who practised only with adjusted questions is never told they ha
   assert.ok(source, 'A.2E is part of the course');
   assert.equal(source.modifiedEvidenceCount, 6, 'the row carries the adjusted answers');
   assert.equal(source.evidenceCount, 0, 'and the engine still counts none of them');
-  const expected = "You've practised this with 6 adjusted questions. Your score here comes from questions that are not adjusted, so it is not set yet.";
+  const expected = "You've practiced this with 6 adjusted questions. Your score here comes from questions that are not adjusted, so it is not set yet.";
 
   // The engine row alone (Recommended cards on Home), the map with the unified
   // profiles, and the topic browser all say the same true thing.
@@ -247,7 +247,7 @@ test('a student who practised only with adjusted questions is never told they ha
   assert.ok(shown.length, 'A.2E is on a screen in October');
   shown.forEach((card) => {
     const lines = texts(card.evidence || []);
-    assert.equal(lines.includes("You haven't practised this yet."), false, lines.join(' | '));
+    assert.equal(lines.includes("You haven't practiced this yet."), false, lines.join(' | '));
     assert.ok(lines.includes(expected), lines.join(' | '));
   });
   // Students read "adjusted", never the teacher's word for it.
@@ -261,7 +261,7 @@ test('adjusted answers count as answered, beside the ones that count toward the 
   const profiles = buildUnifiedMasteryProfiles({ serverProfiles: mixed });
   assert.ok(texts(explainRecommendationEvidence(source, profiles['A.2E'])).includes("You've answered 6 questions on this so far."));
   // A skill with no answers at all still says so plainly.
-  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practised this yet."));
+  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practiced this yet."));
   // And a student with no adjusted answers gets rows exactly as the engine made them.
   const plain = buildStudentPathOptions({ student: { id: 's' }, assignments: [], courseId: 'algebra1', nowValue: NOW });
   assert.equal(Object.values(plain).filter(Array.isArray).flat().some((entry) => 'modifiedEvidenceCount' in entry), false);

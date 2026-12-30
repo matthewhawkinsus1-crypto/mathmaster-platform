@@ -102,5 +102,5 @@ test('no student-facing copy says free practice is locked or unlocked', () => {
   ]) {
     assert.doesNotMatch(executableSource(read(file)), /free[- ]choice paths are (?:un)?locked|unlocked for the rest of the week|free practice is (?:un)?locked|finish your weekly target first/i, file);
   }
-  assert.match(containerCode, /Anything else you practise this week is extra\./);
+  assert.match(containerCode, /Anything else you practice this week is extra\./);
 });

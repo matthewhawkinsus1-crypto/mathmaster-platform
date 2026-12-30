@@ -63,8 +63,8 @@ const SCENES = [
   },
   {
     name: 'pathMap', as: 'browseLockedAndLaunch',
-    steps: [{ click: 'Browse all topics' }, { fill: '#topic-browser-search', value: 'solving' }, { click: 'Practise Solving linear equations' }],
-    mustContain: ['Strengthen Solving linear equations first — this skill builds on it.', 'Practise Solving linear equations', 'Your class reaches this in about', 'skills match'],
+    steps: [{ click: 'Browse all topics' }, { fill: '#topic-browser-search', value: 'solving' }, { click: 'Practice Solving linear equations' }],
+    mustContain: ['Strengthen Solving linear equations first — this skill builds on it.', 'Practice Solving linear equations', 'Your class reaches this in about', 'skills match'],
     mustNotContain: ['Start Level 1: Solving literal equations'],
     verify: () => {
       const launches = window.__mmLaunches || [];

@@ -553,7 +553,7 @@ try {
   const framed = await reflection.getByRole('textbox').inputValue();
   check(/_____/.test(framed) && !/\d/.test(framed), 'corrections: Help me say it gives a frame with a blank and no number', framed);
   await reflection.getByRole('textbox').fill(framed.replace('_____', 'checking my work'));
-  await reflection.getByRole('button', { name: 'Start practising' }).click();
+  await reflection.getByRole('button', { name: 'Start practicing' }).click();
   await student.getByRole('button', { name: /^Submit/ }).waitFor({ timeout: 30_000 });
   check(/Your plan:/.test(await student.locator('[data-corrections-plan]').innerText()), 'corrections: the student\'s plan stays on screen');
   await submitAnswer(student, fixture.CERT_WRONG_ANSWER);

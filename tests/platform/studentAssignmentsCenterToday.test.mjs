@@ -136,7 +136,7 @@ test('the closed tab keeps its id and says "Closed — try again"', () => {
     'Past the final deadline. You can try these again; they no longer change your grade.',
   );
   for (const text of [...Object.values(ASSIGNMENT_CATEGORY_LABEL), ...Object.values(ASSIGNMENT_CATEGORY_HINT)]) {
-    assert.doesNotMatch(text, /\bpractis|\bPractice\b/, `"${text}" must not use Practice for closed work`);
+    assert.doesNotMatch(text, /\bpracti[sc]/i, `"${text}" must not use Practice for closed work`);
   }
   const tab = result.categories.find((group) => group.id === ASSIGNMENT_CATEGORY.PRACTICE);
   assert.equal(tab.label, 'Closed — try again');

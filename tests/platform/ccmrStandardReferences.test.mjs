@@ -133,6 +133,6 @@ test('teacher read-only student view includes CCMR exploration without practice 
   assert.match(pathAppSource, /const visibleTabs = TABS/);
   assert.match(pathAppSource, /readOnly=\{readOnly\}/);
   assert.match(hubSource, /disabled=\{readOnly\}/);
-  assert.match(hubSource, /Student can practise this/);
+  assert.match(hubSource, /Student can practice this/);
   assert.match(hubSource, /if \(readOnly\) return/);
 });
