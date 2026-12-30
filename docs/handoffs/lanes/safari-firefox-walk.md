@@ -16,6 +16,8 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 | 4 | The guided student demo (switch off), 1366x768, step 3, "Now answer it" | The hint panel is taller in Firefox and pushes the answer box under the edge of the window, so nothing is ringed. In Chromium the box ends 25 px above the edge: any window a little shorter would do the same | `pictures/firefox-guided-demo-no-ring.png` | 3 runs of 3 | track 10 lane |
 | 5 | Moving notes in the new student view (switch off), a graph example on a laptop | The drawing ends 3 px under the top of the buttons, 31 px in one step. In Chromium the same check is red on a phone, by 10 px, and not on a laptop | none | one run each | track 10 lane |
 | 6 | A question with the calculator open, a new problem | Once in 6 runs an error in the console from the maths editor as the calculator closed. Nothing to see on the screen, and all else in that check passed | none | once in 6 | nobody yet |
+| 7 | A question on a phone, 390 wide, the keypad under the answer | The arrow at the end of the key "move out →" is cut off: Firefox draws the key's letters wider | `pictures/firefox-phone-key-arrow-cut.png` (Chromium left, Firefox right) | seen in light and dark | track 10 lane |
+| 8 | New teacher view, Setup, 1366x768 | The last tab, "Demo", is out of sight at the right (the row of tabs scrolls), and "Ctrl K" in Find takes two lines. The lesson strip on Home is 89 px a row where its own check allows 84 | `pictures/firefox-setup-last-tab-out-of-sight.png` (Chromium above) | seen | track 10 lane |
 
 ### The track 10 lane's patches in Firefox
 
@@ -34,14 +36,16 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 - **Real sign-in** on the emulators, both sizes: ID and PIN, first time with a class code, a wrong PIN, a teacher's password: right in both. Google: not tested, the rig refuses its script. With all storage refused the form says nothing, in both (known).
 - **Every date and time box** a place, a tab or one press reaches: typed into by keyboard, all right in Firefox.
 - **Drivers in Firefox, green:** new student view (screens, frame, grades, answers, accessibility scan), goals' own screens apart from the lines below, moving notes (progress, examples, watch it), Plane Space (all five), the district administrator's screens, Your school, the demo path, Live Challenge (projector, shared device, hand-in when time ends).
-- **Red for the test's or this machine's reason, each looked into:** Chromium-only tools (larger text, a finger, printing to PDF); several windows dragging or in full screen at once (right when run one at a time); a headless Firefox that stops on Tab at the page's end; a mouse that Firefox numbers 0; full screen that takes the whole pretend monitor; requests the rig refused.
+- **Red for the test's or this machine's reason, each looked into:** Chromium-only tools (larger text, a finger, printing to PDF); several windows dragging or in full screen at once (right when run one at a time); a headless Firefox that stops on Tab at the page's end; a mouse that Firefox numbers 0; full screen that takes the whole pretend monitor; requests the rig refused; an error whose words Firefox leaves out of its console, which one Live Challenge check looks for.
 
 ### Two faults seen only in Chromium, by the way
 
 - **Path Simulator, "Simulated date":** typed by keyboard, the date never goes in; the box empties itself. Choosing it from the calendar was not tried.
 - **Contacts, "Date and time":** typed straight through, the year takes six figures ("202603") because the box has no last date. In Firefox both are right.
 
-**Not done:** the AI features (a package is not installed here); larger text in the drivers; a finger; a secure Test to its end one window at a time (202 checks passed, none red, when the time limit came). **Fonts:** my first comparison of words and places was drawn in this machine's fonts; it is being run again in CI's, with dark and 200% text, and the result will be added here.
+**Not done:** the AI features (a package is not installed here); larger text in the drivers; a finger; a secure Test to its end one window at a time (202 checks passed, none red, when the time limit came). **Fonts:** my first comparison of words and places was drawn in this machine's fonts, so it was run again in CI's.
+
+**The comparison in CI's fonts, 20:56 UTC:** old views, four kinds of administrator, both student views, the new teacher view; both sizes; the new views also in dark and at 200% text. 418 screens in each browser. The same words but for clock times and one line at 200% ("Slide the table sideways to see every standard", which Firefox's wider table needs). No page error in Firefox alone, nothing wider than its screen in Firefox alone, the same accessibility findings. Firefox's letters are wider, so buttons stand elsewhere; rows 7 and 8 are what a person would notice.
 
 ## 2026-12-24, 14:56 UTC: a correction, and the new cut of the Firefox option
 
