@@ -2,6 +2,23 @@
 
 Branch `claude/lane-safari-firefox-new-views`. Made-up demo school only, sealed rig (`claude/lane-safari-firefox-walk` @ 308fa23a5), CI's fonts. Newest first.
 
+## 2026-12-30, 19:28 UTC: the launch list's own browser checks, run again with nothing imitated
+
+Of the twelve red under the imitated habits, on the walk tree `223c3cfe13e9`, Chromium:
+
+| Check | Nothing imitated | So |
+|---|---|---|
+| stepAlgebraFirstOperand | pass | red by the habit: a digit typed in the same instant as the press is lost; small |
+| warmupReopenJourneys | pass; `--slow` over 1,500 s | not told apart from a slow machine |
+| assignmentChromeJourneys, newTeacherViewParityJourneys, workViewOpenerCover | pass | red by the habit or by load: still open, to run alone with the one habit |
+| newStudentViewPlaces | pass | red by the imitation |
+| toolFocusAndUndo | red too | not Safari's; the page never goes quiet on one tool; CI's own job will tell |
+| newStudentViewQuestion | red, every line a page that did not open in time beside my unit tests | load, not a fault: the auditor had `--part=frame` alone, 170 of 170 |
+| newStudentViewFrame, newStudentViewScreens, grabTheGraph | stopped, not run | CI's jobs first |
+| responseInspectorJourneys | not run again | as `Dialog.jsx` says, on purpose |
+
+Running now, one job at a time: CI's four browser jobs on all six (`cf952325685c`), then the whole unit suite on the same. The first run of the tests near 6 was stopped at its time limit: 3,796 passed by then, one file red for want of file watchers on this machine, green alone (14 of 14).
+
 ## 2026-12-30, 19:25 UTC: the audit's word on 1 to 5; 6 cut again, test only; 2, 4 and 5 in real Firefox
 
 1, 2, 3: TAKE. 4, 5: TAKE after the owner's yes; no yes yet. 6 is now `7b7b5f0b786c347634163dd38f101e4cdb7c336a95af6346b8d029eb949182be`, tree `9816ea3884c5` alone, `cf952325685c` after the five: its test's made-up box now answers by the selector, as the reader asked; the code is unchanged. In Firefox 155 the other half saw 4 and 5 cured and 2 still saving. Owed before READY: the whole unit suite, CI's browser jobs and the emulator suites, now on all six.
