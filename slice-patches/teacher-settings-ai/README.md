@@ -60,7 +60,7 @@ The second step, off: **02, 03, 04, 05, as they are.** Tried on the line at `694
 
 **The three graded notes settings** (notes lane, 08 to 11) reach the AI with no more work: with those patches on too, it is offered `gradedNotesMost`, `gradedNotesUnfinished` and `gradedNotesNextLesson`, and shows Now and New for each. "Full credit when a student's plan fills in the notes" is not a setting, so the AI can never reach it.
 
-What a real answer needs: `A-REAL-ANSWER.md`.
+What a real answer needs: `A-REAL-ANSWER.md`. How the owner runs it: `THE-ONE-PASTE.md`, which takes the place of steps 2 to 4 of the page in patch 04.
 
 ## Checked
 

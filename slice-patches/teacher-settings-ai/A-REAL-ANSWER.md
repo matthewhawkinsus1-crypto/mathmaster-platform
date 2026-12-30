@@ -2,7 +2,7 @@
 
 **The gap.** Every test so far uses a stand-in for the AI. They prove that a bad answer cannot do harm. They do not prove that a real answer is any good: that "a week" becomes 7 days, in the right classes, and that it asks instead of guessing.
 
-**The script is written (patch 04). It has not been run with a key.** The question is with the owner as Q774. The owner's steps: `docs/handoffs/lanes/teacher-settings-ai-proof-steps.md`, in patch 04.
+**The script is written (patch 04). It has not been run with a key.** The owner said yes, Q774. How the owner runs it: `THE-ONE-PASTE.md`.
 
 ## What is needed
 
