@@ -61,6 +61,8 @@ Four content patches, in this order; each needs the ones before it. 03 and 04 ha
 
 **First load.** 03: +0. 04 changes one generated website file, the release's name, to one of the same length: +0 bytes raw on sign-in, student Home and teacher Home; compressed +3, +35 and +40, because the names of the built files change with it. No code or text is added.
 
-**Checks.** Each patch's tests are red before it and green after. 3,505 nearby tests, 0 fail. Lint 0. The ledger from main is 0 with 01 to 03 and with all four; if 01 and 02 merge in an earlier pull request, 03 needs two boxes written again. **Whole suites and build on all four:** still running, on 04's first cut (tree `ffd465041ff5`); the second cut differs in two test files only.
+**Checks.** Each patch's tests are red before it and green after. 3,505 nearby tests, 0 fail. Lint 0. The ledger from main is 0 with 01 to 03 and with all four; if 01 and 02 merge in an earlier pull request, 03 needs two boxes written again. **Whole suites and build on all four,** run on 04's first cut (tree `ffd465041ff5`): 25,024 platform tests, 1 fail, 2 skipped; 2,165 tools tests, 0 fail; the build passes. The one failure is the count of Grade 6 choice boxes, which the second cut puts right. The second cut differs in two test files only; both pass, and it has had no whole-suite run of its own.
 
-**Audit seven:** 03 TAKE, 30 December. 04 cut again on its advice, back with it: the exact count of Grade 6 choice boxes goes from 88 to 89 for the second store version, and the fixed-place test leaves out a version whose table does not list the choices instead of excusing the whole question. CI was not run.
+**On main `7ee7fe4b1ead`** (R5 merged) all four apply; trees `c2a87a8221af`, `29f0e94cec05`, `80a8b73e4be0`, `5f8df7bbcb94`; ledger 0; the release id is the same.
+
+**Audit seven:** TAKE both, 30 December. 04 was cut again on its advice: the exact count of Grade 6 choice boxes goes from 88 to 89 for the second store version, and the fixed-place test leaves out a version whose table does not list the choices instead of excusing the whole question. CI was not run.
