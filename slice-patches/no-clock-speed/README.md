@@ -1,10 +1,10 @@
 # A No clock game pays nothing for speed
 
-**Not applied here.** The owner said yes on 30 December 2026 (Q763). It joins the other three as step 4 of 4 once audit nine has read it.
+**Not applied here.** The owner said yes on 30 December 2026 (Q763). It joins the other three as step 4 of 4; audit nine: TAKE on `11e27646450e`, which had one test fewer.
 
 | Patch | Goes on | sha256 | Tree after |
 | --- | --- | --- | --- |
-| `LC-NO-CLOCK-NO-SPEED-POINTS.patch` (2 commits) | the launch line `c501c212b`, then the [display patch](../projector-names-and-lobby/README.md), the [switch-on](../switch-on/README.md) and the [pace words](../pace-words/README.md) | `11e27646450e7af2abc740062f03666a3d16b84e392ed741425d861a9ba3931b` | `baa676ac0b9bfb33ff6c7a582f1430e387bca19f` |
+| `LC-NO-CLOCK-NO-SPEED-POINTS.patch` (3 commits) | the launch line `c501c212b`, then the [display patch](../projector-names-and-lobby/README.md), the [switch-on](../switch-on/README.md) and the [pace words](../pace-words/README.md) | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `f905f3683b095753ea71f001e33409de2aac46df` |
 
 **What it does**
 
@@ -18,9 +18,9 @@
 **Checks**
 
 - The test was written first and failed: the server stored the page's 35% for a No clock game. With the rule it passes.
-- Three server tests were added: No clock pays nothing for speed; a game with a pace still pays; a No clock game made before the rule still pays. Taking out either half of the lobby rule turns one of them red.
+- Four server tests were added: No clock pays nothing for speed; a game with a pace still pays; a No clock game made before the rule still pays; a game with a pace made with speed off can still be given speed in its lobby. Taking out any part of the lobby rule turns one of them red. The last test came from audit nine's reading.
 - One unit test was added. No test name was changed or removed. Two source tests were restated for the new setup lines.
-- Live Challenge server tests: 205 of 205. Related platform tests: 3,155 of 3,155. The setup and the No clock game were played in a browser with no findings, and nothing outside this machine was asked. The ledger passes from `c501c212b`.
-- On the after-release lane's trial list, after its 60 (tree `374de85ae3c2`), this same file applies unchanged with `git apply --index` and gives tree `734cb53f94aa`. There the 3,201 related platform tests and 32 server tests of the pace, scoring and clock pass, and the ledger passes from that list's base.
+- Live Challenge server tests: 205 of 205 before the last test was added, and the 13 of the pace with it. Related platform tests: 3,155 of 3,155. The setup and the No clock game were played in a browser with no findings, and nothing outside this machine was asked. The ledger passes from `c501c212b`.
+- On the after-release lane's trial list, after its 60 (tree `374de85ae3c2`), this same file applies unchanged with `git apply --index` and gives tree `9fc01a6050ff`. There the 3,201 related platform tests and 32 server tests of the pace, scoring and clock pass, and the ledger passes from that list's base.
 - First load: no bytes more as built. Zipped, sign-in 2 more, student Home 8 and teacher Home 20.
 - Not run: the whole platform suite on this patch.
