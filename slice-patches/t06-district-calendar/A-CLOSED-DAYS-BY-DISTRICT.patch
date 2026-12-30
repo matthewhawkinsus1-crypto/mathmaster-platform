@@ -468,6 +468,29 @@ index c34e90c348ba48dc4244c8d6fb6f2b8cdbd957ec..eb06bab6767f3a5827150beb1ecd2280
      }))
      .filter(({ supportDueAtMs }) => Number.isFinite(supportDueAtMs) && supportDueAtMs > classDueAtMs);
    if (!candidates.length) return null;
+diff --git a/scripts/sync-functions-weekly-planner.mjs b/scripts/sync-functions-weekly-planner.mjs
+index 9a3f924916b1591de25c12f34e1154ad9df8aa1a..810e8848b63f90f80c5ebbd0aa8eb12636dbe7b9 100644
+--- a/scripts/sync-functions-weekly-planner.mjs
++++ b/scripts/sync-functions-weekly-planner.mjs
+@@ -30,14 +30,15 @@ const { PLANNER_ENTRIES, VENDOR_ROOT } = require('../functions/lib/weeklyPathSer
+ 
+ // Static imports and re-exports (`import … from`, `export … from`, bare
+ // `import '…'`) and literal dynamic imports. Comments are stripped first so a
+-// specifier quoted in prose is not mistaken for a dependency.
++// specifier quoted in prose is not mistaken for a dependency. In one pass, so
++// the comment that starts first wins: a line comment that names `assignments/*`
++// opens no block comment, and a block comment's `//` hides no `*/`.
+ const SPECIFIERS = [
+   /\b(?:import|export)\s*(?:[\w*{}\s,$]*?\bfrom\s*)?['"](\.{1,2}\/[^'"]+)['"]/g,
+   /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g,
+ ];
+ const stripComments = (source) => source
+-  .replace(/\/\*[\s\S]*?\*\//g, '')
+-  .replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
++  .replace(/\/\*[\s\S]*?\*\/|(^|[^:'"\\])\/\/.*$/gm, '$1');
+ 
+ /** Every repository file the planner entries load, as repo-relative paths. */
+ export function plannerClosure({ root = ROOT } = {}) {
 diff --git a/src/app/teacher/TeacherWorkspace.jsx b/src/app/teacher/TeacherWorkspace.jsx
 index acd393bdec278fdb5a2e447e5c1282a77825eb2c..7f4e1810a08b874555af9562375349a1b47d55b5 100644
 --- a/src/app/teacher/TeacherWorkspace.jsx
@@ -875,6 +898,85 @@ index 0000000000000000000000000000000000000000..b68a39e11f9980320c29290545308f84
 +    assert.deepEqual(bare, [], file);
 +  }
 +  assert.match(read('vite.config.js'), /'globalThis\.__OWN_CALENDAR__': JSON\.stringify\(OWN_CALENDAR\),/);
++});
+diff --git a/tests/platform/weeklyPathPlannerCopy.test.mjs b/tests/platform/weeklyPathPlannerCopy.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e870c55f2d2dd55a7eee38261b13808448e2f0f
+--- /dev/null
++++ b/tests/platform/weeklyPathPlannerCopy.test.mjs
+@@ -0,0 +1,73 @@
++// The server's copy of the weekly Path planner holds every file it loads.
++//
++// scripts/sync-functions-weekly-planner.mjs finds the planner's files by reading
++// their imports as text. One import it does not see is one file missing from the
++// deployed functions, and the server's planner then does not load at all. Here the
++// same files are read by a real parser, so an import the text reading misses is named.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++import { createRequire } from 'node:module';
++import { fileURLToPath } from 'node:url';
++import { parseAst } from 'rolldown/parseAst';
++import { plannerClosure } from '../../scripts/sync-functions-weekly-planner.mjs';
++
++const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
++const { PLANNER_ENTRIES } = createRequire(import.meta.url)('../../functions/lib/weeklyPathServerPlan.js');
++
++/** Every relative file a module's code loads, read from its syntax tree. */
++const importsOf = (source) => {
++  const found = [];
++  const walk = (node) => {
++    if (Array.isArray(node)) { node.forEach(walk); return; }
++    if (!node || typeof node !== 'object') return;
++    if (/^(Import|ExportNamed|ExportAll)(Declaration|Expression)$/.test(node.type) && typeof node.source?.value === 'string') {
++      found.push(node.source.value);
++    }
++    Object.values(node).forEach(walk);
++  };
++  walk(parseAst(source, { lang: 'js' }).body);
++  return found.filter((specifier) => specifier.startsWith('.'));
++};
++
++test('every file the planner\'s copy imports is in the copy', () => {
++  const copied = plannerClosure();
++  const held = new Set(copied);
++  let read = 0;
++  const missing = copied.flatMap((file) => importsOf(fs.readFileSync(path.join(ROOT, file), 'utf8'))
++    .map((specifier) => { read += 1; return path.join(path.dirname(file), specifier); })
++    .filter((target) => !held.has(target))
++    .map((target) => `${file} imports ${target}`));
++  assert.ok(read > copied.length, `only ${read} imports were read in ${copied.length} files`);
++  assert.deepEqual(missing, []);
++});
++
++test('a comment that holds the mark of another kind of comment hides no import', () => {
++  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mm-planner-copy-'));
++  const write = (file, text) => {
++    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
++    fs.writeFileSync(path.join(root, file), text);
++  };
++  try {
++    const [first, ...others] = Object.values(PLANNER_ENTRIES);
++    others.forEach((entry) => write(entry, ''));
++    ['whole', 'after', 'inside', 'last'].forEach((name) => write(path.join(path.dirname(first), `${name}.mjs`), ''));
++    write(first, [
++      '// Everybody may read `assignments/*`.',
++      'import \'./whole.mjs\';',
++      'const kept = 1; // and `grades/*` too',
++      'import \'./after.mjs\';',
++      '/* a // inside a block */ import \'./inside.mjs\';',
++      '/* the end of a block',
++      ' // import \'./never.mjs\'; */',
++      'import \'./last.mjs\';',
++      '// import \'./nor-this.mjs\';',
++    ].join('\n'));
++    const names = plannerClosure({ root }).map((file) => path.basename(file)).filter((name) => name.endsWith('.mjs'));
++    ['whole.mjs', 'after.mjs', 'inside.mjs', 'last.mjs'].forEach((name) => assert.ok(names.includes(name), `${name} was not seen`));
++  } finally {
++    fs.rmSync(root, { recursive: true, force: true });
++  }
 +});
 diff --git a/vite.config.js b/vite.config.js
 index 8d7f165cf937d5ee6efc183d3a08f1db544eada9..b12685e6abb55e17c43c5446255b886479d4d6f1 100644

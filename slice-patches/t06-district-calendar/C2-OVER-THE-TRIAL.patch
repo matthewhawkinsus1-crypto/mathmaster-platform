@@ -45,10 +45,10 @@ index 0d2a276a13cf9595029d1b1701f25f64c54ce35e..0f72b3f0032bcd3db5131160bd9c8023
 +{"key":"4f94a3fc2edf3519","at":"+65","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
  ]
 diff --git a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
-index ac749793c4d8bd678019e5852be0994c0dccb9f6..e222c84154e0f9725e594e400befd20164b9daf1 100644
+index ac749793c4d8bd678019e5852be0994c0dccb9f6..93fba91b2aff1514e4bc61a7ccc966d89454028c 100644
 --- a/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
 +++ b/docs/plans/switch-ledger/src/app/teacher/administrationView.jsx.json
-@@ -3,10 +3,15 @@
+@@ -3,10 +3,14 @@
  {"key":"309ad6a99ee0f896","at":"+100,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
  {"key":"5c5e83b96d4a15cd","at":"+105,6","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
  {"key":"5d039efb51f09c9b","at":"+77","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
@@ -56,23 +56,21 @@ index ac749793c4d8bd678019e5852be0994c0dccb9f6..e222c84154e0f9725e594e400befd201
  {"key":"631a7b4764ed2dbc","at":"+110","box":"a","what":"Administration opens on classes (row 159); the owner's yes: Q347"},
  {"key":"7b92b1c4fed902d5","at":"+84","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
  {"key":"8083040523d5a0ff","at":"+81,2","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"81c9d9f22265f89f","at":"+29,2","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
 +{"key":"869d1f4e6632c6be","at":"+111","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
  {"key":"92980dd29bfdf161","at":"+139","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
 +{"key":"a21732b3ee91fd58","at":"+154,2","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
  {"key":"a786ab5a7d0d3ab9","at":"+21","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
--{"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
-+{"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"},
-+{"key":"d65bb4758ace7f0b","at":"+34","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"},
-+{"key":"f4122793f3f442a7","at":"+29,2","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
+ {"key":"cd12d5bf8b130f5a","at":"+27","box":"b","what":"Administration's Your school page, behind YOUR_SCHOOL (off, folded out of the build; notes/your-school.md). Owner's yes to build it: Q343"}
  ]
 diff --git a/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json b/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
 new file mode 100644
-index 0000000000000000000000000000000000000000..e34d0fc9dfcbc0531b7258c755bfcbc89aad1161
+index 0000000000000000000000000000000000000000..10ad7f0295a1bda6cbbae7b42fe7e5013520b1d5
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/admin/DistrictCalendar.jsx.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"978c4691bb065c21","at":"+1,167 (added)","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
++{"key":"de33d90a703e8f10","at":"+1,180 (added)","box":"b","what":"OWN_CALENDAR, off: the page is in no built file, or its callable refuses before it reads anything (notes/own-closed-days.md); districtCalendarScreen.test.mjs, test:own-calendar:emulator"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/admin/districtCalendarModel.js.json b/docs/plans/switch-ledger/src/platform/admin/districtCalendarModel.js.json
 new file mode 100644
@@ -119,23 +117,18 @@ index e54dc83d9c9011ee631a55ff420da4e7f70bf088..378a8c88570d4e605c226bc8fdf29c26
  // A section of an assignment, as the workspace names it (activityRole).
  const SECTION_PATTERN = /^[a-z][a-z0-9-]{0,31}$/;
 diff --git a/src/app/teacher/administrationView.jsx b/src/app/teacher/administrationView.jsx
-index 8383e49ed605eea7af5938cc8d815cdaf98ce737..67529c2ec606237fbd523fa6604f5d01027f1a07 100644
+index 8383e49ed605eea7af5938cc8d815cdaf98ce737..c942a8e22f4daa57b746260ef764eea5d3b6ebc0 100644
 --- a/src/app/teacher/administrationView.jsx
 +++ b/src/app/teacher/administrationView.jsx
-@@ -26,10 +26,12 @@ import { openSetupForm } from '../../platform/roles/openSetupForm.js';
+@@ -26,6 +26,8 @@ import { openSetupForm } from '../../platform/roles/openSetupForm.js';
  // them is a tab panel named by the selected tab. Same keys as Live Class. On a
  // phone they are one row that scrolls sideways (App.css, .mm-admin-tabs).
  const ADMIN_SECTIONS =[...(globalThis.__YOUR_SCHOOL__ ? [['school', 'Your school']] : []), ['classes', 'Classes & rosters'], ['accounts', 'Accounts & sign-in'], ['coverage', 'Path content coverage'], ['ai', 'Assignment AI health'], ['reset', 'Pre-production reset']];
 +// "Closed days & courses" (OWN_CALENDAR, functions/shared/closedDays.mjs, off: folded away), after Classes.
-+function withCalendarTab(sections) { return sections.flatMap((section) => (section[0] === 'classes' ? [section, ['calendar', 'Closed days & courses']] : [section])); }
++if (globalThis.__OWN_CALENDAR__) ADMIN_SECTIONS.splice(ADMIN_SECTIONS.findIndex(([id]) => id === 'classes') + 1, 0, ['calendar', 'Closed days & courses']);
  // On the live school the reset is not a tab, and at its own address it offers
  // only the production lock (platform/runtime/liveProject.js).
  const LIVE_SCHOOL = isLiveProject(app?.options?.projectId);
--const ADMIN_TABS = adminSectionsFor(ADMIN_SECTIONS, { live: LIVE_SCHOOL });
-+const ADMIN_TABS = adminSectionsFor(globalThis.__OWN_CALENDAR__ ? withCalendarTab(ADMIN_SECTIONS) : ADMIN_SECTIONS, { live: LIVE_SCHOOL });
- const ADMIN_PANEL_ID = 'admin-section-panel';
- const adminTabId = (id) => `admin-tab-${id}`;
- const moveBetweenAdminTabs = (event) => {
 @@ -106,7 +108,7 @@ export function renderAdministration(scope) {
              {/* "Your school" is one arm of this, not a child of its own: with its
                  switch off (platform/admin/yourSchoolSwitch.js) nothing of it is
@@ -165,10 +158,10 @@ index 8383e49ed605eea7af5938cc8d815cdaf98ce737..67529c2ec606237fbd523fa6604f5d01
            </main>
 diff --git a/src/components/admin/DistrictCalendar.jsx b/src/components/admin/DistrictCalendar.jsx
 new file mode 100644
-index 0000000000000000000000000000000000000000..01594e279b6ffc802fc537af6ea36906412b2028
+index 0000000000000000000000000000000000000000..8d719b569544fd50b9fe85cae7a223038aaeb7c3
 --- /dev/null
 +++ b/src/components/admin/DistrictCalendar.jsx
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,180 @@
 +import { useCallback, useEffect, useRef, useState } from 'react';
 +import { describeAuthError } from '../../auth/authErrorText.js';
 +import { COURSES } from '../../../functions/shared/classModel.mjs';
@@ -192,6 +185,8 @@ index 0000000000000000000000000000000000000000..01594e279b6ffc802fc537af6ea36906
 +const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', gap: 12, alignItems: 'end' };
 +const fields = { display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' };
 +const narrow = { ...label, flex: '1 1 165px' };
++/** The call never came back, so nobody can say whether the server saved it. */
++const NO_ANSWER = /^functions\/(internal|unavailable|deadline-exceeded|unknown|cancelled)$/;
 +const row = { padding: '12px 0', fontSize: 'calc(15 * var(--mm-px))', borderTop: '1px solid var(--mm-border-soft)' };
 +
 +export default function DistrictCalendar() {
@@ -202,6 +197,7 @@ index 0000000000000000000000000000000000000000..01594e279b6ffc802fc537af6ea36906
 +  const [changed, setChanged] = useState(false);
 +  const [busy, setBusy] = useState(false);
 +  const [error, setError] = useState('');
++  const [savedUnseen, setSavedUnseen] = useState(false);
 +  const [status, setStatus] = useState('');
 +  const addRef = useRef(null);
 +
@@ -237,14 +233,22 @@ index 0000000000000000000000000000000000000000..01594e279b6ffc802fc537af6ea36906
 +    setBusy(true);
 +    setError('');
 +    setStatus('');
++    const calendar = calendarOf(draft);
 +    try {
-+      const calendar = calendarOf(draft);
 +      await districtCalendar.save({ calendar, courses: coursesToSave(ticked), baseRevision: stored.revision });
++    } catch (caught) {
++      setError(`${NO_ANSWER.test(caught?.code) ? 'This may not have been saved.' : 'Not saved.'} ${describeAuthError(caught)}`);
++      setBusy(false);
++      return;
++    }
++    try {
 +      const held = await districtCalendar.open();
 +      show(held, Math.max(0, held.years.findIndex((year) => year.firstDay === calendar.firstDay)));
 +      setStatus('Saved.');
-+    } catch (caught) {
-+      setError(`Not saved. ${describeAuthError(caught)}`);
++    } catch {
++      // Saved, and what the page holds is now the old calendar: another change on it would be refused.
++      setStored(null);
++      setSavedUnseen(true);
 +    } finally {
 +      setBusy(false);
 +    }
@@ -254,8 +258,10 @@ index 0000000000000000000000000000000000000000..01594e279b6ffc802fc537af6ea36906
 +    return (
 +      <section style={card} aria-labelledby="district-calendar-title">
 +        <h2 id="district-calendar-title" style={heading}>Closed days &amp; courses</h2>
-+        {error
-+          ? <><p role="alert" style={{ ...hint, color: 'var(--mm-error-text)' }}>{error}</p><button type="button" style={{ ...quiet, marginTop: 12 }} onClick={open} disabled={busy}>Try again</button></>
++        {savedUnseen && <p role="status" style={hint}>Your changes are saved. The calendar could not be shown again just now.</p>}
++        {error && <p role="alert" style={{ ...hint, color: 'var(--mm-error-text)' }}>{error}</p>}
++        {savedUnseen || error
++          ? <button type="button" style={{ ...quiet, marginTop: 12 }} onClick={open} disabled={busy}>{error ? 'Try again' : 'Open it again'}</button>
 +          : <p role="status" style={hint}>Opening your district&rsquo;s calendar…</p>}
 +      </section>
 +    );
@@ -297,7 +303,7 @@ index 0000000000000000000000000000000000000000..01594e279b6ffc802fc537af6ea36906
 +                  <label style={{ ...label, flex: '2 1 250px' }}>Name<input style={box} value={entry.label} maxLength={60} disabled={fixed} onChange={(event) => changeDay(entry.key, { label: event.target.value })} /></label>
 +                  <label style={narrow}>First closed day<input type="date" style={box} value={entry.start} disabled={fixed} onChange={(event) => changeDay(entry.key, { start: event.target.value })} /></label>
 +                  <label style={narrow}>Last closed day, if longer<input type="date" style={box} value={entry.end === entry.start ? '' : entry.end} disabled={fixed} onChange={(event) => changeDay(entry.key, { end: event.target.value })} /></label>
-+                  <label style={narrow}>Kind
++                  <label style={{ ...label, flex: '1 1 230px' }}>Kind
 +                    <select style={box} value={entry.kind} disabled={fixed} onChange={(event) => changeDay(entry.key, { kind: event.target.value })}>{KINDS.map(([id, words]) => <option key={id} value={id}>{words}</option>)}</select>
 +                  </label>
 +                  <button type="button" style={quiet} disabled={fixed} aria-label={`Remove ${entry.label.trim() || `closed day ${index + 1}`}`} onClick={() => { change({ closedDays: draft.closedDays.filter(({ key }) => key !== entry.key) }); addRef.current?.focus(); }}>Remove</button>
@@ -415,10 +421,10 @@ index 0000000000000000000000000000000000000000..d1a3f46cb0a7e779faaad4908c49d238
 +};
 diff --git a/tests/browser/teacherWorkflow/closedDaysJourneys.mjs b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..58f2b2ed2b48e0925b2724c9840a82e647c4f42a
+index 0000000000000000000000000000000000000000..c75475a5893a39e6a1b931acde2969a72fbbc0de
 --- /dev/null
 +++ b/tests/browser/teacherWorkflow/closedDaysJourneys.mjs
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,107 @@
 +// "CLOSED DAYS & COURSES" IN ADMINISTRATION, in a browser (src/components/admin/DistrictCalendar.jsx; OWN_CALENDAR, off as
 +// shipped), on the harness that switches it on:
 +//
@@ -488,6 +494,15 @@ index 0000000000000000000000000000000000000000..58f2b2ed2b48e0925b2724c9840a82e6
 +    await added.getByLabel('Name').fill('Founders Day');
 +    await added.getByLabel('First closed day').fill('2027-05-14');
 +    await shot('adding');
++    // The arrow takes about 24px of the box beside its padding.
++    const cut = await panel.locator('select').evaluateAll((nodes) => nodes.flatMap((node) => {
++      const style = getComputedStyle(node);
++      const pen = document.createElement('canvas').getContext('2d');
++      pen.font = style.font;
++      const room = node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 24;
++      return [...node.options].filter((option) => pen.measureText(option.text).width > room).map((option) => `${option.text} (${Math.round(room)}px of room)`);
++    }));
++    check(!cut.length, say('no choice in a menu is cut off'), cut.join(' | '));
 +    await panel.getByLabel('Algebra II', { exact: true }).uncheck();
 +    await panel.getByRole('button', { name: 'Save', exact: true }).click();
 +    await panel.getByRole('status').waitFor();
@@ -597,10 +612,10 @@ index 0000000000000000000000000000000000000000..8fe49df2ef5a55480bcbb3654c9f8e45
 +};
 diff --git a/tests/platform/districtCalendarScreen.test.mjs b/tests/platform/districtCalendarScreen.test.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..61773b53cb31abddca920100595f2a15d3a5e607
+index 0000000000000000000000000000000000000000..535e38f6bf97208f474279454bb34b035333f5fd
 --- /dev/null
 +++ b/tests/platform/districtCalendarScreen.test.mjs
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,219 @@
 +// "CLOSED DAYS & COURSES" IN ADMINISTRATION (src/components/admin/DistrictCalendar.jsx; OWN_CALENDAR, off). The page is
 +// drawn and used as a person uses it, with the server's callable stood in.
 +import test from 'node:test';
@@ -656,7 +671,7 @@ index 0000000000000000000000000000000000000000..61773b53cb31abddca920100595f2a15
 +test.after(async () => { await loader?.close(); });
 +
 +const page = async (answer = {}) => {
-+  Object.assign(server, { opens: [], saved: [], refuse: null, answer: { years: [YEAR], own: true, courses: null, revision: 3, maySave: true, today: '2026-10-01', firstToTakeAway: '2026-10-15', ...answer } });
++  Object.assign(server, { opens: [], saved: [], refuse: null, code: 'failed-precondition', refuseAfterSave: null, answer: { years: [YEAR], own: true, courses: null, revision: 3, maySave: true, today: '2026-10-01', firstToTakeAway: '2026-10-15', ...answer } });
 +  const view = mount(DistrictCalendar, {});
 +  await settle();
 +  const find = (type, name) => {
@@ -722,6 +737,48 @@ index 0000000000000000000000000000000000000000..61773b53cb31abddca920100595f2a15
 +  assert.equal(screen.said('alert'), '');
 +});
 +
++test('saved, and then it cannot be shown again: the page says it is saved, never "Not saved", and opens it again', async () => {
++  const screen = await page();
++  await screen.press('Remove Winter break');
++  server.refuseAfterSave = 'No answer just now.';
++  await screen.press('Save');
++  assert.equal(server.saved.length, 1);
++  assert.match(screen.said('status'), /^Your changes are saved\./);
++  assert.doesNotMatch(screen.text(), /Not saved/);
++  assert.ok(!screen.has('Save'), 'the old calendar cannot be changed: that would be refused');
++  await screen.press('Open it again');
++  assert.match(screen.said('status'), /^Your changes are saved\./, 'still saved when it cannot be opened a second time');
++  assert.equal(screen.said('alert'), server.refuse);
++  server.refuse = null;
++  await screen.press('Try again');
++  assert.ok(!screen.has('Remove Winter break') && screen.has('Save'));
++  assert.equal(screen.said('status'), '');
++  server.refuseAfterSave = null;
++  await screen.press('Add a closed day');
++  screen.type('Name', 'Founders Day');
++  screen.type('First closed day', '2026-11-11');
++  await screen.press('Save');
++  assert.equal(server.saved[1].baseRevision, 4, 'the next change is made on what was saved');
++  assert.equal(screen.said('status'), 'Saved.');
++});
++
++test('a save that got no answer is not called "Not saved": nobody can say', async () => {
++  for (const code of ['internal', 'unavailable', 'deadline-exceeded']) {
++    const screen = await page();
++    await screen.press('Remove Winter break');
++    Object.assign(server, { refuse: code, code });
++    await screen.press('Save');
++    assert.match(screen.said('alert'), /^This may not have been saved\. /, code);
++    assert.ok(!screen.has('Remove Winter break'), 'what was typed stays');
++  }
++});
++
++test('the page opens on the school year today is in', async () => {
++  const screen = await page({ years: [YEAR, NEXT], today: '2027-09-01', firstToTakeAway: '2027-09-15' });
++  assert.equal(screen.find('input', 'First day of school').props.value, NEXT.firstDay);
++  assert.equal(screen.find('select', 'School year').props.value, 1);
++});
++
 +test('a district with no calendar is told so; its first year is saved, and then the next one', async () => {
 +  const screen = await page({ years: [], own: false, revision: 0 });
 +  assert.match(screen.text(), /no calendar yet, so only weekends are closed/);
@@ -760,18 +817,33 @@ index 0000000000000000000000000000000000000000..61773b53cb31abddca920100595f2a15
 +  const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 +  assert.match(read('src/app/lazyScreens.js'), /\nif \(globalThis\.__OWN_CALENDAR__\) ClassesAdmin\.DistrictCalendar = teacherPanel\(\(\) => import\('\.\.\/components\/admin\/DistrictCalendar\.jsx'\)\);/);
 +  const view = read('src/app/teacher/administrationView.jsx');
-+  assert.match(view, /adminSectionsFor\(globalThis\.__OWN_CALENDAR__ \? withCalendarTab\(ADMIN_SECTIONS\) : ADMIN_SECTIONS,/);
++  assert.match(view, /\nif \(globalThis\.__OWN_CALENDAR__\) ADMIN_SECTIONS\.splice\(ADMIN_SECTIONS\.findIndex\(\(\[id\]\) => id === 'classes'\) \+ 1, 0, \['calendar', 'Closed days & courses'\]\);/);
 +  assert.match(view, /\{globalThis\.__OWN_CALENDAR__ && adminTab === 'calendar' \? <ClassesAdmin\.DistrictCalendar \/> : /);
++});
++
++test('its address is one of Administration\'s with the switch on, and is not with it off', async () => {
++  const before = globalThis.__OWN_CALENDAR__;
++  try {
++    globalThis.__OWN_CALENDAR__ = true;
++    const on = await import('../../src/app/routes/appUrl.js?own-calendar-on');
++    assert.ok(on.TEACHER_ADMIN_TABS.includes('calendar'));
++    assert.equal(on.parseAppPath(on.teacherPathFor({ surface: 'administration', adminTab: 'calendar' })).route.adminTab, 'calendar');
++    globalThis.__OWN_CALENDAR__ = false;
++    const off = await import('../../src/app/routes/appUrl.js?own-calendar-off');
++    assert.ok(!off.TEACHER_ADMIN_TABS.includes('calendar'));
++  } finally {
++    globalThis.__OWN_CALENDAR__ = before;
++  }
 +});
 diff --git a/tests/platform/helpers/districtCalendarStoreStub.mjs b/tests/platform/helpers/districtCalendarStoreStub.mjs
 new file mode 100644
-index 0000000000000000000000000000000000000000..5e014a9c5cedcbaf17a6d4ea6e0e542e675464b2
+index 0000000000000000000000000000000000000000..9b4e98c96ecec5b9b15d52f68bdce4a845d83ac4
 --- /dev/null
 +++ b/tests/platform/helpers/districtCalendarStoreStub.mjs
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,14 @@
 +// In place of src/platform/admin/districtCalendarStore.js: answers from `server`, which a test sets, and keeps what was sent.
-+export const server = { opens: [], saved: [], answer: null, refuse: null };
-+const refuse = () => { if (server.refuse) throw Object.assign(new Error(server.refuse), { code: 'functions/failed-precondition' }); };
++export const server = { opens: [], saved: [], answer: null, refuse: null, code: 'failed-precondition', refuseAfterSave: null };
++const refuse = () => { if (server.refuse) throw Object.assign(new Error(server.refuse), { code: `functions/${server.code}` }); };
 +export const districtCalendar = {
 +  open: async () => { server.opens.push(1); refuse(); return structuredClone(server.answer); },
 +  save: async (sent) => {
@@ -779,6 +851,7 @@ index 0000000000000000000000000000000000000000..5e014a9c5cedcbaf17a6d4ea6e0e542e
 +    server.saved.push(structuredClone(sent));
 +    const years = [...server.answer.years.filter((year) => year.firstDay !== sent.calendar.firstDay), sent.calendar].sort((one, other) => (one.firstDay < other.firstDay ? -1 : 1));
 +    server.answer = { ...server.answer, years, own: true, courses: sent.courses, revision: sent.baseRevision + 1 };
++    server.refuse = server.refuseAfterSave;
 +    return {};
 +  },
 +};

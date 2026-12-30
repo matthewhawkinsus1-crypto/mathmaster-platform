@@ -3,42 +3,41 @@
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` when this lane started (30 December 2026).
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
 
-**WITHDRAWN, 30 December 2026: take nothing from the patch folder.** The auditor found a fault in A that acts with the switch off: the copy of the weekly planner made at deploy would lack one file. It is cured, and every piece will be cut again, once, after the whole unit suite has finished on it. The sums below are the withdrawn ones.
+**State, 30 December 2026.** Cut again, once, for the auditor's 12 to 15, and sent to it. None is READY until it says so. The whole unit suite has finished green on A alone and on the end tree.
 
-**State, 30 December 2026.** None is READY: the whole unit suite is running on the end tree (`a1816326d971`), and the auditor has not given its last word.
-
-- **A:** as last sent. **B:** the auditor's 10 and 11 are in it, so D1 and C1 are cut again on it. **C1, C2:** new, the callable and the administrator's page. **D2:** also cut to land after C.
+- **A:** also mends the script that copies the weekly planner to the server at deploy, which missed A's new file. **C2:** a save that worked is never called "Not saved"; one with no answer says "This may not have been saved."; the kinds of closed day are no longer cut off; its tab leaves the reset tab's line as it was. The other files are the same bytes.
+- **B and the workflow file land in one step.** A unit test is red with B alone.
 - C2's words and page wait for the owner (CAL1, CAL6 to CAL8). D2 waits for the integrator.
 
 | File | sha256 | Applies on | Tree before | Tree after |
 | --- | --- | --- | --- | --- |
-| `A-CLOSED-DAYS-BY-DISTRICT.patch` | `3c295d7604f44ea06acf8c16924fd4c1a133955c2d2180f4555767248d4fb252` | the base | `e0e6a530627c` | `d7c637e68509` |
-| `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A | `d7c637e68509` | `3280034ca2a3` |
-| `D1-COURSE-LIST.patch` | `5afcb30aa35cd0c2d329b1386ff48be9ec887cc2aeeb6e728002b66332848e0f` | B | `3280034ca2a3` | `b8ea756a6cff` |
-| `C1-CALENDAR-CALLABLE.patch` | `906de80a4bd1855a8f5e20e0e2004aebfa565c09d0dae19d8b2709dc7e296d54` | D1 | `b8ea756a6cff` | `b4f0ae7080bb` |
-| `C2-CLOSED-DAYS-PAGE.patch` | `dd4fd00bc17b5124f6d4182b89fb848e0b2db92e2e145c26f05dbd7d4fd66abf` | C1 | `b4f0ae7080bb` | `a4a9070c1a63` |
-| `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `a4a9070c1a63` | `a1816326d971` |
-| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1, if D2 lands before C1 | `b8ea756a6cff` | `42775cb0e7fc` |
-| `A-OVER-THE-TRIAL.patch` | `6a3a452ae9570bc3092e811ea5020bde9a90aa31881da1828194bfc4c79256d7` | the trial, 02 to 60 | `49ded93b210f` | `9776220cf66d` |
-| `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A over the trial | `9776220cf66d` | `cca522e5ce4c` |
-| `D1-OVER-THE-TRIAL.patch` | `aad36acec0a49336e4b055a34153cd43f87c5e71be5a3c77e0cb636997f36812` | B over the trial | `cca522e5ce4c` | `22fe117c2b43` |
-| `C1-OVER-THE-TRIAL.patch` | `417bef817624fa2db1d840cd0b1ef5b4437ddbd5c0be390223cc7b7a6f5c05f3` | D1 over the trial | `22fe117c2b43` | `1e7e05a82dc2` |
-| `C2-OVER-THE-TRIAL.patch` | `6541b2c10f61e676618077f8a290d34df1be3ed5fc87f7e682c8780b50902524` | C1 over the trial | `1e7e05a82dc2` | `c97ec5dbe147` |
-| `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 over the trial | `c97ec5dbe147` | `46174b20603e` |
-| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, or later | `3280034ca2a3` | `bb26aa5b72ee` |
+| `A-CLOSED-DAYS-BY-DISTRICT.patch` | `0951701423d204ea2b971ae1b37fa83a0a11bae318f58f4c03eb595aecb6b2f7` | the base | `e0e6a530627c` | `53fbe5db596a` |
+| `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A | `53fbe5db596a` | `503ff3d99afc` |
+| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B, **in the same step** | `503ff3d99afc` | `ac21c722e6c6` |
+| `D1-COURSE-LIST.patch` | `5afcb30aa35cd0c2d329b1386ff48be9ec887cc2aeeb6e728002b66332848e0f` | B and the workflow | `ac21c722e6c6` | `c8bb7049c0c8` |
+| `C1-CALENDAR-CALLABLE.patch` | `906de80a4bd1855a8f5e20e0e2004aebfa565c09d0dae19d8b2709dc7e296d54` | D1 | `c8bb7049c0c8` | `45e5906b0520` |
+| `C2-CLOSED-DAYS-PAGE.patch` | `4223f4e86e1f49658740958a2a2498d4cab6c51680caa6b010842cfc8bcf104a` | C1 | `45e5906b0520` | `0f33d6431c4b` |
+| `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 | `0f33d6431c4b` | `0ab49328edc7` |
+| `D2-SAVE-CLASS-ASKS-THE-LIST.patch` | `3920ba8cce0998bf36b57e874dafcd3c0ffd4101a5fd02dd0d280a2267a3ec80` | D1, if D2 lands before C1 | `c8bb7049c0c8` | `1755a38d1e4b` |
+| `A-OVER-THE-TRIAL.patch` | `3fa0bd0ce105695d7c53e1f89f391e55c981b4a0b34f70440385db93934837a7` | the trial, 02 to 60 | `49ded93b210f` | `d0c7a6f2edf7` |
+| `B-THE-CALENDAR-STORE.patch` | `d18b4fbad0fa43db9010badd30b2b6ad6e41292c275f65d361b98279e681c230` | A over the trial | `d0c7a6f2edf7` | `d72f227ef0fd` |
+| `WORKFLOW-B-RUNS-THE-SUITE.patch` | `6f1a8a1fdb0da5d73fe49b03a5fd0b9cf3d5d0e7d5ff15a6906a079098aebead` | B over the trial, **in the same step** | `d72f227ef0fd` | `b9062f6ea9f2` |
+| `D1-OVER-THE-TRIAL.patch` | `aad36acec0a49336e4b055a34153cd43f87c5e71be5a3c77e0cb636997f36812` | B and the workflow over the trial | `b9062f6ea9f2` | `74c3f9406d84` |
+| `C1-OVER-THE-TRIAL.patch` | `417bef817624fa2db1d840cd0b1ef5b4437ddbd5c0be390223cc7b7a6f5c05f3` | D1 over the trial | `74c3f9406d84` | `6ddd95c94830` |
+| `C2-OVER-THE-TRIAL.patch` | `c0246194ea7fd952b9ade10ee052e46b7c9bd2952bec9d855242392e7d12b2b6` | C1 over the trial | `6ddd95c94830` | `9fd742860c06` |
+| `D2-AFTER-C.patch` | `e1e50f3d7fb9dd67fa3b025e9ed3cf84fc1ca2c3ed3cac856d379d57cf7d3380` | C2 over the trial | `9fd742860c06` | `a8bbb4160161` |
 
-**Withdrawn, do not use:** B `eec435bd15ad`; D1 `a28bc6ac5bef`, over the trial `310aae63966e`; C1 `bbd22e7a1714`, over the trial `fd352bb04c86`. C2 and D2's files are the same as before, on new trees.
+**Withdrawn, do not use:** A `3c295d7604f4`, over the trial `6a3a452ae957` (with the switch off, the weekly planner's copy lacked a file); C2 `dd4fd00bc17b`, over the trial `6541b2c10f61`. The other files are the same bytes as before, on new trees.
 
 **Run:**
-- Own tests: A 15, B adds 1 to them; B 2; D1 6; C2 7; the whole emulator suite of this track, 20 of 20 at the end. All pass.
-- Breaks: A 30 of 30 red; B 34 of 34; D1 and D2 28 of 28; C 22 of 25. Of those three, one is caught since
-  by a sharper test, one was aimed at the wrong line and is red on the right one, and one is caught by the unit test that was not in that run.
-- The page in Chromium on the shared sealed rig ("proved"), at 1366 x 768 and 390 x 844, light and dark: all checks pass, axe finds nothing.
-- The browser walk was made before B's last correction, which touches one server file and tests; the built site is the same bytes.
-- Lint 0. Switch ledger 0 at the end of both orders. The built site is the base's, and the trial's, file for file. First load 138,273 / 663,035 / 789,202 bytes, change 0 / 0 / 0.
+- The whole unit suite: on A alone 25,582 tests, on the end tree 25,602. None red; 2 skipped in each, not by this track. The trees between, and the trial's, had their near tests and the ledger only.
+- This track's emulator suite 20 of 20 on the end tree. The callable isolation suite 5 of 5 on the end tree before this cut (no server file has changed since).
+- Breaks red: A 30 of 30, and the copy script 4 of 4; B 34 of 34; D1 and D2 28 of 28; C 22 of 25 in the first run, then 8 of 8 and the menu's width at all four sizes. Of the three, one is
+  caught since by a sharper test, one was aimed at the wrong line and is red on the right one, and one is caught by the unit test that was not in that run.
+- The page in Chromium on the shared sealed rig ("proved"), on the end tree, at 1366 x 768 and 390 x 844, light and dark: 60 of 60 checks, axe finds nothing.
+- Lint 0. Switch ledger 0 at the end of both orders. The built site is the base's, and the trial's, file for file, so the first load is unchanged (138,273 / 663,035 / 789,202 bytes).
 
-**Not run:** the whole unit suite to its end; the other emulator suites the planner names (the callable isolation table's list was written by hand for C1); CI's
-browser jobs; Firefox and WebKit; the district administrator's own tab over the trial, in a browser.
+**Not run:** the other emulator suites the planner names; CI's browser jobs; Firefox and WebKit; the whole unit suite over the trial; the district administrator's own tab over the trial, in a browser.
 
 ### The rules file, apart from the rest. NOT APPLIED
 
