@@ -33,9 +33,20 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
-## Teacher view, the new view as the standard, for the list without track 3: `d05b72e99a96` SET ASIDE, a new cut is coming
+## Teacher view, the new view as the standard, for the list without track 3: TAKE `c9a5531b3c55`; its release still needs the owner's own yes
 
-**Do not use this cut or `89892752d5c9`. I took both, and that word is withdrawn.** The lane then ran the real-rules journeys I had listed as not run, and two go red with either cut: `late-sign-in-answer` and `student-first-sign-in`. By the lane's account it is test set-up only: those two journeys make their staff without an id, so the test school's saved "Classic view" never reaches them. No line of the app is at fault, but the CI job would be red. I have not reproduced it. The next cut for this end is `c9a5531b3c55`, not read yet; it waits for the lane's eight real-rules journeys and its count on the draft.
+At `1df1c8de2de4`. Tree `0969360d22a0` after 57v, `fe20bba3803d` after 61. It replaces `d05b72e99a96`, just below.
+
+- **What is new:** three lines, all in `tests/browser/realRules`. Two give the staff in two journeys an id, so the test school's saved "Classic view" reaches them; the third is a comment. No line of the app differs from the cut before, or from `7f9f89c876b2`.
+- **I ran all eight real-rules journeys myself, after 61:** all pass. The two that failed still fail on the cut set aside, both looking for "Log Out", which the new view keeps inside its account menu.
+- **Also ran:** the ledger from `9c9f13f81` on both ends, and lint after 61. The 1,733 related tests and the two teacher journeys were run on the cut before; the app code is the same.
+- **Not run by me:** the four CI browser jobs. The lane reports them green on the cut before.
+- **Owed:** nothing here. **`89892752d5c9`, the cut for after track 3, still lacks these three lines. Do not use it until it is cut again.**
+- **The draft that was refused once: not this patch.** By the lane's runs, the same number each side, the journey can go red with or without it, because it judges before the app's second save is answered. The draft was saved in 16 of 16. I read that report and did not repeat it. Two things stay open, neither owed here: the journey should wait for that answer, with a limit; and nobody knows yet why the first save sometimes finds a draft already there.
+
+## Teacher view, the new view as the standard, for the list without track 3: `d05b72e99a96` SET ASIDE
+
+**Do not use this cut or `89892752d5c9`. I took both, and that word is withdrawn.** The lane then ran the real-rules journeys I had listed as not run, and two go red with either cut: `late-sign-in-answer` and `student-first-sign-in`. By the lane's account it is test set-up only: those two journeys make their staff without an id, so the test school's saved "Classic view" never reaches them. No line of the app is at fault, but the CI job would be red. I have since seen both fail. The next cut for this end is `c9a5531b3c55`, above.
 
 What I found on the cut set aside:
 
