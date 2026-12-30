@@ -58,8 +58,8 @@ export const NEW_HINTS = [
   ['4A_v2_correlation-error-visual-guess', 0, 'leak', 'Enter every pair and read r before you decide. Is it 0, as the student says?'],
   ['4A_v2_correlation-context-study', 0, 'weak', 'Enter the practice times as x and the measures as y. Then read the sign and size of r.'],
   ['4B_v2_headline-error', 1, 'leak', 'Did the researchers choose who did this? Think of other ways those students may differ from the rest.'],
-  ['5A_v2_distribution', 0, 'long', 'Multiply both terms inside the parentheses by the number in front. Then undo the constant.'],
-  ['5A_v2_distribution', 1, 'long', "Read each student's work one step at a time. Was the same thing done to both sides?"],
+  ['5A_v2_distribution', 0, 'long', 'Multiply everything inside the parentheses by the number in front. Then undo the constant.'],
+  ['5A_v2_distribution', 1, 'long', 'Look at each step on its own. Are the two sides still equal after it?'],
   ['5A_v2_reverse-constant', 1, 'leak', "Multiply out the left side yourself. Then compare each term with the student's line."],
   ['5B_v2_negative-coefficient-number-line', 0, 'leak', 'Undo the constant first. What happens to the symbol when you divide by a negative number?'],
   ['5C_v2_context-system', 1, 'leak', "Check the student's counts twice. Do they give the right number of items, and the right cost?"],
@@ -67,7 +67,7 @@ export const NEW_HINTS = [
   ['6A_v2_graph-domain-range', 0, 'leak', 'Can you put any number in for x? Then ask if the vertex is the lowest or the highest point.'],
   ['6A_v2_downward-range-error', 0, 'leak', 'Which way does this parabola open? Is its vertex the highest point or the lowest?'],
   ['6A_v2_translate-inequality-to-range', 1, 'leak', "Does the graph ever reach the vertex's y-value? What does each symbol say about that value?"],
-  ['6C_v2_projectile-model-from-roots-point', 1, 'long', 'Write a factor for each zero, with a in front. Then put in the other point and solve for a.'],
+  ['6C_v2_projectile-model-from-roots-point', 1, 'long', "Put the third point's x-value into Student A's model. Do you get that point's height?"],
   ['7A_v2_standard-form-to-graph', 0, 'long', 'Find the axis of symmetry first. Plot the vertex on it, then one point on each side.'],
   ['7A_v2_standard-form-to-graph', 1, 'long', 'Put A and B into the axis formula first. That x-value gives you the vertex.'],
   ['7C_v2_reflection', 1, 'leak', 'Reflect just the vertex first. What happens to its height?'],
@@ -98,7 +98,7 @@ export const NEW_HINTS = [
   ['12D_v2_nonconsecutive-terms-to-formula', 2, 'leak', 'Count the steps between the two given terms. Share the change in value equally among them.'],
   ['12D_v2_geometric-decay-terms-to-formula', 0, 'leak', 'Divide any term by the one before it. That gives r.'],
   ['12E_v2_temperature-style', 1, 'long', 'The bottom number divides everything on top. Undo that first, on both sides.'],
-  ['12E_v2_factor-target-variable', 2, 'leak', 'Move the number with no X first. Then count how many X\'s there are in all.'],
+  ['12E_v2_factor-target-variable', 2, 'leak', "How many X's are on the right side in all? What was added after them?"],
   // These held a digit of a formula (an exponent, a subscript) that can equal the answer, or words of the right choice.
   ['2C_v2_nonconsecutive-points-model', 1, 'flag', 'Write the rule from the two reliable points. Then put in the third x-value and compare the y-values.'],
   ['2F_v2_table-reference-perpendicular', 0, 'flag', "Find the table's slope first. A perpendicular slope is its reciprocal with the opposite sign."],
@@ -121,10 +121,17 @@ export const NEW_HINTS = [
   ['7A_v2_zeros-intercepts-full-attributes', 0, 'flag', 'Put zero in for y to find the zeros. Put zero in for x to find the y-intercept.'],
   ['7A_v2_error-vertex-is-yintercept', 0, 'flag', 'Where does a graph meet the y-axis? Put that x-value into the function.'],
   ['7A_v2_projectile-context-full-features', 0, 'flag', 'Find the time that makes the squared part zero. What is the height at that time?'],
-  ['9D_v2_construct-growth', 0, 'flag', 'Work out the power for each x first. What does it get close to far to the left?'],
+  ['9D_v2_construct-growth', 0, 'flag', 'Work out the power for each x first. Far to the left, what does y get close to?'],
   ['9D_v2_context-growth-graph', 1, 'flag', 'A negative exponent means divide by the base. Do that before you add or subtract the last number.'],
   ['9D_v2_context-decay-graph', 0, 'flag', 'Each period keeps the same part of the amount before it. Multiply by that part each time.'],
   ['12C_v2_plot-discrete-arithmetic', 0, 'leak', 'Each point pairs a term number with its value. How does the value change from term to term?'],
+  // Added after the audit's reading of the hints first left alone.
+  ['2C_v2_error-analysis-table-equation', 1, 'leak', "Test each student's rule on every row of the table. Which one always gives the right y?"],
+  ['8A_v2_solve-square-root-property', 0, 'leak', 'Which two numbers have that square? Set the inside equal to each one.'],
+  ['12A_v2_error-repeated-output', 1, 'weak', 'Look for an x-value that is listed twice. Do its two rows have the same y?'],
+  ['12B_v2_evaluate-negative-input', 3, 'leak', 'Work out each side by itself. Which one changes the sign before you use the rule?'],
+  ['2A_v2_context-domain-range', 3, 'leak', 'What does the tank hold before any time passes? What does each minute do to that amount?'],
+  ['2F_v2_error-keeps-same-slope', 1, 'leak', 'Check each candidate on two things: its slope, and the point it must pass through.'],
 ];
 
 const at = process.argv.indexOf('--root');

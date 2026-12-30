@@ -13,10 +13,15 @@
  *   3. the list of long texts (it can only get shorter)
  *   4. the switch-ledger records of the banks and the release identity
  *
- * It writes a ledger box by itself only when the change is what it says: against --base, a bank may differ in
- * supportHints and familyVersion alone, and every family whose hints changed must be at a higher version. That
- * last rule catches two patches that both raise a family from 4 to 5, which git joins without a clash. Anything
- * else stops it before the first write. A changed file it does not know is left without a box, and it ends with 1.
+ * It writes ledger boxes by itself, so it first proves the change is what the boxes say, against --base:
+ *   - only banks, drafts, lesson files, tests, documents and slice-patches/ are changed: no code, no built file
+ *   - a bank or a draft differs only in the supportHints and familyVersion of a family, and the supportHints of
+ *     its versions; the same key anywhere else counts as a change
+ *   - a family whose hints changed is exactly one version up, in the bank and in every draft that holds it. Two
+ *     patches can both raise a family from 4 to 5, and git joins that without a clash
+ *   - the release build changed only its own files, and in src/ only the release id, hash and time
+ * Anything else stops it: the first three before it writes a file, the last before it writes a box.
+ * It does not read lesson files or tests. Those are the auditor's.
  *
  * The release identity holds the time it was built, so two runs do not give the same tree. Compare the release id.
  */
@@ -46,27 +51,51 @@ const RELEASE = 'src/platform/path/pathReleaseManifest.generated.js';
 const changed = git('diff', '--name-only', base, 'HEAD').split('\n').filter(Boolean);
 const banks = changed.filter((file) => file.startsWith(`${FUNCTIONS_BANKS}/`) && file.endsWith('_seed.json'));
 if (!banks.length) stop(`no bank under ${FUNCTIONS_BANKS} differs from ${base}`);
-const only = (keys) => (value) => JSON.stringify(value, (key, inner) => (keys.includes(key) ? undefined : inner));
-const withoutHints = only(['supportHints', 'familyVersion']);
+const ALLOWED = [/^seed\/pathQuestionBank\/\w+_seed\.json$/, /^functions\/seeds\/pathQuestionBank\/\w+_seed\.json$/, /^drafts\/.+\.json$/, /^teacher-import-jsons\/.+\.json$/, /^tests\//, /^docs\/(?!plans\/switch-ledger\/(?!notes\/)|platform\/writing-standard\/)/, /^slice-patches\//];
+const strangers = changed.filter((file) => !ALLOWED.some((pattern) => pattern.test(file)));
+if (strangers.length) stop(`a hint patch may not change ${strangers.join(', ')}`);
+
+const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const readBase = (file) => {
+  const shown = spawnSync('git', ['show', `${base}:${file}`], { encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 });
+  if (shown.status !== 0) stop(`${file} is not on ${base}: a hint patch adds no bank and no draft`);
+  return JSON.parse(shown.stdout);
+};
+const without = (object, ...keys) => Object.fromEntries(Object.entries(object).filter(([key]) => !keys.includes(key)));
+/** One family with its own hints and version taken off, and its versions' hints. Nothing deeper. */
+const bareFamily = (family) => ({
+  ...without(family, 'supportHints', 'familyVersion'),
+  ...(Array.isArray(family.variants) ? { variants: family.variants.map((variant) => without(variant, 'supportHints')) } : {}),
+});
+const bare = (bank) => JSON.stringify({ ...bank, documents: bank.documents.map(bareFamily) });
 const hintsOf = (family) => JSON.stringify([family.supportHints, (family.variants || []).map((variant) => variant.supportHints)]);
-let families = 0;
+const served = new Set();
+const checkFamilies = (file) => {
+  const before = readBase(file);
+  const after = read(file);
+  if (!Array.isArray(before.documents) || !Array.isArray(after.documents)) stop(`${file} is not a list of families`);
+  if (bare(before) !== bare(after)) stop(`${file} changes more than its families' hints and versions. Is --base right?`);
+  return after.documents.filter((family, index) => {
+    const old = before.documents[index];
+    const moved = hintsOf(old) !== hintsOf(family);
+    const steps = family.familyVersion - old.familyVersion;
+    // A draft waiting with a hint of its own keeps it, and stays one version above the bank.
+    if (!moved && steps === 1 && served.has(family.id)) return false;
+    if (!moved && steps !== 0) stop(`${file}, ${family.id}: its version moved and its hints did not`);
+    if (moved && steps === 0) stop(`${file}, ${family.id}: its hints changed and its version is still ${family.familyVersion}. Did two patches raise it to the same number?`);
+    if (moved && steps !== 1) stop(`${file}, ${family.id}: its version goes from ${old.familyVersion} to ${family.familyVersion}, not up by one`);
+    return moved;
+  });
+};
 banks.forEach((file) => {
   const seed = file.replace('functions/seeds/', 'seed/');
   if (readFileSync(file, 'utf8') !== readFileSync(seed, 'utf8')) stop(`${file} and ${seed} are not the same`);
-  const before = JSON.parse(git('show', `${base}:${file}`));
-  const after = JSON.parse(readFileSync(file, 'utf8'));
-  if (withoutHints(before) !== withoutHints(after)) stop(`${file} changes more than supportHints and familyVersion. Is --base right?`);
-  after.documents.forEach((family, index) => {
-    const old = before.documents[index];
-    if (hintsOf(old) === hintsOf(family)) {
-      if (old.familyVersion !== family.familyVersion) stop(`${family.id}: its version moved and its hints did not`);
-      return;
-    }
-    families += 1;
-    if (!(family.familyVersion > old.familyVersion)) stop(`${family.id}: its hints changed and its version is still ${family.familyVersion}. Did two patches raise it to the same number?`);
-  });
+  checkFamilies(file).forEach((family) => served.add(family.id));
 });
-console.log(`${banks.length} bank(s), ${families} families: only hints and versions differ from ${base}.`);
+changed.filter((file) => file.startsWith('seed/') && !banks.includes(`functions/${file.replace('seed/', 'seeds/')}`)).forEach((file) => stop(`${file} is changed and its copy under functions/ is not`));
+const drafts = changed.filter((file) => file.startsWith('drafts/'));
+drafts.forEach(checkFamilies);
+console.log(`${banks.length} bank(s), ${served.size} families, ${drafts.length} drafts: only hints and versions differ from ${base}.`);
 
 /* ------------------------------------------------------------ the files */
 
@@ -74,6 +103,15 @@ run('node', 'scripts/rebuild-path-manifest.mjs');
 copyFileSync('seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json', `${FUNCTIONS_BANKS}/PATH_BANK_COVERAGE_MANIFEST.json`);
 run('npm', 'run', '--silent', 'release:path:build');
 run('npm', 'run', '--silent', 'check:writing', '--', '--shrink');
+
+const RECORDS = 'docs/plans/switch-ledger/';
+const BUILT = new Set(['seed/pathQuestionBank/PATH_BANK_COVERAGE_MANIFEST.json', `${FUNCTIONS_BANKS}/PATH_BANK_COVERAGE_MANIFEST.json`, 'functions-path-admin/release/coursePathReleaseV2.manifest.json', RELEASE, 'docs/platform/writing-standard/long-explanations.txt']);
+const wrote = git('status', '--porcelain', '--untracked-files=all').split('\n').filter(Boolean).map((line) => line.slice(3));
+const unexpected = wrote.filter((file) => !BUILT.has(file));
+if (unexpected.length) stop(`the builds also changed ${unexpected.join(', ')}. No box is written`);
+const identity = /^[-+] {2}(?:releaseId|contentHash|builtAt): "[\w.:-]+",$/;
+const odd = git('diff', '-U0', base, '--', RELEASE).split('\n').filter((line) => /^[-+](?![-+]{2} )/.test(line) && !identity.test(line));
+if (odd.length) stop(`${RELEASE} changes in more than its id, hash and time. No box is written:\n${odd.join('\n')}`);
 
 // The ledger reads a commit. This one is on no branch.
 git('add', '-A');
@@ -85,7 +123,7 @@ const WHAT = {
   release: `${name}: waits for the owner. The Path release identity and build time, written by npm run release:path:build because the bank changed. Publishing it is a separate step.`,
 };
 [...banks.map((file) => [file, WHAT.bank]), [RELEASE, WHAT.release]].forEach(([file, what]) => {
-  const record = `docs/plans/switch-ledger/${file}.json`;
+  const record = `${RECORDS}${file}.json`;
   if (!existsSync(record)) return;
   let boxed = 0;
   const lines = readFileSync(record, 'utf8').split('\n').map((line) => {

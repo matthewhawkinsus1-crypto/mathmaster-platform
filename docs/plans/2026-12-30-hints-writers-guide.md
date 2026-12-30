@@ -44,7 +44,7 @@ For the lanes and auditors of track 15. The limits are the owner's ([WRITING_STA
 
 - **To test, and to join:** apply and commit the patches, then run `node slice-patches/lane-t15-hints/rebuild.mjs --base <commit under the patches> --name <your patch>`. Commit what it stages. One run serves several hint patches.
 - **Without that run, some tests are red**, the release artifact and the ledger among them. Run the suites on the rebuilt tree.
-- **It stops, writing nothing,** if a bank changes in more than hints and versions, if the two copies differ, or if a family's hints changed and its version did not go up. Two patches can each raise a family to the same number, and git joins that without a clash.
+- **It stops** if anything but banks, drafts, lessons, tests and documents changed, if a bank or a draft changes in more than its hints and versions, if the two copies differ, or if a family whose hints changed is not exactly one version up. Two patches can each raise a family to the same number, and git joins that without a clash.
 - **It writes no box for a file it does not know,** and ends with an error. A lesson patch touches no such file.
 - **Report** the tree without the rebuilt files, and the release id after them. The rebuilt tree differs on every run, because it holds the build time.
 - **If your patch clashes** with a bank another patch changed, do not merge by hand. Keep your hints as data, as in `algebra1-hints.mjs`, and let the script write them.

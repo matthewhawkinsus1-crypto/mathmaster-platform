@@ -90,7 +90,7 @@ index ae8d152a3..22176bdd0 100644
    });
  });
 diff --git a/tests/platform/hintsThatFit.test.mjs b/tests/platform/hintsThatFit.test.mjs
-index c5dc94b76..e558417bc 100644
+index c5dc94b76..6352cb495 100644
 --- a/tests/platform/hintsThatFit.test.mjs
 +++ b/tests/platform/hintsThatFit.test.mjs
 @@ -249,8 +249,9 @@ test('over every real lesson, every teacher-written hint is shown, and none of t
@@ -135,7 +135,7 @@ index c5dc94b76..e558417bc 100644
    const kinds = {};
    genericOnly.forEach((question) => {
      const kind = fallbackKind(question);
-@@ -358,7 +371,7 @@ test('the fallback fits the kind of question, and names no method step the item
+@@ -358,11 +371,16 @@ test('the fallback fits the kind of question, and names no method step the item
    // No systems, matrix, sort, graph or build item gets "keep the two sides equal" now.
    // Less the walkthrough's seven: sorts 3, graph choice 1, general 2 (the
    // sequences), choice 1 (the |x| item).
@@ -144,3 +144,12 @@ index c5dc94b76..e558417bc 100644
    const systems = genericOnly.filter((question) => question.type === 'systemsWorkspace');
    assert.equal(systems.length, 20 - 7);
    systems.forEach((question) => assert.equal(fallbackKind(question), 'systems'));
+   assert.equal(fallbackKind({ type: 'matrixLab' }), 'matrix');
++  // No real lesson question is left on this one (Lesson 3 has its own hints), so it is asked directly.
++  const choosesGraph = { type: 'graphChoicePreview', prompt: 'Which line fits?' };
++  assert.equal(fallbackKind(choosesGraph), 'graphChoice');
++  assert.deepEqual(buildQuestionHints(choosesGraph).map((hint) => hint.text), [...FALLBACK_HINTS.graphChoice]);
++  assert.equal(FALLBACK_HINTS.graphChoice.length, 2);
+   assert.equal(fallbackKind({ type: 'graphing2' }), 'graph');
+   assert.equal(fallbackKind({ type: 'multiAnswer', answerFields: [{ type: 'number' }] }), 'general');
+ 

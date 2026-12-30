@@ -117,10 +117,10 @@ mm_A_4B_v2_headline-error [1] leak
   new Did the researchers choose who did this? Think of other ways those students may differ from the rest.
 mm_A_5A_v2_distribution [0] long
   now You can distribute first or divide both sides by {{a}} first; both valid methods lead to the same $x$.
-  new Multiply both terms inside the parentheses by the number in front. Then undo the constant.
+  new Multiply everything inside the parentheses by the number in front. Then undo the constant.
 mm_A_5A_v2_distribution [1] long
   now Verification in the original equation is a way to compare the results of two solution methods.
-  new Read each student's work one step at a time. Was the same thing done to both sides?
+  new Look at each step on its own. Are the two sides still equal after it?
 mm_A_5A_v2_reverse-constant [1] leak
   now The outside factor multiplies every term inside the parentheses.
   new Multiply out the left side yourself. Then compare each term with the student's line.
@@ -144,7 +144,7 @@ mm_A_6A_v2_translate-inequality-to-range [1] leak
   new Does the graph ever reach the vertex's y-value? What does each symbol say about that value?
 mm_A_6C_v2_projectile-model-from-roots-point [1] long
   now Substitute the given nonzero point into $y=ax(x-r)$, then solve the resulting equation for the scale coefficient.
-  new Write a factor for each zero, with a in front. Then put in the other point and solve for a.
+  new Put the third point's x-value into Student A's model. Do you get that point's height?
 mm_A_7A_v2_standard-form-to-graph [0] long
   now Once the vertex is known, use symmetry to generate a matching point on each side.
   new Find the axis of symmetry first. Plot the vertex on it, then one point on each side.
@@ -237,7 +237,7 @@ mm_A_12E_v2_temperature-style [1] long
   new The bottom number divides everything on top. Undo that first, on both sides.
 mm_A_12E_v2_factor-target-variable [2] leak
   now {{a}}X and {{b}}X are like terms. Combine them before you divide.
-  new Move the number with no X first. Then count how many X's there are in all.
+  new How many X's are on the right side in all? What was added after them?
 mm_A_2C_v2_nonconsecutive-points-model [1] flag
   now Evaluate your equation at x={{x3}} and compare with the reported y-value.
   new Write the rule from the two reliable points. Then put in the third x-value and compare the y-values.
@@ -300,7 +300,7 @@ mm_A_7A_v2_projectile-context-full-features [0] flag
   new Find the time that makes the squared part zero. What is the height at that time?
 mm_A_9D_v2_construct-growth [0] flag
   now Start at x=0, then multiply the distance from the asymptote by the base each step.
-  new Work out the power for each x first. What does it get close to far to the left?
+  new Work out the power for each x first. Far to the left, what does y get close to?
 mm_A_9D_v2_context-growth-graph [1] flag
   now For x=-1, use a/base before adding the vertical shift.
   new A negative exponent means divide by the base. Do that before you add or subtract the last number.
@@ -310,3 +310,21 @@ mm_A_9D_v2_context-decay-graph [0] flag
 mm_A_12C_v2_plot-discrete-arithmetic [0] leak
   now Start at $(1,{{a1}})$ and add {{d}} to the y-value each time x increases by 1.
   new Each point pairs a term number with its value. How does the value change from term to term?
+mm_A_2C_v2_error-analysis-table-equation [1] leak
+  now Compute Δy/Δx, not Δy alone.
+  new Test each student's rule on every row of the table. Which one always gives the right y?
+mm_A_8A_v2_solve-square-root-property [0] leak
+  now If $u^2={{sq}}$, then $u=\pm{{s}}$.
+  new Which two numbers have that square? Set the inside equal to each one.
+mm_A_12A_v2_error-repeated-output [1] weak
+  now A large table can contain repeated outputs without violating the function rule.
+  new Look for an x-value that is listed twice. Do its two rows have the same y?
+mm_A_12B_v2_evaluate-negative-input [3] leak
+  now The intercept term is affected differently by the two operations.
+  new Work out each side by itself. Which one changes the sign before you use the rule?
+mm_A_2A_v2_context-domain-range [3] leak
+  now At t=0 the tank has {{start}} gallons. Each minute adds {{rate}} gallons.
+  new What does the tank hold before any time passes? What does each minute do to that amount?
+mm_A_2F_v2_error-keeps-same-slope [1] leak
+  now For perpendicular nonvertical lines, the slope product is -1.
+  new Check each candidate on two things: its slope, and the point it must pass through.
