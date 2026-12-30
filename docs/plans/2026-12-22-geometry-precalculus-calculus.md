@@ -120,7 +120,7 @@ The letters in the last column are the pieces in Part 3. A row with two letters 
 | P.2F | graph | **In part** | Graphing and the graph workspace draw nine families. Sine, arcsine and step graphs work only from a table of given x values. No π on the axis, no piecewise. Built, off: sine, cosine, step and piecewise graphs with π on the axis. | F |
 | P.2G | graph | **In part** | Transformations Lab for the same nine families. No sine or cosine. Built, off: sine and cosine. | F |
 | P.2H | graph, describe | **In part** | Points from a table; typed domain. No π on the axis. Built, off: graphing sine and cosine with π on the axis. | F |
-| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph. | F |
+| P.2I | determine, analyze | **In part** | Function Investigation for the nine families. Not for trigonometric, inverse trigonometric or piecewise functions. Built, off: reading a sine or cosine graph, or a step or piecewise graph. | F |
 | P.2J | analyze, describe | Suits | Typed ∞ and choices |  |
 | P.2K | analyze | Suits | Polynomial Workshop for holes and vertical asymptotes; typed equation for horizontal and oblique ones |  |
 | P.2L | determine, explore | **In part** | Choices for the type of break. Exploring the calculator's limits is not something we can grade | questions |
@@ -309,9 +309,22 @@ There is an example set of ten questions, which needs a teacher's review before 
   - *Where no π is on the axis,* the number message says "such as 3, −2 or 1/2".
   - *Beside the graph:* "Every high point, low point and midline crossing is where two grid lines meet." "For π, press the π button or type pi." "One whole stretch where the wave is increasing."
 
-**Still to build for P.2F to P.2I:** zeros, symmetry, the features of a piecewise graph, and the graphs of arcsine and arccosine.
+**Still to build for P.2F to P.2I:** relative maximum and minimum of a piecewise graph, zeros of a sine or cosine graph, and the graphs of arcsine and arccosine.
 
 **Built, not turned on: step and piecewise graphs.** Students draw each piece and choose a filled dot, an open dot or an arrow for each end. Straight pieces only.
+
+**Built, not turned on: reading a step or piecewise graph (P.2I, and symmetry for P.2D).** The graph is drawn. Students type the domain, the range and where the graph is increasing, decreasing or constant. You can also ask for the zeros, the maximum, the minimum and the symmetry.
+
+- **What counts.** Each answer is marked by itself. (−2, 3], "(-2, 3]" and "inf" for ∞ are all read. A range such as {4, 6, 8} is read too. For increasing, decreasing and constant, round brackets are always right. A square bracket is right too where that end is on the piece.
+- **Maximum and minimum** are for the whole graph. If the graph only comes near its highest point at an open dot, the answer is "none".
+- **Never asked:** a zero between two grid lines, or where the graph is increasing when two rising pieces meet at a jump, because classes answer that in two ways.
+- **For you to decide when the switch is about to go on: may students see these words?** I recommend yes.
+  - *On the screen:* "Read the graph." "Read each answer off the graph." "What the graph shows." "Domain", "Range", "Increasing", "Decreasing", "Constant", "Zeros", "Maximum", "Minimum", "Symmetry", "About the y-axis", "About the origin", "Neither".
+  - *How to write it:* "Write intervals, such as (−2, 3]. Join two with ∪." "If there is none, write none." "Put a comma between two zeros."
+  - *Hints:* "The domain is every x-value the graph covers. Go from left to right." "The range is every y-value the graph reaches. Go from bottom to top." "The graph is increasing where it goes up from left to right. Give the x-values." "The graph is decreasing where it goes down from left to right. Give the x-values." "The graph is constant where it is level. Give the x-values." "A zero is an x-value where the graph meets the x-axis. An open dot is not on the graph." "The maximum is the greatest y-value on the graph. An open dot is not on the graph." "The minimum is the least y-value on the graph. An open dot is not on the graph." "Fold the graph along the y-axis: do the two sides match? Give it a half turn about the origin: is it the same graph?" "A filled dot takes a square bracket, and an open dot takes a round one. ∞ always takes a round one."
+  - *After the button:* "You read the graph." "Check: Constant. The rest is right." "Not yet. Take one piece at a time, from left to right."
+  - *Not finished, or not readable:* "Answer every part first. Still to do: Constant." "Check how you wrote Domain. Use intervals such as (−2, 3]." "Check how you wrote Zeros. Use numbers such as −3, 1, or none."
+  - *Printed:* "Domain: ____" and so on, and "Symmetry (circle one): about the y-axis, about the origin, neither".
 
 #### As a Live Challenge round
 
