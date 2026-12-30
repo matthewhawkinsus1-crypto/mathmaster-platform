@@ -85,7 +85,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## What ran
 
-**On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite: 25,435 tests, 25,433 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165.**
+**On the line's end with both gated patches in, `2a98bc1cfdc7`:** the tests nearest every lane's patches, 138 of 138. First load, both switches off: 138,273 / 663,040 / 789,300, the same as track 2's end. The guide's 22 students are the made-up school's Algebra I, Period 2 at Tarnwick, name for name. **The whole platform suite: 25,435 tests, 25,433 pass, 0 fail, 2 skipped. `tests/tools`: 2,165 of 2,165.** In the browser, sealed rig ("proved"): the teacher guide's walk 60 of 60, lane 1c's check 115 of 115. CI's four browser jobs that open a screen of 1 to 3, by `ci.mjs`: 4 of 4 green, no alarm.
 
 **On the third cut:**
 
@@ -107,7 +107,7 @@ Off, two built files differ from track 2's: the Demo Experience screen (15 bytes
 
 ## Owed
 
-- On `2a98bc1cfdc7`, running now: the guide's walk and lane 1c's check once more, because lane 1b's patches change the made-up school they run on; then CI's four browser jobs that open a screen of 1 to 3.
+- Lane 1c's patch 16; then, on the new end: ledger, first load, the whole suite, lane 1c's check and the guide's walk (its last card opens the student guide).
 - Lane 1b's 27 browser jobs, on its own end tree.
 - If track 3 lands first, 3 stops at one ledger record (`teacherNext.css.json`), which is then cut again.
 
