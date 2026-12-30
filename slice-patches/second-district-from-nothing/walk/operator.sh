@@ -9,6 +9,8 @@ export FIRESTORE_EMULATOR_HOST=127.0.0.1:8382 FIREBASE_AUTH_EMULATOR_HOST=127.0.
 T=scripts/write-district-record.mjs
 fp() { grep -oE -- '--plan [0-9a-f]+' "$1" | tail -1 | cut -d' ' -f2; }
 yes=(--execute --project $P --confirm-project $P --operator "Rig Operator")
+node $T --district "$A" --project $P > "$O/current-dry.txt" 2>&1
+node $T --district "$A" "${yes[@]}" --plan "$(fp "$O/current-dry.txt")" --out "$O/current-record" > "$O/current.txt" 2>&1; echo "current district's record: $?"
 node scripts/backfill-district.mjs --count-all --project $P --district "$A" --out "$O/count.json" > "$O/count.txt" 2>&1; echo "count: $?"; tail -3 "$O/count.txt"
 node $T --profile "$W/district.json" --project $P > "$O/dry.txt" 2>&1; echo "dry: $?"
 node $T --profile "$W/district.json" "${yes[@]}" --plan "$(fp "$O/dry.txt")" --completeness "$O/count.json" --out "$O/record" > "$O/write.txt" 2>&1; echo "new district's record: $?"; tail -9 "$O/write.txt"

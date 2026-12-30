@@ -1,5 +1,5 @@
 diff --git a/scripts/lib/districtProfileFile.mjs b/scripts/lib/districtProfileFile.mjs
-index 098f699c8..0380044c5 100644
+index 098f699c8..404746d23 100644
 --- a/scripts/lib/districtProfileFile.mjs
 +++ b/scripts/lib/districtProfileFile.mjs
 @@ -34,11 +34,12 @@
@@ -36,7 +36,7 @@ index 098f699c8..0380044c5 100644
 -  + 'until then nothing serves this district, signs its people in or stamps its records.';
 +/** What a record written from a file does, by the tenancy switches given. */
 +export const districtFromFileNote = ({ knownDistrictsFromRecords } = {}) => (knownDistrictsFromRecords === true
-+  ? 'NOTE: once written, the server knows this district from its record (DISTRICT_TENANCY.knownDistrictsFromRecords is on in '
++  ? 'NOTE: within a minute of being written, the server knows this district from its record (DISTRICT_TENANCY.knownDistrictsFromRecords is on in '
 +    + 'this checkout): its people can sign in once they are added, and their records carry it. Next: '
 +    + 'scripts/district-readiness.mjs --district <id>, then its first people.'
 +  : 'NOTE: a record written from a file is INERT for now. The server knows a district only from the '
@@ -203,10 +203,10 @@ index 24ccc5f42..5df389bf9 100644
    assert.notEqual(withAlias, plan);
 diff --git a/tests/platform/newDistrictOperatorWords.test.mjs b/tests/platform/newDistrictOperatorWords.test.mjs
 new file mode 100644
-index 000000000..11c511cb8
+index 000000000..f38a011ae
 --- /dev/null
 +++ b/tests/platform/newDistrictOperatorWords.test.mjs
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +// WHAT THE OPERATOR IS TOLD OF A NEW DISTRICT IS TRUE OF THIS CHECKOUT'S SWITCHES.
 +//
 +// Since release R7 the server knows a district from its record (DISTRICT_TENANCY.knownDistrictsFromRecords). The tool
@@ -222,7 +222,8 @@ index 000000000..11c511cb8
 +test('a record written from a file: with records known, the note says the district is live once written, and what is still to do', () => {
 +  const note = districtFromFileNote({ knownDistrictsFromRecords: true });
 +  assert.doesNotMatch(note, /INERT|does nothing|only from the program's own list/);
-+  assert.match(note, /once written, the server knows this district/);
++  // The server keeps its list of districts for a minute (functions/lib/districtRecords.js): sooner, a sign-in is refused.
++  assert.match(note, /within a minute of being written, the server knows this district/);
 +  assert.match(note, /its people can sign in/);
 +  assert.match(note, /scripts\/district-readiness\.mjs/);
 +});
@@ -232,7 +233,7 @@ index 000000000..11c511cb8
 +    const note = districtFromFileNote(switches);
 +    assert.match(note, /INERT[\s\S]*knownDistrictsFromRecords is on/);
 +    assert.match(note, /until then nothing serves this district, signs its people in or stamps its records\.$/);
-+    assert.doesNotMatch(note, /once written/);
++    assert.doesNotMatch(note, /within a minute/);
 +  }
 +});
 +

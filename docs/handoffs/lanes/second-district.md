@@ -2,36 +2,44 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (30 December 2026)
+## Now (30 December 2026, 17:15 UTC)
 
 | Piece | State |
 | --- | --- |
-| The walk and its list | Done once. `slice-patches/second-district-from-nothing/LIST.md`, 14 places, with what was not walked |
-| Patches 01, 02, 03 | Cut, on the base. NOT READY: not audited, and the whole unit suite is still running |
-| Two wording patches (items 9 and 11), behind `DISTRICT_SETUP_SCREENS`, off | Being cut on the launch trial up to 33b, tree `613edd3ebc52`: they change files its patch 11 changes |
+| The walk and its list | Done twice, the second time from an empty rig. `slice-patches/second-district-from-nothing/LIST.md`, 15 places |
+| Patches 01, 02, 03, on the base | With the auditor. One browser job still running. NOT READY until its word |
+| Patch 04, on the launch trial up to 33b | Cut, with the auditor. The whole unit suite was not run on its tree |
 
 ## The patches
 
-| Patch | sha256 | Tree after |
-| --- | --- | --- |
-| 01 OPERATOR-TOLD-WHAT-THE-RECORD-DOES | `c1fd017dc014` | `f2897c2c7edd` |
-| 02 ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT | `d9b1be506ae8` | `33fd9f8aace8` |
-| 03 NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE | `ba1c93cb80c6` | `54924363e6a8` |
+| Patch | sha256 | Tree before | Tree after |
+| --- | --- | --- | --- |
+| 01 OPERATOR-TOLD-WHAT-THE-RECORD-DOES | `00ccb65ca997` (withdrawn: `c1fd017dc014`) | `e0e6a530627c` | `13770d3a1276` |
+| 02 ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT | `d9b1be506ae8` | `13770d3a1276` | `d2c783723b10` |
+| 03 NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE | `ba1c93cb80c6` | `d2c783723b10` | `eb959001d565` |
+| 04 ON-THE-TRIAL-NEW-DISTRICT-SAYS-WHAT-IS-TRUE | `aa7ceb8b8a88` | `613edd3ebc52` | `0b0138ce10a4` |
 
 Full sums: `slice-patches/second-district-from-nothing/SHA256SUMS`.
 
-## Run, on the end tree `54924363e6a8`
+## Run, 01 to 03
 
-- **Switch off:** 830 built files, 0 differ from the base's. First load 138,273 / 663,035 / 789,202 (sign-in, student Home, teacher Home), 0 / 0 / 0.
-- **Switch on,** on the launch trial's end with the three patches, sealed rig: the Action Center offers six choices; the student's device asks for no gradebook average, is refused nothing, and Grades shows MathMaster's own.
-- **Breaks:** 14, all red; the same copies unbroken, 62 of 62.
-- **Emulator suites:** two-district-rehearsal 28 of 28, district-readiness 14 of 14, district-records 7 of 7. On the base: two-district-rehearsal 28, district-backfill 11, district-settings-copy 9, record-district 16, all passed.
-- **Lint** exit 0. **Switch ledger** exit 0 in one step, from the base and from the chain's end `9c9f13f819e7`.
+- **The whole unit suite, on `54924363e6a8`** (01 before its note said "within a minute"; two files differ, a tool's sentence and its test): `tests/platform` 25,556 counted, 25,551 passed, 2 skipped, and 3 files killed when this machine ran out of memory (`districtWrappedGrading`, `districtWrappedLiveChallenge`, `districtWrappedMathPath`: up to 4 GB each, four at once). Each passed alone on the same tree: 8 of 8, 6 of 6, 6 of 6; and on the bare base. `tests/tools` 2,165 of 2,165.
+- **On the new end tree `eb959001d565`:** the four test files nearest the change, 72 of 72; two-district-rehearsal 28 of 28; district-records 7 of 7; lint 0; ledger 0 in one step.
+- **District-readiness suite** 14 of 14, and the ledger from the chain's end `9c9f13f819e7` 0, both on the earlier tree.
+- **Switch off:** 830 built files, 0 differ. First load 138,273 / 663,035 / 789,202 before and after.
+- **Switch on,** sealed rig: right. **Breaks:** 14, all red.
+- **CI's browser jobs:** `district-id` passed. `real-rules-browser` running. The planner names 72 more, not run, by the lanes lead's word.
 
-## Not run
+## Run, 04
 
-- The whole unit suite: running.
-- CI's browser jobs: its planner names 74 for these files. With the switch off no built file differs. `district-id` and `real-rules-browser` are to be run; the other 72 are not.
+- **Switch off:** 744 built files, the same. First load 133,820 / 628,908 / 758,421 before and after. **Switch on,** sealed rig: both sentences right, and today's administrator reads theirs as before.
+- 36 near test files passed; `switchLedger` 14 of 14; ledger 0 from 33b; lint clean on its files. **Breaks:** 6, all red.
+- **Not run:** the whole unit suite, the browser jobs.
+
+## Known from this track
+
+- Before running emulator suites side by side, give each its own network: they share default ports, and knock each other over.
+- Four unit shards at once need more than 15 GB: the `districtWrapped…` files meet.
 
 ## Questions for the owner (sent to the lanes lead)
 
@@ -41,4 +49,4 @@ Full sums: `slice-patches/second-district-from-nothing/SHA256SUMS`.
 
 ## Verdicts
 
-None yet. Sent to the auditor (`claude/lane-audit-t01`) at commit `6ed72703d`.
+None yet. All four are with the auditor (`claude/lane-audit-t01`).

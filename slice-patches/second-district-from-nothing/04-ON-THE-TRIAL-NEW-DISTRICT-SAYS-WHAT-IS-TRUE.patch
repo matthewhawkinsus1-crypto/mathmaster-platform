@@ -1,0 +1,119 @@
+diff --git a/docs/plans/switch-ledger/notes/new-district-says-what-is-true.md b/docs/plans/switch-ledger/notes/new-district-says-what-is-true.md
+new file mode 100644
+index 000000000..edb747a56
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/new-district-says-what-is-true.md
+@@ -0,0 +1,8 @@
++# A new district's administrator reads what is true of their district
++
++Box **b**: the browser, behind `DISTRICT_SETUP_SCREENS`, off as shipped. With it off the built site is the same, file for file.
++
++- **The class bar** (`src/components/teacher/ClassContextBar.jsx`): an administrator who teaches nothing, in a district with classes, is no longer told "No classes yet." before being told where the classes are.
++- **The form for a new student** (`src/SignInAccess.jsx`): on a district administrator's screen it leaves out what students "can no longer" do, a history a new district never had. Today's administrator reads it as before.
++
++Held by `tests/platform/newDistrictSaysWhatIsTrue.test.mjs`.
+diff --git a/docs/plans/switch-ledger/src/SignInAccess.jsx.json b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+index e2ebd13f5..d50e03a9a 100644
+--- a/docs/plans/switch-ledger/src/SignInAccess.jsx.json
++++ b/docs/plans/switch-ledger/src/SignInAccess.jsx.json
+@@ -62,6 +62,7 @@
+ {"key":"af7996c1445ee2fb","at":"+454,2","box":"a","what":"Student Access reads as a list, for the owner's yes (notes/student-access-reads-left.md)"},
+ {"key":"b463fdc44162d144","at":"+325","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/browser/realRules/studentFirstSignIn.mjs."},
+ {"key":"b65cc60a9a3ce411","at":"+391","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
++{"key":"c28c530611dc08a0","at":"+368,3","box":"b","what":"The form for a new student leaves out what students can no longer do, on a district administrator's screen, behind DISTRICT_SETUP_SCREENS, which is off: the built files are byte for byte the same (notes/new-district-says-what-is-true.md)"},
+ {"key":"c642712409059ffb","at":"+288","box":"a","what":"The new view only (html[data-teacher-view]): the page is titled as its tab; the classic view keeps its title"},
+ {"key":"c8ef594e5a79c6f4","at":"+183","box":"b","what":"a district administrator's screens, off as shipped: folded to the code before"},
+ {"key":"cc772655c8fd4f7a","at":"+223,7","box":"d","what":"Administration's forms empty or close when the thing is done, not after the reload, and keep what is typed next (notes/admin-forms-keep-typing.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+index b3ec27fe1..300996712 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassContextBar.jsx.json
+@@ -5,5 +5,6 @@
+ {"key":"c1e35b81762f1582","at":"+115","box":"b","what":"A new district set up on screen by its administrator, behind DISTRICT_SETUP_SCREENS on DISTRICT_ADMIN_SCREENS (both off: folds to the code before it; notes/new-district-setup.md, part 2)"},
+ {"key":"d2f49ad80dfbb097","at":"+97,2","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"d4d0b9d6e0226bcc","at":"+233","box":"a","what":"A space in the notice about a student on no roster, for the owner's yes (notes/no-roster-notice-space.md)"},
+-{"key":"f102a7584d69f0d0","at":"+232","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."}
++{"key":"f102a7584d69f0d0","at":"+232","box":"a","what":"PROPOSED, needs the owner's yes: a teacher who is not the root administrator sees, on Home and in the class pickers, only the classes they teach, and is told to ask the administrator instead of being sent to a screen they do not have. For everyone, Home says so when its controls are for the class in session and not the class chosen."},
++{"key":"f55d72c6011f9ee6","at":"+114","box":"b","what":"An administrator who teaches nothing is not told there are no classes in a district that has some, behind DISTRICT_SETUP_SCREENS, which is off: the built files are byte for byte the same (notes/new-district-says-what-is-true.md)"}
+ ]
+diff --git a/src/SignInAccess.jsx b/src/SignInAccess.jsx
+index 49f4b6bf1..6200b0dbc 100644
+--- a/src/SignInAccess.jsx
++++ b/src/SignInAccess.jsx
+@@ -365,7 +365,9 @@ export default function SignInAccess({ signedInEmail, mode = 'teacher', onStuden
+ 
+       {canCreateStudents && <section {...(globalThis.__DISTRICT_SETUP_SCREENS__ ? { 'data-setup-form': 'student' } : null)} style={{ ...card, borderColor: 'var(--mm-primary-border)', background: 'var(--mm-surface-tint)' }}>
+         <h3 style={{ margin: '0 0 6px' }}>Create student account</h3>
+-        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>Use the student&apos;s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. The number becomes both the student&apos;s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student&apos;s row.</p>
++        <p style={{ margin: '0 0 14px', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.55 }}>{globalThis.__DISTRICT_SETUP_SCREENS__ && districtView
++          ? 'Use the student\'s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. The number becomes both the student\'s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student\'s row.'
++          : 'Use the student\'s official district/SIS student ID (digits only), then enter the first and last name and place the student in a class. Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. The number becomes both the student\'s MathMaster ID (which never changes) and their district ID; if it later turns out to be wrong, correct the district ID on the student\'s row.'}</p>
+         <form onSubmit={(event) => {
+           event.preventDefault();
+           if (!newStudentCheck.ok) return;
+diff --git a/src/components/teacher/ClassContextBar.jsx b/src/components/teacher/ClassContextBar.jsx
+index d60f8886b..052f3efcc 100644
+--- a/src/components/teacher/ClassContextBar.jsx
++++ b/src/components/teacher/ClassContextBar.jsx
+@@ -111,7 +111,7 @@ export default function ClassContextBar({
+   if (!active.length) {
+     return (
+       <div style={{ ...surface, color: 'var(--mm-text-muted)' }}>
+-        <span style={{ fontWeight: 800 }}>No classes yet.</span>
++        {!(globalThis.__DISTRICT_SETUP_SCREENS__ && noClassOfTheirs && arguments[0].administersDistrict) && <span style={{ fontWeight: 800 }}>No classes yet.</span>}
+         {globalThis.__DISTRICT_SETUP_SCREENS__ && arguments[0].administersDistrict ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{noClassOfTheirs ? 'You teach no class. Your district\u2019s classes are in Administration.' : 'Create your district\u2019s first class in Administration.'}</span> : noClassOfTheirs ? <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{NO_CLASS_OF_YOUR_OWN}</span> : <span style={{ fontSize: 'calc(13 * var(--mm-px))' }}>{isRootAdmin ? 'Create a class in Administration' : 'Ask your administrator to create a class'} so rosters, pacing and grades have somewhere to live.</span>}
+       </div>
+     );
+diff --git a/tests/platform/newDistrictSaysWhatIsTrue.test.mjs b/tests/platform/newDistrictSaysWhatIsTrue.test.mjs
+new file mode 100644
+index 000000000..aebcbaee1
+--- /dev/null
++++ b/tests/platform/newDistrictSaysWhatIsTrue.test.mjs
+@@ -0,0 +1,47 @@
++// A NEW DISTRICT'S ADMINISTRATOR READS WHAT IS TRUE OF THEIR DISTRICT (DISTRICT_SETUP_SCREENS, off as shipped).
++//
++//   - an administrator who teaches nothing was told "No classes yet." right before being told where their district's
++//     classes are;
++//   - the form for a new student spoke of what students "can no longer" do: a history a new district never had.
++import test, { after, afterEach, before } from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import React from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++import { createServer } from 'vite';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++let server;
++let ClassContextBar;
++before(async () => {
++  server = await createServer({ logLevel: 'error', appType: 'custom', configFile: false, optimizeDeps: { noDiscovery: true }, esbuild: { jsx: 'automatic' }, server: { middlewareMode: true, hmr: false, watch: null, ws: false } });
++  ({ default: ClassContextBar } = await server.ssrLoadModule('/src/components/teacher/ClassContextBar.jsx'));
++});
++after(async () => { await server?.close(); });
++afterEach(() => { delete globalThis.__DISTRICT_SETUP_SCREENS__; });
++
++const bar = (props, { on = true } = {}) => {
++  globalThis.__DISTRICT_SETUP_SCREENS__ = on;
++  return renderToStaticMarkup(React.createElement(ClassContextBar, { classes: [], ...props })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
++};
++
++test('an administrator who teaches nothing, in a district with classes: told where they are, and not that there are none', () => {
++  assert.equal(bar({ administersDistrict: true, noClassOfTheirs: true }), 'You teach no class. Your district’s classes are in Administration.');
++});
++
++test('a district with no class, a teacher, and the switch off: "No classes yet." as before', () => {
++  assert.match(bar({ administersDistrict: true, noClassOfTheirs: false }), /^No classes yet\. Create your district’s first class in Administration\.$/);
++  assert.match(bar({ noClassOfTheirs: true }), /^No classes yet\. You are not the teacher of any class yet\./);
++  assert.match(bar({ administersDistrict: true, noClassOfTheirs: true }, { on: false }), /^No classes yet\. You are not the teacher of any class yet\./);
++});
++
++test('the form for a new student leaves out what students "can no longer" do, on a district administrator\'s screen only', () => {
++  const source = executableSource(readFileSync(new URL('../../src/SignInAccess.jsx', import.meta.url), 'utf8'));
++  const form = source.slice(source.indexOf('>Create student account</h3>'), source.indexOf('<form', source.indexOf('>Create student account</h3>')));
++  // The paragraph is one text or the other, whole: split, the switched-off build would differ.
++  const [, theirs, everyones] = /globalThis\.__DISTRICT_SETUP_SCREENS__ && districtView\s*\? '((?:[^'\\]|\\.)*)'\s*: '((?:[^'\\]|\\.)*)'\}/.exec(form) || [];
++  assert.ok(theirs, 'chosen by the switch and the screen');
++  const sentence = 'Students can no longer create a new roster identity by typing an email or made-up ID during first sign-in. ';
++  assert.ok(everyones.includes(sentence), 'today\'s administrator reads it still');
++  assert.equal(theirs, everyones.replace(sentence, ''), 'and that sentence is the only difference');
++});

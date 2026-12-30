@@ -1,12 +1,20 @@
-# A second district from nothing: three patches
+# A second district from nothing: four patches
 
-Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). Apply in order with `git apply --index`. They also apply, unchanged, on the launch trial's end. The list they come from: `LIST.md`. The walk's scripts: `walk/` (emulators only, inside the sealed rig).
+Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). Apply 01 to 03 in order with `git apply --index`. They also apply, unchanged, on the launch trial's end. The list they come from: `LIST.md`. The walk's scripts: `walk/` (emulators only, inside the sealed rig).
 
 | Patch | Tree after | What | Switch |
 | --- | --- | --- | --- |
-| `01-OPERATOR-TOLD-WHAT-THE-RECORD-DOES` | `f2897c2c7edd` | The record's tool and the readiness report say what is true of this checkout's switches | none: two operator tools, no screen and no server code |
-| `02-ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT` | `33fd9f8aace8` | No Discipline Tracker, none of its three kinds in "Action type" | `SCREENS_FOLLOW_DISTRICT`, off |
-| `03-NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE` | `54924363e6a8` | A student's device asks for a gradebook average only where the district shows one | `SCREENS_FOLLOW_DISTRICT`, off |
+| `01-OPERATOR-TOLD-WHAT-THE-RECORD-DOES` | `13770d3a1276` | The record's tool and the readiness report say what is true of this checkout's switches | none: two operator tools, no screen and no server code |
+| `02-ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT` | `d2c783723b10` | No Discipline Tracker, none of its three kinds in "Action type" | `SCREENS_FOLLOW_DISTRICT`, off |
+| `03-NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE` | `eb959001d565` | A student's device asks for a gradebook average only where the district shows one | `SCREENS_FOLLOW_DISTRICT`, off |
+
+**04 is cut on the launch trial,** because it changes two files the trial's patch 11 changes. Base: `ad2e1ba374aa` with the trial's files 02 to 33b, tree `613edd3ebc52`. Tree after: `0b0138ce10a4`. It also applies at the trial's end (`49ded93b210f`), not on the bare base.
+
+| Patch | What | Switch |
+| --- | --- | --- |
+| `04-ON-THE-TRIAL-NEW-DISTRICT-SAYS-WHAT-IS-TRUE` | An administrator who teaches nothing is not told "No classes yet." in a district that has classes; the form for a new student leaves out what students "can no longer" do | `DISTRICT_SETUP_SCREENS`, off |
+
+**Withdrawn:** 01 as `c1fd017dc014`. It said a district is live "once written"; the server keeps its list for a minute, so it can be a minute later. 02 and 03 are the same files as before; only their trees moved.
 
 The sha256 of each is in `SHA256SUMS`. What was run, with counts: the status file, `docs/handoffs/lanes/second-district.md`.
 
