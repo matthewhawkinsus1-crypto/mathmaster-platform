@@ -21,7 +21,11 @@
 - **No Spanish-speaking teacher has read the Spanish.**
 - **Still to run before READY:** the whole suite and `tests/tools`, a build with the switch off against the base, first load, and every test that names a changed file.
 
-Batches 2 to 4 are written and being played.
+**02**, `8be37385dd39`, tree `10313384a790` to `6cf440886767`: 35 examples, 42 questions. **Sent to the auditor.** The checker: 0 faults. Ledger 0. On its own tree the plan checks pass 15 of 15 and `switchLedger` 14 of 14. Every step of all 35 played as above. The same is still to run, and the Spanish is as unread.
+
+**Seen with all four batches in, before later changes to wording and numbers only:** with the switch off the built site is the base's, byte for byte (746 files), and first load is 0 / 0 / 0.
+
+Batches 3 and 4 are written and being played.
 
 ## For the first lane
 
