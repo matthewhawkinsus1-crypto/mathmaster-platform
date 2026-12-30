@@ -443,6 +443,7 @@ Raised only; none of these holds a patch.
 | 57 ASVAB tables served, recut (polish fixes lane, 02) | `29a14a1bf4d7` | tree `21d136fd2416` on 01; `016765cae1a3` on `f65ef8a4c561` | TAKE. Three tables are gone. In the twelve questions whose table lists the choices, each row is now right three times. Open, not holding it: within one question the right row stays the same, so a student who meets it again could remember it. |
 | ASVAB 7.10C and A.3F (polish fixes lane, 03) | `95507383bc0c` | tree `1dc3a2343e14` on main `98d633ee78cd` + 01 + 02 | TAKE. 3,000 draws of each, one right choice each time, the crossing in all three gaps. One test rule got weaker; the mend is asked for in 04. |
 | Grade 6 6.4B and Grade 7 7.11B tables (polish fixes lane, 04) | `95507383bc0c` | tree `ffd465041ff5` on 03 | CHANGE, tests only. The questions are right, and each row is right equally often. But `choiceBoxKeysAreOptions` turns red: it counts 88 choice boxes in Grade 6 and there are now 89. |
+| Grade 6 6.4B and Grade 7 7.11B tables, recut (polish fixes lane, 04) | `ff820fb7800e` | tree `6a017329c389` on 03 | TAKE. Only the two test files moved. 3,308 nearby tests, 0 fail, and the weaker rule is mended. |
 
 **Tests lost in #988** (`45f9341d7` to `8397800f1`, everything under `tests/`): the two above, and one check left without a test,
 now FT-11. I had approved the patch that dropped them. Every other test or assertion removed there has an equal or stronger one in its place.
