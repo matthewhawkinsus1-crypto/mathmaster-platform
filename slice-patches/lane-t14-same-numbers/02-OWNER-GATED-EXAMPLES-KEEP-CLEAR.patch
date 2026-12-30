@@ -75,12 +75,12 @@ index 000000000..92b69fc9b
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 new file mode 100644
-index 000000000..fbe6ef6f4
+index 000000000..c94cd9c2e
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"36d9c3f9e0b4a139","at":"+1,184 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"2ad54989996979dd","at":"+1,184 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
 new file mode 100644
@@ -179,7 +179,7 @@ index 000000000..8899001f1
 +export const ownContextOf = (questions) => (questions && known.get(questions)) || null;
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
 new file mode 100644
-index 000000000..8c4ba9505
+index 000000000..39ee80888
 --- /dev/null
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
 @@ -0,0 +1,184 @@
@@ -266,7 +266,7 @@ index 000000000..8c4ba9505
 +  return [...new Set([...held, ...pointsIn(question.prompt)].map(String))];
 +};
 +// "Between which two whole numbers is $√50$?" is not "Simplify $√50$.": where one problem asks that alone, and the other does not ask it, one expression is not one problem.
-+const OTHER_TASK = /\b(?:simplif|multipl|divid|add|subtract|factor|expand|rewrit|writ|express|exact|evaluat|solv|find|graph|round|estimat|decimal|tenth|hundredth)/i;
++const OTHER_TASK = /\b(?:simpl|multipl|divid|add|subtract|factor|expand|rewrit|writ|express|exact|evaluat|solv|find|graph|round|estimat|decimal|tenth|hundredth)/i;
 +const betweenIn = (prompt) => {
 +  const asks = /\bbetween\b/i.test(prompt) && /\b(?:whole\s+numbers?|integers?)\b/i.test(prompt);
 +  return { asks, alone: asks && !OTHER_TASK.test(prompt) && prompt.split(/[.?!](?=\s|$)/).filter((sentence) => /[a-z]/i.test(sentence)).length === 1 };
@@ -383,10 +383,10 @@ index 000000000..9cc923b1f
 +export const EXAMPLES_KEEP_CLEAR = false;
 diff --git a/tests/platform/examplesKeepClear.test.mjs b/tests/platform/examplesKeepClear.test.mjs
 new file mode 100644
-index 000000000..63aaa57d9
+index 000000000..cfdcb7481
 --- /dev/null
 +++ b/tests/platform/examplesKeepClear.test.mjs
-@@ -0,0 +1,316 @@
+@@ -0,0 +1,317 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
 +import { readdirSync, readFileSync } from 'node:fs';
@@ -524,7 +524,7 @@ index 000000000..63aaa57d9
 +    'Think of squares. Between what whole numbers is $\\sqrt{ 50 }$?', 'Which two whole numbers is $\\sqrt{50}$ between?', 'Name the two consecutive integers $\\sqrt{50}$ lies between.',
 +    'Simplify $\\sqrt{50}$. Then say between which two whole numbers it lies.',
 +  ]) assert.ok(matches(whole, { prompt }) && matches(prompt, { prompt: whole }), `the same thing asked, alone or not: ${prompt}`);
-+  for (const both of ['Simplify $\\sqrt{50}$. Then say between which two whole numbers it lies.', 'Simplify $\\sqrt{50}$ and say which two whole numbers it is between.']) {
++  for (const both of ['Simplify $\\sqrt{50}$. Then say between which two whole numbers it lies.', 'Simplify $\\sqrt{50}$ and say which two whole numbers it is between.', 'Between which two whole numbers is $\\sqrt{50}$? Which perfect square is inside it?']) {
 +    assert.ok(matches('Simplify $\\sqrt{50}$.', { prompt: both }) && matches(both, { prompt: 'Simplify $\\sqrt{50}$.' }), `a problem that asks both: ${both}`);
 +  }
 +  assert.ok(matches('Simplify $\\sqrt{50}$.', { prompt: 'Simplify it.', latex: '\\sqrt{50}' }), 'the expression is in the latex field');
@@ -575,6 +575,7 @@ index 000000000..63aaa57d9
 +  assert.ok(!holds(story, asks('Which of 3 and 10 is it?', 1, 2)), 'a story that has most numbers in it');
 +  assert.ok(!holds({ prompt: 'Solve $2x + 3 = 9$.', steps: [{ show: '$x = 4$' }], answer: '' }, asks('Add 2 to 3, or to 9.', 4)), 'small numbers are in every problem');
 +  assert.ok(!holds({ ...simplify, steps: [{ show: '$16\\sqrt{2}$' }], answer: '$16\\sqrt{2}$' }, garden(72, '6√2', 8, 9)), 'a part of a longer number is not it');
++  assert.ok(!holds({ ...simplify, steps: [{ show: '$6\\sqrt{25}$' }], answer: '$6\\sqrt{25}$' }, garden(72, '6√2', 8, 9)), 'nor the start of one');
 +});
 +
 +test('where every example matches, none plays; with nothing to compare, nothing changes', () => {

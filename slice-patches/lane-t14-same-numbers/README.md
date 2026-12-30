@@ -7,8 +7,8 @@ They go on the launch line's tip `ad2e1ba374aa` with trial 02 to 60 of `slice-pa
 | `01-ONE-EXAMPLE-FOR-EVERYONE.patch` | `6eb687277e71e4a10761d5f766c7ce2e1fe106424bcdfb02feefd52cfea9a0d5` | `49ded93b210f` | `6e849c67fbe9` |
 | `01b-LINES-GIVEN-IN-WORDS.patch` | `53155c73c516cb041f7d5c18dbf7d092d84287280d65cb32186aab05405ef402` | `6e849c67fbe9` | `135d7059f56c` |
 | `01c-PROMPTS-INSIDE-A-QUESTION.patch` | `bde20251f905b61f367ca563ae1d20e34dc962c9363902efc54a754c571832b4` | `135d7059f56c` | `52720b9c1d95` |
-| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `7f4af9681ec2554e440e8b0283ce2dd8f2ec189ce6ac79c413035f772df4d28e` | `52720b9c1d95` | `196acdfd700b` |
-| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `b6548ed338968e62ce1a22094c8bafe14125930c44500c16b6c97076606640ad` | `196acdfd700b` | `8339ff58577c` |
+| `02-OWNER-GATED-EXAMPLES-KEEP-CLEAR.patch` | `da8b71079e47a5a46914f44257cc6a4225864e2c4a1dbb0ce2cf9eaa8a20232d` | `52720b9c1d95` | `87749880ceda` |
+| `03-OWNER-GATED-PRACTICE-KEEPS-CLEAR.patch` | `16ce62bae610d19d89d02520c8a66146808370c8c0d6ee8f15deef27cef3b04b` | `87749880ceda` | `605638ae9a13` |
 
 **01**, switch `NOTES_FIXED_EXAMPLE`. What it is, the counts, the line the integrator would add, and the proposal to choose once and save: `docs/plans/2026-12-30-same-numbers-for-watch-it.md`, in the patch.
 

@@ -72,13 +72,13 @@ index 9c9ad3da8..f254e5b53 100644
  {"key":"d525e9e87fcb5808","at":"+99","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
-index fbe6ef6f4..5ad04150d 100644
+index c94cd9c2e..c9140c3c2 100644
 --- a/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/clearOfOwn.js.json
 @@ -1,3 +1,3 @@
  [
--{"key":"36d9c3f9e0b4a139","at":"+1,184 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
-+{"key":"353e72945b468ae5","at":"+1,219 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
+-{"key":"2ad54989996979dd","at":"+1,184 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
++{"key":"8a4cd83d6e4d3f0c","at":"+1,219 (added)","box":"b","what":"A worked example or a drawn practice problem is never one of the student's own questions, behind EXAMPLES_KEEP_CLEAR, which is off; notes/examples-keep-clear.md"}
  ]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/examplesKeepClearSwitch.js.json
 index 46cf5295a..b6f2ce82a 100644
@@ -150,7 +150,7 @@ index 1491127af..5eb161eca 100644
      // eslint-disable-next-line react-hooks/exhaustive-deps
      [question, seed, done],
 diff --git a/src/platform/supports/workedExample/clearOfOwn.js b/src/platform/supports/workedExample/clearOfOwn.js
-index 8c4ba9505..845b17d4d 100644
+index 39ee80888..2f832a21a 100644
 --- a/src/platform/supports/workedExample/clearOfOwn.js
 +++ b/src/platform/supports/workedExample/clearOfOwn.js
 @@ -10,6 +10,9 @@
