@@ -1,0 +1,530 @@
+From 9503b4f11246e16dbc7b64d20e6b10703becf7b5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 30 Dec 2026 15:56:28 +0000
+Subject: [PATCH] On a phone a teacher may choose full screen, or a laptop's
+ layout: switched off
+
+Two rows in the account menu, and a way back that keeps a finger's size at any
+zoom. Only by a press, never for a student or a secure Test.
+
+Claude-Session: https://claude.ai/code/session_01L3q7PNbVUnWVwL3FwMPm7U
+---
+ .../switch-ledger/notes/phone-view-choices.md |   9 ++
+ .../teacher/next/TeacherTopBar.jsx.json       |   5 +-
+ .../phoneView/PhoneViewChoices.jsx.json       |   3 +
+ .../teacher/phoneView/desktopView.js.json     |   3 +
+ .../teacher/phoneView/phoneViewSwitch.js.json |   3 +
+ src/components/teacher/next/TeacherTopBar.jsx |  11 +-
+ .../teacher/phoneView/PhoneViewChoices.jsx    |  64 ++++++++
+ src/platform/teacher/phoneView/desktopView.js |  62 ++++++++
+ .../teacher/phoneView/phoneViewSwitch.js      |   8 +
+ .../teacherWorkflow/phoneView.vite.config.mjs |  14 ++
+ .../teacherWorkflow/phoneViewChoices.mjs      | 141 ++++++++++++++++++
+ tests/platform/phoneViewChoices.test.mjs      |  74 +++++++++
+ 12 files changed, 394 insertions(+), 3 deletions(-)
+ create mode 100644 docs/plans/switch-ledger/notes/phone-view-choices.md
+ create mode 100644 docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json
+ create mode 100644 docs/plans/switch-ledger/src/platform/teacher/phoneView/phoneViewSwitch.js.json
+ create mode 100644 src/components/teacher/phoneView/PhoneViewChoices.jsx
+ create mode 100644 src/platform/teacher/phoneView/desktopView.js
+ create mode 100644 src/platform/teacher/phoneView/phoneViewSwitch.js
+ create mode 100644 tests/browser/teacherWorkflow/phoneView.vite.config.mjs
+ create mode 100644 tests/browser/teacherWorkflow/phoneViewChoices.mjs
+ create mode 100644 tests/platform/phoneViewChoices.test.mjs
+
+diff --git a/docs/plans/switch-ledger/notes/phone-view-choices.md b/docs/plans/switch-ledger/notes/phone-view-choices.md
+new file mode 100644
+index 000000000..871412efe
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/phone-view-choices.md
+@@ -0,0 +1,9 @@
++# A teacher's two choices on a phone: Full screen, and Desktop view (track 9)
++
++Box **b**: behind `PHONE_VIEW_CHOICES` (`src/platform/teacher/phoneView/phoneViewSwitch.js`), off as shipped. With it off the built site is the base's, byte for byte. The owner's questions FS1 to FS3, DV1 to DV5 and BOTH are open (`docs/handoffs/lanes/track-9-full-screen.md` on the lane's branch).
++
++**On:** in the new teacher view, on a phone, the account menu has "Full screen" and "Desktop view". Both only by a press; both remembered on that phone. Desktop view gives the page a small laptop's width, 1024; "Phone view" stands at the foot of what is seen, a finger's size at any zoom, and leaves it. An iPhone, which has no full screen for a page, is told to use the Home Screen.
++
++**Never:** by itself, on a tablet or a laptop, for a student, or in a secure Test: the choice lasts only while the teacher's own bar is drawn. Full screen keeps its one owner, `studentFullScreen.js`, which is not changed.
++
++Held by `tests/platform/phoneViewChoices.test.mjs` and `tests/browser/teacherWorkflow/phoneViewChoices.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+index 139aaa21b..9228b3ad0 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/next/TeacherTopBar.jsx.json
+@@ -1,7 +1,10 @@
+ [
+ {"key":"0e22047a9cf21e60","at":"+27","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
+ {"key":"20810ff389747018","at":"+25","box":"c","what":"The same name in the account menu, worked out here from the user instead of in the workspace"},
++{"key":"21784cf64919ed64","at":"+113,6","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"},
+ {"key":"2b2085ab17fbfc33","at":"+16","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"503c9e5389cfc469","at":"+15","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"},
+ {"key":"9f0e779ab390d022","at":"+28","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
+-{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"}
++{"key":"bb10cae5321757f1","at":"+114,2","box":"a","what":"NEEDS THE OWNER'S YES. New view only: the account menu says which build this browser runs"},
++{"key":"ebd61821821ac744","at":"+22,2","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json b/docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
+new file mode 100644
+index 000000000..443ca351a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/phoneView/PhoneViewChoices.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a604a06dda9ed942","at":"+1,64 (added)","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json b/docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json
+new file mode 100644
+index 000000000..a92a1f5a6
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/phoneView/desktopView.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"a01854c0925ba74c","at":"+1,62 (added)","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/teacher/phoneView/phoneViewSwitch.js.json b/docs/plans/switch-ledger/src/platform/teacher/phoneView/phoneViewSwitch.js.json
+new file mode 100644
+index 000000000..f0f2d9731
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/teacher/phoneView/phoneViewSwitch.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"58150715bb9d8f95","at":"+1,8 (added)","box":"b","what":"A teacher's Full screen and Desktop view on a phone: behind PHONE_VIEW_CHOICES, off as shipped (notes/phone-view-choices.md)"}
++]
+diff --git a/src/components/teacher/next/TeacherTopBar.jsx b/src/components/teacher/next/TeacherTopBar.jsx
+index c723b5e1f..4aa5412fc 100644
+--- a/src/components/teacher/next/TeacherTopBar.jsx
++++ b/src/components/teacher/next/TeacherTopBar.jsx
+@@ -12,13 +12,15 @@
+  * where the screen can answer for all of them (app/screenScopes.js
+  * `allowAllClasses`), as the classic class bar.
+  */
+-import { useEffect, useRef } from 'react';
++import { Suspense, lazy, useEffect, useRef } from 'react';
+ import { formatBuildStamp } from '../../../platform/runtime/buildInfo.js';
+ import { classToOpenOn, orderClassesForChooser, placeForTab } from '../../../platform/teacher/nextView/teacherPlaces.js';
+ import '../teacherWorkspace.css';
+ import './teacherNext.css';
+ 
+ const ALL = '__all__';
++// "Full screen" and "Desktop view" on a phone (platform/teacher/phoneView/phoneViewSwitch.js), off as shipped: folded out.
++const PhoneViewChoices = globalThis.__PHONE_VIEW_CHOICES__ ? lazy(() => import('../phoneView/PhoneViewChoices.jsx').catch(() => ({ default: () => null }))) : null;
+ 
+ export default function TeacherTopBar({
+   activeTab, activeView = null, onSelectTab, classes = [], activeClassId = null, onSelectClass, onFind, allowAllClasses = true,
+@@ -108,7 +110,12 @@ export default function TeacherTopBar({
+             <span className="tn-icon" data-icon="account" aria-hidden="true" />
+           </summary>
+           <div className="tn-menu__list">
+-            {userLabel && <div className="tn-menu__who">{userLabel}</div>}
++            {globalThis.__PHONE_VIEW_CHOICES__ ? (
++              <>
++                {userLabel && <div className="tn-menu__who">{userLabel}</div>}
++                <Suspense fallback={null}><PhoneViewChoices userId={user.uid} itemClass="tn-menu__item" onChosen={run(() => {})} /></Suspense>
++              </>
++            ) : userLabel && <div className="tn-menu__who">{userLabel}</div>}
+             <button type="button" className="tn-menu__item" onClick={run(onClassicView)}>Classic view</button>
+             {onAdministration && <button type="button" className="tn-menu__item" onClick={run(onAdministration)}>Administration</button>}
+             <button type="button" className="tn-menu__item tn-menu__item--danger" onClick={run(onLogout)}>Log out</button>
+diff --git a/src/components/teacher/phoneView/PhoneViewChoices.jsx b/src/components/teacher/phoneView/PhoneViewChoices.jsx
+new file mode 100644
+index 000000000..e960a6204
+--- /dev/null
++++ b/src/components/teacher/phoneView/PhoneViewChoices.jsx
+@@ -0,0 +1,64 @@
++/*
++ * A TEACHER'S TWO CHOICES ON A PHONE (platform/teacher/phoneView/phoneViewSwitch.js, off as shipped): two rows for the
++ * account menu, and the way out of Desktop view.
++ *
++ * The rows are offered on a phone only. Full screen is the student view's own hook, so full screen has one owner
++ * (studentFullScreen.js); an iPhone, which has none for a page, is told the way there instead.
++ */
++import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
++import { createPortal } from 'react-dom';
++import { fullScreenOffered, useStudentFullScreen } from '../../../platform/student/nextView/studentFullScreen.js';
++import { footOfWhatIsSeen, holdDesktopView, isPhoneGlass, readDesktopView, saveDesktopView } from '../../../platform/teacher/phoneView/desktopView.js';
++
++const HOME_SCREEN_WORDS = 'For full screen on an iPhone, add MathMaster to your Home Screen';
++const isIphone = () => /iPhone|iPod/.test(window.navigator.userAgent || '');
++const opensFromHomeScreen = () => window.navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)')?.matches === true;
++
++/** "Phone view": a finger's size at the foot of what is seen, at any zoom. */
++function LeaveDesktopView({ onLeave }) {
++  const ref = useRef(null);
++  useLayoutEffect(() => {
++    const place = () => {
++      const { unit, left, bottom } = footOfWhatIsSeen();
++      Object.assign(ref.current.style, {
++        left: `${left}px`, top: `${bottom - 60 * unit}px`, minHeight: `${48 * unit}px`, padding: `0 ${22 * unit}px`,
++        borderWidth: `${2 * unit}px`, borderRadius: `${24 * unit}px`, fontSize: `${16 * unit}px`,
++      });
++    };
++    place();
++    const seen = window.visualViewport;
++    const events = ['resize', 'scroll'];
++    events.forEach((name) => { seen?.addEventListener(name, place); window.addEventListener(name, place); });
++    return () => events.forEach((name) => { seen?.removeEventListener(name, place); window.removeEventListener(name, place); });
++  }, []);
++  return createPortal(
++    <button
++      ref={ref}
++      type="button"
++      data-leave-desktop-view=""
++      onClick={onLeave}
++      style={{ position: 'fixed', zIndex: 12000, transform: 'translateX(-50%)', borderStyle: 'solid', borderColor: 'var(--mm-primary-text)', background: 'var(--mm-surface)', color: 'var(--mm-primary-text)', fontFamily: 'inherit', fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' }}
++    >Phone view</button>,
++    document.body,
++  );
++}
++
++/** `itemClass` the menu's own row, `onChosen` closes the menu, `userId` whose full-screen choice is remembered. */
++export default function PhoneViewChoices({ userId = null, itemClass = '', onChosen = () => {} }) {
++  const [phone] = useState(isPhoneGlass);
++  const [desktop, setDesktop] = useState(() => phone && readDesktopView());
++  const full = useStudentFullScreen({ studentId: userId ? `teacher:${userId}` : null });
++  useLayoutEffect(() => (desktop ? holdDesktopView() : undefined), [desktop]);
++  const choose = useCallback((on) => { saveDesktopView(on); setDesktop(on); onChosen(); }, [onChosen]);
++  const [iphone] = useState(() => phone && isIphone() && !fullScreenOffered() && !opensFromHomeScreen());
++  useEffect(() => () => full.leave({ keep: true }), [full.leave]);
++  if (!phone) return null;
++  return (
++    <>
++      {full.offered && <button type="button" className={itemClass} data-student-full-screen={full.on ? 'on' : 'off'} onClick={() => { onChosen(); full.toggle(); }}>{full.on ? 'Exit full screen' : 'Full screen'}</button>}
++      {iphone && <p style={{ margin: 0, padding: '8px 10px', maxWidth: 220, fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{HOME_SCREEN_WORDS}</p>}
++      <button type="button" className={itemClass} data-desktop-view={desktop ? 'on' : 'off'} onClick={() => choose(!desktop)}>{desktop ? 'Phone view' : 'Desktop view'}</button>
++      {desktop && <LeaveDesktopView onLeave={() => choose(false)} />}
++    </>
++  );
++}
+diff --git a/src/platform/teacher/phoneView/desktopView.js b/src/platform/teacher/phoneView/desktopView.js
+new file mode 100644
+index 000000000..ffb60a8fc
+--- /dev/null
++++ b/src/platform/teacher/phoneView/desktopView.js
+@@ -0,0 +1,62 @@
++/*
++ * DESKTOP VIEW: A LAPTOP'S LAYOUT ON A PHONE, ONLY WHEN IT IS ASKED FOR.
++ *
++ * The page's own viewport line is given a laptop's width, so every screen lays itself out as on a small laptop and the
++ * phone draws it small; one pinches to read it. Nothing is drawn twice and no screen knows of it.
++ *
++ * - Never by itself: a press turns it on. This phone remembers it until it is left.
++ * - It lasts only while the teacher's screens hold it (`holdDesktopView`). Signing out, or a student signing in on the
++ *   same phone, gives the page its own line back, so no student and no secure Test ever has it.
++ * - 1024, not 1280: the same layout, drawn a quarter larger.
++ */
++export const DESKTOP_VIEW_KEY = 'mathmaster:teacherPhone:desktopView';
++export const DESKTOP_VIEW_WIDTH = 1024;
++/** Narrower than this, one way or the other, the glass itself is a phone's. A tablet has the laptop's layout already. */
++export const PHONE_GLASS_BELOW = 600;
++
++const theWindow = () => (typeof window !== 'undefined' ? window : null);
++const storageOf = (win) => { try { return win?.localStorage || null; } catch { return null; } };
++
++/** By the glass and the finger, never by the page's width: that is what the choice changes. */
++export const isPhoneGlass = (win = theWindow()) => {
++  const sides = [Number(win?.screen?.width), Number(win?.screen?.height)].filter((side) => side > 0);
++  return sides.length === 2 && Math.min(...sides) < PHONE_GLASS_BELOW && win.matchMedia?.('(pointer: coarse)')?.matches === true;
++};
++
++export const readDesktopView = (win = theWindow()) => {
++  try { return storageOf(win)?.getItem(DESKTOP_VIEW_KEY) === 'on'; } catch { return false; }
++};
++export const saveDesktopView = (on, win = theWindow()) => {
++  try {
++    if (on) storageOf(win)?.setItem(DESKTOP_VIEW_KEY, 'on');
++    else storageOf(win)?.removeItem(DESKTOP_VIEW_KEY);
++  } catch { /* blocked storage: the choice lasts this page only */ }
++};
++
++/** Gives the page a laptop's width. Returns what gives it back its own line, word for word. */
++export const holdDesktopView = (win = theWindow()) => {
++  const line = win?.document?.querySelector('meta[name="viewport"]');
++  if (!line) return () => {};
++  const own = line.getAttribute('content');
++  line.setAttribute('content', `width=${DESKTOP_VIEW_WIDTH}`);
++  let held = true;
++  return () => {
++    if (!held) return;
++    held = false;
++    line.setAttribute('content', own);
++  };
++};
++
++/**
++ * Where a control must stand to keep a finger's size, at the foot of what is seen, however far the page is zoomed.
++ * In the page's own pixels, for an element with a fixed position.
++ */
++export const footOfWhatIsSeen = (win = theWindow()) => {
++  const seen = win?.visualViewport;
++  const scale = Number(seen?.scale) > 0 ? Number(seen.scale) : 1;
++  return {
++    unit: 1 / scale,
++    left: Number(seen?.offsetLeft || 0) + Number(seen?.width || win?.innerWidth || 0) / 2,
++    bottom: Number(seen?.offsetTop || 0) + Number(seen?.height || win?.innerHeight || 0),
++  };
++};
+diff --git a/src/platform/teacher/phoneView/phoneViewSwitch.js b/src/platform/teacher/phoneView/phoneViewSwitch.js
+new file mode 100644
+index 000000000..0a7d1cdb4
+--- /dev/null
++++ b/src/platform/teacher/phoneView/phoneViewSwitch.js
+@@ -0,0 +1,8 @@
++/*
++ * A TEACHER'S TWO CHOICES ON A PHONE, "Full screen" and "Desktop view": THEIR ONE SWITCH.
++ *
++ * OFF as shipped. The build turns it into globalThis.__PHONE_VIEW_CHOICES__ (vite.config.js), so set to false the
++ * built files are byte for byte what they were without them. In node, where nothing defines it, it reads undefined:
++ * off as well. Turning it on is the owner's decision. tests/platform/phoneViewChoices.test.mjs holds it false.
++ */
++export const PHONE_VIEW_CHOICES = false;
+diff --git a/tests/browser/teacherWorkflow/phoneView.vite.config.mjs b/tests/browser/teacherWorkflow/phoneView.vite.config.mjs
+new file mode 100644
+index 000000000..9fbcdc154
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/phoneView.vite.config.mjs
+@@ -0,0 +1,14 @@
++/*
++ * The teacher-workflow harness (vite.config.mjs, the real app with in-memory fakes) with a teacher's two choices on a
++ * phone switched ON, for phoneViewChoices.mjs. Test only: the shipped switch
++ * (src/platform/teacher/phoneView/phoneViewSwitch.js) stays false.
++ *
++ *   npx vite --config tests/browser/teacherWorkflow/phoneView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort
++ */
++import base from './vite.config.mjs';
++
++export default {
++  ...base,
++  define: { ...base.define, 'globalThis.__PHONE_VIEW_CHOICES__': 'true' },
++  cacheDir: `${base.cacheDir}-phone-view`,
++};
+diff --git a/tests/browser/teacherWorkflow/phoneViewChoices.mjs b/tests/browser/teacherWorkflow/phoneViewChoices.mjs
+new file mode 100644
+index 000000000..f0a270b37
+--- /dev/null
++++ b/tests/browser/teacherWorkflow/phoneViewChoices.mjs
+@@ -0,0 +1,141 @@
++// A TEACHER'S TWO CHOICES ON A PHONE, IN THE REAL APP: Full screen, and Desktop view.
++//
++//   npx vite --config tests/browser/teacherWorkflow/phoneView.vite.config.mjs --host 127.0.0.1 --port 5290 --strictPort &
++//   node tests/browser/teacherWorkflow/phoneViewChoices.mjs     (PHONE_VIEW_ORIGIN, PLAYWRIGHT_MODULE, CHROMIUM_PATH, SHOTS)
++//
++// At 390, 360 and 844 by 390: nothing changes until a press; Desktop view draws the laptop's layout; "Phone view" is a
++// finger's size and can be pressed there, also zoomed in; what was typed is still there after both changes; a reload
++// remembers it; signing out gives the page its own line back. Full screen is asked for by a press only, and an iPhone,
++// which has none for a page, gets the words instead. A laptop and a tablet are offered neither. Exit code 1 if not.
++import { mkdirSync } from 'node:fs';
++import path from 'node:path';
++import { newSchoolContext } from './schoolClock.mjs';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const ORIGIN = process.env.PHONE_VIEW_ORIGIN || 'http://127.0.0.1:5290';
++const SHOTS = process.env.SHOTS || '';
++if (SHOTS) mkdirSync(SHOTS, { recursive: true });
++const browser = await chromium.launch({ args: ['--no-sandbox'], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
++const failures = [];
++const check = (ok, label, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`); if (!ok) failures.push(label); };
++const OWN_LINE = 'width=device-width, initial-scale=1.0';
++const state = (page) => page.evaluate(() => {
++  const rail = document.querySelector('.tn-rail');
++  const leave = document.querySelector('[data-leave-desktop-view]');
++  const seen = window.visualViewport;
++  const box = leave?.getBoundingClientRect();
++  const middle = box && document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
++  return {
++    line: document.querySelector('meta[name=viewport]').content, width: window.innerWidth, scale: seen.scale,
++    laptop: rail ? getComputedStyle(rail).position !== 'fixed' : null, full: Boolean(document.fullscreenElement),
++    sideways: document.documentElement.scrollWidth - window.innerWidth, moved: Math.round(seen.offsetLeft + seen.offsetTop),
++    leave: box ? { height: Math.round(box.height * seen.scale), pressed: middle === leave, inSight: box.left >= seen.offsetLeft - 1 && box.right <= seen.offsetLeft + seen.width + 1 && box.bottom <= seen.offsetTop + seen.height + 1 } : null,
++  };
++});
++const open = async (width, height, { touch = true, noFullScreen = false, userAgent } = {}) => {
++  const context = await newSchoolContext(browser, { viewport: { width, height }, screen: { width, height }, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch, ...(userAgent ? { userAgent } : {}) });
++  await context.addInitScript((none) => {
++    localStorage.setItem('mathmaster:newTeacherView:harness-teacher-uid', 'on');
++    if (none) Object.defineProperty(Document.prototype, 'fullscreenEnabled', { get: () => false });
++  }, noFullScreen);
++  const page = await context.newPage();
++  page.on('pageerror', (error) => check(false, `${width}x${height}: no page error`, error.message.slice(0, 200)));
++  page.setDefaultTimeout(30000);
++  await page.goto(`${ORIGIN}/tests/browser/teacherWorkflow/index.html?reset=1&p3Over=1`, { timeout: 120000 });
++  await page.locator('.tn-home').first().waitFor({ timeout: 90000 });
++  return { context, page };
++};
++// Two fingers drawn apart. A touch is given in the page's own pixels, 1024 across in desktop view.
++const pinchIn = async (context, page, width, height) => {
++  const cdp = await context.newCDPSession(page);
++  const unit = 1024 / width;
++  const fingers = (apart) => [-1, 1].map((side, id) => ({ x: (width / 2 + side * apart) * unit, y: (height / 2) * unit, id }));
++  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(30) });
++  for (let apart = 34; apart <= 90; apart += 4) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(apart) }); await page.waitForTimeout(16); }
++  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++  await page.waitForTimeout(500);
++  // Then one finger, to look at another part of the page.
++  const finger = (step) => [{ x: (width * 0.7 - step) * unit, y: (height * 0.7 - step) * unit, id: 0 }];
++  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger(0) });
++  for (let step = 12; step <= Math.min(width, height) * 0.5; step += 12) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: finger(step) }); await page.waitForTimeout(16); }
++  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
++  await page.waitForTimeout(700);
++};
++const menu = async (page) => { await page.locator('summary[aria-label="Account menu"]').click(); await page.locator('.tn-menu[open]').waitFor(); };
++
++for (const [width, height] of [[390, 844], [360, 740], [844, 390]].filter(([w]) => !process.env.PHONE_VIEW_ONLY || String(w) === process.env.PHONE_VIEW_ONLY)) {
++  const at = `${width}x${height}`;
++  const { context, page } = await open(width, height);
++  const before = await state(page);
++  check(before.line === OWN_LINE && !before.full && !before.leave, `${at}: nothing changes until it is asked for`);
++  await menu(page);
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `menu-${at}.png`) });
++  await page.locator('[data-desktop-view]').click();
++  await page.waitForFunction(() => window.innerWidth === 1024);
++  await page.waitForTimeout(400);
++  let now = await state(page);
++  check(now.laptop === true && now.sideways <= 0, `${at}: Desktop view draws the laptop's layout, nothing off the side`, JSON.stringify(now));
++  check(now.leave?.height >= 44 && now.leave.pressed && now.leave.inSight, `${at}: "Phone view" is a finger's size and can be pressed`, JSON.stringify(now.leave));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `desktop-${at}.png`) });
++  // Pinched in, somewhere else on the page.
++  const whole = now.scale;
++  await pinchIn(context, page, width, height);
++  now = await state(page);
++  check(now.scale > whole * 1.5 && now.moved > 20 && now.leave?.height >= 44 && now.leave.height <= 56 && now.leave.inSight && now.leave.pressed, `${at}: the same when pinched in and moved about`, JSON.stringify([now.scale, now.moved, now.leave]));
++  await page.reload();
++  await page.locator('.tn-home').first().waitFor({ timeout: 90000 });
++  await page.waitForFunction(() => window.innerWidth === 1024, null, { timeout: 10000 }).catch(() => {});
++  check((await state(page)).width === 1024, `${at}: a reload remembers it`);
++  // What is typed is kept, both ways.
++  await page.locator('.tn-find').click();
++  const typed = page.getByRole('dialog').locator('input').first();
++  await typed.fill('Period 3');
++  await page.locator('[data-leave-desktop-view]').evaluate((button) => button.click());
++  await page.waitForFunction((wide) => window.innerWidth === wide, width);
++  now = await state(page);
++  check(now.line === OWN_LINE && !now.leave && await typed.inputValue() === 'Period 3', `${at}: "Phone view" gives the page its own line back, and what was typed stays`, now.line);
++  await page.keyboard.press('Escape');
++  await menu(page);
++  await page.locator('[data-desktop-view]').click();
++  await page.waitForFunction(() => window.innerWidth === 1024);
++  await page.waitForTimeout(400);
++  await page.locator('[data-leave-desktop-view]').tap();
++  await page.waitForFunction((wide) => window.innerWidth === wide, width, { timeout: 5000 }).catch(() => {});
++  check((await state(page)).line === OWN_LINE && await page.evaluate(() => !localStorage.getItem('mathmaster:teacherPhone:desktopView')), `${at}: a finger on "Phone view" leaves it, and this phone forgets it`);
++  await menu(page);
++  await page.locator('[data-student-full-screen]').click();
++  await page.waitForTimeout(500);
++  now = await state(page);
++  check(now.full, `${at}: Full screen, on a press`);
++  await menu(page);
++  check(await page.locator('[data-student-full-screen]').innerText() === 'Exit full screen', `${at}: and the row says how to leave`);
++  await page.locator('[data-student-full-screen]').click();
++  await page.waitForTimeout(400);
++  check(!(await state(page)).full, `${at}: and leaves`);
++  await menu(page);
++  await page.locator('[data-desktop-view]').click();
++  await page.waitForFunction(() => window.innerWidth === 1024);
++  await menu(page);
++  await page.getByRole('button', { name: 'Log out' }).click();
++  await page.waitForTimeout(1500);
++  now = await state(page);
++  check(now.line === OWN_LINE && !now.leave, `${at}: signing out gives the page its own line back`, JSON.stringify([now.line, now.leave]));
++  await context.close();
++}
++for (const [label, width, height, options, words] of [
++  ['an iPhone, by its name and with no full screen', 390, 844, { noFullScreen: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' }, [true, true]],
++  ['another phone with no full screen', 390, 844, { noFullScreen: true }, [false, true]],
++  ['a tablet', 768, 1024, {}, [false, false]],
++  ['a laptop', 1366, 768, { touch: false }, [false, false]],
++]) {
++  const { context, page } = await open(width, height, options);
++  await menu(page);
++  await page.waitForTimeout(800);
++  const text = await page.locator('.tn-menu__list').innerText();
++  check(!/Full screen$/m.test(text) && /add MathMaster to your Home Screen/.test(text) === words[0] && /Desktop view/.test(text) === words[1], `${label}: the Home Screen words ${words[0] ? 'yes' : 'no'}, Desktop view ${words[1] ? 'yes' : 'no'}`, text.replace(/\n/g, ' / '));
++  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `menu-${label.replace(/\W+/g, '-')}.png`) });
++  await context.close();
++}
++await browser.close();
++console.log(failures.length ? `\n${failures.length} FAILED` : '\nall checks passed');
++process.exit(failures.length ? 1 : 0);
+diff --git a/tests/platform/phoneViewChoices.test.mjs b/tests/platform/phoneViewChoices.test.mjs
+new file mode 100644
+index 000000000..5f49f0a4c
+--- /dev/null
++++ b/tests/platform/phoneViewChoices.test.mjs
+@@ -0,0 +1,74 @@
++// A TEACHER'S TWO CHOICES ON A PHONE: Full screen, and Desktop view. Off as shipped; a choice, never forced.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
++import { PHONE_VIEW_CHOICES } from '../../src/platform/teacher/phoneView/phoneViewSwitch.js';
++import { DESKTOP_VIEW_KEY, footOfWhatIsSeen, holdDesktopView, isPhoneGlass, readDesktopView, saveDesktopView } from '../../src/platform/teacher/phoneView/desktopView.js';
++
++const phone = ({ width = 390, height = 844, coarse = true, content = 'width=device-width, initial-scale=1.0', storage } = {}) => {
++  const kept = new Map();
++  const line = { content, getAttribute: () => line.content, setAttribute: (name, value) => { assert.equal(name, 'content'); line.content = value; } };
++  return {
++    line,
++    win: {
++      screen: { width, height }, innerWidth: width, innerHeight: height,
++      matchMedia: (query) => ({ matches: query === '(pointer: coarse)' && coarse }),
++      localStorage: storage || { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) },
++      document: { querySelector: (selector) => (selector === 'meta[name="viewport"]' ? line : null) },
++    },
++  };
++};
++
++test('the switch is off as shipped', () => { assert.equal(PHONE_VIEW_CHOICES, false); });
++
++test('a phone is told by its glass and a finger, either way up; a tablet, a laptop and a narrow window are not one', () => {
++  assert.equal(isPhoneGlass(phone().win), true);
++  assert.equal(isPhoneGlass(phone({ width: 844, height: 390 }).win), true);
++  assert.equal(isPhoneGlass(phone({ width: 768, height: 1024 }).win), false);
++  assert.equal(isPhoneGlass(phone({ coarse: false }).win), false);
++  // In desktop view the page is 1024 wide and the glass is still a phone's: the way back stays.
++  assert.equal(isPhoneGlass({ ...phone().win, innerWidth: 1024 }), true);
++  assert.equal(isPhoneGlass(null), false);
++});
++
++test('off until it is chosen, remembered until it is left, and blocked storage breaks nothing', () => {
++  const { win } = phone();
++  assert.equal(readDesktopView(win), false);
++  saveDesktopView(true, win);
++  assert.equal(readDesktopView(win), true);
++  assert.equal(win.localStorage.getItem(DESKTOP_VIEW_KEY), 'on');
++  saveDesktopView(false, win);
++  assert.equal(readDesktopView(win), false);
++  const refuse = () => { throw new Error('blocked'); };
++  const blocked = phone({ storage: { getItem: refuse, setItem: refuse, removeItem: refuse } }).win;
++  assert.doesNotThrow(() => saveDesktopView(true, blocked));
++  assert.equal(readDesktopView(blocked), false);
++});
++
++test('the page is a small laptop wide while it is held, and gets its own line back word for word, once', () => {
++  const { line, win } = phone({ content: 'width=device-width, initial-scale=1.0' });
++  const giveBack = holdDesktopView(win);
++  assert.equal(line.content, 'width=1024', 'and no limit on zooming');
++  giveBack();
++  assert.equal(line.content, 'width=device-width, initial-scale=1.0');
++  line.content = 'changed since';
++  giveBack();
++  assert.equal(line.content, 'changed since');
++  assert.doesNotThrow(() => holdDesktopView({ document: { querySelector: () => null } })());
++});
++
++test('the way back keeps a finger\'s size at the foot of what is seen, at any zoom', () => {
++  const whole = footOfWhatIsSeen({ visualViewport: { scale: 0.38, offsetLeft: 0, offsetTop: 0, width: 1024, height: 2217 } });
++  assert.equal(Math.round(48 * whole.unit * 0.38), 48);
++  assert.deepEqual([whole.left, whole.bottom], [512, 2217]);
++  const zoomed = footOfWhatIsSeen({ visualViewport: { scale: 1, offsetLeft: 600, offsetTop: 900, width: 390, height: 844 } });
++  assert.deepEqual([zoomed.unit, zoomed.left, zoomed.bottom], [1, 795, 1744]);
++});
++
++test('full screen has one owner, and both choices go when the teacher\'s bar does', () => {
++  const code = readFileSync(new URL('../../src/components/teacher/phoneView/PhoneViewChoices.jsx', import.meta.url), 'utf8');
++  assert.match(code, /from '\.\.\/\.\.\/\.\.\/platform\/student\/nextView\/studentFullScreen\.js'/);
++  assert.doesNotMatch(code, /requestFullscreen|exitFullscreen/);
++  assert.match(code, /useLayoutEffect\(\(\) => \(desktop \? holdDesktopView\(\) : undefined\), \[desktop\]\)/);
++  assert.match(code, /useEffect\(\(\) => \(\) => full\.leave\(\{ keep: true \}\), \[full\.leave\]\)/);
++});
+-- 
+2.43.0
+

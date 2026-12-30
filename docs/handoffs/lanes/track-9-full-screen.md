@@ -1,6 +1,6 @@
 # Track 9: full screen, and a desktop view, on a phone
 
-**State, 30 December 2026, 15:50 UTC: step 1 done, nothing is cut.** The questions below are with the lanes lead for the owner. Base: `225bf1b91d64` (tree `73912a073639`) on `claude/lane-after-release-set`. Auditor's page: `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`.
+**State, 30 December 2026: step 1 done; piece 1 is cut, switched off, and with the auditor.** [Its page](../../../slice-patches/track-9/README.md): files, hashes, trees, what ran. The questions below are with the lanes lead for the owner. Base: `225bf1b91d64` (tree `73912a073639`) on `claude/lane-after-release-set`. Auditor's page: `docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`.
 
 ## What each browser allows
 
@@ -51,3 +51,9 @@ Pictures 1 and 3 are mocks on the real screens; 2 is today's screen; 4 is built 
 | **BOTH** | May both choices be missing during a secure Test, so nothing about a Test changes? | yes |
 
 The rows would be in the new teacher view only.
+
+**As built, switched off, the real screens:** the menu, Desktop view, and what an iPhone is told.
+
+![Built](track-9/built-menu-desktop-iphone.jpg)
+
+**Who owns what, agreed with track 8 (15:40 UTC):** that lane has the teacher pages' phone layouts; this one has the two choices, the page's viewport line and the two menu rows. Both go by the page's width.
