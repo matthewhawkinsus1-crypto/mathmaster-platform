@@ -24,9 +24,15 @@ The list has grown since. They apply unchanged on its newer ends too:
 
 On all three, the switch ledger's exit code is 0 over the whole set. After 33b, 874 near platform tests pass and the first load is the same bytes. The four CI jobs below ran on the end tree with E, `384c3d4db62b`.
 
-## Use this: after track 3, `after-track-3/`
+## Use this: the plain files, on the launch list
 
-The integrator's ruling: track 3 goes first. The five files apply unchanged, `git apply --index`, on its newest full end `9273dc6bcb06` (its README's table of 30 December, 12:59 UTC; rebuilt here from its files, same trees).
+**The integrator's ruling of 30 December, 15:37 UTC, in place of the earlier one: track 3 comes after the launch list, and joins onto these.** A to E are on the after-release lane's list as 57r to 57v, unchanged (`3c48a26ae`; tree `eadd2d82bc7a` after 57v).
+
+**After them, as its own step:** `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `d05b72e99a96`: tree `a0b005f158f3` after 57v, `f80d5713ade7` after 61. Q736 is the owner's yes to it going on the line; its release is still the owner's own yes, by number. The same added and removed lines outside `docs` as the audited `7f9f89c876b2`, compared by program; one ledger record is joined. Ledger 0 on both ends, lint 0 and 1,236 related tests pass after 61. **Not ready yet: its browser runs are going, and the audit has not read this cut.**
+
+## For the record: on track 3's end, `after-track-3/`
+
+Made while track 3 was to go first. The five files apply unchanged, `git apply --index`, on its newest full end `9273dc6bcb06` (its README's table of 30 December, 12:59 UTC; rebuilt here from its files, same trees).
 
 | Patch | Tree on `9273dc6bcb06` | On the older end `aa114ec44e07`, where they were cut |
 |---|---|---|
@@ -36,11 +42,9 @@ The integrator's ruling: track 3 goes first. The five files apply unchanged, `gi
 | D | `4b4f7a628c73` | `19b5eb166037` |
 | E | `d28eabf7acee` | `2f44600f096e` |
 
-On `9273dc6bcb06`: switch ledger 0 over the whole set, lint 0, 948 near platform tests pass, first load the same bytes before and after (432,161 / 132,934; 1,997,687 / 622,094; 2,367,175 / 745,933). Four browser jobs are running there.
+On `9273dc6bcb06`: switch ledger 0 over the whole set, lint 0, 948 near platform tests pass, first load the same bytes before and after (432,161 / 132,934; 1,997,687 / 622,094; 2,367,175 / 745,933). `polish-screens` and `teacher-new-view` passed there before the runs were stopped.
 
 **After it, as its own step:** `after-the-visitor-set/HELD-new-view-is-the-standard.patch`, `89892752d5c9`, tree `560c8f467dfa`. **Audit nine: TAKE on this sum. Not ready yet: its last browser runs are going.** Q736 is the owner's yes to it going on the line. Its release is still the owner's own yes, by number. An earlier cut here, `d2111727114e`, was joined from an old copy and must not be used. This one is joined from the audited file `7f9f89c876b2`, and every added and removed line in `src` and `tests` is the same, compared by program. Its notes page keeps both sides and one ledger record is joined. Ledger 0, lint 0, 1,243 related tests pass.
-
-**If track 3 is not under it:** the after-release lane placed the plain A to E as 57r to 57v on its list (`3c48a26ae`), without track 3. For that end take `after-the-visitor-set/without-track-3/HELD-new-view-is-the-standard.patch`, `d05b72e99a96`: tree `a0b005f158f3` after 57v, `f80d5713ade7` after 61. The same added and removed lines outside `docs`; ledger 0 on both, lint 0 and 1,236 related tests pass after 61. The audit has not read this cut yet.
 
 ## What each does
 
