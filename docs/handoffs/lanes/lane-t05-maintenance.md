@@ -1,6 +1,6 @@
 # Track 5: putting the platform into maintenance (`claude/lane-t05-maintenance`)
 
-**Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627c`. Pieces 1 and 2 are cut: `slice-patches/lane-t05-maintenance/README.md` holds the patches, their sha256 and trees. **Audit: TAKE on both at `10ad407e6`, nothing owed** (`docs/handoffs/lanes/audit-t05.md` on `claude/lane-audit-t15c`). READY waits for the whole unit suite.
+**Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, tree `e0e6a530627c`. Pieces 1 and 2 are cut: `slice-patches/lane-t05-maintenance/README.md` holds the patches, their sha256 and trees. **Audit: TAKE on both at `10ad407e6`, nothing owed** (`docs/handoffs/lanes/audit-t05.md` on `claude/lane-audit-t15c`). The whole unit suite has since passed: READY.
 
 ## 1. It is already built, and on the base, switched off
 
@@ -63,7 +63,7 @@ Gaps were found. Detail with the owner.
 | Callable isolation, emulators, whole | 8 of 8. The first whole run failed 3, all in the new file: a set-up fault, mended, and patch 01 cut again |
 | Scheduled jobs, emulator, whole | 30 of 30 |
 | Rules, emulator, whole | 617 of 617 |
-| Whole unit suite, in four shards | Shards 1 and 2: 12,526 passed, 2 skipped, none failed. Shards 3 and 4 are running |
+| Whole unit suite, in four shards | 25,571 tests: 25,569 passed, none failed, 2 skipped (they need the emulator; not this lane's file) |
 | Switch ledger, in one step from `9c9f13f819e7` | 0 on the base and on the branch |
 | Lint | exit 0 |
 | Broken on purpose | 10 breaks, 10 red |
