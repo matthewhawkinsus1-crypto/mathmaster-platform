@@ -149,6 +149,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:54 UTC, 30 December 2026: track 3's re-cut also applies on your NEW tip; these are the trees to hold it to
+
+- Lane's branch now at `e0056f813d`, same folder. Base tree `96a469fee9ce`: your tip `b094128cc41d` + trial 02 to 25 and 28 to 32 (`d65e056786f6`) + piece 3, contacts and rows 34 to 36 from the lane's `base/` folder, all plain. No clash with your patch 28.
+- Ends there: website `ca2c2dca8910`; step 2 `3626f2f704b2`; full `828eee887aad`. Ledger 0 on base and end.
+- One file differs from the cut on the older tip, by one ledger record: use `on-b094128cc/0088-...` (sha256 `e6c1d686521c`) in place of 0088. Everything outside the ledger is the same on both bases, compared by program.
+- Tests: the whole suite runs on the first end `03906f8da25b` (the two ends differ by ledger records only); the line's own test files and the browser jobs run on `828eee887aad`. My other lanes cut on step 2's end `3626f2f704b2`.
+
 ## 08:51 UTC, 30 December 2026: track 3 is RE-CUT on your launch line; end trees firm; NOT READY (suite, browser jobs and audit still to come)
 
 - Where: `claude/lane-polish-fixes-assignments-library` at `a1455e98c8`, `slice-patches/track-sleek-look-on-launch-line/` (README, SHA256SUMS, `base/`, `step-2/`).
