@@ -2,6 +2,8 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+**Changed at 20:28 UTC, 30 December, by the lanes lead:** this audit has track 8's lane B only. Lane C has another auditor; nothing of it was read here.
+
 ## 2026-12-30, 20:15 UTC: track 10's unit evidence is whole; next, track 8's lanes B and C
 
 - **`tests/tools/` on `8b70ba2daaa6`** (track 10, patches 1 to 5): 2,174 tests, 2,174 pass, 0 fail, 0 skipped, with the guard against outside connections that CI loads. With the run below, both unit suites are green on 1 to 5. Still owed there: CI's browser jobs and the emulator suites.
