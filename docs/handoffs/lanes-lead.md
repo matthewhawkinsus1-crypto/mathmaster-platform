@@ -141,6 +141,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 01:01 UTC, 30 December 2026: track 1b, the time-dependent test is a real fault in the made-up school's numbers; ruled
+
+- Lane 1b reproduced it on `cd27235803d7` and tried the cure in the test alone: with the clock held at the test's own moment it is ALWAYS red, 11 different middle scores of 13. The made-up school as delivered has three classes on the same middle score (88). The lane's green runs were luck of the calendar, and its own mutations did not catch it. A second test file, `demoSchoolFilled.test.mjs`, has the same pattern and needs the same hold.
+- On screen: by the lane's reading of the source, not by opening screens, no page prints a class's middle or overall average, so a client cannot see the tie as a number.
+- RULED by me (01:03 UTC): the lane moves the three classes' levels apart in `demoDistrict.js` (in its claim), as few as it takes, so that all 13 differ at the test's moment and on every day of a sweep; the clock is held in both tests; the strict check stays; a sweep over fixed dates is added to the unit suite so it cannot come back by the calendar. Names, class sizes and the script's students stay; if any number the script or a guide quotes would move, it stops and tells me. Audit two then reads it.
+- So track 1b's end `cd27235803d7` and track 1's joined end `2a98bc1cfdc7` will both be replaced. Neither is READY. Lane 1b's browser jobs on the old end: 16 of 27 finished, all pass.
+
 ## 00:57 UTC, 30 December 2026: track 1, the 15 patches are sound on the joined end; two more to come
 
 - Lane 1a, on `2a98bc1cfdc7`: whole suite 25,433 pass, 0 fail, 2 skipped (at a green hour for the time-dependent test of my 00:55 entry); tests/tools 2,165 of 2,165; the teacher guide's walk 60 of 60; lane 1c's check 115 of 115, sealed rig; CI's four browser jobs that open a screen of its patches, 4 of 4, no alarm.
