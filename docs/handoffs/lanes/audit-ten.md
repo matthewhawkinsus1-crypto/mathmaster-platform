@@ -1419,7 +1419,7 @@ At `27bea20eb7cd`. Both sha256 and all four trees are as stated; the ledger exit
 **The integrator's conditions, each tried:**
 
 - **It reads the one settings list.** All 28 settings on it today are offered, and nothing that is not on it is accepted back.
-- **Now and New** are worked out from what is stored. No word of the AI's reaches the screen. I gave it seventeen answers, most of them bad: each became a question, a refusal or nothing.
+- **Now and New** are worked out from what is stored. No word of the AI's reaches the screen. I gave it fifteen bad answers: each became a question or nothing.
 - **Nothing changes before the button.** Asking has no way to save.
 - **Never a plan, a grade already given, or anyone else.** A setting worded as about a plan is left out of what is sent, accepted and saved. Only the caller's own classes, in their own district. New lessons only.
 - **Recorded and undone,** class by class, all or none.
