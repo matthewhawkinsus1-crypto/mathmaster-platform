@@ -3,8 +3,7 @@
 **Now: [a Test the platform pauses keeps its time](../../../slice-patches/platform-pause/README.md)** (Q789). Three patches, with
 their audit.
 
-**A question for the owner.** Q789 covers patch 01. May 02 (the count starts again when the teacher lets the student back in) and 03
-(one press of a key is one event) go out with it? I recommend yes: without 02 one more event pauses the Test again at once.
+The owner's yes covers all three patches (Q789, Q844, Q845).
 
 **Before: [four patches on the launch line's list](../../../slice-patches/after-release/README.md)** (Q262, Q295, Q721). Cut again, audited, and ready to join.
 

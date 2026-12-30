@@ -1,8 +1,8 @@
 # When the platform pauses a Test
 
 **Q789 (yes, 30 December 2026): when the platform itself pauses a Test, the Test's clock stops, and the platform never turns
-it in while it is paused.** Patch 01 is that yes. 02 and 03 are the integrator's order of the same day; Q789's words do not
-name them, so each is a patch of its own and can wait for its own yes. No stored work is graded again.
+it in while it is paused.** Patch 01 is that yes, which he kept in Q844. 02
+and 03 go out with it as patches of their own (Q845). No stored work is graded again. Audit seven: TAKE on all three.
 
 | Patch | What it does |
 | --- | --- |
