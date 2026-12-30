@@ -24,6 +24,8 @@ const WRITES = {
   'set-district-messaging-switches.mjs': ['--execute', '--project', 'demo-x', '--district', 'd', '--family-messaging', 'off', '--operator-email', 'o@x.org', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-writes'],
   'write-demo-people.mjs': ['--execute', '--project', 'demo-x', '--input', out, '--operator-email', 'o@x.org', '--readiness', out, '--out', out, '--plan', 'p', '--operator', 'O', '--confirm', 'c'],
   'undo-demo-people.mjs': ['--execute', '--project', 'demo-x', '--run', out, '--plan', 'p', '--operator-email', 'o@x.org', '--operator', 'O', '--confirm', 'c', '--out', out],
+  'clean-up-readiness-records.mjs': ['--execute', '--line', '19', '--project', 'demo-x', '--district', 'd', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes', '--out', out],
+  'undo-readiness-clean-up.mjs': ['--execute', '--from', 'no-such-run', '--project', 'demo-x', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes', '--out', out],
   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--out', out, '--i-understand-this-rewrites-readers'],
   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--out', out, '--execute', '--i-understand-this-rewrites-tokens'],
 };

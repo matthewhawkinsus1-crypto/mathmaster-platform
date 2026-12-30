@@ -40,6 +40,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/backfill-mastery-scoring.mjs': 'refuses',
   'scripts/backfill-test-cycle-evidence.mjs': 'refuses',
   'scripts/copy-district-settings.mjs': 'plan',
+  'scripts/clean-up-readiness-records.mjs': 'refuses',
   'scripts/count-blank-attempts.mjs': 'refuses',
   'scripts/count-late-arrivals.mjs': 'refuses',
   'scripts/district-readiness.mjs': 'refuses',
@@ -54,6 +55,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/purge-district-data.mjs': 'refuses',
   'scripts/count-labs-not-named-by-lesson.mjs': 'refuses',
   'scripts/count-leftover-accounts.mjs': 'refuses',
+  'scripts/count-readiness-records.mjs': 'refuses',
   'scripts/purge-students.mjs': 'refuses',
   'scripts/repair-match-recognitions.mjs': 'refuses',
   // An offline dry run from the lesson file, which writes its report under
@@ -88,6 +90,7 @@ export const OPERATOR_TOOLS = Object.freeze({
   'scripts/student-identity-repair.mjs': 'refuses',
   'scripts/undo-demo-people.mjs': 'refuses',
   'scripts/undo-district-backfill.mjs': 'refuses',
+  'scripts/undo-readiness-clean-up.mjs': 'refuses',
   'scripts/write-district-record.mjs': 'plan',
   'scripts/set-district-messaging-switches.mjs': 'refuses',
   'scripts/write-demo-people.mjs': 'refuses',

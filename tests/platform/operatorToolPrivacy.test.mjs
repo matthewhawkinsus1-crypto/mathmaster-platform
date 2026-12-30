@@ -36,6 +36,8 @@ const WRITERS = {
   'mark-district-ended.mjs': ['--project', 'demo-x', '--district', 'd', '--ended-at', '2026-10-30', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-writes'],
   'rewrite-record-readers.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--execute', '--plan', 'p', '--operator', 'O', '--i-understand-this-rewrites-readers'],
   'seal-teacher-tokens.mjs': ['--project', 'demo-x', '--confirm-project', 'demo-x', '--key-id', 'k', '--operator', 'O', '--execute', '--i-understand-this-rewrites-tokens'],
+  'clean-up-readiness-records.mjs': ['--execute', '--line', '19', '--project', 'demo-x', '--district', 'd', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes'],
+  'undo-readiness-clean-up.mjs': ['--execute', '--from', 'no-such-run', '--project', 'demo-x', '--count', '1', '--plan', '0123456789abcdef', '--operator', 'O', '--i-understand-this-writes'],
   'report-roster-file.mjs': ['--folder', 'no-such-folder'],
 };
 
@@ -78,7 +80,8 @@ test('each writing tool keeps what it writes private before it writes, and the i
   const umask = spawnSync(process.execPath, ['--input-type=module', '-e', `import { keepOutputPrivate } from './scripts/lib/districtDataCli.mjs'; process.umask(0o022); keepOutputPrivate(); console.log(process.umask().toString(8));`], { cwd: repoRoot, encoding: 'utf8' });
   assert.equal(umask.stdout.trim(), '77');
   for (const name of ['backfill-stamped.jsonl', 'backfill-journal.json', 'claims-backfill-journal.json', 'purge-journal.json', 'not-deleted-changed-since-export.txt',
-    'deletion-certificate.md', 'account-purge-journal.json', 'account-purge-plan.json', 'account-deletion-certificate.md', 'backfill-undo-report.json']) {
+    'deletion-certificate.md', 'account-purge-journal.json', 'account-purge-plan.json', 'account-deletion-certificate.md', 'backfill-undo-report.json',
+    'readiness-clean-up-changes.jsonl', 'readiness-clean-up-receipt.json', 'readiness-clean-up-undo-changes.jsonl', 'readiness-clean-up-undo-receipt.json']) {
     // check-ignore exits non-zero (and execFileSync throws) when the path is not ignored.
     assert.doesNotThrow(() => execFileSync('git', ['check-ignore', '--no-index', '-q', `some-run/${name}`], { cwd: repoRoot, stdio: 'ignore' }), name);
   }
