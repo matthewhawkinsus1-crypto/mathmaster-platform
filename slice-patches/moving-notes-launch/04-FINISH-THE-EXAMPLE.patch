@@ -43,16 +43,16 @@ index 1358f29da..3f8c4c64b 100644
  ]
 diff --git a/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json b/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json
 new file mode 100644
-index 000000000..fbbe275b6
+index 000000000..4cb5e4bf7
 --- /dev/null
 +++ b/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"6759548f1a5d4010","at":"+1,136 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
++{"key":"84dd730bc8fb4cc4","at":"+1,161 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
 +]
 diff --git a/docs/plans/switch-ledger/notes/notes-examples.md b/docs/plans/switch-ledger/notes/notes-examples.md
 new file mode 100644
-index 000000000..230fd5779
+index 000000000..46e9f959c
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/notes-examples.md
 @@ -0,0 +1,20 @@
@@ -71,16 +71,16 @@ index 000000000..230fd5779
 +
 +**What it takes today:** equations in x, whole numbers, at most one x term and one number on each side, one answer. Anything else is refused, nothing is saved, and the teacher is told which kinds it takes.
 +
-+**Never a problem on the assignment:** refused in Pre-Flight, and checked again when the card is drawn and when it is counted, so an equation that becomes a problem later takes its card away. It reads the numbers written in the lesson. A question that gives each student different numbers can still, rarely, give one student the same equation.
++**Never a problem on the assignment:** refused in Pre-Flight, and checked again when the card is drawn and when it is counted, so an equation that becomes a problem later takes its card away. Compared as an equation: either way round, terms in any order, any letter. It reads everything a question shows, but not its hints or answers, and the numbers written in the lesson. A question that gives each student different numbers can still, rarely, give one student the same equation.
 +
 +No grade, attempt or mastery. No new collection, rule, index or callable. Turning it on, with `NOTES_PROGRESS` on: the server's release first, then the website's.
 +
 +Holds it: `tests/platform/notesExamples.test.mjs`; in a browser, `tests/browser/notesExamples.mjs`.
 diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
-index 73efa33bb..29d88cd10 100644
+index 73efa33bb..119a0c12b 100644
 --- a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
 +++ b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
-@@ -1,10 +1,10 @@
+@@ -1,10 +1,11 @@
  [
  {"key":"052d005065e6a425","at":"+20,0","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 +{"key":"079b4e3d8ca228ce","at":"+24,8","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
@@ -93,6 +93,7 @@ index 73efa33bb..29d88cd10 100644
 -{"key":"9cba1d2f42e85a81","at":"+3,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
 -{"key":"ef21938c2f0bedd9","at":"+37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
 +{"key":"453630f7bd159d75","at":"+3,6","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"4dea9179bb962c81","at":"+36","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 +{"key":"807cb176882221e7","at":"+71,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 +{"key":"fd2db72bd29d2832","at":"+18","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
  ]
@@ -126,18 +127,18 @@ index 000000000..ea24e254a
 +{"key":"1d845209e1d4513d","at":"+1,95 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
-index 1f641fea9..0bf9113bf 100644
+index 1f641fea9..3bf2b53cb 100644
 --- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 +++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
 @@ -1,8 +1,11 @@
  [
 -{"key":"1c3a77667f4fd075","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-+{"key":"0c56ffb2d145e259","at":"+1","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 +{"key":"16a6fef0192a322b","at":"+128","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 +{"key":"4e653af47e3d8e2a","at":"+164,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
 +{"key":"7734e4c258ac23e5","at":"+141,20","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"85ab82d660ae17f1","at":"+1","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"886bdfdf8ea354d8","at":"+24,87","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
  {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
-+{"key":"9c59766e17ef09c4","at":"+24,87","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
  {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
 -{"key":"bcb7e2dae4e30012","at":"+95,2","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
  {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
@@ -287,10 +288,10 @@ index 7e41291c9..1b4cfad71 100644
   * question whose results the teacher still holds waits for the release, then
 diff --git a/functions/shared/notesExamples.mjs b/functions/shared/notesExamples.mjs
 new file mode 100644
-index 000000000..49f19502f
+index 000000000..90a4b66c0
 --- /dev/null
 +++ b/functions/shared/notesExamples.mjs
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,161 @@
 +/*
 + * FINISH THE EXAMPLE (NOTES_EXAMPLES): a note card that is a worked equation
 + * with some of it left for the student (docs/plans/2026-12-22-guided-notes-design.md,
@@ -325,7 +326,7 @@ index 000000000..49f19502f
 +
 +/** A plain side, "3x + 3" or "-9" or "7/2", as { x, number, letter }; null for anything else, two like terms included. */
 +const plainSide = (value) => {
-+  const side = text(value).toLowerCase().replace(/[−–]/g, '-').replace(/[\s*$]+/g, '').replace(/\+-/g, '-').replace(/--/g, '+');
++  const side = text(value).toLowerCase().replace(/[−–]/g, '-').replace(/[\s*·⋅$]+/g, '').replace(/\+-/g, '-').replace(/--/g, '+');
 +  const terms = side.match(/[+-]?[^+-]+/g);
 +  if (!terms || terms.join('') !== side || terms.length > 2) return null;
 +  const read = { x: null, number: null, letter: '' };
@@ -410,25 +411,50 @@ index 000000000..49f19502f
 +
 +/* ---------------------------------------- never a problem on the assignment */
 +
-+const PROBLEM_FIELDS = ['prompt', 'equation', 'expression', 'equationLatex'];
-+const problemText = (value) => (typeof value === 'string' ? value.toLowerCase().replace(/[−–]/g, '-').replace(/[\s*$]+/g, '') : '');
-+
-+/** Is this equation, either way round, written in any question of the assignment? A longer number that ends the same is another equation. */
-+export const exampleOnAssignment = (equation, assignment) => {
-+  const sides = problemText(equation).split('=');
-+  const wanted = [sides.join('='), [...sides].reverse().join('=')];
-+  const writtenIn = (problem, key) => {
-+    for (let at = problem.indexOf(key); at >= 0; at = problem.indexOf(key, at + 1)) {
-+      if (!/[\d.+-]/.test(problem[at - 1] || '') && !/^(?:\d|\.\d|[+-]|\/|x)/.test(problem.slice(at + key.length))) return true;
-+    }
-+    return false;
-+  };
-+  return (Array.isArray(assignment?.sections) ? assignment.sections : [])
-+    .flatMap((section) => (Array.isArray(section?.questions) ? section.questions : []))
-+    .some((question) => PROBLEM_FIELDS.some((field) => { const problem = problemText(question?.[field]); return problem && wanted.some((key) => writtenIn(problem, key)); }));
++// What a question says about itself after it is asked, or never shows: not the problem.
++const NOT_THE_PROBLEM = /^(?:solutionReview|hints|guidedNotes|misconceptions|scaffold|attemptFeedback|optionRationales|explanation|generator|sourceConstraints|answer|acceptedAnswers|answerModel|correct)$/;
++const writtenIn = (value) => {
++  if (typeof value === 'string') return value.includes('=') ? [value] : [];
++  if (Array.isArray(value)) return value.flatMap(writtenIn);
++  return value && typeof value === 'object' ? Object.entries(value).flatMap(([key, inside]) => (NOT_THE_PROBLEM.test(key) ? [] : writtenIn(inside))) : [];
 +};
++
++// LaTeX and typed text read one way: \frac{7}{2} is 7/2, {-8} is -8, 2\cdot x is 2x.
++const plainMath = (value) => value.toLowerCase()
++  .replace(/[−–]/g, '-')
++  .replace(/\\[dt]?frac\{(\d+)\}\{(\d+)\}/g, '$1/$2')
++  .replace(/\\(?:cdot|times)(?![a-z])|[·⋅×*]/g, '')
++  .replace(/\\[a-z]+|\\[^a-z]|[${}]/g, ' ')
++  .replace(/\s+/g, ' ');
++
++// An equation of sums inside a sentence. A letter is a word's unless it stands alone; a piece of something longer (2(x + 4) = 9, x^2 + 4 = 9, x + 4 = 90) is not one.
++// Built when first asked for: a pattern made as the file loads would stay in a build with the switch off.
++let equationPattern = null;
++const makePattern = () => {
++  const term = '(?:\\d+(?:\\.\\d+)?(?:\\s*/\\s*\\d+)?(?:\\s*(?!a [a-z]{2})[a-z](?![a-z]))?|(?<![a-z])[a-z](?![a-z]))';
++  const sum = `[+-]?\\s*${term}(?:\\s*[+-]\\s*[+-]?\\s*${term})*`;
++  return new RegExp(`(?<![\\d.^/]\\s*|[\\d)\\]]\\s*[+-]\\s*|(?<![a-z])[a-z]\\s*(?:[+-]\\s*)?)${sum}\\s*=\\s*${sum}(?!\\s*[\\d^/(]|\\.\\d|[a-z]|\\s*[+-]\\s*(?:[\\d(]|[a-z](?![a-z])))`, 'g');
++};
++
++// The words on each side of every equals sign, and no more: a long page costs no more than its equals signs.
++const REACH = 60;
++const equationsIn = (value) => {
++  equationPattern ??= makePattern();
++  const words = plainMath(value);
++  return [...words.matchAll(/=/g)].flatMap(({ index }) => words.slice(Math.max(0, index - REACH), index + REACH).match(equationPattern) || []);
++};
++
++/**
++ * Is this equation written in any question of the assignment? Compared as an
++ * equation, so either way round, a side's terms in any order, and any letter
++ * for x: each of them would have the problem worked out. It reads the numbers
++ * the lesson has written, not the ones a varied question gives one student.
++ */
++export const exampleOnAssignment = (equation, assignment) => (Array.isArray(assignment?.sections) ? assignment.sections : [])
++  .flatMap((section) => writtenIn(section?.questions))
++  .some((words) => equationsIn(words).some((found) => new Set(found.match(/[a-z]/g)).size === 1 && sameMath(found.replace(/[a-z]/g, 'x'), equation)));
 diff --git a/src/components/teacher/ClassworkNotesSetup.jsx b/src/components/teacher/ClassworkNotesSetup.jsx
-index 25259216a..69798bde9 100644
+index 25259216a..a2383a96b 100644
 --- a/src/components/teacher/ClassworkNotesSetup.jsx
 +++ b/src/components/teacher/ClassworkNotesSetup.jsx
 @@ -4,6 +4,8 @@ import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, p
@@ -440,7 +466,7 @@ index 25259216a..69798bde9 100644
  
  /*
   * PRE-FLIGHT: NOTES AT THE START OF CLASSWORK
-@@ -13,16 +15,19 @@ const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./Note
+@@ -13,28 +15,32 @@ const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./Note
   * word makes the blank: typed by hand, or filled in from the tips the lesson
   * already has. A warning never stops the assignment.
   */
@@ -462,7 +488,12 @@ index 25259216a..69798bde9 100644
    };
    const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
    const warnings = [
-@@ -34,7 +39,7 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+     ...noteWarnings(lines),
+     ...(String(text).split('\n').filter((line) => line.trim()).length > MAX_NOTE_CARDS ? [`Only the first ${MAX_NOTE_CARDS} cards are used.`] : []),
++    ...(globalThis.__NOTES_EXAMPLES__ && examples.length > MAX_NOTE_CARDS - lines.length ? [`Only ${MAX_NOTE_CARDS} cards are used, so ${examples.length - (MAX_NOTE_CARDS - lines.length) === 1 ? 'the last example is' : `the last ${examples.length - (MAX_NOTE_CARDS - lines.length)} examples are`} left out. Take out a card, or remove an example.`] : []),
+   ];
+   const small = { margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 };
+   return (
      <fieldset data-classwork-notes-setup="" style={{ ...fieldsetStyle, textAlign: 'left' }}>
        <legend style={legendStyle}>Notes at the start of Classwork</legend>
        <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, fontWeight: 800, color: 'var(--mm-text-strong)' }}>
@@ -471,7 +502,7 @@ index 25259216a..69798bde9 100644
          Open Classwork with fill-in-the-word notes
        </label>
        <p style={small}>Not graded. Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
-@@ -63,10 +68,15 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+@@ -63,10 +69,15 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
                    : <span key={at} style={{ borderBottom: '2px solid var(--mm-primary)', padding: '0 10px', color: 'var(--mm-text-muted)' }}>{card.answers[part.blank]}</span>))}</li>
                ))}
              </ol>
@@ -603,12 +634,12 @@ index 000000000..8d6ceac85
 +  );
 +}
 diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
-index 1fecb9c99..313434f58 100644
+index 1fecb9c99..b6b2a94af 100644
 --- a/src/platform/notes/ClassworkNotes.jsx
 +++ b/src/platform/notes/ClassworkNotes.jsx
 @@ -1,4 +1,4 @@
 -import { Suspense, lazy, useRef, useState } from 'react';
-+import { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
++import { Suspense, lazy, useId, useLayoutEffect, useRef, useState } from 'react';
  import MathText from '../../components/common/MathText.jsx';
  import { writeQuestionDraft } from '../../questionDraftStorage.js';
  import useLocalDraftState from '../../useLocalDraftState.js';
@@ -631,8 +662,8 @@ index 1fecb9c99..313434f58 100644
 +  const [typed, setTyped] = useState('');
 +  const box = useRef(null);
 +  const shownFor = useRef(number);
-+  // The next blank, or one the student pressed: an empty box, ready to type in.
-+  useEffect(() => {
++  // The next blank, or one the student pressed: an empty box, ready to type in, before the next key.
++  useLayoutEffect(() => {
 +    if (shownFor.current === number) return;
 +    shownFor.current = number;
 +    setTyped('');
@@ -917,10 +948,10 @@ index 3e13f41ff..55aa57253 100644
        />
 diff --git a/tests/browser/notesExamples.mjs b/tests/browser/notesExamples.mjs
 new file mode 100644
-index 000000000..5b3aa3690
+index 000000000..57440fd33
 --- /dev/null
 +++ b/tests/browser/notesExamples.mjs
-@@ -0,0 +1,113 @@
+@@ -0,0 +1,126 @@
 +/*
 + * FINISH THE EXAMPLE, in a real browser: the student's card and the teacher's
 + * side in Pre-Flight, on a laptop and a phone, by keyboard alone.
@@ -971,8 +1002,12 @@ index 000000000..5b3aa3690
 +    await answer('2x');
 +    check(await page.locator('[data-notes-filled]').count() === 1 && /Yes, 2x\. Now the next blank/.test(await said()), at('the right amount goes in'));
 +    check(await page.evaluate(() => document.activeElement?.hasAttribute('data-notes-type')), at('and the next box is ready to type in'));
++    check(await box().inputValue() === '', at('and empty'));
 +    await answer('-12');
 +    check(/whole line, with an equals sign/.test(await said()) && await page.locator('[data-notes-show]').count() === 0, at('half a line is told what the blank is, and is not a miss'));
++    await page.locator('[data-notes-blank="2"]').press('Enter');
++    check(await box().inputValue() === '' && await page.evaluate(() => document.activeElement?.hasAttribute('data-notes-type')), at('another blank can be chosen, and starts empty'));
++    await page.locator('[data-notes-blank="1"]').press('Enter');
 +    await answer('x = -4');
 +    check(/Not yet/.test(await said()), at('another step’s line is not this one'));
 +    await answer('3x = 12');
@@ -1018,6 +1053,15 @@ index 000000000..5b3aa3690
 +    check(/already have this/.test(await told()) && await page.locator('[data-notes-example-made]').count() === 1, at('the same equation twice is one example'));
 +    await page.locator('[data-notes-lines]').fill('A [[solution]] makes the equation true.');
 +    check(await page.evaluate(() => window.__mmSetup.examples.length === 1 && window.__mmSetup.cards.length === 1), at('typing a word card keeps the example'));
++    const pick = page.locator('[data-notes-examples-setup]').locator('xpath=..').locator('select').first();
++    await pick.selectOption({ index: 1 });
++    check(await page.evaluate(() => window.__mmSetup.watch.some(Boolean) && window.__mmSetup.examples.length === 1), at('and so does picking a Watch it example'));
++    const words = (count) => page.locator('[data-notes-lines]').fill(Array.from({ length: count }, (_, index) => `Card ${index} has a [[word]].`).join('\n'));
++    await words(12);
++    check(/the last example is left out/.test(await page.locator('[data-notes-warnings]').innerText()), at('twelve word cards: the teacher is told the example is left out'));
++    await words(11);
++    check(await page.getByText(/left out/).count() === 0, at('eleven: there is room for it'));
++    await page.locator('[data-notes-lines]').fill('A [[solution]] makes the equation true.');
 +    await page.locator('[data-notes-on]').press('Space');
 +    await page.locator('[data-notes-on]').press('Space');
 +    check(await page.evaluate(() => window.__mmSetup.examples.length === 1), at('and so does turning notes off and on'));
@@ -1080,13 +1124,13 @@ index b1679d8c2..1f1b78846 100644
    const engine = executableSource(read('src/QuestionEngine.jsx'));
 diff --git a/tests/platform/notesExamples.test.mjs b/tests/platform/notesExamples.test.mjs
 new file mode 100644
-index 000000000..a0a630835
+index 000000000..65ebcf60c
 --- /dev/null
 +++ b/tests/platform/notesExamples.test.mjs
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,220 @@
 +import test from 'node:test';
 +import assert from 'node:assert/strict';
-+import { readFileSync } from 'node:fs';
++import { readFileSync, readdirSync } from 'node:fs';
 +import { NOTES_EXAMPLES } from '../../functions/shared/learningDesignSwitches.mjs';
 +import { classworkNotesSetting, MAX_NOTE_CARDS, noteCard, notesOf } from '../../functions/shared/classworkNotes.mjs';
 +import { exampleOnAssignment, hideInLine, sameMath, storedExamples } from '../../functions/shared/notesExamples.mjs';
@@ -1121,6 +1165,9 @@ index 000000000..a0a630835
 +  const { default: config } = await import('../../vite.config.js');
 +  const { define } = typeof config === 'function' ? await config({ command: 'build', mode: 'production' }) : config;
 +  assert.equal(define['globalThis.__NOTES_EXAMPLES__'], 'false');
++  // Both places ask for the notes too: nothing else can show it while both are off.
++  assert.match(read('vite.config.js'), /JSON\.stringify\(NOTES_EXAMPLES && CLASSWORK_NOTES\)/);
++  assert.match(read('functions/shared/classworkNotes.mjs'), /__NOTES_EXAMPLES__ \?\? \(NOTES_EXAMPLES && CLASSWORK_NOTES\)\) === true/);
 +  assert.match(read('src/components/teacher/ClassworkNotesSetup.jsx'), /LazyExamplesSetup = globalThis\.__NOTES_EXAMPLES__ \? lazy\(/);
 +});
 +
@@ -1176,17 +1223,54 @@ index 000000000..a0a630835
 +  assert.equal(classworkNotesFor({ assignment: { classworkNotes: { ...classworkNotes, cards: [] }, ...problem }, ...role }), null, 'and with no other card there are no notes');
 +});
 +
-+test('a longer number that only ends or starts the same is another equation', () => {
-+  assert.equal(exampleOnAssignment('x + 4 = 9', lessonWith({ prompt: 'Solve 2x + 4 = 9.' })), false);
-+  assert.equal(exampleOnAssignment('x + 4 = 9', lessonWith({ prompt: 'Solve x + 4 = 90.' })), false);
-+  assert.equal(exampleOnAssignment('x + 4 = 9', lessonWith({ prompt: 'Solve x + 4 = 9x.' })), false);
-+  assert.equal(exampleOnAssignment('x + 4 = 9', lessonWith({ prompt: 'Solve x + 4 = 9.' })), true);
-+  assert.equal(exampleOnAssignment('x + 4 = 9', lessonWith({ prompt: 'Solve 2x + 4 = 9. Then solve x + 4 = 9 for x.' })), true, 'a later place counts too');
-+  assert.equal(exampleOnAssignment('x + 4 = 9', null), false);
++test('the equation is found however the lesson writes it, wherever a question shows it', () => {
++  const found = (question) => exampleOnAssignment('2x + 4 = -8', lessonWith(typeof question === 'string' ? { prompt: question } : question));
++  for (const question of [
++    '4 + 2x = -8', 'Solve $4 + 2x = -8$ for $x$.', '-8 = 2x + 4', 'Solve 2x+4=−8.', '(2x + 4 = -8)', 'Solve 2 x + 4 = -8 for x.', '2x + 4 = -8 a second time',
++    'Solve \\(2x\\, + 4 = {-8}\\) now', '2\\cdot x + 4 = -8', '2·x + 4 = -8', 'Solve 2n + 4 = -8 for n.', 'First 12x + 4 = -8. Then 2x + 4 = -8.',
++    { equation: '4 + 2x = -8' }, { expression: '2x + 4 = -8' }, { equationLatex: '2x+4=-8' }, { equations: ['x + y = 3', '2x + 4 = -8'] },
++    { workflow: [{ items: [{ math: '2x + 4 = -8' }] }] }, { variants: [{ prompt: 'Solve 2x + 4 = -8.' }] },
++  ]) assert.equal(found(question), true, JSON.stringify(question));
++  for (const question of [
++    '12x + 4 = -8', '2x + 4 = -80', '2x + 4 = -8.5', '2x + 4 = -8x', '2x + 4 = -8 + x', '3 + 2x + 4 = -8', '3(2x + 4) = -8', 'x^2 + 2x + 4 = -8', 'x^{2} + 2x + 4 = -8', '5x - 2x + 4 = -8',
++    '2x + 4y = -8', 'y = 2x + 4', '2x + 4 < -8', '2x + 4 =', '',
++    // A hint or a worked answer is not a problem.
++    { hints: ['2x + 4 = -8'] }, { solutionReview: { reasoning: ['2x + 4 = -8'] } },
++  ]) assert.equal(found(question), false, JSON.stringify(question));
++  assert.equal(exampleOnAssignment('2x + 4 = -8', null), false);
++  assert.equal(exampleOnAssignment('x = 2x + 4', lessonWith({ prompt: 'Graph y = 2x + 4.' })), false, 'two letters are not one');
++  const long = Date.now();
++  for (const text of [`${'1 + '.repeat(5000)}=`, `=${'- '.repeat(20000)}`, `${'1'.repeat(20000)}=`]) found(text);
++  assert.ok(Date.now() - long < 2000, 'a very long text is read quickly');
++});
++
++test('every equation of the lesson files is refused in its own lesson: as written, turned round, and with its terms swapped', () => {
++  const swapped = (side) => {
++    const terms = side.replace(/\s/g, '').match(/[+-]?[^+-]+/g);
++    return terms.length < 2 ? side : `${terms[1].replace(/^\+/, '')}${terms[0].startsWith('-') ? '' : '+'}${terms[0]}`;
++  };
++  let tried = 0;
++  const folder = new URL('../../teacher-import-jsons/', import.meta.url);
++  for (const file of readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.json'))) {
++    const json = JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
++    const lesson = json.sections ? json : json.assignment;
++    for (const question of (lesson?.sections || []).flatMap((section) => section.questions || [])) {
++      for (const written of [question.equation, ...(question.workflow || []).flatMap((step) => (step.items || []).map((item) => item.math))]) {
++        const example = typeof written === 'string' && made(written);
++        if (!example) continue;
++        const [left, right] = example.lines[0].split(' = ');
++        for (const typed of [written, `${right} = ${left}`, `${swapped(left)} = ${swapped(right)}`]) {
++          tried += 1;
++          assert.equal(makeExample(typed, lesson).refused, EXAMPLE_REFUSAL.ON_ASSIGNMENT, `${file} ${question.questionId}: ${typed}`);
++        }
++      }
++    }
++  }
++  assert.ok(tried >= 24, `only ${tried} were tried`);
 +});
 +
 +test('what a student types counts however it is written, and only if it is this step', () => {
-+  for (const typed of ['3x = -12', '3x=−12', '-12 = 3x', '3 * x = -12', '3X = -12']) assert.equal(sameMath(typed, '3x = -12'), true, typed);
++  for (const typed of ['3x = -12', '3x=−12', '-12 = 3x', '3 * x = -12', '3·x = -12', '3X = -12']) assert.equal(sameMath(typed, '3x = -12'), true, typed);
 +  for (const typed of ['x = -4', '3x = 12', '3x', '-12', '6x = -24', '3x = -12 = 0', '', '=', '3y = -12']) assert.equal(sameMath(typed, '3x = -12'), false, typed);
 +  for (const typed of ['7/2 = x', 'x = 3.5', 'x=7/2']) assert.equal(sameMath(typed, 'x = 7/2'), true, typed);
 +  assert.equal(sameMath('3 + 3x = -9', '3x + 3 = -9'), true);
@@ -1208,6 +1292,12 @@ index 000000000..a0a630835
 +    assert.deepEqual(storedExamples([{ lines }]), [], JSON.stringify(lines));
 +  }
 +  assert.deepEqual(storedExamples(null), []);
++  const numbered = (n) => ({ lines: [`x + ${n} = 9`, `Subtract [[${n}]] from both sides.`, `x = ${9 - n}`] });
++  assert.equal(storedExamples([1, 2, 3, 4, 5].map(numbered)).length, 4, 'four examples at most');
++  const wide = (zeros) => ({ lines: [`x + 4 = ${'0'.repeat(zeros)}9`, 'Subtract [[4]] from both sides.', 'x = 5'] });
++  assert.equal(wide(71).lines[0].length, 80);
++  assert.equal(storedExamples([wide(71)]).length, 1);
++  assert.equal(storedExamples([wide(72)]).length, 0, 'a line has 80 characters at most');
 +});
 +
 +test('the teacher ticks what to hide, one line at a time', () => {
