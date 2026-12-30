@@ -9,10 +9,12 @@ Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a3
 | 3 | `3-GROUP-7-PLACES.patch` | My Path, Recovery, Test Cycle, Tests, Rewards | `8951a2062b301f8338d3a5dc3165b9ca4316fb3b34fc877d184aee19bf549762` | `ce23705f4e80bcea73ab2d9a53e898af25ce1b52` |
 | 4 | `4-GROUP-8-HOME-ON-DEMAND.patch` | Home fetched on demand, the first-load check, Live Challenge | `2fab8e6f0e12e4f2bdb239fefdb9c58c9a6805ef3165ff249e5f3a32dfb44c42` | `3fa8f7ecde4edcddc8369288c6efe6469682ba24` |
 | 5 | `5-GROUP-9-NEW-HOME.patch` | The new Home, under the first-load limit; late answers on Grades | `211a9dd3b73e81d65773c2797f6bdda31a869d7535aed8a96796ea8e630080fb` | `158d8e3f517fc1b5b0753f92e7c5e69dbc0cd8f9` |
-| 6 | `6-GROUP-9-LATE-ANSWERS-ON-HOME-OWNER.patch` | Late answers on Home. **Owner: a few bytes of first load, only with the switch on** | `9b239e65cf1238d8dbd824cb22ba0630101ae0cf195c0c3c35df72350c1bd173` | `49554c0b01aeeea367ec6befef89ac108ca4af6d` |
+| 6 | `6-GROUP-9-LATE-ANSWERS-ON-HOME-OWNER.patch` | Late answers on Home. **The owner said yes: Q723** | `9b239e65cf1238d8dbd824cb22ba0630101ae0cf195c0c3c35df72350c1bd173` | `49554c0b01aeeea367ec6befef89ac108ca4af6d` |
 | 7 | `7-WALK-FIXES.patch` | What the walks found (below) | `c24f699862d5addba23fdb02675f7ffcfd6dbaff2c84819f926743ad9743e867` | `b83684f0412040b37bc6e42923f774b64b8960ff` |
 | 8 | `8-RECORDS-IF-TAKEN-TOGETHER.patch` | No code. Ledger records for all seven in ONE pull request. Leave it out if they go one by one | `cf0eec58a5dd49af8c401ac8b486e88769110b213982a451966da26d51afa6e8` | `80671b3cce4806e9ab82c91e7961d15a2d8079ea` |
 | apart | `NOT-APPLIED-SWITCH-ON.patch` | **Not to be applied without the owner's own yes** | `1c242f9be8314fd43ee1a6eb1f430c64d0034b6ce76029beba0bdaaed400f2e5` | `1017e4218c45cabe70fa34b4505a891acd76b009` |
+| apart | `NOT-APPLIED-FOR-EVERY-STUDENT.patch` | **Not to be applied without the owner's own yes.** On top of the one above | `c229755e9fa6eb86476f51d61136e39c45bae52cea8c110fc9f366396c0b7b77` | `31b01f3979f365bbe98ab3bbb37a61b7e3472d6e` |
+| apart | `WAITS-N20-CALCULATOR-SHORT-SCREEN.patch` | **Waits for the owner, N20.** On the tree after 8 | `a0afddc0765bec4ccb20ce16f45a620fb3cb14f585e564a9f301bc8da8b1b6c1` | `6034b73223c8052352498618b28408c896719ad4` |
 
 **What a user sees change:** nothing, with 1 to 8. With the switch on, a student sees the new view on a device where it was asked for (`?studentView=new`); every other student keeps today's screens.
 
@@ -28,11 +30,11 @@ Cut on the whole after-release join, `claude/lane-after-release-set` `c24eba13a3
 
 - From `claude/lane-walk-new-student-view`: 1 (a phone row says when work is due), 2 (the trail says "This assignment") and 16 (the view says "No internet connection"). 1 and 16 were joined by hand.
 - **New: a page with little on it scrolled** by the height of the top bar, 57 pixels on a laptop, 117 on a phone, with nothing there. On every place. It no longer does.
-- **New: on a phone, Submit was out of sight** as a My Path or Recovery question opened: at 1,037 to 1,194 pixels on an 844 tall screen, under a blank stretch. It is in sight. **Today's student view has the same fault** and is not changed (owner choice 5). Picture: `pictures/phone-submit-before-after.jpg`.
+- **New: on a phone, Submit was out of sight** as a My Path or Recovery question opened: at 1,037 to 1,194 pixels on an 844 tall screen, under a blank stretch. It is in sight. **Today's student view has the same fault** and is not changed (owner choice 4). Picture: `pictures/phone-submit-before-after.jpg`.
 
 Both new ones have a check in a driver CI runs, seen red without the change.
 
-**Not here:** `NEW-VIEWS-SCHOOL-HEIGHTS` changes the calculator every student has today, so it is not a switched-off patch; and every fix that changes today's screens.
+**Not here:** every fix that changes today's screens (`TODAYS-SCREENS.md`).
 
 ## Switching on: the tests that hold it off
 
@@ -44,7 +46,19 @@ Both new ones have a check in a driver CI runs, seen red without the change.
 4. `lazyStudentScreens.test.mjs`: "each screen wraps itself in its own boundary, with its retry and its way Home, and passes every prop through"
 5. `switchLedger.test.mjs`: the switch's row in the list of switches
 
-**It does not give the view to every student.** It opens only on a device that asked for it. Launch for everyone is one more change (owner choice 1).
+**It does not give the view to every student.** It opens only on a device that asked for it.
+
+`NOT-APPLIED-FOR-EVERY-STUDENT.patch` goes on top and does: `?classic=1` is then the way back, one student on one device, until `?studentView=new` is opened there. Six test files hold the old default and move with it: `newStudentViewOptIn`, `newStudentViewGrades`, `studentFrameSlot`, `studentHomeOnDemand`, `studentNextScreens`, `studentNextTimeToHome`. Tried in the sealed browser: no link gives the new view, `?classic=1` today's and it stays, another student on the same device has the new one, and a teacher's page fetches none of it.
+
+## Waiting for an answer
+
+`WAITS-N20-CALCULATOR-SHORT-SCREEN.patch` is the student half of `NEW-VIEWS-SCHOOL-HEIGHTS`. It changes **today's calculator too**, so it is apart, on tree `80671b3cce48` (after 8), and applies after the two above as well. The fixes to today's screens, each in a line: `TODAYS-SCREENS.md`.
+
+## Two things other lanes saw in code
+
+- **Larger text enlarged twice: no.** Group 6 took the new screens' own sizes out. Measured with and without the accommodation on Home, Assignments and Grades, laptop and phone: every size is 1.20 times, once.
+- **Keyboard focus behind the task card: no.** An open question, Tab and Shift+Tab, 112 to 117 stops each: 0 covered, at 390x844 and 1366x600 with and without larger text, and at 360x640 with larger text.
+- And the finding of 22 December, a secure Test that left the new view's rail open: mended on the base; a Test draws no frame.
 
 ## The walk, switched on
 
@@ -64,13 +78,15 @@ Not judged: "My answers" (the made-up school has no server for it, so it shows i
 
 ## Owner choices, with a recommendation
 
-1. **Launch for every student** needs the view on by default, with `?classic=1` as the way back. *Yes, but after a pilot on chosen devices.*
-2. **Late answers on Home** (patch 6). *Yes.*
-3. **The iPhone Home Screen icon and its tip** (slice 7): not built, and would show with the switch off too. *Leave it out of launch.*
-4. **My Path, Tests, Rewards, Test Cycle and Live Challenge keep today's cards** inside the new frame. *Launch as they are.*
-5. **Submit out of sight on a phone, in today's student view too** (My Path and Recovery). *Yes, mend it there as well: it is what students have now.*
-6. **The notice over the top of a phone's page** (1 above): do not show the Warm-Up notice in the new view, where the bar already says it. *Yes.*
-7. **Two full-screen buttons** (2 above): keep the one in the corner. *Yes.*
+1. **Launch for every student** (`NOT-APPLIED-FOR-EVERY-STUDENT`, after the switch), with `?classic=1` as the way back. *Yes, but after a pilot on chosen devices.*
+2. **The iPhone Home Screen icon and its tip** (slice 7): not built, and would show with the switch off too. *Leave it out of launch.*
+3. **My Path, Tests, Rewards, Test Cycle and Live Challenge keep today's cards** inside the new frame. *Launch as they are.*
+4. **Submit out of sight on a phone, in today's student view too** (My Path and Recovery). *Yes, mend it there as well: it is what students have now.*
+5. **The notice over the top of a phone's page** (1 above): do not show the Warm-Up notice in the new view, where the bar already says it. *Yes.*
+6. **Two full-screen buttons** (2 above): keep the one in the corner. *Yes.*
+7. **The calculator on a short Chromebook window, in today's view too** (N20). *Yes.*
+
+Answered: late answers on Home, patch 6, **yes, Q723**.
 
 ## Checks
 
