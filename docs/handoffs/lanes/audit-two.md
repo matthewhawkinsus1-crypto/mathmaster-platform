@@ -4,6 +4,7 @@ Audit lane for the lanes lead. Newest first. Every number is this lane's own unl
 
 | Patch | Verdict |
 | --- | --- |
+| **On step 2's end with row 30's eleven** (tree `076285297981`)**:** question screen lane, row 71 joined, `1-ONE-TRY-SAID-ONCE-AFTER-ROW-30.patch` `b735e7efd1dc…`, tree `a8022ff8b7dd`; then N1 `b6983763f060…`, tree `8201816e5f1a`, and row 70 `fee2977d5754…`, tree `6cbcf63772a7`, both unchanged; branch `claude/lane-polish-fixes-question-screen` at `f025e7adea` | **CONFIRMED: records only.** Use it only where row 30's eleven are; without them, `4d40862a4e17`. Never both |
 | **On the launch line `55d8256278` with its trial folder, 02 to 33b** (tree `0843f23d9c94`)**:** top twenty, branch `claude/lane-polish-top-twenty` at `4268d6827f`**:** contacts, nothing more fetched, `1c-contacts-nothing-more-fetched.patch` `0377d93df2eb…`, tree `fdffdbf18a89`; rows 34 to 36 `02546d80aa50…`, unchanged, tree `3062b61d13a8`; row 330 `6e55f503cf42…`, tree `20714e5a2195` | **1c TAKE,** once the lane's whole suite and browser jobs are green; replaces `b0ef3841748b`. **Row 330's file CONFIRMED,** records only; it still waits for the owner's yes |
 | **On the launch line `af75ff2df5c7` with its trial folder:** track 1, the demo, 7 to 14, 17 and 18 of `slice-patches/track-demo-on-launch-line/` (track 1b's ten), branch `claude/track-demo` at `115431802`; both steps, tree `65ccb558d583`; the first step alone, tree `bdfa8dcedba4`. New bytes: 7 `7264706dccf9…` and 10 `2ee44d5fa138…` | **CONFIRMED: TAKE,** once the whole suite and browser jobs are green on this end. No added or removed line of 7 or 10 differs from the cuts I took; the other eight are the same bytes. 7 to 17 not without 18 |
 | **On the launch line `c501c212b1` with its trial folder, 02 to 25 and 28 to 33** (tree `9335f250c7d3`)**:** top twenty, contacts with nothing added to the first load, new cut of `1b-contacts-first-load-kept.patch` `b0ef3841748b…`, tree `bdc5e5ce8520`, branch `claude/lane-polish-top-twenty` at `abbd7c6e30` | **TAKE,** once the lane's whole suite and browser jobs are green on it. Replaces `0e28786c3796` and the withdrawn `b478eb715a13`, on which I said NOT YET |
@@ -515,6 +516,18 @@ Ledger 0 after each patch on both, and 0 in one step from `9c9f13f819e7`.
 - Tests near all three patches' files: 340 files, 4,115 pass, 0 fail, none skipped.
 
 **Not run by me:** a browser, and so not the lane's table of what is really fetched; the whole suite; emulators; tests/tools. The lane says its counting script has not run in the exact form it is pushed in.
+
+### Row 71 joined with row 30's eleven: CONFIRMED, records only
+
+**COVERS** branch `claude/lane-polish-fixes-question-screen` at `f025e7adea`, `slice-patches/on-track-3-launch-line/1-ONE-TRY-SAID-ONCE-AFTER-ROW-30.patch`, sha256 `b735e7efd1dc800d9b1fb4841702e211ee714bc376f53de2fbcb4fb0570f23d9`. Base: `b094128cc` with track 3's line to the end of step 2, tree `fcd18f39c50e`, then row 30's eleven from `claude/lane-polish-student-screens` at `609cf0a2f`, tree `076285297981`. Applied from scratch: `a8022ff8b7dd`, then N1 `8201816e5f1a`, then row 70 `6cbcf63772a7`. Every tree is the lane's, the eleven's own among them. Ledger 0 for the joined file alone, and 0 from `9c9f13f819e7`.
+
+- **Against `4d40862a4e17`:** the same eight files, and the same added and removed lines everywhere, the ledger's too. Only the lines around one ledger record, `src/QuestionEngine.jsx.json`, are others. I saw the old file stop there and nowhere else on this base.
+- **Do the two sets meet?** Both change `QuestionEngine.jsx`. Row 71's words stand before the only try of a choice question; the eleven's question about an unchanged answer comes after a miss, where another try is left. They cannot be on the screen together. The held Enter and the way back touch other lines.
+- Tests near the files of both sets, on the end tree: 546 files, 5,556 pass, 0 fail, none skipped.
+
+**My condition on row 70.** The lane reports all seven browser jobs passed on `51e32a0ee956`, one on its second run: `grabTheGraph.mjs` timed out on opening pages, and did the same once on the line without these patches. It reports one red in the whole suite, `firstLoadChunks.test.mjs`, which is track 3's and since mended; it passes here on this end. On those reports my condition is met. That browser check comes and goes and is not explained: CI's own run on the merge must be green.
+
+**Not run by me:** a browser, the whole suite, emulators, tests/tools. I applied row 30's eleven and did not audit them.
 
 ## 30 December, 08:17 UTC: goal lane, rows 437, 417 and O44 on the after-release line: TAKE, all three
 
