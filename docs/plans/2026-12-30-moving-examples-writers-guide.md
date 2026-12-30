@@ -7,7 +7,7 @@ A **plan** is plain data: one problem like the student's, with other numbers, an
 
 ## 1. Where a plan goes
 
-- **One file for each lesson,** with its Honors copy in the same file: `src/platform/supports/workedExample/movingExamples/<course>/<unit>.js`. The split in section 7 says who writes which. No two lanes write one file.
+- **One file for each lesson,** with its Honors copy in the same file: `src/platform/supports/workedExample/movingExamples/<course>/<unit>.js`. The names are fixed in `scripts/lib/movingExampleUnits.mjs`: a file with another name is refused. The split in section 7 says who writes which. No two lanes write one file.
 - **Touch nothing else.** Not `movingPlan.js`, `movingStage.js`, `MovingBoard.jsx`, the form (`planForm.js`), or the checker. If the form cannot say what you need, tell track 13's first lane.
 - **One plan may cover many questions, and a question may have more than one plan** (section 5). A plan covers many questions when the same steps answer them. Do not stretch it: a student must see their own kind of problem.
 
@@ -54,32 +54,33 @@ export default {
 
 Under `\overset{?}{=}` a line asks and does not claim. A function is `functions: { f: '2x + 1' }`. If the answer is in words, write `proof: 'words'`, `because`, and `answerSays`.
 
-**Not possible yet:** a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
+**Not possible yet** (section 9): a curve, a number line, planes in space, cards that slide, `\hline` in a table. Show such a question with `line` and `plane` steps where they teach it well. Where they do not, leave it out and list it in your status file with the picture it needs. **A poor example is worse than none.**
 
 ## 4. The words
 
 - Say one action in a step. Give its reason in `why`.
 - `say` is at most 90 letters, `why` at most 110, and a plan has 2 to 8 steps. A step moves for four seconds at most.
 - Short, plain words, as a teacher says them at the board. Never "simply", "just" or "easy".
-- Every sentence has its Spanish beside it, in `es`.
+- Every sentence has its Spanish beside it, in `es`; words in `answerSays` have theirs in `es.answer`. The student sees the Spanish only if every number and formula in it is the English's, in the same order, so the program refuses it otherwise. Write "the `$x$`-term", never "x-term", and put a group in dollar signs: `$(x - 2)$`.
 - Never say "your problem is…". You do not know it.
 
 ## 5. Numbers, and keeping the answer safe
 
 1. **The numbers are always different from the student's,** and the answer is different too. The program tries this on the question itself.
-   - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example.
+   - **Where each student has their own numbers, write two or three plans that cover the same question,** with numbers far apart. No one example is safe for every student. The player shows the first one that is safe for that student, and none if there is none. The program tries 30 made-up students and says how many have no safe example. Small answers clash most: an answer of 2 is "shown" by any 2 in a step, and by `x = 20`, which begins with it. So make the second plan's numbers and its answer begin with other digits. Whether numbers vary is the platform's own answer (`canGenerateDistinctVariants`), the one track 14 reads.
 2. **No example is a question of any lesson,** exit tickets and tests included. The program looks through all 1,664.
 3. **Never show which case the question is.** If it asks how many solutions there are, or whether something works, use an example that does not name the student's case. The program sees some of this; you and your auditor must see the rest.
 4. **A lesson's own written example stays.** If the question already shows one (265 do), write the same problem in your plan and add `card: '<its id>'`. The plan then only makes it move.
 5. **Exit tickets and tests show no example,** so nothing is written for them.
 
-Track 14 is finding which questions have the same numbers for every student. We have asked it to keep each `questionId`, so a plan still fits when a question changes and its check runs again. **Its answer is not in yet.**
+Track 14 keeps every `questionId` and changes no question's numbers (its answer, 30 December, 16:00 UTC), so a plan still fits after its work.
 
 ## 6. Check it, then hand it over
 
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1` lists every fault, and what is not covered yet. It writes nothing.
 - `node scripts/check-moving-examples.mjs algebra1/module3-t1-l1 --problems` prints **only the problems** and the questions each covers. **The auditor starts here, and solves each by hand.**
 - `… --working` then prints each step, and marks every line that only a person can check. The auditor compares.
+- **See it on a screen,** on the sealed rig: `tests/browser/movingExamplesWritten.mjs --lessons=<folder> --unit=<unit> --shots`, with the switch on in its own server. It plays every step of every plan on a laptop and a phone.
 - `tests/platform/movingExamplesPlans.test.mjs` runs the same checks on every plan file it finds. You add no test. It is proved to fail on a false step, a wrong answer, and a student's answer shown.
 - **The switch ledger:** `node scripts/switch-ledger.mjs --base <your base> --write-pending` makes one record for each new plan file. Its box is `b`, and its note is `notes/moving-examples-plans.md`.
 - **Send one lesson at a time:** one patch, its sha256, its tree, how many questions it covers, and which it leaves out and why.
@@ -97,6 +98,20 @@ Counted on this base, for one made-up student. **1,664 questions:** 149 are exit
 
 Many are Honors copies or repeats, so there are fewer plans to write than questions: 1,200 different prompts, and one plan often covers several.
 
-## 8. What is not built yet
+## 8. How a student gets to it
 
-**A student cannot see a plan yet.** The player must be told to look for one, and to load only the lesson's own file when a question opens, so that nothing joins the first load. The first lane builds that as a separate patch, behind the same switch. How the pictures look on a Chromebook and a phone is checked then.
+Behind the switch, off. When a question that may show an example is met, the app loads the list of which lesson has which question (14 KB before compression), then that one lesson's file. Then:
+
+- **It stands in for words, or for nothing.** An example that moves already stays, and so does one the lesson wrote, unless the plan is that very one (`card`).
+- **It never opens by itself where nothing opened before.** That is still asked of today's example.
+- **A question whose words were changed gets none.** Its plan was checked for the words it was written for.
+- **A file that comes late, or not at all,** leaves what the question shows today. Nothing changes while a student reads.
+
+## 9. Pictures that are not here yet
+
+| What | Where it would go | Needs `MovingBoard.jsx` |
+| --- | --- | --- |
+| a curve (V, parabola, root, exponential), a number line, a table filling in, an area model | the player's own figure, in `WorkedExamplePlayer.jsx` | no: it already hands a figure its parts by name |
+| a graph that slides, planes that turn, cards that move to a group | `MovingBoard.jsx` | yes |
+
+The first lane builds the first row next. Until then, leave such a question out and list it.

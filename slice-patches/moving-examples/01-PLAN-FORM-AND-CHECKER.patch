@@ -1,6 +1,6 @@
-From 9ca70f249c78b4371b2c30e324b9189a5a2188dc Mon Sep 17 00:00:00 2001
+From 0ec21f1981bd3e4b9e3a297b095b4c55bbc04791 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:57:43 +0000
+Date: Wed, 30 Dec 2026 16:34:15 +0000
 Subject: [PATCH 1/2] Moving examples: the plan form, its checker, and a first
  two plans
 
@@ -14,12 +14,12 @@ Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
 ---
  ...026-12-30-moving-examples-writers-guide.md | 102 +++++++
  .../notes/moving-examples-plans.md            |   8 +
- scripts/check-moving-examples.mjs             |  49 +++
+ scripts/check-moving-examples.mjs             |  50 ++++
  .../movingExamples/algebra1/module3-t1-l1.js  |  39 +++
  .../workedExample/movingExamples/planForm.js  | 189 ++++++++++++
- .../platform/helpers/movingExamplesCheck.mjs  | 279 ++++++++++++++++++
- tests/platform/movingExamplesPlans.test.mjs   | 134 +++++++++
- 7 files changed, 800 insertions(+)
+ .../platform/helpers/movingExamplesCheck.mjs  | 282 ++++++++++++++++++
+ tests/platform/movingExamplesPlans.test.mjs   | 135 +++++++++
+ 7 files changed, 805 insertions(+)
  create mode 100644 docs/plans/2026-12-30-moving-examples-writers-guide.md
  create mode 100644 docs/plans/switch-ledger/notes/moving-examples-plans.md
  create mode 100644 scripts/check-moving-examples.mjs
@@ -152,10 +152,10 @@ index 0000000000..cfa9dbc72a
 +- How a plan is written and checked: `docs/plans/2026-12-30-moving-examples-writers-guide.md`.
 diff --git a/scripts/check-moving-examples.mjs b/scripts/check-moving-examples.mjs
 new file mode 100644
-index 0000000000..e4fe4817af
+index 0000000000..af8f82296c
 --- /dev/null
 +++ b/scripts/check-moving-examples.mjs
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,50 @@
 +import './lib/operatorLoadGuard.mjs';
 +/*
 + * CHECK A FILE OF MOVING EXAMPLES. Reads files only; writes nothing, asks no network.
@@ -167,8 +167,9 @@ index 0000000000..e4fe4817af
 + *
 + * docs/plans/2026-12-30-moving-examples-writers-guide.md says what a plan is.
 + */
-+import { coveredBy, lessonQuestions, planFaults, readUnit, uncovered, unitFaults, unitFiles } from '../tests/platform/helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonQuestions, planFaults, readLessonsFrom, readUnit, uncovered, unitFaults, unitFiles } from '../tests/platform/helpers/movingExamplesCheck.mjs';
 +
++readLessonsFrom(new URL('../teacher-import-jsons', import.meta.url));
 +const [name, ...flags] = process.argv.slice(2).sort((a, b) => a.startsWith('--') - b.startsWith('--')).filter((word, index, all) => index || !word.startsWith('--') || all.length === 1);
 +const asked = name?.startsWith('--') ? undefined : name;
 +const show = [name, ...flags].filter((word) => word?.startsWith('--'));
@@ -252,7 +253,7 @@ index 0000000000..ab3df0994b
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/planForm.js b/src/platform/supports/workedExample/movingExamples/planForm.js
 new file mode 100644
-index 0000000000..f51190e41a
+index 0000000000..282033a257
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/planForm.js
 @@ -0,0 +1,189 @@
@@ -267,7 +268,7 @@ index 0000000000..f51190e41a
 + * move by Step Algebra's own engine, a check by putting the value in, a plane's
 + * lines and shading from their equations. Nothing imports this yet.
 + */
-+import { evaluate } from 'mathjs';
++import { evaluate } from '../../../math/mathjs.js';
 +import { latexToExpression, letterRunsAsProducts } from '../../../../../functions/shared/algebra/latexToExpression.mjs';
 +import { replayStepAlgebra } from '../stepAlgebraReplay.js';
 +import { withPlaneStages } from '../movingStage.js';
@@ -447,10 +448,10 @@ index 0000000000..f51190e41a
 +};
 diff --git a/tests/platform/helpers/movingExamplesCheck.mjs b/tests/platform/helpers/movingExamplesCheck.mjs
 new file mode 100644
-index 0000000000..be9e7eac55
+index 0000000000..3508b54ef5
 --- /dev/null
 +++ b/tests/platform/helpers/movingExamplesCheck.mjs
-@@ -0,0 +1,279 @@
+@@ -0,0 +1,282 @@
 +/*
 + * IS A WRITTEN MOVING EXAMPLE TRUE, AND DOES IT KEEP THE STUDENT'S ANSWER?
 + * One place for both, so the test, the writer's script and the auditor's sheet
@@ -469,7 +470,10 @@ index 0000000000..be9e7eac55
 +
 +const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 +const PLANS = path.join(root, 'src/platform/supports/workedExample/movingExamples');
-+const LESSONS = path.join(root, 'teacher-import-jsons');
++// The caller names the lessons' folder (readLessonsFrom), as it does for builtInWorksheetQuestions.mjs: ciPlan.test.mjs looks for a
++// browser driver that reads lessons, and one that came through here would have to name them itself.
++let LESSONS = null;
++export const readLessonsFrom = (folder) => { LESSONS = fileURLToPath(folder); };
 +const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
 +const close = (a, b) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(a), Math.abs(b));
 +
@@ -732,10 +736,10 @@ index 0000000000..be9e7eac55
 +};
 diff --git a/tests/platform/movingExamplesPlans.test.mjs b/tests/platform/movingExamplesPlans.test.mjs
 new file mode 100644
-index 0000000000..b38c3f7072
+index 0000000000..b129777216
 --- /dev/null
 +++ b/tests/platform/movingExamplesPlans.test.mjs
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,135 @@
 +/*
 + * EVERY WRITTEN MOVING EXAMPLE IS TRUE, ENDS ON ITS ANSWER, AND KEEPS THE STUDENT'S
 + * (docs/plans/2026-12-30-moving-examples-writers-guide.md).
@@ -745,10 +749,11 @@ index 0000000000..b38c3f7072
 + */
 +import assert from 'node:assert/strict';
 +import test from 'node:test';
-+import { coveredBy, lessonFiles, lessonQuestions, placeFaults, planFaults, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
++import { coveredBy, lessonFiles, lessonQuestions, placeFaults, planFaults, readLessonsFrom, readUnit, sameSolutions, sameValue, unitFaults, unitFiles } from './helpers/movingExamplesCheck.mjs';
 +import { buildMovingExample, givesAway, movingExampleFor } from '../../src/platform/supports/workedExample/movingExamples/planForm.js';
 +import { beatsOf } from '../../src/platform/supports/workedExample/movingPlan.js';
 +
++readLessonsFrom(new URL('../../teacher-import-jsons', import.meta.url));
 +const files = unitFiles();
 +for (const file of files) {
 +  test(`${file}: every step is true, the end is the answer, and no student's answer is shown`, async () => {
@@ -874,9 +879,9 @@ index 0000000000..b38c3f7072
 2.43.0
 
 
-From 157cc6a8a0f0b244277a33717bc843b8b3b440e4 Mon Sep 17 00:00:00 2001
+From 454693970d7fc6576c0370892aed6d2941e4a17d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 30 Dec 2026 15:57:43 +0000
+Date: Wed, 30 Dec 2026 16:34:53 +0000
 Subject: [PATCH 2/2] Ledger: moving examples' plan form, box b
 
 Claude-Session: https://claude.ai/code/session_01L3q7PS7Akqzsd6Rz4DLBWG
@@ -898,12 +903,12 @@ index 0000000000..b6814383d1
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 new file mode 100644
-index 0000000000..891a277f13
+index 0000000000..83fb253fd0
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/planForm.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"a250b70bf3901583","at":"+1,189 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from 'mathjs';"}
++{"key":"13a40b4bb66c1319","at":"+1,189 (added)","box":"b","what":"MOVING_EXPLANATIONS, off; nothing imports it yet (notes/moving-examples-plans.md): +import { evaluate } from '../../../math/mathjs.js';"}
 +]
 -- 
 2.43.0
