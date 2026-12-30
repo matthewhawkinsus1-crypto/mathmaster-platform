@@ -1,0 +1,178 @@
+diff --git a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+index 8e332854fb5e33008fe4b98dbdc6e10bde2f1cd3..76bbbcfa508c643a41104520f461bbaceabfdf0e 100644
+--- a/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
++++ b/docs/plans/switch-ledger/src/QuestionEngine.jsx.json
+@@ -1,5 +1,5 @@
+ [
+-{"key":"04f611369f10f192","at":"+3721,3","box":"a","what":"A student who is offline when an exit ticket closes is told what counts. The owner's yes: Q155."},
++{"key":"0295830e3008a106","at":"+3747,3","box":"a","what":"A student who is offline when an exit ticket closes is told what counts. The owner's yes: Q155. The late-days line beside it is behind LATE_POINTS, which is off."},
+ {"key":"05a87a526142e970","at":"+95,2","box":"b","what":"TOOL-SAMPLE-NEVER-GRADED: with settings/serverGrading.refuseToolSamples on (off as shipped), a student whose tool question lacks its numbers reads \"This question is not ready\" and no tool is mounted. Off, or unread, the tool opens as before; a question with its numbers reads no setting. Tests: tests/platform/toolSampleNeverGraded.test.mjs."},
+ {"key":"05eab18ef1c8e382","at":"+747","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"0795f0fe0c927f5f","at":"+208,4","box":"b","what":"Classwork notes: +const LazyClassworkNotes = globalThis.__CLASSWORK_NOTES__ ? lazy(() => import('./platform/notes/ClassworkNotes.jsx')"},
+@@ -52,7 +52,6 @@
+ {"key":"b522509b7b0367c4","at":"+4072","box":"a","what":"No stamp over a right answer, and \"Correct\" on coming back, approved by the owner (Q347, Q384; notes/no-stamp-over-answer.md)"},
+ {"key":"bb039a7c7dc03513","at":"+111,2","box":"a","what":"In a secure Test, \"Notes\" is called \"How to use this tool\", for the owner's yes (notes/test-tool-directions-named.md)"},
+ {"key":"bc0f5b5c166d4f95","at":"+320,7","box":"d","what":"a question built again unchanged keeps the answer typed into it and what is open (own-numbers-keep-the-answer)"},
+-{"key":"c420ef06e86a4d23","at":"+3687","box":"b","what":"Points off for late days, behind LATE_POINTS, which is off; notes/teacher-settings-step-4.md"},
+ {"key":"c46347f56f433397","at":"+2128,5","box":"a","what":"owner's yes to Q319, 23 December: a saved scratchpad drawing is there when it is opened again in My Math Path, Corrections and Recovery (notes/scratchpad-kept.md). Tests: scratchpadKept.test.mjs, scratchpadKept.mjs"},
+ {"key":"ccc2aa304f756847","at":"+3842","box":"a","what":"One Next button on a closed question, for the owner's yes (notes/one-next-button.md)"},
+ {"key":"d56131cb1ecc600c","at":"+3320","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+diff --git a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+index 40a306837dca56947b019bca639dba9e6c486290..c5c535d14f709c338aeceabfc474b7ede53759ea 100644
+--- a/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
++++ b/docs/plans/switch-ledger/src/app/student/next/studentFrameSlot.js.json
+@@ -1,14 +1,8 @@
+ [
+-{"key":"0688dba1a5bfbbee","at":"+67,5","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"169ff85f1c165e8c","at":"+91","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+-{"key":"1d28db6f5ee2abb4","at":"+85,10","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"4bbc2458da577de8","at":"+103,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"634cb4a24fbc4d4f","at":"+40","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"7d25542c796836a5","at":"+94,3","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+-{"key":"8b3df80744b15304","at":"+86,4","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+-{"key":"9f0616127e5e6eaf","at":"+44,8","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"b74a3e8b7e214620","at":"+59","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
++{"key":"b917e986646edbe0","at":"+44,21","box":"b","what":"The new student view, whose switch is off: the top bar tells of the Warm-Up or exit ticket it names. The owner's yes: Q743, Q821 and Q823."},
++{"key":"d03fe5c5e7fbbc54","at":"+80,19","box":"b","what":"The new student view, whose switch is off: the top bar tells of the Warm-Up or exit ticket it names. The owner's yes: Q743, Q821 and Q823."},
+ {"key":"dacf8be8f21c8b90","at":"+42","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"},
+-{"key":"e5b55830a8c63fcf","at":"+45,13","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."}
++{"key":"dd09a2abb65a69a3","at":"+60","box":"b","what":"Slice 5: StudentFrameBoundary is exported, so the question frame fails the same way the chrome does. Off, nothing calls it and the build drops it (diff -r). tests/platform/newStudentViewFold.test.mjs, tests/platform/studentQuestionFrame.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+index dc1922313034169fa232295521ef8345de6999b4..4e9d3ff807aa283897dec434320aa5150b98f740 100644
+--- a/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
++++ b/docs/plans/switch-ledger/src/app/student/useTimedSectionReminders.js.json
+@@ -1,18 +1,16 @@
+ [
+-{"key":"03263583566ebf75","at":"+21","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"04ae253b09006c1f","at":"+24","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"06da045695e1e5cd","at":"+175","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
++{"key":"14119b72f448d565","at":"+164,5","box":"b","what":"The new student view, whose switch is off: the top bar tells of the Warm-Up or exit ticket it names. The owner's yes: Q743, Q821 and Q823."},
+ {"key":"32d4ec2e17028d10","at":"+12","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"40a558ff23281cc5","at":"+81","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+-{"key":"4e7e7d7dbe04cefb","at":"+21","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
+ {"key":"7826792958a80e0d","at":"+165","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+-{"key":"81aa5ab3944a702f","at":"+165","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"aef407fd30ee8452","at":"+71,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"af4606ab84444f6a","at":"+76,5","box":"b","what":"The new student view, whose switch is off: the top bar tells of the exit ticket or Warm-Up it names. The owner's yes: Q821 and Q823."},
+ {"key":"b29f0c0e0ea9222f","at":"+87","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"b6c43bcf0e13f4b9","at":"+36,10","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"c0fbfe9290e56d14","at":"+154,4","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+-{"key":"df71738edf178264","at":"+159,5","box":"b","what":"The new student view, whose switch is off: no Warm-Up notice where its top bar says it. The owner's yes: Q743."},
++{"key":"c22b8416ca0776d5","at":"+21","box":"b","what":"The new student view, whose switch is off: the top bar tells of the Warm-Up or exit ticket it names. The owner's yes: Q743, Q821 and Q823."},
+ {"key":"fd5298a381e3fd47","at":"+79","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"},
+ {"key":"fd5298a381e3fd47#2","at":"+163","box":"a","what":"The timed-section pop-ups close on arrival, for the owner's yes (notes/timed-notices-close.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+index 78d61604d7113129e3c43e73bc9688faeb3fd53f..78f9bf2320b4c13c6cae4ebf2470373a7b1582e2 100644
+--- a/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
++++ b/docs/plans/switch-ledger/src/components/common/MathText.jsx.json
+@@ -1,7 +1,6 @@
+ [
+-{"key":"3698bf7d70124d48","at":"+25","box":"a","what":"The full stop after a formula stays on its line in the question's own text too. The owner's yes: Q745."},
+ {"key":"5143b187a42f4b9c","at":"+40","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+ {"key":"8a848b70230cc856","at":"+50,2","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+-{"key":"e51ed6f0876fb48e","at":"+23,6","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
++{"key":"e61a0709aa708ac6","at":"+23,6","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."},
+ {"key":"f775b68c4fcf923e","at":"+60","box":"a","what":"The full stop after a formula stays on its line. The owner's yes: Q745."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+index cc64f048dd66d3bde739da79e7f0daf0b5a2809e..a4a5622cf0a0f3bd2d72852a64dcb6956f5e3bc7 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/ChallengeStudentShell.jsx.json
+@@ -1,12 +1,10 @@
+ [
+ {"key":"3dd4dbc0e5e71484","at":"+274","box":"a","what":"NEEDS THE OWNER'S YES. F24: \"Challenge complete\" is a heading and takes focus if it was lost (WCAG 2.4.3)"},
+ {"key":"5b583d572af95b63","at":"+223,10","box":"a","what":"NEEDS THE OWNER'S YES. F24: takeLostFocus: only when focus is nowhere"},
+-{"key":"65e50645d5fcb79c","at":"+3","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
++{"key":"5d41952b18e6bc2b","at":"+161,3","box":"a","what":"A Live Challenge round or game in which a player earned nothing gives them no place. The owner's yes: Q745."},
+ {"key":"6ac4baa925730793","at":"+195","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
++{"key":"8b0f87b7ee14a9c3","at":"+3","box":"a","what":"A Live Challenge round or game in which a player earned nothing gives them no place. The owner's yes: Q745."},
+ {"key":"90aa5e0cb5b813a8","at":"+259","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
+-{"key":"b71565c87406c53a","at":"+161","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
+ {"key":"c8a586bfc74c7a19","at":"+175","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
+-{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+-{"key":"d2482f9d02aee8a8","at":"+161,3","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."},
+-{"key":"def27e61b14143b1","at":"+3","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."}
++{"key":"cef3887e6024cdcb","at":"+117","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index fb12a5eb0c4080ac0042caf662840b309ca34cd1..6ffabba71a455288ab721cb71ce17c1a2e4fc9df 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -6,11 +6,11 @@
+ {"key":"1b38eacd933e5d46","at":"+700","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"221ae7a133e9c651","at":"+110","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"271d0d655dd4f879","at":"+36","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
++{"key":"34768071f475a9ef","at":"+583,10","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745. The new student view's lines beside it are behind its switch, which is off."},
+ {"key":"393b8f61f01c7486","at":"+7","box":"a","what":"THE OWNER'S YES IS Q476. F3: the measure the page already uses for the Tab key"},
+ {"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"52ffccbc7b3ad0cc","at":"+16,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"53a35439fd9758a4","at":"+337,3","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): keepAnswers = false,"},
+-{"key":"5add786e40c8baa4","at":"+590","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745."},
+ {"key":"5ff008473e890be2","at":"+175","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"6181cf90536d7951","at":"+635","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const values = responsesByQuestion[instanceId] || {};"},
+ {"key":"65d396dd66cfb157","at":"+524,5","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button by measuring, since an older Chrome leaves out the room for it"},
+@@ -24,7 +24,6 @@
+ {"key":"caedffcd1b3bde0a","at":"+436,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"cb5d933ea08403cb","at":"+88,2","box":"a","what":"The demo school names the skill, for the owner's yes (notes/demo-path-named.md)"},
+ {"key":"d39c7e88c0ed47f8","at":"+372","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): a kept choice checked untouched is marked as the server marked it"},
+-{"key":"e271c0502420dc30","at":"+583,9","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"f34a40d6f3d2a37f","at":"+356","box":"a","what":"THE OWNER'S YES IS Q476. F3: the button, to be measured"},
+ {"key":"fa9e92b42166098f","at":"+640,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+index 75a962c91d6be6c4d253a291fcc43ca487fe5b37..9042ae01310ff658efe9c0c5b20876c43e6a5bfb 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"c6431fa3f04563be","at":"+67,0","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745."},
+-{"key":"dec6a63bdfdff06e","at":"+1,95 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
++{"key":"1f4a1a0570d70efb","at":"+1,90 (added)","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745. The file's other lines are the new student view's, whose switch is off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+index e920316f4aac8f4304834fe8cdb130f903983e7c..233e24d1809ff470f788141d1691566f3da38de7 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentQuestion.css.json
+@@ -1,12 +1,11 @@
+ [
+ {"key":"063ea129772aba60","at":"+132,9","box":"b","what":"A sheet only the new student view loads, whose switch is off."},
+ {"key":"4b6019235eafebdd","at":"+155","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+-{"key":"67f2d41779a4941c","at":"+57,2","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
+-{"key":"7b9a1814e0af6c96","at":"+56,4","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"98de1a4a8111f46c","at":"+28","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"a2a42966801f91ca","at":"+1,236 (added)","box":"b","what":"Slice 5, a new file of the new student view's question frame, reached only through the folds in assignmentWorkspaceView.jsx and by the frame's later files. NEW_STUDENT_VIEW is false: it is not in the build (two exact builds against main c874fbe1d, diff -r). tests/platform/studentQuestionFrame.test.mjs"},
+ {"key":"b6abc69cba87285a","at":"+23","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"bb0db827c9736c5d","at":"+192,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"d83fc710e79bc342","at":"+158","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
++{"key":"e9530e0a23c9741b","at":"+57,6","box":"b","what":"The new student view, whose switch is off: one full-screen button in an open question. The owner's yes: Q743."},
+ {"key":"eab923852aece405","at":"+119,0","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+index 5682c7e3d26b005d1478a1461c27533d7b92883b..825cc9be9cee80812c022f6e0c564680112884b8 100644
+--- a/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/liveChallenge/challengeStandingsModel.js.json
+@@ -1,9 +1,7 @@
+ [
+-{"key":"004dafaf859a8578","at":"+414","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
+-{"key":"0f7d26457c56330d","at":"+415","box":"a","what":"A player who alone answered a Live Challenge round is not told a place. The owner's yes: Q745."},
++{"key":"12b6a313ce5a8734","at":"+407,8","box":"a","what":"A Live Challenge round that earned nothing, or that one player alone answered, is not told as a place. The owner's yes: Q745."},
+ {"key":"20f370b252c4fcd9","at":"+404","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+-{"key":"5285989ef37ecdcf","at":"+410","box":"a","what":"A player who alone answered a Live Challenge round is not told a place. The owner's yes: Q745."},
+-{"key":"78583a4f7df626a6","at":"+404,8","box":"a","what":"A Live Challenge round answered for no points is not dressed up as a place. The owner's yes: Q745."},
++{"key":"73c11fb6738dc914","at":"+417,2","box":"a","what":"A Live Challenge round that earned nothing, or that one player alone answered, is not told as a place. The owner's yes: Q745."},
+ {"key":"a1a39d9f08881e0c","at":"+408","box":"a","what":"Live Challenge rows 76 and 381: the class screen's tags have names, and a round's place says of how many who answered; note live-challenge-named-tags-and-who-answered.md"},
+ {"key":"f7b71b838ced0018","at":"+184,3","box":"a","what":"A Live Challenge in which nobody has scored gives nobody a place. The owner's yes: Q745."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+index 1d6b6885c1ca69ad301c92288caa04c4bb7c43cd..fba95ce2b368bbafd90028bcb990b8b42a853124 100644
+--- a/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
++++ b/docs/plans/switch-ledger/src/tools/transformations/grab/GrabTheGraph.jsx.json
+@@ -1,4 +1,3 @@
+ [
+-{"key":"7883495b8061eb11","at":"+282","box":"d","what":"A drag selects no words in Safari. A repair: nothing a person reads changes."},
+-{"key":"829b43cc9a1d5970","at":"+1,313 (added)","box":"b","what":"The new panel: the grid, the two handles, the equation, the a, h and k boxes, the message after Submit and the hints. Only TransformationsLab.jsx imports it, behind the fold, so it is in no built file. GRAB_THE_GRAPH is false in vite.config.js, so the build folds this away: two exact builds, the base and this change with the switch off, are the same byte for byte, and tests/platform/grabTheGraphFold.test.mjs holds the fold. A typed fraction is kept and read as one (2/3 no longer becomes 23, 1/2 no longer 0)."}
++{"key":"c87e64a921a15cb1","at":"+1,313 (added)","box":"b","what":"Grab the Graph, behind GRAB_THE_GRAPH, which is off; a drag in it selects no words in Safari."}
+ ]

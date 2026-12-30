@@ -1,0 +1,211 @@
+diff --git a/docs/plans/switch-ledger/notes/safari-downloads.md b/docs/plans/switch-ledger/notes/safari-downloads.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c6732e2cf3583ee565808ce2cbb1b4de303118d
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/safari-downloads.md
+@@ -0,0 +1,3 @@
++# A saved file is not lost while Safari asks (exports and printed sheets)
++
++Safari reads a made file after the press, on an iPad only once the person has answered its question. The page let the address go at once or after a second. Now after 40 seconds. Box (d). It is written in each of the seven screens: a file they shared added bytes to every first load. Not touched: SupportEvidenceReportView.jsx and PastedRosterDialog.jsx, held by open pull requests.
+diff --git a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+index 9029a791e9ab42ad5d1aab0124b4b6e797ba1928..07ed53f3880bc3044304be0cdb01596de4df7944 100644
+--- a/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/TexasStandardsDashboard.jsx.json
+@@ -22,6 +22,7 @@
+ {"key":"90ff439ee8e4d2fd","at":"+229","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
+ {"key":"995cc06426bd4cf1","at":"+19","box":"a","what":"NEEDS THE OWNER'S YES: the standards page lists the chosen class's lessons, not every class's, and shows its standards whole on a laptop (notes/standards-page-one-class.md)"},
+ {"key":"99a0207f7c1f56f6","at":"+234","box":"a","what":"TEKS & Mastery opens on the course of the class it shows, for the owner's yes (notes/teks-opens-on-class-course.md)"},
++{"key":"9d3b398fa91df324","at":"+49","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."},
+ {"key":"a73d8188e83127e7","at":"+337","box":"c","what":"An attribute only the new view's styles read; nothing is drawn differently in Classic"},
+ {"key":"acd482b241f35a5f","at":"+374","box":"b","what":"E3: the Goals button, inside the same test (off), and only for a teacher with a class of their own on this screen; off, it is today's list of buttons"},
+ {"key":"bbbba4c80e686e74","at":"+358","box":"a","what":"Q353 (the owner's yes, 24 December 2026): the Texas standards page names the state test and the labels, not STAAR"},
+diff --git a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+index 3b833e29b6cbb809c999a4b40c4ec5127ba5f66e..f1c39f6bfb56e09b4e4102cd3d5bdb605b380fab 100644
+--- a/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
++++ b/docs/plans/switch-ledger/src/components/liveChallenge/LiveChallengeTeacher.jsx.json
+@@ -35,5 +35,6 @@
+ {"key":"e2299ec42b8b6ea0","at":"+317","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"efe45249ddba769b","at":"+1426","box":"a","what":"Setup and practice run with no clock: no Speed influence choice, and the points card says no points for speed"},
+ {"key":"f4b1d08498d45bc0","at":"+13","box":"d","what":"Live Challenge: the student screen, projector and console draw the question's table, graph, steps or equation"},
++{"key":"f876675ffb0eb93f","at":"+207","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."},
+ {"key":"fcec839702161994","at":"+1395","box":"d","what":"Setup: says what the standings show a class of three"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassroomSyncReview.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassroomSyncReview.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..53597b6cb28589c56b3ca9ece1125f66c59b3892
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassroomSyncReview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4b7deb0f5cf80c0c","at":"+52","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."}
++]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+index 060d4fc081c10645c7bddb810fc8fcfd398f0fbf..3a25d25ccca7050c0e11a5fc28e3a61e0c0a27f4 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/GradeTransferCenter.jsx.json
+@@ -20,6 +20,7 @@
+ {"key":"7a685cb1bc483d63","at":"+30","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"7bc8c64255917048","at":"+500","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
+ {"key":"8aa2b6e7acc178c7","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES: visible to teachers already in the new view. Files (CSV) says which lessons the sync has; the loading line shows only on the tab that lists lessons"},
++{"key":"94baad82628e8322","at":"+99","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."},
+ {"key":"a15ec41e00c37f0e","at":"+918","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+ {"key":"a3fd9ca132d04fd6","at":"+921","box":"a","what":"Grade Export says what its files are for (notes/grade-export-words.md); joined with the CSV wording"},
+ {"key":"bc7013c49cb982ac","at":"+237,2","box":"c","what":"Today's district has the sync: every view and every word is the same. A district without it opens on its grade files"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+index c716862972d713276bdad010b83dcda65864552e..cf134f51a870b729432c2f82462f6a18dab0bdab 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ParentContactCenter.jsx.json
+@@ -1,4 +1,5 @@
+ [
++{"key":"0136dd14adf903cf","at":"+135","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."},
+ {"key":"1babe835fa6e1f3e","at":"+157","box":"a","what":"Parent Contacts' form lines up, for the owner's yes (notes/parent-contacts-form.md)"},
+ {"key":"254810a022b79ed9","at":"+31,3","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+ {"key":"5ef165c098eaef23","at":"+161","box":"a","what":"NEEDS THE OWNER'S YES (Q739). In the new view the part of Families under its own title is \"Contacts and messages\"; the classic view keeps Parent Contact Center"},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+index e117be83607b9ddc4242bdee1c05a1e583dbb812..78122d8cbd21328f6ed8fe658f9502b76affe124 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/caseReview/StudentCaseReviewView.jsx.json
+@@ -3,5 +3,6 @@
+ {"key":"653040a1d3e93328","at":"+188,4","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"6adfcfd5d54ab6f1","at":"+7","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+ {"key":"9fe36ca0785fb3ca","at":"+30","box":"a","what":"Every printed page of a case review has the title, the student and its number; for the owner's yes (notes/case-review-pages-say-whose.md)"},
+-{"key":"f13f53f6be7665ef","at":"+224,2","box":"d","what":"A report names a reason for a later last day only when one is on record."}
++{"key":"f13f53f6be7665ef","at":"+224,2","box":"d","what":"A report names a reason for a later last day only when one is on record."},
++{"key":"f815dc0d5662c082","at":"+84","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+index e564e7af996b79ece639be59f3ee48dab84b1e26..eb7942610d3939d1d409fe7acf74f0a16f3efaf8 100644
+--- a/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
++++ b/docs/plans/switch-ledger/src/platform/resources/assignmentWorksheetPdf.js.json
+@@ -6,6 +6,7 @@
+ {"key":"1822c98e9f90eb35","at":"+119,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"1eee2362c4585e70","at":"+18,7","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"205c6ed78f7ce9f4","at":"+310","box":"d","what":"Worksheet lane, patch 6: a page waits for its fonts, and for the regular weight html2canvas stands letters on, so the first PDF's mathematics is not drawn low like a subscript. 8 seconds at most. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
++{"key":"2521aa289063cdbb","at":"+722","box":"d","what":"A saved file is not lost while Safari asks (exports and printed sheets). A repair: nothing a person reads changes."},
+ {"key":"2612486154e1f6cd","at":"+100","box":"d","what":"Worksheet lane, patch 3: a question taller than a page flows onto the next, and no question stops the export. On main four built-in lessons cannot make a Teacher Copy and two of them no Answer Key. The student sheets of every built-in lesson keep every question whole on one page. A fix: no switch; waits for the owner's yes. Test: tests/platform/worksheetPageFlow.test.mjs."},
+ {"key":"2dc53a3e03daa046","at":"+82,4","box":"d","what":"Worksheet lane, its patches as one change: lines that more than one of them changed. What the printed sheet and the answer key say and how they look; each patch's own note says why."},
+ {"key":"31c0b2c7dde1e65d","at":"+378","box":"d","what":"Worksheet lane, patch 7G: a question's parts stay with the graph, table or matrix they ask about, on every printed page. Paper only. Test: worksheetPagesAsRead.test.mjs."},
+diff --git a/src/TexasStandardsDashboard.jsx b/src/TexasStandardsDashboard.jsx
+index 7ad03d8c990308776e5dc6909ab20ad94773f8fd..924917b46f91d502025d64c401f079929e7979a9 100644
+--- a/src/TexasStandardsDashboard.jsx
++++ b/src/TexasStandardsDashboard.jsx
+@@ -46,7 +46,7 @@ const download = (filename, content, type = 'text/plain;charset=utf-8') => {
+   document.body.appendChild(anchor);
+   anchor.click();
+   anchor.remove();
+-  URL.revokeObjectURL(url);
++  setTimeout(() => URL.revokeObjectURL(url), 40_000);
+ };
+ 
+ // The colours were written out here, a fifth independent copy of the same
+diff --git a/src/components/liveChallenge/LiveChallengeTeacher.jsx b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+index 8b4b17a3a058f74869f8a6022f1c9cbf9bb20682..61c93538112daaeb365feea7733005f96bafa677 100644
+--- a/src/components/liveChallenge/LiveChallengeTeacher.jsx
++++ b/src/components/liveChallenge/LiveChallengeTeacher.jsx
+@@ -205,7 +205,7 @@ export function ChallengeReport({ report }) {
+             document.body.append(link);
+             link.click();
+             link.remove();
+-            URL.revokeObjectURL(url);
++            setTimeout(() => URL.revokeObjectURL(url), 40_000);
+           }} style={{ ...secondary, color: 'var(--mm-primary-text)', borderColor: 'var(--mm-primary-border)' }}>Save this round set</button>
+           <span style={{ display: 'block', marginTop: 5, fontSize: 'calc(12 * var(--mm-px))', color: 'var(--mm-text-muted)' }}>{roundSet.roundCount} questions. Run the same set with another period — no student names or scores are in the file.</span>
+         </div>
+diff --git a/src/components/teacher/ClassroomSyncReview.jsx b/src/components/teacher/ClassroomSyncReview.jsx
+index f338578e844f066d78e1341ce55e099abda008e0..66491e580942022e4a8a5d530c785967ce108434 100644
+--- a/src/components/teacher/ClassroomSyncReview.jsx
++++ b/src/components/teacher/ClassroomSyncReview.jsx
+@@ -49,7 +49,7 @@ export default function ClassroomSyncReview({ proposal = null, students = [], on
+     document.body.appendChild(anchor);
+     anchor.click();
+     anchor.remove();
+-    URL.revokeObjectURL(url);
++    setTimeout(() => URL.revokeObjectURL(url), 40_000);
+   };
+ 
+   return (
+diff --git a/src/components/teacher/GradeTransferCenter.jsx b/src/components/teacher/GradeTransferCenter.jsx
+index 1248702948c286d9970975bfa00e6ce0eb0bd802..ff180e03733925061c253194f90988dace34bfc3 100644
+--- a/src/components/teacher/GradeTransferCenter.jsx
++++ b/src/components/teacher/GradeTransferCenter.jsx
+@@ -96,7 +96,7 @@ const SYNCED = syncedWords(EXPORT_WORDS.gradebook);
+ const download = (bytes, fileName, type) => {
+   const url = URL.createObjectURL(new Blob([bytes], { type }));
+   const link = document.createElement('a'); link.href = url; link.download = fileName; link.click();
+-  setTimeout(() => URL.revokeObjectURL(url), 1000);
++  setTimeout(() => URL.revokeObjectURL(url), 40_000);
+ };
+ const id = (prefix) => `${prefix}_${Date.now().toString(36)}_${crypto.randomUUID()}`;
+ // One formatter for every line: toLocaleString makes a new one at each call,
+diff --git a/src/components/teacher/ParentContactCenter.jsx b/src/components/teacher/ParentContactCenter.jsx
+index 39b02243f89b076812aa9df2db2383ca20c568d7..e8a17a70d3281d67b231d6b3ead26fcb2bfd3936 100644
+--- a/src/components/teacher/ParentContactCenter.jsx
++++ b/src/components/teacher/ParentContactCenter.jsx
+@@ -135,7 +135,7 @@ export default function ParentContactCenter({ students = [], classes = [], assig
+     try { completeHistory = await onExportContacts(); } catch (reason) { setError(reason.message); return; }
+     const blob = new Blob([contactsCsv({ contacts: completeHistory, students, classes })], { type: 'text/csv;charset=utf-8' });
+     const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+-    anchor.href = url; anchor.download = `parent-contact-history-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click(); URL.revokeObjectURL(url);
++    anchor.href = url; anchor.download = `parent-contact-history-${new Date().toISOString().slice(0, 10)}.csv`; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 40_000);
+   };
+ 
+   const viewTabs = <div role="group" aria-label="Parent Contact" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>
+diff --git a/src/components/teacher/caseReview/StudentCaseReviewView.jsx b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+index 844b711e23fb1cb496f7dd2028b95fa4536945ae..4cfea8aa8a001734daac970f794a7304e67077dc 100644
+--- a/src/components/teacher/caseReview/StudentCaseReviewView.jsx
++++ b/src/components/teacher/caseReview/StudentCaseReviewView.jsx
+@@ -81,7 +81,7 @@ const download = (text, fileName, type) => {
+   document.body.appendChild(link);
+   link.click();
+   link.remove();
+-  setTimeout(() => URL.revokeObjectURL(url), 1000);
++  setTimeout(() => URL.revokeObjectURL(url), 40_000);
+ };
+ 
+ const sameLocation = (a, b) => a.tab === b.tab && a.drill.assignmentId === b.drill.assignmentId && a.drill.storageIndex === b.drill.storageIndex;
+diff --git a/src/platform/resources/assignmentWorksheetPdf.js b/src/platform/resources/assignmentWorksheetPdf.js
+index 0a82ebd8d9ee865d2d6f3efdd8727a51029b63ae..b787d4360b7cfa516ce5eb333d797e4991cd1050 100644
+--- a/src/platform/resources/assignmentWorksheetPdf.js
++++ b/src/platform/resources/assignmentWorksheetPdf.js
+@@ -719,6 +719,6 @@ export const downloadAssignmentWorksheetPdf = async ({ model } = {}) => {
+   document.body.appendChild(anchor);
+   anchor.click();
+   anchor.remove();
+-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
++  setTimeout(() => URL.revokeObjectURL(url), 40_000);
+   return result;
+ };
+diff --git a/tests/platform/releaseDownload.test.mjs b/tests/platform/releaseDownload.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..34289d389fcccc8c2e4772f5c069e31c107dd18f
+--- /dev/null
++++ b/tests/platform/releaseDownload.test.mjs
+@@ -0,0 +1,28 @@
++// A SAVED FILE'S ADDRESS OUTLIVES SAFARI'S QUESTION.
++//
++// A file made in the page (a CSV, a PDF, a record) is saved from an address the page holds. Safari reads the file only
++// after the press, and on an iPad only once the person has answered "Do you want to download…?". An address let go by
++// then saves nothing, with no message. Forty seconds is what the FileSaver library waits, for the same reason. Written
++// in each screen and not in a file they share: that file's name went into every teacher's and student's first load.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++import { executableSource } from './helpers/sourceContract.mjs';
++
++const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
++// Two files other work holds today; take each off this list when it waits as well.
++const HELD_ELSEWHERE = ['components/admin/PastedRosterDialog.jsx', 'components/teacher/SupportEvidenceReportView.jsx'];
++
++test('every screen that saves a file keeps its address for forty seconds', () => {
++  const saving = fs.readdirSync(src, { recursive: true }).map((file) => file.split(path.sep).join('/')).filter((file) => /\.jsx?$/.test(file)).flatMap((file) => {
++    const code = executableSource(fs.readFileSync(path.join(src, file), 'utf8'));
++    if (!/\.download\s*=/.test(code)) return [];
++    const releases = code.match(/revokeObjectURL\(/g)?.length || 0;
++    const late = [...code.matchAll(/setTimeout\(\(\) => URL\.revokeObjectURL\(\w+\), ([\d_]+)\)/g)].filter(([, ms]) => Number(ms.replaceAll('_', '')) >= 40_000).length;
++    return releases ? [{ file, early: releases - late }] : [];
++  });
++  assert.ok(saving.length >= 9, `${saving.length} screens save a file`);
++  assert.deepEqual(saving.filter(({ file, early }) => early && !HELD_ELSEWHERE.includes(file)), []);
++});

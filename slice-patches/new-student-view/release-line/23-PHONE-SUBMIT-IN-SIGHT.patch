@@ -1,0 +1,198 @@
+diff --git a/docs/plans/switch-ledger/notes/phone-submit-in-sight-under-a-heading.md b/docs/plans/switch-ledger/notes/phone-submit-in-sight-under-a-heading.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..401fe8edf97b5506605217f08f00426076aa71a2
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/phone-submit-in-sight-under-a-heading.md
+@@ -0,0 +1,15 @@
++# On a phone, Submit is in sight as a My Path or Recovery question opens
++
++Box **a**: a visible change with no switch, in today's student view. The owner's yes: Q743 and Q745, 30 December 2026.
++
++On a phone a question is laid out one screen tall. In a lesson nothing stands above it. In a My Path session, a Recovery and a Recovery's practice, the page's own heading does, so the question's bar, with Submit or Save answer, waited past the bottom of the screen under a blank stretch. Now the question is as tall as its work there, the page scrolls, and the bar stays at the bottom of the screen. While the answer box's own keypad is open the bar waits under it, so it covers no key.
++
++A lesson's question, a Test and a Live Challenge are laid out as before. Nothing that is graded, saved or sent changes.
++
++The new student view had this mend in its own stylesheet (`new-view-phone-submit-in-sight.md`). The one rule now serves both views, so its three lines there are gone.
++
++A browser from before 2022, which does not know `overflow: clip`, shows the bar right under the work instead of at the bottom of the screen.
++
++**Held by:** `tests/browser/newStudentViewPlaces.mjs`, which CI runs: for each of the three places the answer's box and Submit are both on the screen as the question opens, in the new view and in today's; and on a 375 by 667 phone Submit is on the screen, and the bar is not over the open keypad.
++
++**An expectation is changed:** `tests/platform/pathHorizontalViewportLock.test.mjs` spells out the session's wrapper, which now carries the mark the rule asks for; the test asks for it too.
+diff --git a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+index 74e4c0d753d3f833c6358959f5357d7432b66fc3..bfdf5d4b4562a7e4600140e02ed141334edd53ee 100644
+--- a/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
++++ b/docs/plans/switch-ledger/src/components/student/MathToolMobileLayout.css.json
+@@ -7,6 +7,7 @@
+ {"key":"7e4f2d12480add47","at":"+298,9","box":"a","what":"The steps of Break it down are in sight on a phone. The owner's yes: Q745."},
+ {"key":"8b3f544a8f512be2","at":"+505,8","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"b6634f8dcc5c63e4","at":"+1055","box":"a","what":"the fraction keypad's last row has room for a space key"},
++{"key":"bfca3df67eaec10f","at":"+403,29","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745."},
+ {"key":"d459e2e2e964d3af","at":"+931,4","box":"a","what":"NEEDS THE OWNER'S YES. G3: a main heading for a screen reader where the header is not drawn (WCAG 1.3.1, 2.4.6)"},
+ {"key":"d8b8243ee6c4d492","at":"+1053","box":"a","what":"the fraction keypad's last row has room for a space key"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+index 5653607da38b76501100faf05ac0636c145d2d05..fb12a5eb0c4080ac0042caf662840b309ca34cd1 100644
+--- a/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/PathSessionPlayer.jsx.json
+@@ -10,6 +10,7 @@
+ {"key":"50d1094e0dfd9a7c","at":"+354,7","box":"a","what":"A wrong choice on My Math Path has no tick, for the owner's yes (notes/path-marked-choice.md)"},
+ {"key":"52ffccbc7b3ad0cc","at":"+16,2","box":"a","what":"NEEDS THE OWNER'S YES. F37: on My Math Path the server's list asks for the same root size"},
+ {"key":"53a35439fd9758a4","at":"+337,3","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): keepAnswers = false,"},
++{"key":"5add786e40c8baa4","at":"+590","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745."},
+ {"key":"5ff008473e890be2","at":"+175","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."},
+ {"key":"6181cf90536d7951","at":"+635","box":"d","what":"The Path player keeps, reopens and forgets what was typed (path-keeps-typed-answer): const values = responsesByQuestion[instanceId] || {};"},
+ {"key":"65d396dd66cfb157","at":"+524,5","box":"a","what":"THE OWNER'S YES IS Q476. F3: the result is scrolled clear of the button by measuring, since an older Chrome leaves out the room for it"},
+diff --git a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+index 271ad9ccd642cc0012e5cfab375ff801e627f94c..75a962c91d6be6c4d253a291fcc43ca487fe5b37 100644
+--- a/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
++++ b/docs/plans/switch-ledger/src/components/student/next/studentPlaces.css.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"c6431fa3f04563be","at":"+67,0","box":"a","what":"On a phone, Submit is in sight as a My Path or Recovery question opens. The owner's yes: Q743 and Q745."},
+ {"key":"dec6a63bdfdff06e","at":"+1,95 (added)","box":"b","what":"Behind NEW_STUDENT_VIEW, which is off as shipped: the built files are the same, byte for byte, with it off."}
+ ]
+diff --git a/src/components/student/MathToolMobileLayout.css b/src/components/student/MathToolMobileLayout.css
+index 5488f93c8a66551a33d170e8d23e39d0087da8e4..cd702080df381950fd0799790f48d4da64b74071 100644
+--- a/src/components/student/MathToolMobileLayout.css
++++ b/src/components/student/MathToolMobileLayout.css
+@@ -400,6 +400,35 @@
+     margin-top: 0 !important;
+   }
+ 
++  /* SUBMIT IN SIGHT UNDER A PAGE'S OWN HEADING. The question is a screen tall. In a My Path session and in a Recovery it
++     starts below the page's heading, so its bar, Submit with it, waited past the bottom of the screen under a blank
++     stretch. There it is as tall as its work, the page scrolls, and the bar stays at the bottom of the screen. The engine
++     clips without being a scroller: a bar inside a scroller (overflow: hidden is one) does not stick to the screen. */
++  :is([data-question-under-heading], [data-recovery-runner]) .mathmaster-question-engine {
++    overflow: clip !important;
++  }
++  :is([data-question-under-heading], [data-recovery-runner]) .mathmaster-question-container.mode-portrait {
++    height: auto !important;
++    max-height: none !important;
++    overflow: visible !important;
++  }
++  :is([data-question-under-heading], [data-recovery-runner]) .mathmaster-question-container.mode-portrait .math-tool-workspace {
++    flex: 0 0 auto !important;
++    overflow: visible !important;
++  }
++  :is([data-question-under-heading], [data-recovery-runner]) .mathmaster-question-container.mode-portrait .portrait-action-bar {
++    position: sticky;
++    bottom: 0;
++  }
++  /* What is brought into sight stops above the bar. */
++  :is([data-question-under-heading], [data-recovery-runner]) .mathmaster-question-container.mode-portrait .math-tool-workspace :is(button, input, textarea, select, math-field, [tabindex]) {
++    scroll-margin-bottom: 84px;
++  }
++  /* The answer box's own keypad is open in the page: the bar waits under it, not over its keys. */
++  :is([data-question-under-heading], [data-recovery-runner]) .mathmaster-question-container.mode-portrait:has(.mathmaster-math-input-tools) .portrait-action-bar {
++    position: relative;
++  }
++
+   /* One row of controls, not two. Four inline pills (446px) wrapped at 390px
+      and the bar took 105px of an 844px screen; as a flex row with "Reset"
+      for "Reset Question" it is 61px. Extra controls (Read aloud, Submit)
+diff --git a/src/components/student/PathSessionPlayer.jsx b/src/components/student/PathSessionPlayer.jsx
+index 3eace12a450c19102bce0d889a4c8acea60cbdd0..28a570e7203abec96b0bafb17cddf1afefefec2c 100644
+--- a/src/components/student/PathSessionPlayer.jsx
++++ b/src/components/student/PathSessionPlayer.jsx
+@@ -587,6 +587,7 @@ export const PathSessionPlayer = ({
+           number: sessionHeaderQuestionNumber({ total: Number(session?.requiredQuestions) || 5, done: Number(session?.summary?.completedQuestions) || 0, reviewing }),
+           count: Number(session?.requiredQuestions) || 5,
+         }, workspaceRef) : null)}
++        data-question-under-heading=""
+         style={TOOL_WRAPPER}
+       >
+         <SessionHeader
+diff --git a/src/components/student/next/studentPlaces.css b/src/components/student/next/studentPlaces.css
+index e20cd0a2b7bc838913bc7aaa39bb7acf1946bdaf..6b304ee0bacbe9eaeb5d0de3001d3c6922f83c9b 100644
+--- a/src/components/student/next/studentPlaces.css
++++ b/src/components/student/next/studentPlaces.css
+@@ -65,11 +65,6 @@ html[data-student-frame='drawn'][data-question-layout='columns'] .svp [data-plac
+ 
+ /* A question with no other to go to (a Recovery's practice, a Path session) has no arrows in the phone's dock. */
+ html[data-student-frame='drawn'] .svp [data-place-question='one'] .sv-q-dock[aria-label] { display: none; }
+-/* On a phone today's question is a screen tall and starts below this page's own heading, so its bar, Submit with it, waited
+-   under a blank stretch, past the bottom. Here it is as tall as its work, the page scrolls, and the bar stays in view. */
+-html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait { height: auto !important; max-height: none !important; overflow: visible !important; }
+-html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait .math-tool-workspace { flex: 0 0 auto !important; overflow: visible !important; }
+-html[data-student-frame='drawn'][data-question-layout='phone'] .svp .mathmaster-question-container.mode-portrait .portrait-action-bar { position: sticky; bottom: 0; }
+ /* A Recovery's title and its question numbers share one line, so the question starts higher. */
+ html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] { display: flex !important; flex-wrap: wrap; align-items: center; }
+ html[data-student-frame='drawn'][data-question-layout='columns'] .svp--recovery [data-recovery-runner='assessment'] > * { order: 1; flex: 1 0 100%; box-sizing: border-box; min-width: 0; }
+diff --git a/tests/browser/newStudentViewPlaces.mjs b/tests/browser/newStudentViewPlaces.mjs
+index add5a68c666fd65ac6535cb1c7af666cdcb26151..c370a32c002ba313143d87f6c26e2ea9b93d2a6f 100644
+--- a/tests/browser/newStudentViewPlaces.mjs
++++ b/tests/browser/newStudentViewPlaces.mjs
+@@ -91,6 +91,35 @@ const openPlace = async (place, options) => {
+   return opened;
+ };
+ 
++// The question is a screen tall and starts below the page's own heading: its Submit once waited under a blank screen's end.
++const submitInSight = () => {
++  const button = [...document.querySelectorAll('.portrait-action-bar button')].find((entry) => /^(Submit|Save answer)/.test(entry.textContent.trim()));
++  const box = button?.getBoundingClientRect();
++  const answer = document.querySelector('.portrait-action-bar')?.parentElement.querySelector('math-field')?.getBoundingClientRect();
++  return box && answer ? { answer: Math.round(answer.height), above: Math.round(box.top - answer.bottom), bottom: Math.round(box.bottom), window: window.innerHeight } : null;
++};
++const inSight = (send) => send !== null && send.bottom <= send.window && send.answer >= 40 && send.above >= 0;
++
++// A shorter phone: the work is longer than the screen, so the bar must stick to it, and must not lie over the open keypad.
++const SHORT_PHONE = { width: 375, height: 667 };
++const onAShortPhone = async (place) => {
++  for (const today of [false, true]) {
++    const label = `${place.name} on a 375 by 667 phone, ${today ? "today's view" : 'the new view'}`;
++    const { context, page } = await openPlace(place, { size: SHORT_PHONE, today });
++    const send = await page.evaluate(submitInSight);
++    check(`${label}: Submit is on the screen as the question opens`, send !== null && send.bottom <= send.window, JSON.stringify(send));
++    await page.getByRole('button', { name: 'Show math tools' }).first().click({ timeout: 15000 });
++    await page.waitForSelector('.mathmaster-math-input-tools', { timeout: 15000 });
++    await page.waitForTimeout(400);
++    const open = await page.evaluate(() => {
++      const [keys, bar] = ['.mathmaster-math-input-tools', '.portrait-action-bar'].map((part) => document.querySelector(part).getBoundingClientRect());
++      return { keysEnd: Math.round(keys.bottom), barStarts: Math.round(bar.top) };
++    });
++    check(`${label}: with the keypad open the bar is under its keys, not over them`, open.barStarts >= open.keysEnd, JSON.stringify(open));
++    await context.close();
++  }
++};
++
+ // Opened from a button far down the page, a question must still be on the screen (a fault this slice had).
+ const opensAtItsTop = async (view) => {
+   for (const place of PLACES.filter((entry) => entry.steps)) {
+@@ -270,14 +299,14 @@ const audit = async (view) => {
+         await before.context.close();
+       }
+       if (view.phone && place.question) {
+-        // The question is a screen tall and starts below the page's own heading: its Submit once waited under a blank screen's end.
+-        const send = await page.evaluate(() => {
+-          const button = [...document.querySelectorAll('.portrait-action-bar button')].find((entry) => /^(Submit|Save answer)/.test(entry.textContent.trim()));
+-          const box = button?.getBoundingClientRect();
+-          const answer = document.querySelector('.portrait-action-bar')?.parentElement.querySelector('math-field')?.getBoundingClientRect();
+-          return box && answer ? { answer: Math.round(answer.height), above: Math.round(box.top - answer.bottom), bottom: Math.round(box.bottom), window: window.innerHeight } : null;
+-        });
+-        check(`${label}: the answer's box and Submit under it are on the screen as the question opens`, send !== null && send.bottom <= send.window && send.answer >= 40 && send.above >= 0, JSON.stringify(send));
++        const send = await page.evaluate(submitInSight);
++        check(`${label}: the answer's box and Submit under it are on the screen as the question opens`, inSight(send), JSON.stringify(send));
++        const now = await openPlace(place, { ...view, today: true });
++        const today = await now.page.evaluate(submitInSight);
++        check(`${label}: and in today's view`, inSight(today), JSON.stringify(today));
++        if (SHOTS) await now.page.screenshot({ path: `${SHOTS}/${place.name.toLowerCase().replace(/[^a-z]+/g, '-')}-phone${view.dark ? '-dark' : ''}-today.png` });
++        await now.context.close();
++        if (!view.dark) await onAShortPhone(place);
+       }
+       const found = await auditAccessibility(page, { name: label, viewport: view.name });
+       const violations = Object.values(found.details);
+diff --git a/tests/platform/pathHorizontalViewportLock.test.mjs b/tests/platform/pathHorizontalViewportLock.test.mjs
+index fac57e25af0cd00ec5b18642d7aef33032816c1c..ea7ffeb8ee60f5ac5c16b8116543fed2f060e299 100644
+--- a/tests/platform/pathHorizontalViewportLock.test.mjs
++++ b/tests/platform/pathHorizontalViewportLock.test.mjs
+@@ -9,7 +9,7 @@ test('Path session owns a horizontal viewport lock instead of relying on CSS alo
+   assert.match(source, /window\.scrollTo\(0, top\)/);
+   assert.match(source, /window\.addEventListener\('scroll', scheduleRestore/);
+   // The wrapper is the page's <main>, or a plain <div> in a teacher's page (studentScreensInTeacherPages.test.mjs).
+-  assert.match(source, /<Landmark ref=\{workspaceRef\}\s+style=\{TOOL_WRAPPER\}\s*>/);
++  assert.match(source, /<Landmark ref=\{workspaceRef\}\s+data-question-under-heading=""\s+style=\{TOOL_WRAPPER\}\s*>/);
+   assert.match(source, /<Landmark ref=\{workspaceRef\} style=\{WRAPPER\}>/);
+ });
+ 
