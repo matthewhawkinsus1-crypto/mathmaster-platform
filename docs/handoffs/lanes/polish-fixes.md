@@ -310,6 +310,10 @@ The approved work of #970, #971, #972, #947 and #987, cut again, as the integrat
 
 A step taken as the student leaves the question, in step-by-step algebra, from audit seven by the integrator. Built: `slice-patches/after-release/`. The long checks are done; audit seven: TAKE, 27 December.
 
+## Claim, 30 December 2026 (main `9c66336b559e`)
+
+A test that holds two repaired questions, Grade 6 and Grade 7, asked for by the integrator. Tests only. Built: `slice-patches/after-release/on-9c66336b/`. With audit seven.
+
 ## Claims, 25 December 2026 (main `bbd2fce5a9fd`)
 
 Set A, files 5 to 11, the held screen line and the live tile maths are on main (#995, #997).
