@@ -1,0 +1,1380 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 437305ef86c5f5acdb36bf0380f3af991db0d758..2f6165634f0cd79df0ccede57dfb1cd921231c64 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -181,6 +181,7 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `CLASSWORK_NOTES` | `functions/shared/learningDesignSwitches.mjs` (Classwork notes, design `docs/plans/2026-12-22-guided-notes-design.md`; the build defines `globalThis.__CLASSWORK_NOTES__` from it, `vite.config.js`) | off | let a teacher tick, in Pre-Flight, fill-in-the-word note cards for one assignment (`classworkNotes: { on, cards }`): an optional opening before the first Classwork question, never locked, never graded, no mastery, and the same cards behind the Notes button in Classwork and Practice, never on a DOL, quiz or test; what a student fills in is kept in their existing `studentWorkspaceDrafts`, no new collection, callable or rule | `classworkNotes.test.mjs` (the switch is off as shipped; off, nothing is offered, saved or drawn, whatever an assignment says) |
+ | `NOTES_WATCH_IT` | `functions/shared/learningDesignSwitches.mjs` ("Watch it" on a note card, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_WATCH_IT__`, true only when `CLASSWORK_NOTES` and `MOVING_EXPLANATIONS` are on too, `vite.config.js`) | off | let a teacher pick, in Pre-Flight, a question of the lesson whose moving example a note card plays (`classworkNotes.watch`: a question id for each card), and give the student a "Watch it" button that plays it in the card's place; nowhere hints are withheld; not graded or kept; opened from the Notes button on a question, it marks the next try as helped (`workedExampleUsed`), as an example the student asks for does | `notesWatchIt.test.mjs` ("off as shipped: the build is told no, nothing is stored, and no card or teacher is offered it") |
+ | `NOTES_PROGRESS` | `functions/shared/learningDesignSwitches.mjs` (the teacher sees who finished the notes, design `docs/plans/2026-12-22-guided-notes-design.md` section 6; the server asks `notesProgressOn`, and the build defines `globalThis.__NOTES_PROGRESS__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`) | off | on an assignment's details page, tell the class's own teacher, for each student, whether the notes are not started, started or finished, how many blanks are filled and how many Show me gave, asked of one new callable (`getClassNotesProgress`) that reads the student's existing `studentWorkspaceDrafts` and answers with counts only; and tell the student on the cards "Your teacher can see when you finish and how often you use Show me."; no grade, no new collection or rule; the server is released before the website | `notesProgress.test.mjs` ("off as shipped"), `districtWrappedGrading.test.mjs` ("getClassNotesProgress, as shipped (switch off)": every signed-in caller is refused) |
++| `NOTES_EXAMPLES` | `functions/shared/learningDesignSwitches.mjs` (finish the example, design `docs/plans/2026-12-22-guided-notes-design.md` section 3; the build defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too, `vite.config.js`; the server reads the two constants) | off | let a teacher type an equation in Pre-Flight, have its steps worked out, and tick what students fill in; show it as a note card; count its blanks in who finished the notes |
+ | `PLANE_SPACE` | `functions/shared/learningDesignSwitches.mjs` (Plane Space, "Build it" and "Turn the planes", `docs/plans/2026-12-22-tools-reimagined.md` concept 1, the owner's yes of 22 December 2026; the build defines `globalThis.__PLANE_SPACE__` from it, `vite.config.js`) | off | register the `planeSpace` tool for Algebra II (the student builds three planes, or turns a system's planes by row moves; the server works out how the planes meet, or replays the moves, in exact whole-number arithmetic; no stored answer) | `planeSpaceSwitch.test.mjs` (the build's value is the constant; registered nowhere; a Plane Space item cannot be validated, and ingestion holds one as `plane-space-off`; nothing an off build must drop runs at import); off, the built app is byte for byte the build without the tool (783 files, `diff -r` of two fixed-stamp builds, `docs/plans/switch-ledger/notes/build-plane-space.md`) |
+ | `PLANE_SPACE_FIT_FOR_GRADED_CHECKS` | `functions/shared/toolMath/planeSpace/planeSpaceMath.mjs` (the owner's Q226: Plane Space stays out of exit tickets and every other graded check with one try until its words for a screen reader have been judged fit for that; read by Pre-Flight, `src/platform/preflight/planeSpacePreflight.js`, and only when `PLANE_SPACE` is on) | off | let Pre-Flight pass a Plane Space item in a section with one try (an exit ticket, a quiz, a test, a warm-up or exit ticket that Section Recovery can bring back); the tool's declared `supportsAssessmentMode` is held equal to it | `planeSpaceTeacherSide.test.mjs` (off, Pre-Flight refuses the item in every one-try role, in every variant and under an unknown role word; the declared capability equals the constant; Pre-Flight does not import the capability file). With `PLANE_SPACE` off nothing reads it: `planeSpaceTeacherSideOff.test.mjs`, and the built app is main's file for file |
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
+index 2abf6fc0c2394f90b3114ebfb2ec35cabf3ed074..1f7829cc1efd410fa40d493c0e30844b61cae12c 100644
+--- a/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classworkNotes.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"b67e9cd907497cb1","at":"+1,95 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"9396e4158c305b91","at":"+1,126 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json b/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
+index 6dd6c89a3d8c1090d4a5b45f2ccfb3c4deaa1385..d05652bbeca578ecb325510f1e1e44a8bff43e35 100644
+--- a/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/classworkNotesProgress.mjs.json
+@@ -1,3 +1,3 @@
+ [
+-{"key":"744d1493b1fb9ec0","at":"+1,65 (added)","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"57ccae43bd0250b2","at":"+1,65 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+index 1358f29daa2ec4e36fcddbd66480b63bdc5f6235..3f8c4c64b5848e866ec8249cce78d554d29570c0 100644
+--- a/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/learningDesignSwitches.mjs.json
+@@ -1,7 +1,7 @@
+ [
+ {"key":"030ae89df18373af","at":"+57,22","box":"b","what":"The two switches, both false, and their readers. Off is main byte for byte: masteredNeedsHarderRight.test.mjs."},
++{"key":"163c95b84afb0f22","at":"+54,34","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"2dc1bbcfec5fbfa7","at":"+33,21","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MOVING_EXPLANATIONS = false;"},
+-{"key":"3e1e30e194f802cf","at":"+54,23","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"5875b18e1a314e8e","at":"+65,28","box":"b","what":"PLANE-SPACE-1-SWITCH: behind PLANE_SPACE, off as shipped (functions/shared/learningDesignSwitches.mjs). The switch itself, planeSpaceOn() and isPlaneSpaceItem(); nothing reads them to change behaviour while off except ingestion's hold. This hunk: +export const PLANE_SPACE = false; Off changes nothing: tests/platform/planeSpaceSwitch.test.mjs, and the off build is byte for byte the build without the tool (notes/build-plane-space.md)."},
+ {"key":"85f23668f19c99aa","at":"+54,14","box":"b","what":"HELD_RESULTS_WAIT (off as shipped): the switch itself"}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json b/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c0ac44f5273263943d847bea1b2dc5dab9401d5
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/notesExamples.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"3ae18fdd4f1bb5cc","at":"+1,166 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
++]
+diff --git a/docs/plans/switch-ledger/notes/notes-examples.md b/docs/plans/switch-ledger/notes/notes-examples.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..46e9f959c61dee752e8a48a447518c486393b99a
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/notes-examples.md
+@@ -0,0 +1,20 @@
++# Finish the example: a worked equation as a note card (lane: moving explanations and guided notes)
++
++Design: `docs/plans/2026-12-22-guided-notes-design.md`, section 3, Card 2. The switch: `NOTES_EXAMPLES` in `functions/shared/learningDesignSwitches.mjs`, **off as shipped**. `vite.config.js` defines `globalThis.__NOTES_EXAMPLES__`, true only when `CLASSWORK_NOTES` is on too. The owner said yes on 30 December to building it (Q729). Turning it on is a separate yes.
++
++Every hunk is box **b**.
++
++- `functions/shared/notesExamples.mjs` (new): what is stored, `{ lines }`, how a typed answer is compared, and whether an equation is a problem on the assignment. It solves nothing, and imports nothing.
++- `functions/shared/classworkNotes.mjs`: `classworkNotesSetting` keeps `examples`; `notesOf` is the one place that says which cards a lesson has, asked by the student's page and by the server's count.
++- `functions/shared/classworkNotesProgress.mjs`: counts from `notesOf`, so these blanks count in "who finished".
++- `src/platform/notes/makeExample.js` (new): the equation a teacher types, worked out by `stepAlgebraReplay.js`. Only Pre-Flight loads it.
++- `src/components/teacher/NotesExamplesSetup.jsx` (new), `ClassworkNotesSetup.jsx`, `LessonPreflightModal.jsx`: the teacher's side.
++- `src/platform/notes/ClassworkNotes.jsx`, `classworkNotes.js`: the student's card, typed into.
++
++**What it takes today:** equations in x, whole numbers, at most one x term and one number on each side, one answer. Anything else is refused, nothing is saved, and the teacher is told which kinds it takes.
++
++**Never a problem on the assignment:** refused in Pre-Flight, and checked again when the card is drawn and when it is counted, so an equation that becomes a problem later takes its card away. Compared as an equation: either way round, terms in any order, any letter. It reads everything a question shows, but not its hints or answers, and the numbers written in the lesson. A question that gives each student different numbers can still, rarely, give one student the same equation.
++
++No grade, attempt or mastery. No new collection, rule, index or callable. Turning it on, with `NOTES_PROGRESS` on: the server's release first, then the website's.
++
++Holds it: `tests/platform/notesExamples.test.mjs`; in a browser, `tests/browser/notesExamples.mjs`.
+diff --git a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
+index 73efa33bb55981cad7cd4c9cc4479bafeee00e75..119a0c12bd2848420a9bd7d1c81cb2e28b7458d5 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/ClassworkNotesSetup.jsx.json
+@@ -1,10 +1,11 @@
+ [
+ {"key":"052d005065e6a425","at":"+20,0","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"079b4e3d8ca228ce","at":"+24,8","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"0d6f88dafc237927","at":"+1,65 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +import { useId, useState } from 'react';"},
++{"key":"1285056825c3eda4","at":"+42","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"2948d9b5398cd6f0","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"32fbde75b150bcf2","at":"+16","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"35aa6641ae42b9be","at":"+67,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"3b59cf8b4220854d","at":"+22,5","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"9cba1d2f42e85a81","at":"+3,4","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"ef21938c2f0bedd9","at":"+37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"453630f7bd159d75","at":"+3,6","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"4dea9179bb962c81","at":"+36","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"807cb176882221e7","at":"+71,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"fd2db72bd29d2832","at":"+18","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+index 269197ca7b11d857d26a71b0412aab828aa181bf..47f17ee4b7531304324171d5e58adb0a56006afd 100644
+--- a/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
++++ b/docs/plans/switch-ledger/src/components/teacher/LessonPreflightModal.jsx.json
+@@ -45,6 +45,7 @@
+ {"key":"749422a9c4b8c64d","at":"+691,18","box":"d","what":"A review of an existing lesson is held only by what it changes; no new words. Tests: setupReviewStandingBlockers.test.mjs, setupGuardJourneys.mjs G5 and G6"},
+ {"key":"75233d852b5fa0af","at":"+1807","box":"a","what":"the visible name Tips, for the owner's yes (docs/plans/2026-12-22-guided-notes-design.md, question 9): -                  <option value=\"authoredOnly\">Only when meaningful notes are authored</option>"},
+ {"key":"76e7abb1ef1bebe3","at":"+271,5","box":"a","what":"owner's yes to Q280, 23 December: Review / Edit Setup asks the server who has work before it changes a lesson's rules, classes or questions, compares with the same review untouched, and says in the review why a save was refused. Tests: setupEditGuard.test.mjs, setupGuardJourneys.mjs"},
++{"key":"7843cf401e624d32","at":"+1883,2","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"78aac8bd00c04db4","at":"+1265,4","box":"b","what":"A sentence about Google Classroom or TEAMS that the first sweep missed follows the person's district, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, and the current district reads the same words"},
+ {"key":"7cf34a3e5696ea30","at":"+1145,5","box":"a","what":"A teacher's screens keep the whole school's answer on a shared period, so a student with no class record is still named as on no roster; the review keeps a lesson's first class first"},
+ {"key":"871d6cc4903f6fb8","at":"+1633","box":"a","what":"owner's yes to Q322, 23 December: Honors review says in plain words that there is no ready-made question (notes/honors-no-ready-made-question.md)"},
+@@ -56,7 +57,6 @@
+ {"key":"9086dfcae2cc4276","at":"+1449","box":"b","what":"Another district's people see only their own district's tools, and no words about the others, behind SCREENS_FOLLOW_DISTRICT, which is off: folded away, the built files are byte for byte the same (notes/screens-follow-district.md)"},
+ {"key":"90ddb0e691e2f908","at":"+1994","box":"d","what":"Fix, waiting for the owner: a Warm-Up set to open 0 minutes before class reads \"as class starts\" (warmupZeroLeadKept.test.mjs; notes/warmup-zero-lead-kept.md)"},
+ {"key":"937d3a2d77b50480","at":"+1454,0","box":"a","what":"Joined with the accessibility fixes of #928 on the same lines; the words and looks are each approved patch's own"},
+-{"key":"93978bdb0b2412d6","at":"+1883","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"96b784186f02b5d5","at":"+1629,5","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +            {AI_BUILD_OFFERED && !HONORS_AI_BUILD_OFFERED && ("},
+ {"key":"9bb387d10ba21388","at":"+45","box":"a","what":"the Honors build button gives way to words (AI-12; notes/honors-builder-off.md): +  HONORS_AI_BUILD_OFFERED,"},
+ {"key":"a6d79c5367c64625","at":"+782","box":"d","what":"DATA-MODEL-IS-NAMED (owner decision Q238): Pre-Flight stops a new assignment, or a question being added or changed, when a data question is marked by a model family its author did not name; anything else already saved gets a warning. Always on, for authors only; marking is unchanged and nothing stored is marked again. Tests: tests/platform/dataModelIsNamed.test.mjs."},
+diff --git a/docs/plans/switch-ledger/src/components/teacher/NotesExamplesSetup.jsx.json b/docs/plans/switch-ledger/src/components/teacher/NotesExamplesSetup.jsx.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ea24e254a0f029f0a091284f70e5a3a2d9b5c101
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/teacher/NotesExamplesSetup.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"1d845209e1d4513d","at":"+1,95 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+index 1f641fea9e3534a6a6625a6fdd271e769cdb733a..3bf2b53cbf2a0ffa76fa0e85009c78ad18287ec3 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
++++ b/docs/plans/switch-ledger/src/platform/notes/ClassworkNotes.jsx.json
+@@ -1,8 +1,11 @@
+ [
+-{"key":"1c3a77667f4fd075","at":"+24,37","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
++{"key":"16a6fef0192a322b","at":"+128","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"4e653af47e3d8e2a","at":"+164,11","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"7734e4c258ac23e5","at":"+141,20","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"85ab82d660ae17f1","at":"+1","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"886bdfdf8ea354d8","at":"+24,87","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"901f97bcd3e7d0dd","at":"+7","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"a1d900dac0b5af11","at":"+1,104 (added)","box":"b","what":"Classwork notes (switch off): +import { useRef, useState } from 'react';"},
+-{"key":"bcb7e2dae4e30012","at":"+95,2","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+ {"key":"f677ec7f48162825","at":"+120","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"f895c907d98dc0a4","at":"+1","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"}
++{"key":"f6fcc1c5e3444e11","at":"+134","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+index 1398d6e7b8a1df3bb83538eea3348f6deff67a82..6c0ce75da005b6d366cb8c36a8e04124727e7808 100644
+--- a/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
++++ b/docs/plans/switch-ledger/src/platform/notes/classworkNotes.js.json
+@@ -1,11 +1,15 @@
+ [
++{"key":"00700f44c3f9ae35","at":"+48,3","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"163db7126b835699","at":"+1,163 (added)","box":"b","what":"CLASSWORK_NOTES (off as shipped): +export const MAX_NOTE_CARDS = 12;"},
+-{"key":"170d9a7aea7eda58","at":"+17,8","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"1f2a215dd6c01af7","at":"+31,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+ {"key":"2abe6600aeda992c","at":"+83,11","box":"b","what":"\"Watch it\" on a note card, behind NOTES_WATCH_IT, which is off; notes/notes-watch-it.md"},
+-{"key":"4f12605c51aee8b7","at":"+47","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"3ec4ff39e5ba53b4","at":"+81","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"51feacef673936c0","at":"+26,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"52e1f37b3233b380","at":"+61,2","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
++{"key":"532b6c26794e453f","at":"+17,9","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"6c0c08d0c9ac782a","at":"+69,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"86cf7e62a47f5c77","at":"+75","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"},
+ {"key":"abfd1b5d75932475","at":"+55,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
+-{"key":"b24104e71f525ae8","at":"+28,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"}
++{"key":"b24104e71f525ae8","at":"+28,0","box":"b","what":"the teacher sees who finished the notes, by counts, behind NOTES_PROGRESS, which is off; notes/notes-progress.md"},
++{"key":"b2f0eca5ffb34314","at":"+52","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/notes/makeExample.js.json b/docs/plans/switch-ledger/src/platform/notes/makeExample.js.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..8fefdac462f07b5b575c2ab07afbcbfe3ae47bb3
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/notes/makeExample.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"ad6398f8e58b5eff","at":"+1,63 (added)","box":"b","what":"finish-the-example note cards, behind NOTES_EXAMPLES, which is off; notes/notes-examples.md"}
++]
+diff --git a/functions/shared/classworkNotes.mjs b/functions/shared/classworkNotes.mjs
+index c4d70bd61d0eae944d71ea78a34fe2b13a24d478..531e8080c85e7535ef99b1900e07f73b9e0f9875 100644
+--- a/functions/shared/classworkNotes.mjs
++++ b/functions/shared/classworkNotes.mjs
+@@ -7,9 +7,15 @@
+  * blank two ways. The browser's own part, and what the notes are, is
+  * src/platform/notes/classworkNotes.js, which hands all of this on.
+  */
++import { CLASSWORK_NOTES, NOTES_EXAMPLES } from './learningDesignSwitches.mjs';
++import { exampleCard, exampleOnAssignment, storedExamples } from './notesExamples.mjs';
++
+ export const MAX_NOTE_CARDS = 12;
+ const MAX_CARD_LENGTH = 400;
+ 
++// The server's code is folded by no build, so it reads the constants.
++const examplesOn = () => (globalThis.__NOTES_EXAMPLES__ ?? (NOTES_EXAMPLES && CLASSWORK_NOTES)) === true;
++
+ export const clean = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
+ export const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
+ 
+@@ -17,8 +23,19 @@ export const cardText = (line) => clean(line).slice(0, MAX_CARD_LENGTH);
+  * What is stored: exactly { on, cards }, whatever it is given. With
+  * NOTES_WATCH_IT on, and only where a card has one, also `watch`: for each card
+  * in order, the id of the lesson question whose moving example it plays, or ''.
++ * With NOTES_EXAMPLES on, and only where there is one, also `examples`: the
++ * finish-the-example cards, which come after the others (notesExamples.mjs).
+  */
+ export const classworkNotesSetting = (value) => {
++  if (examplesOn()) {
++    const words = wordCardsSetting(value);
++    const examples = storedExamples(value?.examples).slice(0, MAX_NOTE_CARDS - words.cards.length);
++    return { ...words, on: value?.on === true && words.cards.length + examples.length > 0, ...(examples.length ? { examples } : {}) };
++  }
++  return wordCardsSetting(value);
++};
++
++const wordCardsSetting = (value) => {
+   if (globalThis.__NOTES_WATCH_IT__) {
+     const kept = (Array.isArray(value?.cards) ? value.cards : [])
+       .map((card, index) => ({ card: cardText(card), watch: Array.isArray(value.watch) ? clean(value.watch[index]).slice(0, 200) : '' }))
+@@ -44,8 +61,22 @@ const cardId = (text) => {
+ 
+ export const insideMath = (before) => before.split('$').length % 2 === 0;
+ 
++/**
++ * Every card of an assignment's notes, in order, or null when they are off:
++ * the lines, then each finish-the-example card, unless its equation is by now
++ * a problem on the assignment. The student's page and the server both ask here.
++ */
++export const notesOf = (assignment) => {
++  const { on, cards, examples = [] } = classworkNotesSetting(assignment?.classworkNotes);
++  if (!on) return null;
++  if (!examples.length) return cards;
++  const all = [...cards, ...examples.filter((example) => !exampleOnAssignment(example.lines[0], assignment))];
++  return all.length ? all : null;
++};
++
+ /** One line → { id, parts: [text | { blank }], answers, plain }: `plain` is the finished sentence. */
+ export const noteCard = (line) => {
++  if (examplesOn() && line && typeof line === 'object') return exampleCard(line, cardId);
+   const text = cardText(line);
+   const answers = [];
+   const parts = [];
+diff --git a/functions/shared/classworkNotesProgress.mjs b/functions/shared/classworkNotesProgress.mjs
+index 9d554b4fc16a71b391eba90ba2ddc0a4af792fbe..10e3732cd27c880a2e70b87807f19a4c8668bc30 100644
+--- a/functions/shared/classworkNotesProgress.mjs
++++ b/functions/shared/classworkNotesProgress.mjs
+@@ -8,7 +8,7 @@
+  * card, and no line of the backup. Pure, and it touches no grade.
+  */
+ import {
+-  classworkNotesSetting, differentCards, filledWords, isNotesDraftEntry, notesRecord,
++  differentCards, filledWords, isNotesDraftEntry, notesOf, notesRecord,
+ } from './classworkNotes.mjs';
+ import {
+   MAX_WORKSPACE_DOCUMENT_BYTES, MAX_WORKSPACE_DRAFT_ENTRIES, MAX_WORKSPACE_DRAFT_VALUE_BYTES, readWorkspaceDraftEntries,
+@@ -18,8 +18,8 @@ export const NOTES_STATE = Object.freeze({ NOT_STARTED: 'notStarted', STARTED: '
+ 
+ /** The cards a student of this assignment meets today, or null when its notes are off. */
+ export const progressCards = (assignment) => {
+-  const { on, cards } = classworkNotesSetting(assignment?.classworkNotes);
+-  return on ? differentCards(cards) : null;
++  const cards = notesOf(assignment);
++  return cards ? differentCards(cards) : null;
+ };
+ 
+ export const blanksOf = (cards) => cards.reduce((total, card) => total + card.answers.length, 0);
+diff --git a/functions/shared/learningDesignSwitches.mjs b/functions/shared/learningDesignSwitches.mjs
+index 7e41291c9ea53497db2d8c61fd31b32b436e0160..1b4cfad718b6504ab6e21886cf1b28be9ccb2ee1 100644
+--- a/functions/shared/learningDesignSwitches.mjs
++++ b/functions/shared/learningDesignSwitches.mjs
+@@ -74,6 +74,17 @@ export const NOTES_PROGRESS = false;
+ /** For server code and tests (never folded by a build): may a teacher ask who finished the notes? */
+ export const notesProgressOn = () => (globalThis.__NOTES_PROGRESS__ ?? (NOTES_PROGRESS && CLASSWORK_NOTES)) === true;
+ 
++/*
++ * NOTES_EXAMPLES: a note card may be a worked equation with some of it left
++ * for the student to fill in ("finish the example", design section 3, Card 2).
++ * OFF as shipped, and it means nothing without CLASSWORK_NOTES: vite.config.js
++ * defines globalThis.__NOTES_EXAMPLES__ true only when both are on. The server
++ * counts these cards too (notesExamplesOn), so with NOTES_PROGRESS on, turning
++ * this on needs the server's release first, then the website's.
++ * tests/platform/notesExamples.test.mjs holds both states.
++ */
++export const NOTES_EXAMPLES = false;
++
+ /*
+  * HELD_RESULTS_WAIT: the evidence record of an answer to a Quiz or Test
+  * question whose results the teacher still holds waits for the release, then
+diff --git a/functions/shared/notesExamples.mjs b/functions/shared/notesExamples.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..dcbafe745ba693b2e03482c0328a5bbbd06a64f0
+--- /dev/null
++++ b/functions/shared/notesExamples.mjs
+@@ -0,0 +1,166 @@
++/*
++ * FINISH THE EXAMPLE (NOTES_EXAMPLES): a note card that is a worked equation
++ * with some of it left for the student (docs/plans/2026-12-22-guided-notes-design.md,
++ * section 3, Card 2).
++ *
++ * Stored with the lesson as { lines }: the equation first, then for each move
++ * what is done and the equation after it, with [[ ]] around what is hidden:
++ *
++ *   5x + 3 = 2x - 9
++ *   Subtract [[2x]] from both sides.
++ *   3x + 3 = -9
++ *   Subtract 3 from both sides.
++ *   [[3x = -12]]
++ *
++ * Every line was worked out by the step maker when the teacher made the card
++ * (src/platform/notes/makeExample.js), so nothing here does algebra: the
++ * student's page and the server only read it. An answer is one number, one
++ * term or one short line, and sameMath takes it written another way.
++ */
++export const MAX_NOTE_EXAMPLES = 4;
++export const MAX_EXAMPLE_BLANKS = 4;
++const MAX_LINES = 9;
++const MAX_LINE_LENGTH = 80;
++const HIDDEN = /\[\[([^[\]]+)\]\]/;
++
++const text = (value) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '');
++const unhidden = (line) => line.replace(HIDDEN, '$1');
++
++/* ------------------------------------------------- one side of an equation */
++
++const TERM = /^([+-]?)(\d*\.?\d*)(?:\/(\d+))?([a-z]?)$/;
++
++/** A plain side, "3x + 3" or "-9" or "7/2", as { x, number, letter }; null for anything else, two like terms included. */
++const plainSide = (value) => {
++  const side = text(value).toLowerCase().replace(/[−–]/g, '-').replace(/[\s*·⋅$]+/g, '').replace(/\+-/g, '-').replace(/--/g, '+');
++  const terms = side.match(/[+-]?[^+-]+/g);
++  if (!terms || terms.join('') !== side || terms.length > 2) return null;
++  const read = { x: null, number: null, letter: '' };
++  for (const term of terms) {
++    const [, sign, digits, under, letter] = term.match(TERM) || [];
++    if (sign === undefined || digits === '.' || (!digits && !letter) || (!digits && under) || Number(under) === 0) return null;
++    const size = (sign === '-' ? -1 : 1) * (digits ? Number(digits) : 1) / (under ? Number(under) : 1);
++    const place = letter ? 'x' : 'number';
++    if (read[place] !== null) return null;
++    read[place] = size;
++    if (letter) read.letter = letter;
++  }
++  return { x: read.x ?? 0, number: read.number ?? 0, letter: read.letter };
++};
++
++const near = (a, b) => Math.abs(a - b) < 1e-9;
++const sameSide = (a, b) => Boolean(a && b) && near(a.x, b.x) && near(a.number, b.number) && a.letter === b.letter;
++
++/** An equation of two plain sides, as [left, right]; null for anything else. */
++export const plainEquation = (value) => {
++  const sides = text(value).split('=').map(plainSide);
++  return sides.length === 2 && sides.every(Boolean) ? sides : null;
++};
++
++/**
++ * Is what the student typed the answer, however it is written? Spaces, the
++ * order of a side's terms, which side is which, 3.5 for 7/2. Not another step's
++ * line: x = -4 is not 3x = -12.
++ */
++export const sameMath = (typed, answer) => {
++  if (answer.includes('=')) {
++    const [one, other] = [plainEquation(typed), plainEquation(answer)];
++    return Boolean(one && other) && ((sameSide(one[0], other[0]) && sameSide(one[1], other[1])) || (sameSide(one[0], other[1]) && sameSide(one[1], other[0])));
++  }
++  return sameSide(plainSide(typed), plainSide(answer));
++};
++
++/* ------------------------------------------------------------- the lines */
++
++const MOVE = /^(Add |Subtract |Multiply both sides by |Divide both sides by )(.+?)( to both sides\.| from both sides\.|\.)$/;
++
++/** A line in three parts, { before, part, after, hidden }: `part` is what can be hidden, the amount of a move or a whole equation. */
++export const exampleLine = (line) => {
++  const [, before = '', part = unhidden(line), after = ''] = unhidden(line).match(MOVE) || [];
++  return { before, part, after, hidden: HIDDEN.test(line) };
++};
++
++/** The same line with its part hidden, or shown. */
++export const hideInLine = (line, hidden) => {
++  const { before, part, after } = exampleLine(line);
++  return `${before}${hidden ? `[[${part}]]` : part}${after}`;
++};
++
++const wellMade = (lines) => lines.length >= 3 && lines.length <= MAX_LINES && lines.length % 2 === 1
++  && lines.every((line, index) => {
++    if (!line || line.length > MAX_LINE_LENGTH) return false;
++    const { before, part, hidden } = exampleLine(line);
++    // The equation is always shown; a move names one amount; every other line is an equation.
++    return hideInLine(line, hidden) === line && !(index === 0 && hidden) && (index % 2 ? Boolean(before) && plainSide(part) !== null : !before && plainEquation(part) !== null);
++  });
++
++/** What is stored of a teacher's examples: [{ lines }], each one whole and different, or left out. */
++export const storedExamples = (value) => (Array.isArray(value) ? value : [])
++  .map((example) => ({ lines: (Array.isArray(example?.lines) ? example.lines : []).map(text) }))
++  .filter(({ lines }, index, all) => wellMade(lines) && all.findIndex((other) => other.lines.join('\n') === lines.join('\n')) === index)
++  .slice(0, MAX_NOTE_EXAMPLES);
++
++/**
++ * An example as a card, in the shape noteCard gives a line, with `rows`: the
++ * parts of each line. `parts` is all of them, so a card's blanks are counted
++ * one way whichever kind it is.
++ */
++export const exampleCard = ({ lines }, idOf) => {
++  const answers = [];
++  const rows = lines.map((line) => {
++    const { before, part, after, hidden } = exampleLine(line);
++    if (hidden) answers.push(part);
++    return [before, hidden ? { blank: answers.length - 1 } : { math: part }, after].filter(Boolean);
++  });
++  return { id: idOf(lines.join('\n')), rows, parts: rows.flat(), answers, plain: lines.map(unhidden).join(' ') };
++};
++
++/* ---------------------------------------- never a problem on the assignment */
++
++// What a question says about itself after it is asked, or never shows: not the problem.
++const NOT_THE_PROBLEM = /^(?:solutionReview|hints|guidedNotes|misconceptions|scaffold|attemptFeedback|optionRationales|explanation|generator|sourceConstraints|answer|acceptedAnswers|answerModel|correct)$/;
++const writtenIn = (value) => {
++  if (typeof value === 'string') return value.includes('=') ? [value] : [];
++  if (Array.isArray(value)) return value.flatMap(writtenIn);
++  return value && typeof value === 'object' ? Object.entries(value).flatMap(([key, inside]) => (NOT_THE_PROBLEM.test(key) ? [] : writtenIn(inside))) : [];
++};
++
++// LaTeX and typed text read one way: \frac{7}{2} is 7/2, {-8} is -8, 2\cdot x is 2x.
++const plainMath = (value) => value.toLowerCase()
++  .replace(/[−–]/g, '-')
++  .replace(/\\[dt]?frac\{(\d+)\}\{(\d+)\}/g, '$1/$2')
++  .replace(/\\(?:cdot|times)(?![a-z])|[·⋅×*]/g, '')
++  .replace(/\\[a-z]+|\\[^a-z]|[${}&]/g, ' ')
++  .replace(/\s+/g, ' ');
++
++// An equation of sums inside a sentence. A letter is a word's unless it stands alone; a piece of something longer (2(x + 4) = 9, x^2 + 4 = 9, x + 4 = 90) is not one.
++// Built when first asked for: a pattern made as the file loads would stay in a build with the switch off.
++let equationPattern = null;
++const makePattern = () => {
++  const term = '(?:\\d+(?:\\.\\d+)?(?:\\s*/\\s*\\d+)?(?:\\s*(?!a [a-z]{2})[a-z](?![a-z]))?|(?<![a-z])[a-z](?![a-z]))';
++  const sum = `[+-]?\\s*${term}(?:\\s*[+-]\\s*[+-]?\\s*${term})*`;
++  return new RegExp(`(?<![\\d.^/]\\s*|[\\d)\\]]\\s*[+-]\\s*|(?<![a-z])[a-z]\\s*(?:[+-]\\s*)?)${sum}\\s*=\\s*${sum}(?!\\s*[\\d^/]|\\s*\\(\\s*-?\\s*(?:\\d|[a-z](?![a-z]))|\\.\\d|[a-z]|\\s*[+-]\\s*(?:[\\d(]|[a-z](?![a-z])))`, 'g');
++};
++
++// Each formula by itself, so a number or a letter beside it is not taken for part of it; and each sentence and line, for a problem typed with no $, or with a $ around each piece of it.
++const FORMULA = /\$+([^$]+)\$|\\\(([^]+?)\\\)|\\\[([^]+?)\\\]/g;
++const EDGE = /\n|(?<!\\);|\\\\|\.\s/;
++const piecesOf = (value) => [...[...value.matchAll(FORMULA)].map((found) => found[1] ?? found[2] ?? found[3]), value].flatMap((piece) => piece.split(EDGE));
++
++// The words on each side of every equals sign, and no more: a long page costs no more than its equals signs.
++const REACH = 60;
++const equationsIn = (value) => {
++  equationPattern ??= makePattern();
++  const words = plainMath(value);
++  return [...words.matchAll(/=/g)].flatMap(({ index }) => words.slice(Math.max(0, index - REACH), index + REACH).match(equationPattern) || []);
++};
++
++/**
++ * Is this equation written in any question of the assignment? Compared as an
++ * equation, so either way round, a side's terms in any order, and any letter
++ * for x: each of them would have the problem worked out. It reads the numbers
++ * the lesson has written, not the ones a varied question gives one student.
++ */
++export const exampleOnAssignment = (equation, assignment) => (Array.isArray(assignment?.sections) ? assignment.sections : [])
++  .flatMap((section) => writtenIn(section?.questions).flatMap(piecesOf))
++  .some((words) => equationsIn(words).some((found) => new Set(found.match(/[a-z]/g)).size === 1 && sameMath(found.replace(/[a-z]/g, 'x'), equation)));
+diff --git a/src/components/teacher/ClassworkNotesSetup.jsx b/src/components/teacher/ClassworkNotesSetup.jsx
+index 25259216a7ba463d51893f81640bed0545eb4b36..a2383a96b1b73c7f40fc5ca48c55c7f4d7af4cfb 100644
+--- a/src/components/teacher/ClassworkNotesSetup.jsx
++++ b/src/components/teacher/ClassworkNotesSetup.jsx
+@@ -4,6 +4,8 @@ import { MAX_NOTE_CARDS, noteCard, noteLines, noteLinesFromTips, noteWarnings, p
+ 
+ // "Watch it" for the cards (NOTES_WATCH_IT). It plays the lesson's examples to see which move, so it loads once notes are ticked.
+ const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./NotesWatchSetup.jsx').catch(() => ({ default: () => null }))) : null;
++// Finish-the-example cards (NOTES_EXAMPLES). It carries the step maker, so it loads once notes are ticked.
++const LazyExamplesSetup = globalThis.__NOTES_EXAMPLES__ ? lazy(() => import('./NotesExamplesSetup.jsx').catch(() => ({ default: () => null }))) : null;
+ 
+ /*
+  * PRE-FLIGHT: NOTES AT THE START OF CLASSWORK
+@@ -13,28 +15,32 @@ const LazyWatchSetup = globalThis.__NOTES_WATCH_IT__ ? lazy(() => import('./Note
+  * word makes the blank: typed by hand, or filled in from the tips the lesson
+  * already has. A warning never stops the assignment.
+  */
+-export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle, lesson = null }) {
++export default function ClassworkNotesSetup({ value, onChange, questions, disabled = false, legendStyle, fieldsetStyle, inputStyle, buttonStyle, lesson = null, assignment = null }) {
+   const id = useId();
+   const on = value?.on === true;
+   const cards = Array.isArray(value?.cards) ? value.cards : [];
+   const [text, setText] = useState(cards.join('\n'));
+   const lines = noteLines(text);
+   const watch = globalThis.__NOTES_WATCH_IT__ ? { watch: lines.map((_, index) => value?.watch?.[index] || '') } : {};
++  // The finish-the-example cards go along with every change to the others.
++  const examples = globalThis.__NOTES_EXAMPLES__ && Array.isArray(value?.examples) ? value.examples : [];
++  const kept = globalThis.__NOTES_EXAMPLES__ && examples.length ? { examples } : {};
+   const write = (next) => {
+     setText(next);
+-    onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: picksAfterEdit(lines, watch.watch, noteLines(next)) } : {}) });
++    onChange({ on, cards: noteLines(next), ...(globalThis.__NOTES_WATCH_IT__ ? { watch: picksAfterEdit(lines, watch.watch, noteLines(next)) } : {}), ...kept });
+   };
+   const fromTips = noteLinesFromTips(questions).filter((line) => !lines.includes(line));
+   const warnings = [
+     ...noteWarnings(lines),
+     ...(String(text).split('\n').filter((line) => line.trim()).length > MAX_NOTE_CARDS ? [`Only the first ${MAX_NOTE_CARDS} cards are used.`] : []),
++    ...(globalThis.__NOTES_EXAMPLES__ && examples.length > MAX_NOTE_CARDS - lines.length ? [`Only ${MAX_NOTE_CARDS} cards are used, so ${examples.length - (MAX_NOTE_CARDS - lines.length) === 1 ? 'the last example is' : `the last ${examples.length - (MAX_NOTE_CARDS - lines.length)} examples are`} left out. Take out a card, or remove an example.`] : []),
+   ];
+   const small = { margin: '8px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', lineHeight: 1.5 };
+   return (
+     <fieldset data-classwork-notes-setup="" style={{ ...fieldsetStyle, textAlign: 'left' }}>
+       <legend style={legendStyle}>Notes at the start of Classwork</legend>
+       <label style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44, fontWeight: 800, color: 'var(--mm-text-strong)' }}>
+-        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines, ...watch })} />
++        <input type="checkbox" data-notes-on="" checked={on} disabled={disabled} onChange={(event) => onChange({ on: event.target.checked, cards: lines, ...watch, ...kept })} />
+         Open Classwork with fill-in-the-word notes
+       </label>
+       <p style={small}>Not graded. Students work at their own pace and can go to Classwork at any time. The notes stay behind the Notes button in Classwork and Practice, never on a DOL, quiz or test.</p>
+@@ -63,10 +69,15 @@ export default function ClassworkNotesSetup({ value, onChange, questions, disabl
+                   : <span key={at} style={{ borderBottom: '2px solid var(--mm-primary)', padding: '0 10px', color: 'var(--mm-text-muted)' }}>{card.answers[part.blank]}</span>))}</li>
+               ))}
+             </ol>
+-          ) : <p style={{ ...small, margin: 0 }}>With no cards, Classwork opens as usual.</p>}
++          ) : globalThis.__NOTES_EXAMPLES__ && examples.length ? null : <p style={{ ...small, margin: 0 }}>With no cards, Classwork opens as usual.</p>}
+           {globalThis.__NOTES_WATCH_IT__ && lines.length ? (
+             <Suspense fallback={<p role="status" style={{ ...small, margin: 0 }}>Finding this lesson’s moving examples…</p>}>
+-              <LazyWatchSetup lesson={lesson} lines={lines} watch={watch.watch} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, watch: next })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
++              <LazyWatchSetup lesson={lesson} lines={lines} watch={watch.watch} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, watch: next, ...kept })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
++            </Suspense>
++          ) : null}
++          {globalThis.__NOTES_EXAMPLES__ ? (
++            <Suspense fallback={null}>
++              <LazyExamplesSetup examples={examples} room={MAX_NOTE_CARDS - lines.length} assignment={assignment} disabled={disabled} onChange={(next) => onChange({ on, cards: lines, ...watch, examples: next })} inputStyle={inputStyle} small={small} buttonStyle={buttonStyle} />
+             </Suspense>
+           ) : null}
+           {warnings.length ? <ul data-notes-warnings="" role="status" style={{ margin: 0, paddingLeft: 22, color: 'var(--mm-warning-text)', lineHeight: 1.6 }}>{warnings.map((line) => <li key={line}>{line}</li>)}</ul> : null}
+diff --git a/src/components/teacher/LessonPreflightModal.jsx b/src/components/teacher/LessonPreflightModal.jsx
+index 586e4550f8d16b410b3fe1d69bbf94d741bad441..cc7cced627787175f11d2456bd73fa1fedf5113c 100644
+--- a/src/components/teacher/LessonPreflightModal.jsx
++++ b/src/components/teacher/LessonPreflightModal.jsx
+@@ -1889,6 +1889,7 @@ export const LessonPreflightModal = ({
+           onChange={(classworkNotes) => setDraft((current) => ({ ...current, classworkNotes }))}
+           questions={(workingAssignmentV5?.sections || []).filter((section) => section.role === 'classwork').flatMap((section) => section.questions || [])}
+           {...(globalThis.__NOTES_WATCH_IT__ ? { lesson: workingAssignmentV5 } : {})}
++          {...(globalThis.__NOTES_EXAMPLES__ ? { assignment: workingAssignmentV5 } : {})}
+           legendStyle={legendStyle}
+           fieldsetStyle={fieldsetStyle}
+           inputStyle={inputStyle}
+diff --git a/src/components/teacher/NotesExamplesSetup.jsx b/src/components/teacher/NotesExamplesSetup.jsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..8d6ceac853d5634bd7a2e349ff2b29f8f29c7686
+--- /dev/null
++++ b/src/components/teacher/NotesExamplesSetup.jsx
+@@ -0,0 +1,95 @@
++import { useId, useState } from 'react';
++import MathText from '../common/MathText.jsx';
++import { exampleLine, exampleOnAssignment, MAX_EXAMPLE_BLANKS, MAX_NOTE_EXAMPLES } from '../../../functions/shared/notesExamples.mjs';
++import { blanksIn, EXAMPLE_REFUSAL, makeExample, withLineHidden } from '../../platform/notes/makeExample.js';
++
++/*
++ * PRE-FLIGHT: FINISH THE EXAMPLE (NOTES_EXAMPLES). The teacher types an
++ * equation, MathMaster works it out (makeExample.js), and the teacher ticks
++ * what to hide. An equation it does not take adds nothing, and the teacher is
++ * told which kinds it does. An example whose equation has since become a
++ * problem in the lesson is named here: its card is not shown to students
++ * (notesOf in functions/shared/classworkNotes.mjs).
++ */
++const REFUSED = Object.freeze({
++  [EXAMPLE_REFUSAL.EMPTY]: 'Type an equation first.',
++  [EXAMPLE_REFUSAL.KIND]: 'MathMaster cannot work this one out yet, so nothing was added. Today it takes equations in x with whole numbers, at most one x term and one number on each side, and one answer. For example: x + 4 = 9, 2x + 4 = -8 or 5x + 3 = 2x - 9. It does not take parentheses, fractions, decimals, other letters, powers or inequalities.',
++  [EXAMPLE_REFUSAL.ON_ASSIGNMENT]: 'This equation is a problem in this lesson, so its example would give the answer. Nothing was added. Change a number and try again.',
++  same: 'You already have this example.',
++});
++
++export default function NotesExamplesSetup({ examples, onChange, room, assignment, disabled, inputStyle, buttonStyle, small }) {
++  const id = useId();
++  const [typed, setTyped] = useState('');
++  const [said, setSaid] = useState('');
++  const full = examples.length >= Math.min(MAX_NOTE_EXAMPLES, room);
++  const add = () => {
++    const { example, refused } = makeExample(typed, assignment);
++    const twice = example && examples.some(({ lines }) => lines[0] === example.lines[0]);
++    if (refused || twice) {
++      setSaid(REFUSED[refused || 'same']);
++      return;
++    }
++    onChange([...examples, example]);
++    setTyped('');
++    setSaid(`Added ${example.lines[0]}. Tick what students fill in.`);
++  };
++  const fullText = room < MAX_NOTE_EXAMPLES ? 'There is no room for another card.' : `${MAX_NOTE_EXAMPLES} examples is the most.`;
++  return (
++    <div data-notes-examples-setup="" style={{ display: 'grid', gap: 10 }}>
++      <label htmlFor={`${id}-equation`} style={{ fontWeight: 800, color: 'var(--mm-text-strong)' }}>Finish the example: type an equation, and MathMaster works out the steps.</label>
++      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
++        <input
++          id={`${id}-equation`}
++          data-notes-equation=""
++          value={typed}
++          disabled={disabled || full}
++          placeholder="2x + 4 = -8"
++          autoComplete="off"
++          spellCheck={false}
++          maxLength={60}
++          onChange={(event) => { setTyped(event.target.value); setSaid(''); }}
++          onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); add(); } }}
++          style={{ ...inputStyle, flex: '1 1 180px', width: 'auto', minWidth: 0, minHeight: 44, boxSizing: 'border-box' }}
++        />
++        <button type="button" data-notes-example-add="" disabled={disabled || full} onClick={add} style={buttonStyle}>Add this example</button>
++      </div>
++      <p role="status" data-notes-example-said="" style={{ ...small, margin: 0, color: 'var(--mm-text)' }}>{[said, full ? fullText : ''].filter(Boolean).join(' ')}</p>
++      {examples.map((example, at) => {
++        const hidden = blanksIn(example);
++        const hide = (index, on) => onChange(examples.map((other, place) => (place === at ? withLineHidden(example, index, on) : other)));
++        return (
++          <fieldset key={example.lines[0]} data-notes-example-made="" style={{ margin: 0, minWidth: 0, padding: 12, borderRadius: 8, border: '1px solid var(--mm-border)' }}>
++            <legend style={{ padding: '0 6px', fontWeight: 800, color: 'var(--mm-text-strong)' }}>Example {at + 1}: tick what students fill in</legend>
++            {exampleOnAssignment(example.lines[0], assignment) ? (
++              <p data-notes-example-on-assignment="" role="status" style={{ margin: '0 0 8px', color: 'var(--mm-warning-text)', lineHeight: 1.5 }}>This equation is now a problem in this lesson, so students will not see this example.</p>
++            ) : null}
++            <div style={{ display: 'grid', gap: 2 }}>
++              {example.lines.map((line, index) => {
++                const { before, part, after, hidden: isHidden } = exampleLine(line);
++                const drawn = <span>{before}<MathText>{`$${part}$`}</MathText>{after}</span>;
++                return index === 0 ? <p key={index} style={{ margin: 0, padding: '8px 0', fontWeight: 700 }}>{drawn}</p> : (
++                  <label key={index} style={{ display: 'flex', gap: 10, alignItems: 'center', minHeight: 44 }}>
++                    <input type="checkbox" data-notes-hide={index} checked={isHidden} disabled={disabled || (!isHidden && hidden >= MAX_EXAMPLE_BLANKS)} onChange={(event) => hide(index, event.target.checked)} />
++                    {drawn}
++                  </label>
++                );
++              })}
++            </div>
++            <p style={{ ...small, margin: '4px 0 8px' }}>{hidden ? `Students fill in ${hidden}. ${MAX_EXAMPLE_BLANKS} is the most.` : 'Nothing is ticked, so students only read this example.'} In a sentence, they fill in the amount.</p>
++            <button
++              type="button"
++              data-notes-example-remove=""
++              disabled={disabled}
++              aria-label={`Remove example ${at + 1}, ${example.lines[0]}`}
++              onClick={() => { onChange(examples.filter((_, index) => index !== at)); setSaid(`Removed ${example.lines[0]}.`); }}
++              style={buttonStyle}
++            >
++              Remove
++            </button>
++          </fieldset>
++        );
++      })}
++    </div>
++  );
++}
+diff --git a/src/platform/notes/ClassworkNotes.jsx b/src/platform/notes/ClassworkNotes.jsx
+index 1fecb9c9915eeb9a09862aa17156436ca3ec1563..b6b2a94afbb5e64fb55f8c27b7c4bead4051e46f 100644
+--- a/src/platform/notes/ClassworkNotes.jsx
++++ b/src/platform/notes/ClassworkNotes.jsx
+@@ -1,4 +1,4 @@
+-import { Suspense, lazy, useRef, useState } from 'react';
++import { Suspense, lazy, useId, useLayoutEffect, useRef, useState } from 'react';
+ import MathText from '../../components/common/MathText.jsx';
+ import { writeQuestionDraft } from '../../questionDraftStorage.js';
+ import useLocalDraftState from '../../useLocalDraftState.js';
+@@ -57,6 +57,56 @@ function WatchCard({ question, watch, onWatched, readAloud, translation, childre
+ }
+ const Card = globalThis.__NOTES_WATCH_IT__ ? WatchCard : 'div';
+ 
++// A finish-the-example card (NOTES_EXAMPLES): the equation, each move and the equation after it, a line each.
++function ExampleRows({ rows, drawPart }) {
++  return (
++    <div data-notes-example="" style={{ display: 'grid', gap: 6, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 1.6, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
++      {rows.map((row, at) => <p key={at} style={{ margin: 0, ...(at % 2 ? { fontSize: 'calc(16 * var(--mm-px))', color: 'var(--mm-text)' } : {}) }}>{row.map(drawPart)}</p>)}
++    </div>
++  );
++}
++
++// Its blank is typed: a number, a term such as 2x, or a whole line. A line with no equals sign is not a miss: the student is told what the blank is.
++function TypedAnswer({ number, wantsLine, onTry, onSay, showMe }) {
++  const id = useId();
++  const [typed, setTyped] = useState('');
++  const box = useRef(null);
++  const shownFor = useRef(number);
++  // The next blank, or one the student pressed: an empty box, ready to type in, before the next key.
++  useLayoutEffect(() => {
++    if (shownFor.current === number) return;
++    shownFor.current = number;
++    setTyped('');
++    box.current?.focus();
++  }, [number]);
++  const check = (event) => {
++    event.preventDefault();
++    if (!typed.trim()) return onSay('Type your answer first.');
++    if (wantsLine && !typed.includes('=')) return onSay('This blank is a whole line, with an equals sign in it.');
++    return onTry(typed);
++  };
++  return (
++    <form onSubmit={check} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
++      <label htmlFor={id} style={{ fontWeight: 700 }}>Blank {number}{wantsLine ? ' (a whole line)' : ''}</label>
++      <input
++        ref={box}
++        id={id}
++        data-notes-type=""
++        value={typed}
++        onChange={(event) => setTyped(event.target.value)}
++        autoComplete="off"
++        autoCapitalize="none"
++        autoCorrect="off"
++        spellCheck={false}
++        maxLength={80}
++        style={{ flex: '1 1 140px', maxWidth: 280, minWidth: 0, minHeight: 44, boxSizing: 'border-box', padding: '8px 12px', borderRadius: 8, border: '2px solid var(--mm-primary)', background: 'var(--mm-surface)', color: 'var(--mm-text-strong)', fontSize: 'calc(18 * var(--mm-px))' }}
++      />
++      <button type="submit" data-notes-check="" style={button}>Check</button>
++      {showMe ? <button type="button" data-notes-show="" onClick={showMe} style={{ ...button, background: 'var(--mm-surface)' }}>Show me</button> : null}
++    </form>
++  );
++}
++
+ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, translation = null, finish = null, watch = null, onWatched = null }) {
+   const cards = noteCards(lines);
+   const [stored, setStored] = useLocalDraftState(draftKey, {}, { normalize: (value) => ({ value: notesRecord(value), issues: [] }) });
+@@ -75,45 +125,53 @@ export function ClassworkNotesCards({ lines, draftKey, readAloud = null, transla
+     const next = placeWord(saved, card, blank, word, { shown });
+     if (!next) {
+       setMisses(misses + 1);
+-      setSaid('Not yet. Look at the board, then try another word.');
++      setSaid(globalThis.__NOTES_EXAMPLES__ && card.rows ? 'Not yet. Look at the line above, then try again.' : 'Not yet. Look at the board, then try another word.');
+       return;
+     }
+     setStored(next, { edit: true });
+     setChosen(null);
+     setMisses(0);
+-    setSaid(`${shown ? 'The word is' : 'Yes,'} ${card.answers[blank]}. ${blanksLeft([card], next) ? 'Now the next blank.' : 'This card is done.'}`);
++    setSaid(`${shown ? (globalThis.__NOTES_EXAMPLES__ && card.rows ? 'It is' : 'The word is') : 'Yes,'} ${card.answers[blank]}. ${blanksLeft([card], next) ? 'Now the next blank.' : 'This card is done.'}`);
+     // The word pressed may be gone now: the finished sentence is what comes next.
+     if (!blanksLeft([card], next)) cardRef.current?.focus();
+   };
+   const go = (index) => { setAt(index); setChosen(null); setMisses(0); setSaid(''); cardRef.current?.focus(); };
+   const last = at >= cards.length - 1;
+   const left = blanksLeft(cards, saved);
+-  const spoken = card.parts.map((part) => (typeof part === 'string' ? part : words[part.blank] || 'blank')).join('');
++  const spokenPart = (part) => (typeof part === 'string' ? part : (globalThis.__NOTES_EXAMPLES__ && part.math) || words[part.blank] || 'blank');
++  const spoken = globalThis.__NOTES_EXAMPLES__ && card.rows ? card.rows.map((row) => row.map(spokenPart).join('').replace(/\.?$/, '.')).join(' ') : card.parts.map(spokenPart).join('');
++  const drawPart = (part, index) => {
++    if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;
++    if (globalThis.__NOTES_EXAMPLES__ && part.math) return <MathText key={index}>{'$' + part.math + '$'}</MathText>;
++    const word = words[part.blank];
++    if (word) return <strong key={index} data-notes-filled="" style={{ padding: '2px 8px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><MathText>{globalThis.__NOTES_EXAMPLES__ && card.rows ? '$' + word + '$' : word}</MathText></strong>;
++    const waiting = part.blank === blank;
++    return (
++      <button
++        key={index}
++        type="button"
++        data-notes-blank={part.blank}
++        aria-pressed={waiting}
++        aria-label={`Blank ${part.blank + 1} of ${card.answers.length}, empty`}
++        onClick={() => { setChosen(part.blank); setMisses(0); setSaid(''); }}
++        style={{ minWidth: 96, minHeight: 44, margin: '0 4px', verticalAlign: 'middle', borderRadius: 8, border: `2px ${waiting ? 'solid' : 'dashed'} var(--mm-primary)`, background: 'var(--mm-surface)', cursor: 'pointer' }}
++      />
++    );
++  };
+   return (
+     <section data-classwork-notes="" aria-label="Notes" style={{ display: 'grid', gap: 14, minWidth: 0, textAlign: 'left' }}>
+       <p ref={cardRef} tabIndex={-1} data-notes-place="" style={{ margin: 0, fontWeight: 800, color: 'var(--mm-primary-text)' }}>Notes · {at + 1} of {cards.length}</p>
+       {globalThis.__NOTES_PROGRESS__ ? <p data-notes-seen="" style={{ margin: 0, lineHeight: 1.5, color: 'var(--mm-text-muted)' }}>Your teacher can see when you finish and how often you use Show me.</p> : null}
+       <Card {...(globalThis.__NOTES_WATCH_IT__ ? { question: watchedQuestion(watch, lines, card), watch, onWatched, readAloud, translation } : {})} data-notes-card={card.id} style={{ display: 'grid', gap: 14, padding: '18px 16px', borderRadius: 14, border: '1px solid var(--mm-tint-border)', background: 'var(--mm-surface-tint)', minWidth: 0 }}>
+-        <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
+-          {card.parts.map((part, index) => {
+-            if (typeof part === 'string') return <MathText key={index}>{part}</MathText>;
+-            const word = words[part.blank];
+-            if (word) return <strong key={index} data-notes-filled="" style={{ padding: '2px 8px', borderRadius: 8, background: 'var(--mm-success-bg)', color: 'var(--mm-success-text)' }}><MathText>{word}</MathText></strong>;
+-            const waiting = part.blank === blank;
+-            return (
+-              <button
+-                key={index}
+-                type="button"
+-                data-notes-blank={part.blank}
+-                aria-pressed={waiting}
+-                aria-label={`Blank ${part.blank + 1} of ${card.answers.length}, empty`}
+-                onClick={() => { setChosen(part.blank); setMisses(0); setSaid(''); }}
+-                style={{ minWidth: 96, minHeight: 44, margin: '0 4px', verticalAlign: 'middle', borderRadius: 8, border: `2px ${waiting ? 'solid' : 'dashed'} var(--mm-primary)`, background: 'var(--mm-surface)', cursor: 'pointer' }}
+-              />
+-            );
+-          })}
+-        </p>
+-        {empty >= 0 ? (
++        {globalThis.__NOTES_EXAMPLES__ && card.rows ? <ExampleRows rows={card.rows} drawPart={drawPart} /> : (
++          <p style={{ margin: 0, fontSize: 'calc(20 * var(--mm-px))', lineHeight: 2.1, color: 'var(--mm-text-strong)', overflowWrap: 'anywhere' }}>
++            {card.parts.map(drawPart)}
++          </p>
++        )}
++        {globalThis.__NOTES_EXAMPLES__ && card.rows && empty >= 0 ? (
++          <TypedAnswer key={card.id} number={blank + 1} wantsLine={card.answers[blank].includes('=')} onTry={place} onSay={setSaid} showMe={misses >= 2 ? () => place(card.answers[blank], true) : null} />
++        ) : null}
++        {empty >= 0 && !(globalThis.__NOTES_EXAMPLES__ && card.rows) ? (
+           <div role="group" aria-label={`Words for blank ${blank + 1}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+             {card.bank.map((word) => (
+               <button key={word} type="button" data-notes-word={word} onClick={() => place(word)} style={button}><MathText>{word}</MathText></button>
+diff --git a/src/platform/notes/classworkNotes.js b/src/platform/notes/classworkNotes.js
+index 41d167db9665bd3c4fa51c85847f7fa03fba25d7..78b95d82137caaeded29919ffdacca495ce6fa22 100644
+--- a/src/platform/notes/classworkNotes.js
++++ b/src/platform/notes/classworkNotes.js
+@@ -15,8 +15,9 @@
+  * me gives any of them.
+  */
+ import {
+-  cardText, clean, classworkNotesSetting, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, same,
++  cardText, clean, differentCards, filledWords, insideMath, MAX_NOTE_CARDS, noteCard, notesOf, same,
+ } from '../../../functions/shared/classworkNotes.mjs';
++import { sameMath } from '../../../functions/shared/notesExamples.mjs';
+ 
+ export {
+   classworkNotesSetting, filledWords, MAX_NOTE_CARDS, noteCard, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord,
+@@ -45,8 +46,10 @@ export const picksAfterEdit = (before, watch, after) => after.map((line, index)
+ /** The cards, each with its word bank: its own words and a few of the other cards', in alphabetical order. */
+ export const noteCards = (lines) => {
+   const cards = differentCards(lines);
+-  const all = cards.flatMap((card) => card.answers);
++  // A finish-the-example card (NOTES_EXAMPLES) is typed into: it has no bank, and lends no word to another's.
++  const all = cards.flatMap((card) => (globalThis.__NOTES_EXAMPLES__ && card.rows ? [] : card.answers));
+   return cards.map((card) => {
++    if (globalThis.__NOTES_EXAMPLES__ && card.rows) return { ...card, bank: [] };
+     const own = different(card.answers);
+     const others = different(all).filter((word) => !own.some((mine) => same(mine, word)));
+     return { ...card, bank: [...own, ...others.slice(0, Math.max(0, BANK_WORDS - own.length))].sort((a, b) => a.localeCompare(b)) };
+@@ -55,7 +58,8 @@ export const noteCards = (lines) => {
+ 
+ /** The record with one more word in its place, or null when it is not the word for that blank. */
+ export const placeWord = (saved, card, blank, word, { shown = false } = {}) => {
+-  if (!card.answers[blank] || !same(clean(word), card.answers[blank])) return null;
++  const right = globalThis.__NOTES_EXAMPLES__ && card.rows ? sameMath : same;
++  if (!card.answers[blank] || !right(clean(word), card.answers[blank])) return null;
+   const words = filledWords(card, saved);
+   words[blank] = card.answers[blank];
+   const marks = card.answers.map((_, index) => (index === blank ? shown : saved.helped[card.id]?.[index] === true));
+@@ -68,14 +72,13 @@ export const blanksLeft = (cards, saved) => cards.reduce((left, card) => left +
+ 
+ const WORKING_ROLES = ['classwork', 'practice'];
+ /**
+- * The lines to show with a question, or null. Both the section's own role and
++ * The lines (and finish-the-example cards) to show with a question, or null. Both the section's own role and
+  * the role it runs as must be Classwork or Practice, so a DOL, quiz or test
+  * practised after it closes still has none.
+  */
+ export const classworkNotesFor = ({ assignment, sectionRole, activityRole }) => {
+   if (!WORKING_ROLES.includes(sectionRole) || !WORKING_ROLES.includes(activityRole)) return null;
+-  const { on, cards } = classworkNotesSetting(assignment?.classworkNotes);
+-  return on ? cards : null;
++  return notesOf(assignment);
+ };
+ 
+ /* ---------------------------------------------------- the teacher's side */
+diff --git a/src/platform/notes/makeExample.js b/src/platform/notes/makeExample.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..49465936c51fd514c1f773dcfe8bb5e855b75725
+--- /dev/null
++++ b/src/platform/notes/makeExample.js
+@@ -0,0 +1,63 @@
++import {
++  exampleLine, exampleOnAssignment, hideInLine, MAX_EXAMPLE_BLANKS, storedExamples,
++} from '../../../functions/shared/notesExamples.mjs';
++import { replayStepAlgebra, stepAlgebraMovesFor } from '../supports/workedExample/stepAlgebraReplay.js';
++
++/*
++ * FINISH THE EXAMPLE, THE TEACHER'S SIDE (NOTES_EXAMPLES): an equation the
++ * teacher types, worked out by the step maker the platform's own examples play
++ * (stepAlgebraReplay.js), written as a note card's lines (notesExamples.mjs).
++ * No line is written here that the step maker did not give. Loaded in
++ * Pre-Flight only: no student's page carries it.
++ */
++export const EXAMPLE_REFUSAL = Object.freeze({
++  EMPTY: 'empty', KIND: 'kind', ON_ASSIGNMENT: 'onAssignment',
++});
++
++// The step maker's LaTeX as a teacher writes it: "3x+3 = -9" → "3x + 3 = -9", "\frac{7}{2}" → "7/2".
++const plainText = (latex) => latex
++  .replace(/(-?)\\frac\{(-?\d+)\}\{(\d+)\}/g, '$1$2/$3')
++  .split('=')
++  .map((side) => side.replace(/\s+/g, '').replace(/(?<=[^+\-/])([+-])/g, ' $1 '))
++  .join(' = ');
++
++const SENTENCE = {
++  add: (amount) => `Add ${amount} to both sides.`,
++  subtract: (amount) => `Subtract ${amount} from both sides.`,
++  multiply: (amount) => `Multiply both sides by ${amount}.`,
++  divide: (amount) => `Divide both sides by ${amount}.`,
++};
++
++/** What is hidden until the teacher says otherwise: the first amount, then each new line, up to the most a card has. */
++const withFirstBlanks = (lines) => {
++  let left = MAX_EXAMPLE_BLANKS;
++  return lines.map((line, index) => {
++    const hide = left > 0 && (index === 1 || (index > 2 && index % 2 === 0) || (lines.length === 3 && index === 2));
++    if (hide) left -= 1;
++    return hide ? hideInLine(line, true) : line;
++  });
++};
++
++/** { example: { lines } }, or { refused } with why: the teacher is told which kinds it takes. */
++export const makeExample = (typed, assignment = null) => {
++  const equation = String(typed ?? '').toLowerCase().replace(/[−–]/g, '-').replace(/[\s$]+/g, ' ').trim();
++  if (!equation) return { refused: EXAMPLE_REFUSAL.EMPTY };
++  try {
++    const moves = stepAlgebraMovesFor({ equation });
++    const replay = moves ? replayStepAlgebra({ equation, moves }) : null;
++    if (!replay?.ok) return { refused: EXAMPLE_REFUSAL.KIND };
++    const played = replay.steps.filter((step) => step.board.kind === 'move');
++    const lines = [plainText(played[0].board.before), ...played.flatMap((step, index) => [SENTENCE[moves[index].op](plainText(String(moves[index].operand))), plainText(step.board.after)])];
++    if (exampleOnAssignment(lines[0], assignment)) return { refused: EXAMPLE_REFUSAL.ON_ASSIGNMENT };
++    // Like terms on one side (2x + 3x = 10) are played by the step maker without a line that adds them: not a whole example, so not taken.
++    const [example] = storedExamples([{ lines: withFirstBlanks(lines) }]);
++    return example ? { example } : { refused: EXAMPLE_REFUSAL.KIND };
++  } catch {
++    return { refused: EXAMPLE_REFUSAL.KIND };
++  }
++};
++
++export const blanksIn = (example) => example.lines.filter((line) => exampleLine(line).hidden).length;
++
++/** The example with one line's part hidden, or shown. */
++export const withLineHidden = (example, at, hidden) => ({ lines: example.lines.map((line, index) => (index === at ? hideInLine(line, hidden) : line)) });
+diff --git a/tests/browser/classworkNotesMain.jsx b/tests/browser/classworkNotesMain.jsx
+index 3e13f41ff25c5fe0e3c2b97fd0aeeb6a23e77cc5..55aa57253429db2335c0d7216b0819a72b7dbe5f 100644
+--- a/tests/browser/classworkNotesMain.jsx
++++ b/tests/browser/classworkNotesMain.jsx
+@@ -6,6 +6,7 @@
+ //   ?support=read                  a student whose plan has Read aloud
+ //   ?setup=1                       the teacher's side instead
+ //   ?watch=1                       with "Watch it" on the second card (notesWatchIt.mjs)
++//   ?examples=1                    with a finish-the-example card last (notesExamples.mjs)
+ //
+ // What the assignment hands the question is worked out here with the same
+ // functions the workspace uses (classworkNotesFor). Any graded submission
+@@ -20,6 +21,7 @@ import ClassworkNotesSetup from '../../src/components/teacher/ClassworkNotesSetu
+ import { emptyQuestionRecord, recordQuestionAttempt } from '../../src/attemptPolicy.js';
+ import { getEffectiveActivityPolicy } from '../../src/platform/policies/activityPolicies.js';
+ import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import { makeExample } from '../../src/platform/notes/makeExample.js';
+ import { classworkNotesFor, classworkNotesSetting, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX } from '../../src/platform/notes/classworkNotes.js';
+ 
+ MathfieldElement.fontsDirectory = '/node_modules/mathlive/fonts';
+@@ -32,7 +34,7 @@ const assignment = { classworkNotes: classworkNotesSetting({ on: true, cards: [
+   'An [[equation]] uses an equals sign to show that two [[expressions]] are equal.',
+   'In $y = 2x + 3$, the number 2 is the [[slope]].',
+   'A [[solution]] is a value that makes the equation true.',
+-], watch: ['', 'q2', 'gone'] }) };
++], watch: ['', 'q2', 'gone'], ...(params.get('examples') === '1' ? { examples: [makeExample('5x + 3 = 2x - 9').example] } : {}) }) };
+ // The lesson the "Watch it" cards name a question of: one whose example moves (a balance), and one with none.
+ const lesson = { sections: [{ role: 'classwork', questions: [
+   { questionId: 'q1', type: 'numeric', prompt: 'What is 2 + 2?', answer: '4', primaryStandard: 'A.5A' },
+@@ -80,6 +82,8 @@ function Setup() {
+   // The question is moved out of Classwork after a card has picked it.
+   const [taught, setTaught] = useState(lesson);
+   window.__mmMoveToDol = () => setTaught({ ...lesson, sections: lesson.sections.map((section) => ({ ...section, role: 'dol' })) });
++  // And an equation becomes a problem after an example was made of it.
++  window.__mmMakeProblem = (equation) => setTaught({ ...lesson, sections: [...lesson.sections, { role: 'dol', questions: [{ questionId: 'q3', type: 'algebra', prompt: `Solve $${equation}$ for $x$.`, equation }] }] });
+   return (
+     <div style={{ padding: 12, maxWidth: 900 }}>
+       <ClassworkNotesSetup
+@@ -87,6 +91,7 @@ function Setup() {
+         onChange={setValue}
+         questions={[{ guidedNotes: { steps: [{ title: 'Equation', instruction: 'An equation is a mathematical sentence that uses an equals sign to show that two expressions are equivalent.' }] } }]}
+         lesson={taught}
++        assignment={taught}
+         inputStyle={{ padding: 8 }}
+         buttonStyle={{ minHeight: 44 }}
+       />
+diff --git a/tests/browser/notesExamples.mjs b/tests/browser/notesExamples.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..57440fd33eebf2e2e27cd225cf5798806a423eb9
+--- /dev/null
++++ b/tests/browser/notesExamples.mjs
+@@ -0,0 +1,126 @@
++/*
++ * FINISH THE EXAMPLE, in a real browser: the student's card and the teacher's
++ * side in Pre-Flight, on a laptop and a phone, by keyboard alone.
++ *
++ *   npx vite --config tests/browser/notesExamples.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort &
++ *   node tests/browser/notesExamples.mjs
++ *
++ * SHOTS=<folder> also saves pictures.
++ */
++import assert from 'node:assert/strict';
++
++const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || '/opt/node22/lib/node_modules/playwright/index.mjs');
++const origin = process.env.AUDIT_ORIGIN || 'http://127.0.0.1:5197';
++const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++let passed = 0;
++const check = (what, name) => { assert.ok(what, name); passed += 1; console.log(`ok ${name}`); };
++
++try {
++  for (const [width, height, device] of [[1366, 768, 'laptop'], [360, 740, 'phone']]) {
++    const at = (name) => `${device}: ${name}`;
++    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 });
++    const open = async (query, ready) => {
++      const page = await context.newPage();
++      page.on('pageerror', (error) => { throw error; });
++      await page.goto(`${origin}/tests/browser/classworkNotes.html${query}`, { waitUntil: 'networkidle' });
++      await page.locator(ready).first().waitFor();
++      return page;
++    };
++    const shot = (page, name) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/examples-${name}-${device}.png`, fullPage: true }) : null);
++    const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
++
++    /* ------------------------------------------------------- the student */
++    let page = await open('?opening=1&examples=1', '[data-notes-card]');
++    const said = () => page.locator('[data-notes-said]').innerText();
++    const box = () => page.locator('[data-notes-type]');
++    const answer = async (typed) => { await box().fill(typed); await box().press('Enter'); };
++    for (let card = 0; card < 3; card += 1) await page.locator('[data-notes-next]').click();
++    await page.locator('[data-notes-example]').waitFor();
++    check(await page.locator('[data-notes-example] p').count() === 7, at('the worked equation, a line for each step'));
++    check(await page.locator('[data-notes-blank]').count() === 3 && await page.locator('[data-notes-word]').count() === 0, at('three blanks, and no words to pick from'));
++    check(await page.locator('[data-watch-it]').count() === 0 && await page.getByRole('button', { name: /watch it/i }).count() === 0, at('no Watch it on this card'));
++    const text = await page.locator('[data-notes-example]').innerText();
++    check(!/12/.test(text), at('what is hidden is not on the page'));
++    check((await box().boundingBox()).height >= 44, at('the box is big enough to press'));
++    await shot(page, 'student-start');
++    await answer('');
++    check(/Type your answer first/.test(await said()), at('an empty box is not a miss'));
++    await answer('2x');
++    check(await page.locator('[data-notes-filled]').count() === 1 && /Yes, 2x\. Now the next blank/.test(await said()), at('the right amount goes in'));
++    check(await page.evaluate(() => document.activeElement?.hasAttribute('data-notes-type')), at('and the next box is ready to type in'));
++    check(await box().inputValue() === '', at('and empty'));
++    await answer('-12');
++    check(/whole line, with an equals sign/.test(await said()) && await page.locator('[data-notes-show]').count() === 0, at('half a line is told what the blank is, and is not a miss'));
++    await page.locator('[data-notes-blank="2"]').press('Enter');
++    check(await box().inputValue() === '' && await page.evaluate(() => document.activeElement?.hasAttribute('data-notes-type')), at('another blank can be chosen, and starts empty'));
++    await page.locator('[data-notes-blank="1"]').press('Enter');
++    await answer('x = -4');
++    check(/Not yet/.test(await said()), at('another step’s line is not this one'));
++    await answer('3x = 12');
++    check(await page.locator('[data-notes-show]').count() === 1, at('after two misses, Show me'));
++    await answer('−12 = 3x');
++    check(await page.locator('[data-notes-filled]').count() === 2, at('the same line the other way round counts'));
++    await answer('x = 1');
++    await answer('x = 2');
++    await page.locator('[data-notes-show]').press('Enter');
++    check(/It is x = -4\. This card is done/.test(await said()) && await box().count() === 0, at('Show me fills it in, and the card is done'));
++    check(await page.evaluate(() => document.activeElement?.hasAttribute('data-notes-place')), at('focus goes to the top of the card'));
++    check(await wide(page), at('nothing scrolls sideways'));
++    await shot(page, 'student-done');
++    await page.reload({ waitUntil: 'networkidle' });
++    await page.locator('[data-notes-card]').waitFor();
++    for (let card = 0; card < 3; card += 1) await page.locator('[data-notes-next]').click();
++    check(await page.locator('[data-notes-filled]').count() === 3, at('it is all still there after a reload'));
++    check((await page.evaluate(() => window.__mmGrades)).length === 0, at('nothing was graded'));
++    await page.close();
++
++    /* ------------------------------------------------------- the teacher */
++    page = await open('?setup=1', '[data-notes-on]');
++    await page.locator('[data-notes-on]').press('Space');
++    const equation = page.locator('[data-notes-equation]');
++    const told = () => page.locator('[data-notes-example-said]').innerText();
++    await equation.waitFor();
++    const add = async (typed) => { await equation.fill(typed); await equation.press('Enter'); };
++    await add('3(x - 2) = 12');
++    check(/cannot work this one out yet/.test(await told()) && /x \+ 4 = 9, 2x \+ 4 = -8 or 5x \+ 3 = 2x - 9/.test(await told()) && /parentheses/.test(await told()), at('a refused equation says which kinds it takes'));
++    check(await page.evaluate(() => !window.__mmSetup.examples), at('and nothing is saved'));
++    check(await equation.inputValue() === '3(x - 2) = 12', at('and what was typed stays, to change'));
++    await shot(page, 'teacher-refused');
++    await add('4x + 7 = 31');
++    check(/is a problem in this lesson/.test(await told()) && await page.evaluate(() => !window.__mmSetup.examples), at('a problem on the assignment is refused'));
++    await add('5x + 3 = 2x - 9');
++    await page.locator('[data-notes-example-made]').waitFor();
++    check(await page.locator('[data-notes-hide]').count() === 6 && await page.locator('[data-notes-hide]:checked').count() === 3, at('the steps are worked out, three hidden to start'));
++    check(!/usual/.test(await page.locator('[data-classwork-notes-setup]').innerText()), at('one example is enough for notes'));
++    await page.locator('[data-notes-hide="3"]').press('Space');
++    check(await page.locator('[data-notes-hide]:checked').count() === 4 && await page.locator('[data-notes-hide]:disabled').count() === 2, at('four is the most: the rest cannot be ticked'));
++    check(await page.evaluate(() => window.__mmSetup.examples[0].lines[3]) === 'Subtract [[3]] from both sides.', at('what is ticked is what is stored'));
++    await add('5x+3=2x-9');
++    check(/already have this/.test(await told()) && await page.locator('[data-notes-example-made]').count() === 1, at('the same equation twice is one example'));
++    await page.locator('[data-notes-lines]').fill('A [[solution]] makes the equation true.');
++    check(await page.evaluate(() => window.__mmSetup.examples.length === 1 && window.__mmSetup.cards.length === 1), at('typing a word card keeps the example'));
++    const pick = page.locator('[data-notes-examples-setup]').locator('xpath=..').locator('select').first();
++    await pick.selectOption({ index: 1 });
++    check(await page.evaluate(() => window.__mmSetup.watch.some(Boolean) && window.__mmSetup.examples.length === 1), at('and so does picking a Watch it example'));
++    const words = (count) => page.locator('[data-notes-lines]').fill(Array.from({ length: count }, (_, index) => `Card ${index} has a [[word]].`).join('\n'));
++    await words(12);
++    check(/the last example is left out/.test(await page.locator('[data-notes-warnings]').innerText()), at('twelve word cards: the teacher is told the example is left out'));
++    await words(11);
++    check(await page.getByText(/left out/).count() === 0, at('eleven: there is room for it'));
++    await page.locator('[data-notes-lines]').fill('A [[solution]] makes the equation true.');
++    await page.locator('[data-notes-on]').press('Space');
++    await page.locator('[data-notes-on]').press('Space');
++    check(await page.evaluate(() => window.__mmSetup.examples.length === 1), at('and so does turning notes off and on'));
++    check(await wide(page), at('nothing scrolls sideways for the teacher'));
++    await shot(page, 'teacher');
++    await page.evaluate(() => window.__mmMakeProblem('5x + 3 = 2x - 9'));
++    await page.locator('[data-notes-example-on-assignment]').waitFor();
++    check(true, at('an example that has become a problem is named'));
++    await page.locator('[data-notes-example-remove]').press('Enter');
++    check(await page.locator('[data-notes-example-made]').count() === 0 && /Removed 5x \+ 3 = 2x - 9/.test(await told()), at('and can be removed'));
++    await context.close();
++  }
++  console.log(`${passed} checks passed`);
++} finally {
++  await browser.close();
++}
+diff --git a/tests/browser/notesExamples.vite.config.mjs b/tests/browser/notesExamples.vite.config.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e3b5758a0481f698a9babaf1cd9b58d29833ed8a
+--- /dev/null
++++ b/tests/browser/notesExamples.vite.config.mjs
+@@ -0,0 +1,13 @@
++/*
++ * The "Watch it" check's config with finish-the-example cards ON too. Used only
++ * by tests/browser/notesExamples.mjs; the shipped constants are not touched.
++ *
++ *   npx vite --config tests/browser/notesExamples.vite.config.mjs --host 127.0.0.1 --port 5197 --strictPort
++ */
++import { defineConfig } from 'vite';
++import watchConfig from './notesWatchIt.vite.config.mjs';
++
++export default defineConfig(async (env) => {
++  const base = await watchConfig(env);
++  return { ...base, cacheDir: `${base.cacheDir}-examples`, define: { ...base.define, 'globalThis.__NOTES_EXAMPLES__': 'true' } };
++});
+diff --git a/tests/platform/classworkNotes.test.mjs b/tests/platform/classworkNotes.test.mjs
+index b1679d8c25e614c9b8a19fe9394ea2f24dc1417f..1f1b788461e6f7dbdb93fc960dc0d60512b29738 100644
+--- a/tests/platform/classworkNotes.test.mjs
++++ b/tests/platform/classworkNotes.test.mjs
+@@ -87,16 +87,16 @@ test('cards from the tips a lesson already has: the sentence that says the tip\'
+ });
+ 
+ test('no grade, attempt, progress or mastery can move: a note is no question and calls nothing that records work', () => {
+-  const files = ['functions/shared/classworkNotes.mjs', 'src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/ClassworkNotesOpening.jsx'];
++  const files = ['functions/shared/classworkNotes.mjs', 'functions/shared/notesExamples.mjs', 'src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/ClassworkNotesOpening.jsx'];
+   const imports = files.flatMap((file) => [...read(file).matchAll(/(?:from|import\()\s*'([^']+)'/g)].map((match) => match[1]));
+   assert.deepEqual([...new Set(imports)].sort(), [
+-    '../../../functions/shared/classworkNotes.mjs',
++    '../../../functions/shared/classworkNotes.mjs', '../../../functions/shared/notesExamples.mjs',
+     '../../components/common/MathText.jsx', '../../questionDraftStorage.js', '../../studentSupport.js', '../../ui/srOnly.js', '../../useLocalDraftState.js',
+-    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', 'react',
++    '../language/speechText.js', '../persistence/checkedQuestionDraft.js', '../supports/SupportedText.jsx', './ClassworkNotes.jsx', './NotesWatch.jsx', './classworkNotes.js', './learningDesignSwitches.mjs', './notesExamples.mjs', 'react',
+   ], 'a new import has to be read here first');
+   for (const file of files) assert.doesNotMatch(executableSource(read(file)), /onGrade|onStepGrade|onSupportEvidence|onEvidence|onAttemptSignal|onResponseCheckpoint|firebase|fetch\(/, file);
+   // Start Classwork takes the cards off the page with the same press: a state change could not save it any more.
+-  assert.match(read(files[2]), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
++  assert.match(read('src/platform/notes/ClassworkNotes.jsx'), /start: \(\) => writeQuestionDraft\(draftKey, \{ \.\.\.saved, started: true \}, \{ edit: true \}\)/);
+   // The engine hands the notes the question to draw after them, and none of the question's callbacks but one: with "Watch it" on,
+   // an example opened from the Notes button marks help, as asking for one does (the owner's Q726). Help never raises a grade.
+   const engine = executableSource(read('src/QuestionEngine.jsx'));
+diff --git a/tests/platform/notesExamples.test.mjs b/tests/platform/notesExamples.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c4e3b65466950bd1fda75e82e9570c3ee3626ac
+--- /dev/null
++++ b/tests/platform/notesExamples.test.mjs
+@@ -0,0 +1,224 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { NOTES_EXAMPLES } from '../../functions/shared/learningDesignSwitches.mjs';
++import { classworkNotesSetting, MAX_NOTE_CARDS, noteCard, notesOf } from '../../functions/shared/classworkNotes.mjs';
++import { exampleOnAssignment, hideInLine, sameMath, storedExamples } from '../../functions/shared/notesExamples.mjs';
++import { blanksOf, notesProgress, progressCards } from '../../functions/shared/classworkNotesProgress.mjs';
++import { buildWorkspaceDraftPatch, mergeWorkspaceDraftDocument } from '../../functions/shared/workspaceDraftSchema.mjs';
++import { blanksLeft, classworkNotesFor, noteCards, NOTES_DRAFT_INDEX, NOTES_DRAFT_SUFFIX, notesRecord, placeWord } from '../../src/platform/notes/classworkNotes.js';
++import { buildQuestionDraftKey } from '../../src/questionDraftStorage.js';
++import { blanksIn, EXAMPLE_REFUSAL, makeExample, withLineHidden } from '../../src/platform/notes/makeExample.js';
++
++/*
++ * FINISH THE EXAMPLE (NOTES_EXAMPLES): a note card that is a worked equation
++ * with some of it left for the student. Off as shipped.
++ */
++const read = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
++const withSwitch = (value, run) => {
++  const before = globalThis.__NOTES_EXAMPLES__;
++  globalThis.__NOTES_EXAMPLES__ = value;
++  try { return run(); } finally { if (before === undefined) delete globalThis.__NOTES_EXAMPLES__; else globalThis.__NOTES_EXAMPLES__ = before; }
++};
++const on = (name, run) => test(name, () => withSwitch(true, run));
++const made = (equation, lesson) => makeExample(equation, lesson).example;
++const LINES = ['5x + 3 = 2x - 9', 'Subtract [[2x]] from both sides.', '3x + 3 = -9', 'Subtract 3 from both sides.', '[[3x = -12]]', 'Divide both sides by 3.', '[[x = -4]]'];
++const WORDS = ['An [[equation]] says two expressions are equal.'];
++const lessonWith = (...questions) => ({ sections: [{ role: 'dol', questions }] });
++
++test('off as shipped: nothing of an example is stored, shown or counted, and the build folds it out', async () => {
++  assert.equal(NOTES_EXAMPLES, false);
++  const notes = { on: true, cards: WORDS, examples: [{ lines: LINES }] };
++  assert.deepEqual(classworkNotesSetting(notes), { on: true, cards: WORDS });
++  assert.deepEqual(notesOf({ classworkNotes: notes }), WORDS);
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: [], examples: notes.examples }), { on: false, cards: [] });
++  const { default: config } = await import('../../vite.config.js');
++  const { define } = typeof config === 'function' ? await config({ command: 'build', mode: 'production' }) : config;
++  assert.equal(define['globalThis.__NOTES_EXAMPLES__'], 'false');
++  // Both places ask for the notes too: nothing else can show it while both are off.
++  assert.match(read('vite.config.js'), /JSON\.stringify\(NOTES_EXAMPLES && CLASSWORK_NOTES\)/);
++  assert.match(read('functions/shared/classworkNotes.mjs'), /__NOTES_EXAMPLES__ \?\? \(NOTES_EXAMPLES && CLASSWORK_NOTES\)\) === true/);
++  assert.match(read('src/components/teacher/ClassworkNotesSetup.jsx'), /LazyExamplesSetup = globalThis\.__NOTES_EXAMPLES__ \? lazy\(/);
++});
++
++test('the lines are the step maker’s, and what is hidden first is an amount and each new line', () => {
++  assert.deepEqual(made('5x+3=2x−9').lines, LINES);
++  assert.deepEqual(made('2x + 4 = −8').lines, ['2x + 4 = -8', 'Subtract [[4]] from both sides.', '2x = -12', 'Divide both sides by 2.', '[[x = -6]]']);
++  assert.deepEqual(made('x + 4 = 9').lines, ['x + 4 = 9', 'Subtract [[4]] from both sides.', '[[x = 5]]']);
++  assert.equal(made('2x + 1 = 8').lines.at(-1), '[[x = 7/2]]');
++  assert.equal(made('9 = X + 4').lines.at(-1), '[[5 = x]]', 'a capital X is x');
++});
++
++test('an equation the step maker does not take is refused, and nothing is made', () => {
++  for (const equation of ['3(x - 2) = 12', 'x/3 - 2 = 5', '1/2 x = 4', '0.5x + 1 = 3', '2x + 3 < 9', 'y = 2x + 3', '2n + 4 = 10', 'x^2 = 9', '4x = 4x + 1', '4x + 1 = 4x + 1', '2x + 3x = 10', 'x = 5', '3 + 4 = 7', 'x + 1 = 2 = 3', 'hello', '$', '{"a":1}']) {
++    const result = makeExample(equation);
++    assert.ok([EXAMPLE_REFUSAL.KIND, EXAMPLE_REFUSAL.EMPTY].includes(result.refused), equation);
++    assert.equal(result.example, undefined);
++  }
++  assert.equal(makeExample('  ').refused, EXAMPLE_REFUSAL.EMPTY);
++  assert.equal(makeExample(null).refused, EXAMPLE_REFUSAL.EMPTY);
++});
++
++test('every example from many equations is right: each line has the same solution, and is whole when stored', () => {
++  const value = (side, x) => side.replace(/\s/g, '').match(/[+-]?[^+-]+/g).reduce((sum, term) => {
++    const [, sign, size, under, letter] = term.match(/^([+-]?)(\d*)(?:\/(\d+))?(x?)$/);
++    return sum + (sign === '-' ? -1 : 1) * Number(size || 1) / Number(under || 1) * (letter ? x : 1);
++  }, 0);
++  let count = 0;
++  for (let a = -4; a <= 5; a += 1) for (let b = -7; b <= 7; b += 7) for (let c = -2; c <= 3; c += 1) for (const d of [-9, 0, 12]) {
++    const side = (m, n) => [m ? `${m}x` : '', n || !m ? `${n < 0 || !m ? '' : '+'}${n}` : ''].join('');
++    const { example, refused } = makeExample(`${side(a, b)} = ${side(c, d)}`);
++    if (refused) continue;
++    count += 1;
++    const x = (d - b) / (a - c);
++    for (const line of example.lines.filter((_, index) => index % 2 === 0)) {
++      const [left, right] = line.replace(/[[\]]/g, '').split('=');
++      assert.ok(Math.abs(value(left, x) - value(right, x)) < 1e-9, `${example.lines[0]}: ${line}`);
++    }
++    assert.deepEqual(storedExamples([example]), [example]);
++  }
++  assert.ok(count > 300, `only ${count} were made`);
++});
++
++on('never a problem on the assignment: refused in Pre-Flight, and not shown or counted if it becomes one later', () => {
++  const problem = lessonWith({ prompt: 'Solve $5x + 3 = 2x - 9$ for $x$.' });
++  assert.equal(makeExample('5x + 3 = 2x - 9', problem).refused, EXAMPLE_REFUSAL.ON_ASSIGNMENT);
++  assert.equal(makeExample('2x - 9 = 5x + 3', problem).refused, EXAMPLE_REFUSAL.ON_ASSIGNMENT, 'the other way round');
++  assert.equal(makeExample('5x + 3 = 2x - 9', lessonWith({ equation: '5x+3=2x−9' })).refused, EXAMPLE_REFUSAL.ON_ASSIGNMENT);
++  const classworkNotes = { on: true, cards: WORDS, examples: [{ lines: LINES }] };
++  const role = { sectionRole: 'classwork', activityRole: 'classwork' };
++  assert.equal(classworkNotesFor({ assignment: { classworkNotes, ...lessonWith({ prompt: 'Solve $x + 1 = 2$.' }) }, ...role }).length, 2);
++  assert.deepEqual(classworkNotesFor({ assignment: { classworkNotes, ...problem }, ...role }), WORDS);
++  assert.equal(progressCards({ classworkNotes, ...problem }).length, 1);
++  assert.equal(classworkNotesFor({ assignment: { classworkNotes: { ...classworkNotes, cards: [] }, ...problem }, ...role }), null, 'and with no other card there are no notes');
++});
++
++test('the equation is found however the lesson writes it, wherever a question shows it', () => {
++  const found = (question) => exampleOnAssignment('2x + 4 = -8', lessonWith(typeof question === 'string' ? { prompt: question } : question));
++  for (const question of [
++    '4 + 2x = -8', 'Solve $4 + 2x = -8$ for $x$.', '-8 = 2x + 4', 'Solve 2x+4=−8.', '(2x + 4 = -8)', 'Solve 2 x + 4 = -8 for x.', '2x + 4 = -8 a second time',
++    'Solve \\(2x\\, + 4 = {-8}\\) now', '2\\cdot x + 4 = -8', '2x\\; + 4 = -8', '2·x + 4 = -8', 'Solve 2n + 4 = -8 for n.', 'First 12x + 4 = -8. Then 2x + 4 = -8.',
++    // Beside a number, a lone letter, a bracket or another equation.
++    'Solve for $x$. $2x+4=-8$', 'Solve for $x$\n$2x+4=-8$', 'Question 4\n$2x+4=-8$', 'Question 4\n2x+4=-8', '1. $2x+4=-8$', '1. 2x + 4 = -8', 'a. $2x+4=-8$', 'a) $2x+4=-8$', 'Solve for x $2x+4=-8$',
++    '$2x+4=-8$\n$3x+1=7$', '$2x+4=-8$, $3x+1=7$', '$3x+1=7$ $2x+4=-8$', '2x + 4 = -8; 3x + 1 = 7', 'Solve $2x+4=-8$ (show your work).', 'Solve 2x + 4 = -8 (show your work).', 'Solve $2x+4=-8$ (2 points).',
++    '$2x$ + $4$ = $-8$', '$$2x+4=-8$$', '1 \\(2x+4=-8\\) 2', '4 \\[2x+4=-8\\]', '\\begin{aligned}2x+4&=-8\\\\3x&=1\\end{aligned}',
++    { equation: '4 + 2x = -8' }, { expression: '2x + 4 = -8' }, { equationLatex: '2x+4=-8' }, { equations: ['x + y = 3', '2x + 4 = -8'] },
++    { workflow: [{ items: [{ math: '2x + 4 = -8' }] }] }, { variants: [{ prompt: 'Solve 2x + 4 = -8.' }] },
++  ]) assert.equal(found(question), true, JSON.stringify(question));
++  for (const question of [
++    '12x + 4 = -8', '2x + 4 = -80', '2x + 4 = -8.5', '2x + 4 = -8x', '2x + 4 = -8 + x', '3 + 2x + 4 = -8', '3(2x + 4) = -8', '2x + 4 = -8(x + 1)', '$2x + 4 = -8(3)$', '\\frac{1}{3}(2x + 4) = -8', '|2x + 4| = -8', 'x^2 + 2x + 4 = -8', 'x^{2} + 2x + 4 = -8', '5x - 2x + 4 = -8',
++    '2x + 4y = -8', 'y = 2x + 4', '2x + 4 < -8', '2x + 4 =', '',
++    // A hint or a worked answer is not a problem.
++    { hints: ['2x + 4 = -8'] }, { solutionReview: { reasoning: ['2x + 4 = -8'] } },
++  ]) assert.equal(found(question), false, JSON.stringify(question));
++  assert.equal(exampleOnAssignment('2x + 4 = -8', null), false);
++  assert.equal(exampleOnAssignment('x = 2x + 4', lessonWith({ prompt: 'Graph y = 2x + 4.' })), false, 'two letters are not one');
++  const long = Date.now();
++  for (const text of [`${'1 + '.repeat(5000)}=`, `=${'- '.repeat(20000)}`, `${'1'.repeat(20000)}=`]) found(text);
++  assert.ok(Date.now() - long < 2000, 'a very long text is read quickly');
++});
++
++test('every equation of the lesson files is refused in its own lesson: as written, turned round, and with its terms swapped', () => {
++  const swapped = (side) => {
++    const terms = side.replace(/\s/g, '').match(/[+-]?[^+-]+/g);
++    return terms.length < 2 ? side : `${terms[1].replace(/^\+/, '')}${terms[0].startsWith('-') ? '' : '+'}${terms[0]}`;
++  };
++  let tried = 0;
++  const folder = new URL('../../teacher-import-jsons/', import.meta.url);
++  for (const file of readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.json'))) {
++    const json = JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
++    const lesson = json.sections ? json : json.assignment;
++    for (const question of (lesson?.sections || []).flatMap((section) => section.questions || [])) {
++      for (const written of [question.equation, ...(question.workflow || []).flatMap((step) => (step.items || []).map((item) => item.math))]) {
++        const example = typeof written === 'string' && made(written);
++        if (!example) continue;
++        const [left, right] = example.lines[0].split(' = ');
++        for (const typed of [written, `${right} = ${left}`, `${swapped(left)} = ${swapped(right)}`]) {
++          tried += 1;
++          assert.equal(makeExample(typed, lesson).refused, EXAMPLE_REFUSAL.ON_ASSIGNMENT, `${file} ${question.questionId}: ${typed}`);
++        }
++      }
++    }
++  }
++  assert.ok(tried >= 24, `only ${tried} were tried`);
++});
++
++test('what a student types counts however it is written, and only if it is this step', () => {
++  for (const typed of ['3x = -12', '3x=−12', '-12 = 3x', '3 * x = -12', '3·x = -12', '3X = -12']) assert.equal(sameMath(typed, '3x = -12'), true, typed);
++  for (const typed of ['x = -4', '3x = 12', '3x', '-12', '6x = -24', '3x = -12 = 0', '', '=', '3y = -12']) assert.equal(sameMath(typed, '3x = -12'), false, typed);
++  for (const typed of ['7/2 = x', 'x = 3.5', 'x=7/2']) assert.equal(sameMath(typed, 'x = 7/2'), true, typed);
++  assert.equal(sameMath('3 + 3x = -9', '3x + 3 = -9'), true);
++  assert.equal(sameMath('2x', '2x'), true);
++  assert.equal(sameMath('2', '2x'), false);
++  assert.equal(sameMath('-2x', '2x'), false);
++  assert.equal(sameMath('4', '4'), true);
++  assert.equal(sameMath('1/0', '4'), false);
++});
++
++on('what is stored: whole examples only, and with the words no more than the most cards a lesson has', () => {
++  const extra = { lines: LINES, on: true, by: 'someone' };
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: WORDS, examples: [extra, { lines: LINES }] }), { on: true, cards: WORDS, examples: [{ lines: LINES }] });
++  assert.deepEqual(classworkNotesSetting({ on: true, cards: [], examples: [extra] }), { on: true, cards: [], examples: [{ lines: LINES }] }, 'examples alone are notes');
++  assert.equal('examples' in classworkNotesSetting({ on: true, cards: WORDS }), false);
++  const full = Array.from({ length: MAX_NOTE_CARDS }, (_, index) => `Card ${index} has a [[word]].`);
++  assert.equal('examples' in classworkNotesSetting({ on: true, cards: full, examples: [extra] }), false);
++  for (const lines of [[], ['x + 4 = 9'], LINES.slice(0, 4), ['[[x + 4 = 9]]', ...LINES.slice(1)], [LINES[0], 'Press the button.', LINES[2]], [LINES[0], LINES[1], 'the answer'], [LINES[0], LINES[1], 'x = <b>5</b>'], null, 'x']) {
++    assert.deepEqual(storedExamples([{ lines }]), [], JSON.stringify(lines));
++  }
++  assert.deepEqual(storedExamples(null), []);
++  const numbered = (n) => ({ lines: [`x + ${n} = 9`, `Subtract [[${n}]] from both sides.`, `x = ${9 - n}`] });
++  assert.equal(storedExamples([1, 2, 3, 4, 5].map(numbered)).length, 4, 'four examples at most');
++  const wide = (zeros) => ({ lines: [`x + 4 = ${'0'.repeat(zeros)}9`, 'Subtract [[4]] from both sides.', 'x = 5'] });
++  assert.equal(wide(71).lines[0].length, 80);
++  assert.equal(storedExamples([wide(71)]).length, 1);
++  assert.equal(storedExamples([wide(72)]).length, 0, 'a line has 80 characters at most');
++});
++
++test('the teacher ticks what to hide, one line at a time', () => {
++  const example = made('5x + 3 = 2x - 9');
++  assert.equal(blanksIn(example), 3);
++  const more = withLineHidden(example, 3, true);
++  assert.equal(more.lines[3], 'Subtract [[3]] from both sides.');
++  assert.equal(blanksIn(more), 4);
++  assert.deepEqual(withLineHidden(more, 3, false), example);
++  assert.equal(hideInLine('Divide both sides by -3.', true), 'Divide both sides by [[-3]].');
++});
++
++on('the card: a row a line, no word bank, and none of its answers in another card’s bank', () => {
++  const [words, example] = noteCards([...WORDS, { lines: LINES }]);
++  assert.deepEqual(words.bank, ['equation']);
++  assert.deepEqual(example.bank, []);
++  assert.deepEqual(example.answers, ['2x', '3x = -12', 'x = -4']);
++  assert.deepEqual(example.rows[0], [{ math: '5x + 3 = 2x - 9' }]);
++  assert.deepEqual(example.rows[1], ['Subtract ', { blank: 0 }, ' from both sides.']);
++  assert.notEqual(noteCard({ lines: LINES }).id, noteCard({ lines: LINES.map((line, at) => (at === 1 ? 'Subtract 2x from both sides.' : line)) }).id);
++});
++
++on('filling one in keeps the lesson’s own answer, and the teacher’s count is the student’s', () => {
++  const assignment = { classworkNotes: { on: true, cards: WORDS, examples: [{ lines: LINES }] } };
++  const cards = noteCards(notesOf(assignment));
++  let saved = notesRecord({});
++  assert.equal(placeWord(saved, cards[1], 1, 'x = -4'), null);
++  saved = placeWord(saved, cards[1], 1, '-12=3x');
++  assert.equal(saved.filled[cards[1].id][1], '3x = -12');
++  saved = placeWord(saved, cards[1], 0, '2x');
++  saved = placeWord(saved, cards[1], 2, 'x = -4', { shown: true });
++  assert.equal(blanksLeft(cards, saved), 1);
++  const key = `${buildQuestionDraftKey({ studentId: 'student-a', assignmentId: 'notes', questionIndex: NOTES_DRAFT_INDEX })}:${NOTES_DRAFT_SUFFIX}`;
++  const backup = mergeWorkspaceDraftDocument({ patch: buildWorkspaceDraftPatch({
++    studentId: 'student-a', assignmentId: 'notes', classId: 'class-a',
++    entries: [{ key, value: saved, savedAt: 6, questionIndex: NOTES_DRAFT_INDEX, variantIndex: 0 }],
++  }) });
++  assert.deepEqual(notesProgress(progressCards(assignment), backup), { state: 'started', filled: 3, shown: 1 });
++  assert.equal(blanksOf(progressCards(assignment)), 4);
++});
++
++test('nothing here grades, and the student’s page never carries the step maker', () => {
++  for (const file of ['functions/shared/notesExamples.mjs', 'src/platform/notes/makeExample.js', 'src/components/teacher/NotesExamplesSetup.jsx']) {
++    assert.doesNotMatch(read(file).match(/^import[\s\S]*?;$/gm)?.join('\n') || '', /grad|attempt|mastery|progress|signal|firebase/i, file);
++  }
++  assert.equal(/^import/m.test(read('functions/shared/notesExamples.mjs')), false);
++  for (const file of ['src/platform/notes/ClassworkNotes.jsx', 'src/platform/notes/classworkNotes.js', 'src/platform/notes/ClassworkNotesOpening.jsx', 'functions/shared/classworkNotes.mjs', 'src/components/teacher/ClassworkNotesSetup.jsx']) {
++    assert.doesNotMatch(read(file), /(?:from|import\()\s*'[^']*(?:makeExample|stepAlgebraReplay)/, file);
++  }
++});
+diff --git a/vite.config.js b/vite.config.js
+index 6e6cdfe4c82d2e13ea8dd061f6dee47d3ac8f2a1..c5ab5ecc27edf4cb1ef553fd4f67fb100ebb9c20 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -12,6 +12,7 @@ import { MOVING_EXPLANATIONS } from './functions/shared/learningDesignSwitches.m
+ import { CLASSWORK_NOTES } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_WATCH_IT } from './functions/shared/learningDesignSwitches.mjs'
+ import { NOTES_PROGRESS } from './functions/shared/learningDesignSwitches.mjs'
++import { NOTES_EXAMPLES } from './functions/shared/learningDesignSwitches.mjs'
+ import { HELD_RESULTS_WAIT } from './functions/shared/learningDesignSwitches.mjs'
+ import { BROWSER_CARRIES_DISTRICT, QUERIES_ASK_BY_DISTRICT } from './src/platform/district/browserCarriesDistrict.js'
+ import { OWN_SETTINGS, ownSettingsConstants } from './src/platform/district/ownSettingsSwitch.js'
+@@ -125,6 +126,8 @@ export default defineConfig(() => {
+       'globalThis.__NOTES_WATCH_IT__': JSON.stringify(NOTES_WATCH_IT && CLASSWORK_NOTES && MOVING_EXPLANATIONS),
+       // The teacher sees who finished the notes (the same module), OFF as shipped: folded out. It needs the notes.
+       'globalThis.__NOTES_PROGRESS__': JSON.stringify(NOTES_PROGRESS && CLASSWORK_NOTES),
++      // "Finish the example" note cards (the same module), OFF as shipped: folded out. They need the notes.
++      'globalThis.__NOTES_EXAMPLES__': JSON.stringify(NOTES_EXAMPLES && CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+       // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
