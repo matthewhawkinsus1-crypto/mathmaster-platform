@@ -1,5 +1,20 @@
 # Polish fixes: the question screen and every tool at 1366 by 768
 
+## 30 Dec, 08:57 UTC: the base is the new tip; the same three files fit it; checks started again there. NOT FINAL
+
+- **The lanes lead, 08:51 to 08:55 UTC:** cut on track 3's step 2 end on the tip `b094128cc`, tree `3626f2f704b2fe0663deebecf825015d734fd87e` (in place of the first tip's); near tests, whole suite, ledger, first load, then the audit, this page and a message; and run student-side browser jobs on my end tree, which also stand as track 3's proof. "The owner's seven moving-examples questions are still with the integrator; keep that work behind its switch as before."
+- **I rebuilt that end from the files; every tree matches.** The run on the first tip's tree was stopped early; nothing from it is used.
+
+| Order | File (sha256 as in the entry below) | Tree on step 2's end | Tree on the full end `828eee887aad` |
+| --- | --- | --- | --- |
+| 1, row 71 | `4d40862a4e17` | `3b556e73dd97` | `0b15f9458d14` |
+| 2, N1 | `b6983763f060` | `2a54613b0e61` | `24fb72144d31` |
+| 3, row 70 | `99804c823e0b` | `75d07704560cd968da766c82706b40383966d270` | `7650456e359e` |
+
+- Ledger from `9c9f13f819e7`: 0 on both.
+- **Browser jobs taken, on `75d07704560c`:** `pass3-student-journeys`, `pass3-student-journeys-2`, `pass3-student-screens-2`, `question-editor`, `step-algebra-operand`, `radical-workshop`, `substitution-browser`. The other six the lead named are left for row 30's lane.
+- **Running:** first load, lint, the whole unit suite. The jobs follow.
+
 ## 30 Dec, 08:55 UTC: rows 71, N1 and 70 fit track 3's re-cut end; the whole checks are running, so NOT FINAL
 
 - **The finisher, 08:51 UTC:** track 3's re-cut is pushed (`claude/lane-polish-fixes-assignments-library` at `a1455e98c8`, `slice-patches/track-sleek-look-on-launch-line/`), full end `03906f8da25be586d932cc376b257d6a3f9db614`; check rows 71 and N1 on it and cut row 70 after them; my 0060 to 0081 and 0103 carry the same lines outside the ledger, and 0082 is left out, as nothing was left in it. I built that end from its files: every tree is the one it states.
