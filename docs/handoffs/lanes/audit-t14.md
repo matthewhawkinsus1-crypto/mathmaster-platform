@@ -2,6 +2,8 @@
 
 30 December 2026. Made by the auditor of track 15's exams, at the lanes lead's request. The lane's commit `6692d965f` on `claude/lane-t14-same-numbers`. Base: `ad2e1ba374aa` with trial 02 to 60, tree `49ded93b210f`, rebuilt here.
 
+**Newer cuts are not read here.** At 19:06 UTC the lane sent a follow-up, 01b, and 02 and 03 cut again. The lanes lead gave those to another auditor at 19:16. The verdicts on 02 and 03 below are for the cuts named in the table, which are withdrawn. 01 has not changed.
+
 ## Verdicts
 
 | Piece | sha256 | Tree after, rebuilt here | Verdict |
