@@ -295,6 +295,14 @@ From `claude/lane-student-view-question-frame` at `8adeb4599`, sha256 `c968b6b2d
 - **Built files that differ:** `checkpointShape`, `PathSessionPlayer`, the test cycles model, and the manifest. Nothing a student is graded on changes.
 - **Not covered, as the lane says:** a step finished in Step Algebra on those screens still moves the cursor to the box.
 
+### The four teacher and author sentences, a second patch on top (`claude/lane-demo-district-rehearsal` at `298eb0c58`): TAKE
+
+`PRACTICE-SPELLING-2-TEACHER` (`5ea8449adb66`), on top of the recut below (`8ae2e035fb85`): tree `8872a90e2f8b`, as stated. Ledger 0 for this patch and for the pair; lint 0.
+
+One word changes in each of four files, and nothing else in the product. The test's list of allowed leftovers shrinks to the two keys nobody sees, so it is stricter. It went red for both sentences I put back, one on a teacher's screen and one in the author's warning. No other test or code holds the old sentences.
+
+The lane reports the owner's yes to both patches (Q700); I have not seen it myself. **Ran:** 2,626 tests in the 210 files that name a changed file, 0 red. **Not run:** builds, browser checks, the whole suites, which the lane says are running on the pair.
+
 ### "Practice", not "practise", on the student's screens (`claude/lane-demo-district-rehearsal`): TAKE, as recut at `f09ea7825`
 
 The recut, `4809cc16d95e`, tree `8ae2e035fb85` on `d2f9ed119`, makes the one change asked for below and no other: one test line. Both test files pass, 14 of 14; ledger 0. The lane reports the Test Cycle browser check (81 checks) and the hosting build passed on the first cut; the whole platform suite has not been run by anyone. What follows is on the first cut, at `f7eed3166`.
