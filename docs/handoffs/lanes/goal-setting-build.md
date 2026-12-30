@@ -43,6 +43,23 @@ January restack to settle, with the lanes lead's word. Everything else is raised
 
 
 
+
+## 2026-12-30 UTC: fit on the after-release set, and what is still open with the owner
+
+Tried on a scratch tree of `claude/lane-after-release-set` at `7e54fc738c6c`, nothing cut, no test run. No file applies whole: each meets newer ledger records. Code and tests, without the records:
+
+| | Row | Fits there? | Owner |
+|---|---|---|---|
+| 1 | 437 `e3b380449bdf` | yes | yes (Q347) |
+| 2 | 417 `fe3984b095ae` | yes, on 1 | yes (Q388) |
+| 3 | O44 `92e732f06b3f` | yes, on 2 | yes (O44) |
+| 4 | 156 `fdff737600b1` | no: one place in `PacingControls.jsx`, beside the new no-calendar sentence (Q324) | open |
+| 5 | 26 `c352c28d341e` | no: the server plan, the learning profile, the explainer and `weeklyPathPlan.js` | the rule: yes (Q253). The teacher's own choices and their sentence: open (N71) |
+
+- **Row 26 and goal setting (Q693, Q699):** it still stands. Goals add a panel to My Progress and a teacher's page; row 26 changes which skills a new week holds. What moved under it is other work: calendars by district, and the above-level rule (Q613). It needs a new cut, its audit again, and its jobs.
+- **The evidence patches** in `slice-patches/evidence/` are overtaken: the integrator joined that work into the launch releases, switched off. This lane does not recut them.
+- **N84 (row 501)** is open; nothing is built.
+
 ## 2026-12-28 UTC: re-based on the fourth set on main e621c17f0d0d
 
 Base: main `e621c17f0d0d`, then the fourth set's 82 files, end tree `f8036751259852319ee5890adbb3f68c416dd892` (rebuilt here, the same). Files 1 to 4 are unchanged. File 5 is cut again.
