@@ -2,6 +2,12 @@
 
 Branch `claude/lane-audit-t10`. The lane under audit works on its own branch. Newest first.
 
+## 2026-12-30, 20:15 UTC: track 10's unit evidence is whole; next, track 8's lanes B and C
+
+- **`tests/tools/` on `8b70ba2daaa6`** (track 10, patches 1 to 5): 2,174 tests, 2,174 pass, 0 fail, 0 skipped, with the guard against outside connections that CI loads. With the run below, both unit suites are green on 1 to 5. Still owed there: CI's browser jobs and the emulator suites.
+- **By the lanes lead's word (20:07 UTC) this audit takes track 8's lanes B and C,** the teacher's other pages on a phone. Both told; nothing received yet, no verdict.
+- **What they stand on, rebuilt:** lane A's five files (`on-the-line-afc3f8d44/`, sha256 all match) on `afc3f8d442e6`: `da09958ff70c`, as lane A says. They apply unchanged on the line's tip `eb49e40c0` too: `735bc8d821c6`. Lane A's own pieces are another auditor's; I rebuilt them and read their app code only to know the ground.
+
 ## 2026-12-30, 20:06 UTC: the whole unit suite on patches 1 to 5: green
 
 Tree `8b70ba2daaa6`: patches 1 to 5 in order, patch 5 in its new cut `023bc712fbe0`, on `0dfd339e0660`. Patch 6 is not in it.
