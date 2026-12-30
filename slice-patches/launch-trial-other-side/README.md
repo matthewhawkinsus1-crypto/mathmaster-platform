@@ -51,8 +51,9 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
-**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 57: the new student view's groups 5 to 9, moving examples and notes, and Plane Space's student work, all off; and 54 to 57, the server's
-refusals of what it cannot mark, which have no switch**; the first does not wait for it.
+**The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53: the new student view's groups 5 to 9,
+moving examples and notes, and Plane Space's student work**, all off, tree `78b810c0f29a`. **The third step is 54 to 57, the server's refusals of what it
+cannot mark**, with no switch, tree `65902c32ff8e`. No step waits for a later one; each has its own runs.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -76,12 +77,18 @@ refusals of what it cannot mark, which have no switch**; the first does not wait
 | `51-PLANE-SPACE-10-WORDS` | `0cdc663c734e69b39d0ebb97ef38d3764c6167218b2da7ef720a803daf4047f1` | `32227b04b2a8` | Plane Space lane, unchanged; off; Q226; audit eleven TAKE | nothing |
 | `52-PLANE-SPACE-11-STUDENT-WORK-OWED` | `ae5999a7e881f8ba7187438b17b1927eff14ad3b382889a430ef831c1e8c3547` | `179929fa1614` | Plane Space lane, unchanged; off; owed to 50; audit ten TAKE | nothing |
 | `53-MOVING-NOTES-FINISH-THE-EXAMPLE` | `2687bf3c706d4dd3d5571e62c7a69dd4fa83718c3c1513a55d8570d9079a06a2` | `78b810c0f29a` | moving examples and notes lane 04, `95b8856afa48`; off; Q728, Q729; audit four TAKE; its functions go out before any switch-on | `LessonPreflightModal.jsx`'s ledger records |
+
+**47 adds a server function, `getClassNotesProgress`: functions must be released with the website or before it.** It refuses while its switch is off.
+
+The third step:
+
+| # | sha256 | Tree after | From | Joined by hand |
+| --- | --- | --- | --- | --- |
 | `54-BLANK-SUBMIT-AUDIT-SERVER-MARKED-ONLY` | `a85f8099025772878ffaca9da6977e8d67623b8e38b05492b57dd1ecafb8f622` | `0cc9b4c139c3` | blank-submit lane, unchanged; Q295, Q262, Q721; audit seven TAKE | nothing |
 | `55-BLANK-SUBMIT-REPLACEMENT-ASKS-THE-SECTION` | `8c1c688cc92f1d5172f6a52e7ae81f925d0371cea0b55bd079b7d54a74457f74` | `d860ed06fc51` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
 | `56-BLANK-SUBMIT-LIVE-UPGRADE-SERVER-MARKED-ONLY` | `1dd5c9328a177780029e67a0a7a9d7b4f58f0fbe03d6165c4c777748af09de6a` | `8197ede79332` | blank-submit lane, unchanged; Q721; audit seven TAKE | nothing |
 | `57-BLANK-SUBMIT-TEACHER-REPAIR-SERVER-MARKED-ONLY` | `56e09163ef709e271e373165cfefc07eb0a1efac00512bb643fbc1e9d7b0014f` | `65902c32ff8e` | blank-submit lane, unchanged; the integrator's word; audit seven TAKE | nothing |
 
-**47 adds a server function, `getClassNotesProgress`: functions must be released with the website or before it.** It refuses while its switch is off.
 **54 to 57 go together, after 19, and need functions released too. They have no switch: once functions are released, they act.**
 
 **A pair kept OFF the line: `pair-off-the-line/`.** They were cut after 32.
