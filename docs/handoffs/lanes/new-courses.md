@@ -97,6 +97,7 @@ Branch: `claude/lane-new-courses-geometry-precalc-calculus`, base main `d542afea
 - For the next patch that touches the printed grid: a test that every number stands inside the grid. Two of audit eight's faults in `wholeGrid` stay green without it.
 - `diagramLooks.mjs` reads a line's color on the screen but not its opacity; only its printed half would catch lines drawn too faint (audit eight). Fixed in NEW-COURSES-BROWSER-CHECKS.
 - A proof's stored score counts free lines: one given alone scores 50, though the answer is not finished (audit ten).
+- The excluded-values box, both patches, at the next cut: read "vacío", "nope", "null", "there aren't any" and "zero values" as none, and "no lo sé" and "no entiendo" as not an answer (audit ten).
 - Shapes on the Plane: while a rule is unfinished, the faded Submit still says "uses 1 of 3 tries" beside a notice that no try is used (audit eight).
 - With line-naming off, the sentence that tells a student so is inside the closed "How to do this (3 steps)" (audit eight).
 - **On main today (found by audit eight):** Assignments lets a teacher save a changed question after students have answered it. The guard reads the students' grades, and that screen loads only a summary without them.
