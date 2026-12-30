@@ -1,6 +1,6 @@
 # Track 15: hints for every course
 
-**Base:** `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. Two Algebra I patches are cut, owner-gated and not applied.
+**Base:** `ad2e1ba374aa` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December. Nothing a student sees has changed. The two Algebra I patches are READY, owner-gated and not applied.
 
 Guide: [the one-page writer's guide](../../plans/2026-12-30-hints-writers-guide.md). Check: `slice-patches/lane-t15-hints/check-hints.mjs`.
 
@@ -8,8 +8,8 @@ Guide: [the one-page writer's guide](../../plans/2026-12-30-hints-writers-guide.
 
 | Patch, in `slice-patches/lane-t15-hints/` | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-HINTS-ALGEBRA-1-PATH` | `bc56231b8c168c4c71de23040fe6be8eeb07c3785cc3821ae3daefa9c73baeb2` | `e0e6a530627c` | `d76c2e9a4910` | with the auditor |
-| `2-HINTS-ALGEBRA-1-LESSON-3` | `299b1f388243df56eee33c74f166d73d6b4f1dae022cfc5c159fe31dd8aca2ea` | `d76c2e9a4910` | `a03d0ee31f2b` | with the auditor |
+| `1-HINTS-ALGEBRA-1-PATH` | `bc56231b8c168c4c71de23040fe6be8eeb07c3785cc3821ae3daefa9c73baeb2` | `e0e6a530627c` | `d76c2e9a4910` | **READY**, owner-gated |
+| `2-HINTS-ALGEBRA-1-LESSON-3` | `299b1f388243df56eee33c74f166d73d6b4f1dae022cfc5c159fe31dd8aca2ea` | `d76c2e9a4910` | `a03d0ee31f2b` | **READY**, owner-gated |
 
 **The whole course was read, not a sample.** The first check flagged 37 of the 245 families, and all 37 have a new hint. I then read the other 208 by hand, every version: 48 (23%) needed one. The auditor read all of them: 42 of the 48 were rightly changed, and 6 could have stayed. It also found 4 poor hints that I had passed. So about 46 of the 208 needed a new hint. Most gave the answer, or the reason a box asks for, in words.
 
@@ -62,12 +62,12 @@ The repository has no lesson files for grades 6 to 8. These are the files here, 
 
 ## The audit's first word: TAKE WITH CHANGES, four (page `77cfc1e19`)
 
-All four are made; the auditor has not read this cut yet.
+All four are made. **The Algebra II auditor then read this cut and says TAKE, nothing owed** (`docs/handoffs/lanes/audit-t15b.md` on `claude/lane-audit-t15b`); the first auditor's session did not start again.
 
 1. **Nine hints** reworded as it suggested, and the two it called "worth a look".
 2. **Eight red tests from patch 1.** Records of a version or a fingerprint. For the five fingerprints, putting the old hint and version back gives the old fingerprint, so nothing else moved. The rest name versions.
 3. **The graph-choice fallback** is asserted directly again. Removing it from the code turns `hintsThatFit` red.
-4. **`rebuild.mjs`** now stops on every fault the auditor planted. Ten plants here, ten stopped, no box written.
+4. **`rebuild.mjs`** was mended four more times on the second auditor's plants. Version `492bff62d9db` is TRUSTED: its 28 plants all stop it, and the test here passes, 29 of 29.
 
 ## Run and not run
 
@@ -85,11 +85,30 @@ Run on both patches together, with the rebuilt files:
 
 **A signed-in student, a second miss,** on the sealed rig ("proved"), at 1366 and 390: the bank was loaded with the app's own administrator function (`refreshBuiltInCoursePathBank`, not the release's publish button), a made-up student signed in and opened My Math Path, and the server chose the question, `A_3A_v2_error-reciprocal-slope` at its new version. First miss: no hint in the reply or on the screen. Second miss: the reply holds the new hint, word for word, and the student opens it from its button. Nothing too wide, no page error. The scripts are `walk-*.mjs`.
 
-**In work, on this cut (the suite named first is done):** the whole unit suite, then the tool tests, audits, builds and lint, the Algebra I certification, the first-load figures and seven browser checks. An earlier cut's suite was stopped at about 19,500 tests with nine red: the eight above and the count named here. All nine files pass now.
+**Also green on this cut** (base, both patches and the rebuilt files; tree without the rebuilt files `a03d0ee31f2b`, release `course-path-v2-b3b1a7830fef5de7`):
 
-**Not run yet:** the emulator suites, and the planner's other browser jobs.
+- CI's `audits-and-builds` job (tool tests, audits, both builds, lint) and `certify-candidate` (Algebra I certification).
+- First load, sign-in / student Home / teacher Home: 138,273 / 663,035 / 789,202 bytes gzip, change 0 / 0 / 0.
+- Browser, on the rig's CI runner, no alarm: six jobs, 54 commands, all pass. `student-runtime`, `student-runtime-2`, `pass3-student-screens-2`, `honors-ccmr`, `student-teaching`, `every-question-renders`.
+- Emulator suites, all pass: `path-release` 4, `path-choice-report` 5, `my-path-journey` 54, `live-challenge-launch` 11, `callable-boundaries` 168, `callable-isolation` 5. `path-release` first ended with 1, because a leftover run of mine held its port; alone it passes.
+
+**NOT RUN.** The planner lists these too. Reason: only hints and versions move, and the planner picks them because the release identity file is in `src/`. Of the four `firestore-certifications` jobs, only the five suites above were run.
+
+- **full-platform-suite:** `live-challenge-finish`, `firestore-certifications-rules`, `firestore-certifications-isolation`, `firestore-certifications-districts`, `firestore-certifications-classes`, `real-rules-browser`
+- **accessibility-certification:** `browser-accessibility-ratchet`, `browser-accessibility-contrast-and-targets`, `browser-accessibility-contrast-dark`, `browser-accessibility-keyboard-and-names`, `browser-large-text`, `browser-teacher-large-text`, `browser-teacher-a11y-sweep`, `browser-focus-not-obscured`, `browser-keyboard-sweep`, `browser-accessibility-math-tools-lab`, `browser-accessibility-math-tools-lab-contrast`, `browser-accessibility-math-tools-lab-contrast-dark`, `browser-accessibility-new-teacher-view`
+- **answer-acceptance-audit:** `answer-acceptance`
+- **interactive-capability-certification:** `certify`
+- **live-challenge-option-b:** `browser`
+- **student-pass3-emulator-journeys:** `pass3-test-cycle-rich-tools`, `pass3-test-cycle-lifecycle`, `pass3-live-challenge-shell`, `pass3-graph-feature-rush`, `pass3-systems-rush-screens`, `pass3-graph-the-line`
+- **student-runtime-browser-gates:** `student-runtime-3`, `student-runtime-4`, `pass3-student-screens`, `pass3-secure-screens`, `radical-step-algebra`, `radical-workshop`, `response-formats`
+- **student-teacher-journeys:** `accommodation-review`, `teacher`, `teacher-case-review`, `teacher-drafts`, `question-editor`, `teams-family-emails`, `district-id`, `radical-server-grading`, `submit-and-finish`, `private-controls`, `restored-draft-focus`, `step-algebra-operand`, `polish-screens`, `polish-screens-2`, `app-urls`, `student`, `student-replays`, `student-representations`, `student-grade-journeys`, `pass3-student-journeys`, `pass3-student-journeys-2`, `teacher-new-view`
+- **theme-certification:** `browser-readability`, `forced-colours`, `forced-colours-lab`
+
+## Outside the track: the distribution question
+
+`slice-patches/path-distribution-two-terms/`, sha256 `e5579611d9c7`, on top of the two patches, tree `a03d0ee31f2b` to `dc46d0947a52`. TAKE as content from the Algebra II auditor, owner-gated (H6). Its own whole suite is running.
 
 ## Questions for the owner
 
 1. (H1, posted) May the finished grade 6 to 8 hints go in, once their last cut has passed its audit? Recommendation: yes.
-2. May the new Algebra I hints go in, once their audit has passed? Recommendation: yes.
+2. (H2, posted) May the new Algebra I hints go in? Their audit has passed. Recommendation: yes.
