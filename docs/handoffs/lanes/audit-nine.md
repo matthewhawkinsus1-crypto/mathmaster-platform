@@ -35,6 +35,10 @@ Raised only; none of these holds a patch unless its row says so.
 
 ## Live Challenge, a No clock game pays nothing for speed: TAKE, and it waits for the owner's yes (Q763)
 
+**The cut to take is now `6c7c7cdb7820`, tree `f905f3683b09`, at `1b2b9eb75753`: TAKE.** It is the cut below plus the one test I suggested, and nothing else. The test passes, 13 of 13 in its file, and the fifth fault now turns it red. The ledger and lint pass. The lane reports the owner's yes to Q763; I have not seen it myself.
+
+One thing no test holds, and it is not owed: the lobby rule's own check that the pace setting is on. It would matter only if that setting were turned off again. So the README's new "any part of the lobby rule" is still one part too wide.
+
 `LC-NO-CLOCK-NO-SPEED-POINTS`, sum `11e27646450e`, tree `baa676ac0b9b`, at `464a117de0a9`. It goes on after the three patches below. Both sentences I asked for there are now corrected, and those three sums are unchanged.
 
 - **It does what it says.** The server stores no speed points for a new No clock game, whatever the page sends, and saving the lobby does not bring them back. I tried it with Accuracy First and with Grand Prix: no speed points in either.
