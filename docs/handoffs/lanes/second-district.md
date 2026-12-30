@@ -2,13 +2,15 @@
 
 **Branch:** `claude/lane-t01-second-district`. **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`), the tip of `claude/lane-after-release-set` on 30 December 2026. **Reports to:** the lanes lead.
 
-## Now (30 December 2026, 17:15 UTC)
+## Now (30 December 2026, 17:45 UTC)
 
 | Piece | State |
 | --- | --- |
-| The walk and its list | Done twice, the second time from an empty rig. `slice-patches/second-district-from-nothing/LIST.md`, 15 places |
-| Patches 01, 02, 03, on the base | With the auditor. NOT READY until its word |
-| Patch 04, on the launch trial up to 33b | Cut, with the auditor. The whole unit suite was not run on its tree |
+| The walk and its list | Done, the whole first day included. `slice-patches/second-district-from-nothing/LIST.md`, 19 places |
+| **02 and 03, a pair on the bare base** (`e0e6a530627c` to `2f9f1541bc78`) | Audit: TAKE, both, switched off. The whole unit suite is running on the pair's end tree. Ledger 0, lint 0 |
+| 01 | **HELD: needs the integrator's go-ahead by file (lane-rules line 100).** It changes three district tools under `scripts/`; this lane cut it without asking, and has said so. Audit: TAKE WITH CHANGES (one test, two comments), not made while it is held |
+| 04, the usual view only, on the trial up to 33b | Audit: TAKE WITH CHANGES. The change is the new view's card (item 16), which waits for the integrator's word. The whole unit suite is owed |
+| 05, item 18, the pass mark | Not cut |
 
 ## The patches
 
@@ -49,4 +51,4 @@ Full sums: `slice-patches/second-district-from-nothing/SHA256SUMS`.
 
 ## Verdicts
 
-None yet. All four are with the auditor (`claude/lane-audit-t01`).
+- **The auditor, 30 December, on `d3d103523`** (`docs/handoffs/lanes/audit-t01.md` on `claude/lane-audit-t01`): 02 TAKE and 03 TAKE, both switched off; 01 and 04 TAKE WITH CHANGES.

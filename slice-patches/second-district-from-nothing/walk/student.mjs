@@ -1,0 +1,12 @@
+// Students' first sign-in with the class code, then the lesson. Two sizes at once, two students.
+import { browserOf, walker, db, D, TEACHER, password } from './lib.mjs'; const b = await browserOf();
+const post = async (u, body, t) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', ...(t ? { authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(body) })).json();
+const { idToken } = await post('http://127.0.0.1:9399/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo', { email: TEACHER, password, returnSecureToken: true });
+const klass = (await db.collection('classes').where('district', '==', D).get()).docs[0]; const { result } = await post('http://127.0.0.1:5301/demo-browser-walk/us-central1/issueClassJoinCode', { data: { classId: klass.id } }, idToken);
+const student = async (id, size, tag) => { const w = await walker(b, `l-${tag}`, size); const { p, step, must, role, press } = w; const refused = []; p.on('response', (r) => { if (r.status() >= 400 && /us-central1/.test(r.url())) refused.push(r.url().split('/').pop()); });
+  await must('first time here', async () => { await w.open(); await role(/student/i); await press('First time here?'); await p.locator('input[name=studentId]').fill(id); await p.locator('input[name=passcode]').fill('4826'); await p.locator('input[name=classCode]').fill(result.code); await p.locator('input[name=confirmPasscode]').fill('4826'); await p.locator('.mm-login__submit').click(); await w.inside(); await p.waitForTimeout(1500); });
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); console.log(`${tag}: Home runs off the side by ${wide}px`);
+  await must('Start', async () => { await p.getByRole('button', { name: /^Start/ }).first().click(); await p.waitForTimeout(3000); });
+  const controls = await p.locator('main button, main input, main math-field, main [role=radio]').evaluateAll((a) => a.filter((e) => e.checkVisibility()).map((e) => `${e.tagName.toLowerCase()}:${(e.getAttribute('aria-label') || e.innerText || e.placeholder || '').replace(/\s+/g, ' ').slice(0, 50)}`)); w.out(`CONTROLS ${controls.join(' / ')}`);
+  await w.done(); if (refused.length) console.log(`${tag} refused:`, [...new Set(refused)].join()); };
+for (const r of await Promise.allSettled([student('5500101', [1366, 768], 'chromebook'), student('5500201', [390, 844], 'phone')])) if (r.reason) console.log(r.reason.message); await b.close(); process.exit(0);

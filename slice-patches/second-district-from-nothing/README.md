@@ -1,6 +1,6 @@
 # A second district from nothing: four patches
 
-Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). Apply 01 to 03 in order with `git apply --index`. They also apply, unchanged, on the launch trial's end. The list they come from: `LIST.md`. The walk's scripts: `walk/` (emulators only, inside the sealed rig).
+Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). **01 is HELD: it needs the integrator's go-ahead by file (lane-rules line 100).** 02 and 03 do not need it. Apply with `git apply --index`. They also apply, unchanged, on the launch trial's end. The list they come from: `LIST.md`. The walk's scripts: `walk/` (emulators only, inside the sealed rig).
 
 | Patch | Tree after | What | Switch |
 | --- | --- | --- | --- |
@@ -8,7 +8,9 @@ Base: `ad2e1ba374aa7a25847181ff51889fd07c052b81` (tree `e0e6a530627c`). Apply 01
 | `02-ACTION-CENTER-KINDS-FOLLOW-THE-DISTRICT` | `d2c783723b10` | No Discipline Tracker, none of its three kinds in "Action type" | `SCREENS_FOLLOW_DISTRICT`, off |
 | `03-NO-GRADEBOOK-QUESTION-WHERE-THERE-IS-NONE` | `eb959001d565` | A student's device asks for a gradebook average only where the district shows one | `SCREENS_FOLLOW_DISTRICT`, off |
 
-**04 is cut on the launch trial,** because it changes two files the trial's patch 11 changes. Base: `ad2e1ba374aa` with the trial's files 02 to 33b, tree `613edd3ebc52`. Tree after: `0b0138ce10a4`. It also applies at the trial's end (`49ded93b210f`), not on the bare base.
+**02 and 03 as a pair, on the bare base without 01:** the same two files. Trees after: `901943a04068`, then `2f9f1541bc78`. The table's trees are with 01 beneath.
+
+**04 is cut on the launch trial and mends the usual view only,** because it changes two files the trial's patch 11 changes. Base: `ad2e1ba374aa` with the trial's files 02 to 33b, tree `613edd3ebc52`. Tree after: `0b0138ce10a4`. It also applies at the trial's end (`49ded93b210f`), not on the bare base.
 
 | Patch | What | Switch |
 | --- | --- | --- |
