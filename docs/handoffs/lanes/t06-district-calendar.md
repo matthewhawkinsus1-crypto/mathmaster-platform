@@ -2,6 +2,9 @@
 
 **Base:** `ad2e1ba374aa7a25847181ff51889fd07c052b81`, the tip of `claude/lane-after-release-set` when this lane started (30 December 2026).
 **This branch** stands on the lanes lead's tip `50263f6e0`, which does not hold that base, so work is cut on the base in a local checkout and delivered here as patch files under `slice-patches/t06-district-calendar/`. No merge, no force-push.
+
+**WITHDRAWN, 30 December 2026: take nothing from the patch folder.** The auditor found a fault in A that acts with the switch off: the copy of the weekly planner made at deploy would lack one file. It is cured, and every piece will be cut again, once, after the whole unit suite has finished on it. The sums below are the withdrawn ones.
+
 **State, 30 December 2026.** None is READY: the whole unit suite is running on the end tree (`a1816326d971`), and the auditor has not given its last word.
 
 - **A:** as last sent. **B:** the auditor's 10 and 11 are in it, so D1 and C1 are cut again on it. **C1, C2:** new, the callable and the administrator's page. **D2:** also cut to land after C.

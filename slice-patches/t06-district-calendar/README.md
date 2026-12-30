@@ -1,5 +1,7 @@
 # Track 6: a district's own closed days and course list
 
+**WITHDRAWN, 30 December 2026: take nothing from this folder.** The auditor found a fault in A that acts with the switch off: the copy of the weekly planner made at deploy would lack one file. It is cured, and every piece will be cut again, once, after the whole unit suite has finished on it. The sums below are the withdrawn ones.
+
 Lane `claude/lane-t06-district-calendar`. Base `ad2e1ba374aa`. Apply with `git apply --index`, in the order A, B, D1, C1, C2, D2-AFTER-C; the workflow file any time
 after B. On the integrator's trial use the two `-OVER-THE-TRIAL` files in place of A, D1, C1 and C2; the others are the same on both. `D2-SAVE-CLASS-ASKS-THE-LIST` is for D2 landing before C1; never both D2 files.
 
