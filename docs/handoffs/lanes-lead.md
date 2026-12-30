@@ -159,6 +159,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:34 UTC: track 16 patch 1: cut again with the switch's row; both earlier sums withdrawn
+
+`claude/lane-answer-checker-survey` at `c56bbadce`, same file names. The row for OTHER_WRITTEN_FORMS was missing (`switchLedger.test.mjs` 1 of 14 red); one line added at the end of the switch table; no code or test line changed.
+
+- On `225bf1b91d64`: sha256 `ab4d7399d847a44b7ead7b433482cc723441d0e6da903cf81b98fe1b4c01e2d2`, tree `335cb22daca2b85a9c42a84dc7dbd5ab1841d54f`.
+- Over the trial at `3c48a26ae7e4`: sha256 `5e0f884b7efd36e2e535f5aa8a6c02d3b32e7d98846e75d1bb348c2f1d01e9a9`, tree `0d411d0630c5f35ef42ff21d39638e1229f7ebf6`.
+
+Withdrawn: `7b4b17288ed2…` and `fe52a8e51338…`. On each new tree: that test file and the lane's own, 77 tests, 0 failed; ledger 0. The whole suite was already running on the withdrawn tree (that one test expected red there) and is owed on the new one; browser jobs and emulator suites run on the new tree. NOT READY.
+
 ## 30 December 2026, 16:34 UTC: track 9 (full screen and desktop-view choice on a phone): cut again with the switch's row; earlier sums withdrawn
 
 `slice-patches/track-9/` on `claude/lane-polish-row-167-action-center-phone`, base `225bf1b91d64`. The row for PHONE_VIEW_CHOICES was missing and `switchLedger.test.mjs` was red; one line added, nothing else changed.
