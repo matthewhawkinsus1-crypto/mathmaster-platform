@@ -53,7 +53,7 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 
 **The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53: the new student view's groups 5 to 9,
 moving examples and notes, and Plane Space's student work**, all off, tree `78b810c0f29a`. **The third step is 54 to 57, the server's refusals of what it
-cannot mark**, with no switch, tree `65902c32ff8e`. No step waits for a later one; each has its own runs.
+cannot mark**, with no switch, tree `65902c32ff8e`. **The fourth step is 58 to 60, Live Challenge's three switches ON**, tree `374de85ae3c2`. No step waits for a later one; each has its own runs.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -90,6 +90,17 @@ The third step:
 | `57-BLANK-SUBMIT-TEACHER-REPAIR-SERVER-MARKED-ONLY` | `56e09163ef709e271e373165cfefc07eb0a1efac00512bb643fbc1e9d7b0014f` | `65902c32ff8e` | blank-submit lane, unchanged; the integrator's word; audit seven TAKE | nothing |
 
 **54 to 57 go together, after 19, and need functions released too. They have no switch: once functions are released, they act.**
+
+The fourth step:
+
+| # | sha256 | Tree after | From | Joined by hand |
+| --- | --- | --- | --- | --- |
+| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `a33c91a92a62` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
+| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `47e80e5289bd` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
+| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `374de85ae3c2` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
+
+**58 to 60 act when released: the server and the website go out together.** They add and remove the very lines the lane's own three do.
+As built, 85 bytes more on each Home. A fourth is to come: no points for speed in a No clock game.
 
 **A pair kept OFF the line: `pair-off-the-line/`.** They were cut after 32.
 

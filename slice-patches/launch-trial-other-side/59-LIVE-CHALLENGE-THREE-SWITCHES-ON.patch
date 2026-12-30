@@ -1,0 +1,983 @@
+diff --git a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+index 2f6165634f0cd79df0ccede57dfb1cd921231c64..40dce9b930665a94cb7cc696c92b5f3e8c0f3fab 100644
+--- a/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
++++ b/docs/plans/2026-12-11-what-changes-with-every-switch-off.md
+@@ -187,9 +187,9 @@ Every switch the code ships, found in the code by `tests/platform/switchLedger.t
+ | `PATH_DATA_DISPLAYS` | `functions/shared/dataDisplaySwitch.mjs` (the build defines `globalThis.__PATH_DATA_DISPLAYS__` from it, `vite.config.js`) | off | a My Math Path question may carry a drawn dot plot, box plot, histogram, bar graph or stem-and-leaf plot, once the server has checked its numbers; off, the server refuses such a question and no bank holds one | `pathDataDisplays.test.mjs` |
+ | `PACING_BY_DISTRICT` | `functions/shared/pacingCalendars.mjs` (the build defines `globalThis.__PACING_CALENDARS__` from it, `vite.config.js`; the owner's Q684 and Q324) | off | a district is paced by its own teaching calendars or by none; off, every class is timed by the calendars the program ships, by course alone | `pacingCalendarByDistrict.test.mjs` |
+ | `PLACE_A_POINT` | `functions/shared/placePointSwitch.mjs` (the build defines `globalThis.__PLACE_A_POINT__` from it, `vite.config.js`) | off | Number Line and Intervals takes a mode in which the student places named points on the line, and the server grades each one; off, the mode is refused and no bank question uses it | `placePointSwitchedOff.test.mjs`, `placePointOnTheLine.test.mjs` |
+-| `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | off | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
+-| `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | off | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
+-| `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | off | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("off as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
++| `LIVE_CHALLENGE_CAREFUL_CLOCK` | `functions/shared/liveChallengeSwitches.mjs` (the clock repair, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__` from it, `vite.config.js`) | on | run each Standard Challenge and Solver Race round for twice the seconds a careful student needs for its question (worked out by the platform; at least 20, and at least 90 for a DOK 3 question), draw DOK 3 questions in a timed game at any setting, give a dry run each round's own seconds, offer 45, 60 and 90 as "Time per round", and say on the screens and in the authoring words that the time is fitted to the question | `liveChallengeCarefulClock.test.mjs` ("off: every playable question in the banks opens with main's clock, at every setting", "off: main's questions are drawn and main's are left out") |
++| `LIVE_CHALLENGE_FAIR_GUESSING` | `functions/shared/liveChallengeSwitches.mjs` (the guessing repair, LC-4 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__` from it, `vite.config.js`) | on | make each new rush or Graph the Line room with two tries an item (one for an answer button), the second worth half, the answer shown after the last, a wait of the item's careful time (at most 10 seconds) after a wrong press, and nothing ever taken off a score; make no answer button right more than one time in four in a systems game; build "name it" instead of choosing it in a Sprint or a Rush; and say so in the setups. A room keeps the rule it was made with | `liveChallengeFairGuessing.test.mjs` ("off (it ships on): no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule", "a room made before the switch keeps its old rules while the switch is on: eight taps, full points after a miss, the same 1/20") |
++| `LIVE_CHALLENGE_PACE` | `functions/shared/liveChallengeSwitches.mjs` (a pace in place of seconds, LC-2 and LC-19 of `docs/plans/2026-12-22-live-challenge-game-design.md`; the build defines `globalThis.__LIVE_CHALLENGE_PACE__` from it, `vite.config.js`; it does nothing unless `LIVE_CHALLENGE_CAREFUL_CLOCK` is on too) | on | let a teacher pick Quick, Regular, More time or No clock for a Standard Challenge or Solver Race in place of "Time per round" and "Race clock", store that pace on each new room and dry run and time its rounds by it (1.5, 2 or 3 times the careful seconds), start the "Round closing threshold" at Off, and name the pace in place of seconds in the lobby, on Play again and on a Solver Race's last-time card. A room keeps the pace it was made with | `liveChallengePace.test.mjs` ("on as shipped; it needs the careful clock; the build reads both", "off, a class's last game reads as main has it"); `liveChallengeSwitchedOffScreens.test.mjs` ("__LIVE_CHALLENGE_PACE__: off, no screen says or does anything of it; on, each does") |
+ | `RECORD_RIGHT_BY_DOK` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__RECORD_RIGHT_BY_DOK__` from it, `vite.config.js`) | off | store, on each skill's mastery record, how many questions were answered right at each DOK level; no level, number or screen changes | `masteredNeedsHarderRight.test.mjs` (off: 30,003 scored answers and every screen read from them are byte for byte `main`'s; on alone: every screen is the same) |
+ | `MASTERED_NEEDS_HARDER_RIGHT` | `functions/shared/learningDesignSwitches.mjs` (page `docs/handoffs/lanes/mastered-needs-right.md`; the build defines `globalThis.__MASTERED_NEEDS_HARDER_RIGHT__` from it, `vite.config.js`) | off | make Mastered need a DOK-3 question answered right, not only answered, and say so on the student's checklist; nothing unless `RECORD_RIGHT_BY_DOK` is on too; a skill Mastered by the evidence keeps it until it slips; the assignment average then shows Secure at most, so a skill Mastered by the average alone shows Secure at once | `assignmentAverageSecureAtMost.test.mjs` (off: every reader of the two records is byte for byte `main`'s over 600 students), `masteredNeedsHarderRight.test.mjs` (the same off proof; alone it does nothing), `tests/integration/masteredNeedsHarderRight.test.mjs` (as shipped, through the real trigger) |
+ | `HELD_RESULTS_WAIT` | `functions/shared/learningDesignSwitches.mjs` (held Quiz and Test results and the skill record; the owner's Q482, 24 December 2026; the build defines `globalThis.__HELD_RESULTS_WAIT__` from it, `vite.config.js`) | off | the evidence record of an answer to a Quiz or Test question whose results the teacher still holds waits in `grades/{id}/heldEvidenceEvents`, and moves to `evidenceEvents` when it is no longer held (`functions/lib/heldResults.js`); the student's teacher sees waiting records where they see counted ones, the student does not; records already written stay as they are | `heldResults.test.mjs` ("the switch is off as shipped, for the server and the build", "only a teacher's page asks for waiting records, and only with the switch on"), and against Firestore `tests/integration/heldResults.test.mjs` ("switch off, as shipped") |
+diff --git a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+index ac338be2dcc5869fbb6ddb91cb734b5287e5e95d..23bb5d583c8148dc819ea8cf0eec50cfd59ff468 100644
+--- a/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/liveChallengeFunctions.js.json
+@@ -49,6 +49,7 @@
+ {"key":"c0a06732c42f6a1d#2","at":"+5078","box":"b","what":"The run record: behind recordScheduledRuns (off). Off, the handler runs as before, no count is worked out and nothing is read or written."},
+ {"key":"c49d3fd4e5582d59","at":"+17","box":"a","what":"BLANK-SUBMIT-SPENDS-NO-TRY (docs/plans/switch-ledger/notes/blank-submit.md): a response with nothing in it is refused and spends no try"},
+ {"key":"cd4126d9b542bfed","at":"+2980,5","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
++{"key":"d1a9b816bcad0e6b","at":"+1689,6","box":"d","what":"a game in progress keeps the clock it was made with when the pace switches go on or off between two rounds; with the switches off and no pace on the room, nothing changes. Test: tests/integration/liveChallengePace.test.mjs"},
+ {"key":"d247e8f6fb3b1c71","at":"+1685,14","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
+ {"key":"e30a9f234943c4ad","at":"+2953,12","box":"a","what":"a finished game's report comes from the server, without a student who has another teacher now; the class totals stay (tests/integration/studentMovedTest.test.mjs)"},
+ {"key":"e3e395fce911e9aa","at":"+1445,3","box":"d","what":"Secure Test questions stay out of practice and live games"},
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeFairGuessing.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeFairGuessing.mjs.json
+index d8bbe5c9009d5fbd5adc5a04f800242d8d392cf6..6888b1502f978b1a8337a580fc6ac2159825b3ec 100644
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengeFairGuessing.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeFairGuessing.mjs.json
+@@ -1,3 +1,4 @@
+ [
++{"key":"aff19827d8035a1d","at":"+4","box":"c","what":"a comment says the switch is on; no code"},
+ {"key":"d7dcdc636ab54f12","at":"+1,125 (added)","box":"b","what":"LIVE_CHALLENGE_FAIR_GUESSING (LC-4, the guessing repair), off as shipped: the module that stamps a room and its items; off, it hands back what it was given. Test: tests/platform/liveChallengeFairGuessing.test.mjs."}
+ ]
+diff --git a/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json b/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
+index ee940b2d8cfa540663202fbf2656c6d60962590c..e2fc9cc2a19c79839cb263ce55286b80f3b6f791 100644
+--- a/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
++++ b/docs/plans/switch-ledger/functions/shared/liveChallengeSwitches.mjs.json
+@@ -1,3 +1,10 @@
+ [
+-{"key":"8f112c02db03f45f","at":"+1,61 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"}
++{"key":"3d1220667803b03e","at":"+5,2","box":"c","what":"a comment says the switch is on; no code"},
++{"key":"46c00f155f5e2144","at":"+17","box":"c","what":"a comment says the switch is on; no code"},
++{"key":"5cfe4e954201caad","at":"+36","box":"a","what":"LIVE_CHALLENGE_FAIR_GUESSING on (LC-4, LC-19): two tries in the Rush games and Graph the Line, and nothing taken off a score. Lands only with the owner's yes to the switch, by number. Test: tests/platform/liveChallengeFairGuessing.test.mjs"},
++{"key":"5e372b49fa8575e7","at":"+49","box":"a","what":"LIVE_CHALLENGE_PACE on (LC-2, LC-22): Quick, Regular, More time or No clock in place of seconds. Lands only with the owner's yes to the switch, by number. Test: tests/platform/liveChallengePace.test.mjs"},
++{"key":"698fe8028f7412fb","at":"+39","box":"c","what":"a comment says the switch is on; no code"},
++{"key":"7c683df41ffd096e","at":"+20","box":"a","what":"LIVE_CHALLENGE_CAREFUL_CLOCK on (LC-2, LC-19): a shared question's round gets the time its question needs. Lands only with the owner's yes to the switch, by number. Test: tests/platform/liveChallengeCarefulClock.test.mjs"},
++{"key":"8f112c02db03f45f","at":"+1,61 (added)","box":"b","what":"LIVE_CHALLENGE_PACE (LC-2, step 3), off as shipped: a pace in place of seconds, only while it and the careful clock are on, or for a room made with one. A hunk that also holds a line of step 1 or 2 keeps it behind that switch. Test: tests/platform/liveChallengePace.test.mjs"},
++{"key":"b85ff3a8b26a43fd","at":"+23","box":"c","what":"a comment says the switch is on; no code"}
+ ]
+diff --git a/docs/plans/switch-ledger/notes/live-challenge-switch-on.md b/docs/plans/switch-ledger/notes/live-challenge-switch-on.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..a0cdab4287f894214041420da63405d1db669841
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/live-challenge-switch-on.md
+@@ -0,0 +1,9 @@
++# Live Challenge: three switches on
++
++For the owner's yes by number. Until then this patch is not applied.
++
++- The three constants are box (a): what a teacher and a student see changes.
++- The comments beside them are box (c).
++- One fix goes with them, box (d): a game in progress keeps the clock it was made with, whichever way the switches go. It already kept its pace and its guessing rule.
++- Nothing else under `functions/` or `src/` changes.
++- Going back is the same three lines set to `false`, and a release of the server and the site.
+diff --git a/functions/liveChallengeFunctions.js b/functions/liveChallengeFunctions.js
+index 72e2612eac13f0621316820618f31d2f9a0794c2..5c4cf63697e524ab7761a9c859bef3d327131f44 100644
+--- a/functions/liveChallengeFunctions.js
++++ b/functions/liveChallengeFunctions.js
+@@ -1694,8 +1694,12 @@ async function prepareLiveChallengeRoundOpening(db, { roomId, room, privateState
+   const { difficulty, switches, roundTiming } = await liveChallengeEngine();
+   const issued = solutionSink.issued || authoredQuestion || currentQuestion;
+   // While LIVE_CHALLENGE_CAREFUL_CLOCK is on, twice the careful seconds of the
+-  // version just issued (liveChallengeRoundTiming.mjs).
+-  const roundSeconds = switches.carefulClockOn()
++  // version just issued (liveChallengeRoundTiming.mjs). A game keeps the clock
++  // it was made with: a room with a pace runs by it also once the switch is
++  // off, and a timed room without one, made before the pace, keeps the old
++  // clock. (No clock carries no pace: its time only measures speed points.)
++  const careful = Boolean(room.clockPace) || (switches.carefulClockOn() && (room.timingMode === "pace" || !switches.paceSettingOn()));
++  const roundSeconds = careful
+     ? roundTiming.carefulClockSecondsFor({ question: issued, settingSeconds: room.roundSeconds, timingMode: room.timingMode, clockPace: room.clockPace })
+     : difficulty.timedRoundSecondsFor({
+       question: issued,
+diff --git a/functions/shared/liveChallengeFairGuessing.mjs b/functions/shared/liveChallengeFairGuessing.mjs
+index 2f9a3d31b035365ae7ed3551e3e9b2134b461100..7ac116f0ae8af4330c6ce980cb66e5d6918a6822 100644
+--- a/functions/shared/liveChallengeFairGuessing.mjs
++++ b/functions/shared/liveChallengeFairGuessing.mjs
+@@ -1,7 +1,7 @@
+ /*
+  * GUESSING DOES NOT PAY: THE SERVER'S HALF (LC-4 of
+  * docs/plans/2026-12-22-live-challenge-game-design.md). Behind
+- * LIVE_CHALLENGE_FAIR_GUESSING, off as shipped.
++ * LIVE_CHALLENGE_FAIR_GUESSING, on as shipped.
+  *
+  *   Placing, drawing or building   two tries. The second is worth half. Then
+  *                                  the answer shows and the next item comes.
+diff --git a/functions/shared/liveChallengeSwitches.mjs b/functions/shared/liveChallengeSwitches.mjs
+index 5514e55109edc9f207acf87e6ec2182fd69ffb97..15567bdf525dc08d08d28a603976f061689335e3 100644
+--- a/functions/shared/liveChallengeSwitches.mjs
++++ b/functions/shared/liveChallengeSwitches.mjs
+@@ -2,8 +2,8 @@
+  * LIVE CHALLENGE'S OWN SWITCHES: ONE CONSTANT EACH, READ BY THE SERVER AND BY
+  * THE BUILD (docs/plans/2026-12-22-live-challenge-game-design.md, LC-2, LC-19).
+  *
+- * LIVE_CHALLENGE_CAREFUL_CLOCK: a round's clock comes from its question. OFF as
+- * shipped. Flipping it is this one line.
++ * LIVE_CHALLENGE_CAREFUL_CLOCK: a round's clock comes from its question. ON as
++ * shipped. Going back is this one line.
+  *
+  *   Off: a question that records no step count runs 25 seconds at the default
+  *   setting, whatever it asks, and a multi-step (DOK 3) question is left out of
+@@ -14,13 +14,13 @@
+  *
+  * The server and tests read the constant through carefulClockOn. The build
+  * reads it too: vite.config.js defines globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__
+- * from it, so off the minifier drops every branch and the build is main's.
++ * from it, so the minifier keeps only the branch that ships.
+  * tests/platform/liveChallengeCarefulClock.test.mjs holds the two equal.
+  */
+-export const LIVE_CHALLENGE_CAREFUL_CLOCK = false;
++export const LIVE_CHALLENGE_CAREFUL_CLOCK = true;
+ 
+ /*
+- * LIVE_CHALLENGE_FAIR_GUESSING: guessing does not pay (LC-4). OFF as shipped.
++ * LIVE_CHALLENGE_FAIR_GUESSING: guessing does not pay (LC-4). ON as shipped.
+  *
+  *   Off: a wrong answer costs 1/20 of a question, a rush lets a student press
+  *   or tap again up to three or eight times, and an equation can be chosen from
+@@ -33,10 +33,10 @@ export const LIVE_CHALLENGE_CAREFUL_CLOCK = false;
+  * the browser shares compares that with `!== false`: folded away in the build
+  * while off, and on the server it follows the room's own settings.
+  */
+-export const LIVE_CHALLENGE_FAIR_GUESSING = false;
++export const LIVE_CHALLENGE_FAIR_GUESSING = true;
+ 
+ /*
+- * LIVE_CHALLENGE_PACE: the teacher picks a pace, not seconds (LC-2, step 3). OFF
++ * LIVE_CHALLENGE_PACE: the teacher picks a pace, not seconds (LC-2, step 3). ON
+  * as shipped. It means something only while LIVE_CHALLENGE_CAREFUL_CLOCK is on
+  * too: a pace is a share of the careful seconds that switch works out.
+  *
+@@ -46,7 +46,7 @@ export const LIVE_CHALLENGE_FAIR_GUESSING = false;
+  *
+  * The build defines globalThis.__LIVE_CHALLENGE_PACE__ from both constants.
+  */
+-export const LIVE_CHALLENGE_PACE = false;
++export const LIVE_CHALLENGE_PACE = true;
+ 
+ /** For the build: is the pace setting shown? */
+ export const LIVE_CHALLENGE_PACE_SHOWN = LIVE_CHALLENGE_PACE && LIVE_CHALLENGE_CAREFUL_CLOCK;
+diff --git a/tests/browser/emulator/vite.bridge.config.mjs b/tests/browser/emulator/vite.bridge.config.mjs
+index a40f1748271a4176da5c1f1c33798b076b72068a..45a3ee2d4dc113b1a962f2f867208f0e4c837b87 100644
+--- a/tests/browser/emulator/vite.bridge.config.mjs
++++ b/tests/browser/emulator/vite.bridge.config.mjs
+@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
+ import path from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { swapModules } from './swapModules.mjs';
++import { LIVE_CHALLENGE_CAREFUL_CLOCK, LIVE_CHALLENGE_FAIR_GUESSING, LIVE_CHALLENGE_PACE_SHOWN } from '../../../functions/shared/liveChallengeSwitches.mjs';
+ 
+ // The bridge harness (graphFeatureRushGame.mjs): firebase.js points at the
+ // emulator and the Live Challenge service posts every callable to the local
+@@ -13,6 +14,12 @@ const repo = path.resolve(here, '../../..');
+ 
+ export default defineConfig({
+   root: repo,
++  // The page is built with the switches the server reads, as vite.config.js does.
++  define: {
++    'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
++    'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
++    'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
++  },
+   plugins: [
+     swapModules('mm-bridge-swap', [
+       [path.join(repo, 'src/firebase.js'), path.join(here, 'firebaseEmulator.js')],
+diff --git a/tests/browser/graphFeatureRushGame.mjs b/tests/browser/graphFeatureRushGame.mjs
+index 14d9e28d05706808ad04181ca72a748912a1503e..09d806eb96246282d3b0ed1fe75032e0ea6ac61b 100644
+--- a/tests/browser/graphFeatureRushGame.mjs
++++ b/tests/browser/graphFeatureRushGame.mjs
+@@ -643,10 +643,18 @@ await run('two-player-grand-prix', async () => {
+   check(S, ring.style === 'none', `A: a keyboard ring on a graph tapped with the mouse (${JSON.stringify(ring)})`);
+   await tapGraph(a, first.view, cornerOf(first.view));
+   await wait(120);
+-  check(S, (await a.page.locator('.mm-rush-cooldown').count()) === 1, 'A: two misses in a row did not start the cooldown');
+-  check(S, await a.page.getByRole('button', { name: 'Does Not Exist' }).isDisabled(), 'A: "Does Not Exist" was not paused during the cooldown');
+-  await shot(a, 'gp-r1-cooldown-chromebook');
+-  await wait(900);
++  if ((await rushSecret(roomId)).config.guessRule) {
++    // Two tries (LIVE_CHALLENGE_FAIR_GUESSING): the second miss shows the answer, and after a wait the next graph comes.
++    check(S, /(The answers? (is|are) .*|does not exist on this graph\.|off the screen, .*) Next graph\./.test(await textOf(a)), `A: the second miss did not show the answer (${(await a.page.locator('.mm-rush-feedback').first().innerText().catch(() => '')).trim()})`);
++    check(S, await a.page.getByRole('button', { name: 'Does Not Exist' }).isDisabled(), 'A: "Does Not Exist" was not paused while the answer showed');
++    await shot(a, 'gp-r1-second-miss-chromebook');
++    check(S, await waitForQuestionChange(a, first.questionIndex, 12_000), 'A: no next graph came after the second miss');
++  } else {
++    check(S, (await a.page.locator('.mm-rush-cooldown').count()) === 1, 'A: two misses in a row did not start the cooldown');
++    check(S, await a.page.getByRole('button', { name: 'Does Not Exist' }).isDisabled(), 'A: "Does Not Exist" was not paused during the cooldown');
++    await shot(a, 'gp-r1-cooldown-chromebook');
++    await wait(900);
++  }
+   const afterCooldown = await questionOnScreen(a, roomId);
+   for (const target of afterCooldown.targets) { await tapGraph(a, afterCooldown.view, target); await wait(90); }
+   if (!afterCooldown.targets.length) await a.page.getByRole('button', { name: 'Does Not Exist' }).click();
+diff --git a/tests/browser/lineGraphGame.mjs b/tests/browser/lineGraphGame.mjs
+index af74a83c167573f0caa2ebb8c26b729ac348464e..aebc616d44168b45438a2ecf4168f5421100a58f 100644
+--- a/tests/browser/lineGraphGame.mjs
++++ b/tests/browser/lineGraphGame.mjs
+@@ -553,8 +553,8 @@ const createLine = async (teacher, { classKey, format = 'Classic', preset = null
+   await teacher.page.locator('[data-mm-line-setup="1"] button', { hasText: new RegExp(`^${format}`) }).first().click();
+   if (preset) await teacher.page.getByRole('button', { name: preset, exact: true }).click();
+   if (sprintLength) await selectInLabel(teacher, 'Lines in a Sprint', sprintLength);
+-  if (setup) await setup(teacher);
+-  await selectInLabel(teacher, 'Rounds', rounds);
++  const { rounds: shortest } = (setup && await setup(teacher)) || {};
++  await selectInLabel(teacher, 'Rounds', shortest || rounds);
+   if (seconds) await selectInLabel(teacher, 'Time per round', seconds);
+   await teacher.page.getByRole('button', { name: 'Create Lobby' }).click();
+   try {
+@@ -567,6 +567,21 @@ const createLine = async (teacher, { classKey, format = 'Classic', preset = null
+   return activeRoomId();
+ };
+ 
++// With guessing made fair (LIVE_CHALLENGE_FAIR_GUESSING) a rush has only equations to build, and
++// says so in place of the choice between building and choosing.
++const buildOnly = async (handle) => (await handle.page.locator('[data-mm-line-build-only]').count()) > 0;
++const pickBuildIt = async (handle) => {
++  if (!await buildOnly(handle)) await handle.page.locator('label', { hasText: 'Name it: Build it' }).locator('input').check();
++};
++const classicOfChoices = async (handle) => {
++  await handle.page.locator('[data-mm-line-setup="1"] button', { hasText: /^Classic/ }).first().click();
++  const label = (text) => handle.page.locator('[data-mm-line-setup="1"] label', { hasText: text }).locator('input');
++  await label('Name it — ').check();
++  await label('Graph it — ').uncheck();
++  await label('Name it: Choose from 4').check();
++  return { rounds: 3 };
++};
++
+ const startGame = async (teacher) => teacher.page.getByRole('button', { name: 'Start Challenge' }).click();
+ 
+ const waitForRoom = async (roomId, test, timeout = 60_000) => {
+@@ -671,7 +686,7 @@ await run('sprint', async () => {
+   await placePoint(a, first.view, p);
+   await placePoint(a, first.view, wrong);
+   const miss = await feedbackOf(a);
+-  check(S, miss.kind === 'miss' && /tries? left/.test(miss.text), `A: a wrong line gave "${miss.text}" (${miss.kind})`);
++  check(S, miss.kind === 'miss' && /(try|tries) left/.test(miss.text), `A: a wrong line gave "${miss.text}" (${miss.kind})`);
+   check(S, (await a.page.locator('.mm-line-graph circle').count()) >= 2, 'A: the wrong line\'s points are gone');
+   const ring = await gridOutline(a);
+   check(S, ring.style === 'none', `A: a keyboard ring on a grid drawn with the mouse (${JSON.stringify(ring)})`);
+@@ -825,9 +840,7 @@ await run('name-and-keyboard', async () => {
+     preset: 'Graph it and name it',
+     rounds: 1,
+     seconds: 60,
+-    setup: async (handle) => {
+-      await handle.page.locator('label', { hasText: 'Name it: Build it' }).locator('input').check();
+-    },
++    setup: pickBuildIt,
+   });
+   check(S, await waitForText(student, 'You are in as'), 'no lobby');
+   await startGame(teacher);
+@@ -1116,13 +1129,16 @@ await run('name-on-phones', async () => {
+   const teacher = await openTeacher('chromebook');
+   const phones = [await openStudent(idA, 'phone'), await openStudent(idB, 'smallPhone')];
+   // A chosen equation: a wrong tap, its ✓ and ✗, the answer shown.
+-  let roomId = await createLine(teacher, { classKey: 'namers', format: 'Rush', preset: 'Graph it and name it', rounds: 1, seconds: 45 });
++  // With guessing made fair a rush never offers one; a Classic of lines to name does, the same line for both.
++  let fair = false;
++  let roomId = await createLine(teacher, { classKey: 'namers', format: 'Rush', preset: 'Graph it and name it', rounds: 1, seconds: 45, setup: async (handle) => { fair = await buildOnly(handle); return fair ? classicOfChoices(handle) : null; } });
+   for (const student of phones) check(S, await waitForText(student, 'You are in as'), `${student.studentId} never reached the lobby`);
+   let watches = phones.map((student) => watchCountdown(student));
+   await startGame(teacher);
+   let room = await waitForRoundOpen(roomId, 0);
+   for (const student of phones) check(S, await waitForItem(student), `${student.studentId}: no grid`);
+-  for (const [index, student] of phones.entries()) await countdownHeld(S, student, watches[index], await itemOnScreen(student, roomId));
++  // Its countdown is held in a round that deals both kinds of line: the built game below, when this one deals only names.
++  if (!fair) for (const [index, student] of phones.entries()) await countdownHeld(S, student, watches[index], await itemOnScreen(student, roomId));
+   await Promise.all(phones.map(async (student) => {
+     // A point-slope equation, the widest a choice holds: its ✓ before it wrapped it at 360 px.
+     // Looked for until 16 s before the round ends, then any line to name. The
+@@ -1130,7 +1146,7 @@ await run('name-on-phones', async () => {
+     // items in about 1 round in 120 (0.23% not in 40): with 2 s left for any
+     // line to name, a line to graph on screen then had no time to give way
+     // ("no equation to choose came", one CI run).
+-    const item = await toNameItem(student, roomId, endsAtOf(room) - 16_000, (candidate) => candidate.form === 'pointSlope' && candidate.answerStyle === 'choice')
++    const item = fair ? await itemOnScreen(student, roomId) : await toNameItem(student, roomId, endsAtOf(room) - 16_000, (candidate) => candidate.form === 'pointSlope' && candidate.answerStyle === 'choice')
+       || await toNameItem(student, roomId, endsAtOf(room) - 6_000);
+     if (!check(S, item?.answerStyle === 'choice', `${student.studentId}: no equation to choose came (${item?.answerStyle})`)) return;
+     notes.push({ scenario: S, student: student.studentId, device: student.device, choiceForm: item.form });
+@@ -1149,7 +1165,7 @@ await run('name-on-phones', async () => {
+   await teacher.page.getByRole('button', { name: 'New Challenge', exact: true }).click();
+   roomId = await createLine(teacher, {
+     classKey: 'namers', format: 'Rush', preset: 'Graph it and name it', rounds: 1, seconds: 45,
+-    setup: async (handle) => { await handle.page.locator('label', { hasText: 'Name it: Build it' }).locator('input').check(); },
++    setup: pickBuildIt,
+   });
+   for (const student of phones) check(S, await waitForText(student, 'You are in as', 20_000), `${student.studentId}: no lobby for the built game`);
+   watches = phones.map((student) => watchCountdown(student));
+diff --git a/tests/browser/liveChallengeProjectorPrivacyQa.mjs b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
+index fe3cad615676287d9c480cba58ec5c7d5a1a37e1..a00f33b7446f72bd50c91d106b7bf9e85f806ec7 100644
+--- a/tests/browser/liveChallengeProjectorPrivacyQa.mjs
++++ b/tests/browser/liveChallengeProjectorPrivacyQa.mjs
+@@ -209,9 +209,16 @@ const bridgeService = path.join(here, 'emulator/liveChallengeBridgeService.js');
+ const VIRTUAL_SERVICE = '\0mm-projector-qa-service';
+ const { createServer } = await import('vite');
+ const { default: react } = await import('@vitejs/plugin-react');
++const switches = await import('../../functions/shared/liveChallengeSwitches.mjs');
+ const vite = await createServer({
+   root: repo,
+   configFile: false,
++  // The page is built with the switches the server reads, as vite.config.js does.
++  define: {
++    'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(switches.LIVE_CHALLENGE_CAREFUL_CLOCK),
++    'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(switches.LIVE_CHALLENGE_FAIR_GUESSING),
++    'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(switches.LIVE_CHALLENGE_PACE_SHOWN),
++  },
+   logLevel: 'error',
+   server: { port: VITE_PORT, strictPort: true },
+   plugins: [
+@@ -451,7 +458,10 @@ const createClassic = async (teacher, { standingsDisplay = null, seconds = 20, s
+   await selectInLabel(teacher, 'Game type', 'standard');
+   if (scoring) await selectInLabel(teacher, 'Scoring', scoring);
+   await selectInLabel(teacher, 'Rounds', 5);
+-  await selectInLabel(teacher, 'Time per round', seconds);
++  // Set by its pace while LIVE_CHALLENGE_PACE is on, by its seconds while it is off.
++  const pace = teacher.page.locator('[data-mm-clock-pace]');
++  if (await pace.count()) await pace.selectOption(seconds >= 90 ? 'more' : seconds > 30 ? 'regular' : 'quick');
++  else await selectInLabel(teacher, 'Time per round', seconds);
+   // Off: a closing threshold would cut the class's deadline short once most
+   // have answered, and the extended-time window with it.
+   await selectInLabel(teacher, 'Round closing threshold', 'off');
+@@ -942,7 +952,8 @@ try {
+   await waitForAttr(teacher, '[data-mm-lobby-count]', 'data-mm-lobby-count', '8', 15_000);
+   await startFromProjector(teacher, gpId);
+   await playRound(gpId);
+-  check(await waitForRoom(gpId, (room) => room.roundState === 'closed', 40_000), 'the Grand Prix round never closed', 'the Grand Prix round closes');
++  // A round lasts as long as its question's clock, which can be over a minute.
++  check(await waitForRoom(gpId, (room) => room.roundState === 'closed', 100_000), 'the Grand Prix round never closed', 'the Grand Prix round closes');
+   check(await waitForArena(teacher, 'roundResults', 10_000), 'no results for the Grand Prix game', 'the Grand Prix results show');
+   await boardWithAnswers(teacher, { live: false });
+   const gpHide = teacher.page.getByRole('button', { name: 'Hide solution' });
+diff --git a/tests/browser/liveChallengeShellQa.mjs b/tests/browser/liveChallengeShellQa.mjs
+index 360bb79b7e6e75361dd6de11b0f0260e4e8739bd..362babf52e38bd27709f1835a1f73579ce7f2caa 100644
+--- a/tests/browser/liveChallengeShellQa.mjs
++++ b/tests/browser/liveChallengeShellQa.mjs
+@@ -454,6 +454,13 @@ const shot = async (handle, name) => {
+ const selectInLabel = async (handle, labelStart, value) => {
+   await handle.page.locator('label').filter({ hasText: new RegExp(`^${labelStart}`) }).locator('select').first().selectOption(String(value));
+ };
++// A shared-question game is set by its pace while LIVE_CHALLENGE_PACE is on,
++// and by its seconds while it is off.
++const selectTime = async (teacher, seconds) => {
++  const pace = teacher.page.locator('[data-mm-clock-pace]');
++  if (await pace.count()) await pace.selectOption(seconds >= 90 ? 'more' : seconds > 30 ? 'regular' : 'quick');
++  else await selectInLabel(teacher, 'Time per round', seconds);
++};
+ const overflowX = (handle) => handle.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+ const metrics = async (handle) => {
+   const session = await handle.context.newCDPSession(handle.page);
+@@ -478,15 +485,15 @@ const closeAll = (...handles) => Promise.all(handles.flat().filter(Boolean).map(
+ // returns is held by the DevTools protocol until disposed, so each wait kept
+ // a whole setup panel alive and the endurance run measured the harness's leak
+ // instead of the console's.
+-// `closingThreshold`: the console's "Round closing threshold" (default 70%:
+-// once that share of the class has answered, the round closes 5 seconds
++// `closingThreshold`: the console's "Round closing threshold" (at 70%, once
++// that share of the class has answered, the round closes 5 seconds
+ // later). null leaves the console's default.
+ const createClassic = async (teacher, { classKey = 'p3', rounds = 5, seconds = 20, passPlaces = 0, closingThreshold = null } = {}) => {
+   await teacher.page.locator('text=Create a challenge').first().waitFor({ timeout: 30_000 });
+   await selectInLabel(teacher, 'Class', CLASSES[classKey].classId);
+   await selectInLabel(teacher, 'Game type', 'standard');
+   await selectInLabel(teacher, 'Rounds', rounds);
+-  await selectInLabel(teacher, 'Time per round', seconds);
++  await selectTime(teacher, seconds);
+   if (closingThreshold !== null) await teacher.page.getByLabel('Round closing threshold').selectOption(String(closingThreshold));
+   await teacher.page.getByLabel('Practice Pass for').selectOption(String(passPlaces));
+   await teacher.page.getByRole('button', { name: 'Create Lobby' }).click();
+@@ -516,7 +523,7 @@ const createSolverRace = async (teacher, { classKey = 'p4', rounds = 5, seconds
+   await selectInLabel(teacher, 'Game type', 'solverRace');
+   await selectInLabel(teacher, 'Race focus', 'linearEquation');
+   await selectInLabel(teacher, 'Rounds', rounds);
+-  await selectInLabel(teacher, 'Time per round', seconds);
++  await selectTime(teacher, seconds);
+   await teacher.page.getByLabel('Practice Pass for').selectOption(String(passPlaces));
+   await teacher.page.getByRole('button', { name: 'Create Lobby' }).click();
+   if (!await waitForConsole(teacher, 'lobby', 30_000)) throw new Error('no Solver Race lobby');
+@@ -911,7 +918,9 @@ await run('classic', async (S) => {
+   await shot(teacher, 'A08-console-after-refresh');
+   await wait(Math.max(0, ms(r2.startsAt) - Date.now()) + 300);
+   await botAnswer(roomId, ids[3], { correct: true });
+-  const closed3 = await waitForRoom(roomId, (room) => room.roundState === 'closed', 40_000);
++  // One classmate of six has answered, so this round runs to its own question's
++  // clock, which is longer for a longer question.
++  const closed3 = await waitForRoom(roomId, (room) => room.roundState === 'closed', Math.max(40_000, ms(r2.endsAt) - Date.now() + 15_000));
+   check(S, closed3, 'after a teacher refresh the round never closed');
+ 
+   // END GAME, asked first.
+@@ -1346,7 +1355,7 @@ await run('launch', async (S) => {
+ await run('big-class', async (S) => {
+   const ids = studentsOf('big');
+   const teacher = await openTeacher('projector');
+-  const roomId = await createClassic(teacher, { classKey: 'big', rounds: 5, seconds: 20 });
++  const roomId = await createClassic(teacher, { classKey: 'big', rounds: 5, seconds: 20, closingThreshold: 70 });
+   const phone = await openStudent(ids[0], 'smallPhone', { reducedMotion: 'reduce' });
+   const tablet = await openStudent(ids[1], 'ipad');
+   for (const id of ids.slice(2)) await botJoin(roomId, id);
+@@ -1366,7 +1375,7 @@ await run('big-class', async (S) => {
+   // server cuts the round's clock to 5 seconds, and says why.
+   const compressed = await waitForRoom(roomId, (room) => Boolean(room.roundCompressionReason) || room.roundState === 'closed', 20_000);
+   check(S, compressed?.roundClosingThreshold === 70 && compressed?.roundCompressionReason === '70-percent-answered',
+-    `the default 70% closing threshold did not close the round early: ${JSON.stringify({ threshold: compressed?.roundClosingThreshold, reason: compressed?.roundCompressionReason })}`);
++    `the 70% closing threshold did not close the round early: ${JSON.stringify({ threshold: compressed?.roundClosingThreshold, reason: compressed?.roundCompressionReason })}`);
+   await waitForRoom(roomId, (room) => room.roundState === 'closed', 20_000);
+   check(S, await waitForArena(teacher, 'roundResults', 10_000), 'no projector results for 32');
+   check(S, await waitForText(teacher, 'more players', 5_000), 'a 32-player board does not say how many more are playing');
+diff --git a/tests/integration/graphFeatureRush.test.mjs b/tests/integration/graphFeatureRush.test.mjs
+index 43b5be052581983583569baf077d6e587ae2244c..149fe13ae3d956815d89f1f7608f4b066b95228f 100644
+--- a/tests/integration/graphFeatureRush.test.mjs
++++ b/tests/integration/graphFeatureRush.test.mjs
+@@ -9,6 +9,7 @@
+ // room's, Grand Prix pays the class-size curve at each close, and a class's
+ // next game starts clean.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+diff --git a/tests/integration/graphFeatureRushDomainRange.test.mjs b/tests/integration/graphFeatureRushDomainRange.test.mjs
+index 2c98c3feec69655ed5d847389f4fccd3ff608f5b..4578b543f163d2ec97caed244062504be1e9231f 100644
+--- a/tests/integration/graphFeatureRushDomainRange.test.mjs
++++ b/tests/integration/graphFeatureRushDomainRange.test.mjs
+@@ -9,6 +9,7 @@
+ // were once [value, closed] pairs — and that a class's wrong checks reach the
+ // report as what they got wrong.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+diff --git a/tests/integration/inequalityRush.test.mjs b/tests/integration/inequalityRush.test.mjs
+index 930404d1f7104f9ca256e851dd858d6527d42e27..fea1c010d6ca73efaf1781dec40979bd6b0bb306 100644
+--- a/tests/integration/inequalityRush.test.mjs
++++ b/tests/integration/inequalityRush.test.mjs
+@@ -9,6 +9,7 @@
+ // is recorded as what it was, a round publishes its guide at its close, and the
+ // report carries the game's own breakdown.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+diff --git a/tests/integration/lineGraph.test.mjs b/tests/integration/lineGraph.test.mjs
+index 21df586fa6b8c0b5f5600da86d08330542c7355a..54431d33b29a9fd5b4074ed34a7b7f19569f35ff 100644
+--- a/tests/integration/lineGraph.test.mjs
++++ b/tests/integration/lineGraph.test.mjs
+@@ -16,6 +16,7 @@
+ // writes each student's first tries as mastery evidence only while the
+ // owner's switch is on.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import { ROOT_ADMIN_EMAIL } from '../support/standInAdministrator.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+diff --git a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+index c671f9d7a5a35806e44199fa7f6582d25a569909..085c94de37521f86a65081f81bc7fc62f048e29e 100644
+--- a/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
++++ b/tests/integration/lineGraphLaunch/lineGraphLaunchCertification.test.mjs
+@@ -233,14 +233,14 @@ const PLAN_COUNTS = Object.freeze({
+   sprint: Object.freeze({
+     [LINE_PLAN.RIGHT]: { completed: 5, ended: 0, attempts: 5, hits: 5 },
+     [LINE_PLAN.FIX]: { completed: 5, ended: 0, attempts: 10, hits: 5 },
+-    [LINE_PLAN.STUCK]: { completed: 0, ended: 5, attempts: 15, hits: 0 },
++    [LINE_PLAN.STUCK]: { completed: 0, ended: 5, attempts: 10, hits: 0 },
+     [LINE_PLAN.SKIP]: { completed: 3, ended: 2, attempts: 5, hits: 3 },
+   }),
+   classic: Object.freeze({
+     [LINE_PLAN.RIGHT]: { completed: 1, ended: 0, attempts: 1, hits: 1 },
+     [LINE_PLAN.COMMON]: { completed: 1, ended: 0, attempts: 2, hits: 1 },
+     [LINE_PLAN.FIX]: { completed: 1, ended: 0, attempts: 2, hits: 1 },
+-    [LINE_PLAN.STUCK]: { completed: 0, ended: 1, attempts: 3, hits: 0 },
++    [LINE_PLAN.STUCK]: { completed: 0, ended: 1, attempts: 2, hits: 0 },
+   }),
+ });
+ const countsOf = (state) => ({ completed: state.questionsCorrect, ended: state.ended, attempts: state.attempts, hits: state.hits });
+diff --git a/tests/integration/liveChallengeCarefulClock.test.mjs b/tests/integration/liveChallengeCarefulClock.test.mjs
+index 8577ee2a3d35e6a302ee849e3fe7aac1cb4056fc..bab863f231d2f78f706e6dfd1a098ef73e5939b5 100644
+--- a/tests/integration/liveChallengeCarefulClock.test.mjs
++++ b/tests/integration/liveChallengeCarefulClock.test.mjs
+@@ -7,6 +7,7 @@
+ // question's time, and an answer in a round longer than two minutes is paid for
+ // speed over that whole round.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test, { after } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+@@ -34,7 +35,9 @@ const STANDARD = 'CAREFULCLOCK1';
+ const teacher = (data) => ({ auth: { uid: `${TEACHER}-uid`, token: { role: 'teacher', email: TEACHER, email_verified: true } }, data, rawRequest: { headers: {} } });
+ const student = (data) => ({ auth: { uid: `${STUDENT}-uid`, token: { role: 'student', studentId: STUDENT, email: `${STUDENT}@example.com`, email_verified: true } }, data, rawRequest: { headers: {} } });
+ const call = (name, request) => functionsIndex[name].run(request);
+-const turn = (on) => { if (on) globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = true; else delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__; };
++// Off as a server is off: falsy, and not `false`, which is how a build that drops the rule says it. A game made
++// with the rule keeps it, and only this kind of off can show that.
++const turn = (on) => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = on || 0; };
+ after(() => turn(false));
+ 
+ const bank = JSON.parse(readFileSync(path.join(repo, 'functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json'), 'utf8')).documents;
+diff --git a/tests/integration/liveChallengeFairGuessing.test.mjs b/tests/integration/liveChallengeFairGuessing.test.mjs
+index 28115208dbb2f194a05cc44d0863a695490f4d43..45099f43ed990cfac830b72bc2dd4064ab6e474b 100644
+--- a/tests/integration/liveChallengeFairGuessing.test.mjs
++++ b/tests/integration/liveChallengeFairGuessing.test.mjs
+@@ -7,6 +7,7 @@
+ // it, also after the switch is turned off in the middle of the game; a room made
+ // while it is off carries nothing of it.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test, { after } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+@@ -32,7 +33,9 @@ const teacher = (data) => ({ auth: { uid: `${TEACHER}-uid`, token: { role: 'teac
+ const student = (data) => ({ auth: { uid: `${STUDENT}-uid`, token: { role: 'student', studentId: STUDENT, email: `${STUDENT}@example.com`, email_verified: true } }, data, rawRequest: { headers: {} } });
+ const call = (name, request) => functionsIndex[name].run(request);
+ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+-const turn = (on) => { if (on) globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ = true; else delete globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__; };
++// Off as a server is off: falsy, and not `false`, which is how a build that drops the rule says it. A game made
++// with the rule keeps it, and only this kind of off can show that.
++const turn = (on) => { globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ = on || 0; };
+ after(() => turn(false));
+ 
+ // Stamped with the district as the backfill stamps every class; the roster rows name its teacher, as the server writes them.
+@@ -77,7 +80,7 @@ const tap = (question, point) => ({ ...press(question, 'tap'), x: point.x, y: po
+ const corner = (question) => tap(question, { x: question.view.xMin + 0.1, y: question.view.yMax - 0.1 });
+ const rightOf = (question) => (question.targets.length ? tap(question, question.targets[0]) : press(question, question.answerPress || 'dne'));
+ 
+-test('off, as shipped: a systems room is made as on main, with nothing of the rule in it', async () => {
++test('off (it ships on): a systems room is made as on main, with nothing of the rule in it', async () => {
+   turn(false);
+   const roomId = await begin(SYSTEMS);
+   assert.equal((await roomOf(roomId)).systemsRush.config.guessRule, undefined);
+diff --git a/tests/integration/liveChallengePace.test.mjs b/tests/integration/liveChallengePace.test.mjs
+index 78bdc42c7a79eb3c9b776277211ebf4847aa7d96..6c7dc65f34bcc3462a69f19b27b1000449b3102b 100644
+--- a/tests/integration/liveChallengePace.test.mjs
++++ b/tests/integration/liveChallengePace.test.mjs
+@@ -6,6 +6,7 @@
+ // after the switch is turned off in the middle of the game; its rounds run and
+ // are closed by it; a room made while it is off carries nothing of it.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test, { after, afterEach } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+@@ -21,6 +22,7 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run through npm run test:challen
+ const functionsIndex = require(path.join(repo, 'functions/index.js'));
+ const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
+ const { complexityAdjustedRoundSeconds } = await import('../../functions/shared/liveChallenge.mjs');
++const { timedRoundSecondsFor } = await import('../../functions/shared/liveChallengeDifficulty.mjs');
+ const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
+ const db = admin.firestore();
+ 
+@@ -30,9 +32,11 @@ const STUDENTS = ['pace-a', 'pace-b', 'pace-c'];
+ const teacher = (data) => ({ auth: { uid: `${TEACHER}-uid`, token: { role: 'teacher', email: TEACHER, email_verified: true } }, data, rawRequest: { headers: {} } });
+ const student = (id, data) => ({ auth: { uid: `${id}-uid`, token: { role: 'student', studentId: id, email: `${id}@example.com`, email_verified: true } }, data, rawRequest: { headers: {} } });
+ const call = (name, request) => functionsIndex[name].run(request);
++// Off as a server is off: falsy, and not `false`, which is how a build that drops the rule says it. A game made
++// with the rule keeps it, and only this kind of off can show that.
+ const turn = (clock, pace = clock) => {
+-  if (clock) globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = true; else delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
+-  if (pace) globalThis.__LIVE_CHALLENGE_PACE__ = true; else delete globalThis.__LIVE_CHALLENGE_PACE__;
++  globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = clock || 0;
++  globalThis.__LIVE_CHALLENGE_PACE__ = pace || 0;
+ };
+ after(() => turn(false));
+ 
+@@ -150,6 +154,51 @@ test('a room keeps its pace when the setting is turned off in the middle of the
+   await cancel(roomId);
+ });
+ 
++const nextRound = async (roomId, room) => {
++  await call('closeLiveChallengeRound', teacher({ roomId, expectedRoundIndex: room.currentRound, expectedRoundVersion: room.roundVersion, force: true }));
++  const closed = await roomOf(roomId);
++  await call('advanceLiveChallenge', teacher({ roomId, expectedRoundIndex: closed.currentRound, expectedRoundVersion: closed.roundVersion }));
++  return roomOf(roomId);
++};
++const oldClockOf = async (room, setting) => timedRoundSecondsFor({
++  question: await heldQuestion(room), adjustedSeconds: complexityAdjustedRoundSeconds({ baselineSeconds: setting, question: await heldQuestion(room) }), timingMode: 'timed',
++});
++
++test('a game made before the switches go on keeps its old clock to the end', async () => {
++  turn(false);
++  const roomId = await create({ roundSeconds: 20 });
++  const first = await start(roomId, [STUDENTS[0]]);
++  assert.equal(seconds(first), await oldClockOf(first, 20));
++  turn(true);
++  const second = await nextRound(roomId, first);
++  assert.equal(second.currentRound, 1);
++  const old = await oldClockOf(second, 20);
++  assert.equal(seconds(second), old);
++  assert.notEqual(old, await clockOf(second, { settingSeconds: 20 }), 'the two clocks differ here');
++  await cancel(roomId);
++});
++
++test('a game made with a pace keeps it when all the switches go off', async () => {
++  turn(true);
++  const roomId = await create({ clockPace: 'more' });
++  const first = await start(roomId, [STUDENTS[0]]);
++  turn(false);
++  const second = await nextRound(roomId, first);
++  const paced = await clockOf(second, { clockPace: 'more', settingSeconds: 90 });
++  assert.equal(seconds(second), paced);
++  assert.notEqual(paced, await oldClockOf(second, 90), 'the two clocks differ here');
++  await cancel(roomId);
++});
++
++test('a No clock game measures speed against the question\'s own time', async () => {
++  turn(true);
++  const roomId = await create({ timingMode: 'pace' });
++  const room = await start(roomId, [STUDENTS[0]]);
++  assert.equal(room.clockPace ?? null, null);
++  assert.equal(room.activeRoundSeconds, carefulClockSecondsFor({ question: await heldQuestion(room), settingSeconds: room.roundSeconds, timingMode: 'pace' }));
++  await cancel(roomId);
++});
++
+ test('a dry run rehearses the pace, also in a round swapped for another', async () => {
+   const dry = (data) => call('createChallengeDryRun', teacher({ ...RACE, ...data }));
+   const stored = async (dryRunId) => (await db.collection('liveChallengeDryRuns').doc(dryRunId).get()).data();
+diff --git a/tests/integration/systemsRush.test.mjs b/tests/integration/systemsRush.test.mjs
+index 5265f34e7eab6415d03f169131b8d504f91c8a4c..0f9acfe20222a64a978d4fbcd9efe57590c300ef 100644
+--- a/tests/integration/systemsRush.test.mjs
++++ b/tests/integration/systemsRush.test.mjs
+@@ -12,6 +12,7 @@
+ // intercept question, a round publishes its guide at its close, and the
+ // report and the class's memory carry the game's own breakdown.
+ 
++import '../platform/helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { createRequire } from 'node:module';
+diff --git a/tests/platform/helpers/liveChallengeSwitchesOff.mjs b/tests/platform/helpers/liveChallengeSwitchesOff.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..eda0417d874168e7df436e4260193893e92ecf2f
+--- /dev/null
++++ b/tests/platform/helpers/liveChallengeSwitchesOff.mjs
+@@ -0,0 +1,9 @@
++/*
++ * Import this FIRST in a test file about Live Challenge as it plays with its
++ * three switches off (functions/shared/liveChallengeSwitches.mjs). They ship
++ * on; going back is one line each, so what they do off stays held. First,
++ * because some of the shared choices are made when their module loads.
++ */
++globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false;
++globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__ = false;
++globalThis.__LIVE_CHALLENGE_PACE__ = false;
+diff --git a/tests/platform/liveChallengeCarefulClock.test.mjs b/tests/platform/liveChallengeCarefulClock.test.mjs
+index 3ff4b2c19257edabc9de4a59c8af0f99320ce5b8..6eac93c4e0a8e367458a4532ad50f8705114ce6c 100644
+--- a/tests/platform/liveChallengeCarefulClock.test.mjs
++++ b/tests/platform/liveChallengeCarefulClock.test.mjs
+@@ -5,7 +5,7 @@
+  * The server's own opening, candidate list and dry-run round are run here, with
+  * the bank's own questions, by loading functions/liveChallengeFunctions.js with
+  * its private functions handed out. Held:
+- *   - off, as shipped: every playable question in the banks is drawn or left
++ *   - off (held off here; it ships on): every playable question in the banks is drawn or left
+  *     out, and runs, exactly as main's rule says (written out below, so a change
+  *     to the shared rule shows too);
+  *   - on: the clock is twice the careful seconds, rounded up to 5, never under
+@@ -16,6 +16,7 @@
+  *   - the clock never depends on the answer;
+  *   - what each teacher's setting means.
+  */
++import './helpers/liveChallengeSwitchesOff.mjs';
+ import test, { afterEach } from 'node:test';
+ import assert from 'node:assert/strict';
+ import Module, { createRequire } from 'node:module';
+@@ -58,7 +59,7 @@ const BY_ID = new Map(PLAYABLE.map((question) => [question.id, question]));
+ const db = { collection: () => ({ doc: (id) => ({ get: async () => ({ exists: BY_ID.has(id), data: () => BY_ID.get(id) }) }), where: () => ({}) }) };
+ 
+ const turnOn = () => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = true; };
+-afterEach(() => { delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__; });
++afterEach(() => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false; });
+ 
+ const open = (question, { roundSeconds = 45, timingMode = 'timed', roomId = 'clock' } = {}) => server.prepareLiveChallengeRoundOpening(db, {
+   roomId, roundIndex: 0,
+@@ -88,9 +89,11 @@ const candidatesFrom = async (questions, options) => {
+   } finally { sampling.sampleBankWindow = original; }
+ };
+ 
+-test('off as shipped, and the build reads the same constant', async () => {
+-  assert.equal(LIVE_CHALLENGE_CAREFUL_CLOCK, false);
+-  assert.equal(carefulClockOn(), false);
++test('on as shipped, and the build reads the same constant', async () => {
++  assert.equal(LIVE_CHALLENGE_CAREFUL_CLOCK, true);
++  assert.equal(carefulClockOn(), false, 'held off for this file');
++  delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++  assert.equal(carefulClockOn(), true, 'the server, which reads the constant');
+   const { default: config } = await import('../../vite.config.js');
+   const built = await config({ command: 'build', mode: 'production' });
+   assert.equal(built.define['globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__'], JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK));
+@@ -120,7 +123,7 @@ test('off: main\'s questions are drawn and main\'s are left out; on, none is lef
+       assert.equal(off.excludedForTiming, questions.length - kept.length);
+       turnOn();
+       const on = await candidatesFrom(questions, { roundSeconds: setting });
+-      delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++      globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false;
+       assert.deepEqual(on.map((entry) => entry.question.id), questions.map((question) => question.id), `${course} at ${setting}, on`);
+       assert.equal(on.excludedForTiming, 0);
+     }
+@@ -219,7 +222,7 @@ test('no round runs longer than five minutes, whatever the question or the setti
+     }
+   }
+   assert.deepEqual(cut, ['mm_A2_7D_v2_synthetic-sign-error-full-repair at 90']);
+-  delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++  globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false;
+   assert.equal(validateChallengeRound({ question: words }).problems.some((problem) => problem.code === 'tooLong'), false, 'off: main\'s check');
+ });
+ 
+@@ -263,7 +266,7 @@ test('a dry run rehearses the same clock; off, it says nothing new', async () =>
+     assert.deepEqual(Object.keys(await round(45)), ['roundIndex', 'question']);
+     turnOn();
+     for (const setting of [45, 90]) assert.equal((await round(setting)).roundSeconds, (await open(question, { roomId: 'dry', roundSeconds: setting })).roundSeconds, question.id);
+-    delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++    globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false;
+   }
+ });
+ 
+@@ -273,7 +276,7 @@ test('the import check, the authoring words and the setup choices follow the swi
+   assert.equal(validateChallengeRound({ question: deep }).ok, false);
+   assert.match(before, /one-step question for 25 seconds/);
+   assert.match(replaySummary({ roundCount: 10, roundSeconds: 45 }), /45s each/);
+-  const off = await import('../../functions/shared/liveChallengeModes.mjs');
++  const off = await import('../../functions/shared/liveChallengeModes.mjs?careful-clock-off');
+   assert.deepEqual(off.CLASSIC_SETUP_CHOICES.roundSeconds, [20, 30, 45, 60, 90]);
+ 
+   turnOn();
+diff --git a/tests/platform/liveChallengeCarefulClockScreens.test.mjs b/tests/platform/liveChallengeCarefulClockScreens.test.mjs
+index 0782dadf868c1faea1c95be7f5b12cd25391fe6e..75d9560585eb79bcf046b4dc9f2300ace4c7a5cf 100644
+--- a/tests/platform/liveChallengeCarefulClockScreens.test.mjs
++++ b/tests/platform/liveChallengeCarefulClockScreens.test.mjs
+@@ -1,9 +1,9 @@
+ /*
+  * WHAT A TEACHER AND A STUDENT READ WHILE A ROUND'S CLOCK COMES FROM ITS
+- * QUESTION: a build with LIVE_CHALLENGE_CAREFUL_CLOCK on, drawn by Vite's SSR
++ * QUESTION: a build with LIVE_CHALLENGE_CAREFUL_CLOCK on and LIVE_CHALLENGE_PACE
++ * off (liveChallengePace.test.mjs has the screens with both on, as shipped), drawn by Vite's SSR
+  * loader (one server a file: a second would start the app's Firestore again).
+- * No screen may promise "45 seconds each", because no round runs that. The
+- * build as shipped, off, is main's byte for byte (slice-patches note), and
++ * No screen may promise "45 seconds each", because no round runs that. And
+  * liveChallengeCarefulClock.test.mjs holds the define to the constant.
+  */
+ import test, { after, before } from 'node:test';
+@@ -17,7 +17,7 @@ let LiveChallengeTeacher = null;
+ let StudentLobbyCard = null;
+ before(async () => {
+   server = await createServer({
+-    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': 'true' },
++    server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', define: { 'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': 'true', 'globalThis.__LIVE_CHALLENGE_PACE__': 'false' },
+   });
+   ({ default: LiveChallengeTeacher } = await server.ssrLoadModule('/src/components/liveChallenge/LiveChallengeTeacher.jsx'));
+   ({ StudentLobbyCard } = await server.ssrLoadModule('/src/components/liveChallenge/ChallengeStudentShell.jsx'));
+diff --git a/tests/platform/liveChallengeClassMemory.test.mjs b/tests/platform/liveChallengeClassMemory.test.mjs
+index c197efddeb6d618287483a8bc5ebe1cb7a297514..4767d5870c1c320f919c5d59bd37a76056b0a649 100644
+--- a/tests/platform/liveChallengeClassMemory.test.mjs
++++ b/tests/platform/liveChallengeClassMemory.test.mjs
+@@ -3,6 +3,7 @@
+ // game as Oct 29.
+ process.env.TZ = 'America/Chicago';
+ 
++import './helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import { readFileSync } from 'node:fs';
+diff --git a/tests/platform/liveChallengeContractSlice.test.mjs b/tests/platform/liveChallengeContractSlice.test.mjs
+index 02dbb28ab5e804da6e776c7856682cf135a2900c..ca364100826ba4efe23cffa8d5de39690788dc53 100644
+--- a/tests/platform/liveChallengeContractSlice.test.mjs
++++ b/tests/platform/liveChallengeContractSlice.test.mjs
+@@ -1,3 +1,4 @@
++import './helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {
+@@ -6,7 +7,7 @@ import {
+   buildAuthoringContract,
+   buildContractSlice,
+ } from '../../src/platform/contract/authoringContract.js';
+-import { LIVE_CHALLENGE_SECTION } from '../../src/platform/contract/liveChallengeContract.js';
++import { LIVE_CHALLENGE_SECTION, liveChallengeSectionLines } from '../../src/platform/contract/liveChallengeContract.js';
+ import {
+   CHALLENGE_PROBLEM,
+   validateChallengeRound,
+@@ -23,6 +24,9 @@ import {
+  * the prose forgot to update, is a red test. (The slice machinery itself,
+  * that every slice resolves and stays pasteable, is held in
+  * aiAuthoringTextCurrency.test.mjs for every slice at once.)
++ *
++ * The section is read with the clock from the question held off; the last test
++ * reads it as shipped, on.
+  */
+ 
+ const SLICE = buildContractSlice({ sections: CONTRACT_SLICES.liveChallenge, courseId: 'algebra1' });
+@@ -109,3 +113,21 @@ test('what the section tells an author not to write is what the validator warns
+   const explain = validateChallengeRound({ question: stepQuestion(1, 'Solve $x + 1 = 2$ and explain.') });
+   assert.deepEqual(explain.problems.map((problem) => problem.code), [CHALLENGE_PROBLEM.ASKS_TO_EXPLAIN]);
+ });
++
++test('on, as shipped: a question written to the section\'s limits passes the validator', (context) => {
++  context.after(() => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false; });
++  delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__;
++  const shipped = liveChallengeSectionLines().join('\n');
++  assert.match(shipped, /works out each round's time from its question/);
++  assert.match(shipped, /Never write a time yourself/);
++  const limits = shipped.match(/at most (\d+) words for a one-step question, (\d+) for two steps and (\d+) for three/).slice(1).map(Number);
++  limits.forEach((limit, index) => assert.deepEqual(validateChallengeRound({ question: stepQuestion(index + 1, words(limit)) }).problems, [], `${index + 1} steps, ${limit} words`));
++  const [, least] = shipped.match(/A DOK 3 question makes a round of at least (\d+) seconds/).map(Number);
++  const dok = (level) => validateChallengeRound({ question: { ...stepQuestion(1, 'Solve.'), dok: level } });
++  assert.equal(dok(3).ok, true);
++  assert.equal(dok(3).seconds, least);
++  assert.equal(dok(4).ok, false);
++  const [, fewest, most] = shipped.match(/a game has (\d+)-(\d+) rounds/).map(Number);
++  const set = (count) => validateChallengeRoundSet({ questions: Array.from({ length: count }, () => stepQuestion(1, 'Solve.')) }).ok;
++  assert.deepEqual([fewest - 1, fewest, most, most + 1].map(set), [false, true, true, false]);
++});
+diff --git a/tests/platform/liveChallengeFairGuessing.test.mjs b/tests/platform/liveChallengeFairGuessing.test.mjs
+index 4b95a62c60713e1b496e7a12d1f35bd3ca28d14c..2d3ebd450c47a304ad733b688290cf9e97316c9c 100644
+--- a/tests/platform/liveChallengeFairGuessing.test.mjs
++++ b/tests/platform/liveChallengeFairGuessing.test.mjs
+@@ -582,9 +582,10 @@ test('a room made before the switch keeps its old rules while the switch is on:
+   assert.ok(Math.abs(workOf('systemsRush', game.player, 'grandPrix') - 0.9) < 1e-9);
+ });
+ 
+-test('off, as shipped: no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule', async () => {
+-  assert.equal(switches.LIVE_CHALLENGE_FAIR_GUESSING, false);
+-  await withSwitch(undefined, () => {
++test('off (it ships on): no room is stamped, whatever a request claims, and a room stamped while it was on is still marked by its rule', async () => {
++  assert.equal(switches.LIVE_CHALLENGE_FAIR_GUESSING, true);
++  await withSwitch(undefined, () => assert.equal(switches.fairGuessingOn(), true, 'the server, which reads the constant'));
++  await withSwitch(false, () => {
+     assert.equal(switches.fairGuessingOn(), false);
+     Object.keys(GAMES).forEach((modeId) => {
+       const normalized = modes.normalizeModeConfig(modes.getChallengeMode(modeId), { [modeId]: { ...firstPreset(modeId), guessRule: 'twoTries' } });
+diff --git a/tests/platform/liveChallengeFairGuessingScreens.test.mjs b/tests/platform/liveChallengeFairGuessingScreens.test.mjs
+index cdaf57de57b38f961758cf4cb945de018e43b3ed..ef51c72daf83370afc9173b4d6fcedd80d0b727d 100644
+--- a/tests/platform/liveChallengeFairGuessingScreens.test.mjs
++++ b/tests/platform/liveChallengeFairGuessingScreens.test.mjs
+@@ -1,8 +1,7 @@
+ /*
+  * WHAT A TEACHER READS WHILE GUESSING DOES NOT PAY: a build with
+  * LIVE_CHALLENGE_FAIR_GUESSING on, drawn by Vite's SSR loader. No setup may
+- * promise the old 1/20, a third try, or "name it" by choosing in a rush. The
+- * build as shipped, off, is main's byte for byte (slice-patches note).
++ * promise the old 1/20, a third try, or "name it" by choosing in a rush.
+  */
+ import test, { after, before } from 'node:test';
+ import assert from 'node:assert/strict';
+diff --git a/tests/platform/liveChallengePace.test.mjs b/tests/platform/liveChallengePace.test.mjs
+index 42e513170ebcebc74cd2ea2c3a6f9d28a5a055c7..2825787ff0052085ad222eac456bedc7dcae4759 100644
+--- a/tests/platform/liveChallengePace.test.mjs
++++ b/tests/platform/liveChallengePace.test.mjs
+@@ -1,6 +1,6 @@
+ /*
+  * A PACE IN PLACE OF SECONDS (LC-2, step 3 of LC-19; LIVE_CHALLENGE_PACE).
+- * Off as shipped. On, a teacher picks Quick, Regular, More time or No clock:
++ * On as shipped: a teacher picks Quick, Regular, More time or No clock:
+  * how many times the careful seconds a round runs. The server's part, with a
+  * real Firestore, is tests/integration/liveChallengePace.test.mjs.
+  */
+@@ -24,6 +24,7 @@ import { PRESENCE } from '../../src/platform/liveChallenge/challengePresenceMode
+ import { replayRequestFromRoom, replaySummary } from '../../src/platform/liveChallenge/challengeReplayModel.js';
+ 
+ const turnOn = () => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = true; globalThis.__LIVE_CHALLENGE_PACE__ = true; };
++const heldOff = () => { globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__ = false; globalThis.__LIVE_CHALLENGE_PACE__ = false; };
+ const turnOff = () => { delete globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__; delete globalThis.__LIVE_CHALLENGE_PACE__; };
+ afterEach(turnOff);
+ 
+@@ -44,9 +45,12 @@ const seen = (html) => html.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[
+ 
+ const BANK = JSON.parse(readFileSync(new URL('../../functions/seeds/pathQuestionBank/algebra2_pathQuestionBank_seed.json', import.meta.url), 'utf8')).documents;
+ 
+-test('off as shipped; it needs the careful clock; the build reads both', async () => {
+-  assert.equal(LIVE_CHALLENGE_PACE, false);
++test('on as shipped; it needs the careful clock; the build reads both', async () => {
++  assert.equal(LIVE_CHALLENGE_PACE, true);
++  assert.equal(LIVE_CHALLENGE_PACE_SHOWN, true);
+   assert.equal(LIVE_CHALLENGE_PACE_SHOWN, LIVE_CHALLENGE_PACE && LIVE_CHALLENGE_CAREFUL_CLOCK);
++  assert.equal(paceSettingOn(), true, 'the server, which reads the constants');
++  heldOff();
+   assert.equal(paceSettingOn(), false);
+   globalThis.__LIVE_CHALLENGE_PACE__ = true;
+   assert.equal(paceSettingOn(), false, 'a pace is a share of the careful seconds, so it waits for them');
+@@ -96,6 +100,7 @@ const memoryOf = (settings, accuracyPercent) => ({
+ });
+ 
+ test('off, a class\'s last game reads as main has it', () => {
++  heldOff();
+   assert.equal(classMemorySentence(memoryOf({ roundSeconds: 45 }, 95)), 'Period 5 last played this at Challenge, 10 × 45 s, 95% accuracy → try 30 s rounds.');
+   assert.deepEqual(setupFromMemory('solverRace', memoryOf({ roundSeconds: 30 }, 95).settings).roundSeconds, 30);
+   assert.equal(Object.hasOwn(setupFromMemory('solverRace', memoryOf({ roundSeconds: 30 }, 95).settings), 'clockPace'), false);
+@@ -137,6 +142,8 @@ test('a finished game\'s memory keeps the pace its room had, and adds none to on
+   }).settings;
+   assert.equal(made({ roundSeconds: 30, clockPace: 'quick' }).clockPace, 'quick');
+   assert.equal(Object.hasOwn(made({ roundSeconds: 30 }), 'clockPace'), false);
++  assert.equal(suggestNextSettings(memoryOf({ roundSeconds: 45 }, 70)).settings.clockPace, 'regular', 'on, as shipped');
++  heldOff();
+   assert.equal(Object.hasOwn(suggestNextSettings(memoryOf({ roundSeconds: 45 }, 70)).settings, 'clockPace'), false, 'off');
+ });
+ 
+diff --git a/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs b/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
+index eab958ae2e1baf09b022429e9cc5e922c0cbdffb..372ecc8c6ba1eaaf237598b4eebc336e4682e8f4 100644
+--- a/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
++++ b/tests/platform/liveChallengePhoneHoldsDrivers.test.mjs
+@@ -95,7 +95,9 @@ test('the line driver holds a name-it grid on both phones, and the grid across t
+   const name = region(line, "await run('name-on-phones'", "await run('extra-time-on-phones'", 'the name-it phone pass');
+   assert.match(name, /const phones = \[await openStudent\(idA, 'phone'\), await openStudent\(idB, 'smallPhone'\)\];/);
+   assert.match(name, /await hold\.held\('a wrong choice, its ✓ and ✗ and "Not that one"'\);/);
+-  assert.match(name, /hasText: 'Name it: Build it'/);
++  // Its second game is of equations to build: chosen, or the only kind a rush has once guessing is made fair.
++  assert.match(line, /const pickBuildIt = async \(handle\) => \{\s*if \(!await buildOnly\(handle\)\) await handle\.page\.locator\('label', \{ hasText: 'Name it: Build it' \}\)\.locator\('input'\)\.check\(\);/);
++  assert.match(name, /setup: pickBuildIt,/);
+   for (const moment of ['typing the first box', '"Fill in every box…"', 'the preview of a whole equation']) assert.ok(name.includes(`await hold.held('${moment}');`), moment);
+   assert.match(name, /await hold\.held\(`a wrong equation's hint/);
+   assert.match(line, /check\(S, sameBox\(base, grid\), `\$\{student\.studentId\} \(\$\{student\.device\}\): \$\{moment\} moved the grid/);
+diff --git a/tests/platform/liveChallengeRoundTiming.test.mjs b/tests/platform/liveChallengeRoundTiming.test.mjs
+index 522a89f191a16687b7aff32053541ce216bfe8e7..65bcdd04f58fa8dea58bb71bec7b41c89253ff4e 100644
+--- a/tests/platform/liveChallengeRoundTiming.test.mjs
++++ b/tests/platform/liveChallengeRoundTiming.test.mjs
+@@ -1,3 +1,4 @@
++import './helpers/liveChallengeSwitchesOff.mjs';
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+ import {
+@@ -9,7 +10,8 @@ import {
+ } from '../../functions/shared/liveChallengeRoundTiming.mjs';
+ 
+ /*
+- * THE TIMING VALIDATOR FOR A LIVE CHALLENGE ROUND SET (LC14).
++ * THE TIMING VALIDATOR FOR A LIVE CHALLENGE ROUND SET (LC14), with the clock
++ * from the question held off. On, as shipped: liveChallengeCarefulClock.test.mjs.
+  *
+  * functions/shared/liveChallengeRoundTiming.mjs: can a class read this
+  * question and answer it in the round it is in? Errors are what the game
+diff --git a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+index 55e97e7c4c972067b26236bb1a61eb012e5723a7..155c84ab2e5440f70956e69e2144a4708fc0719e 100644
+--- a/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
++++ b/tests/platform/liveChallengeSwitchedOffScreens.test.mjs
+@@ -16,7 +16,7 @@ import { minifySync, transformSync } from 'rolldown/experimental';
+ const root = new URL('../../', import.meta.url);
+ const compiled = (file, define, value) => {
+   const source = readFileSync(new URL(file, root), 'utf8');
+-  // Every other switch is off, as shipped, but one it needs.
++  // Every other switch is held off, but one it needs.
+   const defines = Object.fromEntries(Object.keys(SWITCHES).map((name) => [`globalThis.${name}`, String((name === define || NEEDS[define] === name) && value)]));
+   const { code, errors } = transformSync(file, source, { define: defines, jsx: { runtime: 'automatic' } });
+   assert.deepEqual(errors, [], file);
+diff --git a/tests/platform/liveChallengeTeachingCore.test.mjs b/tests/platform/liveChallengeTeachingCore.test.mjs
+index b048d7f5b1347db5f0eb04dfec61f475b0d85576..8eca38aa749e332395e888558a8634d8ef746047 100644
+--- a/tests/platform/liveChallengeTeachingCore.test.mjs
++++ b/tests/platform/liveChallengeTeachingCore.test.mjs
+@@ -323,7 +323,8 @@ test('the DOK rule judges the round a question would really run, and the opening
+   assert.equal(timedRoundSecondsFor({ question: { dok: 2 }, adjustedSeconds: 50 }), 50);
+   assert.equal(timedRoundSecondsFor({ question: shallow, adjustedSeconds: 50, timingMode: 'pace' }), 50);
+   const opening = regionOf(server, 'async function prepareLiveChallengeRoundOpening(');
+-  assert.match(opening, /const roundSeconds = switches\.carefulClockOn\(\)\s*\? roundTiming\.carefulClockSecondsFor\(\{[^}]*\}\)\s*: difficulty\.timedRoundSecondsFor\(\{/);
++  assert.match(opening, /const careful = Boolean\(room\.clockPace\) \|\| \(switches\.carefulClockOn\(\) &&/);
++  assert.match(opening, /const roundSeconds = careful\s*\? roundTiming\.carefulClockSecondsFor\(\{[^}]*\}\)\s*: difficulty\.timedRoundSecondsFor\(\{/);
+   // The question's own clock keeps the same floor.
+   const { carefulClockSecondsFor } = await import('../../functions/shared/liveChallengeRoundTiming.mjs');
+   assert.equal(carefulClockSecondsFor({ question: shallow }), DOK3_MIN_ROUND_SECONDS);
+diff --git a/vite.config.js b/vite.config.js
+index c5ab5ecc27edf4cb1ef553fd4f67fb100ebb9c20..bbe6153112bc5009605cc1f65e63c68d491903cd 100644
+--- a/vite.config.js
++++ b/vite.config.js
+@@ -130,7 +130,7 @@ export default defineConfig(() => {
+       'globalThis.__NOTES_EXAMPLES__': JSON.stringify(NOTES_EXAMPLES && CLASSWORK_NOTES),
+       // Plane Space (the same module), OFF as shipped: the tool is in no file of the build.
+       'globalThis.__PLANE_SPACE__': JSON.stringify(PLANE_SPACE),
+-      // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), OFF as shipped.
++      // A Live Challenge round's clock from its question (functions/shared/liveChallengeSwitches.mjs), ON as shipped.
+       'globalThis.__LIVE_CHALLENGE_CAREFUL_CLOCK__': JSON.stringify(LIVE_CHALLENGE_CAREFUL_CLOCK),
+       'globalThis.__LIVE_CHALLENGE_FAIR_GUESSING__': JSON.stringify(LIVE_CHALLENGE_FAIR_GUESSING),
+       'globalThis.__LIVE_CHALLENGE_PACE__': JSON.stringify(LIVE_CHALLENGE_PACE_SHOWN),
