@@ -130,7 +130,7 @@ B and C start once A's switch and shared parts are pushed.
 ## 01 to 04: the audit's TAKE, and the cut on the launch line
 
 - **TAKE, nothing owed,** 30 December, 19:19 UTC, switched off, all four together, never 02 without 04 (`docs/handoffs/lanes/audit-t09.md` on `claude/lane-audit-t09`, `ff88d0cd6`). Its run, with track 9 below: `tests/platform` 25,577, 0 fail; `tests/tools` 2,165 of 2,165; `teacher-new-view` 3 of 3.
-- **Cut again on the tip `afc3f8d442e6`:** `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `847c12d5511c`. No app code differs but the join in `vite.config.js`. NOT READY there until both suites have run on it.
+- **Cut again on the tip `afc3f8d442e6`:** `slice-patches/t08-teacher-phone/on-the-line-afc3f8d44/`, end tree `847c12d5511c`. No app code differs but the join in `vite.config.js`. **Both suites are green on the end tree with 05, `da09958ff70c`:** `tests/platform` 25,712 pass, 0 fail, 2 skipped; `tests/tools` 2,165 of 2,165. The auditor has read, rebuilt and driven this cut and owes nothing on the code; its word on it waits for its own suite.
 
 ## 05 again, on the launch line: the proctor table seen in every state
 
@@ -154,4 +154,4 @@ B and C start once A's switch and shared parts are pushed.
 
 ## Run and not run
 
-Not run: the other jobs CI's planner names (88, as `vite.config.js` is touched), the emulator suites, large text, a real phone. The walk's scripts are in `t08-teacher-phone/walk/`.
+Not run: the other browser jobs CI's planner names (88 job runs, as `vite.config.js` is touched), `teacher-new-view` on this cut by this lane, the emulator suites, Firefox, WebKit, a real phone, a real screen reader. The walk's scripts are in `t08-teacher-phone/walk/`.
