@@ -11,6 +11,9 @@ hold it (`efa3649c0a17`, `ee50eeee3b48`, `4ce559ff68d8`) are void. The lane's ne
 round what two checks in `firstLoadTeacherHome` and one scene of `teacherCodeRecovery.mjs` held, and it has new words a teacher sees, which need the owner's yes. The other
 four files did not change, and my word on each of those alone stands, with the whole suite still owed.
 
+**T11-2, a release during a visit (the lane drove it, 18:38 UTC; not repeated by me):** Assignments itself is as today, but "Review / edit setup" from an assignment's details
+opened on Home now says "MathMaster was just updated", where today it opens. So my "T11-2 changes nothing there", below, holds for the Assignments screen only.
+
 ## Re-cut, `17db5b775` (30 December 2026)
 
 | Patch | sha256 | Tree, rebuilt and equal | Alone, `measure.mjs` | Verdict |
