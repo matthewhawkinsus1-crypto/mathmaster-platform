@@ -159,6 +159,28 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 16:28 UTC: TRACK 3 IS CUT AS THE FIFTH STEP (the integrator's 15:40 ruling); WORKFLOW-01 to 04, one line each for the owner
+
+Folder `slice-patches/track-3-fifth-step/` on `claude/lane-polish-fixes-assignments-library` (README, SHA256SUMS). It replaces `track-sleek-look-on-launch-line/` and row 83. NOT READY: the runs below are going on the exact end tree.
+
+- Base `c6e8e9b791d1`: the fourth step's end on tip `3c48a26ae7e4`. Built the README's way the lane gets the integrator's `20f132861af7` exactly; the two differ only under `docs/handoffs/` and `slice-patches/`. No contacts, no rows 34 to 36.
+- Trees: website end `856c258a5353`; step 2 end `0d255d0ea0c8`; THE END, with row 76 in it, `af1c704c6df7`. Ledger 0. Rebuilt from the files: the same trees.
+- Three of the 133 files hold a joined line the audits have not yet read: 0052 (`ParentContactCenter.jsx`: the trial's title, track 3's sentence), SERVER-01 (both names on one exports line, and track 3's line after the trial's check), SERVER-08 (two tests). With audit one now.
+- Done on the end: own and near tests 1,851 of 1,851; first load 0 / -120 / -2,026; with Gate Rider off, 748 built files byte for byte the same.
+- Running on that exact tree since 16:25 UTC: lint, tool tests, the whole suite, the budget script, seven browser jobs, then all 48 emulator suites; about five hours in all. The student-side browser jobs on `af1c704c6df7` are asked of row 30's lane (and row 39's).
+- What follows it: rows 30 and 39's files and PF1 stop on this end on ledger records only, no code; each has its records cut again.
+
+**WORKFLOW-01 to 04 are APART, not in the end; the end is green without them. For the owner, one line each (recommendation: yes to all four; a yes to 02 should come with 03 and 04, since 02 alone makes that job longer):**
+
+| Number | What it does | Minutes added |
+| --- | --- | --- |
+| WORKFLOW-01 | CI checks that a student's Learning Profile fits a phone | under 2, in job teacher-new-view |
+| WORKFLOW-02 | CI checks Gate Rider by mouse and by keyboard, switched on for the test only | about 9, in job pass3-student-screens-2 |
+| WORKFLOW-03 | that job is split into two that run side by side, every check kept, so neither passes CI's 35 minutes; the new name pass3-student-screens-3 goes on the list of required checks | none; one more machine |
+| WORKFLOW-04 | the tests that hold 03 in place; goes with 03 | none |
+
+**Track 15, Algebra I:** its auditor's session is not starting (the session limit); two other lanes wait on that auditor's word on the ledger helper. Against the helper as first audited, the auditor's five faults are red and the lane's five and the clean patch pass; against the mended one all 11 pass (lane's run, unconfirmed). The small distribution patch `e5579611d9c7`: tests that read the Algebra I bank or drafts 723 of 723; not run on it: whole suite, build, browser. Algebra I whole suite about 6,400 tests in, none failed.
+
 ## 30 December 2026, 16:27 UTC: track 18 (read-only counts, readiness lines 12, 19, 22): runs finished; waits only for its audit
 
 `claude/lane-t18-readiness-counts`, status page at `cd0ac4ff7992`, patch unchanged, sha256 `673eaaaca092`. Whole unit suite on the patch's own tree `a280bb730800`: 25,570 tests, 0 failed, 2 skipped (the base's own two; the patch skips none). Tool tests 2,165 of 2,165. NOT READY: its own auditor could not be started (the session limit), so I have also given the audit to track 19's auditor.
