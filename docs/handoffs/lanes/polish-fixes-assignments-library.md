@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-30, 21:47 UTC: row 30's six student-side browser jobs on `88ea35479521` are all green
+
+**From row 30's lane, run there, not here:** asked 6, ran 6, 49 steps, 0 failed, the alarm proved first: `pass3-student-screens` 11, `student-runtime` 15, `student-runtime-2` 8, `honors-ccmr` 2, `student-grade-journeys` 8, `browser-accessibility-ratchet` 5. `pass3-student-screens` took 36 minutes there against CI's limit of 35; that lane puts it down to three new-student-view checks that came with the launch list, and has told the lead.
+
+**Here so far:** `browser-accessibility-keyboard-and-names` and `teacher` PASS; five more to finish, then the 48 emulator suites. Row 39's five started 21:21 UTC, no result yet.
+
 ## 2026-12-30, 20:58 UTC: the base moved by one test line; the new end is `48cb80b8d047`
 
 **The lead, 20:56 UTC, from the integrator's notes of 20:55 and 21:00, what binds:** "Track 3's base is now tree d2941fbe7e4735fd6c5717ee00671ca00f8e0e61 (step 4's end, list 34 to 61 with 53k, on claude/lane-after-release-set at 0efb9ca4b; rebuild from commit 6899d1248). It was ae1bfe9d3e2f; the only difference is one line in tests/platform/gradesIndexExemptions.test.mjs." "Work already cut on ae1bfe9d3e2f still applies unless it edits that same test file; do not cut again for this." Do not stop the runs on `88ea35479521`; state the new trees; the whole-suite count then reads 26,451 with the 15 cured by the base's own mend.
