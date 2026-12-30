@@ -2,14 +2,28 @@
 
 Branch `claude/lane-audit-t02`. No product code here. A security finding is never described on this page: it says "detail with the owner".
 
-## State: ready, waiting for the lane's first piece (30 December 2026)
+## State: 01 and 02 being finished on the new base; 05 and 03 wait for a new cut (30 December 2026, 21:50 UTC)
 
-- **Verdicts so far:** none. The lane's branch was not on the remote when this was written.
-- **Base read:** `ad2e1ba374aa`, tree `e0e6a530627c`, the tip of `claude/lane-after-release-set`. Each verdict names the base the lane cut on; if it differs, the figures below are taken again.
-- **The sealed rig** (`8590bdb9345e`) starts on that base and ended in "proved". Stopped again.
-- **First load of the base**, `measure.mjs`, sign-in / student Home / teacher Home: 138,273 / 663,035 / 789,202 gzip bytes.
-- **The base's built site** is kept here (830 files, build stamp fixed), to compare byte for byte with a switched-off build.
-- **Not run yet:** any suite. There is nothing to audit.
+**No verdict yet on any piece.** The lane is on `claude/lane-coordinator-reports-design`.
+
+| Piece | Trees rebuilt by this audit | State |
+|---|---|---|
+| 01, the role as rules, `4f23ef395543` | `d2941fbe7e47` to `432fa0334435` | Read whole. Whole suite running on the new base |
+| 02, a sign-in held to a short list, `44cd0db079d8` | to `65252f45a2c6` | The same |
+| 05, giving the role, `79bdcc80551d` | on the first base, `a1bb25f9e97b` to `92b355c33f7d` | **Changes wanted, detail with the owner.** Withdrawn by the lane; the next cut is awaited |
+| 03, the hook, `46f839286ec2` | on the first base, to `84d152cac5a9` | Read whole. **One change wanted:** its switch ledger is not 0 in one step from `9c9f13f819e7` (2 hunks with no box, 4 gone). Still waits for the integrator's word on `districtRequest.js` |
+
+**Run by this audit on the first base (`ad2e1ba374aa`):**
+
+- 01, 02 and 05: `tests/platform` 25,582 of 25,584, 2 skipped, 0 failed; the callable isolation suite 5 of 5; lint 0; ledger 0 in one step from `9c9f13f819e7`.
+- The built site is the base's byte for byte (830 files). First load 138,273 / 663,035 / 789,202, change 0 / 0 / 0.
+- 01, 02, 03 and 05: the callable emulator suite, the lane's 180 of 180; lint 0.
+- Broken by hand: 01 to 03, 26 of 27 red, and the 27th changes nothing a caller could see; 05, 20 of 20 red.
+- No test is skipped or loosened. The pinned counts that move are the ones the lane's README names.
+
+**Run on the new base (`d2941fbe7e47`), 01 and 02:** ledger 0 from `23f5bdcca`; near tests 49 of 49.
+
+**Not run:** the rules suite, the other emulator suites, any browser job. No file under `src/` and no rule changes, so there is nothing a person would see to drive on the sealed rig.
 
 ## What each piece will be tried against
 
