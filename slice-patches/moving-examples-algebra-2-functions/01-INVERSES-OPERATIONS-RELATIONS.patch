@@ -1,11 +1,11 @@
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
 new file mode 100644
-index 000000000..231ccb08e
+index 000000000..d842be3db
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"b7739af9ac964bf8","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"2c3b6c4d41d98ce5","at":"+1,61 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day2.js.json
 new file mode 100644
@@ -18,25 +18,25 @@ index 000000000..240158efa
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 new file mode 100644
-index 000000000..34ab1e20f
+index 000000000..99540fc67
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"cf8e0fb722d3fbc1","at":"+1,234 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"b34ccd75923ebf43","at":"+1,233 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
 new file mode 100644
-index 000000000..f3e0fee84
+index 000000000..9506ef460
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js.json
 @@ -0,0 +1,3 @@
 +[
-+{"key":"919d976abd275f43","at":"+1,164 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
++{"key":"0e679472033317f2","at":"+1,163 (added)","box":"b","what":"MOVING_EXPLANATIONS, off (notes/moving-examples-plans.md): +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });"}
 +]
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
 new file mode 100644
-index 000000000..730f63499
+index 000000000..c3a28a80a
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l1-day1.js
 @@ -0,0 +1,61 @@
@@ -51,20 +51,20 @@ index 000000000..730f63499
 +    {
 +      id: 'part-of-a-line',
 +      covers: ['h:q_classwork-2_2_3'],
-+      problem: 'The graph of $f(x) = -2x + 5$ is drawn only for $-2 < x \\le 4$. State its domain and range in interval notation.',
-+      es: { problem: 'La gráfica de $f(x) = -2x + 5$ se dibuja solo para $-2 < x \\le 4$. Escribe su dominio y su rango en notación de intervalo.', answer: 'Dominio $\\left(-2, 4\\right]$, rango $\\left[-3, 9\\right)$.' },
++      problem: 'The graph of $f(x) = -2x + 5$ is drawn only for $-2 < x \\le 3$. State its domain and range in interval notation.',
++      es: { problem: 'La gráfica de $f(x) = -2x + 5$ se dibuja solo para $-2 < x \\le 3$. Escribe su dominio y su rango en notación de intervalo.', answer: 'Dominio $\\left(-2, 3\\right]$, rango $\\left[-1, 9\\right)$.' },
 +      start: 'y = -2x + 5',
 +      steps: [
-+        { line: { from: '-2 < x \\le 4', doing: '-2 < x, \\quad x \\le 4', gives: '\\left(-2, 4\\right]' }, keeps: 'words', because: '-2 is left out, so it gets a parenthesis; 4 is included, so it gets a bracket', ...w('Write the domain from the ends of x.', '$<$ leaves its end out: a parenthesis. $\\le$ keeps its end: a bracket.', 'Escribe el dominio con los extremos de x.', '$<$ deja fuera su extremo: paréntesis. $\\le$ lo incluye: corchete.') },
++        { line: { from: '-2 < x \\le 3', doing: '-2 < x, \\quad x \\le 3', gives: '\\left(-2, 3\\right]' }, keeps: 'words', because: '-2 is left out, so it gets a parenthesis; 3 is included, so it gets a bracket', ...w('Write the domain from the ends of x.', '$<$ leaves its end out: a parenthesis. $\\le$ keeps its end: a bracket.', 'Escribe el dominio con los extremos de x.', '$<$ deja fuera su extremo: paréntesis. $\\le$ lo incluye: corchete.') },
 +        { line: { from: '-2x + 5', doing: '-2(-2) + 5', gives: '9' }, keeps: 'value', with: { x: -2 }, ...w('Find the height at the left end.', 'Put $-2$ in for x. This end is an open circle.', 'Halla la altura en el extremo izquierdo.', 'Pon $-2$ en lugar de x. Este extremo es un círculo abierto.') },
-+        { line: { from: '-2x + 5', doing: '-2(4) + 5', gives: '-3' }, keeps: 'value', with: { x: 4 }, ...w('Find the height at the right end.', 'Put 4 in for x. This end is a closed circle.', 'Halla la altura en el extremo derecho.', 'Pon 4 en lugar de x. Este extremo es un círculo cerrado.') },
-+        { plane: { points: [[4, -3]], on: ['y = -2x + 5'], arrows: [[[4, -3], [-2, 9]]] }, ...w('Join the two ends. Read the heights from low to high.', 'The right end has a dot. The left end is open, so it has none.', 'Une los dos extremos. Lee las alturas de abajo hacia arriba.', 'El extremo derecho tiene un punto. El izquierdo está abierto, así que no tiene.') },
-+        { line: { from: '-3 \\le y < 9', doing: '-3 \\le y, \\quad y < 9', gives: '\\left[-3, 9\\right)' }, keeps: 'words', because: 'the lowest height -3 belongs to the closed end, and 9 belongs to the open end', ...w('Write the range.', 'Each height keeps the bracket of its own end.', 'Escribe el rango.', 'Cada altura conserva el corchete o paréntesis de su propio extremo.') },
++        { line: { from: '-2x + 5', doing: '-2(3) + 5', gives: '-1' }, keeps: 'value', with: { x: 3 }, ...w('Find the height at the right end.', 'Put 3 in for x. This end is a closed circle.', 'Halla la altura en el extremo derecho.', 'Pon 3 en lugar de x. Este extremo es un círculo cerrado.') },
++        { plane: { points: [[3, -1]], on: ['y = -2x + 5'], arrows: [[[3, -1], [-2, 9]]] }, ...w('Join the two ends. Read the heights from low to high.', 'The right end has a dot. The left end is open, so it has none.', 'Une los dos extremos. Lee las alturas de abajo hacia arriba.', 'El extremo derecho tiene un punto. El izquierdo está abierto, así que no tiene.') },
++        { line: { from: '-1 \\le y < 9', doing: '-1 \\le y, \\quad y < 9', gives: '\\left[-1, 9\\right)' }, keeps: 'words', because: 'the lowest height -1 belongs to the closed end, and 9 belongs to the open end', ...w('Write the range.', 'Each height keeps the bracket of its own end.', 'Escribe el rango.', 'Cada altura conserva el corchete o paréntesis de su propio extremo.') },
 +      ],
 +      proof: 'words',
-+      because: 'x goes from -2 (left out) to 4 (included); y is 9 at x = -2 and -3 at x = 4, so y goes from -3 (included) to 9 (left out)',
-+      answer: '(-2, 4] and [-3, 9)',
-+      answerSays: 'Domain $\\left(-2, 4\\right]$, range $\\left[-3, 9\\right)$.',
++      because: 'x goes from -2 (left out) to 3 (included); y is 9 at x = -2 and -1 at x = 3, so y goes from -1 (included) to 9 (left out)',
++      answer: '(-2, 3] and [-1, 9)',
++      answerSays: 'Domain $\\left(-2, 3\\right]$, range $\\left[-1, 9\\right)$.',
 +    },
 +    {
 +      id: 'arrows-from-each-input',
@@ -235,12 +235,12 @@ index 000000000..692f6a275
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
 new file mode 100644
-index 000000000..8b27d8b63
+index 000000000..f805dd00c
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l3.js
-@@ -0,0 +1,234 @@
+@@ -0,0 +1,233 @@
 +// Algebra 2 Honors, Module 1, Lesson 3: inverse linear functions.
-+// Not here: warm-up 2 (what the line y = x does), because any example would answer it.
++// Not here: one question that any example would answer.
 +// The words of a step: what is done and why, then both in Spanish.
 +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
 +
@@ -291,7 +291,7 @@ index 000000000..8b27d8b63
 +        { line: { from: '(-7, 6)', doing: '-7 \\leftrightarrow 6', gives: '(6, -7)' }, keeps: 'words', because: 'the pair (-7, 6) turned around', ...w('Do the same with the next pair.', 'Each number keeps its sign.', 'Haz lo mismo con el siguiente par.', 'Cada número conserva su signo.') },
 +        { line: { from: '(0, 4)', doing: '0 \\leftrightarrow 4', gives: '(4, 0)' }, keeps: 'words', because: 'the pair (0, 4) turned around', ...w('And with the last pair.', 'Every pair must be turned around.', 'Y con el último par.', 'Hay que darle la vuelta a cada par.') },
 +        { plane: { points: [[8, -3], [-7, 6], [0, 4]], on: [['x = 8', 'y = -3'], ['x = -7', 'y = 6'], ['x = 0', 'y = 4']] }, ...w('Plot the pairs you started with.', 'Across first, then up or down.', 'Marca los pares con los que empezaste.', 'Primero hacia los lados, luego hacia arriba o abajo.') },
-+        { plane: { points: [[-3, 8], [6, -7], [4, 0]], on: [['x = -3', 'y = 8'], ['x = 6', 'y = -7'], ['x = 4', 'y = 0']], lines: [{ is: 'y = x', dashed: true }] }, ...w('Plot the new pairs, and the line $y = x$.', 'Each new point is the mirror image of its old one.', 'Marca los pares nuevos y la recta $y = x$.', 'Cada punto nuevo es la imagen en espejo del anterior.') },
++        { plane: { points: [[-3, 8], [6, -7], [4, 0]], on: [['x = -3', 'y = 8'], ['x = 6', 'y = -7'], ['x = 4', 'y = 0']] }, ...w('Plot the new pairs.', 'What was across is now up or down, and the other way around.', 'Marca los pares nuevos.', 'Lo que iba hacia los lados ahora va hacia arriba o abajo, y al revés.') },
 +      ],
 +      proof: 'words',
 +      because: 'each pair is turned around: (8, -3), (-7, 6), (0, 4) become (-3, 8), (6, -7), (4, 0)',
@@ -336,7 +336,7 @@ index 000000000..8b27d8b63
 +      es: { problem: 'Halla la inversa de $g(x) = 8x + 5$.', answer: '$g^{-1}(x) = \\frac{x - 5}{8}$' },
 +      start: 'x = 8y + 5',
 +      steps: [
-+        { line: { from: 'y = 8x + 5', doing: 'x \\leftrightarrow y', gives: 'x = 8y + 5' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { from: 'y = 8x + 5', doing: 'x \\leftrightarrow y', gives: 'x = 8y + 5' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then let $x$ and $y$ trade places.', 'The inverse starts from the outputs and goes back to the inputs.', 'Escribe $y$ en lugar de $g(x)$. Luego $x$ y $y$ cambian de lugar.', 'La inversa empieza en las salidas y vuelve a las entradas.') },
 +        { line: { doing: 'x - 5 = 8y + 5 - 5', gives: 'x - 5 = 8y' }, keeps: 'solutions', ...w('Subtract 5 from both sides.', 'Undo the last thing g did first.', 'Resta 5 de los dos lados.', 'Deshaz primero lo último que hizo g.') },
 +        { line: { doing: '\\frac{x - 5}{8} = \\frac{8y}{8}', gives: 'y = \\frac{x - 5}{8}' }, keeps: 'solutions', ...w('Divide both sides by 8.', 'The 8 divides the whole left side.', 'Divide los dos lados entre 8.', 'El 8 divide todo el lado izquierdo.') },
 +        { line: { from: '8x + 5', doing: '8(1) + 5', gives: '13' }, keeps: 'value', with: { x: 1 }, ...w('Test it. Put 1 into g.', 'Then 13 should come back as 1.', 'Pruébalo. Pon 1 en g.', 'Entonces 13 debe volver a ser 1.') },
@@ -352,7 +352,7 @@ index 000000000..8b27d8b63
 +      es: { problem: 'Halla la inversa de $g(x) = 6x + 18$ y la pendiente de la inversa.', answer: '$g^{-1}(x) = \\frac{x - 18}{6}$, con pendiente $\\frac{1}{6}$.' },
 +      start: 'x = 6y + 18',
 +      steps: [
-+        { line: { from: 'y = 6x + 18', doing: 'x \\leftrightarrow y', gives: 'x = 6y + 18' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { from: 'y = 6x + 18', doing: 'x \\leftrightarrow y', gives: 'x = 6y + 18' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then let $x$ and $y$ trade places.', 'The inverse starts from the outputs and goes back to the inputs.', 'Escribe $y$ en lugar de $g(x)$. Luego $x$ y $y$ cambian de lugar.', 'La inversa empieza en las salidas y vuelve a las entradas.') },
 +        { line: { doing: 'x - 18 = 6y + 18 - 18', gives: 'x - 18 = 6y' }, keeps: 'solutions', ...w('Subtract 18 from both sides.', 'g added 18 last, so undo it first.', 'Resta 18 de los dos lados.', 'g sumó 18 al final, así que deshazlo primero.') },
 +        { line: { doing: '\\frac{x - 18}{6} = \\frac{6y}{6}', gives: 'y = \\frac{x - 18}{6}' }, keeps: 'solutions', ...w('Divide both sides by 6.', 'This undoes the 6 that multiplies y.', 'Divide los dos lados entre 6.', 'Esto deshace el 6 que multiplica a y.') },
 +        { line: { doing: 'y = \\frac{x}{6} - \\frac{18}{6}', gives: 'y = \\frac{1}{6}x - 3' }, keeps: 'solutions', ...w('Divide each part by 6 to read the slope.', 'The slope is the number that multiplies x.', 'Divide cada parte entre 6 para leer la pendiente.', 'La pendiente es el número que multiplica a x.') },
@@ -367,7 +367,7 @@ index 000000000..8b27d8b63
 +      es: { problem: 'Halla la inversa de $g(x) = -7x + 55$ y la pendiente de la inversa.', answer: '$g^{-1}(x) = -\\frac{1}{7}x + 5$, con pendiente $-\\frac{1}{7}$.' },
 +      start: 'x = -7y + 35',
 +      steps: [
-+        { line: { from: 'y = -7x + 55', doing: 'x \\leftrightarrow y', gives: 'x = -7y + 35' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { from: 'y = -7x + 55', doing: 'x \\leftrightarrow y', gives: 'x = -7y + 35' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then let $x$ and $y$ trade places.', 'The inverse starts from the outputs and goes back to the inputs.', 'Escribe $y$ en lugar de $g(x)$. Luego $x$ y $y$ cambian de lugar.', 'La inversa empieza en las salidas y vuelve a las entradas.') },
 +        { line: { doing: 'x - 35 = -7y + 35 - 35', gives: 'x - 35 = -7y' }, keeps: 'solutions', ...w('Subtract 35 from both sides.', 'The minus sign belongs to the 7, so it stays.', 'Resta 35 de los dos lados.', 'El signo menos es del 7, así que se queda.') },
 +        { line: { doing: '\\frac{x - 35}{-7} = \\frac{-7y}{-7}', gives: 'y = \\frac{x - 35}{-7}' }, keeps: 'solutions', ...w('Divide both sides by $-7$.', 'Divide by the whole number in front, sign included.', 'Divide los dos lados entre $-7$.', 'Divide entre todo el número de delante, con su signo.') },
 +        { line: { doing: 'y = \\frac{x}{-7} + \\frac{-35}{-7}', gives: 'y = -\\frac{1}{7}x + 5' }, keeps: 'solutions', ...w('Divide each part by $-7$.', 'Now the number that multiplies x is the slope.', 'Divide cada parte entre $-7$.', 'Ahora el número que multiplica a x es la pendiente.') },
@@ -382,7 +382,7 @@ index 000000000..8b27d8b63
 +      es: { problem: 'Halla la inversa de $g(x) = 20 - 5x$. Luego usa $g(2) = 10$ para probarla.', answer: '$g^{-1}(x) = \\frac{20 - x}{5}$, y $g^{-1}(10) = 2$.' },
 +      start: 'x = 20 - 5y',
 +      steps: [
-+        { line: { from: 'y = 20 - 5x', doing: 'x \\leftrightarrow y', gives: 'x = 20 - 5y' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then swap $x$ and $y$.', 'The inverse trades inputs and outputs.', 'Escribe $y$ en lugar de $g(x)$. Luego intercambia $x$ y $y$.', 'La inversa intercambia entradas y salidas.') },
++        { line: { from: 'y = 20 - 5x', doing: 'x \\leftrightarrow y', gives: 'x = 20 - 5y' }, keeps: 'words', because: 'the inverse trades inputs and outputs, so x and y trade places', ...w('Write $y$ for $g(x)$. Then let $x$ and $y$ trade places.', 'The inverse starts from the outputs and goes back to the inputs.', 'Escribe $y$ en lugar de $g(x)$. Luego $x$ y $y$ cambian de lugar.', 'La inversa empieza en las salidas y vuelve a las entradas.') },
 +        { line: { doing: 'x + 5y = 20 - 5y + 5y', gives: 'x + 5y = 20' }, keeps: 'solutions', ...w('Add 5y to both sides.', 'Now the $y$-term has no minus sign.', 'Suma 5y a los dos lados.', 'Ahora el término con $y$ no tiene signo menos.') },
 +        { line: { doing: 'x + 5y - x = 20 - x', gives: '5y = 20 - x' }, keeps: 'solutions', ...w('Subtract x from both sides.', 'The $y$-term is alone.', 'Resta x de los dos lados.', 'El término con $y$ está solo.') },
 +        { line: { doing: '\\frac{5y}{5} = \\frac{20 - x}{5}', gives: 'y = \\frac{20 - x}{5}' }, keeps: 'solutions', ...w('Divide both sides by 5.', 'The 5 goes under all of $20 - x$.', 'Divide los dos lados entre 5.', 'El 5 va debajo de todo $20 - x$.') },
@@ -392,7 +392,7 @@ index 000000000..8b27d8b63
 +      answerSays: '$g^{-1}(x) = \\frac{20 - x}{5}$, and $g^{-1}(10) = 2$.',
 +    },
 +    {
-+      id: 'inverse-as-a-mirror',
++      id: 'a-line-and-its-inverse',
 +      covers: ['h:q_classwork-2_2_5'],
 +      problem: 'Undo $f(x) = 3x - 2$ at $x = -1$. Then draw $f$ and its inverse on one graph.',
 +      es: { problem: 'Deshaz $f(x) = 3x - 2$ en $x = -1$. Luego dibuja $f$ y su inversa en una sola gráfica.', answer: '$f^{-1}(x) = \\frac{x + 2}{3}$, y devuelve $-5$ a $-1$.' },
@@ -403,7 +403,6 @@ index 000000000..8b27d8b63
 +        { line: { from: '\\frac{x + 2}{3}', doing: '\\frac{-5 + 2}{3}', gives: '-1' }, keeps: 'value', with: { x: -5 }, ...w('Send $-5$ through the inverse.', 'It comes back to where you started.', 'Pasa $-5$ por la inversa.', 'Vuelve a donde empezaste.') },
 +        { plane: { points: [[-1, -5]], on: ['y = 3x - 2'], lines: ['y = 3x - 2'] }, ...w('Draw f through $(-1, -5)$.', 'Across for the input, up or down for the output.', 'Dibuja f por $(-1, -5)$.', 'Hacia los lados la entrada, hacia arriba o abajo la salida.') },
 +        { plane: { points: [[-5, -1]], on: ['y = \\frac{x + 2}{3}'], lines: ['y = \\frac{x + 2}{3}'] }, ...w('Turn the point around. Draw the inverse through $(-5, -1)$.', 'What went in and what came out have traded places.', 'Dale la vuelta al punto. Dibuja la inversa por $(-5, -1)$.', 'Lo que entró y lo que salió cambiaron de lugar.') },
-+        { plane: { lines: [{ is: 'y = x', dashed: true }] }, ...w('Draw $y = x$ as a dashed line.', 'Fold the paper on it, and the two lines land on each other.', 'Dibuja $y = x$ como una recta punteada.', 'Dobla el papel sobre ella y las dos rectas caen una sobre la otra.') },
 +      ],
 +      answer: 'y = \\frac{x + 2}{3}',
 +      answerSays: '$f^{-1}(x) = \\frac{x + 2}{3}$, and it takes $-5$ back to $-1$.',
@@ -464,7 +463,7 @@ index 000000000..8b27d8b63
 +      steps: [
 +        { line: { from: '4x + 9', doing: '4(-3) + 9', gives: '-3' }, keeps: 'value', with: { x: -3 }, ...w('Put $-3$ into g.', 'A point on the graph shows the input first, then the output.', 'Pon $-3$ en g.', 'Un punto de la gráfica muestra primero la entrada y luego la salida.') },
 +        { line: { from: '\\frac{x - 9}{4}', doing: '\\frac{-3 - 9}{4}', gives: '-3' }, keeps: 'value', with: { x: -3 }, ...w('Put $-3$ into the inverse: subtract 9, then divide by 4.', 'Turning the pair around leaves it the same.', 'Pon $-3$ en la inversa: resta 9 y luego divide entre 4.', 'Darle la vuelta al par lo deja igual.') },
-+        { plane: { points: [[-3, -3]], on: ['y = 4x + 9'], lines: ['y = 4x + 9', 'y = \\frac{x - 9}{4}', { is: 'y = x', dashed: true }] }, ...w('Draw g, its inverse, and $y = x$ dashed.', 'All three go through the same point.', 'Dibuja g, su inversa y $y = x$ punteada.', 'Las tres pasan por el mismo punto.') },
++        { plane: { points: [[-3, -3]], on: ['y = 4x + 9'], lines: ['y = 4x + 9', 'y = \\frac{x - 9}{4}'] }, ...w('Draw g and its inverse.', 'They cross at the one point that stays where it is.', 'Dibuja g y su inversa.', 'Se cruzan en el único punto que se queda donde está.') },
 +      ],
 +      proof: 'words',
 +      because: '4(-3) + 9 = -3, and the inverse (x - 9)/4 at -3 is -12/4 = -3',
@@ -475,13 +474,12 @@ index 000000000..8b27d8b63
 +};
 diff --git a/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js
 new file mode 100644
-index 000000000..ae1b7560b
+index 000000000..2171e551d
 --- /dev/null
 +++ b/src/platform/supports/workedExample/movingExamples/algebra2-honors/module1-l4.js
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,163 @@
 +// Algebra 2 Honors, Module 1, Lesson 4: operations on functions, and composition.
-+// Not here: classwork 3 and practice 2 (the area model). The number 2 is one of their answers, and every
-+// product like theirs writes an exponent 2, so the checker refuses it.
++// Not here: two questions the checker refuses an example for.
 +// The words of a step: what is done and why, then both in Spanish.
 +const w = (say, why, decir, porque) => ({ say, why, es: { say: decir, why: porque } });
 +

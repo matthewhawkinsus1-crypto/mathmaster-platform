@@ -2,16 +2,18 @@
 
 **NOT APPLIED. Plan data only:** no code, no test, no switch of its own. Behind `MOVING_EXPLANATIONS`, off.
 
-**Base:** `225bf1b91d` with its trial 02 to 60, then the first lane's `01-PLAN-FORM-AND-CHECKER.patch` (`10461c354bd9`): tree `6dfb800e415c`. Apply with `git apply --index`, in this order:
+**Base:** `225bf1b91d` with its trial 02 to 60 (`git apply --index`, file-name order), then the first lane's `01-PLAN-FORM-AND-CHECKER.patch` (`10461c354bd9`): tree `6dfb800e415c`. Then, in this order, each one plain diff:
 
 | Patch | sha256 | Tree before | Tree after | Examples | Questions |
 | --- | --- | --- | --- | --- | --- |
-| `01-INVERSES-OPERATIONS-RELATIONS.patch` | `69d72a7b6502562cd2866585ebdc21535c164c5d6d2654cf973d1c3a379f6888` | `6dfb800e415c` | `e1f71e9002cf` | 34 | 41 |
+| `01-INVERSES-OPERATIONS-RELATIONS.patch` | `c8405d9448908a49f6f9b5f6e8ef4dea33dd30099e95f61c403a6e0f6d4d34db` | `6dfb800e415c` | `10313384a790` | 34 | 41 |
 
 **The auditor starts here** (problems only, no working):
 
 ```
-for u in module1-l3 module1-l4 module1-l1-day1 module1-l1-day2; do node scripts/check-moving-examples.mjs algebra2-honors/$u --problems; done
+for u in module1-l3 module1-l4 module1-l1-day1 module1-l1-day2; do node scripts/check-moving-examples.mjs algebra2-honors/$u --problems; done   # 01
 ```
 
-What ran, and what is left out: `docs/handoffs/lanes/moving-examples-algebra-2-functions.md`.
+**Withdrawn:** 01 `69d72a7b6502`.
+
+What ran, and what is left out: `docs/handoffs/lanes/moving-examples-algebra-2-functions.md`. Which examples, and how, stays in messages.
