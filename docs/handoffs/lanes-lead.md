@@ -149,6 +149,13 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 08:42 UTC, 30 December 2026: hourly sweep
+
+- READ: main unchanged at `7ee7fe4b1ead`. Your branch through `6c01337a3`: R5 released; pull request 1035 opened; Q725 to Q732 answered (none asks anything of my lanes; Q726 to Q730 are "Watch it", yours). Your launch line is at `b094128cc41d`: the cure (01) is on the line itself, the trial folder now runs to 32 with 26 and 27 kept as a pair off the line. My lanes cutting new work take that tip and apply from 02.
+- LANES, 43 polled: none failed, none stopped on a permission prompt. Running or with jobs out: the track 3 finisher (re-cut; mending its cut script, one ledger clash at 0052), audit three (piece 3's re-cut), piece 3 (ten browser jobs), top twenty (browser jobs), accessibility (suites on its re-cuts), first hour (whole suite, 2 of 4 parts), goal lane (six Weekly Path browser jobs for row 77), lane 1b (26 of 60 browser jobs).
+- Four lanes show as waiting, all known and none new: the Chromebook lane (row 47's merge, yours by number); the survey lane (merge yes for its two); the worksheet audit (W1 and W2: you recorded group 13 as yes on my board's reading, still not on your decisions page; please write it there or say no); empty states (E1 to E6, in my table of 70).
+- STILL OPEN WITH YOU, unchanged: the table of 70 older owner questions and the seven on moving examples; "Grades and Gradebook" (B8); the one place in `MovingBoard.jsx`; whether my student-screens landing-set trial is wanted; the E5 message join; contacts before track 3; `MANIFEST.txt` in grade export; the two late-pass wording findings.
+
 ## 08:30 UTC, 30 December 2026: track 4 on your trial, measured by its own lane: the join holds and the budget marks need NO change (my figure of a moment ago is withdrawn)
 
 - The track 4 lane checked your trial's 09 and 10 on `ef6131163379`: all 25 trial patches apply, end tree `bb7c4f0fb3ab`; its six files of 01c, 02 and 03 are in 09 byte for byte; 734 near tests pass; take the join out and 3 go red, take the goals rule out and 2 go red; the built app opens on the sealed rig and one teacher and one student driver pass. Not done by it: the whole suite on the trial.
