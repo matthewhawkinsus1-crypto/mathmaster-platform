@@ -2374,6 +2374,21 @@ Nothing of what follows was on main at 14:06 UTC. Files are in `slice-patches/on
 
 # Comparison, all parts
 
+## The integrator's branch of 30 December (`7e54fc738c6c`, tree `6ccfa2fb7f2f`), written 08:50 UTC
+
+Two cuts, in `slice-patches/on-tip-7e54fc73/`. Against the files before them, only switch-ledger records changed.
+
+| Cut | Files | End tree | Ledger from the tip | Whole unit suite |
+| --- | --- | --- | --- | --- |
+| Held Enter | `HELD-ENTER-ONE-SUBMIT.patch` | `d1e7a7680207` | exit 0 | exit 0: 25,571 tests, 25,569 pass, 0 fail, 2 skipped |
+| This lane's seven, in number order | `01` to `07` | `a8a66ba32971` | exit 0 after each | exit 0: 25,590 tests, 25,588 pass, 0 fail, 2 skipped |
+
+- The seven: `03`, `05` and `06` are new files; `01`, `02`, `04` and `07` are the files of `slice-patches/on-1015/`, byte for byte.
+- The two skipped tests are the "real callable" pair, the same two in both runs. Neither cut touches them.
+- The branch has since moved to `b094128cc41d`. Both cuts apply there with ledger exit 0, each alone and both together
+  (held Enter first, end tree `2ba2e8d4a7ef`). The whole suite was not run there, nor on the two together.
+- No browser job was run on these cuts.
+
 ## Against the conformance report draft
 
 `docs/accessibility/accessibility-conformance-report-draft.md`, as on main. It says it is a draft, that no screen
