@@ -52,9 +52,9 @@ The first day (02 to 08) adds 95 bytes to teacher Home by itself, less than 09 t
 **Order: by file name, as `LC_ALL=C ls` gives it** (18 before 18b, 33 before 33b).
 
 **The first step ends at 33b**, tree `b679f27f6333`. **The second step is 34 to 53j, all off: the new student view's groups 5 to 9,
-moving examples and notes, Plane Space's student work, two changes to CI, and the built-in AI's proposals for teacher settings**, tree `a63474da5a60`. **The third step is 54 to 57z3, everything that acts with no
-switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, the brackets hint, the saved Classic choice, the calculator on a short screen, and simpler lines in examples, tree `2a0e906bafb2`.
-**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `2aeb6c76d1ef`. **Not in this list: the new teacher view as the standard** (`4d8191449905`, audit nine TAKE). It goes on last, after track 3, joined again there by its lane; its release waits for the owner's own yes and its lane's date rule. No step waits for a later one; each has its own runs.
+moving examples and notes, Plane Space's student work, two changes to CI, and the built-in AI's proposals for teacher settings**, tree `a63474da5a60`. **The third step is 54 to 57z4, everything that acts with no
+switch**: the server's refusals of what it cannot mark, step credit, the tool samples and typed fractions, excluded values, the teacher view's visitor set, the brackets hint, the saved Classic choice, the calculator on a short screen, simpler lines in examples, and Pre-Flight for Plane Space outside tests, tree `4650195cd6e8`.
+**The fourth step is 58 to 61, Live Challenge's three switches ON and no speed points without a clock**, tree `61567c6b23d3`. **Not in this list: the new teacher view as the standard** (`4d8191449905`, audit nine TAKE). It goes on last, after track 3, joined again there by its lane; its release waits for the owner's own yes and its lane's date rule. No step waits for a later one; each has its own runs.
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
@@ -129,6 +129,7 @@ The third step, everything that acts once released:
 | `57z-CALCULATOR` | `3fa6f30d3867805cc0fde5d1595f80b4e5f3886c699cc8f0bdf940f896ff5d5f` | `a98033a1c0fd` | calculator lane, `a0afddc0765b`; no switch; Q768; audit six TAKE | the neighbouring lines of the workflow |
 | `57z2-MOVING-NOTES-05` | `40e71ce6a1ca9ed82fd2eda5c4207999125d1e0ac95816bee383ab289d6f0e9f` | `d8f2c578e397` | moving examples and notes lane, unchanged; no switch; Q749; audit four TAKE, always with the next | nothing |
 | `57z3-MOVING-NOTES-05b-WORD-LIST` | `e5301002ad68fc4401738f2b624b7e9e89e9ddc1382cf71ab60677bfce0ef70e` | `2a0e906bafb2` | moving examples and notes lane, unchanged; the list of long texts; audit four TAKE, always with the one before | nothing |
+| `57z4-PLANE-SPACE-16-FIT-FOR-ONE-TRY` | `043a680251a86c946479dfa079e092e9d9429efa83b119a285b3930ffcb28e06` | `4650195cd6e8` | Plane Space lane, `5478c9b90b99`; Pre-Flight only, `PLANE_SPACE` stays off; Q766; audits ten and eleven TAKE, eleven on the join | neighbouring rows of the switch table |
 
 - **The functions go out with the website or before it.** 57e to 57h, 57m, 57n and 57q change marks. 57b to 57d change grades: some that read too high go down. The functions and the website go out together for those.
 - 54 to 57 go together, after 19. 57b and 57c only as a pair, 57d after them. 57r to 57v were cut without track 3. If track 3 goes first, the teacher view lane's `after-track-3/` copies replace them.
@@ -138,10 +139,10 @@ The fourth step:
 
 | # | sha256 | Tree after | From | Joined by hand |
 | --- | --- | --- | --- | --- |
-| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `711d60d3f0ff` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
-| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `9361fe1ca030` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
-| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `2a75b3e1c8e9` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
-| `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `2aeb6c76d1ef` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
+| `58-LIVE-CHALLENGE-PROJECTOR-NAMES-AND-LOBBY` | `26a315fd21d0b21b5274dc9facd3132ba26b942c08f258be15926283e30a391d` | `b4a45d5aa0e3` | Live Challenge lane, unchanged; a visible change, no switch; Q760 to Q763; audit nine TAKE | nothing |
+| `59-LIVE-CHALLENGE-THREE-SWITCHES-ON` | `d75843498fc5faa3411568a4c0e2c9e616fcab17fbb1a8e26902c83f888e3980` | `02421cf3a894` | Live Challenge lane, `ff32cb215bb5`; turns on `LIVE_CHALLENGE_CAREFUL_CLOCK`, `LIVE_CHALLENGE_FAIR_GUESSING`, `LIVE_CHALLENGE_PACE`; Q760 to Q763; audit nine TAKE | `vite.config.js`: only the lines around the change differ |
+| `60-LIVE-CHALLENGE-PACE-WORDS` | `64523b9ea9c8fc6adb9b88db56a24e5862cfc8178522b7e40ab94f5de2c54990` | `3641a3211dc3` | Live Challenge lane, `280584b0c8f3`; new words; Q760 to Q763; audit nine TAKE | `LiveChallengeStudent.jsx`'s ledger record: only the lines around the change differ |
+| `61-LIVE-CHALLENGE-NO-CLOCK-NO-SPEED-POINTS` | `6c7c7cdb782062aeffb1e33f691587ce811b82f6816925c302b6b04ee64731cc` | `61567c6b23d3` | Live Challenge lane, unchanged; no switch of its own; Q763; audit nine TAKE | nothing |
 
 **58 to 61 act when released: the server and the website go out together.** As built, 58 to 60 add 85 bytes to each Home and 61 none.
 
