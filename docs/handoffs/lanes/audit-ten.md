@@ -92,6 +92,9 @@ answer keys, accepted forms and tool code from `claude/lane-content-fixes`, GRAD
 | PR-4-TAGS `d2e6c769c2d0…`, PR-5-TEST-PREP `3b344eb0a0f7…`, PR-7-HINTS `63d197397cf1…`, cut again | **TAKE** for what is new in them, the recording, final: the lane's runs on tree `d319e6020` are clean, 22,622 tests, 0 fail, and 1,654 in its other suites, the emulator ones included. I built the same tree from the nine files |
 | District: a label settles a student with no teacher or no class, `3150fde561db` (tree `aef1ec167cf3`) on R2 `7aaf620ee9d1` | **TAKE WITH CHANGES** | For before the demo's record. The server code is right. The readiness report and the flag tool each need one more check. |
 | District R2 joined, final, `4e2e566c76c4` (tree `f599d35b223c`) | **TAKE** | Nothing owed. Run readiness again with this version before the release. |
+| PLANE-SPACE-11-STUDENT-WORK-OWED (`ae5999a7e881`), after 9 and 10, end tree `493d82bfd38b` | **TAKE, switch off** | Both things owed on patch 9 are done. Nothing owed. |
+| Course patches 27 and 28 (`b2919cf62300`, `902580e13dcd`), end tree `e23dd5a43c11` | **TAKE, switch off** | A teacher's note and the ledger count. No marking. |
+| Brackets hint (`fb6cb25665f0`), held for its words | Asked, not a verdict | One case where the sentence is untrue: the student did type brackets, in the wrong place. |
 | "An unfinished answer uses no try", second cut (eight patches) on `c24eba13a39c`, end tree `bb179f00e9a9` | **TAKE WITH CHANGES, switch off** | One test is red at its own end tree: patch 7 rewrote a line that a Number Line test quotes. The code is right; the test must follow. |
 | The 26 Geometry and Precalculus patches as one set on `c24eba13a39c`, end tree `d4becc873069` | **TAKE, switch off** | The marking is the marking already audited. Nothing owed. On the lane's full suite being clean. |
 | The two joined, end tree `d8f19738fc33` | **TAKE WITH CHANGES, switches off** | One test owed, on an empty piece. It carries the red test above until that is mended. |
@@ -1393,6 +1396,22 @@ Read from `7aaf620ee9d1`, on the integrator's measure: whoever can sign in and w
 **Numbers.** 4,461 related platform tests, 0 fail. Emulator: 209 pass and the new-class browser journey. Ledger, lint and build 0; first load within its baseline. GitHub is green on this commit, the six browser jobs that were red included. Of 21 faults planted across the two cuts, 20 turn a test red; the one that does not is a reserved class id ("__x__"), which my own probe covers. Test names: 2 removed and 7 added since `a6fe48e6fde0`, the two removed being replaced by wider cases. The one changed expectation (an empty label on an account) follows the ruling and is not looser once a claim is required.
 
 **Not done.** No full suite by me, and no production read: I do not know whether any real record has one of these shapes. Any readiness report made with an earlier version should be made again.
+
+## PLANE-SPACE-11, course patches 27 and 28, and the brackets hint (30 December)
+
+**PLANE-SPACE-11-STUDENT-WORK-OWED: TAKE, switch off.** At `86a607ce68`; sha256 and tree `493d82bfd38b` as stated; ledger 0 over 9 to 11; four tests added, none removed.
+
+- When the server cannot be asked, the teacher now reads that the student's planes could not be opened. The sentence begins "If this is a Plane Space question", because the file cannot know. That is honest.
+- A test in the platform suite now draws the real dialog. The fault that nothing saw on patch 9 turns it red, and so does a silent failure.
+- The 56 Plane Space tests pass. With the switch off, the build is the base's but for its date and commit. **Not run:** the browser journey and the whole suite (the lane's).
+
+**Course patches 27 and 28: TAKE, switch off.** End tree `e23dd5a43c11` as stated; ledger 0. In Pre-Flight, a note above each proof says that only saved steps earn credit. That is how the marking works. The build with the switch off is the base's.
+
+**The brackets hint.** I asked the real grader and the real message for 33 wrong and right answers.
+
+- **Untrue in one case.** For `(-2)^n`, a student who types `(-2^n)` did use brackets, round the wrong thing, and reads "Without them ...". Either say nothing there, or use words that fit both: "Check your brackets. In what you typed, the power goes with the number only, not with the minus sign."
+- **Everywhere else it is true**, and it never gives the value. It says nothing for `-(2^n)`, `-3*2^n` or `-6^n`.
+- **Two things to know.** `5-2^n` for `5+(-2)^n` also gets the hint, though that student may simply have subtracted: true, but it points to the form. And `-2^(2n+1)` for `(-2)^(2n+1)` is marked wrong although the two are equal for every whole n. That is the marking today, not the hint's doing; the hint there sends the student after brackets that change nothing. Better silent on an odd power.
 
 ## Unfinished answer, second cut; the 26 course patches; the two joined (30 December)
 
