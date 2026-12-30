@@ -1,0 +1,204 @@
+diff --git a/docs/plans/switch-ledger/functions/accountsFunctions.js.json b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+index a61482dd4..60aa422db 100644
+--- a/docs/plans/switch-ledger/functions/accountsFunctions.js.json
++++ b/docs/plans/switch-ledger/functions/accountsFunctions.js.json
+@@ -66,7 +66,6 @@
+ {"key":"5aedc2da64e34641","at":"+3915","box":"c","what":"retiredAccount.stays gains goalWords only when the count is above 0: with none, the same fields as before (studentGoalsMerge.test.mjs pins the keys)"},
+ {"key":"5d1881709f712e32","at":"+595","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"5d44d3bb7c34640c","at":"+856","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"5ee347c4357e6c21","at":"+578,13","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"62be7e8899e32496","at":"+2059,2","box":"d","what":"A move or a removal also keeps the class the student left, with its times (pastClasses), on the roster row, in one transaction. A student with a period and no class, given that period's class, gets no joining time. Nothing on any screen changes. The owner's Q445 needs it; live only with a functions release the owner approves. A new account placed in a class saves its joining time (Q444)"},
+ {"key":"62cf4250438cd709","at":"+1137,3","box":"a","what":"giving a student another teacher moves their records too, and the job says who (tests/integration/accessMoves.test.mjs)"},
+ {"key":"64af4ce8fdbbf2ea","at":"+845,13","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+@@ -114,6 +113,7 @@
+ {"key":"b3dcef5c7d68556b","at":"+2967","box":"d","what":"The batch's record of what its students share is passed through; in a dry run a sign-in account two planned rows name is counted once, as the run deletes it once. The callable passes none."},
+ {"key":"b98962ad41c2a88d","at":"+1108,6","box":"a","what":"assignStudentToTeacher, which no screen calls, refuses a student who is in a class: the class sets their teacher (tests/integration/accessMoves.test.mjs)"},
+ {"key":"b9cb85ea355ad9df","at":"+2794,2","box":"d","what":"Speed only: documents of one kind are deleted or rewritten several at a time, in place of one after another; same documents, same counts."},
++{"key":"bfc991be6cdfa5ed","at":"+593,17","box":"d","what":"A class code's count, with more than one district (notes/class-code-count.md); lines shared with set-up codes themselves (Q670, notes/student-set-up-codes.md) and a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/classCodeCount.test.mjs."},
+ {"key":"c3203bfacff58190","at":"+2232,3","box":"a","what":"a comment: what turning a teacher's access off does and when"},
+ {"key":"c3c3fcef85402753","at":"+2060","box":"a","what":"setStudentClass writes the move job with the roster row; a move that stops part-way is finished later and reported as waiting (tests/integration/accessMoves.test.mjs)"},
+ {"key":"c7a407f9e2d0db06","at":"+566","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+diff --git a/docs/plans/switch-ledger/functions/lib/auth.js.json b/docs/plans/switch-ledger/functions/lib/auth.js.json
+index 815ff85f8..eb5279f39 100644
+--- a/docs/plans/switch-ledger/functions/lib/auth.js.json
++++ b/docs/plans/switch-ledger/functions/lib/auth.js.json
+@@ -4,16 +4,17 @@
+ {"key":"22c232e9d83168ee","at":"+320,5","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"23bb3c88922e35c5","at":"+253","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"26059e206e4d8b71","at":"+297,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"37068f297227dcaa","at":"+187","box":"d","what":"A class code's count, with more than one district (notes/class-code-count.md); lines shared with set-up codes themselves (Q670, notes/student-set-up-codes.md) and a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/classCodeCount.test.mjs."},
+ {"key":"3b630511cabb5999","at":"+261,2","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"4873dc7be4e8ae6c","at":"+195","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"4e7c6a0c824e7964","at":"+142","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"5cc75cc06442400d","at":"+46,7","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"7a93795aa8a19271","at":"+21,2","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"7d1fa6167b8a1603","at":"+134,2","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
++{"key":"874139e50210fb79","at":"+184,2","box":"d","what":"A class code's count, with more than one district (notes/class-code-count.md); lines shared with set-up codes themselves (Q670, notes/student-set-up-codes.md) and a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/classCodeCount.test.mjs."},
+ {"key":"92423e51cfe08961","at":"+33,6","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"98fa816e781af877","at":"+137","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"aec08b8207de9693","at":"+218,68","box":"b","what":"Q670: set-up codes, behind platformFlags/studentSetupCodes, off as shipped (notes/student-set-up-codes.md); lines shared with a first sign-in's mend (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+-{"key":"bfc012b6c21e4e90","at":"+176","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."},
+ {"key":"c5975bb4015ef67e","at":"+94","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"df9398268bdd28fc","at":"+212,0","box":"a","what":"Who the root administrator is, is held as a fingerprint instead of an address; the same one account passes and everyone else is refused, and a refusal no longer prints the address (tests/platform/adminAuthority.test.mjs)"},
+ {"key":"fef092dc9ad3ee4a","at":"+184","box":"d","what":"A student's first sign-in and who may set it up (notes/student-first-sign-in.md). Test: tests/integration/studentFirstSignIn/studentFirstSignIn.test.mjs."}
+diff --git a/docs/plans/switch-ledger/notes/class-code-count.md b/docs/plans/switch-ledger/notes/class-code-count.md
+new file mode 100644
+index 000000000..a8f5935a3
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/class-code-count.md
+@@ -0,0 +1,5 @@
++# A class code's count, with more than one district (lane: track 7)
++
++A mend with no switch. With one district nothing changes. Detail with the owner.
++
++Held by `npm run test:student-first-sign-in:emulator` (`classCodeCount.test.mjs`).
+diff --git a/functions/accountsFunctions.js b/functions/accountsFunctions.js
+index eec34462a..69dd9c91a 100644
+--- a/functions/accountsFunctions.js
++++ b/functions/accountsFunctions.js
+@@ -604,7 +604,11 @@ exports.studentSignIn = onCall(withCallerDistrict("studentSignIn", async (reques
+     }
+     const countMiss = async () => {
+       await authLib.recordFailedAttempt(db, throttleKey);
+-      if (setupKey) await authLib.recordFailedAttempt(db, setupKey, Date.now(), { maxFailures: authLib.MAX_CLASS_SETUP_MISSES });
++      if (!setupKey) return;
++      // A class code's count is its own district's.
++      const asked = currentDistrictRequest()?.district;
++      const ofNoDistrict = Boolean(asked && joinCode.district && joinCode.district !== asked);
++      await authLib.recordFailedAttempt(db, setupKey, Date.now(), { maxFailures: authLib.MAX_CLASS_SETUP_MISSES, ofNoDistrict });
+     };
+ 
+     if (joinCode) joinMembership = await resolveJoinCodeMembership(db, joinCode);
+diff --git a/functions/lib/auth.js b/functions/lib/auth.js
+index 58db909b3..f3f24a383 100644
+--- a/functions/lib/auth.js
++++ b/functions/lib/auth.js
+@@ -182,9 +182,10 @@ async function checkThrottle(db, key, now = Date.now()) {
+   return { locked: false, retryAfterMs: 0 };
+ }
+ 
+-async function recordFailedAttempt(db, key, now = Date.now(), { maxFailures = MAX_FAILED_ATTEMPTS } = {}) {
++/** `ofNoDistrict`: kept with no district, where the counter is not the request's own district's. */
++async function recordFailedAttempt(db, key, now = Date.now(), { maxFailures = MAX_FAILED_ATTEMPTS, ofNoDistrict = false } = {}) {
+   const ref = db.collection(THROTTLE_COLLECTION).doc(key);
+-  const stamp = await districtStampFor(null, { guessCounter: true });
++  const stamp = ofNoDistrict ? (place, record) => record : await districtStampFor(null, { guessCounter: true });
+   return db.runTransaction(async (transaction) => {
+     const snapshot = await transaction.get(ref);
+     const data = snapshot.exists ? snapshot.data() || {} : {};
+diff --git a/tests/integration/studentFirstSignIn/classCodeCount.test.mjs b/tests/integration/studentFirstSignIn/classCodeCount.test.mjs
+new file mode 100644
+index 000000000..790aa0601
+--- /dev/null
++++ b/tests/integration/studentFirstSignIn/classCodeCount.test.mjs
+@@ -0,0 +1,28 @@
++// A CLASS CODE'S COUNT OF WRONG IDS, WITH MORE THAN ONE DISTRICT, IN THE EMULATORS.
++//
++//   npm run test:student-first-sign-in:emulator
++import test, { beforeEach } from 'node:test';
++import assert from 'node:assert/strict';
++
++import { CEDAR, MAPLE, NOBODY, answer, call, db, rootOf, startAgain, stored, withPin, world } from './threeDistricts.mjs';
++
++beforeEach(startAgain);
++
++for (const [order, first] of [['before', true], ['after', false]]) {
++  test(`every wrong ID typed with a class code is counted for it, one of another district ${order} its own`, async () => {
++    const { classCode, students } = world[MAPLE];
++    const place = `authThrottle/classSetup_${classCode}`;
++    // The district's own: a student of another of its classes.
++    const teacherOfRecord = world[MAPLE].teacher.token.email;
++    const { classId } = await call('saveClass', { name: 'Another Class', period: '4', course: 'algebra2', teacherOfRecord }, rootOf(MAPLE));
++    await db.doc(`grades/${students[1]}`).update({ classId });
++    const own = () => answer(withPin(students[1], classCode));
++    const others = () => answer(withPin(world[CEDAR].students[0], classCode));
++    const heard = [];
++    for (const wrong of first ? [others, own, others, own] : [own, others, own, others]) heard.push(await wrong()); // eslint-disable-line no-await-in-loop
++    assert.deepEqual([...new Set(heard.map((said) => said.message))], ['That class code does not match the class assigned to this student ID.']);
++    assert.equal((await stored(place)).failures, 4);
++    await answer(withPin(NOBODY, classCode));
++    assert.equal((await stored(place)).failures, 5);
++  });
++}
+diff --git a/tests/integration/studentFirstSignIn/threeDistricts.mjs b/tests/integration/studentFirstSignIn/threeDistricts.mjs
+new file mode 100644
+index 000000000..63fe325fe
+--- /dev/null
++++ b/tests/integration/studentFirstSignIn/threeDistricts.mjs
+@@ -0,0 +1,76 @@
++// THREE DISTRICTS IN THE EMULATORS, for the first sign-in's tests: the current one and two made-up ones, all active, each
++// with a teacher, a class, its class code and two students, made by the platform's own callables. EMULATOR ONLY.
++import { ROOT_ADMIN_EMAIL } from '../../support/standInAdministrator.mjs';
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import path from 'node:path';
++import { fileURLToPath } from 'node:url';
++
++const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
++const require = createRequire(import.meta.url);
++assert.ok(process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST, 'run by npm run test:student-first-sign-in:emulator');
++assert.match(String(process.env.GCLOUD_PROJECT || ''), /^demo-/, 'a demo- project, which no real project can be');
++
++const fns = require(path.join(repo, 'functions/index.js'));
++export const admin = require(path.join(repo, 'functions/node_modules/firebase-admin'));
++const { clearDistrictRecordCache } = require(path.join(repo, 'functions/lib/districtRecords.js'));
++const { resolveDistrictProfile } = await import('../../../functions/shared/districtProfile.mjs');
++const { districtRecordWrites } = await import('../../../scripts/lib/districtRecordWriter.mjs');
++export const db = admin.firestore();
++const project = process.env.GCLOUD_PROJECT;
++const authHost = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`;
++
++export const HERE = resolveDistrictProfile().id;
++export const MAPLE = 'made-up-maple';
++export const CEDAR = 'made-up-cedar';
++export const DISTRICTS = [HERE, MAPLE, CEDAR];
++export const PIN = '4826';
++export const NOBODY = '7990001';
++
++export const call = (name, data, auth) => fns[name].run({ ...(auth ? { auth } : {}), data, rawRequest: { headers: {} } });
++export const answer = (run) => run.then((ok) => ({ ok }), (error) => ({ code: error?.code, message: String(error?.message), reason: error?.details?.reason }));
++export const stored = async (place) => (await db.doc(place).get()).data() ?? null;
++export const rootOf = (district) => ({ uid: 'cd-root', token: { role: 'teacher', admin: true, rootAdmin: true, email: ROOT_ADMIN_EMAIL, email_verified: true, district } });
++export const withPin = (studentId, classCode, passcode = PIN) => call('studentSignIn', { studentId, passcode, ...(classCode === undefined ? {} : { classCode }) });
++
++/** A Google account that has never signed in to MathMaster: no role, no district. */
++let people = 0;
++export const newGoogle = async (email = `person${people += 1}@student.example.test`) => {
++  const response = await fetch(`${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=demo`, {
++    method: 'POST',
++    headers: { 'content-type': 'application/json' },
++    body: JSON.stringify({ returnSecureToken: true, requestUri: 'http://localhost', returnIdpCredential: true, postBody: `providerId=google.com&id_token=${encodeURIComponent(JSON.stringify({ sub: `g-${email}`, email, email_verified: true }))}` }),
++  });
++  const session = await response.json();
++  assert.equal(response.status, 200, JSON.stringify(session));
++  return { uid: session.localId, token: JSON.parse(Buffer.from(session.idToken.split('.')[1], 'base64url').toString()) };
++};
++export const connect = (caller, studentId, classCode, passcode) => call('linkGoogleAccount', { studentId, classCode, ...(passcode ? { passcode } : {}) }, caller);
++
++/** Each district's teacher, class, class code and two students. */
++export const world = {};
++
++/** Everything as it is before a test. */
++export const startAgain = async () => {
++  assert.equal((await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${project}/databases/(default)/documents`, { method: 'DELETE' })).status, 200);
++  assert.equal((await fetch(`${authHost}/emulator/v1/projects/${project}/accounts`, { method: 'DELETE' })).status, 200);
++  const batch = db.batch();
++  for (const id of DISTRICTS) {
++    const profile = id === HERE ? resolveDistrictProfile() : { ...resolveDistrictProfile(), id, name: `Made-up ${id}`, shortName: id };
++    districtRecordWrites(profile).forEach((write) => batch.set(db.doc(write.path), write.data));
++  }
++  await batch.commit();
++  clearDistrictRecordCache();
++  for (const [at, district] of DISTRICTS.entries()) {
++    const email = `cd.teacher${at}@staff.example.test`;
++    const students = [`77${at}0001`, `77${at}0002`];
++    const teacher = { uid: `cd-teacher-${at}`, token: { role: 'teacher', email, email_verified: true, district } };
++    /* eslint-disable no-await-in-loop */
++    await call('setTeacherAccess', { email, active: true }, rootOf(district));
++    const { classId } = await call('saveClass', { name: `Algebra ${at}`, period: '3', course: 'algebra1', teacherOfRecord: email }, rootOf(district));
++    for (const [index, studentId] of students.entries()) await call('createStudentAccount', { studentId, firstName: 'Ash', lastName: `Student${'ab'[index]}`, classId }, rootOf(district));
++    const { code: classCode } = await call('issueClassJoinCode', { classId }, teacher);
++    /* eslint-enable no-await-in-loop */
++    world[district] = { teacher, students, classId, classCode };
++  }
++};
