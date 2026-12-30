@@ -1,0 +1,1183 @@
+diff --git a/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json b/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
+new file mode 100644
+index 000000000..0900d084d
+--- /dev/null
++++ b/docs/plans/switch-ledger/functions/shared/weeklyPathGrade.mjs.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4c79d4ef495397fe","at":"+524","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/notes/practice-spelling.md b/docs/plans/switch-ledger/notes/practice-spelling.md
+new file mode 100644
+index 000000000..6021fcb39
+--- /dev/null
++++ b/docs/plans/switch-ledger/notes/practice-spelling.md
+@@ -0,0 +1,24 @@
++# "Practice" on the student's screens, not "practise" (lane: demo district rehearsal)
++
++Box **a**, a visible change of words with no switch. **It waits for the owner's yes**, by number, to merge. The owner asked for it on 29 December 2026:
++"change 'Practise' and 'Practising' to 'Practice' and 'Practicing' on the student screens".
++
++**What changes:** the spelling, in 42 places in 24 files, and nothing else. "Practised" became "practiced" too: it stands on the same screens, often in the same
++list, and half a change would read as a mistake. The words are on My Math Path, college and career practice, Test results and Corrections, Second chances,
++and "Practice one like this". Three of the 42 are what a teacher reads on a student's own screen. One is sent by the server
++(`functions/shared/weeklyPathGrade.mjs`, "Anything else you practice this week is extra."), so until both are out the browser and server spell it differently.
++
++**What did not change:** names in the code, and two stored-looking keys (`practised`, `ready_not_practised`) no one sees.
++
++**Left for the owner to choose:** four sentences only a teacher or an author reads.
++
++| Where | Words |
++| --- | --- |
++| Teacher, skill inspector of an exam (`AssessmentSkillInspector.jsx`) | Not practised |
++| Teacher, preview of a Test Cycle (`TestCyclePreview.jsx`) | ... one entry per weak skill, practised on parallel questions ... |
++| The same preview (`testCyclePreviewModel.js`) | Practised on parallel questions, never the Test item itself. |
++| Author of a systems question, a warning (`algebraicSystemsEngine.mjs`) | If the question should practise elimination or substitution ... |
++
++No email, printed page, built-in question bank or page template in this repository has the British spelling. Lessons teachers wrote are in the database and were not read.
++
++Held by `tests/platform/studentWordsPractice.test.mjs`: it reads every string of `src/` and `functions/`, and a new one is a failure unless listed.
+diff --git a/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
+new file mode 100644
+index 000000000..7589f7b65
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/assessment/SecureExamReview.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"cb3c43baca26c87d","at":"+157,2","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+index f9ddf2ff9..b8c8f1a54 100644
+--- a/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/CCMRHub.jsx.json
+@@ -1,6 +1,10 @@
+ [
+ {"key":"5d0772b499fb2c83","at":"+292,2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
++{"key":"6e051f64480d7abe","at":"+238","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"7b409fb1cea3a13a","at":"+274","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"8f06729bd6af505b","at":"+402","box":"a","what":"owner's yes to Q347 and Q348, 24 December: College and Career's ACT number example is in every course, and a number finds only its own skills (notes/college-and-career-search.md)"},
++{"key":"ade2c72c97d890ed","at":"+32","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"d9f3b40bf4bade17","at":"+225","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"de33513bf36af14b","at":"+423","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"e599b8c9a86e3b96","at":"+2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"e8b130d5ca608edd","at":"+201","box":"a","what":"owner's yes to Q405, 24 December: a skill card ends where its panel does; the Path Simulator's search examples fit a phone (notes/exam-skill-cards-fit.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json b/docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json
+new file mode 100644
+index 000000000..b173dc25b
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/CCMRReadinessWheel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"0f1ed5be4b904b06","at":"+158","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/CorrectionReflectionStep.jsx.json b/docs/plans/switch-ledger/src/components/student/CorrectionReflectionStep.jsx.json
+new file mode 100644
+index 000000000..e139de03a
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/CorrectionReflectionStep.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"6a03fa2ae4d6a15d","at":"+80","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+index 1e5d6c53d..2d0041bc9 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathDashboard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"0d2c641c1f54376f","at":"+95","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
++{"key":"16ca4bf68c2d5a6c","at":"+145","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"246fd5582dc91c34","at":"+114","box":"a","what":"NEEDS THE OWNER'S YES. The overview tells the week's box that a teacher is reading, and its map heading and Path button say it plainly to a teacher. Seen in both teacher views. The student's page is unchanged."},
+ {"key":"2585d3e7b05e33af","at":"+130,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+ {"key":"3cdbceda1c7fb529","at":"+116","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the overview draws no Start; its focus reason is labelled as the student's; the note says to choose a part of the wheel to see its skills"},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+index 3df832e4c..a59e3f564 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathProductionContainer.jsx.json
+@@ -1,5 +1,7 @@
+ [
+ {"key":"3c87cb560657b114","at":"+12","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
++{"key":"4a55fa38eab59619","at":"+774","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"b87d0e43c6d65ca1","at":"+757","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"d84c64091d510255","at":"+701","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"da0bdd0926fa792f","at":"+838","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"da0eab4d8b2bf371","at":"+80","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+diff --git a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+index 4e445e767..9fcda9562 100644
+--- a/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/MyMathPathTopicBrowser.jsx.json
+@@ -1,14 +1,17 @@
+ [
+ {"key":"100db47ee8e12d62","at":"+89,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"1771ec477102d525","at":"+252","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"1e2861649264f50e","at":"+176","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"27e507142b9b8d57","at":"+133","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"2b5433d3be3c3a7b","at":"+73","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"730ff3fe84314af1","at":"+216","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"85d391ade709663b","at":"+51","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"87c141f4aa268d13","at":"+53,2","box":"a","what":"NEEDS THE OWNER'S YES. F20: a skill's name is an h3 that looks the same (WCAG 1.3.1)"},
+ {"key":"a6e5d0d1b97e324b","at":"+42","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"ba8f7f5eb8a2e7df","at":"+147,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"c0e2dad6dc51f19c","at":"+5","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"ddd3ce157fe68c33","at":"+49","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
++{"key":"e585234bf03f2a4b","at":"+116","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"ebe0f6295340a450","at":"+167","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"},
+ {"key":"ef1d7d6f062cdc63","at":"+174","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: all topics speaks about the student; no Start is drawn; reasons are labelled as the student's"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/components/student/PracticeAsMenu.jsx.json b/docs/plans/switch-ledger/src/components/student/PracticeAsMenu.jsx.json
+new file mode 100644
+index 000000000..b6575bca2
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/PracticeAsMenu.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"29acb5c9bc794463","at":"+88","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+new file mode 100644
+index 000000000..3bc35a17c
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/components/student/SectionRecoveryPanel.jsx.json
+@@ -0,0 +1,3 @@
++[
++{"key":"4d344d281cd8e63f","at":"+81","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+index 197dfd29e..8fb341b38 100644
+--- a/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/StudentLearningPath.jsx.json
+@@ -22,6 +22,7 @@
+ {"key":"a15fcd7b761cc217","at":"+122,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"b1098d3ba0ea33c0","at":"+188,11","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"c047fa083e4d6e72","at":"+233","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
++{"key":"d0b394fc93eaf0dd","at":"+515","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"e3fe84109310715e","at":"+63,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"ea4240a4f5156443","at":"+61","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+ {"key":"edc4d04e28b1ea17","at":"+259","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: the Path tab's headings and notes are about the student; no Start and no practice level is drawn; card reasons are labelled as the student's"},
+diff --git a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+index d5c1b280a..15b1f7197 100644
+--- a/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/TestCycleCard.jsx.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"1c9a15c417cbaac4","at":"+610","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
++{"key":"7e0dc6acf341d573","at":"+641,2","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"946b4887512bca22","at":"+138","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
+ {"key":"c69bfabdb02235d7","at":"+500,10","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"},
+ {"key":"d515743975589348","at":"+129","box":"a","what":"Start Test wears the primary colour, and Secure is a plain label, for the owner's yes (notes/start-test-calm.md)"}
+diff --git a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+index 48404ec25..f427f0a14 100644
+--- a/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
++++ b/docs/plans/switch-ledger/src/components/student/WeeklyPathGoalPanel.jsx.json
+@@ -15,6 +15,7 @@
+ {"key":"79d6e6cff8523b62","at":"+494,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7bd17ab3881795d8","at":"+447","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"7c47a7be5c711b95","at":"+481","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
++{"key":"86def3c2f7b313af","at":"+480","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"9f82976c0e4918b5","at":"+390","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"a04fe75b680ddb3e","at":"+351,3","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"a6d56713b568c1b9","at":"+363,4","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+@@ -31,6 +32,7 @@
+ {"key":"d893b5e5c7776dff","at":"+294","box":"a","what":"NEEDS THE OWNER'S YES. Q191: part of what a decluttered screen hides, or keeps in More; nobody else sees a change"},
+ {"key":"dbaf0c70ca5f547b","at":"+294","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."},
+ {"key":"f7db17b9e42b54e8","at":"+278","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
++{"key":"faaf478d3dd07f02","at":"+420","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"fcd5b055f4fe9e5b","at":"+6","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"fcd87f264bb1e5bd","at":"+288","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"fe994c64a3a43e17","at":"+524,2","box":"a","what":"NEEDS THE OWNER'S YES. A teacher reading a student's week is told about the student, not spoken to as the student, and is not offered the student's swap. Seen in both teacher views. The student's own box is drawn exactly as before."}
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+index d782b29b6..9987beaaf 100644
+--- a/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
++++ b/docs/plans/switch-ledger/src/platform/ccmr/assessmentPathways.js.json
+@@ -1,3 +1,4 @@
+ [
+-{"key":"e59695d198b4e309","at":"+20,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"e59695d198b4e309","at":"+20,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"fc555f7e9b8116e4","at":"+510","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/ccmr/domainReadiness.js.json b/docs/plans/switch-ledger/src/platform/ccmr/domainReadiness.js.json
+new file mode 100644
+index 000000000..926f01fe7
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/ccmr/domainReadiness.js.json
+@@ -0,0 +1,4 @@
++[
++{"key":"a2033fb4bed6fd61","at":"+144","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"f9613ad58e4787ac","at":"+34","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
+index 44d0944fd..9059656b0 100644
+--- a/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
++++ b/docs/plans/switch-ledger/src/platform/mastery/progressPresentation.js.json
+@@ -1,6 +1,8 @@
+ [
++{"key":"1fe87cb063934660","at":"+114","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"315bde0837fee44c","at":"+75","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+ {"key":"758b42daeca9bac5","at":"+58,3","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
++{"key":"7d4a8b245e72467d","at":"+80","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"9d7bfe277a099833","at":"+129,2","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+ {"key":"c602a22284f8b810","at":"+66,4","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+ {"key":"ca29948adfcb8f77","at":"+97","box":"a","what":"The owner's yes (Q459), Classic too. A teacher reading a student's My Math Path: progress over time is about the student"},
+diff --git a/docs/plans/switch-ledger/src/platform/path/pathMap.js.json b/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
+index 3d83abca4..6acb6c047 100644
+--- a/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/pathMap.js.json
+@@ -5,6 +5,7 @@
+ {"key":"9a83b1fb9037fdf0","at":"+204","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"},
+ {"key":"9b691ac3dc16b745","at":"+198,2","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"c76e61ffd827b693","at":"+18,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"d3629f548fb56ecd","at":"+140,2","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"d88d0318f12edc37","at":"+210","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"e43ae9f1b452855e","at":"+202,3","box":"a","what":"My Math Path says the check failed, not that practice is missing; sentence Q532, label not approved (notes/practice-not-checked.md)"},
+ {"key":"f35a5e37b1519f88","at":"+24,4","box":"a","what":"A weekly session with no published practice says so and offers no Start, for the owner's yes (notes/weekly-path-ready-skills.md)"}
+diff --git a/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
+index 2b051683b..19a65be5c 100644
+--- a/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/recommendationEngine.js.json
+@@ -1,3 +1,6 @@
+ [
+-{"key":"825bce7d5dda892a","at":"+405,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"}
++{"key":"1a38f10f482929b1","at":"+692","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"537e983f765d6204","at":"+672","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"825bce7d5dda892a","at":"+405,2","box":"a","what":"owner's yes to Q339, 23 December: both Homes fetch the standards' wording after they draw; nothing visible changes (notes/standards-text-after-first-paint.md)"},
++{"key":"ccf8ee7cbd34a049","at":"+584","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+index 2df7881cc..8b7c89b13 100644
+--- a/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
++++ b/docs/plans/switch-ledger/src/platform/path/weeklyPathChoice.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"3e924b81db4e36bd","at":"+1","box":"c","what":"the names of the weekly sessions are in a file of their own, so a student's Home does not load the file that chooses a week; nothing a person sees changes (notes/path-purpose-on-its-own.md)"},
++{"key":"6b2b8c4eec246020","at":"+52","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"8950ecf2d8c80bda","at":"+177","box":"a","what":"A skill the class has not reached is Extra practice, not Review, the owner's words, Q451 (notes/not-reached-is-not-review.md)"},
+ {"key":"911a7f0facef0c55","at":"+49","box":"a","what":"My Math Path claims no recent work a student has not done, the owner's words, Q442 (notes/review-claims-no-recent-work.md)"}
+ ]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+new file mode 100644
+index 000000000..03cedd849
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryDiscovery.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"47ee21558d312094","at":"+108","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+index e897f05ce..5272b825d 100644
+--- a/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
++++ b/docs/plans/switch-ledger/src/platform/recovery/studentRecoveryModel.js.json
+@@ -1,5 +1,6 @@
+ [
+ {"key":"13404c8e660f8a71","at":"+339,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
++{"key":"25d04ffe7d5fb824","at":"+134","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
+ {"key":"7222ff1250ac0763","at":"+339","box":"a","what":"Q196: the result says saved answers were turned in (tests/platform/sectionRecoveryTurnIn.test.mjs); the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat"},
+ {"key":"a0d299db9c1a5294","at":"+324,2","box":"a","what":"visible wording. The owner's yes Q347 (row 420) covers one sentence, \"A Recovery counts up to 90%.\" The same sentence with another number, 85% for a Warm-Up: the owner's yes to O2, 25 December, 16:00 UTC, group 4, in the lanes lead's chat. No score changes (tests/platform/recoveryLimitSaid.test.mjs)"},
+ {"key":"b8a7cdda9e8d76ca","at":"+194,23","box":"a","what":"Q196: the closing line and the time-up words, the last sentence as cut 1D has it (\"A question you leave blank earns no credit.\"); Q196 covers showing the closing time, not these words; the owner's yes to the words: O78, 25 December, 16:00 UTC, group 4, in the lanes lead's chat (tests/platform/sectionRecoveryTurnIn.test.mjs, tests/browser/teacherWorkflow/recoveryHoldJourneys.mjs)"},
+diff --git a/docs/plans/switch-ledger/src/platform/retention/retentionCheckPresentation.js.json b/docs/plans/switch-ledger/src/platform/retention/retentionCheckPresentation.js.json
+new file mode 100644
+index 000000000..55f9ffc27
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/retention/retentionCheckPresentation.js.json
+@@ -0,0 +1,3 @@
++[
++{"key":"43b65278e7112133","at":"+23","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json b/docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json
+new file mode 100644
+index 000000000..717889fde
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/student/testCycleDiscovery.js.json
+@@ -0,0 +1,5 @@
++[
++{"key":"028aa429e39b040a","at":"+312","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"4634ae41a26f5401","at":"+310","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"68ae74d48dd9c642","at":"+314","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json b/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json
+new file mode 100644
+index 000000000..9c9ad3da8
+--- /dev/null
++++ b/docs/plans/switch-ledger/src/platform/supports/workedExample/PracticeLikeThis.jsx.json
+@@ -0,0 +1,4 @@
++[
++{"key":"8d724ea2c7a7bd79","at":"+45","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"},
++{"key":"d525e9e87fcb5808","at":"+99","box":"a","what":"PRACTICE-SPELLING (the owner, 29 December 2026; waits for his yes by number): practise is spelled practice in words a student reads; studentWordsPractice.test.mjs"}
++]
+diff --git a/functions/shared/weeklyPathGrade.mjs b/functions/shared/weeklyPathGrade.mjs
+index 8cd4d7d73..22269399b 100644
+--- a/functions/shared/weeklyPathGrade.mjs
++++ b/functions/shared/weeklyPathGrade.mjs
+@@ -521,7 +521,7 @@ export const describeWeeklyGradeForStudent = ({
+   const nextStep = final
+     ? null
+     : complete
+-      ? 'Every session is done. Anything else you practise this week is extra.'
++      ? 'Every session is done. Anything else you practice this week is extra.'
+       : `Finish ${remaining} more session${remaining === 1 ? '' : 's'} to earn at least ${floor}.`;
+ 
+   const dueDay = weeklyDueDayName(goal);
+diff --git a/src/components/assessment/SecureExamReview.jsx b/src/components/assessment/SecureExamReview.jsx
+index 855c81ddd..8f69d5f0e 100644
+--- a/src/components/assessment/SecureExamReview.jsx
++++ b/src/components/assessment/SecureExamReview.jsx
+@@ -154,8 +154,8 @@ const SkillSummary = ({ groups, onPracticeSkill }) => (
+             </div>
+           </div>
+           {onPracticeSkill && group.practice && (
+-            <button type="button" onClick={() => onPracticeSkill(group.practice)} aria-label={`Practise ${group.label}`} style={{ ...quietButton, border: '1px solid var(--mm-primary-border)', color: 'var(--mm-primary-text)' }}>
+-              Practise this skill
++            <button type="button" onClick={() => onPracticeSkill(group.practice)} aria-label={`Practice ${group.label}`} style={{ ...quietButton, border: '1px solid var(--mm-primary-border)', color: 'var(--mm-primary-text)' }}>
++              Practice this skill
+             </button>
+           )}
+         </li>
+diff --git a/src/components/student/CCMRHub.jsx b/src/components/student/CCMRHub.jsx
+index a03986eb9..943de9d5b 100644
+--- a/src/components/student/CCMRHub.jsx
++++ b/src/components/student/CCMRHub.jsx
+@@ -29,7 +29,7 @@ import { toneTextColor } from '../../theme/themeColorRoles.js';
+ const STATUS_STYLE = {
+   [READINESS.TRANSFER_GAP]: { label: 'Know the math, not the format', border: '#a50e0e', background: 'var(--mm-error-bg)', chip: '#a50e0e' },
+   [READINESS.STRENGTHEN]: { label: 'Strengthen', border: '#f9ab00', background: 'var(--mm-warning-bg)', chip: '#7a4f00' },
+-  [READINESS.NOT_PRACTICED]: { label: 'Not practised yet', border: '#1a73e8', background: 'var(--mm-primary-soft)', chip: '#174ea6' },
++  [READINESS.NOT_PRACTICED]: { label: 'Not practiced yet', border: '#1a73e8', background: 'var(--mm-primary-soft)', chip: '#174ea6' },
+   [READINESS.READY]: { label: 'Ready', border: 'var(--mm-border)', background: 'var(--mm-surface)', chip: '#3c4043' },
+   [READINESS.STRONG]: { label: 'Strong', border: '#137333', background: 'var(--mm-success-bg)', chip: '#137333' },
+   [READINESS.CHALLENGE_READY]: { label: 'Challenge ready', border: '#7e57c2', background: 'var(--mm-accent-soft)', chip: '#5b21b6' },
+@@ -222,7 +222,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
+             Course: {item.coreMastery == null ? 'no evidence yet' : `${Math.round(item.coreMastery * 100)}%`}
+             {' · '}
+             {item.assessmentProficiency == null || item.evidenceBasis !== 'direct'
+-              ? 'this format: not practised yet'
++              ? 'this format: not practiced yet'
+               : `this format: ${Math.round(item.assessmentProficiency * 100)}%${item.provisional ? ' (early)' : ''}`}
+           </span>
+           <span style={{ display: 'block', color: item.status === READINESS.MAINTENANCE ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11.5 * var(--mm-px))', marginTop: 5, fontWeight: 900 }}>
+@@ -235,7 +235,7 @@ function SkillRow({ item, onPractise, showFramework = false, readOnly = false })
+           </span>
+         ) : readOnly ? (
+           <span style={{ minHeight: 38, display: 'inline-flex', alignItems: 'center', padding: '8px 12px', borderRadius: 8, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)', fontWeight: 850, fontSize: 'calc(12 * var(--mm-px))' }}>
+-            Student can practise this
++            Student can practice this
+           </span>
+         ) : (
+           <button type="button" onClick={() => onPractise?.(item)} style={{ minHeight: TAP, padding: '8px 12px', border: 0, borderRadius: 8, background: item.status === READINESS.MAINTENANCE ? '#137333' : '#1a73e8', color: '#fff', fontWeight: 900, cursor: 'pointer' }}>
+@@ -271,7 +271,7 @@ function PathwayCard({ framework, summary, active, onSelect }) {
+       <span style={{ display: 'block', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', marginTop: 4, lineHeight: 1.5 }}>
+         {summary.readySkills} skill{summary.readySkills === 1 ? '' : 's'} ready
+         {' · '}
+-        {summary.practisedSkills} practised
++        {summary.practisedSkills} practiced
+         {summary.challengeReadySkills ? ` · ${summary.challengeReadySkills} challenge-ready` : ''}
+         {summary.maintainedSkills ? ` · ${summary.maintainedSkills} challenge complete` : ''}
+       </span>
+diff --git a/src/components/student/CCMRReadinessWheel.jsx b/src/components/student/CCMRReadinessWheel.jsx
+index 43c5c7e63..8a3d8710f 100644
+--- a/src/components/student/CCMRReadinessWheel.jsx
++++ b/src/components/student/CCMRReadinessWheel.jsx
+@@ -155,7 +155,7 @@ export const CCMRReadinessWheel = ({
+               {' · '}
+               {/* Never a percentage the student did not earn. */}
+               {active.proficiency == null
+-                ? 'not practised in this format yet'
++                ? 'not practiced in this format yet'
+                 : `${Math.round(active.proficiency * 100)}% in this format`}
+             </p>
+           </>
+diff --git a/src/components/student/CorrectionReflectionStep.jsx b/src/components/student/CorrectionReflectionStep.jsx
+index c1e480856..ea11def97 100644
+--- a/src/components/student/CorrectionReflectionStep.jsx
++++ b/src/components/student/CorrectionReflectionStep.jsx
+@@ -77,7 +77,7 @@ export const CorrectionReflectionStep = ({ target, onDone }) => {
+       )}
+       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+         <button type="button" disabled={!choice} onClick={() => onDone({ choice, sentence })} style={{ minHeight: 44, padding: '9px 16px', border: 0, borderRadius: 8, background: 'var(--mm-primary)', color: 'var(--mm-on-primary)', fontWeight: 900, cursor: choice ? 'pointer' : 'not-allowed', opacity: choice ? 1 : 0.6 }}>
+-          Start practising
++          Start practicing
+         </button>
+         <button type="button" onClick={() => onDone({ skipped: true })} style={quietButton}>Skip for now</button>
+       </div>
+diff --git a/src/components/student/MyMathPathDashboard.jsx b/src/components/student/MyMathPathDashboard.jsx
+index c35f49c6c..62e452cf4 100644
+--- a/src/components/student/MyMathPathDashboard.jsx
++++ b/src/components/student/MyMathPathDashboard.jsx
+@@ -142,7 +142,7 @@ export const MyMathPathDashboard = ({
+               <p style={{ margin: '7px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(14 * var(--mm-px))' }}>
+                 {teacherView
+                   ? 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'
+-                  : 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.'}
++                  : 'Choose any part of the wheel to practice. Your Path will suggest a focus once your class position is set.'}
+               </p>
+             )}
+           </div>
+diff --git a/src/components/student/MyMathPathProductionContainer.jsx b/src/components/student/MyMathPathProductionContainer.jsx
+index d51cf4a4a..05f36fb4c 100644
+--- a/src/components/student/MyMathPathProductionContainer.jsx
++++ b/src/components/student/MyMathPathProductionContainer.jsx
+@@ -754,7 +754,7 @@ export const MyMathPathProductionContainer = ({
+             {goalSessions
+               ? `You completed all ${goalSessions} of ${goalSessions} weekly Path sessions.`
+               : 'You completed every assigned weekly Path session.'}
+-            {' '}Anything else you practise this week is extra.
++            {' '}Anything else you practice this week is extra.
+           </div>
+         )}
+         {courseChallengeIntent && !paused && (
+@@ -771,7 +771,7 @@ export const MyMathPathProductionContainer = ({
+             <p style={{ margin: '10px 0 0', color: 'var(--mm-text)', fontSize: 'calc(14 * var(--mm-px))', lineHeight: 1.6 }}>
+               {nextCourseLevel
+                 ? `This round is recorded on your Path card. Your next visit is Level ${nextCourseLevel} · ${coursePathLevelName(nextCourseLevel)}, with more demanding work.`
+-                : 'This Level 3 round is recorded on your Path card. If the mastery evidence is not complete yet, you can keep practising at this level without losing any completed rounds.'}
++                : 'This Level 3 round is recorded on your Path card. If the mastery evidence is not complete yet, you can keep practicing at this level without losing any completed rounds.'}
+             </p>
+           </div>
+         )}
+diff --git a/src/components/student/MyMathPathTopicBrowser.jsx b/src/components/student/MyMathPathTopicBrowser.jsx
+index abec82a56..c51b9cdd1 100644
+--- a/src/components/student/MyMathPathTopicBrowser.jsx
++++ b/src/components/student/MyMathPathTopicBrowser.jsx
+@@ -113,7 +113,7 @@ function TopicSkill({ skill, grouping, onChooseSkill, disabled, teacherView = fa
+           onClick={() => onChooseSkill(skill.strengthen)}
+           style={{ marginTop: 8, minHeight: 44, padding: '9px 13px', borderRadius: 9, border: `2px solid ${skill.strengthen.tone}`, background: 'var(--mm-surface)', color: toneTextColor(skill.strengthen.tone), fontWeight: 850, cursor: disabled ? 'not-allowed' : 'pointer', textAlign: 'left' }}
+         >
+-          <span aria-hidden="true">{skill.strengthen.symbol} </span>Practise {skill.strengthen.title}
++          <span aria-hidden="true">{skill.strengthen.symbol} </span>Practice {skill.strengthen.title}
+         </button>
+       )}
+     </li>
+@@ -173,7 +173,7 @@ export function MyMathPathTopicBrowser({
+       </h2>
+       <p style={{ margin: '4px 0 0', color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))', lineHeight: 1.55 }}>
+         Every skill in {teacherView ? 'the' : 'your'} course{browser.grouping === TOPIC_GROUPING.UNIT ? `, in the order ${teacherView ? 'the' : 'your'} class meets each unit` : ', grouped by topic'}.
+-        {' '}Open skills can be practised now; the others say why they are not open yet.
++        {' '}Open skills can be practiced now; the others say why they are not open yet.
+       </p>
+ 
+       <div role="search" style={{ marginTop: 14 }}>
+@@ -213,7 +213,7 @@ export function MyMathPathTopicBrowser({
+       <p role="status" aria-live="polite" style={{ margin: '12px 0', fontSize: 'calc(13 * var(--mm-px))', color: 'var(--mm-text-muted)', fontWeight: 750 }}>
+         {browser.searching
+           ? `${browser.matchedSkills} of ${browser.totalSkills} skills match.`
+-          : `${browser.totalSkills} skills · ${browser.masteredSkills} mastered · ${browser.openSkills} open to practise now.`}
++          : `${browser.totalSkills} skills · ${browser.masteredSkills} mastered · ${browser.openSkills} open to practice now.`}
+       </p>
+ 
+       {browser.searching && !browser.groups.length && (
+diff --git a/src/components/student/PracticeAsMenu.jsx b/src/components/student/PracticeAsMenu.jsx
+index 46372f366..49712c3fd 100644
+--- a/src/components/student/PracticeAsMenu.jsx
++++ b/src/components/student/PracticeAsMenu.jsx
+@@ -85,7 +85,7 @@ export default function PracticeAsMenu({
+                 <span style={{ display: 'block', color: 'var(--mm-text)', fontSize: 'calc(11 * var(--mm-px))', marginTop: 4, fontWeight: 700 }}>
+                   {pathway.practised && pathway.proficiency != null
+                     ? `${Math.round(pathway.proficiency * 100)}% in this format`
+-                    : 'Not practised in this format yet'}
++                    : 'Not practiced in this format yet'}
+                 </span>
+                 <span style={{ display: 'block', color: pathway.status === READINESS.MAINTENANCE ? 'var(--mm-success-text)' : 'var(--mm-accent-text)', fontSize: 'calc(11 * var(--mm-px))', marginTop: 4, fontWeight: 850 }}>
+                   {stage.actionLabel}
+diff --git a/src/components/student/SectionRecoveryPanel.jsx b/src/components/student/SectionRecoveryPanel.jsx
+index 75d5e6121..0e137670c 100644
+--- a/src/components/student/SectionRecoveryPanel.jsx
++++ b/src/components/student/SectionRecoveryPanel.jsx
+@@ -78,7 +78,7 @@ const lockedBannerText = (summary) => {
+     return 'Answer practice questions on your own to unlock another try: the “Practice for …” questions below, and the Practice questions in this assignment that each card names.';
+   }
+   return roles.has('otherSkills')
+-    ? 'Use the “Practice for …” button below to unlock another try. This assignment\'s own Practice questions practise other skills, so they do not count toward it.'
++    ? 'Use the “Practice for …” button below to unlock another try. This assignment\'s own Practice questions practice other skills, so they do not count toward it.'
+     : 'Use the “Practice for …” button below to unlock another try.';
+ };
+ 
+diff --git a/src/components/student/StudentLearningPath.jsx b/src/components/student/StudentLearningPath.jsx
+index 4fed3ae3f..bfd67f03b 100644
+--- a/src/components/student/StudentLearningPath.jsx
++++ b/src/components/student/StudentLearningPath.jsx
+@@ -512,7 +512,7 @@ export const StudentLearningPath = ({
+       />
+       <PathSection
+         title="Mastered"
+-        note={teacherView ? 'Mastered already. The student can practise any of them again.' : 'Yours already. You can practise any of them again whenever you want to.'}
++        note={teacherView ? 'Mastered already. The student can practice any of them again.' : 'Yours already. You can practice any of them again whenever you want to.'}
+         nodes={masteredView.visible}
+         onChoose={choose}
+         practiceAs={practiceAs}
+diff --git a/src/components/student/TestCycleCard.jsx b/src/components/student/TestCycleCard.jsx
+index 0b92a4410..0b5c12efb 100644
+--- a/src/components/student/TestCycleCard.jsx
++++ b/src/components/student/TestCycleCard.jsx
+@@ -638,8 +638,8 @@ export const TestCycleCard = ({ assignmentId, studentId = null, studentProfile =
+                   <span style={{ color: 'var(--mm-text-muted)', fontSize: 'calc(13 * var(--mm-px))' }}>{skill.summary}</span>
+                 </div>
+                 {onPracticeSkill && skill.canPractise && !previewing && (
+-                  <button type="button" onClick={() => onPracticeSkill({ alignmentKey: skill.alignmentKey, framework: null, domainId: null })} aria-label={`Practise ${skill.label}`} style={{ ...quietButtonStyle, minHeight: 44, color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)' }}>
+-                    Practise this skill
++                  <button type="button" onClick={() => onPracticeSkill({ alignmentKey: skill.alignmentKey, framework: null, domainId: null })} aria-label={`Practice ${skill.label}`} style={{ ...quietButtonStyle, minHeight: 44, color: 'var(--mm-primary-text)', border: '1px solid var(--mm-primary-border)' }}>
++                    Practice this skill
+                   </button>
+                 )}
+               </li>
+diff --git a/src/components/student/WeeklyPathGoalPanel.jsx b/src/components/student/WeeklyPathGoalPanel.jsx
+index 318150357..142cb1be3 100644
+--- a/src/components/student/WeeklyPathGoalPanel.jsx
++++ b/src/components/student/WeeklyPathGoalPanel.jsx
+@@ -417,7 +417,7 @@ export default function WeeklyPathGoalPanel({
+             {teacherView
+               ? (complete ? 'Anything more is extra practice.' : 'The sessions can be done in any order.')
+               : complete
+-              ? 'Anything else you practise this week is extra.'
++              ? 'Anything else you practice this week is extra.'
+               : swapOffered
+                 ? 'Do them in any order. On your Path, some sessions let you swap in a different skill.'
+                 : 'Do them in any order.'}
+@@ -477,7 +477,7 @@ export default function WeeklyPathGoalPanel({
+               : `${completed} of ${required} weekly sessions done — ${remaining} to go.`)
+             : complete
+             ? `You completed all ${required} of ${required} Path sessions this week. Anything else you do now is extra practice.`
+-            : `${completed} of ${required} weekly sessions done — ${remaining} to go. Practising anything else on your Path is always open; these are the ones that count toward the week.`}
++            : `${completed} of ${required} weekly sessions done — ${remaining} to go. Practicing anything else on your Path is always open; these are the ones that count toward the week.`}
+         </div>
+         {progress?.daysLeft != null && remaining > 0 && progress.daysLeft >= 0 && (
+           <div style={{ ...MUTED, fontSize: 'calc(12.5 * var(--mm-px))' }}>
+diff --git a/src/platform/ccmr/assessmentPathways.js b/src/platform/ccmr/assessmentPathways.js
+index aeb4d7311..d69af40ff 100644
+--- a/src/platform/ccmr/assessmentPathways.js
++++ b/src/platform/ccmr/assessmentPathways.js
+@@ -507,7 +507,7 @@ export const explainAssessmentRecommendation = (item) => {
+     case READINESS.STRONG:
+       return `You're doing well with this on the ${name}. Finish the direct set to unlock a harder challenge.`;
+     case READINESS.READY:
+-      return `This skill is ready to practise in ${name} format.`;
++      return `This skill is ready to practice in ${name} format.`;
+     default:
+       return item.reasons?.includes(CCMR_REASON.CORE_NOT_READY)
+         ? 'Strengthen the math first. This pathway uses a skill you\'re still developing — build the skill, then come back to this version.'
+diff --git a/src/platform/ccmr/domainReadiness.js b/src/platform/ccmr/domainReadiness.js
+index 94d051c52..4857c90a2 100644
+--- a/src/platform/ccmr/domainReadiness.js
++++ b/src/platform/ccmr/domainReadiness.js
+@@ -31,7 +31,7 @@ export const DOMAIN_STATE_PRESENTATION = Object.freeze({
+   [DOMAIN_STATE.PREREQUISITE_NEEDED]: { label: 'Math prerequisite needed', color: '#f9ab00', text: 'var(--mm-warning-text)' },
+   [DOMAIN_STATE.TRANSFER_GAP]: { label: 'Transfer gap', color: '#d93025', text: 'var(--mm-error-text)' },
+   [DOMAIN_STATE.RECOMMENDED]: { label: 'Recommended', color: '#1a73e8', text: 'var(--mm-primary-text)' },
+-  [DOMAIN_STATE.READY_NOT_PRACTISED]: { label: 'Ready — not yet practised', color: '#9aa0a6', text: 'var(--mm-text)' },
++  [DOMAIN_STATE.READY_NOT_PRACTISED]: { label: 'Ready — not yet practiced', color: '#9aa0a6', text: 'var(--mm-text)' },
+   [DOMAIN_STATE.DEVELOPING]: { label: 'Developing', color: '#fbbc04', text: 'var(--mm-warning-text)' },
+   [DOMAIN_STATE.STRONG]: { label: 'Strong', color: '#1e8e3e', text: 'var(--mm-success-text)' },
+ });
+@@ -141,7 +141,7 @@ export const explainDomain = (entry) => {
+     case DOMAIN_STATE.RECOMMENDED:
+       return 'A good place to spend your next session.';
+     case DOMAIN_STATE.READY_NOT_PRACTISED:
+-      return 'You are ready to try these — you just have not practised them in this format.';
++      return 'You are ready to try these — you just have not practiced them in this format.';
+     case DOMAIN_STATE.DEVELOPING:
+       return 'Coming along. Keep going in this format.';
+     case DOMAIN_STATE.STRONG:
+diff --git a/src/platform/mastery/progressPresentation.js b/src/platform/mastery/progressPresentation.js
+index cfed89c05..7a37c3b20 100644
+--- a/src/platform/mastery/progressPresentation.js
++++ b/src/platform/mastery/progressPresentation.js
+@@ -77,7 +77,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
+       tiles: [
+         changeTile({ key: 'mastered', label: 'Skills mastered', now: current.mastered ?? 0, previous: null, change: null }),
+         changeTile({ key: 'average', label: 'Average score', now: current.averageScore, previous: null, change: null, unit: '%' }),
+-        changeTile({ key: 'practised', label: 'Skills practised', now: current.scored ?? 0, previous: null, change: null }),
++        changeTile({ key: 'practised', label: 'Skills practiced', now: current.scored ?? 0, previous: null, change: null }),
+       ],
+     };
+   }
+@@ -111,7 +111,7 @@ export const describeGrowthForStudent = ({ history = null, now = Date.now(), wee
+           : null,
+       }),
+       changeTile({
+-        key: 'practised', label: 'Skills practised',
++        key: 'practised', label: 'Skills practiced',
+         now: growth.current.scored, previous: growth.baseline.scored, change: growth.current.scored - growth.baseline.scored,
+       }),
+     ],
+diff --git a/src/platform/path/pathMap.js b/src/platform/path/pathMap.js
+index 51583ed5a..ed0a10f5e 100644
+--- a/src/platform/path/pathMap.js
++++ b/src/platform/path/pathMap.js
+@@ -137,8 +137,8 @@ export const evidenceHeadingFor = (status) => (
+ // (MP17). A locked card opens once the repair holds; a Strengthen card is
+ // already open, and the repair only makes it easier.
+ const STRENGTHEN_LEAD_IN = Object.freeze({
+-  locked: 'To open this skill, practise this first:',
+-  open: 'Practising this first will make this skill easier:',
++  locked: 'To open this skill, practice this first:',
++  open: 'Practicing this first will make this skill easier:',
+ });
+ 
+ const toPathNode = (row, extra = {}, { profile = null } = {}) => {
+diff --git a/src/platform/path/recommendationEngine.js b/src/platform/path/recommendationEngine.js
+index 9f03ddc02..a2ea9777d 100644
+--- a/src/platform/path/recommendationEngine.js
++++ b/src/platform/path/recommendationEngine.js
+@@ -581,7 +581,7 @@ const scoreFacts = (row, profile) => {
+ const scoreSentence = (row, facts) => {
+   const adjusted = Math.max(0, Number(facts.adjusted) || 0);
+   if (adjusted > 0 && !facts.count) {
+-    return `You've practised this with ${plural(adjusted, 'adjusted question')}. Your score here comes from questions that are not adjusted, so it is not set yet.`;
++    return `You've practiced this with ${plural(adjusted, 'adjusted question')}. Your score here comes from questions that are not adjusted, so it is not set yet.`;
+   }
+   if (facts.count != null && facts.count < MASTERY_RULE.minimumEvents) {
+     return `You've answered ${plural(facts.count + adjusted, 'question')} on this so far.`;
+@@ -669,7 +669,7 @@ export const explainRecommendationEvidence = (row, masteryProfile = null, { limi
+   const facts = scoreFacts(row, masteryProfile);
+   const score = facts
+     ? scoreSentence(row, facts)
+-    : (open && row.status !== STATUS.EXTENSION ? "You haven't practised this yet." : null);
++    : (open && row.status !== STATUS.EXTENSION ? "You haven't practiced this yet." : null);
+   const timing = classSentence(row, unit);
+   // Whichever moved the ranking leads. A low recent score is its own ranking
+   // term (learningGap); a Mastered verdict is the headline of a mastered row.
+@@ -689,7 +689,7 @@ export const explainRecommendationEvidence = (row, masteryProfile = null, { limi
+   }
+   const supportGaps = Array.isArray(row.supportingSkillGaps) ? row.supportingSkillGaps : [];
+   if (open && supportGaps.length && row.status !== STATUS.MASTERED) {
+-    add(EVIDENCE_KIND.SUPPORT, `Practising ${skillName(supportGaps[0])} first would make this easier.`);
++    add(EVIDENCE_KIND.SUPPORT, `Practicing ${skillName(supportGaps[0])} first would make this easier.`);
+   }
+   if (reasons.includes(REASON.ASSIGNMENT_RELEVANCE)) add(EVIDENCE_KIND.ASSIGNMENT, 'It comes up in your class assignments.');
+   if (row.status === STATUS.PRIORITY && !row.teacherPriority && reasons.includes(REASON.AVOIDED)) {
+diff --git a/src/platform/path/weeklyPathChoice.js b/src/platform/path/weeklyPathChoice.js
+index aa4de1bc1..11dcfdf89 100644
+--- a/src/platform/path/weeklyPathChoice.js
++++ b/src/platform/path/weeklyPathChoice.js
+@@ -49,7 +49,7 @@ const SWAP_RATIONALE = Object.freeze({
+   [PURPOSE.RESPONSIVE_REVIEW]: 'Another skill from your course.',
+   [PURPOSE.FOUNDATION_BRIDGE]: 'Another building block this unit leans on.',
+   [PURPOSE.RETENTION]: 'Another skill you have already learned that is due for a refresh.',
+-  [PURPOSE.TRANSFER]: 'Another way to practise this in a college-and-career test format.',
++  [PURPOSE.TRANSFER]: 'Another way to practice this in a college-and-career test format.',
+   [PURPOSE.EXTENSION]: 'Another way to push past what the lesson required.',
+ });
+ 
+diff --git a/src/platform/recovery/studentRecoveryDiscovery.js b/src/platform/recovery/studentRecoveryDiscovery.js
+index e853cd117..6062be736 100644
+--- a/src/platform/recovery/studentRecoveryDiscovery.js
++++ b/src/platform/recovery/studentRecoveryDiscovery.js
+@@ -105,7 +105,7 @@ const practiceHint = (practice = {}) => {
+     return assignmentPracticeCountsSentence(practice);
+   }
+   return practice.role === ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS
+-    ? 'Use the “Practice for …” questions: this assignment\'s own Practice questions practise other skills, so they do not count toward unlocking it.'
++    ? 'Use the “Practice for …” questions: this assignment\'s own Practice questions practice other skills, so they do not count toward unlocking it.'
+     : 'Use the “Practice for …” questions to unlock it.';
+ };
+ 
+diff --git a/src/platform/recovery/studentRecoveryModel.js b/src/platform/recovery/studentRecoveryModel.js
+index b9ab01a22..546f2c1ec 100644
+--- a/src/platform/recovery/studentRecoveryModel.js
++++ b/src/platform/recovery/studentRecoveryModel.js
+@@ -131,7 +131,7 @@ export const lockedRecoveryMessage = ({ requiredCorrect, windowSize, practiceRol
+   }
+   const lead = `Use “Practice for …” to answer new practice questions. Get ${requiredCorrect} of your last ${windowSize} right to unlock a second try.`;
+   return practiceRole === ASSIGNMENT_PRACTICE_ROLE.OTHER_SKILLS
+-    ? `${lead} This assignment's own Practice questions practise other skills, so they do not count toward it.`
++    ? `${lead} This assignment's own Practice questions practice other skills, so they do not count toward it.`
+     : lead;
+ };
+ 
+diff --git a/src/platform/retention/retentionCheckPresentation.js b/src/platform/retention/retentionCheckPresentation.js
+index f1b124a9d..03030f714 100644
+--- a/src/platform/retention/retentionCheckPresentation.js
++++ b/src/platform/retention/retentionCheckPresentation.js
+@@ -20,7 +20,7 @@ export const describeRetentionCheckOutcome = (session = null) => {
+     return {
+       passed: false,
+       headline: 'Worth a refresh',
+-      message: 'This one slipped a little. It stays on your Path as a quick check, and practising it again will bring it back.',
++      message: 'This one slipped a little. It stays on your Path as a quick check, and practicing it again will bring it back.',
+     };
+   }
+   return null;
+diff --git a/src/platform/student/testCycleDiscovery.js b/src/platform/student/testCycleDiscovery.js
+index b0321dba0..a9ab6bfd5 100644
+--- a/src/platform/student/testCycleDiscovery.js
++++ b/src/platform/student/testCycleDiscovery.js
+@@ -307,11 +307,11 @@ export const describeCorrectionTargetForStudent = (target = {}) => {
+     : 'This skill needs another look before your Retest.';
+   const named = correctionTargetMistakePattern(target);
+   const why = named
+-    ? ' Your answers showed the mistake named below, and these questions practise exactly that.'
++    ? ' Your answers showed the mistake named below, and these questions practice exactly that.'
+     : target?.diagnosis === 'misconception'
+-      ? ' Your answers showed a specific mistake pattern, and these questions practise exactly that.'
++      ? ' Your answers showed a specific mistake pattern, and these questions practice exactly that.'
+       : '';
+-  return `${what}${why} Practise it here on new questions — never the Test questions themselves.`;
++  return `${what}${why} Practice it here on new questions — never the Test questions themselves.`;
+ };
+ 
+ /*
+diff --git a/src/platform/supports/workedExample/PracticeLikeThis.jsx b/src/platform/supports/workedExample/PracticeLikeThis.jsx
+index 6df569b92..1491127af 100644
+--- a/src/platform/supports/workedExample/PracticeLikeThis.jsx
++++ b/src/platform/supports/workedExample/PracticeLikeThis.jsx
+@@ -42,7 +42,7 @@ export default function PracticeLikeThis({
+   readAloud = null,
+   translation = null,
+   startOpen = false,
+-  label = 'Practise one like this',
++  label = 'Practice one like this',
+ }) {
+   const [open, setOpen] = useState(Boolean(startOpen));
+   const [done, setDone] = useState([]);
+@@ -96,7 +96,7 @@ export default function PracticeLikeThis({
+             <span style={{ padding: '2px 9px', borderRadius: 999, background: 'var(--mm-surface-control)', color: 'var(--mm-text-muted)', fontSize: 'calc(12 * var(--mm-px))', fontWeight: 800 }}>No score · not saved</span>
+           </div>
+           {!practice ? (
+-            <p role="status" style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)' }}>There is no other problem like this one to practise right now.</p>
++            <p role="status" style={{ margin: '10px 0 0', color: 'var(--mm-text-muted)' }}>There is no other problem like this one to practice right now.</p>
+           ) : (
+             <>
+               <MathText as="p" style={{ margin: '10px 0 0', lineHeight: 1.55, color: 'var(--mm-text-strong)', fontWeight: 600 }}>{practice.prompt}</MathText>
+diff --git a/tests/browser/afterLastMiss.mjs b/tests/browser/afterLastMiss.mjs
+index 06e2a0e60..4812f3c3f 100644
+--- a/tests/browser/afterLastMiss.mjs
++++ b/tests/browser/afterLastMiss.mjs
+@@ -7,7 +7,7 @@
+ // At 1366×768 and 390×844, through rendered controls only:
+ //
+ //   classwork  three misses close a real lesson item; the closed card shows
+-//              "Practise one like this (no score)" under the worked solution;
++//              "Practice one like this (no score)" under the worked solution;
+ //              a wrong practice answer gets ✗ and "Not quite", the right one ✓
+ //              and "That matches"; Enter in a practice box neither submits nor
+ //              records anything (no new grade); the worked solution and
+@@ -129,7 +129,7 @@ for (const device of DEVICES) {
+       return Boolean(solution && offer && (solution.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING));
+     });
+     check(order, `${device.name}: under the worked solution`);
+-    const opener = section.getByRole('button', { name: 'Practise one like this (no score)' });
++    const opener = section.getByRole('button', { name: 'Practice one like this (no score)' });
+     check(await reachable(page, opener), `${device.name}: the offer can be reached`);
+     await opener.click();
+     check((await section.textContent()).includes(practice.prompt), `${device.name}: the sibling's prompt`, practice.prompt);
+@@ -234,7 +234,7 @@ for (const device of DEVICES) {
+     check(await card.isVisible(), `${device.name} 3×3: the item is closed`);
+     const section = card.locator('[data-practice-like-this]');
+     check(await section.count() === 1, `${device.name} 3×3: the closed card offers the practice`);
+-    const opener = section.getByRole('button', { name: 'Practise one like this (no score)' });
++    const opener = section.getByRole('button', { name: 'Practice one like this (no score)' });
+     check(await reachable(page, opener), `${device.name} 3×3: the offer can be reached`);
+     await opener.click();
+     await page.waitForTimeout(300);
+@@ -318,7 +318,7 @@ for (const device of DEVICES) {
+     check(practice?.source === 'numericVariant', `${device.name} ${name}: no family sibling, so the practice is the item with new numbers`, practice?.prompt);
+     const section = page.locator('[data-closed-question-card] [data-practice-like-this]');
+     check(await section.count() === 1, `${device.name} ${name}: the closed card offers the practice`);
+-    const opener = section.getByRole('button', { name: 'Practise one like this (no score)' });
++    const opener = section.getByRole('button', { name: 'Practice one like this (no score)' });
+     check(await reachable(page, opener), `${device.name} ${name}: the offer can be reached`);
+     await opener.click();
+     await page.waitForTimeout(300);
+diff --git a/tests/browser/myMathPathProgress.mjs b/tests/browser/myMathPathProgress.mjs
+index 38ca3a1b0..d7cb21c72 100644
+--- a/tests/browser/myMathPathProgress.mjs
++++ b/tests/browser/myMathPathProgress.mjs
+@@ -40,7 +40,7 @@ const SCENES = [
+     // hit (functions/shared/weeklyPathHistory.mjs, `weeksCounted`). "3 of 5"
+     // would count this week as missed.
+     mustContain: [
+-      'My Progress', 'This week vs 4 weeks ago', 'Skills mastered', 'Average score', 'Skills practised',
++      'My Progress', 'This week vs 4 weeks ago', 'Skills mastered', 'Average score', 'Skills practiced',
+       'On the 4 skills you had started by then', 'Skills that moved most', 'Newly mastered',
+       'Weekly Path', '2 weeks in a row', '3 of 4 recent weeks hit', 'This week', '1 of 4 done so far',
+       'Week of Sep 28', 'Goal hit', 'Week of Sep 14', 'Not finished', '2 of 4 done by the deadline', 'Grade',
+diff --git a/tests/browser/pathSessionEnd.mjs b/tests/browser/pathSessionEnd.mjs
+index 57b905713..909e1754d 100644
+--- a/tests/browser/pathSessionEnd.mjs
++++ b/tests/browser/pathSessionEnd.mjs
+@@ -53,7 +53,7 @@ const SCENES = [
+   },
+   {
+     name: 'weeklyGoalDone',
+-    mustContain: ['Weekly target reached!', 'You completed all 4 of 4 weekly Path sessions.', 'Anything else you practise this week is extra.', 'Review what you missed'],
++    mustContain: ['Weekly target reached!', 'You completed all 4 of 4 weekly Path sessions.', 'Anything else you practice this week is extra.', 'Review what you missed'],
+     mustNotContain: [...STALE, 'Start session'],
+     mustReach: ['Back to My Math Path'],
+   },
+diff --git a/tests/browser/pathTopicBrowser.mjs b/tests/browser/pathTopicBrowser.mjs
+index 75b8f5466..419aff74a 100644
+--- a/tests/browser/pathTopicBrowser.mjs
++++ b/tests/browser/pathTopicBrowser.mjs
+@@ -63,8 +63,8 @@ const SCENES = [
+   },
+   {
+     name: 'pathMap', as: 'browseLockedAndLaunch',
+-    steps: [{ click: 'Browse all topics' }, { fill: '#topic-browser-search', value: 'solving' }, { click: 'Practise Solving linear equations' }],
+-    mustContain: ['Strengthen Solving linear equations first — this skill builds on it.', 'Practise Solving linear equations', 'Your class reaches this in about', 'skills match'],
++    steps: [{ click: 'Browse all topics' }, { fill: '#topic-browser-search', value: 'solving' }, { click: 'Practice Solving linear equations' }],
++    mustContain: ['Strengthen Solving linear equations first — this skill builds on it.', 'Practice Solving linear equations', 'Your class reaches this in about', 'skills match'],
+     mustNotContain: ['Start Level 1: Solving literal equations'],
+     verify: () => {
+       const launches = window.__mmLaunches || [];
+diff --git a/tests/browser/secureResults.mjs b/tests/browser/secureResults.mjs
+index beda926e1..b72825819 100644
+--- a/tests/browser/secureResults.mjs
++++ b/tests/browser/secureResults.mjs
+@@ -24,7 +24,7 @@
+ //     answer typed in the math editor (stored as LaTeX) is drawn as math;
+ //   - the results take keyboard focus when they open, and each question is a
+ //     numbered heading;
+-//   - skills come weakest first, and "Practise this skill" hands the app the
++//   - skills come weakest first, and "Practice this skill" hands the app the
+ //     right destination, which the app's own launch (practiceSkillLaunch)
+ //     sends to My Math Path for a standard and, for any practice-test skill,
+ //     to that exam's practice on the missed standard from the CCMR tab (MP14)
+diff --git a/tests/browser/testCycleLifecycleQa.mjs b/tests/browser/testCycleLifecycleQa.mjs
+index 5808dfe14..605e6e40c 100644
+--- a/tests/browser/testCycleLifecycleQa.mjs
++++ b/tests/browser/testCycleLifecycleQa.mjs
+@@ -553,7 +553,7 @@ try {
+   const framed = await reflection.getByRole('textbox').inputValue();
+   check(/_____/.test(framed) && !/\d/.test(framed), 'corrections: Help me say it gives a frame with a blank and no number', framed);
+   await reflection.getByRole('textbox').fill(framed.replace('_____', 'checking my work'));
+-  await reflection.getByRole('button', { name: 'Start practising' }).click();
++  await reflection.getByRole('button', { name: 'Start practicing' }).click();
+   await student.getByRole('button', { name: /^Submit/ }).waitFor({ timeout: 30_000 });
+   check(/Your plan:/.test(await student.locator('[data-corrections-plan]').innerText()), 'corrections: the student\'s plan stays on screen');
+   await submitAnswer(student, fixture.CERT_WRONG_ANSWER);
+diff --git a/tests/platform/afterLastMiss.test.mjs b/tests/platform/afterLastMiss.test.mjs
+index 3e696b16d..4fcb9f044 100644
+--- a/tests/platform/afterLastMiss.test.mjs
++++ b/tests/platform/afterLastMiss.test.mjs
+@@ -2,7 +2,7 @@
+  * STUDENT PASS 3, BATCH 4 ("LEARN FROM THE MISTAKE"): WHAT A STUDENT CAN STILL
+  * DO AFTER THE LAST MISS.
+  *
+- *   HELP-1 / D3, HELP-9  "Practise one like this (no score)" under the worked
++ *   HELP-1 / D3, HELP-9  "Practice one like this (no score)" under the worked
+  *                        solution of a closed Classwork or Practice item: a
+  *                        sibling from the item's question family, answered
+  *                        with its own feedback, never recorded, never on a
+diff --git a/tests/platform/algebra2AnswerBoxExamples.test.mjs b/tests/platform/algebra2AnswerBoxExamples.test.mjs
+index 2cfa86f79..e7c155494 100644
+--- a/tests/platform/algebra2AnswerBoxExamples.test.mjs
++++ b/tests/platform/algebra2AnswerBoxExamples.test.mjs
+@@ -82,7 +82,7 @@ test('nothing on an Algebra I standard is claimed, nor anything another family o
+     assert.equal(familyFor(question)?.family, 'algebra2AnswerBoxes', question.questionId);
+     const above = ALL_FAMILY_MODULES.slice(0, ALL_FAMILY_MODULES.findIndex((module) => module.family === 'algebra2AnswerBoxes'));
+     assert.ok(above.every((module) => { try { return !(module.implemented && module.matches(question)); } catch { return true; } }), question.questionId);
+-    // "Practise one like this" offered a numeric variant of none of them, so nothing it offered changes.
++    // "Practice one like this" offered a numeric variant of none of them, so nothing it offered changes.
+     let variant = null;
+     try { variant = buildNumericVariant(question); } catch { variant = null; }
+     assert.equal(variant, null, `${question.questionId} had a numeric variant`);
+diff --git a/tests/platform/ccmrStandardReferences.test.mjs b/tests/platform/ccmrStandardReferences.test.mjs
+index c9a3aa72c..d303c45d9 100644
+--- a/tests/platform/ccmrStandardReferences.test.mjs
++++ b/tests/platform/ccmrStandardReferences.test.mjs
+@@ -133,6 +133,6 @@ test('teacher read-only student view includes CCMR exploration without practice
+   assert.match(pathAppSource, /const visibleTabs = TABS/);
+   assert.match(pathAppSource, /readOnly=\{readOnly\}/);
+   assert.match(hubSource, /disabled=\{readOnly\}/);
+-  assert.match(hubSource, /Student can practise this/);
++  assert.match(hubSource, /Student can practice this/);
+   assert.match(hubSource, /if \(readOnly\) return/);
+ });
+diff --git a/tests/platform/helpers/supportSurfaces.mjs b/tests/platform/helpers/supportSurfaces.mjs
+index 547932feb..e720d67e2 100644
+--- a/tests/platform/helpers/supportSurfaces.mjs
++++ b/tests/platform/helpers/supportSurfaces.mjs
+@@ -11,7 +11,7 @@
+  * question family is read as the template and as one seeded instance, the
+  * question a student is dealt. tests/platform/fixtures/module2SupportSurfaces.json
+  * holds these for Algebra II Honors module 2, the matrices lesson and the
+- * District DOL #2 review as they were before "Practise one like this" reached
++ * District DOL #2 review as they were before "Practice one like this" reached
+  * them (practiceLikeThisPolynomials.test.mjs compares them).
+  */
+ import { readFileSync } from 'node:fs';
+diff --git a/tests/platform/pathMap.test.mjs b/tests/platform/pathMap.test.mjs
+index 92dde8430..63c910959 100644
+--- a/tests/platform/pathMap.test.mjs
++++ b/tests/platform/pathMap.test.mjs
+@@ -107,11 +107,11 @@ test('a repair button carries a line that links it to the card it sits on (MP17)
+   const locked = cardFor(0.1);
+   assert.equal(locked.status, STATUS.LOCKED);
+   assert.equal(locked.strengthen.skillId, prerequisite);
+-  assert.equal(locked.strengthen.leadIn, 'To open this skill, practise this first:');
++  assert.equal(locked.strengthen.leadIn, 'To open this skill, practice this first:');
+   const strengthen = cardFor(0.55);
+   assert.equal(strengthen.status, STATUS.REMEDIATION);
+   assert.equal(strengthen.strengthen.skillId, prerequisite);
+-  assert.equal(strengthen.strengthen.leadIn, 'Practising this first will make this skill easier:');
++  assert.equal(strengthen.strengthen.leadIn, 'Practicing this first will make this skill easier:');
+ });
+ 
+ test('a mastered card heads its evidence as what the Mastered rests on, not as a suggestion (MP17)', () => {
+diff --git a/tests/platform/pathRecommendationEvidence.test.mjs b/tests/platform/pathRecommendationEvidence.test.mjs
+index 08884d86a..1836f9c9e 100644
+--- a/tests/platform/pathRecommendationEvidence.test.mjs
++++ b/tests/platform/pathRecommendationEvidence.test.mjs
+@@ -50,7 +50,7 @@ test('the score is named with the number of questions it rests on', () => {
+   // One question is not yet a score under the shared rule (two events minimum).
+   assert.ok(texts(explainRecommendationEvidence(row({ mastery: 1, evidenceCount: 1 }))).includes("You've answered 1 question on this so far."));
+   // No evidence at all is said plainly, not dressed up as a recommendation.
+-  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practised this yet."));
++  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practiced this yet."));
+   // A Mastered verdict leads, with its numbers.
+   const mastered = explainRecommendationEvidence(row({
+     status: STATUS.MASTERED, mastery: 0.91, evidenceCount: 8, masteryStatus: 'Mastered',
+@@ -225,7 +225,7 @@ test('a student who practised only with adjusted questions is never told they ha
+   assert.ok(source, 'A.2E is part of the course');
+   assert.equal(source.modifiedEvidenceCount, 6, 'the row carries the adjusted answers');
+   assert.equal(source.evidenceCount, 0, 'and the engine still counts none of them');
+-  const expected = "You've practised this with 6 adjusted questions. Your score here comes from questions that are not adjusted, so it is not set yet.";
++  const expected = "You've practiced this with 6 adjusted questions. Your score here comes from questions that are not adjusted, so it is not set yet.";
+ 
+   // The engine row alone (Recommended cards on Home), the map with the unified
+   // profiles, and the topic browser all say the same true thing.
+@@ -247,7 +247,7 @@ test('a student who practised only with adjusted questions is never told they ha
+   assert.ok(shown.length, 'A.2E is on a screen in October');
+   shown.forEach((card) => {
+     const lines = texts(card.evidence || []);
+-    assert.equal(lines.includes("You haven't practised this yet."), false, lines.join(' | '));
++    assert.equal(lines.includes("You haven't practiced this yet."), false, lines.join(' | '));
+     assert.ok(lines.includes(expected), lines.join(' | '));
+   });
+   // Students read "adjusted", never the teacher's word for it.
+@@ -261,7 +261,7 @@ test('adjusted answers count as answered, beside the ones that count toward the
+   const profiles = buildUnifiedMasteryProfiles({ serverProfiles: mixed });
+   assert.ok(texts(explainRecommendationEvidence(source, profiles['A.2E'])).includes("You've answered 6 questions on this so far."));
+   // A skill with no answers at all still says so plainly.
+-  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practised this yet."));
++  assert.ok(texts(explainRecommendationEvidence(row())).includes("You haven't practiced this yet."));
+   // And a student with no adjusted answers gets rows exactly as the engine made them.
+   const plain = buildStudentPathOptions({ student: { id: 's' }, assignments: [], courseId: 'algebra1', nowValue: NOW });
+   assert.equal(Object.values(plain).filter(Array.isArray).flat().some((entry) => 'modifiedEvidenceCount' in entry), false);
+diff --git a/tests/platform/pathSessionEndWiring.test.mjs b/tests/platform/pathSessionEndWiring.test.mjs
+index d9eee3ce0..91530c8ee 100644
+--- a/tests/platform/pathSessionEndWiring.test.mjs
++++ b/tests/platform/pathSessionEndWiring.test.mjs
+@@ -102,5 +102,5 @@ test('no student-facing copy says free practice is locked or unlocked', () => {
+   ]) {
+     assert.doesNotMatch(executableSource(read(file)), /free[- ]choice paths are (?:un)?locked|unlocked for the rest of the week|free practice is (?:un)?locked|finish your weekly target first/i, file);
+   }
+-  assert.match(containerCode, /Anything else you practise this week is extra\./);
++  assert.match(containerCode, /Anything else you practice this week is extra\./);
+ });
+diff --git a/tests/platform/pathTopicBrowserWiring.test.mjs b/tests/platform/pathTopicBrowserWiring.test.mjs
+index 478d7a2f9..e4d2472d8 100644
+--- a/tests/platform/pathTopicBrowserWiring.test.mjs
++++ b/tests/platform/pathTopicBrowserWiring.test.mjs
+@@ -124,7 +124,7 @@ test('the wheel\'s hub names a status with the same word as its wedge, list row
+   assert.match(wheel, /const statusOf = \(entry\) => profileStatus\(entry\.profile\);/);
+   const hub = region(wheel, '<text x={center} y={center + 15}', '</text>', 'the hub status line');
+   assert.match(hub, /\{focusedTeks \? profileStatus\(activeProfile\) : 'Choose a skill'\}/);
+-  assert.doesNotMatch(wheel, /Not practised yet/, 'the key says "Not Enough Evidence"; so must the hub');
++  assert.doesNotMatch(wheel, /Not practi[sc]ed yet/, 'the key says "Not Enough Evidence"; so must the hub');
+ });
+ 
+ test('a map card heads its evidence by what it is, and a repair says how it is linked (MP17)', () => {
+diff --git a/tests/platform/sectionRecoveryDoor.test.mjs b/tests/platform/sectionRecoveryDoor.test.mjs
+index 927ec0bbf..e23e324bb 100644
+--- a/tests/platform/sectionRecoveryDoor.test.mjs
++++ b/tests/platform/sectionRecoveryDoor.test.mjs
+@@ -180,7 +180,7 @@ test('a locked door names the bar, the standing, the practice that counts and th
+   // The Warm-Up's own skill (intercepts) is not in this assignment's Practice.
+   assert.equal(warmup.door.title, 'Unlock Warm-Up Recovery');
+   assert.match(warmup.door.lines[1], /You have not answered any yet\. That is at least 8 more practice questions to answer\.$/);
+-  assert.match(warmup.door.lines[2], /practise other skills, so they do not count/);
++  assert.match(warmup.door.lines[2], /practice other skills, so they do not count/);
+   assert.deepEqual(warmup.door.practiceQuestions, []);
+ });
+ 
+diff --git a/tests/platform/secureAccessWiring.test.mjs b/tests/platform/secureAccessWiring.test.mjs
+index d6e37f550..c56eb8691 100644
+--- a/tests/platform/secureAccessWiring.test.mjs
++++ b/tests/platform/secureAccessWiring.test.mjs
+@@ -235,7 +235,7 @@ test('opening the graphing calculator on a question is recorded on that question
+   assert.match(autosave, /supportUsage: usage, \.\.\.nextDraftStamp\(\) \}/);
+ });
+ 
+-test("the Tests & Exams list passes Practise this skill through to the review", () => {
++test("the Tests & Exams list passes Practice this skill through to the review", () => {
+   // The prop is taken (the list later gained `testCycles`, so the whole
+   // signature is not pinned — only that this prop is one of its props).
+   assert.match(dashboard, /export const StudentSecureExamDashboard = \(\{[^)]*\bonPracticeSkill = null\b[^)]*\}\) => \{/);
+diff --git a/tests/platform/secureExamResultsModel.test.mjs b/tests/platform/secureExamResultsModel.test.mjs
+index 41fab55c0..c79a83fce 100644
+--- a/tests/platform/secureExamResultsModel.test.mjs
++++ b/tests/platform/secureExamResultsModel.test.mjs
+@@ -265,7 +265,7 @@ test('a practice test groups by the exam\'s own domains, with a College & Career
+   assert.deepEqual(groups.map((group) => `${group.correct}/${group.total}`), ['0/1', '0/1', '1/2', '1/1']);
+ });
+ 
+-test('"Practise this skill" from a practice test opens that exam\'s practice, never course practice', () => {
++test('"Practice this skill" from a practice test opens that exam\'s practice, never course practice', () => {
+   // The model's destinations, through the launch App performs (practiceSkillLaunch).
+   const sat = {
+     session: released('digitalSAT'), scoreBasis: 'planned',
+diff --git a/tests/platform/secureResultsWiring.test.mjs b/tests/platform/secureResultsWiring.test.mjs
+index 591dfdfc1..ff7fd0599 100644
+--- a/tests/platform/secureResultsWiring.test.mjs
++++ b/tests/platform/secureResultsWiring.test.mjs
+@@ -269,7 +269,7 @@ test('skills are listed weakest first with a practise link that goes where the a
+   assert.match(region(reviewScreen, 'export default function SecureExamReview(', ') {', 'signature'), /skillLabels = null/);
+   const summary = region(reviewScreen, 'const SkillSummary = ', 'const PracticeEstimate = ', 'skill summary');
+   assert.match(summary, /\{onPracticeSkill && group\.practice && \(\s*\n\s*<button type="button" onClick=\{\(\) => onPracticeSkill\(group\.practice\)\}/);
+-  assert.match(summary, /Practise this skill/);
++  assert.match(summary, /Practice this skill/);
+   // A practice test, and only a practice test, gets the estimate.
+   assert.match(reviewScreen, /const estimate = practiceTestScoreReport\(review\);/);
+   assert.match(reviewScreen, /\{estimate && <PracticeEstimate report=\{estimate\} \/>\}/);
+diff --git a/tests/platform/studentRecoveryDiscovery.test.mjs b/tests/platform/studentRecoveryDiscovery.test.mjs
+index e50074283..432ffbc27 100644
+--- a/tests/platform/studentRecoveryDiscovery.test.mjs
++++ b/tests/platform/studentRecoveryDiscovery.test.mjs
+@@ -264,7 +264,7 @@ test('a locked Recovery says the exact bar, and exactly which practice counts to
+   assert.equal(counting.hint, 'Practice Q2 in this assignment counts when you answer it without a hint or help, and so do the questions behind “Practice for …”.');
+   // Practice on other skills does not, and the student is told why.
+   const other = discover({ assignments: [withPractice([OTHER_SKILL])] }).find((opportunity) => opportunity.section === 'dol');
+-  assert.match(other.hint, /this assignment's own Practice questions practise other skills, so they do not count toward unlocking it/);
++  assert.match(other.hint, /this assignment's own Practice questions practice other skills, so they do not count toward unlocking it/);
+   const unlocked = discover({ records: { 'asg-recovery': { dol: { section: 'dol', status: 'unlocked' } } } })
+     .find((opportunity) => opportunity.section === 'dol');
+   assert.match(unlocked.detail, /can only raise your score/);
+@@ -481,7 +481,7 @@ test('the Results panel\'s locked message names the bar and says which practice
+   assert.equal(counting.assignmentPractice.role, 'counts');
+   assert.deepEqual(counting.assignmentPractice.countingNumbers, [1]);
+   const other = summaryFor(withPractice([OTHER_SKILL]));
+-  assert.match(other.message, /This assignment's own Practice questions practise other skills, so they do not count toward it\./);
++  assert.match(other.message, /This assignment's own Practice questions practice other skills, so they do not count toward it\./);
+   // When the original closed: the DOL was given on Sep 1, a school day before NOW.
+   assert.match(plain.originalClosedLabel, /^Your exit ticket was given in class on .*Sep.* 1 and is now closed\.$/);
+ 
+@@ -492,7 +492,7 @@ test('the Results panel\'s locked message names the bar and says which practice
+   assert.match(banner, /\{lockedBannerText\(summary\)\}/);
+   const words = region(panel, 'const lockedBannerText = (summary) => {', '\n};', 'banner words');
+   assert.match(words, /roles\.has\('counts'\)[\s\S]*Practice questions in this assignment that each card names/);
+-  assert.match(words, /roles\.has\('otherSkills'\)[\s\S]*practise other skills, so they do not count toward it/);
++  assert.match(words, /roles\.has\('otherSkills'\)[\s\S]*practice other skills, so they do not count toward it/);
+   assert.match(words, /Use the “Practice for …” button below to unlock another try\./);
+ });
+ 
+diff --git a/tests/platform/studentWordsPractice.test.mjs b/tests/platform/studentWordsPractice.test.mjs
+new file mode 100644
+index 000000000..4546d9326
+--- /dev/null
++++ b/tests/platform/studentWordsPractice.test.mjs
+@@ -0,0 +1,57 @@
++// American spelling on the student's screens: "practice", "practicing", "practiced" (the owner, 29 December 2026).
++//
++// Every string, template and line of JSX text under src/ and functions/ is read from the parsed code, so a comment or a
++// name in the code is not counted. What is left with an "s" is listed: two keys nobody sees, and four sentences only a
++// teacher or an author reads, which the owner has not been asked about yet.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFileSync, readdirSync } from 'node:fs';
++import { parseSync } from 'vite';
++
++const root = new URL('../../', import.meta.url);
++const filesUnder = (dir) => readdirSync(new URL(`${dir}/`, root), { withFileTypes: true }).flatMap((entry) => {
++  if (entry.name === 'node_modules') return [];
++  const at = `${dir}/${entry.name}`;
++  if (entry.isDirectory()) return filesUnder(at);
++  return /\.(?:js|jsx|mjs|cjs|json|html)$/.test(entry.name) ? [at] : [];
++});
++const BRITISH = /practis(?:e|ing)/i;
++
++/** The strings and JSX text of one source that spell it with an "s". */
++const spelledWithS = (file, text) => {
++  if (!BRITISH.test(text)) return [];
++  if (!/\.(?:js|jsx|mjs|cjs)$/.test(file)) return [text.match(BRITISH)[0]];
++  const { program, errors } = parseSync('source.jsx', text, { sourceType: 'unambiguous' });
++  assert.deepEqual(errors, [], file);
++  const found = [];
++  const walk = (node) => {
++    if (!node || typeof node !== 'object') return;
++    if (Array.isArray(node)) { node.forEach(walk); return; }
++    if (['Literal', 'TemplateElement', 'JSXText'].includes(node.type)) {
++      const words = text.slice(node.start, node.end);
++      if (BRITISH.test(words)) found.push(words);
++      return;
++    }
++    Object.values(node).forEach(walk);
++  };
++  walk(program);
++  return found;
++};
++
++test('no student screen spells practice with an "s"', () => {
++  const left = ['src', 'functions'].flatMap(filesUnder).flatMap((file) => spelledWithS(file, readFileSync(new URL(file, root), 'utf8')).map(() => file)).sort();
++  assert.deepEqual(left, [
++    'functions/shared/toolMath/systemsWorkspace/algebraicSystemsEngine.mjs', // a warning to the author of a question
++    'src/components/teacher/AssessmentSkillInspector.jsx', // a teacher's screen
++    'src/components/teacher/TestCyclePreview.jsx', // a teacher's screen
++    'src/platform/ccmr/domainReadiness.js', // a key: 'ready_not_practised'
++    'src/platform/mastery/progressPresentation.js', // a key: 'practised'
++    'src/platform/mastery/progressPresentation.js', // the same key
++    'src/platform/teacher/testCyclePreviewModel.js', // a teacher's screen
++  ]);
++});
++
++test('the finder reads strings, templates and JSX text, and passes over comments and names', () => {
++  const source = "// practise\nconst practise = 1; const a = 'Practise it'; const b = `x ${practise} practising`; const c = <p>practised</p>; const d = 'practice';";
++  assert.deepEqual(spelledWithS('x.jsx', source), ["'Practise it'", ' practising', 'practised']);
++});
+diff --git a/tests/platform/teacherReadsTheStudentsPath.test.mjs b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+index 631525d10..f2c84ea5d 100644
+--- a/tests/platform/teacherReadsTheStudentsPath.test.mjs
++++ b/tests/platform/teacherReadsTheStudentsPath.test.mjs
+@@ -122,7 +122,7 @@ test('a teacher is offered no Start on any tab, and the student keeps each one',
+     offered += buttons(html(component(), props())).filter((label) => STARTS.test(label)).length;
+   }
+   // The two that are easy to miss: the skill to strengthen first, and a check that is due.
+-  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practise /.test(label)));
++  assert.ok(buttons(html(c.Topics, topicProps())).some((label) => /Practice /.test(label)));
+   assert.ok(buttons(html(c.Check, { pendingProbes: [probe], onLaunchQuickCheck: nothing })).every((label) => STARTS.test(label)));
+   assert.ok(offered > 15, `the student is still offered ${offered}`);
+ });
+@@ -184,9 +184,9 @@ test('the headings and notes are the approved ones, and the student\'s are as th
+     [c.LearningPath, pathProps, 'Pick any of these. They stay open even when something else needs work first.', 'The student can pick any of these, even when something else needs work first.'],
+     [c.LearningPath, pathProps, 'Ahead of your class, and earned.', 'Ahead of the class, and earned.'],
+     [c.LearningPath, pathProps, 'You have already shown these. A couple of questions is enough to keep them counted.', 'The student has already shown these. A couple of questions is enough to keep them counted.'],
+-    [c.LearningPath, pathProps, 'Yours already. You can practise any of them again whenever you want to.', 'Mastered already. The student can practise any of them again.'],
++    [c.LearningPath, pathProps, 'Yours already. You can practice any of them again whenever you want to.', 'Mastered already. The student can practice any of them again.'],
+     [c.Week, weekProps, 'Do this next', 'Next for the student'],
+-    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practise. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
++    [c.Dashboard, dashboardProps, 'Choose any part of the wheel to practice. Your Path will suggest a focus once your class position is set.', 'Choose any part of the wheel to see its skills. A focus is suggested once the class position is set.'],
+     [c.Dashboard, dashboardProps, 'Topics on your wheel', 'Topics on the wheel'],
+     [c.Topics, topicProps, 'Every skill in your course', 'Every skill in the course'],
+     [c.Progress, () => ({}), "How your skills have grown, and the weeks you've hit.", "How the student's skills have grown, and the weeks they met their goal."],
+diff --git a/tests/platform/weI_algebra1Siblings.test.mjs b/tests/platform/weI_algebra1Siblings.test.mjs
+index 716f22084..a85430c71 100644
+--- a/tests/platform/weI_algebra1Siblings.test.mjs
++++ b/tests/platform/weI_algebra1Siblings.test.mjs
+@@ -20,7 +20,7 @@
+  *     (esSupport.js, linearReasoningSiblings), so Translate gives all of it;
+  *   - asked and answered alike: the answer line has one labelled part for each
+  *     thing the sibling's prompt asks (the family says which, `asks`), so the
+- *     boxes "Practise one like this" builds from it check the whole task;
++ *     boxes "Practice one like this" builds from it check the whole task;
+  *   - right in every step: each value a step states agrees with the next step
+  *     and with the answer (arithmetic, a sign change, a reversed symbol);
+  *   - Algebra I only: no "A2." question is claimed by the new family (another
+@@ -226,7 +226,7 @@ const claimedItems = () => walk().flatMap((lesson) => lesson.sections.flatMap((s
+   .filter(({ question }) => NEW_FAMILIES.has(familyFor(question)))
+   .map(({ stored, question }) => ({ where: `${lesson.file}#${stored.questionId}`, question, family: familyFor(question) }))));
+ 
+-test('every sibling answers each part its prompt asks, and "Practise one like this" boxes exactly those parts', () => {
++test('every sibling answers each part its prompt asks, and "Practice one like this" boxes exactly those parts', () => {
+   let checked = 0;
+   let practices = 0;
+   for (const { where, question, family } of claimedItems()) {
+diff --git a/tests/platform/weeklyGoalSlotCount.test.mjs b/tests/platform/weeklyGoalSlotCount.test.mjs
+index f4933c79f..51efb06da 100644
+--- a/tests/platform/weeklyGoalSlotCount.test.mjs
++++ b/tests/platform/weeklyGoalSlotCount.test.mjs
+@@ -169,7 +169,7 @@ test('a week already frozen with the larger count is read with the cap', () => {
+   const shown = describeWeeklyGradeForStudent({ goal, completions, now: goal.dueAt - DAY });
+   assert.equal(shown.required, 3);
+   assert.equal(shown.complete, true);
+-  assert.equal(shown.nextStep, 'Every session is done. Anything else you practise this week is extra.');
++  assert.equal(shown.nextStep, 'Every session is done. Anything else you practice this week is extra.');
+ 
+   const [row] = buildTeacherWeeklyView([{ studentId: 'S1', goal, completions }], { now: goal.dueAt - DAY });
+   assert.equal(row.goal, 3, 'the teacher table shows the count the grade used');
