@@ -29,15 +29,17 @@ In `slice-patches/lane-t15-hints-exams/`. Each needs the one before it.
 
 | Patch | sha256 | Tree before | Tree after | State |
 | --- | --- | --- | --- | --- |
-| `1-HINTS-SAT-FLAGGED-AND-FIRST-40` | `31b07f99d04f3f3f4480afb7221a27bbbb395050ca4297c5c4a2e1c96a7e68a1` | `b2ba46937cc0` | `642c8ea2e6ed` | read by the auditor, nothing owed |
-| `2-HINTS-SAT-NEXT-41` | `99e70f2be95a9a9ed4dd55b56d508a1595ee50f90b5c69c5f8ea72f31625a03c` | `642c8ea2e6ed` | `57c03f63d360` | read by the auditor, nothing owed |
-| `3-HINTS-SAT-NEXT-43` | `6e76493ea1f00125f4e3b8c8bd1a061bbfb248b8b2840e9b11c1cc1b4f9b202d` | `57c03f63d360` | `a823c6996ae9` | back with the auditor for its verdict |
-| `4-HINTS-SAT-LAST-42` | `9070b7d54642d1db53da300b1ecbd6734d2394f21f613f45b14cce0299aed603` | `a823c6996ae9` | `56d82838ac6c` | back with the auditor for its verdict |
-| `5-SAT-TABLES-PRINT-NO-CODE` | `d229e1ef90fc9f1e2848b8916642eec79c617a0ca23f21f5c8986b9aef72d41f` | `56d82838ac6c` | `fcd91a4720c1` | back with the auditor for its verdict |
+| `1-HINTS-SAT-FLAGGED-AND-FIRST-40` | `31b07f99d04f3f3f4480afb7221a27bbbb395050ca4297c5c4a2e1c96a7e68a1` | `b2ba46937cc0` | `642c8ea2e6ed` | TAKE |
+| `2-HINTS-SAT-NEXT-41` | `99e70f2be95a9a9ed4dd55b56d508a1595ee50f90b5c69c5f8ea72f31625a03c` | `642c8ea2e6ed` | `57c03f63d360` | TAKE |
+| `3-HINTS-SAT-NEXT-43` | `6e76493ea1f00125f4e3b8c8bd1a061bbfb248b8b2840e9b11c1cc1b4f9b202d` | `57c03f63d360` | `a823c6996ae9` | TAKE |
+| `4-HINTS-SAT-LAST-42` | `9070b7d54642d1db53da300b1ecbd6734d2394f21f613f45b14cce0299aed603` | `a823c6996ae9` | `56d82838ac6c` | TAKE |
+| `5-SAT-TABLES-PRINT-NO-CODE` | `d229e1ef90fc9f1e2848b8916642eec79c617a0ca23f21f5c8986b9aef72d41f` | `56d82838ac6c` | `fcd91a4720c1` | TAKE |
 
 The trees are without the files a tool writes. The first lane's mended `rebuild.mjs` (`aa029d5e5`) adds those. Run on patches 1 to 4: 55 families and 42 drafts differ in hints and versions alone, ledger at 0, release id `course-path-v2-65a44afd38ab611f`, the same as the base's. It refuses patch 5, as it should, because that changes prompts; boxed by hand, the ledger is at 0 with patch 5 too.
 
 **`rebuild.mjs` is not trusted yet:** an auditor got planted faults past the form used here. The proof that does not rest on it is this lane's `only-hints-moved.py`: in patches 1 to 4, 44 bank and draft files and 55 families, only the hint and version moved, and every copy agrees; in patch 5, six families, only the raw code gone and the version moved. The ledger is to be run again when that script is trusted.
+
+**Audit:** TAKE on all five at `ebfd89b93`, nothing more asked (`docs/handoffs/lanes/audit-t15c.md` on `claude/lane-audit-t15c`). No patch has changed since.
 
 ## Run and not run
 
@@ -48,7 +50,7 @@ Run on all four patches together with the ledger record, or on each where it say
 - The switch ledger, in one step from the base: 0 after each patch.
 - The writing check, lint on the two changed tests, and the release manifest check.
 
-**In work:** the whole unit suite, on all five patches with the files a tool writes (tree `76bb88e43573`). **That tree lacks one later change:** the auditor found a recorded copy of an old hint, in `module2SupportSurfaces.json`, which patch 3 now carries. So one failure is expected in this run, in `practiceLikeThisPolynomials.test.mjs`; that file passes on the new trees, and no other recorded copy of the 55 old hints is left. Two earlier runs were stopped by me because the patches had changed; the second had passed about 11,900 checks with no failure.
+**In work, the one thing owed before READY:** the whole unit suite, on all five patches (tree `fcd91a4720c1`) with the files a tool writes. Three earlier runs were stopped by me because the patches had moved on. The last had passed 15,786 checks with no failure, on the trees from before patch 3's last change.
 
 - The full lint and the build pass.
 - **On screen.** All 55 new hints were opened on the sealed rig (its start ended in "proved"), in the real My Math Path player at 1366 by 768 with CI's fonts, after two misses. Every one fits on one line inside its panel; nothing runs off the page and no page error was seen. I looked at ten pictures by eye. The question and hint were handed to the player directly, not through a signed-in student.
