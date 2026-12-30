@@ -24,3 +24,8 @@ Base: `afc3f8d442e6` (tree `55914f0884f7`), the tip of `claude/lane-after-releas
 **Landing beside track 9 (full screen and desktop view):** both add a row at the end of the table in `docs/plans/2026-12-11-what-changes-with-every-switch-off.md`, so that page stops there. Keep both rows.
 
 **The audited files, on `ad2e1ba374aa`,** one folder up: 01 `c190adb215a4`, 02 `0139f673ee3e`, 03 `8d007dfcff5e`, 04 `6e8ad6933665`, end tree `f789ce429a68`. (05 there, `9c9383ebb58b`, is withdrawn.)
+
+**Fit, 30 December, 23:42 UTC (nothing was run on either):**
+
+- On the line's tip `ca7dc16a5`: all five by plain `git am`, end tree `2347ddb891a4`.
+- On the integrator's posted end, tree `d2941fbe7e47`: 01, 03 and 05 by plain `git am`; **02 and 04 need `git am -3`**, for one ledger record (`GradebookGrid.jsx.json`), with no conflict. Lane B tried it: `d5d26ad5e721` after 02, `a8aef32b1fa0` after 04, `f0a8766036c9` after 05.
