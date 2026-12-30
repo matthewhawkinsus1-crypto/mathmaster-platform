@@ -33,6 +33,19 @@ Raised only; none of these holds a patch unless its row says so.
 | Setup → Math Tools on a window wider than 1560 px (after row 33) | Opening the Systems Workspace makes the whole page narrower, 1920 to 1560, and closing it widens the page again. The new view does this already; Classic joins it | An old rule that widened the page for wide tools (`App.css`, `#root:has(…"wide")`) now narrows it | A teacher on a large monitor |
 | Lesson review, closed with Escape after Save | The keyboard is left on nothing and starts from the top of the page. Same before and after patch W | The place is lost | A teacher who works by keyboard |
 
+## Live Challenge, a No clock game pays nothing for speed: TAKE, and it waits for the owner's yes (Q763)
+
+`LC-NO-CLOCK-NO-SPEED-POINTS`, sum `11e27646450e`, tree `baa676ac0b9b`, at `464a117de0a9`. It goes on after the three patches below. Both sentences I asked for there are now corrected, and those three sums are unchanged.
+
+- **It does what it says.** The server stores no speed points for a new No clock game, whatever the page sends, and saving the lobby does not bring them back. I tried it with Accuracy First and with Grand Prix: no speed points in either.
+- **Games already made keep their rule.** The one exception is the one the lane names: a No clock game set to Off before the rule cannot be raised in its lobby afterwards. I found no screen that offers that.
+- **Owed:** nothing before taking it.
+- **Suggested, one test and one sentence.** I broke the rule five ways; four turned a server test red. The fifth did not: if the lobby rule forgot to ask whether the game has a clock, a timed game set to no speed points could not be raised again, and no test would say so. The code is right today. The README's "taking out either half of the lobby rule turns one of them red" is a little too wide.
+- **For the owner:** in Grand Prix with No clock, should equally right students still be placed by who was first? Recommended: yes, leave it, because the setup says so and a race needs an order.
+- **First load, compressed:** 2 bytes more on sign-in, 26 on student Home, 29 on teacher Home, by my measure. The lane has 2, 8 and 20.
+- **Ran:** the ledger from `c501c212b`; lint; 1,841 related tests; the pace and careful clock server files, 15 tests; my own two games. No test name removed, four added.
+- **Not run:** a full suite, a browser. Grand Prix's order by who was first I read in the code only.
+
 ## Live Challenge, three patches in one stack on `c501c212b`: TAKE all three, with two sentences to correct
 
 At `aa0252aad8a8`. Each waits for the owner's own yes. The second replaces `d42c33d657d5`, further down this page.
