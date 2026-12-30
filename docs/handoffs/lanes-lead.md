@@ -140,6 +140,14 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 00:25 UTC, 30 December 2026: track 3, whole suite green on the full end; one browser job red in the line's own check
+
+- Track 3's finisher, on the full end `fb27995c347f`: whole suite 25,623 tests, 25,621 pass, 0 fail, 2 skipped; tests/tools 2,201 of 2,201; lint 0. teacher-case-review 9 of 9 steps; app-urls 19 of 19. Sealed rig, no alarm.
+- RED: teacher-new-view, step 4 of 4, `tests/browser/learningProfileFitsPhone.mjs` (row 59's own check, which WORKFLOW-01 adds to CI): "the student has counted work, so the table is there" fails in all 20 places. Steps 1 to 3 pass.
+- The lane's reading, not yet proved by a run: the check adds its own older lesson to the made-up school without a district label; the new base's lists ask by district, so the lesson is not listed. The app is right; the check's data is out of date. It passed on the older main, before those lists.
+- The cure is tests only, one line and a comment (the lesson takes the label of the school's own lesson), nothing loosened; running now. To be placed first after 0097, so the 82 audited files stay as they are; audit one's line is asked. Track 3 is NOT READY until that job is green with it.
+- Track 3's browser jobs: 13 of 14 green. Row 63's timing is paused for this and starts again after.
+
 ## 00:24 UTC, 30 December 2026: track 1, whole suite green on the joined line of 15 (not READY)
 
 - Lane 1a, on `2a98bc1cfdc7e04e412f73b1a4cad3896b7378d1`: platform 25,435 tests, 25,433 pass, 0 fail, 2 skipped; tests/tools 2,165 of 2,165.
