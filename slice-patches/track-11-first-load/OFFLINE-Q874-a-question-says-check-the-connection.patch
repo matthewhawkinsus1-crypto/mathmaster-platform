@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/question-offline-says-so.md b/docs/plans/switch-ledger/notes/question-offline-says-so.md
 new file mode 100644
-index 000000000..dd2612f72
+index 000000000..66c750b7d
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/question-offline-says-so.md
 @@ -0,0 +1,7 @@
 +# A question opened while offline says to check the connection
 +
-+Found by track 11. OWNER-GATED (words a student sees): the owner's answer Q____. No switch.
++Found by track 11. Words a student sees: the owner's yes, Q874. No switch.
 +
 +A question, or a tool in one, whose code could not come because the device was offline said "MathMaster was just updated", and its button swapped MathMaster for the browser's own error page. Offline it now says to check the connection, in the words the app has for it elsewhere, and its button waits until the device is back online, as AppErrorBoundary's does. Online nothing changes.
 +

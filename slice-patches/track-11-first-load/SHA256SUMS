@@ -1,5 +1,4 @@
-cb60b82fa053648be6b342bf23c2866f1bd1c887d8809e8fbffa7bd0a8782c4f  OFFLINE-OWNER-GATED-a-question-says-check-the-connection.patch
-1a5fbffa7888cb4d6d92f933b3811f4cad3fa23b869363438bdc2209bcc52d34  T11-1-OWNER-GATED-math-comes-when-a-teacher-asks.patch
-39b7329aeb850eba2e7ddb636f61ed8e45bf75e4eda5a031e1574138a6a18eba  T11-2-OWNER-GATED-authoring-code-comes-with-its-screens.patch
-1d78db5434d28525872556ba6fd6c64dd2a5f85cf602e2c608850444c6d10664  T11-5-OWNER-GATED-answer-keeping-comes-with-the-question.patch
-a38f7bafaeed612c7d241a0abd7a8086ffe976d25e1697e349c64999c9881916  WORKFLOW-NOT-APPLIED-ci-runs-the-three-later-code-checks.patch
+958cd8c47ee6dbdc50fa7c6e01d8bbd6972a70fb0962b419bd7089b7cbb8f33a  OFFLINE-Q874-a-question-says-check-the-connection.patch
+5ce327a4f0e993b575a83d42b0728917d22fdf8b9e928ff8feed75af8ecf134d  T11-1-Q876-math-comes-when-a-teacher-asks.patch
+c2367b7dd98ed0c01f3d3b0313219b30eb645d98a75be39de4a51efac3a8388c  T11-5-Q875-answer-keeping-comes-with-the-question.patch
+ac065f08c21608696a9792552a999303afa60f3ec751c62d0c6033f3a1c88ed6  WORKFLOW-NOT-APPLIED-ci-runs-the-two-later-code-checks.patch

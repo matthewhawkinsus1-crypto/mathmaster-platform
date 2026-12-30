@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/student-teacher-journeys.yml b/.github/workflows/student-teacher-journeys.yml
-index 84a505066..d290d8d42 100644
+index 84a505066..e706a2e01 100644
 --- a/.github/workflows/student-teacher-journeys.yml
 +++ b/.github/workflows/student-teacher-journeys.yml
-@@ -769,6 +769,35 @@ jobs:
+@@ -769,6 +769,30 @@ jobs:
            if-no-files-found: ignore
            retention-days: 14
  
@@ -29,11 +29,6 @@ index 84a505066..d290d8d42 100644
 +        env:
 +          PLAYWRIGHT_MODULE: playwright
 +        run: node tests/browser/teacherWorkflow/mathComesWhenATeacherAsks.mjs dist-harness
-+      - name: The authoring code comes as a teacher nears it
-+        if: ${{ !cancelled() }}
-+        env:
-+          PLAYWRIGHT_MODULE: playwright
-+        run: node tests/browser/teacherWorkflow/authoringCodeComesWithItsScreens.mjs dist-harness
 +
    # Its own runner: the teacher job is near its time limit. About six
    # minutes: four journeys on desktop, Chromebook and phone.

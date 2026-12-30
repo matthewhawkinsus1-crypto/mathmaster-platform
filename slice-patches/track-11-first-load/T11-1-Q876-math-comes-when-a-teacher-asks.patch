@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md b/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md
 new file mode 100644
-index 000000000..61b3f5e5f
+index 000000000..f8a4d563f
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/math-comes-when-a-teacher-asks.md
 @@ -0,0 +1,12 @@
 +# The math-drawing code comes when a teacher needs it
 +
-+Track 11, T11-1. OWNER-GATED: the owner's answer Q____. No switch.
++Track 11, T11-1. The owner's yes, Q876. No switch.
 +
 +A student's Spotlight and Ask my teacher's prompts draw with MathLive, and a teacher's Home fetched it at every visit while the browser was idle. Neither is on that list now. The Spotlight's is asked for from the moment a student is asked to present, so it comes while they decide; until they accept it shows nothing. Ask my teacher's was already asked for as soon as a question waits. Asked while the device is offline, the Spotlight says it shows once back online, and fetches nothing until then.
 +
@@ -48,14 +48,14 @@ index b2378dc6c..7459ee29a 100644
  {"key":"366f7f20a767daa4","at":"+966","box":"a","what":"NEEDS THE OWNER'S YES: the morning after a lesson, with nothing for the class to open, Home shows no earlier day's record and calls nobody late, in both teacher views (notes/morning-after-a-lesson.md)"},
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json
 new file mode 100644
-index 000000000..fc8ee6241
+index 000000000..4810a4f70
 --- /dev/null
 +++ b/docs/plans/switch-ledger/src/components/teacher/StudentQuestionsPanel.jsx.json
 @@ -0,0 +1,5 @@
 +[
-+{"key":"0927cfe38b5064e7","at":"+160,4","box":"a","what":"OWNER-GATED, T11-1 (Q____): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."},
-+{"key":"4d74792e6fc06e78","at":"+81","box":"a","what":"OWNER-GATED, T11-1 (Q____): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."},
-+{"key":"80d449ffc31e843c","at":"+192","box":"a","what":"OWNER-GATED, T11-1 (Q____): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."}
++{"key":"0927cfe38b5064e7","at":"+160,4","box":"a","what":"T11-1 (the owner's yes, Q876): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."},
++{"key":"4d74792e6fc06e78","at":"+81","box":"a","what":"T11-1 (the owner's yes, Q876): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."},
++{"key":"80d449ffc31e843c","at":"+192","box":"a","what":"T11-1 (the owner's yes, Q876): a question whose math could not load shows without its prompt and says to load the page again, in place of taking the teacher's screen. No switch."}
 +]
 diff --git a/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json b/docs/plans/switch-ledger/src/components/teacher/StudentSpotlightView.jsx.json
 new file mode 100644
@@ -376,7 +376,7 @@ index 4f8a49709..e7c2f9129 100644
    await questions.locator(':scope > summary').click();
    const prompt = questions.locator('[data-student-question] details');
 diff --git a/tests/platform/firstLoadTeacherHome.test.mjs b/tests/platform/firstLoadTeacherHome.test.mjs
-index e2b06034e..7c27febbc 100644
+index e2b06034e..6396db9fe 100644
 --- a/tests/platform/firstLoadTeacherHome.test.mjs
 +++ b/tests/platform/firstLoadTeacherHome.test.mjs
 @@ -110,7 +110,8 @@ test('what Home and the workspace draw on demand comes from teacherPanels.js, ea
@@ -384,7 +384,7 @@ index e2b06034e..7c27febbc 100644
    // The spotlight and the recovery panel are drawn where they were, with the same props.
    const monitor = executableSource(read('src/components/teacher/LiveClassMonitor.jsx'));
 -  assert.match(monitor, /\{activeSpotlight\?\.status === SPOTLIGHT_STATUS\.ACCEPTED && <StudentSpotlightView request=\{activeSpotlight\} frame=\{spotlightFrame\} onStop=\{stopSpotlight\} \/>\}/);
-+  // By the owner's answer Q____ (T11-1) the spotlight is drawn, as nothing, from the asking (mathComesWhenATeacherAsks.test.mjs).
++  // By the owner's answer Q876 (T11-1) the spotlight is drawn, as nothing, from the asking (mathComesWhenATeacherAsks.test.mjs).
 +  assert.match(monitor, /\{activeSpotlight && <StudentSpotlightView request=\{activeSpotlight\} frame=\{spotlightFrame\} onStop=\{stopSpotlight\} \/>\}/);
    const home = executableSource(read('src/TeacherHome.jsx'));
    assert.match(region(home, '{recoveryAssignmentId && (', ')}', 'Submission recovery'), /<StudentPersistenceRecoveryPanel\s+key=\{`\$\{recoveryClassId\}::\$\{recoveryAssignmentId\}`\}/);
@@ -447,7 +447,7 @@ index e2b06034e..7c27febbc 100644
    // NewTeacherHome): off by default, so a teacher who never turned the switch
    // on downloads none of it; the workspace draws them only while it is on.
 -  const { administrationView, TeacherRail, TeacherTopBar, NewViewScreens, StudentPageActions, StudentPageSections, ...panels } = await import('../../src/app/teacher/teacherPanels.js');
-+  // Nor, by the owner's answer Q____ (T11-1), the two that draw mathematics: the Spotlight's view and Ask my teacher's
++  // Nor, by the owner's answer Q876 (T11-1), the two that draw mathematics: the Spotlight's view and Ask my teacher's
 +  // prompts are asked for when they are about to be needed (mathComesWhenATeacherAsks.test.mjs).
 +  const { administrationView, TeacherRail, TeacherTopBar, NewViewScreens, StudentPageActions, StudentPageSections, StudentSpotlightView, promptMath, ...panels } = await import('../../src/app/teacher/teacherPanels.js');
    const { TEACHER_PANEL_PREFETCH, prefetchTeacherPanels } = await import('../../src/app/teacher/teacherPanelPrefetch.js');

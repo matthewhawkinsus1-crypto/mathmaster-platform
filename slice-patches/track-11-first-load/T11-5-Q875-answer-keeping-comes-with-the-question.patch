@@ -1,12 +1,12 @@
 diff --git a/docs/plans/switch-ledger/notes/answer-keeping-comes-with-the-question.md b/docs/plans/switch-ledger/notes/answer-keeping-comes-with-the-question.md
 new file mode 100644
-index 000000000..269e3ce30
+index 000000000..94a518002
 --- /dev/null
 +++ b/docs/plans/switch-ledger/notes/answer-keeping-comes-with-the-question.md
 @@ -0,0 +1,9 @@
 +# The code that keeps an answer comes with the question screen, not with Home
 +
-+Track 11, T11-5. OWNER-GATED: the owner's answer Q____. No switch.
++Track 11, T11-5. The owner's yes, Q875. No switch.
 +
 +`platform/performance/responseCheckpoint.js` keeps a typed answer safe before a deadline. It came with Home, by the owner's earlier call. Only the question screen (`QuestionEngine.jsx`) hands App an answer to keep, and it imports that code itself, so the browser has run it before the screen can draw a box. App now asks for it through `responseCheckpointForApp.js`, which it fills in as it loads. What it does is the same code, moved nowhere; `normalizeCheckpointResponse` has a file of its own because Submit, which stays with Home, uses it.
 +
@@ -498,7 +498,7 @@ index 000000000..3e79642df
 +  assert.match(said.same[3][0], /"kind":"responseCheckpoint"/, 'an action was built');
 +});
 diff --git a/tests/platform/firstLoadStudentScreens.test.mjs b/tests/platform/firstLoadStudentScreens.test.mjs
-index 391658f1d..ee3074e3e 100644
+index 391658f1d..d3540957a 100644
 --- a/tests/platform/firstLoadStudentScreens.test.mjs
 +++ b/tests/platform/firstLoadStudentScreens.test.mjs
 @@ -10,8 +10,9 @@
@@ -508,7 +508,7 @@ index 391658f1d..ee3074e3e 100644
 -// checkpoint stays where it is: that code saves an answer. The graders it
 -// brought with it do not (homeWithoutGraders.test.mjs).
 +// checkpoint, the code that saves an answer, stayed here by the owner's call
-+// until the owner's answer Q____ (T11-5): it comes with the question screen, before
++// until the owner's answer Q875 (T11-5): it comes with the question screen, before
 +// there is a box to type in (answerKeptBeforeTyping.test.mjs).
  //
  // Same walk as tests/platform/initialBundleBoundary.test.mjs (static imports
@@ -519,13 +519,13 @@ index 391658f1d..ee3074e3e 100644
      'src/platform/student/studentGradeCenterModel.js',
 -    // The code that saves a student's answer: not deferred (the owner's call).
 -    'src/platform/performance/responseCheckpoint.js',
-+    // How App asks for the code that saves a student's answer, which comes with the question screen (the owner's answer Q____).
++    // How App asks for the code that saves a student's answer, which comes with the question screen (the owner's answer Q875).
 +    'src/platform/performance/responseCheckpointForApp.js',
    ]) {
      assert.ok(graph.has(path.join(repo, file)), `${file} is no longer reached: the walk or the wiring changed, so the absences below prove nothing`);
    }
 diff --git a/tests/platform/homeWithoutGraders.test.mjs b/tests/platform/homeWithoutGraders.test.mjs
-index 12a6a908b..ad0e703d7 100644
+index 12a6a908b..7f866adbb 100644
 --- a/tests/platform/homeWithoutGraders.test.mjs
 +++ b/tests/platform/homeWithoutGraders.test.mjs
 @@ -1,4 +1,4 @@
@@ -545,7 +545,7 @@ index 12a6a908b..ad0e703d7 100644
 +  for (const file of ['src/platform/performance/checkpointResponse.js', 'functions/shared/ordinaryResponse.mjs', 'functions/shared/responseCheckpointSchema.mjs']) {
 +    assert.ok(home.has(at(file)), `${file} left the first load: Submit may not wait for code`);
 +  }
-+  // By the owner's answer Q____ (T11-5) these two come with the question screen (answerKeptBeforeTyping.test.mjs).
++  // By the owner's answer Q875 (T11-5) these two come with the question screen (answerKeptBeforeTyping.test.mjs).
 +  for (const file of ['src/platform/performance/responseCheckpoint.js', 'functions/shared/serverGrading/gradingSupport.mjs']) {
 +    assert.ok(reached(at('src/QuestionEngine.jsx')).has(at(file)), `${file} left the question screen: saving an answer may not wait for code`);
    }
@@ -572,7 +572,7 @@ index 12a6a908b..ad0e703d7 100644
  
  const KEYS = [
 diff --git a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
-index a0eaf635f..96782af1a 100644
+index a0eaf635f..2a6656507 100644
 --- a/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
 +++ b/tests/platform/sharedGradersStayOutOfStartupBundle.test.mjs
 @@ -116,10 +116,12 @@ test('the student app entry never statically imports the shared grader map', ()
@@ -585,7 +585,7 @@ index a0eaf635f..96782af1a 100644
 -    'the light grading support module should be reachable from the app (sanity check for the walker)');
 +  // What Submit sends IS expected on the startup path. The light half, which the
 +  // checkpoint writer asks "can the server mark this?", comes with the question
-+  // screen since the owner's answer Q____ (T11-5; answerKeptBeforeTyping.test.mjs).
++  // screen since the owner's answer Q875 (T11-5; answerKeptBeforeTyping.test.mjs).
 +  assert.ok(graph.has(path.join(ROOT, 'functions/shared/serverGrading/toolResponseContract.mjs')),
 +    'the tool response contract should be reachable from the app (sanity check for the walker)');
 +  assert.equal(graph.has(path.join(ROOT, 'functions/shared/serverGrading/gradingSupport.mjs')), false, 'the light half is on the startup path again');
@@ -593,7 +593,7 @@ index a0eaf635f..96782af1a 100644
      const absolute = path.join(ROOT, relative);
      assert.equal(graph.has(absolute), false, `${relative} is statically reachable from src/main.jsx:\n  ${graph.has(absolute) ? chainTo(graph, absolute) : ''}`);
 diff --git a/tests/platform/studentHomeFirstLoad.test.mjs b/tests/platform/studentHomeFirstLoad.test.mjs
-index f31e553de..b894e4478 100644
+index f31e553de..5892318ae 100644
 --- a/tests/platform/studentHomeFirstLoad.test.mjs
 +++ b/tests/platform/studentHomeFirstLoad.test.mjs
 @@ -34,8 +34,9 @@ test('switch on: what Home does not show at first is not downloaded before it',
@@ -602,7 +602,7 @@ index f31e553de..b894e4478 100644
    }
 -  // The owner's call (firstLoadStudentScreens.test.mjs): it is here before a student answers anything.
 -  assert.ok(graph.has(inRepo('src/platform/performance/responseCheckpoint.js')), 'what saves an answer is in the first load');
-+  // The owner's answer Q____ (T11-5): what saves an answer comes with the question screen, before a student answers anything
++  // The owner's answer Q875 (T11-5): what saves an answer comes with the question screen, before a student answers anything
 +  // (answerKeptBeforeTyping.test.mjs), not with Home.
 +  assert.ok(graph.has(inRepo('src/platform/performance/responseCheckpointForApp.js')) && !graph.has(inRepo('src/platform/performance/responseCheckpoint.js')), 'what saves an answer comes with the question');
  });

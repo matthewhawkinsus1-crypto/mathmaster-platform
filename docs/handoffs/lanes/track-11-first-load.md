@@ -101,3 +101,11 @@ Two estimates were wrong and are corrected there: leaving out Spotlight alone wo
 **The 30 KB:** with T11-5, student Home is 24,508 lighter and teacher Home 22,986. Nothing else found lowers student Home's figure without something appearing later on screen for no measured gain.
 
 **T11-1 cut a third time (30 December, 18:33 UTC; `1a5fbffa7888`).** I drove a new version being released while a teacher's Home is open. With the second cut, a student's question arriving took the teacher's whole screen with "MathMaster was just updated", and nobody had pressed anything; today's app shows the question. Now the question shows, and says to load the page again to see the assignment's own words. What stays, and belongs in the owner's question: the first "Ask to Present" after a release needs the page loaded again, which it does not today. Opening Assignments does the same with T11-2 as without it. T11-5's time is now given as the auditor's and mine together: about a quarter of a second, single loads overlapping.
+
+## The owner's answers, 30 December 2026, 22:50 UTC
+
+**Yes to T11-5 (Q875), T11-1 (Q876) and OFFLINE (Q874). T11-2 is held (Q877)** and both its cuts are withdrawn. The record is `priority-list.md` on `claude/district-platform-phase2`, `061a242a2`. The WORKFLOW patch (T11-W) has no answer yet.
+
+**The three are cut on the integrator's current end, tree `d2941fbe7e47`,** with the owner's numbers written in and no code changed. Together: tree `915e9238c724`. All 76 browser jobs are running on it, then the whole suites. **Not READY until they are green.** The README has the trees, and says which figures are still from the older trial.
+
+**T11-2's third way is today's app.** He asked for the assignment-making code to be fetched in the background once Home is idle, and at once if the teacher goes there first. By reading, the app does exactly that now, so there is nothing to cut. The three things he asked to have measured are measured on today's app next.
