@@ -26,7 +26,7 @@ Branch `claude/lane-safari-firefox-walk`. Base: `main` `5f52032`. Newest first. 
 | 3, no words selected (`b55e80fc4139`) | drags as without it. Fault 1 is not its doing |
 | 4, the monitor's words (`ab5485d9eaa2`) | cut at 390 before, whole after, both views |
 | 5, contact buttons apart (`023bc712fbe0`) | 0 px before, 12 after, at 390 in both views and at 900 in the usual one |
-| 7, the grid stays still (`00a246f9737a`, tree `87ed8c1fadaa`) | works. Its own check, 33 cases: without the cure 22 red in Firefox and 8 in Chromium; with it none in either. `grab-the-graph-grid-still.mjs`: 11 widths of 11. The drag that landed wrong is right 3 times of 3. The tool's other scenes are green in Firefox, but for the mouse numbered 1 in the test |
+| 7, the grid stays still (`c7138a3eb966`, tree `02ae64159b2a`) | works. Its own check, 33 cases: without the cure 22 red in Firefox and 8 in Chromium; with it none in either. `grab-the-graph-grid-still.mjs`: 11 widths of 11. The drag that landed wrong is right 3 times of 3. The tool's other scenes are green in Firefox (a finger not tried). Measured on the first cut, `00a246f9737a`, same app code; on this one `mouse` and `stillGrid` were run again: green |
 
 ### What was walked
 
