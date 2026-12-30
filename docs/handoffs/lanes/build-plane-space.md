@@ -2,6 +2,29 @@
 
 Lane `claude/lane-build-plane-space`, 22 December 2026. Nothing here is merged or deployed. Every patch ships with the switch `PLANE_SPACE` off.
 
+## Patch 13: what was heard, and the status box (30 December)
+
+**Screen audit, patch 12: take, two notes** (nothing in a browser held that the list reaches a screen reader: with `hidden` planted on it the browser check stayed green; and a comment said the audit "heard" nine sentences when it counted them). It also notes the ledger records fit the set measured from the base, not each patch from the one before; the patches are meant to land together.
+
+**The accessibility lane listened to patches 9 to 12** with Orca 46.1 in Chromium on Linux, by real key presses, reading the log of what Orca sent to its voice. Nobody heard it by ear, and NVDA, JAWS, VoiceOver and ChromeVox (the one on a school Chromebook) were not tried. What it found:
+- The picture's name is short: "Three planes in a box; plane A is chosen. image."
+- Orca says "has details in The picture in words, one plane at a time list.", then one item for each press, then "leaving details."
+- Exit ticket and Test, Build it and Turn the planes: three items, never a fourth; in 7 runs with moves (3 of them also after Submit) no phrase said how the student's planes meet.
+- Two faults in the status box: its heading ran into its first sentence ("How the planes meetA and B meet in a line"), and read down the page only the heading was said.
+- Smaller: in the withheld roles each change said all three equations before the news; and after Submit in the withheld roles Orca said nothing for 6 seconds.
+
+`PLANE-SPACE-13-STATUS-BOX-HEARD.patch` applies after patch 12; tree after `580ca5ac3a5bd66591bec6db06819460c4883825`; sha256 `31e41bfe8c20a70126ad52ee3b11705288ce6171c5b9b6f41aecbe60b21b7f40`; 7 files, +64 −19. Switch off; the graded-check flag not changed.
+- The status box is one paragraph, heading and sentences together, and the heading ends in a full stop ("How the planes meet. ", "What you have built. ", "Where you are. "). The one-paragraph form is what the accessibility lane saw Orca read whole on a page of its own; it has not yet been listened to on this page.
+- Where verdicts are withheld the chosen plane comes first ("Plane B is chosen. Plane B: … It crosses …"), then the other two.
+- `planeSpaceScreen.mjs` now reads the browser's accessibility tree for the status box and for the picture's list. Planted: the list given `hidden`, red (it was green before); the heading with no stop, red.
+- The comment says "counted".
+
+Checked on a clean worktree of its commit: lint exit 0; tools tests 2169 of 2169; off build 830 files, every file the launch tip's; first-load budget within baseline off and on; bytes by `measure.mjs` off 0 / 0 / 0, on +6 / +6 / +308 against the launch tip switched on (one byte more than patch 12 on two of them); `build:firebase` 0; 292 functions identical; `check:writing` 0; `npm run test:platform` 25578 tests, 25575 pass, 1 fail (the same base failure), 2 skipped; emulator 29 of 29; ledger clean over patches 9 to 13 in one step. The five Plane Space browser checks pass at 1366 by 768.
+
+Left as they are, and why:
+- **"outside the box" runs together by ear** ("at −7, outside the box, the y-axis at 7, outside the box and…"). The accessibility lane measured that a sentence of its own gives a clear break ("… The x-axis and y-axis crossings are outside the box."). That changes the words a student reads, so it is the owner's to say.
+- **Nothing is said after Submit where verdicts are withheld.** Looked at: on the check page the tool shows nothing new after Submit in those roles (it is given no result to show), so there is nothing of the tool's to announce. What the real app's own bars say then, and whether that is announced, was not checked here.
+
 ## Patch 12: the picture in words, in pieces (30 December)
 
 The integrator's word after the screen audit of patch 10: no flip yet; first cut the picture's label down so it is heard in short pieces, then have the accessibility lane listen.
