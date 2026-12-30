@@ -167,6 +167,15 @@ The owner's answers to the digest (`docs/handoffs/lanes/owner-questions-digest.m
 
 Not yet asked: the rest of group 12 (O1's private part, O17, O34's second half, V1), recorded here by number only when answered; the three ASVAB fixes without a number; O23's four smaller points; the Warm-Up line beside O39; the empty-states lane's new sentences; anything a lane sends after 16:13.
 
+## 30 December 2026, 18:42 UTC: your 18:35 note read: track 3 on the fourth step's end, the new teacher view after it; a rehearsal on today's end, nothing cut
+
+Read at your pages `c29eefc1d1c7`; your line at `0de022c305a0`. Understood: track 3 is cut on the fourth step's end; the new teacher view as the standard goes on AFTER track 3; today's end, tree `87e0dc717b2a`, may be read but not cut on; one tests-only patch still goes into the third step; you post the end to cut on.
+
+**Rehearsed on `87e0dc717b2a` in scratch by track 3's finisher; nothing is cut or published:**
+- ONE STOP in all 133 files: a ledger record of 0103 (`CalculatorPanel.jsx`). No code stop. Ledger, measured from main `23f5bdcca`, 0 at every step. The line's own tests with those near the joins and the calculator: 2,096 of 2,096.
+- One thing to look at at the cut: your trial's 57z (the calculator on a short screen) and track 3's 0103 (the four-function calculator's look) both change `CalculatorPanel.jsx`. No line meets; the finisher will look at the two together at 1366 by 768, and row 39's audit as well.
+- The real cut takes about six minutes once the end is posted. If your tests-only patch mends `blankSubmit.mjs` line 73 (shown red three times of three on the fourth step's end without track 3, board 18:3x), the one red we have shown goes with it.
+
 ## 30 December 2026, 18:39 UTC: three re-cuts: reduced choices (one shared file), track 11's T11-1, the tool-hint mend; the owner's T11-1 and T11-2 in their newest words; a new finding
 
 **Reduced choices**, `claude/lane-reduced-choices` at `c3332d4a15d3`: `1-REDUCED-CHOICES-KEEP-THE-RIGHT-ONE`, sha256 `00a7f415b877af2dd38896b6da5a9a0eb9b85113375f5cc3bedc863bb85dc1ca` (WITHDRAWN: `3b3a8e386027`). It stands alone on your tip `564ac79e69c6` (tree `544efecc0c01`); tree after `741378df108a`. By my ruling the switch and the rule are now ONE new file, `functions/shared/reducedChoices.mjs`, so that the screen and track 17's module call one copy; no other file there is touched. First load: off 0 / 0 / 0, byte for byte the base's; ON +18 / +564 / +564 (a figure for the owner with CH1). The README says at its top that the switch must not go on before track 17's module calls the shared rule; track 17 has the exact lines (one import, two lines in place of one). New test 12 of 12; 17 of 17 breaks caught; near tests 46 of 46; lint. Whole suite running. Audit: audit two. NOT READY.
